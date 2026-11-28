@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const {aggregateComposition,aggregateCompositionSectors} = require('../client/portfolio-composition.js');
+const {aggregateComposition,aggregateCompositionSectors,aggregateCompositionCountries} = require('../client/portfolio-composition.js');
 let checks=0;
 const equal=(actual,expected,message)=>{assert.deepEqual(actual,expected,message);checks++;};
 const near=(actual,expected,message)=>{assert.ok(Number.isFinite(actual)&&Math.abs(actual-expected)<1e-8*Math.max(1,Math.abs(expected)),`${message}: ${actual} / ${expected}`);checks++;};
@@ -163,4 +163,71 @@ const invalidSectorGroup=clone(composition.growth);invalidSectorGroup.positions[
 equal(aggregateCompositionSectors(invalidSectorGroup),[],'Invalid current values cannot create NaN sector shares');
 equal(typeof browser.window.aggregateCompositionSectors,'function','Sector helper is exported in the browser');
 equal(JSON.parse(JSON.stringify(browser.window.aggregateCompositionSectors(composition.dividends))),dividendSectors,'Browser and CommonJS sector results agree');
-console.log(`PASS ${checks} composition checks: current EUR allocations, ticker merging, net payouts, type/exclusion, shares, sector math, empty/error states and source immutability.`);
+
+const policyStocks=[
+  ['MSFT','Big Tech'],['NVDA','Semiconducter'],['NET','Cybersecurity'],['NOW','SaaS'],['SAP.DE','Technologie'],
+  ['TTE.PA','Integrierte Energie'],['ALV.DE','Erstversicherer Europa'],['AFL','Versicherer USA'],
+  ['JPM','Banken USA'],['D05.SI','Asien & Japan Finanzen'],['8630.T','Asien & Japan Finanzen'],
+  ['8725.T','Asien & Japan Finanzen'],['8766.T','Asien & Japan Finanzen'],['UNKNOWN','Asien & Japan Finanzen']
+];
+const policyEntry=depot('value-policy',true,140000,policyStocks.map(([ticker,cluster])=>row(ticker,ticker,1,4,{stock:{ticker,name:ticker,cluster,currency:'USD'}})));
+const policyGroup=aggregateComposition([policyEntry]).dividends,policyBefore=clone(policyGroup);
+const policyOrder=['Erstversicherer Europa','Asien & Japan Finanzen','Integrierte Energie','Semiconducter','Cybersecurity',null,''];
+const policyOrderBefore=clone(policyOrder),valueSectors=aggregateCompositionSectors(policyGroup,policyOrder,{valueSectors:true});
+equal(valueSectors.map(sector=>sector.name),['Erstversicherer','Banken','Finanzen','Energie','Technologie'],'Value preferred order is normalized before categories are merged');
+near(valueSectors.find(sector=>sector.name==='Technologie').value,50000,'All five technology categories merge in Value sectors');
+equal(valueSectors.find(sector=>sector.name==='Technologie').companyCount,5,'Technology merging preserves distinct company counts');
+near(valueSectors.find(sector=>sector.name==='Erstversicherer').value,50000,'European, US and three Japanese insurers share the correct sector');
+equal(valueSectors.find(sector=>sector.name==='Banken').companyCount,2,'DBS joins banks independently of its Asian category label');
+near(valueSectors.find(sector=>sector.name==='Finanzen').value,10000,'An unknown Asian financial company is not guessed to be a bank or insurer');
+near(valueSectors.find(sector=>sector.name==='Energie').value,10000,'Integrated energy is labelled Energie');
+near(valueSectors.reduce((sum,sector)=>sum+sector.allocationPct,0),100,'Merged Value sector capital percentages sum to 100%');
+near(valueSectors.reduce((sum,sector)=>sum+sector.payoutPct,0),100,'Merged Value sector income percentages sum to 100%');
+near(valueSectors.reduce((sum,sector)=>sum+sector.annualNet,0),policyGroup.annualNet,'Value sector grouping does not change net dividends');
+equal(policyGroup,policyBefore,'Value-sector policy does not change source company categories');
+equal(policyOrder,policyOrderBefore,'Value-sector preferred category configuration is not mutated');
+const oldPolicy=aggregateCompositionSectors(policyGroup,policyOrder);
+equal(oldPolicy.some(sector=>sector.name==='Big Tech'),true,'Default two-argument sectors preserve the original technology labels');
+equal(oldPolicy.some(sector=>sector.name==='Integrierte Energie'),true,'Default sectors retain original energy labels');
+equal(oldPolicy.some(sector=>sector.name==='Asien & Japan Finanzen'),true,'Default sectors preserve region categories');
+const suffixEntry=depot('suffix-policy',true,30000,[row('GER','German insurers',1,4,{stock:{ticker:'GER',name:'German insurers',cluster:'Erstversicherer Deutschland'}}),row('JPBANK','Japanese banks',1,4,{stock:{ticker:'JPBANK',name:'Japanese banks',cluster:'Banken Japan'}}),row('EUENERGY','European energy',1,4,{stock:{ticker:'EUENERGY',name:'European energy',cluster:'Integrierte Energie Europa'}})]);
+equal(aggregateCompositionSectors(aggregateComposition([suffixEntry]).dividends,[],{valueSectors:true}).map(sector=>sector.name),['Banken','Energie','Erstversicherer'],'Country and region suffixes are removed from Value sector names');
+
+const countries={A:'USA',B:'Deutschland',C:'USA','ALV.DE':'Deutschland','D05.SI':'Singapur',O:'USA'};
+const resolverCalls=[];
+const resolveCountry=(stock,position)=>{resolverCalls.push([stock.ticker,position.ticker]);return countries[stock.ticker];};
+const growthCountries=aggregateCompositionCountries(composition.growth,resolveCountry);
+equal(growthCountries.map(country=>country.name),['USA','Deutschland'],'Countries use independent metadata, not sector names');
+near(growthCountries.find(country=>country.name==='USA').value,360000,'US country value combines companies from different sectors');
+near(growthCountries.find(country=>country.name==='USA').allocationPct,90,'Country percentages use current group EUR value');
+equal(growthCountries.find(country=>country.name==='USA').companyCount,2,'A duplicate ticker across depots is still one company within its country');
+equal(resolverCalls.every(([stockTicker,positionTicker])=>stockTicker===positionTicker),true,'Country resolver receives stock first and position second');
+const incomeCountries=aggregateCompositionCountries(composition.dividends,stock=>countries[stock.ticker]);
+near(incomeCountries.reduce((sum,country)=>sum+country.allocationPct,0),100,'Country capital percentages sum to 100%');
+near(incomeCountries.reduce((sum,country)=>sum+country.payoutPct,0),100,'Country income percentages sum to 100%');
+near(incomeCountries.find(country=>country.name==='Deutschland').annualNet,insurance.annualNet,'Country net payouts reuse company amounts without additional taxes');
+const falseSectorCountry=clone(composition.growth);for(const position of falseSectorCountry.positions)position.stock.cluster='Japan';
+equal(aggregateCompositionCountries(falseSectorCountry,stock=>countries[stock.ticker]),growthCountries,'Changing sector labels cannot change company countries');
+const overseasEntry=depot('foreign-listings',true,60000,[
+ row('TSM','TSMC ADR',1,2,{stock:{ticker:'TSM',name:'TSMC ADR',currency:'USD',exchange:'NYSE',cluster:'Semiconducter'}}),
+ row('TM','Toyota ADR',1,3,{stock:{ticker:'TM',name:'Toyota ADR',currency:'USD',exchange:'NYSE',cluster:'Automobil'}}),
+ row('DBSDY','DBS ADR',1,4,{stock:{ticker:'DBSDY',name:'DBS ADR',currency:'USD',exchange:'OTC',cluster:'Banken USA'}})
+]);
+const corporateCountries={TSM:'Taiwan',TM:'Japan',DBSDY:'Singapur'},overseasGroup=aggregateComposition([overseasEntry]).dividends;
+equal(aggregateCompositionCountries(overseasGroup,stock=>corporateCountries[stock.ticker]).map(country=>country.name),['Japan','Singapur','Taiwan'],'US listing, USD trading and a regional category do not override corporate-country metadata');
+const countryShares=aggregateCompositionCountries(sharesResult,stock=>stock.ticker==='A'?'USA':'Schweiz');
+near(countryShares.find(country=>country.name==='Schweiz').value,30000,'Country breakdown reuses already-converted Shares EUR values');
+near(countryShares.find(country=>country.name==='Schweiz').annualNet,30000*.03*net,'Shares country payouts have no second FX conversion or tax');
+equal(aggregateCompositionCountries(aggregateComposition([...categorized,ignored]).growth,stock=>countries[stock.ticker]),growthCountries,'Excluded depots cannot affect country composition');
+equal(aggregateCompositionCountries(empty.dividends,resolveCountry),[],'Empty country groups have no invented slices');
+equal(aggregateCompositionCountries(partial.growth,resolveCountry),[],'Erroneous country groups have no partial pie');
+equal(aggregateCompositionCountries(composition.growth,()=>null).map(country=>country.name),['Nicht zugeordnet'],'Unknown company country is explicit');
+equal(aggregateCompositionCountries(composition.growth,()=>{throw new Error('No metadata');}).map(country=>country.name),['Nicht zugeordnet'],'Missing country metadata cannot crash the Overview');
+equal(aggregateCompositionCountries(composition.growth,()=> '　Ｄｅｕｔｓｃｈｌａｎｄ　').map(country=>country.name),['Deutschland'],'Country labels use NFKC and trim normalization');
+const stocklessGroup=aggregateComposition([depot('stockless',false,1000,[{id:'MSFT',included:true,weight:100,dividendYieldPct:0}])]).growth;
+equal(aggregateCompositionCountries(stocklessGroup,stock=>stock.ticker==='MSFT'?'USA':null).map(country=>country.name),['USA'],'Ticker-only positions receive a stock fallback for metadata lookup');
+equal(composition,compositionBefore,'Independent country aggregation leaves company and sector inputs unchanged');
+equal(typeof browser.window.aggregateCompositionCountries,'function','Country helper is exported in the browser');
+equal(JSON.parse(JSON.stringify(browser.window.aggregateCompositionCountries(composition.dividends,stock=>countries[stock.ticker]))),incomeCountries,'Browser and CommonJS country outputs agree');
+equal(JSON.parse(JSON.stringify(browser.window.aggregateCompositionSectors(policyGroup,policyOrder,{valueSectors:true}))),valueSectors,'Browser and CommonJS normalized Value sectors agree');
+console.log(`PASS ${checks} composition checks: current EUR allocations, ticker merging, net payouts, type/exclusion, shares, sectors/countries, empty/error states and source immutability.`);
