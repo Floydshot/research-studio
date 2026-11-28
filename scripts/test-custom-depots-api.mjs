@@ -61,6 +61,30 @@ reject(JSON.parse('{"customDepots":[{"id":"' + depotId(1) + '","name":"Safe","di
 reject(JSON.parse('{"customDepots":[{"id":"' + depotId(1) + '","name":"Safe","dividends":true,"settings":{"shares":{"constructor":12}}}]}'));
 eq({}.admin, undefined, 'no prototype pollution');
 
+eq(Object.prototype.hasOwnProperty.call(sanitizeProjectSettings(original), 'depotMeta'), false, 'old settings gain no depotMeta property');
+eq(sanitizeProjectSettings({ depotMeta: {} }).depotMeta, {}, 'explicit empty metadata resets built-ins');
+eq(sanitizeProjectSettings({ depotMeta: { tech: { name: 'Tech Stonks', deleted: false }, value: { name: 'Value Stonks' } } }).depotMeta,
+  { tech: { name: 'Tech Stonks', deleted: false }, value: { name: 'Value Stonks' } }, 'own canonical built-in labels remain valid');
+eq(sanitizeProjectSettings({ depotMeta: { tech: { name: '  Mein   Wachstum  ' }, value: { deleted: true } } }).depotMeta,
+  { tech: { name: 'Mein Wachstum' }, value: { deleted: true } }, 'metadata names are normalized and deleted is boolean');
+eq(sanitizeProjectSettings({ depotMeta: { tech: { name: 'Wachstum' } }, customDepots: [custom(1, { name: 'Tech Stonks' })] }).customDepots[0].name,
+  'Tech Stonks', 'a former built-in label is free only after its effective name changes');
+eq(Object.prototype.hasOwnProperty.call(sanitizeProjectSettings({ customDepots: [custom(1, { name: 'Tech Stonks' })] },
+  { depotMeta: { tech: { name: 'Wachstum' } } }), 'depotMeta'), false, 'preserved metadata guides validation without being emitted');
+for (const depotMeta of [null, [], 'invalid', { classic: {} }, { open: {} }, { [depotId(1)]: {} },
+  { tech: [] }, { tech: null }, { tech: { dividends: true } }, { tech: { deleted: 1 } },
+  { value: { deleted: 'true' } }, { value: { deleted: null } },
+  { tech: { name: '' } }, { value: { name: 'x'.repeat(49) } }, { tech: { name: '<b>Growth</b>' } },
+  { tech: { name: 'Hidden\u200btext' } }, { value: { name: 'line\nbreak' } },
+  { tech: { name: 'Overview' } }, { value: { name: 'Ａ２４' } },
+  { tech: { name: 'VALUE STONKS' } }, { tech: { name: 'same' }, value: { name: 'SAME' } }]) {
+  reject({ depotMeta }, 'metadata has only valid unique built-in labels and deletion flags');
+}
+reject({ depotMeta: { tech: { name: 'Hidden Growth', deleted: true } }, customDepots: [custom(1, { name: 'hidden growth' })] }, 'deleted built-ins retain name ownership');
+assert.throws(() => sanitizeProjectSettings({ depotMeta: { tech: { name: 'Income' } } }, { customDepotNames: ['INCOME'] }), error => error.status === 400); checks++;
+reject(JSON.parse('{"depotMeta":{"__proto__":{"name":"Injected"}}}'));
+reject(JSON.parse('{"depotMeta":{"tech":{"constructor":"Injected"}}}'));
+
 class LocalD1 {
   constructor() { this.sqlite = new DatabaseSync(':memory:'); }
   prepare(sql) { return new Statement(this, sql, []); }
@@ -151,6 +175,58 @@ try {
   eq(response.status, 200); state = await response.json();
   eq(state.settings.customDepots, [], 'explicit empty collection deliberately clears');
   eq(state.settings.value.includeInOverview, false);
+
+  const named = structuredClone(state.settings);
+  named.depotMeta = { tech: { name: 'Mein Wachstum' }, value: { name: 'Mein Einkommen', deleted: true } };
+  named.customDepots = [custom(10, { name: 'Tech Stonks' })];
+  const holdingsBeforeRename = structuredClone({ tech: named.tech, value: named.value });
+  response = await save('floyd', floydCookie, state.revision, named);
+  eq(response.status, 200); state = await response.json();
+  eq(state.settings.depotMeta, named.depotMeta, 'rename and built-in deletion persist');
+  eq({ tech: state.settings.tech, value: state.settings.value }, holdingsBeforeRename, 'rename/delete does not alter holdings or inputs');
+  eq((await (await call('floyd', 'state', 'GET', undefined, { Cookie: floydCookie })).json()).settings.depotMeta,
+    named.depotMeta, 'a second device sees names and deletion flags');
+
+  const oldNamesClient = structuredClone(state.settings); delete oldNamesClient.depotMeta;
+  oldNamesClient.tech.monthly = 80;
+  response = await save('floyd', floydCookie, state.revision, oldNamesClient);
+  eq(response.status, 200, 'old client with former builtin custom label validates against persisted effective names');
+  state = await response.json();
+  eq(state.settings.depotMeta, named.depotMeta, 'old-client save preserves metadata atomically');
+  const olderClient = structuredClone(state.settings); delete olderClient.depotMeta; delete olderClient.customDepots;
+  response = await save('floyd', floydCookie, state.revision, olderClient);
+  eq(response.status, 200); state = await response.json();
+  eq(state.settings.depotMeta, named.depotMeta);
+  eq(state.settings.customDepots, named.customDepots, 'old client preserves collection and names together');
+  eq((await save('floyd', floydCookie, state.revision, { tech: state.settings.tech, value: state.settings.value,
+    depotMeta: { tech: { name: 'Tech Stonks' } } })).status, 400, 'renaming cannot collide with an omitted persisted custom collection');
+  eq((await (await call('floyd', 'state', 'GET', undefined, { Cookie: floydCookie })).json()).revision,
+    state.revision, 'metadata collision never writes');
+
+  response = await save('floyd', floydCookie, state.revision, { ...state.settings, customDepots: [] });
+  eq(response.status, 200); state = await response.json();
+  eq(state.settings.depotMeta, named.depotMeta, 'removing custom depot leaves built-in metadata intact');
+  eq(state.settings.customDepots, []);
+  response = await save('floyd', floydCookie, state.revision, { ...state.settings, depotMeta: {} });
+  eq(response.status, 200); state = await response.json();
+  eq(state.settings.depotMeta, {}, 'explicit metadata reset is honored');
+  eq(state.settings.tech.shares, original.tech.shares, 'metadata reset preserves shares');
+
+  const metadataConcurrent = await Promise.all([
+    save('floyd', floydCookie, state.revision, { ...state.settings, depotMeta: { tech: { name: 'Concurrent Growth' } } }),
+    save('floyd', floydCookie, state.revision, { ...state.settings, depotMeta: { value: { deleted: true } } })
+  ]);
+  eq(metadataConcurrent.map(result => result.status).sort(), [200, 409], 'rename/delete writes remain revision-atomic');
+  state = await (await call('floyd', 'state', 'GET', undefined, { Cookie: floydCookie })).json();
+  const winner = await metadataConcurrent.find(result => result.status === 200).json();
+  eq(state.settings.depotMeta, winner.settings.depotMeta, 'concurrent metadata is not partially merged');
+  eq((await save('ts', floydCookie, tsInitial.revision, { ...original, depotMeta: { tech: { name: 'Wrong owner' } } })).status,
+    401, 'Floyd cannot rename a TS depot');
+  response = await save('ts', tsCookie, tsInitial.revision, { tech: {}, value: {}, depotMeta: { tech: { name: 'TS Growth' }, value: { deleted: true } } });
+  eq(response.status, 200);
+  eq((await response.json()).settings.depotMeta, { tech: { name: 'TS Growth' }, value: { deleted: true } });
+  eq((await (await call('floyd', 'state', 'GET', undefined, { Cookie: floydCookie })).json()).settings,
+    state.settings, 'TS name/deletion changes cannot affect Floyd');
 
   const populated = Array.from({ length: 20 }, (_, n) => custom(n + 1, { settings: {
     schemaVersion: 2, includeInOverview: n % 2 === 0, extraTickers: Array.from({ length: 100 }, (_, i) => 'TEST' + i),
