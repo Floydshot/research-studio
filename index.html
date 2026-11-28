@@ -568,6 +568,33 @@
 <style id="overview-equal-metric-type">
   .overview-depot .overview-depot-value,.overview-depot dd{font-family:var(--font);font-size:12px;font-weight:500;font-style:normal;line-height:1.4;letter-spacing:normal;font-variant-numeric:tabular-nums}
 </style>
+
+<style id="outlook-readonly-cards">
+  .future-positions-heading{flex-wrap:wrap;gap:10px 16px;align-items:center}
+  .future-positions-heading>.future-top-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;min-width:0;max-width:100%;margin-left:auto}
+  .future-card-heading{display:flex;align-items:center;gap:6px;min-width:0}
+  .future-card-heading .future-card-toggle{flex:1;width:auto;min-width:0}
+  .future-card-edit{display:inline-grid;place-items:center;flex:none;width:21px;height:23px;padding:2px;border:0;background:transparent;color:var(--muted)}
+  .future-card-edit:hover,.future-card-edit[aria-pressed=true]{color:var(--text);background:var(--surface-2)}
+  .future-card-display{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:11px 0 9px;font-variant-numeric:tabular-nums}
+  .future-card-value-copy{display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-width:0}
+  .future-position-value{font-size:15px;font-weight:550;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .future-position-shares{font-size:10px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+  .future-card-percent-copy{display:flex;flex-direction:column;justify-content:space-between;gap:6px;text-align:right}
+  .future-display-percent{font-size:11px;font-weight:500;line-height:1.5;white-space:nowrap}
+  .future-display-unit{font-size:9px;font-weight:400;line-height:1.5;color:var(--muted);white-space:nowrap}
+  .future-card-rate[hidden],.future-card-fields[hidden],.future-card-display[hidden]{display:none!important}
+  .overview-value-countries{margin-top:22px;color:var(--text)}
+  .overview-value-countries h3{margin:0 0 7px;font-size:11px;font-weight:600;line-height:1.5}
+  .overview-country-table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums;color:var(--text)}
+  .overview-country-table th,.overview-country-table td{padding:5px 0;font-size:11px;font-weight:400;line-height:1.5;background:transparent;color:inherit;border:0}
+  .overview-country-table th{text-align:left}.overview-country-table td{text-align:right}
+  .overview-sector-pie{position:relative}
+  .overview-sector-segment{cursor:pointer}
+  .overview-sector-popover{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);max-width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--text);box-shadow:0 4px 16px #0002;font-size:12px;font-weight:500;line-height:1.4;text-align:center;pointer-events:none}
+  .overview-sector-popover[hidden]{display:none!important}
+  @media(max-width:700px){.future-positions-heading>.future-top-actions{gap:5px}.future-top-actions button{font-size:9px}.future-card-heading{gap:3px}.future-card-edit{width:19px}.future-card-display{gap:5px}.future-position-value{font-size:14px}.future-display-unit{font-size:8px}}
+</style>
 </head>
 <body>
   <div class="shell">
@@ -658,8 +685,8 @@
     <div class="future-chart-caption" hidden><span id="future-chart-caption"></span><span>Nominal · Ausschüttungen nach pauschaler Steuer · ohne Gebühren</span></div>
     <section class="future-year-details" aria-labelledby="future-year-title"><h3 id="future-year-title" class="title-with-info">Jahreswerte <button type="button" class="section-info" data-info-title="Jahreswerte" data-info-sources="future-year-note" aria-label="Informationen zu Jahreswerte" title="Informationen zu Jahreswerte"><span aria-hidden="true">i</span></button></h3><p id="future-year-note" hidden></p><div class="future-year-scroll"><table class="future-year-table" aria-describedby="future-year-note"><caption class="sr-only">Depotwert und jährliche Brutto- und Netto-Ausschüttungen ab Jahr 1; monatlicher Netto-Durchschnitt als Jahres-Netto geteilt durch 12.</caption><thead><tr><th scope="col">Jahr</th><th scope="col">Depotwert</th><th scope="col">Dividenden im Jahr (brutto)</th><th scope="col">Ausschüttung im Jahr (netto)</th><th scope="col" title="Monatsdurchschnitt: Jahres-Netto geteilt durch 12, keine konkreten Zahlungstermine.">Ausschüttung im Monat (netto)</th></tr></thead><tbody id="future-year-body"></tbody></table></div></section>
   </section>
-  <div class="future-positions-heading"><div><h2 class="title-with-info">Positionen im Szenario</h2><p id="future-selection-copy" hidden>Kachel anklicken, um eine Position aus- oder einzuschließen.</p></div></div>
-  <div class="future-position-controls"><div id="future-cluster-slot"></div><div class="future-selection-actions"><div id="future-allocation" class="future-allocation-control" role="group" aria-label="Eingabeformat der Positionen"><button type="button" data-allocation-mode="weights" aria-pressed="true">Allocation %</button><button type="button" data-allocation-mode="shares" aria-pressed="false">Shares</button></div><button type="button" id="future-include-all">Alle einschließen</button><button type="button" id="future-equal-weights">Gleich gewichten</button><button type="button" id="future-input-open">Portfolio input</button></div></div>
+  <div class="future-positions-heading"><div><h2 class="title-with-info">Positionen im Szenario</h2><p id="future-selection-copy" hidden>Kachel anklicken, um eine Position aus- oder einzuschließen.</p></div><div class="future-selection-actions future-top-actions"><div id="future-allocation" class="future-allocation-control" role="group" aria-label="Eingabeformat der Positionen"><button type="button" data-allocation-mode="weights" aria-pressed="true">Allocation %</button><button type="button" data-allocation-mode="shares" aria-pressed="false">Shares</button></div><button type="button" id="future-input-open">Portfolio input</button></div></div>
+  <div class="future-position-controls"><div id="future-cluster-slot"></div><div class="future-selection-actions"><button type="button" id="future-include-all">Alle einschließen</button><button type="button" id="future-equal-weights">Gleich gewichten</button></div></div>
   <div id="future-cards" class="future-cards" aria-label="Positionen für die Depotprojektion"></div>
   <section class="future-catalog-search" aria-label="Weitere Aktien hinzufügen"><label for="future-catalog-search" class="sr-only">weitere aktien hinzufügen</label><input id="future-catalog-search" type="search" maxlength="160" autocomplete="off" spellcheck="false" placeholder="weitere aktien hinzufügen" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="future-catalog-results"><ul id="future-catalog-results" role="listbox" aria-label="Aktienvorschläge" hidden></ul><p id="future-catalog-status" class="future-catalog-status" role="status" aria-live="polite"></p></section>
   <p id="future-no-cards" class="future-no-cards" hidden>Für die gewählten Filter gibt es keine Positionen.</p>
@@ -732,6 +759,7 @@
   <script src="client/overview-model.js"></script>
   <script src="client/portfolio-composition.js"></script>
   <script src="client/security-countries.js"></script>
+  <script src="client/scenario-card-display.js"></script>
   <script src="client/depot-actions.js"></script>
   <script src="client/custom-depots.js"></script>
   <script src="client/project-import.js"></script>
@@ -2052,7 +2080,7 @@ const PortfolioInput = (() => {
   return Object.freeze({parse});
 })();
 
-    const futureStudio = { settings: {}, customDepots: [], depotMeta: {}, chart: null, dividendChart: null, initialized: false, importResult: null };
+    const futureStudio = { settings: {}, editingCards: {}, customDepots: [], depotMeta: {}, chart: null, dividendChart: null, initialized: false, importResult: null };
     const FUTURE_STORAGE = 'research-studio-open-v1';
     const futureNumber = value => typeof value === 'number' && Number.isFinite(value) ? value : null;
     const futureMoney = (value, compact = true) => futureNumber(value) === null ? '—' : new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0, ...(Math.abs(value) >= 1e12 ? { notation: 'scientific', maximumFractionDigits: 2 } : compact && Math.abs(value) >= 1e9 ? { notation: 'compact', maximumFractionDigits: 2 } : {}) }).format(value);
@@ -2189,6 +2217,7 @@ const PortfolioInput = (() => {
       if(settings.allocationMode==='shares'){if(!Object.prototype.hasOwnProperty.call(settings.shares,ticker))settings.shares[ticker]=0;}
       else if(!(futureNumber(settings.weights[ticker])>0))settings.weights[ticker]=100/(existing.length+1);
       delete settings.excluded[ticker];state.cluster='Alle';saveFutureSettings();
+      if(settings.allocationMode==='shares')futureStudio.editingCards[futureCardKey(ticker)]=true;
       $('future-catalog-search').value='';renderFilters();renderFutureStudio();
       const copy=stock.name+' hinzugefügt'+(settings.allocationMode==='shares'?' – Anzahl Shares in der Kachel eingeben.':'.');$('future-catalog-status').textContent=copy;$('announcer').textContent=copy;
       if(settings.allocationMode==='shares')document.querySelector('[data-future-ticker="'+CSS.escape(ticker)+'"] .future-allocation-fields input')?.focus();else $('future-catalog-search').focus();
@@ -2357,23 +2386,40 @@ const PortfolioInput = (() => {
       const root = $('summary'); root.replaceChildren();
       for (const [label, value] of values) { const card=el('div','summary-item');card.append(el('p','summary-label',label),el('div','summary-value',value));root.append(card); }
     }
+    function commitActiveFutureInput() {
+      const active=document.activeElement;
+      if(active&&active.matches('#future-panel input[type="number"]'))active.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    function futureCardKey(ticker,portfolioId=state.portfolio) { return [window.ProjectWorkspaces?.id||'open',portfolioId,ticker].join(':'); }
+    function futureCardDisplay(row,settings,weightTotal) {
+      const values=window.scenarioCardDisplay(row,settings,weightTotal),display=el('div','future-card-display'),left=el('div','future-card-value-copy'),right=el('div','future-card-percent-copy');
+      const value=el('strong','future-position-value',futureMoney(values.valueEUR,false)),shares=el('span','future-position-shares',values.shares===null?'— Shares':new Intl.NumberFormat('de-DE',{maximumFractionDigits:4}).format(values.shares)+' Shares');
+      if(values.derivedShares)shares.title='Aus aktueller Gewichtung, Depotwert und Kurs berechnet.';left.append(value,shares);
+      const allocation=el('div'),growth=el('div');allocation.append(el('span','future-display-percent',futurePercent(values.allocationPct)),document.createTextNode(' '),el('span','future-display-unit','of depot'));growth.append(el('span','future-display-percent',futurePercent(values.totalReturnPct)),document.createTextNode(' '),el('span','future-display-unit','growth p.a.'));right.append(allocation,growth);display.append(left,right);return display;
+    }
     function futureCard(row, settings, weightTotal) {
-      const stock = row.stock, card = el('article','future-card' + (row.included ? '' : ' excluded') + (row.included && row.problem ? ' problem' : '')); card.dataset.futureTicker = stock.ticker;
+      const projectId=window.ProjectWorkspaces?.id,portfolioId=state.portfolio,key=futureCardKey(row.stock.ticker,portfolioId),isCurrent=()=>state.projectReady&&state.view==='future'&&!state.overview&&state.portfolio===portfolioId&&window.ProjectWorkspaces?.id===projectId&&futureStudio.settings[portfolioId]===settings;
+      const editing=futureStudio.editingCards[key]===true||(row.selected&&row.problemField==='quantity')||(row.included&&row.problemField==='return');
+      const stock = row.stock, card = el('article','future-card' + (row.included ? '' : ' excluded') + (row.included && row.problem ? ' problem' : '')); card.dataset.futureTicker = stock.ticker;card.classList.toggle('editing',editing);
       const toggle = el('button','future-card-toggle'); toggle.type = 'button'; toggle.setAttribute('aria-pressed',String(row.included)); toggle.setAttribute('aria-label',stock.name + (row.included ? ' aus Projektion ausschließen' : ' in Projektion einschließen'));
-      const names = el('span','future-card-names'); const category = el('span','future-card-category',stock.cluster); category.title = stock.cluster; names.append(el('span','future-card-name',stock.name),category); toggle.append(companyLogo(stock.ticker,'future-logo'),names,el('span','future-inclusion',row.included ? '✓' : '+')); card.append(toggle);
-      const flip = () => { if (row.included) settings.excluded[stock.ticker] = true; else { if (!(row.quantity > 0)) { card.querySelector('.future-allocation-fields input')?.focus(); return; } delete settings.excluded[stock.ticker]; } saveFutureSettings(); renderFutureStudio(); };
-      toggle.addEventListener('click',flip); card.addEventListener('click',event => { if (!event.target.closest('button,input,label,a')) flip(); });
+      const names = el('span','future-card-names'); const category = el('span','future-card-category',stock.cluster); category.title = stock.cluster; names.append(el('span','future-card-name',stock.name),category); toggle.append(companyLogo(stock.ticker,'future-logo'),names,el('span','future-inclusion',row.included ? '✓' : '+'));
+      const heading=el('div','future-card-heading'),edit=el('button','future-card-edit');edit.id='future-edit-'+stock.ticker;edit.type='button';edit.setAttribute('aria-label',stock.name+(editing?' Bearbeitung beenden':' bearbeiten'));edit.setAttribute('aria-pressed',String(editing));edit.title=editing?'Bearbeitung beenden':'Bearbeiten';edit.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></svg>';
+      const openEditor=()=>{if(!isCurrent())return;futureStudio.editingCards[key]=true;commitActiveFutureInput();if(!isCurrent())return;renderFutureStudio();$('future-quantity-'+stock.ticker)?.focus({preventScroll:true});};
+      edit.addEventListener('pointerdown',event=>event.preventDefault());edit.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(!isCurrent())return;if(!editing){openEditor();return;}futureStudio.editingCards[key]=false;commitActiveFutureInput();if(!isCurrent())return;if(card.isConnected)renderFutureStudio();$('future-edit-'+stock.ticker)?.focus({preventScroll:true});});heading.append(toggle,edit);card.append(heading);
+      const display=futureCardDisplay(row,settings,weightTotal);display.hidden=editing;card.append(display);
+      const flip = () => {if(!isCurrent())return;const include=!row.included;commitActiveFutureInput();if(!isCurrent())return;const current=futureStockAssumptions(stock,settings,portfolioId);if(include){if(!(current.quantity>0)){openEditor();return;}delete settings.excluded[stock.ticker];}else settings.excluded[stock.ticker]=true;saveFutureSettings();renderFutureStudio();};
+      toggle.addEventListener('pointerdown',event=>event.preventDefault());toggle.addEventListener('click',flip);
       const rate = el('div','future-card-rate'), basis = el('span','future-card-return'), returnUnit = el('label','future-return-unit'), returnInput = el('input','future-card-return-input');
       returnInput.id = 'future-return-' + stock.ticker; returnUnit.htmlFor = returnInput.id; returnInput.type = 'number'; returnInput.min = '-99'; returnInput.max = '1000'; returnInput.step = 'any'; returnInput.inputMode = 'decimal'; returnInput.setAttribute('aria-label',stock.name+' jährliche Renditebasis in Prozent'); returnInput.value = futureNumber(row.totalReturnPct) === null ? '' : String(row.customReturn ? row.totalReturnPct : Math.round(row.totalReturnPct*100)/100);
       const initialReturnInput=returnInput.value;let returnCommitted=false,returnEdited=false;
       returnInput.addEventListener('input',()=>{returnEdited=true;});
-      const commitRate=()=>{if(returnCommitted||!returnEdited&&returnInput.value===initialReturnInput)return false;returnCommitted=true;const value=returnInput.value.trim()===''?null:returnInput.valueAsNumber;settings.returnOverrides||={};settings.returnOverrides[stock.ticker]=futureNumber(value)!==null&&value>=-99&&value<=1000?value:null;saveFutureSettings();renderFutureStudio();return true;};
-      returnInput.addEventListener('change',commitRate);returnInput.addEventListener('blur',commitRate);returnInput.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();event.stopPropagation();commitRate();$('future-return-'+stock.ticker)?.focus({preventScroll:true});}});
+      const commitRate=()=>{if(!isCurrent())return false;if(returnCommitted||!returnEdited&&returnInput.value===initialReturnInput)return false;returnCommitted=true;const value=returnInput.value.trim()===''?null:returnInput.valueAsNumber;settings.returnOverrides||={};settings.returnOverrides[stock.ticker]=futureNumber(value)!==null&&value>=-99&&value<=1000?value:null;saveFutureSettings();renderFutureStudio();return true;};
+      returnInput.addEventListener('change',commitRate);returnInput.addEventListener('blur',commitRate);returnInput.addEventListener('keydown',event=>{if(event.key==='Enter'&&isCurrent()){event.preventDefault();event.stopPropagation();commitRate();$('future-return-'+stock.ticker)?.focus({preventScroll:true});}});
       if(row.estimated&&!row.customReturn){const estimate=el('span','future-return-estimate','≈');estimate.setAttribute('aria-hidden','true');returnUnit.append(estimate);}returnUnit.append(returnInput,el('span','future-return-suffix','% growth p.a.')); basis.append(returnUnit);
       const effectiveWeight = el('span','future-card-weight'), allocationText = row.included && weightTotal > 0 && row.weight > 0 ? fmt(row.weight / weightTotal * 100,2) + '%' : row.included ? '—' : '0%'; effectiveWeight.append(el('span','',allocationText),el('span','future-allocation-suffix','allocation')); effectiveWeight.title = 'Effektive Gewichtung im aktuellen Szenario'; effectiveWeight.setAttribute('aria-label','Effektive Gewichtung: '+allocationText); rate.append(basis,effectiveWeight);
       const sourceLabel = row.customReturn ? 'Eigene Renditebasis für diese Position' : settings.source === 'manual' ? 'Eigene Renditebasis' : row.estimated ? 'Ersatzbasis · ' + fmt(row.details.sampleYears,2) + ' J Historie' : {'5y':'5 Jahre · Gesamtrendite','10y':'10 Jahre · Gesamtrendite',all:'All Time · Gesamtrendite'}[settings.source];
-      if(row.customReturn){const reset=el('button','future-card-return-reset','↺');reset.type='button';reset.setAttribute('aria-label',stock.name+' Renditebasis zurücksetzen');reset.title='Zur gewählten Renditebasis zurücksetzen';reset.addEventListener('pointerdown',event=>event.preventDefault());reset.addEventListener('mousedown',event=>event.preventDefault());reset.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();returnCommitted=true;delete settings.returnOverrides[stock.ticker];saveFutureSettings();renderFutureStudio();$('future-return-'+stock.ticker)?.focus({preventScroll:true});});basis.append(reset);}
-      rate.title = sourceLabel+'. '+(row.customReturn ? 'Eigene jährliche Gesamtrendite als Szenario für diese Position, inklusive Dividenden.' : row.period && row.period.start && row.period.end ? (row.estimated ? 'Ersatzannahme: ' + row.details.reason + ' ' : '') + 'Gesamtrenditebasis: ' + row.period.start + ' bis ' + row.period.end + ' · ' + stock.currency + (row.details && row.details.warning ? ' · ' + row.details.warning : '') : 'Eigene jährliche Gesamtrendite als Ausgangsbasis, inklusive Dividenden.'); card.append(rate);
+      if(row.customReturn){const reset=el('button','future-card-return-reset','↺');reset.type='button';reset.setAttribute('aria-label',stock.name+' Renditebasis zurücksetzen');reset.title='Zur gewählten Renditebasis zurücksetzen';reset.addEventListener('pointerdown',event=>event.preventDefault());reset.addEventListener('mousedown',event=>event.preventDefault());reset.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(!isCurrent())return;returnCommitted=true;commitActiveFutureInput();if(!isCurrent())return;delete settings.returnOverrides[stock.ticker];saveFutureSettings();renderFutureStudio();$('future-return-'+stock.ticker)?.focus({preventScroll:true});});basis.append(reset);}
+      rate.title = sourceLabel+'. '+(row.customReturn ? 'Eigene jährliche Gesamtrendite als Szenario für diese Position, inklusive Dividenden.' : row.period && row.period.start && row.period.end ? (row.estimated ? 'Ersatzannahme: ' + row.details.reason + ' ' : '') + 'Gesamtrenditebasis: ' + row.period.start + ' bis ' + row.period.end + ' · ' + stock.currency + (row.details && row.details.warning ? ' · ' + row.details.warning : '') : 'Eigene jährliche Gesamtrendite als Ausgangsbasis, inklusive Dividenden.'); rate.hidden=!editing;card.append(rate);
       if (futureUsesDividends()) {
       const metrics = el('div','future-card-metrics'), dividend = el('div','future-readonly'), growth = el('div','future-readonly');
       dividend.append(el('span','', stock.asset_type === 'etf' ? 'Ausschüttungsrendite · brutto' : 'Dividendenrendite · brutto'), el('strong','',futurePercent(row.dividendYieldPct)));
@@ -2385,13 +2431,13 @@ const PortfolioInput = (() => {
       const fields = el('div','future-card-fields future-allocation-fields'), sharesMode = settings.allocationMode === 'shares';
       const quantityLabel = el('label','',sharesMode ? 'Anzahl Shares' : 'Allocation'), quantityWrap = el('span','future-small-input'), quantity = el('input'); quantity.id='future-quantity-'+stock.ticker; quantity.type = 'number'; quantity.min = '0'; quantity.max = sharesMode ? '1000000000' : '100'; quantity.step = sharesMode ? 'any' : '0.1'; quantity.value = futureNumber(row.quantity) === null ? '' : String(Math.round(row.quantity * 1e8) / 1e8); quantity.setAttribute('aria-label',stock.name + (sharesMode ? ' Anzahl Shares' : ' Gewichtung in Prozent')); quantityWrap.append(quantity,el('span','',sharesMode ? 'Shares' : '%')); quantityLabel.append(quantityWrap);
       const initialQuantityInput=quantity.value;let quantityCommitted=false;
-      const commitQuantity=()=>{if(quantityCommitted||quantity.value===initialQuantityInput)return false;quantityCommitted=true;const parsed=quantity.value.trim()===''?null:quantity.valueAsNumber,value=futureNumber(parsed);(sharesMode?settings.shares:settings.weights)[stock.ticker]=value;if(value>0)delete settings.excluded[stock.ticker];else if(value===0)settings.excluded[stock.ticker]=true;saveFutureSettings();renderFutureStudio();return true;};
-      quantity.addEventListener('change',commitQuantity);quantity.addEventListener('blur',commitQuantity);quantity.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();event.stopPropagation();commitQuantity();$('future-quantity-'+stock.ticker)?.focus({preventScroll:true});}});
-      fields.append(quantityLabel); card.append(fields);
+      const commitQuantity=()=>{if(!isCurrent())return false;if(quantityCommitted||quantity.value===initialQuantityInput)return false;quantityCommitted=true;const parsed=quantity.value.trim()===''?null:quantity.valueAsNumber,value=futureNumber(parsed);(sharesMode?settings.shares:settings.weights)[stock.ticker]=value;if(value>0)delete settings.excluded[stock.ticker];else if(value===0)settings.excluded[stock.ticker]=true;saveFutureSettings();renderFutureStudio();return true;};
+      quantity.addEventListener('change',commitQuantity);quantity.addEventListener('blur',commitQuantity);quantity.addEventListener('keydown',event=>{if(event.key==='Enter'&&isCurrent()){event.preventDefault();event.stopPropagation();commitQuantity();$('future-quantity-'+stock.ticker)?.focus({preventScroll:true});}});
+      fields.append(quantityLabel);fields.hidden=!editing;card.append(fields);
       if (sharesMode) { const price = positive(stock.price); quantity.title = (price === null ? 'Kurs fehlt' : moneyAmount(price) + ' ' + stock.currency + ' / Share') + ' · ' + provenance(stock,'price') + (row.fx && row.fx.as_of ? ' · EUR-Wechselkurs: ' + row.fx.as_of : ''); }
       const status = el('div','future-card-status'); status.addEventListener('click',event=>event.stopPropagation());
       if (row.problem && !['quantity','return'].includes(row.problemField) && (row.included || row.quantity > 0)) { const warning = el('p','future-card-warning',row.problem); warning.title = row.problem; warning.tabIndex = 0; status.append(warning); }
-      if (!row.included) { const footer=el('div','future-card-removal'),remove=el('button','future-card-remove','Entfernen');remove.type='button';remove.setAttribute('aria-label',stock.name+' entfernen');remove.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();window.ProjectRemoval?.open(stock.ticker,remove);});footer.addEventListener('click',event=>event.stopPropagation());footer.append(remove);status.append(footer); }
+      if (!row.included) { const footer=el('div','future-card-removal'),remove=el('button','future-card-remove','Entfernen');remove.type='button';remove.setAttribute('aria-label',stock.name+' entfernen');remove.addEventListener('pointerdown',event=>event.preventDefault());remove.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(!isCurrent())return;commitActiveFutureInput();if(isCurrent()&&!futureStockAssumptions(stock,settings,portfolioId).included)window.ProjectRemoval?.open(stock.ticker,remove);});footer.addEventListener('click',event=>event.stopPropagation());footer.append(remove);status.append(footer); }
       card.append(status);
       return card;
     }
@@ -2583,7 +2629,7 @@ const PortfolioInput = (() => {
       window.ProjectRemoval?.reset();
       window.CustomDepots?.reset();window.DepotActions?.reset();
       state.projectReady=false;state.overview=false;state.portfolio='tech';state.cluster='Alle';state.search='';state.selected=null;
-      futureStudio.settings={};futureStudio.customDepots=[];futureStudio.depotMeta={};futureStudio.overviewYears=20;futureStudio.importResult=null;
+      futureStudio.settings={};futureStudio.editingCards={};futureStudio.customDepots=[];futureStudio.depotMeta={};futureStudio.overviewYears=20;futureStudio.importResult=null;
       document.querySelectorAll('[data-custom-depot]').forEach(tab=>tab.remove());for(const id of Object.keys(returnsSort))if(id.startsWith('depot-'))delete returnsSort[id];
       for(const chart of [futureStudio.chart,futureStudio.dividendChart,state.chart,...overviewState.charts])if(chart)chart.destroy();
       futureStudio.chart=null;futureStudio.dividendChart=null;state.chart=null;overviewState.charts=[];
@@ -2684,35 +2730,33 @@ const PortfolioInput = (() => {
     }
     function overviewSectorPie(sectors,title,colorFor=overviewSectorColor) {
       const ns='http://www.w3.org/2000/svg',wrap=el('div','overview-sector-pie'),svg=document.createElementNS(ns,'svg');
-      svg.setAttribute('viewBox','0 0 340 340');svg.setAttribute('role','img');svg.setAttribute('aria-label',title+' nach aktuellem Depotwert');
+      svg.setAttribute('viewBox','0 0 340 340');svg.setAttribute('role','group');svg.setAttribute('aria-label',title+' nach aktuellem Depotwert');
       const description=document.createElementNS(ns,'desc');description.textContent=sectors.map(sector=>sector.name+': '+futurePercent(sector.allocationPct)).join('; ');svg.append(description);
+      const badge=el('div','overview-sector-popover');badge.hidden=true;badge.id='sector-label-'+title.toLowerCase().replace(/[^a-z0-9]+/g,'-');badge.setAttribute('role','status');badge.setAttribute('aria-live','polite');
+      const hide=()=>{badge.hidden=true;for(const segment of svg.querySelectorAll('[aria-pressed]'))segment.setAttribute('aria-pressed','false');};
+      const show=(segment,label)=>{hide();badge.textContent=label;badge.hidden=false;segment.setAttribute('aria-pressed','true');};
+      wrap.addEventListener('focusout',event=>{if(!wrap.contains(event.relatedTarget))hide();});wrap.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();hide();}});svg.addEventListener('click',event=>{if(event.target===svg)hide();});
       let start=-Math.PI/2;
       for(const sector of sectors){
         const fraction=sector.allocationPct/100;if(fraction<=0)continue;
         const end=start+fraction*Math.PI*2,point=angle=>[170+156*Math.cos(angle),170+156*Math.sin(angle)],from=point(start),to=point(end),segment=document.createElementNS(ns,fraction>=1-1e-12?'circle':'path');
         if(segment.tagName==='circle'){segment.setAttribute('cx','170');segment.setAttribute('cy','170');segment.setAttribute('r','156');}
         else segment.setAttribute('d','M 170 170 L '+from.join(' ')+' A 156 156 0 '+(fraction>.5?1:0)+' 1 '+to.join(' ')+' Z');
-        const label=sector.name+' · '+futurePercent(sector.allocationPct),caption=document.createElementNS(ns,'title');caption.textContent=label;segment.append(caption);segment.setAttribute('fill',colorFor(sector.name));segment.setAttribute('class','overview-sector-segment');segment.setAttribute('tabindex','0');segment.setAttribute('role','img');segment.setAttribute('aria-label',label);svg.append(segment);start=end;
+        const label=sector.name+' · '+futurePercent(sector.allocationPct),caption=document.createElementNS(ns,'title');caption.textContent=label;segment.append(caption);segment.setAttribute('fill',colorFor(sector.name));segment.setAttribute('class','overview-sector-segment');segment.setAttribute('tabindex','0');segment.setAttribute('role','button');segment.setAttribute('aria-label',label);segment.setAttribute('aria-pressed','false');segment.setAttribute('aria-describedby',badge.id);segment.addEventListener('click',event=>{event.stopPropagation();show(segment,label);});segment.addEventListener('focus',()=>show(segment,label));segment.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();event.stopPropagation();show(segment,label);}});svg.append(segment);start=end;
       }
-      wrap.append(svg);return wrap;
-    }
-    function overviewCountryColor(name) {
-      const countries=['USA','Deutschland','Schweiz','Frankreich','Japan','Singapur','Taiwan','Vereinigtes Königreich','Nicht zugeordnet'];
-      const palette=['#ADCBE8','#E8B9CF','#B8DDBF','#F1D69F','#C9BCE8','#A9D9D2','#EABFAA','#D7DDA8','#C9C4D9'];
-      return palette[countries.indexOf(name)]||'#C9C4D9';
+      wrap.append(svg,badge);return wrap;
     }
     function overviewAllocationLegend(rows,title,colorFor) {
       const legend=el('ul','overview-sector-legend');legend.setAttribute('aria-label','Legende '+title);
       for(const row of rows){const item=el('li'),swatch=el('span','overview-sector-swatch'),name=el('span','overview-sector-name',row.name),allocation=el('span','overview-sector-allocation',futurePercent(row.allocationPct));swatch.style.backgroundColor=colorFor(row.name);swatch.setAttribute('aria-hidden','true');item.append(swatch,name,allocation);legend.append(item);}
       return legend;
     }
-    function overviewCountryComposition(composition,root) {
-      for(const [key,title]of [['growth','Growth'],['dividends','Value']]){
-        const group=composition[key],section=el('section','overview-sector-group overview-country-group'),heading=el('h2','overview-title',title+' · Länder');section.append(heading);section.setAttribute('aria-label',title+' nach Ländern');section.title='Unternehmenssitz bzw. ETF-Fondsdomizil, gewichtet nach aktuellem Depotwert.';
-        const countries=window.aggregateCompositionCountries(group,window.securityCountry);
-        if(!countries.length){section.append(el('p','overview-composition-empty',group.error||'Keine Positionen enthalten.'));root.append(section);continue;}
-        section.append(overviewSectorPie(countries,title+' · Länder',overviewCountryColor),overviewAllocationLegend(countries,title+' · Länder',overviewCountryColor));root.append(section);
-      }
+    function overviewValueCountries(group) {
+      const section=el('div','overview-value-countries');section.append(el('h3','','Länder'));section.title='Unternehmenssitz bzw. ETF-Fondsdomizil, gewichtet nach aktuellem Depotwert.';
+      const countries=window.aggregateCompositionCountries(group,window.securityCountry);
+      if(!countries.length){section.append(el('p','overview-composition-empty',group.error||'Keine Positionen enthalten.'));return section;}
+      const table=el('table','overview-country-table');table.setAttribute('aria-label','Länderaufteilung Value');const body=el('tbody');
+      for(const country of countries){const row=el('tr'),name=el('th','',country.name);name.scope='row';row.append(name,el('td','',futurePercent(country.allocationPct)));body.append(row);}table.append(body);section.append(table);return section;
     }
     function overviewSectorComposition(composition,root) {
       for(const [key,title,id] of [['growth','Growth','tech'],['dividends','Value','value']]){
@@ -2720,7 +2764,7 @@ const PortfolioInput = (() => {
         const order=state.data?.portfolios.find(portfolio=>portfolio.id===id)?.cluster_order||[],sectors=window.aggregateCompositionSectors(group,order,{valueSectors:key==='dividends'});
         if(!sectors.length){section.append(el('p','overview-composition-empty',group.error||'Keine Positionen enthalten.'));root.append(section);continue;}
         section.append(overviewSectorPie(sectors,title+' · Sektoren'));
-        section.append(overviewAllocationLegend(sectors,title+' · Sektoren',overviewSectorColor));root.append(section);
+        section.append(overviewAllocationLegend(sectors,title+' · Sektoren',overviewSectorColor));if(key==='dividends')section.append(overviewValueCountries(group));root.append(section);
       }
     }
     function overviewComposition(entries) {
@@ -2734,7 +2778,7 @@ const PortfolioInput = (() => {
         for(const text of ['Company','Allocation',...(key==='dividends'?['Ausschüttungsanteil']:[])])header.append(el('th','',text));thead.append(header);table.append(thead);
         const body=el('tbody');for(const position of group.positions){const tr=el('tr'),name=el('td'),identity=el('div','overview-composition-company');identity.append(companyLogo(position.ticker,'overview-composition-logo'),el('span','',position.name));name.append(identity);const allocation=el('td','',futurePercent(position.allocationPct));allocation.title='Anteil am heutigen Wert der eingeschlossenen '+(key==='growth'?'Growth-':'Dividenden-')+'Depots.';tr.append(name,allocation);if(key==='dividends'){const payout=el('td','',futurePercent(position.payoutPct));payout.title='Anteil an der aktuellen Netto-Ausschüttung aller eingeschlossenen Dividendendepots.';tr.append(payout);}body.append(tr);}table.append(body);scroll.append(table);section.append(scroll);root.append(section);
       }
-      overviewSectorComposition(composition,root);overviewCountryComposition(composition,root);
+      overviewSectorComposition(composition,root);
     }
     function overviewCharts(result,years) {
       for(const chart of overviewState.charts)chart.destroy();overviewState.charts=[];
