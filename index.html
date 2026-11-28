@@ -564,6 +564,10 @@
   .overview-sector-allocation{font-variant-numeric:tabular-nums;white-space:nowrap}
   @media(max-width:700px){.overview-sector-group{padding:16px 13px}.overview-sector-pie svg{width:280px}.overview-sector-legend{grid-template-columns:1fr;gap:8px}}
 </style>
+
+<style id="overview-equal-metric-type">
+  .overview-depot .overview-depot-value,.overview-depot dd{font-family:var(--font);font-size:12px;font-weight:500;font-style:normal;line-height:1.4;letter-spacing:normal;font-variant-numeric:tabular-nums}
+</style>
 </head>
 <body>
   <div class="shell">
@@ -727,6 +731,7 @@
   <script src="client/project-workspaces.js"></script>
   <script src="client/overview-model.js"></script>
   <script src="client/portfolio-composition.js"></script>
+  <script src="client/security-countries.js"></script>
   <script src="client/depot-actions.js"></script>
   <script src="client/custom-depots.js"></script>
   <script src="client/project-import.js"></script>
@@ -2677,7 +2682,7 @@ const PortfolioInput = (() => {
       const index=order.indexOf(name),hash=Array.from(name).reduce((value,char)=>(value*31+char.codePointAt(0))>>>0,0);
       return index>=0&&index<palette.length?palette[index]:'hsl('+((hash*137.508)%360).toFixed(1)+' 55% 78%)';
     }
-    function overviewSectorPie(sectors,title) {
+    function overviewSectorPie(sectors,title,colorFor=overviewSectorColor) {
       const ns='http://www.w3.org/2000/svg',wrap=el('div','overview-sector-pie'),svg=document.createElementNS(ns,'svg');
       svg.setAttribute('viewBox','0 0 340 340');svg.setAttribute('role','img');svg.setAttribute('aria-label',title+' nach aktuellem Depotwert');
       const description=document.createElementNS(ns,'desc');description.textContent=sectors.map(sector=>sector.name+': '+futurePercent(sector.allocationPct)).join('; ');svg.append(description);
@@ -2687,19 +2692,35 @@ const PortfolioInput = (() => {
         const end=start+fraction*Math.PI*2,point=angle=>[170+156*Math.cos(angle),170+156*Math.sin(angle)],from=point(start),to=point(end),segment=document.createElementNS(ns,fraction>=1-1e-12?'circle':'path');
         if(segment.tagName==='circle'){segment.setAttribute('cx','170');segment.setAttribute('cy','170');segment.setAttribute('r','156');}
         else segment.setAttribute('d','M 170 170 L '+from.join(' ')+' A 156 156 0 '+(fraction>.5?1:0)+' 1 '+to.join(' ')+' Z');
-        const label=sector.name+' · '+futurePercent(sector.allocationPct),caption=document.createElementNS(ns,'title');caption.textContent=label;segment.append(caption);segment.setAttribute('fill',overviewSectorColor(sector.name));segment.setAttribute('class','overview-sector-segment');segment.setAttribute('tabindex','0');segment.setAttribute('role','img');segment.setAttribute('aria-label',label);svg.append(segment);start=end;
+        const label=sector.name+' · '+futurePercent(sector.allocationPct),caption=document.createElementNS(ns,'title');caption.textContent=label;segment.append(caption);segment.setAttribute('fill',colorFor(sector.name));segment.setAttribute('class','overview-sector-segment');segment.setAttribute('tabindex','0');segment.setAttribute('role','img');segment.setAttribute('aria-label',label);svg.append(segment);start=end;
       }
       wrap.append(svg);return wrap;
+    }
+    function overviewCountryColor(name) {
+      const countries=['USA','Deutschland','Schweiz','Frankreich','Japan','Singapur','Taiwan','Vereinigtes Königreich','Nicht zugeordnet'];
+      const palette=['#ADCBE8','#E8B9CF','#B8DDBF','#F1D69F','#C9BCE8','#A9D9D2','#EABFAA','#D7DDA8','#C9C4D9'];
+      return palette[countries.indexOf(name)]||'#C9C4D9';
+    }
+    function overviewAllocationLegend(rows,title,colorFor) {
+      const legend=el('ul','overview-sector-legend');legend.setAttribute('aria-label','Legende '+title);
+      for(const row of rows){const item=el('li'),swatch=el('span','overview-sector-swatch'),name=el('span','overview-sector-name',row.name),allocation=el('span','overview-sector-allocation',futurePercent(row.allocationPct));swatch.style.backgroundColor=colorFor(row.name);swatch.setAttribute('aria-hidden','true');item.append(swatch,name,allocation);legend.append(item);}
+      return legend;
+    }
+    function overviewCountryComposition(composition,root) {
+      for(const [key,title]of [['growth','Growth'],['dividends','Value']]){
+        const group=composition[key],section=el('section','overview-sector-group overview-country-group'),heading=el('h2','overview-title',title+' · Länder');section.append(heading);section.setAttribute('aria-label',title+' nach Ländern');section.title='Unternehmenssitz bzw. ETF-Fondsdomizil, gewichtet nach aktuellem Depotwert.';
+        const countries=window.aggregateCompositionCountries(group,window.securityCountry);
+        if(!countries.length){section.append(el('p','overview-composition-empty',group.error||'Keine Positionen enthalten.'));root.append(section);continue;}
+        section.append(overviewSectorPie(countries,title+' · Länder',overviewCountryColor),overviewAllocationLegend(countries,title+' · Länder',overviewCountryColor));root.append(section);
+      }
     }
     function overviewSectorComposition(composition,root) {
       for(const [key,title,id] of [['growth','Growth','tech'],['dividends','Value','value']]){
         const group=composition[key],section=el('section','overview-sector-group'),heading=el('h2','overview-title',title+' · Sektoren');section.append(heading);section.setAttribute('aria-label',title+' nach Sektoren');
-        const order=state.data?.portfolios.find(portfolio=>portfolio.id===id)?.cluster_order||[],sectors=window.aggregateCompositionSectors(group,order);
+        const order=state.data?.portfolios.find(portfolio=>portfolio.id===id)?.cluster_order||[],sectors=window.aggregateCompositionSectors(group,order,{valueSectors:key==='dividends'});
         if(!sectors.length){section.append(el('p','overview-composition-empty',group.error||'Keine Positionen enthalten.'));root.append(section);continue;}
         section.append(overviewSectorPie(sectors,title+' · Sektoren'));
-        const legend=el('ul','overview-sector-legend');legend.setAttribute('aria-label','Legende '+title+' · Sektoren');
-        for(const sector of sectors){const item=el('li'),swatch=el('span','overview-sector-swatch'),name=el('span','overview-sector-name',sector.name),allocation=el('span','overview-sector-allocation',futurePercent(sector.allocationPct));swatch.style.backgroundColor=overviewSectorColor(sector.name);swatch.setAttribute('aria-hidden','true');item.append(swatch,name,allocation);legend.append(item);}
-        section.append(legend);root.append(section);
+        section.append(overviewAllocationLegend(sectors,title+' · Sektoren',overviewSectorColor));root.append(section);
       }
     }
     function overviewComposition(entries) {
@@ -2713,7 +2734,7 @@ const PortfolioInput = (() => {
         for(const text of ['Company','Allocation',...(key==='dividends'?['Ausschüttungsanteil']:[])])header.append(el('th','',text));thead.append(header);table.append(thead);
         const body=el('tbody');for(const position of group.positions){const tr=el('tr'),name=el('td'),identity=el('div','overview-composition-company');identity.append(companyLogo(position.ticker,'overview-composition-logo'),el('span','',position.name));name.append(identity);const allocation=el('td','',futurePercent(position.allocationPct));allocation.title='Anteil am heutigen Wert der eingeschlossenen '+(key==='growth'?'Growth-':'Dividenden-')+'Depots.';tr.append(name,allocation);if(key==='dividends'){const payout=el('td','',futurePercent(position.payoutPct));payout.title='Anteil an der aktuellen Netto-Ausschüttung aller eingeschlossenen Dividendendepots.';tr.append(payout);}body.append(tr);}table.append(body);scroll.append(table);section.append(scroll);root.append(section);
       }
-      overviewSectorComposition(composition,root);
+      overviewSectorComposition(composition,root);overviewCountryComposition(composition,root);
     }
     function overviewCharts(result,years) {
       for(const chart of overviewState.charts)chart.destroy();overviewState.charts=[];
