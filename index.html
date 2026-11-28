@@ -1063,7 +1063,7 @@
       }
       return logo;
     }
-    function projectDepotIds() { return [...['tech','value'].filter(id=>futureStudio.depotMeta?.[id]?.deleted!==true),...(futureStudio.customDepots||[]).map(item=>item.id)]; }
+    function projectDepotIds() { const custom=futureStudio.customDepots||[],dividends=new Map([['tech',false],['value',true],...custom.map(item=>[item.id,item.dividends===true])]);return [...['tech','value'].filter(id=>futureStudio.depotMeta?.[id]?.deleted!==true),...custom.map(item=>item.id)].sort((a,b)=>Number(dividends.get(a))-Number(dividends.get(b))); }
     function basePortfolio(id=state.portfolio) {
       const custom=(futureStudio.customDepots||[]).find(item=>item.id===id);
       if(custom)return {...custom,custom:true,stocks:[],cluster_order:state.data?.portfolios.find(item=>item.id===(custom.dividends?'value':'tech'))?.cluster_order||[]};
@@ -1591,6 +1591,7 @@
         tab.querySelector('.portfolio-name').textContent=depot.name;
       }
       for(const id of ['tech','value']){const tab=$('tab-'+id);if(tab){tab.hidden=!projectDepotIds().includes(id);const name=tab.querySelector('.portfolio-name');if(name)name.textContent=basePortfolio(id)?.name||(id==='tech'?'Tech Stonks':'Value Stonks');}}
+      if(nav.firstElementChild!==$('tab-overview'))nav.prepend($('tab-overview'));let anchor=$('tab-classic');for(const id of projectDepotIds().reverse()){const tab=$('tab-'+id);if(tab){if(tab.nextElementSibling!==anchor)nav.insertBefore(tab,anchor);anchor=tab;}}
       window.CustomDepots?.sync();window.DepotActions?.sync();
     }
     function syncProjectPanels() {
