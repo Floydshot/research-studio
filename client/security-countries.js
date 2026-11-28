@@ -1,0 +1,81 @@
+/* Country of the issuer's corporate headquarters; ETFs use fund domicile.
+ * Explicit security mapping: exchange, trading currency and ADR venue do not
+ * determine the country. No geographic revenue/asset exposure look-through.
+ * Primary issuer/regulatory sources checked 2026-11-28. Static classification
+ * survives market-data refreshes; unknown securities remain unclassified.
+ */
+(function (root, factory) {
+  'use strict';
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) { root.SecurityCountries = api; root.securityCountry = api.securityCountry; }
+})(typeof window !== 'undefined' ? window : null, function () {
+  'use strict';
+  const checkedAt = '2026-11-28';
+  const definition = 'Unternehmenssitz; bei ETFs Fondsdomizil. Keine Zuordnung nach Handelsplatz, Handelswährung oder Umsatzregion.';
+  const countries = Object.freeze({ US:'USA', DE:'Deutschland', CH:'Schweiz', FR:'Frankreich', JP:'Japan', SG:'Singapur', TW:'Taiwan', GB:'Vereinigtes Königreich' });
+  // [ticker, ISO 3166-1 country code, issuer, source URL, optional basis/note]
+  const rows = [
+    ['GOOGL','US','Alphabet Inc.','https://abc.xyz/investor/board-and-governance/corporate-governance-guidelines/default.aspx'],
+    ['META','US','Meta Platforms, Inc.','https://investor.atmeta.com/leadership-and-governance/default.aspx?section=contact'],
+    ['AVGO','US','Broadcom Inc.','https://www.broadcom.com/company/contact/locations'],
+    ['AMZN','US','Amazon.com, Inc.','https://ir.aboutamazon.com/faqs/default.aspx'],
+    ['NVDA','US','NVIDIA Corporation','https://www.nvidia.com/en-us/contact/'],
+    ['MSFT','US','Microsoft Corporation','https://www.microsoft.com/en-us/about/office-locations'],
+    ['NOW','US','ServiceNow, Inc.','https://www.servicenow.com/company/locations.html'],
+    ['AAPL','US','Apple Inc.','https://www.apple.com/contact/'],
+    ['AMD','US','Advanced Micro Devices, Inc.','https://www.amd.com/en/legal/privacy.html'],
+    ['ANET','US','Arista Networks, Inc.','https://www.arista.com/en/company/contact-us'],
+    ['TSM','TW','Taiwan Semiconductor Manufacturing Company Limited','https://www.tsmc.com/english/aboutTSMC/business_contacts','company_headquarters','Taiwanese issuer; the U.S.-listed ADS does not change its headquarters country.'],
+    ['PANW','US','Palo Alto Networks, Inc.','https://www.paloaltonetworks.com/about-us/locations'],
+    ['CRWD','US','CrowdStrike Holdings, Inc.','https://ir.crowdstrike.com/resources/investor-faqs/'],
+    ['NET','US','Cloudflare, Inc.','https://www.cloudflare.com/about/'],
+    ['CS.PA','FR','AXA SA','https://www.axa.com/about-us/axa-contacts'],
+    ['8630.T','JP','Sompo Holdings, Inc.','https://www.sompo-hd.com/-/media/hd/en/files/doc/pdf/company/en_corporate_brochure.pdf?la=en'],
+    ['ZURN.SW','CH','Zurich Insurance Group Ltd','https://www.zurich.com/contact-us'],
+    ['SREN.SW','CH','Swiss Re Ltd','https://www.swissre.com/dam/jcr%3Aa7e9dca5-1911-404d-bc9d-a8875ca7cab9/2025-annual-report.pdf'],
+    ['MUV2.DE','DE','Münchener Rückversicherungs-Gesellschaft AG in München','https://www.munichre.com/en/general/legal-notice.html'],
+    ['HNR1.DE','DE','Hannover Rück SE','https://www.hannover-re.com/en/imprint'],
+    ['8725.T','JP','MS&AD Insurance Group Holdings, Inc.','https://www.ms-ad-hd.com/en/index/report-material/report-material5132343357219421879/main/0/link/MSAD2024_E.pdf'],
+    ['ALV.DE','DE','Allianz SE','https://www.allianz.com/en/about-us/company/contact.html'],
+    ['8766.T','JP','Tokio Marine Holdings, Inc.','https://www.tokiomarinehd.com/en/company/information/'],
+    ['D05.SI','SG','DBS Group Holdings Ltd','https://links.sgx.com/1.0.0/corporate-information/991'],
+    ['SLHN.SW','CH','Swiss Life Holding Ltd','https://www.swisslife.com/en/home/investors/faq.html'],
+    ['GS','US','The Goldman Sachs Group, Inc.','https://www.goldmansachs.com/investor-relations/contacts'],
+    ['JPM','US','JPMorgan Chase & Co.','https://www.jpmorganchase.com/content/dam/jpmc/jpmorgan-chase-and-co/investor-relations/documents/annualreport-2025.pdf'],
+    ['MS','US','Morgan Stanley','https://www.morganstanley.com/contact-us'],
+    ['AFL','US','Aflac Incorporated','https://careers.aflac.com/content/Aflac-Locations/?locale=en_US'],
+    ['JEPQ','US','JPMorgan Nasdaq Equity Premium Income ETF','https://www.sec.gov/Archives/edgar/data/1485894/000119312526425282/d379738d485bpos.htm','fund_domicile','U.S. JEPQ, ISIN US46654Q2030, a series of J.P. Morgan Exchange-Traded Fund Trust, a Delaware statutory trust; not the Canadian fund or Irish UCITS ETF.'],
+    ['ADS.DE','DE','adidas AG','https://www.adidas-group.com/de/uber-uns/hauptsitze'],
+    ['VOW3.DE','DE','Volkswagen AG','https://www.volkswagen-group.com/de/impressum-15695'],
+    ['JNJ','US','Johnson & Johnson','https://www.jnj.com/download/johnson-johnson-2025-annual-report'],
+    ['MTX.DE','DE','MTU Aero Engines AG','https://www.mtu.de/about-us/mtu-worldwide/mtu-aero-engines/'],
+    ['SAP.DE','DE','SAP SE','https://www.sap.com/about/company/corporate-factsheet.html'],
+    ['BMW.DE','DE','Bayerische Motoren Werke AG','https://www.bmwgroup.com/en/general/impressum.html'],
+    ['KO','US','The Coca-Cola Company','https://investors.coca-colacompany.com/filings-reports/annual-filings-10-k/content/0001628280-26-010047/ko-20251231.htm'],
+    ['JUN3.DE','DE','Jungheinrich AG','https://www.jungheinrich.com/impressum-12324'],
+    ['DTE.DE','DE','Deutsche Telekom AG','https://www.telekom.com/de/allgemein/impressum'],
+    ['DBK.DE','DE','Deutsche Bank AG','https://www.db.com/imprint?language_id=3'],
+    ['BAS.DE','DE','BASF SE','https://www.basf.com/global/en/investors/basf-at-a-glance/corporate-governance/statutes'],
+    ['EOAN.DE','DE','E.ON SE','https://annualreport.eon.com/content/dam/eon-annualreport/documents/en/GB24-gesamt-EN_final.pdf'],
+    ['CBK.DE','DE','Commerzbank AG','https://www.commerzbank.com/portal/en/cb/se/firmenkunden/footer-22/impressum-22/impressum_27.html'],
+    ['DTG.DE','DE','Daimler Truck Holding AG','https://www.daimlertruck.com/anbieter-rechtliche-hinweise'],
+    ['DHL.DE','DE','DHL AG','https://group.dhl.com/en/about-us/the-group/headquarters.html'],
+    ['RIO','GB','Rio Tinto plc','https://www.riotinto.com/utility/contact/offices','company_headquarters','RIO represents Rio Tinto plc with its head office in London, United Kingdom; Rio Tinto Limited is the separately incorporated Australian DLC entity.'],
+    ['MAIN','US','Main Street Capital Corporation','https://www.mainstcapital.com/contact'],
+    ['ARCC','US','Ares Capital Corporation','https://www.sec.gov/Archives/edgar/data/1287750/000162828026020560/arcc-20251231.htm'],
+    ['O','US','Realty Income Corporation','https://www.realtyincome.com/sites/realty-income/files/2026-02/q4-realty-income-12-31-25-10k.pdf'],
+    ['TTE.PA','FR','TotalEnergies SE','https://totalenergies.com/legal']
+  ];
+  const metadata = Object.freeze(Object.fromEntries(rows.map(([ticker,country_code,issuer,source_url,basis='company_headquarters',note]) => [ticker,Object.freeze({
+    ticker,issuer,country_code,country:countries[country_code],basis,source_url,source_urls:Object.freeze([source_url]),checked_at:checkedAt,...(note?{note}:{})
+  })])));
+  const unknown = Object.freeze({country_code:null,country:'Nicht zugeordnet',basis:'unclassified',source_urls:Object.freeze([])});
+  function countryInfo(stock) {
+    const raw = typeof stock === 'string' ? stock : stock && typeof stock === 'object' ? stock.ticker : null;
+    const ticker = typeof raw === 'string' ? raw.trim().toUpperCase() : '';
+    return Object.prototype.hasOwnProperty.call(metadata,ticker) ? metadata[ticker] : unknown;
+  }
+  function securityCountry(stock) { return countryInfo(stock).country; }
+  return Object.freeze({checkedAt,definition,metadata,countries,countryInfo,securityCountry});
+});
