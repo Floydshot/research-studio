@@ -2672,10 +2672,10 @@ const PortfolioInput = (() => {
       }
     }
     function overviewSectorColor(name) {
-      const palette=['#ADCBE8','#E8B9CF','#B8DDBF','#C9BCE8','#F1D69F','#A9D9D2','#EABFAA','#C3CFEF','#D7DDA8','#DBBDDA','#B5D8E6','#F0C4C0','#C3D4BC','#C9C4D9','#E8CEB6','#B4D4D0','#D7C4E9','#E6DCAA','#AFC7DA','#D9BDB6'];
-      const order=[...new Set((state.data?.portfolios||[]).flatMap(portfolio=>portfolio.cluster_order||[]))];
+      const palette=['#ADCBE8','#E8B9CF','#B8DDBF','#C9BCE8','#F1D69F','#A9D9D2','#EABFAA','#C3CFEF','#D7DDA8','#DBBDDA','#B5D8E6','#F0C4C0','#C3D4BC','#C9C4D9','#E8CEB6','#B4D4D0','#D7C4E9','#E6DCAA','#AFC7DA','#D9BDB6','#DCE6B4','#C8DBEA','#E4B1C4','#F2C79C'];
+      const order=[...new Set([...(state.data?.portfolios||[]).flatMap(portfolio=>portfolio.cluster_order||[]),...futureCatalog().map(stock=>stock.cluster).filter(Boolean)])];
       const index=order.indexOf(name),hash=Array.from(name).reduce((value,char)=>(value*31+char.codePointAt(0))>>>0,0);
-      return palette[(index<0?order.length+hash:index)%palette.length];
+      return index>=0&&index<palette.length?palette[index]:'hsl('+((hash*137.508)%360).toFixed(1)+' 55% 78%)';
     }
     function overviewSectorPie(sectors,title) {
       const ns='http://www.w3.org/2000/svg',wrap=el('div','overview-sector-pie'),svg=document.createElementNS(ns,'svg');
