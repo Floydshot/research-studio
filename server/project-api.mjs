@@ -11,7 +11,7 @@ import { handleStockRequests } from './stock-requests.mjs';
  * Regional Sites secrets use SECRET_<NAME>.get(); their presence takes
  * precedence and an unavailable regional binding always fails closed.
  *
- * PUT /api/projects/:project/state accepts {settings:{tech,value,overview?,customDepots?}} and requires
+ * PUT /api/projects/:project/state accepts {settings:{tech,value,overview?,customDepots?,depotMeta?}} and requires
  * If-Match: <revision>. Numeric nulls are allowed as unfinished input drafts.
  * Public market data and the public Open Projects scenario are not stored here.
  */
@@ -25,7 +25,8 @@ const MAX_ATTEMPTS = 5;
 const TICKER = /^[A-Za-z0-9.^=-]{1,24}$/;
 const CUSTOM_DEPOT_ID = /^depot-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const CUSTOM_DEPOT_KEYS = new Set(['id', 'name', 'dividends', 'settings']);
-const RESERVED_DEPOT_NAMES = new Set(['tech stonks', 'value stonks', 'overview', 'a24']);
+const RESERVED_DEPOT_NAMES = new Set(['overview', 'a24']);
+const BUILTIN_DEPOT_NAMES = Object.freeze({ tech: 'Tech Stonks', value: 'Value Stonks' });
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const PRIVATE_PROJECTS = new Set(['floyd', 'ts']);
 const INITIAL_SETTINGS = '{"tech":{},"value":{}}';
@@ -149,6 +150,28 @@ function plainObject(value) { return value !== null && typeof value === 'object'
 function inputError() { throw new ApiError(400, 'Bitte Portfolio-Eingaben anpassen.'); }
 function numeric(value, minimum, maximum) { return value === null || typeof value === 'number' && Number.isFinite(value) && value >= minimum && value <= maximum; }
 
+function normalizedDepotName(value) {
+  if (typeof value !== 'string' || /[\p{Cc}\p{Cf}\p{Cs}<>]/u.test(value)) inputError();
+  const name = value.normalize('NFKC').trim().replace(/\s+/gu, ' ');
+  if (!name || [...name].length > 48) inputError();
+  return name;
+}
+
+function sanitizeDepotMeta(input) {
+  if (!plainObject(input) || Object.keys(input).some(key => !Object.prototype.hasOwnProperty.call(BUILTIN_DEPOT_NAMES, key))) inputError();
+  const result = {};
+  for (const [id, meta] of Object.entries(input)) {
+    if (!plainObject(meta) || Object.keys(meta).some(key => !['name', 'deleted'].includes(key))) inputError();
+    result[id] = {};
+    if (meta.name !== undefined) result[id].name = normalizedDepotName(meta.name);
+    if (meta.deleted !== undefined) {
+      if (typeof meta.deleted !== 'boolean') inputError();
+      result[id].deleted = meta.deleted;
+    }
+  }
+  return result;
+}
+
 function sanitizeScenario(input) {
   if (!plainObject(input)) inputError();
   const result = {};
@@ -182,7 +205,7 @@ function sanitizeScenario(input) {
   return result;
 }
 
-export function sanitizeProjectSettings(input) {
+export function sanitizeProjectSettings(input, existingMetadata = {}) {
   if (!plainObject(input)) inputError();
   for (const key of Object.keys(input)) if (FORBIDDEN_KEYS.has(key)) inputError();
   // An explicit allowlist prevents settings from another project or A24 being
@@ -192,19 +215,34 @@ export function sanitizeProjectSettings(input) {
     if (!plainObject(input.overview) || ![5, 10, 15, 20, 30].includes(input.overview.years)) inputError();
     result.overview = { years: input.overview.years };
   }
+  if (input.depotMeta !== undefined) result.depotMeta = sanitizeDepotMeta(input.depotMeta);
+  const effectiveMeta = result.depotMeta || sanitizeDepotMeta(existingMetadata.depotMeta || {});
+  const names = new Set(RESERVED_DEPOT_NAMES);
+  for (const [id, fallback] of Object.entries(BUILTIN_DEPOT_NAMES)) {
+    // Deleted built-ins still own their names, so restoring a depot cannot
+    // introduce ambiguous navigation labels later.
+    const normalizedName = (effectiveMeta[id]?.name || fallback).toLocaleLowerCase('de-DE');
+    if (names.has(normalizedName)) inputError();
+    names.add(normalizedName);
+  }
   if (input.customDepots !== undefined) {
     if (!Array.isArray(input.customDepots) || input.customDepots.length > 20) inputError();
-    const ids = new Set(), names = new Set(RESERVED_DEPOT_NAMES);
+    const ids = new Set();
     result.customDepots = input.customDepots.map(depot => {
       if (!plainObject(depot) || Object.keys(depot).some(key => !CUSTOM_DEPOT_KEYS.has(key))) inputError();
       if (typeof depot.id !== 'string' || !CUSTOM_DEPOT_ID.test(depot.id) || ids.has(depot.id)) inputError();
-      if (typeof depot.name !== 'string' || /[\p{Cc}\p{Cf}\p{Cs}<>]/u.test(depot.name)) inputError();
-      const name = depot.name.normalize('NFKC').trim().replace(/\s+/gu, ' ');
+      const name = normalizedDepotName(depot.name);
       const normalizedName = name.toLocaleLowerCase('de-DE');
-      if (!name || [...name].length > 48 || names.has(normalizedName) || typeof depot.dividends !== 'boolean') inputError();
+      if (names.has(normalizedName) || typeof depot.dividends !== 'boolean') inputError();
       ids.add(depot.id); names.add(normalizedName);
       return { id: depot.id, name, dividends: depot.dividends, settings: sanitizeScenario(depot.settings) };
     });
+  } else {
+    for (const value of existingMetadata.customDepotNames || []) {
+      const normalizedName = normalizedDepotName(value).toLocaleLowerCase('de-DE');
+      if (names.has(normalizedName)) inputError();
+      names.add(normalizedName);
+    }
   }
   return result;
 }
@@ -353,7 +391,20 @@ export async function handleProjectApi(request, env) {
     if (!Number.isSafeInteger(expected) || expected < 0) throw new ApiError(428, 'Bitte Projekt neu laden.');
     const body = await readJson(request, MAX_SETTINGS_BODY_BYTES);
     if (!plainObject(body)) inputError();
-    const settings = sanitizeProjectSettings(body.settings);
+    if (!plainObject(body.settings)) inputError();
+    const depotMetaProvided = Object.prototype.hasOwnProperty.call(body.settings, 'depotMeta');
+    const customDepotsProvided = Object.prototype.hasOwnProperty.call(body.settings, 'customDepots');
+    let existingMetadata;
+    if (!depotMetaProvided || !customDepotsProvided) {
+      // Name validation needs only depot labels/flags, never shares, weights or
+      // other saved scenario inputs. The final CAS still decides the write.
+      const row = await env.DB.prepare(`SELECT json_extract(settings,'$.depotMeta') AS depot_meta,
+        (SELECT json_group_array(json_extract(value,'$.name')) FROM json_each(project_states.settings,'$.customDepots')) AS custom_names
+        FROM project_states WHERE project=? AND revision=?`).bind(project, expected).first();
+      if (!row) throw new ApiError(409, 'Projekt wurde inzwischen geändert. Bitte neu laden.');
+      existingMetadata = { depotMeta: JSON.parse(row.depot_meta || '{}'), customDepotNames: JSON.parse(row.custom_names || '[]') };
+    }
+    const settings = sanitizeProjectSettings(body.settings, existingMetadata);
     // Missing persisted maps identify an older client. Preserve the current maps
     // inside the same CAS UPDATE rather than reading then merging in JavaScript.
     // An explicitly supplied map (including {}) deliberately replaces its map.
@@ -363,8 +414,8 @@ export async function handleProjectApi(request, env) {
     const valueReturnsProvided = plainObject(body.settings.value) && Object.prototype.hasOwnProperty.call(body.settings.value, 'returnOverrides');
     const techOverviewProvided = plainObject(body.settings.tech) && Object.prototype.hasOwnProperty.call(body.settings.tech, 'includeInOverview');
     const valueOverviewProvided = plainObject(body.settings.value) && Object.prototype.hasOwnProperty.call(body.settings.value, 'includeInOverview');
-    const customDepotsProvided = Object.prototype.hasOwnProperty.call(body.settings, 'customDepots');
-    const update = await env.DB.prepare(`UPDATE project_states SET settings=json_set(?,
+    const update = await env.DB.prepare(`UPDATE project_states SET settings=json_set(
+      json_patch(?,CASE WHEN ? THEN '{}' WHEN json_type(settings,'$.depotMeta')='object' THEN json_object('depotMeta',json_extract(settings,'$.depotMeta')) ELSE '{}' END),
       '$.tech.removed',json(CASE WHEN ? THEN ? ELSE COALESCE(json_extract(settings,'$.tech.removed'),'{}') END),
       '$.value.removed',json(CASE WHEN ? THEN ? ELSE COALESCE(json_extract(settings,'$.value.removed'),'{}') END),
       '$.tech.returnOverrides',json(CASE WHEN ? THEN ? ELSE COALESCE(json_extract(settings,'$.tech.returnOverrides'),'{}') END),
@@ -373,7 +424,7 @@ export async function handleProjectApi(request, env) {
       '$.value.includeInOverview',json(CASE WHEN ? THEN ? WHEN json_type(settings,'$.value.includeInOverview')='false' THEN 'false' ELSE 'true' END),
       '$.customDepots',json(CASE WHEN ? THEN ? ELSE COALESCE(json_extract(settings,'$.customDepots'),'[]') END)
       ),revision=revision+1,updated_at=? WHERE project=? AND revision=? RETURNING revision,settings`).bind(
-      JSON.stringify(settings), techRemovedProvided ? 1 : 0, JSON.stringify(settings.tech.removed || {}),
+      JSON.stringify(settings), depotMetaProvided ? 1 : 0, techRemovedProvided ? 1 : 0, JSON.stringify(settings.tech.removed || {}),
       valueRemovedProvided ? 1 : 0, JSON.stringify(settings.value.removed || {}),
       techReturnsProvided ? 1 : 0, JSON.stringify(settings.tech.returnOverrides || {}),
       valueReturnsProvided ? 1 : 0, JSON.stringify(settings.value.returnOverrides || {}),
