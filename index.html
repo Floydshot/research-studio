@@ -541,11 +541,6 @@
   .overview-depot .future-depot-options{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:18px;row-gap:6px;min-height:24px;margin-top:auto}
   .overview-depot .future-check{font-size:10px;line-height:1.4;margin:0}
   .overview-depot .overview-error{font-size:10px;margin:7px 0 0}
-  .overview-composition-pie{display:flex;justify-content:center;margin:2px 0 20px}
-  .overview-composition-pie svg{display:block;width:200px;max-width:100%;height:auto;overflow:visible}
-  .overview-composition-segment{stroke:var(--surface);stroke-width:1;transition:opacity .15s}
-  .overview-composition-segment:hover,.overview-composition-segment:focus{opacity:.8;outline:none;stroke:var(--text);stroke-width:2}
-  .overview-composition-swatch{display:block;flex:none;width:7px;height:7px;border-radius:50%}
   @container(max-width:480px){.overview-depot-metrics{grid-template-columns:1fr 1fr 1.5fr;row-gap:10px}.overview-depot-value{grid-column:1/-1}}
   @media(max-width:700px){
     .overview-depots{grid-template-columns:1fr}
@@ -553,7 +548,6 @@
     .overview-depot-value{font-size:19px}
     .overview-depot dt{min-height:28px}
     .overview-depot .future-depot-options{min-height:42px;column-gap:12px}
-    .overview-composition-pie svg{width:180px}
   }
 </style>
 </head>
@@ -2663,24 +2657,6 @@ const PortfolioInput = (() => {
         if(entry.result.error&&entry.includeInOverview)card.append(el('p','overview-error',entry.result.error));columns[Number(entry.dividends)].append(card);
       }
     }
-    function overviewCompositionColor(index) {
-      const palette=['#326fa8','#82a8d2','#4d87bd','#b0c9e2','#1f5183','#6895c2','#99b4d6','#59718f','#c8d8e9','#7384a6','#436191','#a5b6ca','#294466','#8b9cbb'];
-      return palette[index%palette.length];
-    }
-    function overviewCompositionPie(group,title) {
-      const ns='http://www.w3.org/2000/svg',wrap=el('div','overview-composition-pie'),svg=document.createElementNS(ns,'svg');
-      svg.setAttribute('viewBox','0 0 220 220');svg.setAttribute('role','img');svg.setAttribute('aria-label','Zusammensetzung '+title+' nach aktuellem Depotwert');
-      const description=document.createElementNS(ns,'desc');description.textContent=group.positions.map(position=>position.name+': '+futurePercent(position.allocationPct)).join('; ');svg.append(description);
-      let start=-Math.PI/2;
-      for(const [index,position] of group.positions.entries()){
-        const fraction=position.allocationPct/100;if(fraction<=0)continue;
-        const end=start+fraction*Math.PI*2,point=angle=>[110+98*Math.cos(angle),110+98*Math.sin(angle)],from=point(start),to=point(end),segment=document.createElementNS(ns,fraction>=1-1e-12?'circle':'path');
-        if(segment.tagName==='circle'){segment.setAttribute('cx','110');segment.setAttribute('cy','110');segment.setAttribute('r','98');}
-        else segment.setAttribute('d','M 110 110 L '+from.join(' ')+' A 98 98 0 '+(fraction>.5?1:0)+' 1 '+to.join(' ')+' Z');
-        const label=position.name+' · '+futurePercent(position.allocationPct),caption=document.createElementNS(ns,'title');caption.textContent=label;segment.append(caption);segment.setAttribute('fill',overviewCompositionColor(index));segment.setAttribute('class','overview-composition-segment');segment.setAttribute('tabindex','0');segment.setAttribute('role','img');segment.setAttribute('aria-label',label);svg.append(segment);start=end;
-      }
-      wrap.append(svg);return wrap;
-    }
     function overviewComposition(entries) {
       const root=$('overview-composition');root.replaceChildren();
       const composition=window.aggregateComposition(entries);
@@ -2688,10 +2664,9 @@ const PortfolioInput = (() => {
         const group=composition[key],section=el('section','overview-composition-group'),head=el('div','overview-composition-heading');head.append(el('h2','overview-title',title),el('span','overview-composition-total',group.error?'—':futureMoney(group.totalValue,false)));section.append(head);
         if(group.error){section.append(el('p','overview-error',group.error));root.append(section);continue;}
         if(!group.positions.length){section.append(el('p','overview-composition-empty','Keine Positionen enthalten.'));root.append(section);continue;}
-        const pie=overviewCompositionPie(group,title);section.append(pie);
         const scroll=el('div','overview-composition-scroll'),table=el('table','overview-composition-table'),thead=el('thead'),header=el('tr');
         for(const text of ['Company','Allocation',...(key==='dividends'?['Ausschüttungsanteil']:[])])header.append(el('th','',text));thead.append(header);table.append(thead);
-        const body=el('tbody');for(const [index,position] of group.positions.entries()){const tr=el('tr'),name=el('td'),identity=el('div','overview-composition-company'),swatch=el('span','overview-composition-swatch');swatch.style.backgroundColor=overviewCompositionColor(index);swatch.setAttribute('aria-hidden','true');identity.append(swatch,companyLogo(position.ticker,'overview-composition-logo'),el('span','',position.name));name.append(identity);const allocation=el('td','',futurePercent(position.allocationPct));allocation.title='Anteil am heutigen Wert der eingeschlossenen '+(key==='growth'?'Growth-':'Dividenden-')+'Depots.';tr.append(name,allocation);if(key==='dividends'){const payout=el('td','',futurePercent(position.payoutPct));payout.title='Anteil an der aktuellen Netto-Ausschüttung aller eingeschlossenen Dividendendepots.';tr.append(payout);}body.append(tr);}table.append(body);scroll.append(table);section.append(scroll);root.append(section);
+        const body=el('tbody');for(const position of group.positions){const tr=el('tr'),name=el('td'),identity=el('div','overview-composition-company');identity.append(companyLogo(position.ticker,'overview-composition-logo'),el('span','',position.name));name.append(identity);const allocation=el('td','',futurePercent(position.allocationPct));allocation.title='Anteil am heutigen Wert der eingeschlossenen '+(key==='growth'?'Growth-':'Dividenden-')+'Depots.';tr.append(name,allocation);if(key==='dividends'){const payout=el('td','',futurePercent(position.payoutPct));payout.title='Anteil an der aktuellen Netto-Ausschüttung aller eingeschlossenen Dividendendepots.';tr.append(payout);}body.append(tr);}table.append(body);scroll.append(table);section.append(scroll);root.append(section);
       }
     }
     function overviewCharts(result,years) {
