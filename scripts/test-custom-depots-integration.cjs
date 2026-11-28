@@ -123,7 +123,7 @@ const json = source => JSON.parse(run('JSON.stringify(' + source + ')'));
 const beforePublic = json('state.data');
 
 run('loadFutureSettings(supplied)');
-eq(json('projectDepotIds()'), ['tech', 'value', growthId, dividendId]);
+eq(json('projectDepotIds()'), ['tech', growthId, 'value', dividendId], 'Growth depots precede dividend depots');
 eq(json('futureStudio.customDepots'), saved.customDepots.map(({ settings, ...metadata }) => metadata));
 eq(run('futureSettings("tech").includeInOverview'), false);
 eq(run(`futureSettings('${growthId}').includeInOverview`), false);
