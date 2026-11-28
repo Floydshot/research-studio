@@ -1,0 +1,102 @@
+/* Current EUR composition by depot type. No DOM, network or portfolio writes. */
+function aggregateComposition(entries) {
+  const finite = value => typeof value === 'number' && Number.isFinite(value);
+  const compare = (a,b) => a === b ? 0 : a < b ? -1 : 1;
+  const netFactor = 1 - .26375;
+  const createGroup = kind => ({kind,totalValue:0,annualNet:0,depotCount:0,companyCount:0,positions:[],empty:true});
+  const result = {growth:createGroup('growth'),dividends:createGroup('dividends')};
+  const totals = {growth:new Map(),dividends:new Map()};
+  const failures = {growth:new Map(),dividends:new Map()};
+  const reject = (kind,id,name) => failures[kind].set(id,name || id);
+  const rejectAll = () => {
+    for (const kind of ['growth','dividends']) {
+      result[kind] = {...createGroup(kind),totalValue:null,annualNet:null,empty:false,
+        error:'Bitte Depots anpassen',invalidPortfolios:[]};
+    }
+    return result;
+  };
+  if (!Array.isArray(entries) || entries.length > 22) return rejectAll();
+  const included = entries.filter(entry => entry?.includeInOverview !== false && entry?.settings?.includeInOverview !== false)
+    .sort((a,b)=>compare(typeof a?.id==='string'?a.id:'',typeof b?.id==='string'?b.id:''));
+  const ids = new Set();
+  for (const entry of included) {
+    if (!entry || typeof entry.id !== 'string' || !entry.id.trim() || ids.has(entry.id)
+        || typeof entry.dividends !== 'boolean') return rejectAll();
+    ids.add(entry.id);
+    const kind = entry.dividends ? 'dividends' : 'growth', group = result[kind];
+    group.depotCount++;
+    const initial = Object.prototype.hasOwnProperty.call(entry,'currentValue') ? entry.currentValue : entry.result?.initial;
+    if (entry.includeInOverview !== undefined && typeof entry.includeInOverview !== 'boolean'
+        || entry.settings?.includeInOverview !== undefined && typeof entry.settings.includeInOverview !== 'boolean'
+        || !finite(initial) || initial < 0
+        || !Array.isArray(entry.rows)) {
+      reject(kind,entry.id,entry.name); continue;
+    }
+    const active = [];
+    let valid = true;
+    for (const row of entry.rows) {
+      if (!row || typeof row !== 'object' || Array.isArray(row)) { valid=false; break; }
+      if (row.included !== true) continue;
+      if (!finite(row.weight) || row.weight < 0) { valid=false; break; }
+      if (row.weight === 0) continue;
+      // Missing future growth/return assumptions do not invalidate holdings
+      // today; only current allocation and, for income, observed yield matter.
+      const symbol = row.stock?.ticker ?? row.ticker ?? row.id;
+      if (typeof symbol !== 'string') { valid=false; break; }
+      const ticker = symbol.trim().toUpperCase();
+      if (!/^[A-Z0-9.^=-]{1,24}$/.test(ticker)
+          || row.stock?.ticker !== undefined && row.ticker !== undefined
+             && String(row.stock.ticker).trim().toUpperCase() !== String(row.ticker).trim().toUpperCase()
+          || entry.dividends && (!finite(row.dividendYieldPct) || row.dividendYieldPct < 0 || row.dividendYieldPct > 100)) {
+        valid=false; break;
+      }
+      const name = typeof row.stock?.name === 'string' && row.stock.name.trim() ? row.stock.name.trim()
+        : typeof row.name === 'string' && row.name.trim() ? row.name.trim() : ticker;
+      active.push({ticker,name,stock:row.stock,weight:row.weight,dividendYieldPct:entry.dividends?row.dividendYieldPct:0});
+    }
+    if (!valid || initial > 0 && !active.length) { reject(kind,entry.id,entry.name); continue; }
+    if (!active.length) continue;
+    active.sort((a,b)=>compare(a.ticker,b.ticker)||compare(a.name,b.name)||compare(a.weight,b.weight)||compare(a.dividendYieldPct,b.dividendYieldPct));
+    // In Shares mode the UI has already converted position values and the
+    // depot's initial total to EUR. Normalize those same weights exactly once.
+    const maxWeight = Math.max(...active.map(row=>row.weight));
+    const scaledWeight = active.reduce((sum,row)=>sum+row.weight/maxWeight,0);
+    if (!finite(scaledWeight) || scaledWeight <= 0) { reject(kind,entry.id,entry.name); continue; }
+    for (const row of active) {
+      const value = initial * (row.weight/maxWeight/scaledWeight);
+      const annualNet = entry.dividends ? value * (row.dividendYieldPct/100) * netFactor : 0;
+      if (!finite(value) || !finite(annualNet)) { reject(kind,entry.id,entry.name); break; }
+      // Planned positions with no current capital are not current holdings.
+      if (value === 0) continue;
+      const previous = totals[kind].get(row.ticker);
+      if (previous) {
+        previous.value += value;
+        previous.annualNet += annualNet;
+        // A deterministic representative name also makes reversed depot input
+        // order produce the same displayed company name.
+        if (compare(row.name,previous.name) < 0) { previous.name=row.name; previous.stock=row.stock; }
+      } else totals[kind].set(row.ticker,{ticker:row.ticker,name:row.name,stock:row.stock,value,annualNet});
+    }
+  }
+  for (const kind of ['growth','dividends']) {
+    const group = result[kind], positions = [...totals[kind].values()];
+    const totalValue = positions.reduce((sum,position)=>sum+position.value,0);
+    const annualNet = positions.reduce((sum,position)=>sum+position.annualNet,0);
+    if (!finite(totalValue) || !finite(annualNet) || positions.some(position=>!finite(position.value)||!finite(position.annualNet))) reject(kind,'','');
+    if (failures[kind].size) {
+      const invalid = [...failures[kind]].sort(([a],[b])=>compare(a,b));
+      result[kind] = {...group,totalValue:null,annualNet:null,companyCount:0,positions:[],empty:false,
+        error:invalid.length === 1 && invalid[0][1] ? 'Bitte '+invalid[0][1]+' anpassen' : 'Bitte Depots anpassen',
+        invalidPortfolios:invalid.map(([id])=>id).filter(Boolean)};
+      continue;
+    }
+    group.totalValue=totalValue; group.annualNet=annualNet;
+    group.positions=positions.sort((a,b)=>b.value-a.value||compare(a.name,b.name)||compare(a.ticker,b.ticker))
+      .map(position=>({...position,allocationPct:totalValue>0?position.value/totalValue*100:0,payoutPct:annualNet>0?position.annualNet/annualNet*100:0}));
+    group.companyCount=positions.length;
+    group.empty=positions.length===0;
+  }
+  return result;
+}
+if (typeof window !== 'undefined') window.aggregateComposition=aggregateComposition;
+if (typeof module !== 'undefined') module.exports={aggregateComposition};
