@@ -98,5 +98,45 @@ function aggregateComposition(entries) {
   }
   return result;
 }
-if (typeof window !== 'undefined') window.aggregateComposition=aggregateComposition;
-if (typeof module !== 'undefined') module.exports={aggregateComposition};
+
+/* Sector totals use today's already-converted EUR holdings and net payouts.
+ * No prices, forecast values, taxes or company allocations are recomputed. */
+function aggregateCompositionSectors(group, preferredOrder=[]) {
+  const finite = value => typeof value === 'number' && Number.isFinite(value);
+  const compare = (a,b) => a === b ? 0 : a < b ? -1 : 1;
+  const normalize = value => typeof value === 'string' ? value.normalize('NFKC').trim() : '';
+  if (!group || group.error || group.empty === true || !Array.isArray(group.positions)
+      || !finite(group.totalValue) || group.totalValue < 0 || !finite(group.annualNet) || group.annualNet < 0) return [];
+  const sectors = new Map();
+  let totalValue=0, totalNet=0;
+  for (const [index,position] of group.positions.entries()) {
+    if (!position || !finite(position.value) || position.value < 0
+        || !finite(position.annualNet) || position.annualNet < 0
+        || position.value === 0 && position.annualNet !== 0) return [];
+    if (position.value === 0) continue;
+    const name = normalize(position.stock?.cluster) || 'Sonstige';
+    const sector = sectors.get(name) || {name,value:0,annualNet:0,companies:new Set()};
+    sector.value+=position.value;
+    sector.annualNet+=position.annualNet;
+    sector.companies.add(normalize(position.ticker).toUpperCase() || 'position:'+index);
+    sectors.set(name,sector);
+    totalValue+=position.value; totalNet+=position.annualNet;
+  }
+  const agrees = (actual,expected) => Math.abs(actual-expected) <= 1e-8 + 1e-12*Math.max(Math.abs(actual),Math.abs(expected));
+  if (!finite(totalValue) || !finite(totalNet) || !agrees(totalValue,group.totalValue) || !agrees(totalNet,group.annualNet)
+      || [...sectors.values()].some(sector=>!finite(sector.value)||!finite(sector.annualNet))) return [];
+  const order = new Map();
+  if (Array.isArray(preferredOrder)) for (const raw of preferredOrder) {
+    const name=normalize(raw);
+    if (name && !order.has(name)) order.set(name,order.size);
+  }
+  return [...sectors.values()]
+    .sort((a,b)=>(order.get(a.name)??Infinity)-(order.get(b.name)??Infinity)||b.value-a.value||compare(a.name,b.name))
+    .map(sector=>({name:sector.name,value:sector.value,allocationPct:totalValue>0?sector.value/totalValue*100:0,
+      annualNet:sector.annualNet,payoutPct:totalNet>0?sector.annualNet/totalNet*100:0,companyCount:sector.companies.size}));
+}
+if (typeof window !== 'undefined') {
+  window.aggregateComposition=aggregateComposition;
+  window.aggregateCompositionSectors=aggregateCompositionSectors;
+}
+if (typeof module !== 'undefined') module.exports={aggregateComposition,aggregateCompositionSectors};
