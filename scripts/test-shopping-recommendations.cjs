@@ -108,7 +108,7 @@ const dip = expectKey(stock({ forward_pe: 27, tranche_key: 'dip' }), 'dip', 'fre
 eq(dip.label, 'Bei Rücksetzer nachkaufen');
 eq(dip.color, 'sky');
 const watch = expectKey(stock({ forward_pe: 35, tranche_key: 'watch' }), 'watch', 'fresh watch tranche is restored');
-eq(watch.label, 'Abwarten');
+eq(watch.label, 'Hold');
 eq(watch.color, 'amber');
 // Compatibility: older feeds without a derived tranche still use the existing
 // Tech/Value policy rather than losing a valid classification.
@@ -237,4 +237,48 @@ for (const stamp of [null, '2026-11-20T21:00:00Z', '2026-11-27T21:00:00Z', '2026
   unavailable(candidate, 'TSM technical observation must be valid and recent: ' + stamp);
 }
 
-console.log('PASS', checks, 'actual shopping recommendation checks: existing policy, current batch, per-field provenance, personal screen integrity and neutral special cases');
+// Test the real card ordering separately from the decision logic already
+// exercised above. The deliberately opposing P/E spreads catch a regression
+// where historical discount would accidentally outrank the recommendation.
+const controls = new Map();
+for (const id of ['shopping-sort-pe', 'shopping-sort-recommendation', 'announcer']) {
+  controls.set(id, { textContent:'', listeners:[], addEventListener(type, listener) { if (type === 'click') this.listeners.push(listener); }, click() { for (const listener of this.listeners) listener(); } });
+}
+const sortListener = html.split('\n').find(line => line.includes("['shopping-sort-pe'") && line.includes("addEventListener('click'"));
+assert.ok(sortListener, 'actual card sort controls are wired'); checks++;
+assert.match(html, /id="shopping-sort-pe"/); checks++;
+assert.match(html, /id="shopping-sort-recommendation"/); checks++;
+const sorting = vm.createContext({ console, $:id=>controls.get(id) });
+vm.runInContext(`
+${constant('state')}
+let renderedOrder=[];
+// Recommendation correctness is tested above; here the real sorter consumes
+// its key and the historical comparison helper's nullable-number contract.
+function shoppingRecommendation(stock){return {key:stock.fixtureKey};}
+function historicalPESpread(stock){return stock.fixtureSpread;}
+${declaration('shoppingCardStocks')}
+function renderCards(){renderedOrder=shoppingCardStocks().map(stock=>stock.ticker);}
+${sortListener}
+`, sorting);
+eq(vm.runInContext('state.cardSort', sorting), 'recommendation', 'actual application default is recommendation ordering');
+const mixed = [
+  ['WATCH_A','watch',-95], ['BUY_WIDE','buy',10], ['UNAVAILABLE','unavailable',-99],
+  ['ETF','etf',null], ['INDIVIDUAL','individual',-98], ['DIP_MISSING','dip',null],
+  ['BUY_DISCOUNT','buy',-25], ['DIP_DISCOUNT','dip',-80], ['WATCH_B','watch',-50]
+].map(([ticker,fixtureKey,fixtureSpread])=>({ticker,name:ticker,fixtureKey,fixtureSpread}));
+sorting.fixtureVisible = structuredClone(mixed);
+vm.runInContext('state.visible=fixtureVisible', sorting);
+const order = () => Array.from(vm.runInContext('shoppingCardStocks().map(stock=>stock.ticker)', sorting));
+const recommendationOrder = ['BUY_DISCOUNT','BUY_WIDE','DIP_DISCOUNT','DIP_MISSING','WATCH_A','WATCH_B','INDIVIDUAL','ETF','UNAVAILABLE'];
+eq(order(), recommendationOrder, 'buy precedes dip and Hold/watch, followed by neutral/special categories');
+eq(JSON.stringify(sorting.fixtureVisible), JSON.stringify(mixed), 'sorting does not mutate the underlying stock order or records');
+eq(order().indexOf('DIP_MISSING') < order().indexOf('WATCH_A'), true, 'a missing spread cannot demote a dip below Hold');
+controls.get('shopping-sort-pe').click();
+eq(vm.runInContext('state.cardSort', sorting), 'historical', 'actual P/E control remains selectable');
+eq(Array.from(vm.runInContext('renderedOrder', sorting)), ['UNAVAILABLE','INDIVIDUAL','WATCH_A','DIP_DISCOUNT','WATCH_B','BUY_DISCOUNT','BUY_WIDE','DIP_MISSING','ETF'], 'P/E mode orders all cards by historical discount instead of recommendation priority');
+controls.get('shopping-sort-recommendation').click();
+eq(vm.runInContext('state.cardSort', sorting), 'recommendation', 'actual recommendation control can be selected again');
+eq(Array.from(vm.runInContext('renderedOrder', sorting)), recommendationOrder, 'switching back restores recommendation priority');
+eq(JSON.stringify(sorting.fixtureVisible), JSON.stringify(mixed), 'switching sort modes preserves source order and records');
+
+console.log('PASS', checks, 'actual shopping recommendation and card ordering checks: existing policy, current batch, per-field provenance, personal screen integrity, neutral cases and selectable P/E sorting');
