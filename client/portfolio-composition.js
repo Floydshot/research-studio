@@ -99,12 +99,15 @@ function aggregateComposition(entries) {
   return result;
 }
 
-/* Sector totals use today's already-converted EUR holdings and net payouts.
+function compositionLabel(value) {
+  return typeof value === 'string' ? value.normalize('NFKC').trim() : '';
+}
+
+/* Shared breakdown of today's already-converted EUR holdings and net payouts.
  * No prices, forecast values, taxes or company allocations are recomputed. */
-function aggregateCompositionSectors(group, preferredOrder=[]) {
+function compositionBreakdown(group, labelForPosition, preferredOrder=[]) {
   const finite = value => typeof value === 'number' && Number.isFinite(value);
   const compare = (a,b) => a === b ? 0 : a < b ? -1 : 1;
-  const normalize = value => typeof value === 'string' ? value.normalize('NFKC').trim() : '';
   if (!group || group.error || group.empty === true || !Array.isArray(group.positions)
       || !finite(group.totalValue) || group.totalValue < 0 || !finite(group.annualNet) || group.annualNet < 0) return [];
   const sectors = new Map();
@@ -114,11 +117,11 @@ function aggregateCompositionSectors(group, preferredOrder=[]) {
         || !finite(position.annualNet) || position.annualNet < 0
         || position.value === 0 && position.annualNet !== 0) return [];
     if (position.value === 0) continue;
-    const name = normalize(position.stock?.cluster) || 'Sonstige';
+    const name = labelForPosition(position);
     const sector = sectors.get(name) || {name,value:0,annualNet:0,companies:new Set()};
     sector.value+=position.value;
     sector.annualNet+=position.annualNet;
-    sector.companies.add(normalize(position.ticker).toUpperCase() || 'position:'+index);
+    sector.companies.add(compositionLabel(position.ticker).toUpperCase() || 'position:'+index);
     sectors.set(name,sector);
     totalValue+=position.value; totalNet+=position.annualNet;
   }
@@ -127,7 +130,7 @@ function aggregateCompositionSectors(group, preferredOrder=[]) {
       || [...sectors.values()].some(sector=>!finite(sector.value)||!finite(sector.annualNet))) return [];
   const order = new Map();
   if (Array.isArray(preferredOrder)) for (const raw of preferredOrder) {
-    const name=normalize(raw);
+    const name=compositionLabel(raw);
     if (name && !order.has(name)) order.set(name,order.size);
   }
   return [...sectors.values()]
@@ -135,8 +138,45 @@ function aggregateCompositionSectors(group, preferredOrder=[]) {
     .map(sector=>({name:sector.name,value:sector.value,allocationPct:totalValue>0?sector.value/totalValue*100:0,
       annualNet:sector.annualNet,payoutPct:totalNet>0?sector.annualNet/totalNet*100:0,companyCount:sector.companies.size}));
 }
+
+function valueCompositionSector(cluster, ticker='') {
+  const name=compositionLabel(cluster), symbol=compositionLabel(ticker).toUpperCase();
+  if (name === 'Asien & Japan Finanzen') {
+    if (symbol === 'D05.SI') return 'Banken';
+    if (['8630.T','8725.T','8766.T'].includes(symbol)) return 'Erstversicherer';
+    return 'Finanzen';
+  }
+  // Geography belongs in the separate country chart, not a Value sector label.
+  const sector=name.replace(/\s+(?:Vereinigtes Königreich|Großbritannien|Deutschland|Frankreich|Niederlande|Hongkong|Singapur|Australien|Österreich|Schweden|Dänemark|Norwegen|Finnland|Spanien|Italien|Belgien|Schweiz|Kanada|Taiwan|Europa|Asien|Japan|China|USA)$/u,'').trim();
+  if (['Big Tech','Semiconducter','Semiconductor','Semiconductors','Cybersecurity','SaaS','Technologie'].includes(sector)) return 'Technologie';
+  if (['Erstversicherer','Versicherer'].includes(sector)) return 'Erstversicherer';
+  if (sector === 'Integrierte Energie') return 'Energie';
+  return sector || 'Sonstige';
+}
+
+function aggregateCompositionSectors(group, preferredOrder=[], options={}) {
+  const valueSectors=options?.valueSectors===true;
+  const preferred=Array.isArray(preferredOrder)&&valueSectors ? preferredOrder.flatMap(raw=>{
+    const name=compositionLabel(raw);
+    return !name ? [] : name==='Asien & Japan Finanzen' ? ['Banken','Erstversicherer','Finanzen'] : [valueCompositionSector(name)];
+  }) : preferredOrder;
+  return compositionBreakdown(group, position=>valueSectors
+    ? valueCompositionSector(position.stock?.cluster,position.ticker)
+    : compositionLabel(position.stock?.cluster)||'Sonstige',preferred);
+}
+
+function aggregateCompositionCountries(group, countryResolver) {
+  return compositionBreakdown(group, position=>{
+    let country;
+    try {
+      if (typeof countryResolver === 'function') country=countryResolver(position.stock??{ticker:position.ticker},position);
+    } catch (_) { /* An unavailable classification stays explicitly unassigned. */ }
+    return compositionLabel(country)||'Nicht zugeordnet';
+  });
+}
 if (typeof window !== 'undefined') {
   window.aggregateComposition=aggregateComposition;
   window.aggregateCompositionSectors=aggregateCompositionSectors;
+  window.aggregateCompositionCountries=aggregateCompositionCountries;
 }
-if (typeof module !== 'undefined') module.exports={aggregateComposition,aggregateCompositionSectors};
+if (typeof module !== 'undefined') module.exports={aggregateComposition,aggregateCompositionSectors,aggregateCompositionCountries};
