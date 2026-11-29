@@ -1,7 +1,7 @@
 /* Country of the issuer's corporate headquarters; ETFs use fund domicile.
  * Explicit security mapping: exchange, trading currency and ADR venue do not
  * determine the country. No geographic revenue/asset exposure look-through.
- * Primary issuer/regulatory sources checked 2026-11-28. Static classification
+ * Primary issuer/regulatory sources checked on each record's checked_at date. Static classification
  * survives market-data refreshes; unknown securities remain unclassified.
  */
 (function (root, factory) {
@@ -13,8 +13,8 @@
   'use strict';
   const checkedAt = '2026-11-28';
   const definition = 'Unternehmenssitz; bei ETFs Fondsdomizil. Keine Zuordnung nach Handelsplatz, Handelswährung oder Umsatzregion.';
-  const countries = Object.freeze({ US:'USA', DE:'Deutschland', CH:'Schweiz', FR:'Frankreich', JP:'Japan', SG:'Singapur', TW:'Taiwan', GB:'Vereinigtes Königreich' });
-  // [ticker, ISO 3166-1 country code, issuer, source URL, optional basis/note]
+  const countries = Object.freeze({ US:'USA', DE:'Deutschland', CH:'Schweiz', FR:'Frankreich', JP:'Japan', SG:'Singapur', TW:'Taiwan', GB:'Vereinigtes Königreich', IE:'Irland' });
+  // [ticker, ISO 3166-1 country code, issuer, source URL, optional basis/note/verification date]
   const rows = [
     ['GOOGL','US','Alphabet Inc.','https://abc.xyz/investor/board-and-governance/corporate-governance-guidelines/default.aspx'],
     ['META','US','Meta Platforms, Inc.','https://investor.atmeta.com/leadership-and-governance/default.aspx?section=contact'],
@@ -46,6 +46,7 @@
     ['MS','US','Morgan Stanley','https://www.morganstanley.com/contact-us'],
     ['AFL','US','Aflac Incorporated','https://careers.aflac.com/content/Aflac-Locations/?locale=en_US'],
     ['JEPQ','US','JPMorgan Nasdaq Equity Premium Income ETF','https://www.sec.gov/Archives/edgar/data/1485894/000119312526425282/d379738d485bpos.htm','fund_domicile','U.S. JEPQ, ISIN US46654Q2030, a series of J.P. Morgan Exchange-Traded Fund Trust, a Delaware statutory trust; not the Canadian fund or Irish UCITS ETF.'],
+    ['QDVE.DE','IE','iShares S&P 500 Information Technology Sector UCITS ETF USD (Acc)','https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf','fund_domicile','Irish accumulating UCITS fund; the EUR Xetra listing does not change its fund domicile.','2026-11-29'],
     ['ADS.DE','DE','adidas AG','https://www.adidas-group.com/de/uber-uns/hauptsitze'],
     ['VOW3.DE','DE','Volkswagen AG','https://www.volkswagen-group.com/de/impressum-15695'],
     ['JNJ','US','Johnson & Johnson','https://www.jnj.com/download/johnson-johnson-2025-annual-report'],
@@ -67,8 +68,8 @@
     ['O','US','Realty Income Corporation','https://www.realtyincome.com/sites/realty-income/files/2026-02/q4-realty-income-12-31-25-10k.pdf'],
     ['TTE.PA','FR','TotalEnergies SE','https://totalenergies.com/legal']
   ];
-  const metadata = Object.freeze(Object.fromEntries(rows.map(([ticker,country_code,issuer,source_url,basis='company_headquarters',note]) => [ticker,Object.freeze({
-    ticker,issuer,country_code,country:countries[country_code],basis,source_url,source_urls:Object.freeze([source_url]),checked_at:checkedAt,...(note?{note}:{})
+  const metadata = Object.freeze(Object.fromEntries(rows.map(([ticker,country_code,issuer,source_url,basis='company_headquarters',note,verifiedAt=checkedAt]) => [ticker,Object.freeze({
+    ticker,issuer,country_code,country:countries[country_code],basis,source_url,source_urls:Object.freeze([source_url]),checked_at:verifiedAt,...(note?{note}:{})
   })])));
   const unknown = Object.freeze({country_code:null,country:'Nicht zugeordnet',basis:'unclassified',source_urls:Object.freeze([])});
   function countryInfo(stock) {
