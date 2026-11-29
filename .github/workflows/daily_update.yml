@@ -28,6 +28,7 @@ on:
       - update_data.py
       - refresh_repair.py
       - issuer_dbs.py
+      - issuer_qdve.py
       - issuer_net.py
       - requirements.txt
       - scripts/refresh_due.py
