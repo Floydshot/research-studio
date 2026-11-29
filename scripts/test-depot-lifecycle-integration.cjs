@@ -20,7 +20,7 @@ function constant(name) {
   return match[0];
 }
 const functions = [
-  'projectDepotIds', 'basePortfolio', 'futureDefaults', 'futureSettings',
+  'projectDepotIds', 'futureRetirementDepotId', 'futureIsRetirementDepot', 'basePortfolio', 'futureDefaults', 'futureSettings',
   'projectSettingsSnapshot', 'saveFutureSettings', 'setFutureHorizon',
   'loadFutureSettings', 'resetProjectView', 'depotActionContext',
   'commitDepotChange', 'renameProjectDepot', 'dropProjectDepot'
@@ -221,6 +221,37 @@ function activate(id, settings) {
     eq(json('projectSettingsSnapshot().customDepots'), []);
     eq(run('basePortfolio("tech").name'), 'TS Growth');
   }
+
+  const retirement = clone(saved);
+  retirement.customDepots[0].name = ' ＨＰ   State ';
+  retirement.customDepots[1].name = 'HP state Test';
+  saveCount = saves.length;
+  activate('floyd', retirement);
+  eq(run(`futureIsRetirementDepot('${customId}')`), true, 'recognizes the existing normalized name');
+  eq(run(`futureIsRetirementDepot('${otherId}')`), false, 'requires an exact depot name');
+  eq(saves.length, saveCount, 'classification does not save on load');
+  eq(json('projectSettingsSnapshot().customDepots[0]'), { ...retirement.customDepots[0], name: 'HP State', retirement: true }, 'snapshot adds metadata without changing scenario inputs');
+  context.actionJob = job();
+  await run(`renameProjectDepot('${customId}','Retirement Plan',actionJob)`);
+  eq(run(`futureIsRetirementDepot('${customId}')`), true, 'renaming keeps the same classified ID');
+  eq(saves.at(-1).settings.customDepots[0].retirement, true);
+  eq(saves.at(-1).settings.customDepots[0].settings, retirement.customDepots[0].settings);
+  const afterRetirementRename = json('projectSettingsSnapshot()');
+  activate('ts', afterRetirementRename);
+  eq(run(`futureIsRetirementDepot('${customId}')`), false, 'TS does not activate even an explicit saved marker');
+  activate('floyd', afterRetirementRename);
+  workspace.unlocked = false;
+  eq(run(`futureIsRetirementDepot('${customId}')`), false, 'locked Floyd does not activate the marker');
+  workspace.unlocked = true;
+  const builtinRetirement = clone(saved);
+  builtinRetirement.depotMeta.tech.name = 'HP state';
+  activate('floyd', builtinRetirement);
+  eq(run('futureIsRetirementDepot("tech")'), true, 'also recognizes an existing renamed built-in');
+  eq(json('projectSettingsSnapshot().depotMeta.tech'), { name: 'HP state', retirement: true });
+  context.actionJob = job();
+  await run('renameProjectDepot("tech","My State Plan",actionJob)');
+  eq(run('futureIsRetirementDepot("tech")'), true, 'built-in classification survives a rename');
+  eq(saves.at(-1).settings.tech, builtinRetirement.tech);
 
   activate('floyd', saved); run('resetProjectView()');
   eq(json('futureStudio.depotMeta'), {});
