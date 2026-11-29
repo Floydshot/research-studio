@@ -54,6 +54,34 @@ NUMERIC_FIELDS = (
 )
 ETF_NUMERIC_FIELDS = ("distribution_yield_ttm", "distributions_per_share_ttm")
 ETF_SOURCE = "https://am.jpmorgan.com/content/dam/jpm-am-aem/americas/us/en/literature/fact-sheet/etfs/FS-JEPQ.PDF"
+QDVE_TICKER = "QDVE.DE"
+QDVE_ISIN = "IE00B3WJKG14"
+QDVE_SOURCE = "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf"
+QDVE_FUNDAMENTALS_REFERENCE = {'validation_version': 1,
+ 'ticker': 'QDVE.DE',
+ 'isin': 'IE00B3WJKG14',
+ 'provider': 'iShares/BlackRock',
+ 'fact_type': 'fund_holdings_trailing_pe',
+ 'fund_name': 'iShares S&P 500 Information Technology Sector UCITS ETF',
+ 'current_pe': 30.24433,
+ 'as_of': '2026-11-27',
+ 'source_url': 'https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf',
+ 'source_urls': ['https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf'],
+ 'retrieved_at': '2026-11-29T16:52:45+00:00',
+ 'verified_at': '2026-11-29T16:52:45+00:00',
+ 'method': 'The price to earnings ratio (P/E) is a fundamental measure used to determine if an investment is '
+           "valued appropriately. Each holdings' P/E is the latest closing price divided by the latest 12 months' "
+           'earnings per share. Negative earnings are excluded, extraordinary items are excluded, and P/E ratios '
+           'over 60 are set to 60.',
+ 'valuation_basis': 'Issuer-published holdings P/E; TTM EPS; negative earnings and extraordinary items excluded; '
+                    'individual P/E capped at 60.',
+ 'share_class_currency': 'USD',
+ 'distribution_policy': 'accumulating',
+ 'cash_distribution_yield': 0.0,
+ 'historical_pe': None,
+ 'domicile': 'Ireland',
+ 'ter_percent': 0.15,
+ 'inception_date': '2015-11-20'}
 TSM_TICKER = "TSM"
 TSM_FX_SOURCE = "https://finance.yahoo.com/quote/TWD%3DX/"
 TSM_PS_SOURCE = "https://finance.yahoo.com/quote/TSM/"
@@ -5804,6 +5832,45 @@ RESERVE_REFERENCES: list[dict[str, Any]] = [{'name': 'Rio Tinto plc',
            'mime_type': 'image/png',
            'data_uri': 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAGySURBVHja1dNPSBQBHMXx725qXYSlf2xBNR0qUsgMOgZbFEV0kISCNFIiQiTYoYW9rWNUIB02Imohwks3yb11k0FDxKyWpMxtraEgTCiGivRgy+t3mIMIeQrCBx9+l8e7/VglufUzhVct4GqCbk1yST5tugCAYK85a1ImxvI8CHvIz8sGhCvRJcU7pE1npMYW5REERkuUTNG411qv9jZ5IyL/KyC3eJi0EqRUs61Vx08eq4anjugHgkGjlSzg6DMnvk7RNT7MvWcPN46FuYYvunJg4Q1EESRUT0aNSFspCW6/2N0Q+M3N+lh/MPzAuflXZPWUgoprhsL7yYrvObMOy6M2RtTONADDox5jg6p7fv0RIubhxQP617FS5OIpg5QmgV9MxCf6gkOTp3WjXDvnzzA0947H1TKf9Jb+vw2sV5aibABg58vuHZ3TezoLFfzR98zMVhhfLNOrEg7/JILzZp9JRNaapGkxG0zNkm5d1NlsYqYWQbvpMTeNa+5+g7Qga3K/4aJg4DvcEWRMnxkwHeYJgu3GiZb3m9RrSMqu2WUck5qCLYKj5nLUa5Ld//9nfwA5v/MkQ6im0wAAAABJRU5ErkJggg=='},
   'research_verified_at': '2026-11-21'}]
+RESERVE_REFERENCES.append(dict(
+    name="iShares S&P 500 Information Technology Sector UCITS ETF USD (Acc)",
+    ticker=QDVE_TICKER, isin=QDVE_ISIN, wkn="A142N1", exchange="Xetra",
+    aliases=["A142N1", "QDVE", "QDVE.DE", QDVE_ISIN, "iShares S&P 500 Information Technology"],
+    quote_currency="EUR", financial_currency="USD", fund_currency="USD", share_class_currency="USD",
+    asset_type="etf", instrument_subtype="ucits_sector_etf", cluster="Technologie",
+    distribution_policy="accumulating", distribution_policy_source_url=QDVE_SOURCE,
+    country="Irland", domicile="Ireland", inception_date="2015-11-20",
+    share_basis="Eine Anteilseinheit der thesaurierenden USD-Anteilsklasse IE00B3WJKG14; Xetra-Notierung QDVE in EUR. Kein USD-NAV als EUR-Kurs.",
+    identity_sources=[QDVE_SOURCE], primary_valuation="fund_holdings_pe_and_technicals",
+    fundamentals_reference=QDVE_FUNDAMENTALS_REFERENCE,
+    logo={'data_uri': 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTI1IiBoZWlnaHQ9IjE4IiB2aWV3Qm94PSIwIDAgMTI1IDE4IiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjx0aXRsZT5Ib21lPC90aXRsZT48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZD0iTTEwLjk1NDQgMy4xNjk4NkMxMi4yMzY3IDMuMTY5ODYgMTMuNTA3NSAzLjU1MjI2IDE0LjU2OTkgNC43NTk4M0wxNy4xOTkyIDIuNTgzMzNDMTUuNjI2NSAwLjYzMTA5NyAxMy40Mzg1IDAgMTEuMDcyMiAwQzcuMzMxNjYgMCA1LjA0MzAzIDEuODE5OTggNS4wNDMwMyA0LjYxMzE5QzUuMDQzMDMgNy43ODU5MyA3LjM4MTk3IDguODIyNDMgMTAuMDcxNyA5LjU3MTQxTDEwLjQzNzggOS42NzMxNkMxMi43ODk0IDEwLjMyNTkgMTMuNzY5MSAxMC41OTc5IDEzLjc2OTEgMTEuNTY4MkMxMy43NjkxIDEyLjI2MjYgMTMuMDg3NyAxMi45MTk1IDExLjIyMzIgMTIuOTE5NUM5LjY1NDc5IDEyLjkxOTUgOC4xMTUxNCAxMi4zNjE3IDcuMTAxNjQgMTEuMDAwNEw0LjQzNjM3IDEzLjIwMjdDNS45NjQ1MiAxNS4yNjg1IDguMzQzNzEgMTYuMDk5NSAxMS4yNTc3IDE2LjA5OTVDMTQuNzEwOCAxNi4wOTk1IDE3LjQ0MDcgMTQuNjEzIDE3LjQ0MDcgMTEuMjk2NUMxNy40NDA3IDguMDE3MjkgMTQuNjE5OSA3LjIyMjI2IDEyLjEyODggNi41MjAxOEwxMi4xMTU5IDYuNTE2NTVDOS44NTYwNSA1Ljg4MTE0IDguNjY4NjEgNS41MTg4NyA4LjY2ODYxIDQuNDc4MDZDOC42Njg2MSAzLjcwODk2IDkuNDUzNTIgMy4xNjk4NiAxMC45NTQ0IDMuMTY5ODZaTTI5LjU5MTEgMTUuODEwNVY4LjA1NjJDMjkuNTkxMSA1LjQ5NTg3IDI3LjkyMzUgNC4wNzg0MSAyNS43NTU3IDQuMDc4NDFDMjQuMzE2NyA0LjA3ODQxIDIzLjAzIDQuNzI1MzIgMjIuMTk3NyA1Ljg1MjM5VjAuMjU4NzY0SDE4LjY0NjhWMTUuODEwNUgyMi4xOTc3VjkuMzU1NzdDMjIuMTk3NyA4LjAzMzIgMjIuOTk1NSA3LjI5NzE2IDI0LjE4ODcgNy4yOTcxNkMyNS4zNzE4IDcuMjk3MTYgMjYuMDQwMyA4LjA2MDUxIDI2LjA0MDMgOS4zMDgzM1YxNS44MTA1SDI5LjU5MTFaTTQzLjAyOTYgMTMuMTQzOFYxNS41ODE5QzQyLjM2MjYgMTUuODUyMiA0MS41OTM1IDE1Ljk2MTQgNDAuOTQ4IDE1Ljk2MTRDMzkuOTY5IDE1Ljk2MTQgMzguOTg1NyAxNS42NTUyIDM4LjUyNTcgMTQuNTIxQzM3Ljc1OCAxNS4zODUgMzYuMzIwNSAxNi4wNDkxIDM0LjY5MzEgMTYuMDQ5MUMzMi4zMTk3IDE2LjA0OTEgMzAuNzkxNSAxNC44MzQ0IDMwLjc5MTUgMTIuNTI0MkMzMC43OTE1IDEwLjI2MTQgMzIuNjIxNiA4LjkwODY4IDM1LjQ1MjIgOC45MDg2OEMzNi41ODM1IDguOTA4NjggMzcuNDk2NCA5LjA3Njg4IDM4LjIzOTYgOS4yNTUxNFY4Ljg3ODQ5QzM4LjIzOTYgNy41OTMzIDM3LjQ5MjEgNi44MTg0NCAzNS45NDM4IDYuODE4NDRDMzQuOTQzMiA2LjgxODQ0IDMzLjkwMjQgNy4yNjI2NSAzMy4xMjA0IDcuOTQyNjNMMzEuMTY1MyA1LjczODgyQzMyLjMyNTQgNC42OTA4MiAzNC4yMDcyIDMuOTA4NzggMzYuMzgwOCAzLjkwODc4QzM5LjczMDQgMy45MDg3OCA0MS43NTE2IDUuNTIwMzEgNDEuNzUxNiA4LjUzNjM1VjEyLjU2NzNDNDEuNzUxNiAxMi45OTcyIDQxLjk3MTYgMTMuMjI1NyA0Mi40MzQ1IDEzLjIyNTdDNDIuNjUxNiAxMy4yMjcyIDQyLjg3ODcgMTMuMTgyNiA0My4wMjk2IDEzLjE0MzhaTTM2LjI1MTQgMTAuOTE0MUMzNy4wMDYyIDEwLjkxNDEgMzcuNjg2MiAxMS4wNDM1IDM4LjIzODIgMTEuMTcxNFYxMS45MzE5QzM4LjIzODIgMTIuOTg3MSAzNy4yMTc1IDEzLjY4MjkgMzYuMDU3NCAxMy42ODI5QzM0Ljk2MDUgMTMuNjgyOSAzNC40MjQzIDEzLjExOTQgMzQuNDI0MyAxMi4zMzg3QzM0LjQyNDMgMTEuNTEzNiAzNS4wMzA5IDEwLjkxNDEgMzYuMjUxNCAxMC45MTQxWk03Ny45MDk2IDE0Ljc5NTZDNzcuOTA5NiAxNS40ODU2IDc3LjQ3ODQgMTUuOTQ4NSA3Ni43NDUyIDE1Ljk0ODVDNzYuMDA2MyAxNS45NDg1IDc1LjU4MDggMTUuNDg3IDc1LjU4MDggMTQuNzk1NkM3NS41ODA4IDE0LjEwNTUgNzYuMDA2MyAxMy42NDI2IDc2Ljc0NTIgMTMuNjQyNkM3Ny40NzY5IDEzLjY0MjYgNzcuOTA5NiAxNC4xMDU1IDc3LjkwOTYgMTQuNzk1NlpNNzYuNzQ1MiAxMy44MDM2Qzc3LjMxODggMTMuODAzNiA3Ny43MTg0IDE0LjE0ODcgNzcuNzE4NCAxNC43OTU2Qzc3LjcxODQgMTUuNDQ4MiA3Ny4zMTczIDE1Ljc5MzMgNzYuNzQ1MiAxNS43OTMzQzc2LjE2NTggMTUuNzkzMyA3NS43NjYyIDE1LjQ0ODIgNzUuNzY2MiAxNC43OTU2Qzc1Ljc2NjIgMTQuMTQ4NyA3Ni4xNjU4IDEzLjgwMzYgNzYuNzQ1MiAxMy44MDM2Wk03Ni45NzgxIDE0LjkzMDdMNzcuMTk5NSAxNS4zMzc1SDc2Ljk2NTFMNzYuNzYyNCAxNC45NjIzSDc2LjUwOTRWMTUuMzM3NUg3Ni4yOTk1VjE0LjIwMzNINzYuNzc5N0M3Ny4wNTcxIDE0LjIwMzMgNzcuMjA1MiAxNC4zNDU2IDc3LjIwNTIgMTQuNTY3Qzc3LjIwNjcgMTQuNzYzOSA3Ny4xMjA0IDE0Ljg3NDYgNzYuOTc4MSAxNC45MzA3Wk03Ni45OTEgMTQuNTc5OUM3Ni45OTEgMTQuNDU2MyA3Ni45MjM1IDE0LjM4MyA3Ni43ODExIDE0LjM4M0g3Ni41MDk0VjE0Ljc4NDFINzYuNzQ5NUM3Ni45MDQ4IDE0Ljc4MjYgNzYuOTkxIDE0LjczMzggNzYuOTkxIDE0LjU3OTlaTTUwLjMxODIgNC4wODU2QzUxLjE0NDggNC4wODU2IDUxLjc4ODggNC40MzIwNiA1Mi4xMTM3IDQuODM3NDZMNTAuNjg5MSA3LjgzMTkzQzUwLjMxOTYgNy41NTU5MiA0OS45MDI3IDcuNDQwOTEgNDkuNDY3MSA3LjQ0MDkxQzQ4LjU1ODYgNy40NDA5MSA0Ny43ODIzIDguMjI0MzkgNDcuNzgyMyA5LjY0NDcyVjE1LjgwOTFINDQuMTg0VjQuMzA1NTVINDcuNzExOFY1LjkxODUyQzQ4LjM0MjkgNC44MjMwOCA0OS4xNDggNC4wODU2IDUwLjMxODIgNC4wODU2Wk02OS4zODA1IDE2LjExNjdDNjcuNjIyMyAxNi4xMTY3IDY1LjQ3MTcgMTUuNjU2NyA2My44ODYgMTQuMTQ1OEw2NS45MTU5IDExLjk2MjFDNjYuOTc5NyAxMy4wMDI5IDY4LjQwNTggMTMuMzQ1MSA2OS4zNjkgMTMuMzQ1MUM3MC42MDgyIDEzLjM0NTEgNzEuMTQ4NyAxMy4wMjMgNzEuMTQ4NyAxMi41MzI4QzcxLjE0ODcgMTIuMTU5IDcwLjg3NyAxMS45NDc3IDcwLjE5OTkgMTEuNzQzNkM2OS45MTgxIDExLjY1ODYgNjkuNTU4NSAxMS41NzkxIDY5LjE3MzkgMTEuNDk0MUM2OC43NTIxIDExLjQwMDkgNjguMzAwMyAxMS4zMDExIDY3Ljg4ODMgMTEuMTgwMUM2Ni4xODA0IDEwLjY3OTggNjQuNDgxMiA5Ljk2OTYyIDY0LjQ4MTIgNy41NTU5MkM2NC40ODEyIDUuMzIwNDggNjYuMzAxMiAzLjk0MTg0IDY5LjM0NzQgMy45NDE4NEM3MS4wMzM3IDMuOTQxODQgNzIuOTM0MiA0LjI4Njg2IDc0LjUzNDIgNS43MDQzMkw3Mi40Nzk5IDcuODM3NjlDNzEuNTgyOCA2Ljk2NTA3IDcwLjMzMjIgNi42NjE3NCA2OS4zMjAxIDYuNjYxNzRDNjguNDA0NCA2LjY2MTc0IDY3Ljg5ODMgNi45ODUyIDY3Ljg5ODMgNy40Mjk0MUM2Ny44OTgzIDcuODAzMTggNjguMTY3MiA4LjAyMDI2IDY4Ljg1ODYgOC4yNDQ1MkM2OS4xODM4IDguMzQ5OCA2OS42MjUzIDguNDUyOTYgNzAuMDg3MyA4LjU2MDg5QzcwLjQ3NjkgOC42NTE5MiA3MC44ODEgOC43NDYzNSA3MS4yNDIxIDguODQ4M0M3Mi44ODM5IDkuMzA5NzcgNzQuNTgwMiAxMC4wMDcgNzQuNTgwMiAxMi4yOTcxQzc0LjU4MDIgMTQuODc2MSA3Mi40MDggMTYuMTE2NyA2OS4zODA1IDE2LjExNjdaTTU3LjY2NDIgNi43MjVDNTkuMDMyOCA2LjcyNSA1OS44Mjc4IDcuNTc2MDUgNTkuOTA2OCA4Ljc3MDY3SDU1LjMzNjhDNTUuNTAwNiA3LjU2ODg2IDU2LjI5ODUgNi43MjUgNTcuNjY0MiA2LjcyNVpNNjMuMzIyNSAxMC45NzU5SDU1LjMzMzlDNTUuNDgxOSAxMi4xOTc5IDU2LjM5MDUgMTMuMTI2NSA1OC4xMzg2IDEzLjEyNjVDNTkuMTMwNSAxMy4xMjY1IDYwLjIwODcgMTIuODA3NCA2MC45ODY0IDExLjk2MDdMNjMuMTE4NCAxNC4xMzcyQzYyLjAyNTggMTUuMzY5MiA2MC4yOTM1IDE2LjExODEgNTguMTU0NCAxNi4xMTgxQzU0LjA3MTcgMTYuMTE4MSA1MS42ODI0IDEzLjc2NzcgNTEuNjgyNCA5Ljk3NjhDNTEuNjgyNCA2LjQ3NDg2IDUzLjk5ODQgMy45MjYwMyA1Ny42NjQyIDMuOTI2MDNDNjEuMzEyOCAzLjkyNjAzIDYzLjQ2MzQgNi4xNjE0NyA2My40NjM0IDkuNDkzNzhDNjMuNDYzNCAxMC4wMjQyIDYzLjQyMTcgMTAuNTY3NiA2My4zMjI1IDEwLjk3NTlaTTMuNTUzNyA0LjMwNjk5SDBWMTUuODEwNUgzLjU1MzdWNC4zMDY5OVpNMCAwLjI1ODc2NEgzLjU1MzdWMy4wNzIxMUgwVjAuMjU4NzY0Wk05Ni44MzgyIDExLjE3NTdIOTUuNzc0NFYxNS44NDA3SDk2LjgzODJWMTEuMTc1N1pNMTEyLjYzIDE0LjA5NTVDMTEyLjYzIDEyLjk3MTMgMTEzLjUwMyAxMi4yNjY5IDExNC41MzEgMTIuMjY2OUMxMTUuNTU4IDEyLjI2NjkgMTE2LjQzMSAxMi45NzEzIDExNi40MzEgMTQuMDk1NUMxMTYuNDMxIDE1LjIyMTEgMTE1LjU1OCAxNS45MzI3IDExNC41MzEgMTUuOTMyN0MxMTMuNTAzIDE1LjkzMjcgMTEyLjYzIDE1LjIyMTEgMTEyLjYzIDE0LjA5NTVaTTExMy42NzggMTQuMDk1NUMxMTMuNjc4IDE0LjY4NDkgMTE0LjA3MSAxNS4wMTcgMTE0LjUzMSAxNS4wMTdDMTE0Ljk5MSAxNS4wMTcgMTE1LjM4MyAxNC42ODQ5IDExNS4zODMgMTQuMDk1NUMxMTUuMzgzIDEzLjQ5ODkgMTE0Ljk5MSAxMy4xODEyIDExNC41MzEgMTMuMTgxMkMxMTQuMDcxIDEzLjE4MTIgMTEzLjY3OCAxMy41MDAzIDExMy42NzggMTQuMDk1NVpNOTQuNTkxMyAxMy4zOTExQzk1LjA1MjggMTMuMTQwOSA5NS4yMTUyIDEyLjgwNiA5NS4yMTUyIDEyLjQxNjRDOTUuMjE1MiAxMS43MzUgOTQuNzIyMSAxMS4xNzU3IDkzLjYyMjQgMTEuMTc1N0g5MS41MDc3VjE1Ljg0MDdIOTMuNzExNUM5NC44MTg0IDE1Ljg0MDcgOTUuMzQ4OSAxNS4yOTAxIDk1LjM0ODkgMTQuNDk2NkM5NS4zNDg5IDEzLjk3MzMgOTUuMDc4NyAxMy41NjkzIDk0LjU5MTMgMTMuMzkxMVpNOTMuNDk0NCAxMi4wOEg5Mi42MTYxVjEzLjA1MzJIOTMuNDk0NEM5My44ODExIDEzLjA1MzIgOTQuMDgzOCAxMi44NjkyIDk0LjA4MzggMTIuNTUyOUM5NC4wODM4IDEyLjIzNjcgOTMuODQ5NSAxMi4wOCA5My40OTQ0IDEyLjA4Wk05Mi42MTYxIDE0LjkzNjVIOTMuNTczNUM5My45NzMyIDE0LjkzNjUgOTQuMTg0NSAxNC43MzUyIDk0LjE4NDUgMTQuNDI3NkM5NC4xODQ1IDE0LjExNDIgOTMuOTU1OSAxMy45MjAxIDkzLjU3MzUgMTMuOTIwMUg5Mi42MTYxVjE0LjkzNjVaTTEwNC42IDEzLjIyQzEwNC4zMDYgMTIuNjEwNCAxMDMuNzYyIDEyLjI3MTIgMTAyLjkzOCAxMi4yNzEyQzEwMS45NjMgMTIuMjcxMiAxMDEuMDk1IDEyLjg4MzYgMTAxLjA5NSAxNC4wOTI2QzEwMS4wOTUgMTUuMjc0MyAxMDEuODYgMTUuOTI4NCAxMDIuOTI0IDE1LjkyODRDMTAzLjY3MSAxNS45Mjg0IDEwNC4yOTkgMTUuNjI5NCAxMDQuNTkzIDE0Ljk4NTNMMTAzLjczNCAxNC41NDI2QzEwMy41OCAxNC44MzAxIDEwMy4zMzggMTUuMDA4MyAxMDIuOTU4IDE1LjAwODNDMTAyLjQ2OSAxNS4wMDgzIDEwMi4xNDYgMTQuNjU2MSAxMDIuMTQ2IDE0LjA4OTdDMTAyLjE0NiAxMy41MjE5IDEwMi41MTEgMTMuMTc5NyAxMDIuOTUxIDEzLjE3OTdDMTAzLjI5MiAxMy4xNzk3IDEwMy41NTUgMTMuMzM3OSAxMDMuNzEzIDEzLjY3MTRMMTA0LjYgMTMuMjJaTTExOC42IDEyLjI3MTJDMTE5LjQyNCAxMi4yNzEyIDExOS45NjkgMTIuNjEwNCAxMjAuMjYyIDEzLjIyTDExOS4zNzggMTMuNjcxNEMxMTkuMjE4IDEzLjMzNzkgMTE4Ljk1NSAxMy4xNzk3IDExOC42MTUgMTMuMTc5N0MxMTguMTc1IDEzLjE3OTcgMTE3LjgxIDEzLjUyMTkgMTE3LjgxIDE0LjA4OTdDMTE3LjgxIDE0LjY1NjEgMTE4LjEzMyAxNS4wMDgzIDExOC42MjIgMTUuMDA4M0MxMTkuMDAxIDE1LjAwODMgMTE5LjI0NCAxNC44MzAxIDExOS4zOTggMTQuNTQyNkwxMjAuMjU1IDE0Ljk4NTNDMTE5Ljk2MiAxNS42Mjk0IDExOS4zMzMgMTUuOTI4NCAxMTguNTg2IDE1LjkyODRDMTE3LjUyMiAxNS45Mjg0IDExNi43NTcgMTUuMjc0MyAxMTYuNzU3IDE0LjA5MjZDMTE2Ljc1NyAxMi44ODM2IDExNy42MjYgMTIuMjcxMiAxMTguNiAxMi4yNzEyWk0xMTIuNDg2IDEyLjY5MUMxMTIuNDg2IDEzLjMzMzYgMTEyLjE2NyAxMy43ODIxIDExMS42MDQgMTQuMDYzOEwxMTIuNjI3IDE1Ljg0MDdIMTExLjM1NkwxMTAuNDcxIDE0LjI3MDlIMTA5Ljc5MlYxNS44NDA3SDEwOC42OTVWMTEuMTc1N0gxMTAuNjY5QzExMS43MzkgMTEuMTc1NyAxMTIuNDg2IDExLjY4NDYgMTEyLjQ4NiAxMi42OTFaTTEwOS43OTIgMTMuMzQ2NUgxMTAuNjA3QzExMS4xMTUgMTMuMzQ2NSAxMTEuMzU5IDEzLjA2MzMgMTExLjM1OCAxMi43MjI2QzExMS4zNTggMTIuMzIxNSAxMTEuMTI1IDEyLjEwMTUgMTEwLjYwNyAxMi4xMDE1SDEwOS43OTJWMTMuMzQ2NVpNMTAwLjc1MSAxNS4wNzU5QzEwMC42MTIgMTUuMDc1OSAxMDAuNTQ2IDE1LjAwNjkgMTAwLjU0NiAxNC44NzlWMTMuNjY5OUMxMDAuNTQ2IDEyLjc2NTcgOTkuOTM5MSAxMi4yODEyIDk4LjkzNDIgMTIuMjgxMkM5OC4yODMgMTIuMjgxMiA5Ny43MjA5IDEyLjUxOTkgOTcuMzcwMSAxMi44MzA0TDk3Ljk1NjcgMTMuNDkxN0M5OC4xOTEgMTMuMjg3NiA5OC41MDQ0IDEzLjE1MzkgOTguODAzNCAxMy4xNTM5Qzk5LjI2NzggMTMuMTUzOSA5OS40OTIgMTMuMzg2NyA5OS40OTIgMTMuNzcyVjEzLjg4NTZDOTkuMjY5MiAxMy44MzI0IDk4Ljk5NDYgMTMuNzgyMSA5OC42NTUzIDEzLjc4MjFDOTcuODA1NyAxMy43ODIxIDk3LjI1OCAxNC4xODc1IDk3LjI1OCAxNC44NjZDOTcuMjU4IDE1LjU1ODkgOTcuNzE2NiAxNS45MjI2IDk4LjQyODIgMTUuOTIyNkM5OC45MTcgMTUuOTIyNiA5OS4zNDgzIDE1LjcyMjggOTkuNTc4MyAxNS40NjRDOTkuNzE2MyAxNS44MDQ4IDEwMC4wMTEgMTUuODk2OCAxMDAuMzA2IDE1Ljg5NjhDMTAwLjQ5OCAxNS44OTY4IDEwMC43MyAxNS44NjM3IDEwMC45MyAxNS43ODMyVjE1LjA1MTVDMTAwLjg4NSAxNS4wNjMgMTAwLjgxNyAxNS4wNzU5IDEwMC43NTEgMTUuMDc1OVpNOTkuNDkzNSAxNC42ODYzQzk5LjQ5MzUgMTUuMDAyNiA5OS4xODcyIDE1LjIxMSA5OC44Mzk0IDE1LjIxMUM5OC41MTAxIDE1LjIxMSA5OC4zNDkxIDE1LjA0MTQgOTguMzQ5MSAxNC44MDg1Qzk4LjM0OTEgMTQuNTYxMiA5OC41MzAzIDE0LjM4MTUgOTguODk2OSAxNC4zODE1Qzk5LjEyNCAxNC4zODE1IDk5LjMyNjcgMTQuNDIwNCA5OS40OTM1IDE0LjQ1OTJWMTQuNjg2M1pNMTI0LjA1OSAxNS44NDIxTDEyMi44MDcgMTMuNjY5OUwxMjMuOTgzIDEyLjM5MDVIMTIyLjgwMUwxMjEuNTY1IDEzLjc2NDhWMTEuMTc1N0gxMjAuNTEyVjE1Ljg0MDdIMTIxLjU2NVYxNS4wMDI2TDEyMi4wNzEgMTQuNDYyMUwxMjIuODYgMTUuODQyMUgxMjQuMDU5Wk0xMDcuMTU3IDEzLjY2OTlMMTA4LjQwOSAxNS44NDIxSDEwNy4yMUwxMDYuNDIgMTQuNDYyMUwxMDUuOTE1IDE1LjAwMjZWMTUuODQwN0gxMDQuODYxVjExLjE3NTdIMTA1LjkxNVYxMy43NjQ4TDEwNy4xMzcgMTIuMzkwNUgxMDguMzMyTDEwNy4xNTcgMTMuNjY5OVpNODguNzQxOCAxMi4zODkxTDg4LjEyMzYgMTQuNjUwNEw4Ny4zNjQ2IDEyLjM4OTFIODYuMjIxN0w4Ny42MjQ4IDE1Ljg3MzhDODcuNTQyOSAxNi4wNjA2IDg3LjQwMiAxNi4xNTcgODcuMTI2IDE2LjE1N0M4Ni45OTIzIDE2LjE1NyA4Ni44NDU2IDE2LjExNTMgODYuNzExOSAxNi4wMjc2TDg2LjMyODEgMTYuNzU3OUM4Ni41Mzk0IDE2LjkyMDMgODYuODU3MSAxNy4wMTUyIDg3LjE1OSAxNy4wMTUyQzg3Ljk0ODIgMTcuMDE1MiA4OC40MTQgMTYuNTgyNSA4OC42OTQ0IDE1Ljc2MzFMODkuODM4NyAxMi4zODkxSDg4Ljc0MThaTTg0LjY2NjMgMTIuMjI1MkM4NC4yODEgMTIuMjI1MiA4My45MjE2IDEyLjM2NzUgODMuNjU1NiAxMi42MzA2VjExLjE3NzJIODIuNTgwM1YxNS44NDIxSDgzLjYyNTVWMTUuNTI3M0M4My44NzQyIDE1Ljc5NjEgODQuMjEyIDE1LjkzMjcgODQuNjQzMyAxNS45MzI3Qzg1LjU1NDcgMTUuOTMyNyA4Ni4yNTA1IDE1LjIxMjUgODYuMjUwNSAxNC4wNzUzQzg2LjI1MDUgMTIuOTM2OCA4NS41Nzc3IDEyLjIyNTIgODQuNjY2MyAxMi4yMjUyWk04NC4zODQ1IDE1LjAwNjlDODQuMDc2OSAxNS4wMDY5IDgzLjgxNjcgMTQuODgzMyA4My42NTU2IDE0LjY3NDhWMTMuNTIzM0M4My43OTM2IDEzLjMyOTIgODQuMDU1MyAxMy4xNTEgODQuMzYxNSAxMy4xNTFDODQuODI3MyAxMy4xNTEgODUuMTc2NiAxMy40NzMgODUuMTc2NiAxNC4wNzUzQzg1LjE3NTIgMTQuNjcwNSA4NC44NjYxIDE1LjAwNjkgODQuMzg0NSAxNS4wMDY5WiIgZmlsbD0iYmxhY2siPjwvcGF0aD48L3N2Zz4=', 'source_url': 'https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf', 'source_page': 'https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf', 'mime_type': 'image/svg+xml'},
+    hist_pe=None, hist_ps=None, hist_div=None,
+    buy_trigger="Tages-SMA 200 ± 3% und RSI (14) ≤ 45; gestaffelt in drei Tranchen.",
+    buy_trigger_rationale="Eigener, nicht rückgetesteter Vorschlag: wegen der Konzentration auf US-Technologie einen technischen Rücksetzer für einen gestaffelten Einstieg nutzen. Die Schwellen sind keine historische Bewertungsreferenz oder automatische Kaufempfehlung.",
+    reference_set="fund-universe-2026", tranche_policy="individual_only",
+    active_in_portfolios=False, prepared_for="future_custom_portfolio_simulation",
+    research_verified_at="2026-11-29",
+    field_metadata={
+        "hist_pe": dict(status="unavailable", comparable_to_current=False, provider="iShares / BlackRock",
+                        source_url=QDVE_SOURCE, checked_at="2026-11-29",
+                        checked_source_scope="Aktuelle Produktseite, Factsheet sowie Fondsberichte 2021, 2022 und 2024: keine einheitliche historische Fonds-KGV-Zeitreihe bestätigt.",
+                        source_checks=[{'url': 'https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf',
+                          'result': 'Current published fund P/E and P/B only; historical performance/NAV is not P/E history.'},
+                         {'url': 'https://www.ishares.com/gls-download/literature/fact-sheet/iuit-ishares-s-p-500-information-technology-sector-ucits-etf-fund-fact-sheet-en-de.pdf',
+                          'result': 'October 2026 factsheet has isolated P/E 38.12 as of 2026-11-06, superseded by the current live page. '
+                                    'Generic PDF glossary says forecast-year EPS; live product tooltip explicitly says TTM. Do not mix '
+                                    'these into a supposedly uniform series.'},
+                         {'url': 'https://www.ishares.com/gls-download/literature/annual-report/ishares-v-plc-annual-reports-2021.pdf',
+                          'result': '463-page official annualreport opened; earnings search no matchinghistoricalfundP/Eseries.'},
+                         {'url': 'https://www.ishares.com/gls-download/literature/annual-report/ishares-v-plc-annual-reports-2022.pdf',
+                          'result': '557-page official annualreport opened; Price/Earnings search no matchinghistoricalfundP/Eseries.'},
+                         {'url': 'https://www.ishares.com/gls-download/literature/annual-report/ishares-v-plc-annual-reports-2024.pdf',
+                          'result': '1146-page official annualreport opened; price to earnings search no '
+                                    'matchinghistoricalfundP/Eseries.'}],
+                        method="Keine historische KGV-Referenz aus einzelnen aktuellen Korb-KGVs oder Unternehmens-EPS erfunden."),
+        "hist_ps": dict(status="not_applicable", provider="iShares / BlackRock", source_url=QDVE_SOURCE,
+                        method="Keine bestätigte historische Fonds-KUV-Reihe; Unternehmensumsätze sind keine Fondsumsätze.")},
+))
 RESERVE_TICKERS = frozenset(reference['ticker'] for reference in RESERVE_REFERENCES)
 
 
@@ -5845,7 +5912,20 @@ def apply_classic_annual_roe(stock: dict[str, Any], previous: dict[str, Any]) ->
     stock['warnings'].append('ROE ist der belegte, berechnete Jahreswert FY2025 aus durchschnittlichem Eigenkapital; kein aktueller TTM-Wert.')
 
 EXPECTED_STOCK_COUNT = sum(len(group["stocks"]) for group in PORTFOLIOS)
-ETF_TICKERS = frozenset(stock["ticker"] for group in PORTFOLIOS for stock in group["stocks"] if stock.get("asset_type") == "etf")
+ETF_REFERENCES = {stock["ticker"]: stock for stock in
+                  [*(stock for group in PORTFOLIOS for stock in group["stocks"]), *RESERVE_REFERENCES]
+                  if stock.get("asset_type") == "etf"}
+ETF_TICKERS = frozenset(ETF_REFERENCES)
+ACCUMULATING_ETF_REFERENCES = {ticker: ref for ticker, ref in ETF_REFERENCES.items()
+                             if ref.get("distribution_policy") == "accumulating"
+                             and ref.get("distribution_policy_source_url") in ref.get("identity_sources", [])}
+
+
+def validate_etf_quote_currency(ticker: str, currency: Any) -> None:
+    """A fund's base currency does not identify its selected exchange quote."""
+    expected = ETF_REFERENCES.get(ticker, {}).get("quote_currency")
+    if expected and currency != expected:
+        raise ValueError(f"{ticker}: Handelswährung {currency!r} statt bestätigter {expected}-Notierung")
 
 
 def finite_number(value: Any) -> float | None:
@@ -6051,6 +6131,25 @@ def add_derived(stock: dict[str, Any], portfolio_id: str) -> None:
         stock["warnings"].append("Keine frisch verifizierte IFRS-Basic-EPS-Prognose; keine Tranche ableitbar." if stock.get("ticker") == TOKIO_TICKER else "Forward-KGV fehlt oder ist nicht positiv; keine Tranche ableitbar.")
 
 
+def initialize_etf_seed(stock: dict[str, Any], stamp: str) -> None:
+    if stock.get("asset_type") != "etf":
+        return
+    for field in ETF_NUMERIC_FIELDS:
+        stock[field] = None
+        stock["field_sources"][field] = "unavailable"
+        stock["field_updated_at"][field] = None
+    stock["distribution_as_of"] = None
+    for field in ("forward_pe", "ps_ratio", "roe", "div_yield"):
+        stock[field] = None
+        stock["field_sources"][field] = "not_applicable"
+        stock["field_updated_at"][field] = None
+        stock.setdefault("field_metadata", {})[field] = dict(
+            status="not_applicable", not_applicable=True,
+            source_url=stock.get("identity_sources", [ETF_SOURCE])[0],
+            method="Unternehmenskennzahl für diesen Fonds nicht anwendbar.")
+    apply_etf_fundamentals(stock, {}, {}, stamp)
+
+
 def build_seed_data(now: datetime | None = None) -> dict[str, Any]:
     now = now or datetime.now(timezone.utc)
     stamp = iso_now(now)
@@ -6084,12 +6183,7 @@ def build_seed_data(now: datetime | None = None) -> dict[str, Any]:
                                      period="FY2021–FY2025", verified_at="2026-10-22",
                                      source_url=TOKIO_HIST_DIV_SOURCE,
                                      method="Arithmetisches Mittel der Jahresendrenditen FY2021–FY2025: DPS [85, 100, 123, 172, 218] / Jahresendkurse [2376, 2547, 4703, 5736, 7308] × 100 (einheitliche Aktienbasis); gedruckte Seite 74.")}
-            if stock.get("asset_type") == "etf":
-                for field in ETF_NUMERIC_FIELDS:
-                    stock[field] = None
-                    stock["field_sources"][field] = "unavailable"
-                    stock["field_updated_at"][field] = None
-                stock["distribution_as_of"] = None
+            initialize_etf_seed(stock, stamp)
             add_derived(stock, portfolio["id"])
             group["stocks"].append(stock)
         result["portfolios"].append(group)
@@ -6101,6 +6195,7 @@ def build_seed_data(now: datetime | None = None) -> dict[str, Any]:
                      field_sources={field: "unavailable" for field in (*NUMERIC_FIELDS, "currency")},
                      field_updated_at={field: None for field in (*NUMERIC_FIELDS, "currency")},
                      warnings=[INITIAL_WARNING])
+        initialize_etf_seed(stock, stamp)
         add_derived(stock, 'universe')
         reserve_stocks.append(stock)
     result["security_universe"] = dict(
@@ -6845,6 +6940,10 @@ def calculate_dividend_growth(history: Any, ticker: str, info: dict[str, Any] | 
     currency = (info or {}).get("currency")
     if not isinstance(currency, str) or not re.fullmatch(r"[A-Z]{3}", currency):
         raise ValueError("Währung der Dividendenhistorie fehlt")
+    validate_etf_quote_currency(ticker, currency)
+    accumulating = ACCUMULATING_ETF_REFERENCES.get(ticker)
+    if accumulating and (cash > 0).any():
+        raise ValueError("Unerwartete externe Barausschüttung einer bestätigten thesaurierenden Anteilsklasse; Fondsidentität/Cashereignis prüfen")
     end, first = dates[-1], dates[0]
     source_url = f"https://finance.yahoo.com/quote/{quote(ticker, safe='')}/history/"
     def observation(date: Any) -> dict[str, Any]:
@@ -6871,10 +6970,12 @@ def calculate_dividend_growth(history: Any, ticker: str, info: dict[str, Any] | 
     start_observation = observations[0]
     status, rate, projected, years, reason = "confirmed", None, None, 10.0, ""
     if not (cash > 0).any():
-        if ticker not in {"AMZN", "NOW", "AMD", "ANET", "PANW", "CRWD", "NET"}:
+        if ticker not in {"AMZN", "NOW", "AMD", "ANET", "PANW", "CRWD", "NET"} and not accumulating:
             raise ValueError("Leere Cashhistorie eines nicht als Nichtzahler bestätigten Wertpapiers; keine Null-Dividende erfinden")
         status, projected, years = "no_dividend", 0.0, None
         reason = "Keine gemeldeten Barausschüttungen in der verfügbaren Historie; es wird keine künftige Dividende erfunden. Kein definiertes Dividendenwachstum."
+        if accumulating:
+            reason = "Bestätigte thesaurierende Anteilsklasse: Erträge verbleiben im Fonds, keine externe Barausschüttung. Kein definiertes historisches Dividendenwachstum; 0% ist ausschließlich die neutrale Projektion ohne Ausschüttungen."
         start_observation = dict(as_of=None, annual_dividend=None)
     else:
         if not start_observation["complete"] or start_observation["annual_dividend"] <= 0:
@@ -6917,6 +7018,11 @@ def calculate_dividend_growth(history: Any, ticker: str, info: dict[str, Any] | 
         result["warning"] += " JEPQ: jüngste Emittentenereignisse ersetzen den Yahoo-Cash-Tail; ältere Vergleichszahlungen aus Yahoo-Historie. Optionsprämien-/Kapitalerträge sind Fonds-Ausschüttungen, keine Unternehmensdividenden."
     if ticker in DIVIDEND_PRIMARY_SOURCES:
         result["primary_source_url"] = DIVIDEND_PRIMARY_SOURCES[ticker]
+    if accumulating:
+        result["primary_source_url"] = accumulating["distribution_policy_source_url"]
+        result["distribution_policy"] = "accumulating"
+        result["share_basis"] = accumulating["share_basis"]
+        result["method"] += " Thesaurierung wird bereits im Anteilskurs erfasst; keine zusätzliche fiktive Ausschüttung oder Wiederanlage."
     result["source_urls"] = list(dict.fromkeys([source_url] + ([result["cash_source_url"]] if "cash_source_url" in result else []) + ([result["primary_source_url"]] if "primary_source_url" in result else [])))
     if corrections:
         result["cash_corrections"] = corrections
@@ -6956,6 +7062,14 @@ def valid_dividend_growth(value: Any, ticker: str, currency: str | None = None) 
         elif value.get("rate_pct") is not None or projected != 0:
             return None
         if value["status"] == "no_dividend" and annual != 0:
+            return None
+        accumulating = ACCUMULATING_ETF_REFERENCES.get(ticker)
+        if accumulating and (value["status"] != "no_dividend" or value.get("years") is not None
+                             or value.get("start") is not None or value.get("start_annual_dividend") is not None
+                             or value.get("distribution_policy") != "accumulating"
+                             or value.get("primary_source_url") != accumulating["distribution_policy_source_url"]
+                             or value.get("cash_events") != []
+                             or value.get("currency") != accumulating.get("quote_currency")):
             return None
     except (KeyError, ValueError, TypeError, OverflowError):
         return None
@@ -7291,9 +7405,56 @@ def prepare_reserve_history(history: Any, ticker: str) -> tuple[Any, Any, list[d
     return cash_history, total_history, actions
 
 
+def prepare_accumulating_return_history(history: Any, ticker: str) -> tuple[Any, dict[str, Any] | None]:
+    """Omit old, wholly empty placeholders, never fill or invent a close.
+
+    With confirmed accumulation and zero external cash, valid endpoint prices
+    determine the return across an old missing internal quote. Recent holes,
+    partial quotes and every event/volume-bearing row remain quality failures.
+    """
+    import pandas as pd
+    fields = ("Open", "High", "Low", "Close", "Adj Close", "Volume", "Dividends", "Capital Gains", "Stock Splits")
+    if (ticker not in ACCUMULATING_ETF_REFERENCES or history is None or history.empty
+            or any(field not in history for field in fields)
+            or not isinstance(history.index, pd.DatetimeIndex)):
+        return history, None
+    frame = history.sort_index().copy()
+    if frame.index.duplicated().any():
+        return history, None
+    for field in ("Dividends", "Capital Gains"):
+        if not frame[field].map(lambda value: finite_number(value) == 0).all():
+            return history, None
+    close = frame["Close"].map(finite_number)
+    valid = close.map(lambda value: value is not None and not pd.isna(value) and value > 0)
+    if not valid.any():
+        return history, None
+    end = frame.index[valid][-1]
+    empty = frame[["Open", "High", "Low", "Close", "Adj Close"]].isna().all(axis=1)
+    for field in ("Volume", "Dividends", "Capital Gains", "Stock Splits"):
+        empty &= frame[field].map(lambda value: finite_number(value) == 0)
+    omit = []
+    for index in range(1, len(frame) - 1):
+        date = frame.index[index]
+        if (empty.iloc[index] and valid.iloc[index - 1] and valid.iloc[index + 1]
+                and (end.date() - date.date()).days > 10
+                and (frame.index[index + 1].date() - frame.index[index - 1].date()).days <= 7):
+            omit.append(date)
+    if not omit:
+        return history, None
+    metadata = dict(
+        type="empty_internal_rows_without_cash", dates=[date.date().isoformat() for date in omit],
+        no_price_imputation=True, distribution_policy="accumulating",
+        primary_source_url=ACCUMULATING_ETF_REFERENCES[ticker]["distribution_policy_source_url"],
+        method="Nur alte, isolierte interne Leerzeilen ohne OHLC/Adj-Close, Handelsvolumen, externe Ausschüttung oder Split ausgelassen. Bei bestätigter Thesaurierung und durchgehend null externem Cash folgt die Rendite aus den tatsächlich beobachteten Anfangs-/Endkursen. Keine Kurse ersetzt oder interpoliert; letzte zehn Kalendertage und unklare Ereignisse bleiben gesperrt. Kalenderstichtage nutzen weiterhin den letzten verfügbaren Kurs davor.")
+    return frame.drop(index=omit), metadata
+
+
 def calculate_reserve_history_payload(history: Any, ticker: str, info: dict[str, Any], stamp: str) -> dict[str, Any]:
     """Return isolated price, cash-DPS and total-return histories for reserves."""
+    validate_etf_quote_currency(ticker, info.get("currency"))
     cash_history, total_history, actions = prepare_reserve_history(history, ticker)
+    total_history, omissions = prepare_accumulating_return_history(total_history, ticker)
+    price_history, _ = prepare_accumulating_return_history(cash_history, ticker)
     payload: dict[str, Any] = {}
     try:
         growth = calculate_dividend_growth(cash_history, ticker, info, stamp)
@@ -7306,6 +7467,10 @@ def calculate_reserve_history_payload(history: Any, ticker: str, info: dict[str,
         payload["dividend_growth_error"] = f"Reserve-Dividendenhistorie: {type(exc).__name__}: {str(exc)[:180]}"
     try:
         total = calculate_period_returns(total_history, ticker, info, stamp)
+        if omissions:
+            total["history_omissions"] = deepcopy(omissions)
+            total["available_history"]["history_omissions"] = deepcopy(omissions)
+            total["cash_component_note"] = omissions["method"]
         if actions:
             total["corporate_actions"] = deepcopy(actions)
             total["cash_component_note"] = "Zusätzlich zur Cash-Wiederanlage enthält die Reihe die bewertete Orion-Sachdividende; Zeiträume vor 15.11.2021 nutzen deren publizierten 5-Tage-VWAP als Wiederanlage-Näherung."
@@ -7318,7 +7483,11 @@ def calculate_reserve_history_payload(history: Any, ticker: str, info: dict[str,
     except Exception as exc:
         payload["returns_error"] = f"Reserve-Gesamtrendite: {type(exc).__name__}: {str(exc)[:180]}"
     try:
-        price = calculate_reserve_price_returns(cash_history, ticker, info, stamp)
+        price = calculate_reserve_price_returns(price_history, ticker, info, stamp)
+        if omissions:
+            price["history_omissions"] = deepcopy(omissions)
+            price["available_history"]["history_omissions"] = deepcopy(omissions)
+            price["cash_component_note"] = omissions["method"]
         if actions:
             price["corporate_actions"] = deepcopy(actions)
             price["cash_component_note"] = "Keine Cash-/Sachdividenden; O-Kurse vor Orion-Abspaltung aus der synthetischen 1,032-Provider-Rückrechnung zurückgeführt."
@@ -7604,12 +7773,23 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int) -> None:
                         info = security.info
                         if not isinstance(info, dict) or not any(info.get(key) is not None for key in ("trailingPE", "forwardPE", "currentPrice", "regularMarketPrice")):
                             raise ValueError("Leere oder unvollständige Yahoo-Stammdaten")
+                        validate_etf_quote_currency(ticker, info.get("currency"))
                         pipe.send(dict(info=info, info_retrieved_at=iso_now()))
                     else:
                         # Yahoo Close is split-adjusted, without Adj Close's
                         # dividend adjustment; it matches the current quote.
                         is_etf = ticker in ETF_TICKERS
-                        history = security.history(period="1y", interval="1d", auto_adjust=False, actions=is_etf, keepna=ticker == "D05.SI", timeout=12)
+                        history = security.history(period="1y", interval="1d", auto_adjust=False, actions=is_etf, keepna=is_etf or ticker == "D05.SI", timeout=12)
+                        history_currency = info.get("currency")
+                        if ETF_REFERENCES.get(ticker, {}).get("quote_currency"):
+                            history_metadata = security.get_history_metadata()
+                            metadata_currency = history_metadata.get("currency") if isinstance(history_metadata, dict) else None
+                            # Some yfinance responses omit currency from this
+                            # endpoint. The separately fetched same-ticker quote
+                            # is valid evidence; an explicit conflict still fails.
+                            if metadata_currency is not None:
+                                history_currency = metadata_currency
+                            validate_etf_quote_currency(ticker, history_currency)
                         history, price_corrections = apply_history_corrections(
                             history, ticker, currency=info.get("currency"),
                             isin="SG1L01001701" if ticker == "D05.SI" else None,
@@ -7618,12 +7798,19 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int) -> None:
                         if price_corrections:
                             technicals["price_corrections"] = price_corrections
                         if is_etf:
+                            technicals["history_currency"] = history_currency
                             distributions, distribution_notes = calculate_distributions(history)
+                            if (ticker in ACCUMULATING_ETF_REFERENCES
+                                    and (finite_number(distributions.get("distributions_per_share_ttm")) or 0) > 0):
+                                distributions = {}
+                                distribution_notes.append("Unerwartete externe Barausschüttung einer thesaurierenden Anteilsklasse; Ausschüttungsrendite nicht bestätigt.")
                             technicals.update(distributions)
                             notes.extend(distribution_notes)
                         pipe.send(dict(technicals=technicals, history_retrieved_at=iso_now(), warnings=notes))
                     break
                 except Exception as exc:
+                    if endpoint == "info":
+                        info = {}
                     if attempt + 1 == attempts:
                         pipe.send(dict(warnings=[f"{endpoint}: {type(exc).__name__}: {str(exc)[:180]}"]))
                     else:
@@ -7706,6 +7893,14 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int) -> None:
                                            retrieved_at=iso_now(), base_currency="USD", quote_currency="TWD", source_url=TSM_FX_SOURCE)))
             except Exception as exc:
                 pipe.send(dict(warnings=[f"TSMC USD/TWD: {type(exc).__name__}: {str(exc)[:180]}"]))
+        if ticker == QDVE_TICKER:
+            # An optional dated basket multiple must not delay the quote,
+            # observed cash or returns already delivered to the watchdog.
+            try:
+                from issuer_qdve import fetch_qdve_fundamentals
+                pipe.send(dict(fundamentals=fetch_qdve_fundamentals()))
+            except Exception as exc:
+                pipe.send(dict(warnings=[f"iShares Fondskennzahlen: {type(exc).__name__}: {str(exc)[:180]}"]))
         pipe.send(dict(done=True))
     except Exception as exc:
         pipe.send(dict(warnings=[f"Abruf: {type(exc).__name__}: {str(exc)[:180]}"]))
@@ -7948,14 +8143,77 @@ def apply_researched_metrics(stock: dict[str, Any], previous: dict[str, Any],
             metadata[field] = prior
 
 
+def valid_qdve_fundamentals(value: Any, stamp: str) -> dict[str, Any] | None:
+    """Validate the dated issuer basket P/E, never infer it from fund price."""
+    if (not isinstance(value, dict) or value.get("validation_version") != 1
+            or value.get("ticker") != QDVE_TICKER or value.get("isin") != QDVE_ISIN
+            or value.get("provider") != "iShares/BlackRock"
+            or value.get("fact_type") != "fund_holdings_trailing_pe"
+            or value.get("source_url") != QDVE_SOURCE
+            or value.get("share_class_currency") != "USD"
+            or value.get("trading_currency", "EUR") != "EUR"
+            or value.get("distribution_policy") != "accumulating"
+            or not isinstance(value.get("method"), str) or not value["method"].strip()):
+        return None
+    pe = finite_number(value.get("current_pe"))
+    checked, retrieved = _batch_instant(stamp), _batch_instant(value.get("retrieved_at"))
+    try:
+        as_of = datetime.strptime(value.get("as_of", ""), "%Y-%m-%d").date()
+    except (ValueError, TypeError):
+        return None
+    if (pe is None or not 0 < pe <= 60 or checked is None or retrieved is None
+            or retrieved > checked or not 0 <= (retrieved.date() - as_of).days <= 14):
+        return None
+    return deepcopy(value)
+
+
+def apply_etf_fundamentals(stock: dict[str, Any], previous: dict[str, Any],
+                           payload: dict[str, Any], stamp: str) -> None:
+    if stock.get("ticker") != QDVE_TICKER:
+        return
+    checked = iso_now()
+    fresh = valid_qdve_fundamentals(payload.get("fundamentals"), checked)
+    prior = valid_qdve_fundamentals(previous.get("field_metadata", {}).get("current_pe"), checked)
+    reference = valid_qdve_fundamentals(stock.get("fundamentals_reference"), checked)
+    if fresh and (_batch_instant(fresh["retrieved_at"]) < _batch_instant(stamp)
+                  or (prior and fresh["as_of"] < prior["as_of"])):
+        fresh = None
+    chosen = fresh or prior or reference
+    stock["current_pe"] = chosen["current_pe"] if chosen else None
+    stock["field_sources"]["current_pe"] = "live" if fresh else "previous" if chosen else "unavailable"
+    stock["field_updated_at"]["current_pe"] = chosen["retrieved_at"] if chosen else None
+    if chosen:
+        metadata = deepcopy(chosen)
+        metadata.update(label="Fonds-P/E", source_label="iShares · Portfoliokennzahl")
+        stock.setdefault("field_metadata", {})["current_pe"] = metadata
+
+
 def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[str, Any], portfolio_id: str, stamp: str) -> dict[str, Any]:
     stock = {**deepcopy(seed), "field_sources": dict(seed["field_sources"]), "field_updated_at": dict(seed["field_updated_at"]), "warnings": list(payload.get("warnings", []))}
+    is_etf = seed.get("asset_type") == "etf"
+    expected_currency = seed.get("quote_currency") if is_etf else None
+    if expected_currency:
+        # Reject a USD NAV/another listing without discarding independent,
+        # correctly identified EUR histories or a dimensionless issuer P/E.
+        payload = deepcopy(payload)
+        raw_info, raw_technicals = payload.get("info") or {}, payload.get("technicals") or {}
+        if raw_info and raw_info.get("currency") != expected_currency:
+            stock["warnings"].append(f"Abweichende Fonds-Handelswährung; erwartet {expected_currency}. Kursfelder nicht übernommen.")
+            payload["info"] = {}
+        history_currency = raw_technicals.get("history_currency") or raw_info.get("currency")
+        if raw_technicals and history_currency != expected_currency:
+            payload["technicals"] = {}
+        for field in ("returns", "price_returns", "dividend_growth"):
+            if isinstance(payload.get(field), dict) and payload[field].get("currency") != expected_currency:
+                payload.pop(field)
+                payload[field + "_error"] = "Historie gehört nicht zur bestätigten Handelswährung"
+        if previous.get("currency") not in (None, expected_currency):
+            previous = {}
     info = payload.get("info") or {}
     technicals = payload.get("technicals") or {}
     quote_price = next((value for key in ("currentPrice", "regularMarketPrice") if (value := finite_number(info.get(key))) is not None and value > 0), None)
     history_price = finite_number(technicals.get("history_price"))
     price = quote_price or history_price
-    is_etf = seed.get("asset_type") == "etf"
     is_tokio = seed.get("ticker") == TOKIO_TICKER
     is_tsm = seed.get("ticker") == TSM_TICKER
     if is_tsm:
@@ -7970,13 +8228,19 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
                   roe=finite_number(roe * 100) if roe is not None else None, price=price,
                   sma200=finite_number(technicals.get("sma200")), rsi14=finite_number(technicals.get("rsi14")),
                   currency=info.get("currency") if isinstance(info.get("currency"), str) and info["currency"].strip() else None)
+    currency_from_history = bool(expected_currency and values["currency"] is None and technicals.get("history_currency") == expected_currency)
+    if currency_from_history:
+        values["currency"] = expected_currency
     fields = (*NUMERIC_FIELDS, "currency")
     if is_etf:
         # Funds have no company earnings forecast, ROE or sales valuation.
         for field in ("forward_pe", "ps_ratio", "roe", "div_yield"):
             stock[field] = values[field] = None
-            stock["field_sources"][field] = "unavailable"
+            stock["field_sources"][field] = "not_applicable"
             stock["field_updated_at"][field] = None
+            stock.setdefault("field_metadata", {})[field] = dict(
+                status="not_applicable", not_applicable=True, source_url=seed.get("identity_sources", [ETF_SOURCE])[0],
+                method="Unternehmenskennzahl für diesen Fonds nicht anwendbar; keine Unternehmensumsätze, EPS-Prognose oder Eigenkapitalrendite erfunden.")
         if values["current_pe"] is not None and values["current_pe"] <= 0:
             values["current_pe"] = None
         distributions = finite_number(technicals.get("distributions_per_share_ttm"))
@@ -7986,6 +8250,8 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
         values["distribution_yield_ttm"] = finite_number(distributions / price * 100) if distributions is not None and price and price > 0 else None
         fields = (*fields, *ETF_NUMERIC_FIELDS)
     for field in fields:
+        if stock["ticker"] == QDVE_TICKER and field == "current_pe":
+            continue
         if is_etf and field in {"forward_pe", "ps_ratio", "roe", "div_yield"}:
             continue
         if is_tokio and field in {"current_pe", "forward_pe", "ps_ratio", "roe", "div_yield"}:
@@ -8004,7 +8270,7 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
         else:
             stock[field] = round(value, 6) if field != "currency" else value
             stock["field_sources"][field] = "live"
-            history_field = field in {"sma200", "rsi14", *ETF_NUMERIC_FIELDS} or (field == "price" and quote_price is None)
+            history_field = field in {"sma200", "rsi14", *ETF_NUMERIC_FIELDS} or (field == "price" and quote_price is None) or (field == "currency" and currency_from_history)
             stock["field_updated_at"][field] = payload.get("history_retrieved_at" if history_field else "info_retrieved_at") or stamp
     if is_tokio:
         apply_tokio_issuer_metrics(stock, previous, payload, price, values["currency"], stamp)
@@ -8012,6 +8278,7 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
     if is_tsm:
         apply_tsm_ps_ratio(stock, previous, payload, iso_now())
     if is_etf:
+        apply_etf_fundamentals(stock, previous, payload, stamp)
         if stock.get("current_pe") is not None and stock["current_pe"] <= 0:
             stock["current_pe"] = None
             stock["field_sources"]["current_pe"] = "unavailable"
@@ -8046,24 +8313,26 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
     if portfolio_id == 'classic':
         apply_classic_annual_roe(stock, previous)
     if portfolio_id == 'universe':
-        enrich_reserve_stock(stock, payload, stamp)
+        if not is_etf:
+            enrich_reserve_stock(stock, payload, stamp)
         apply_dividend_growth(stock, previous, payload)
         growth = stock["dividend_growth"]
         cash_yield = finite_number(stock.get("dividend_annual_yield_pct"))
         # Reserve securities use actual trailing cash, including supplements,
         # consistently with Outlook. Keep vendor annualizations separately.
-        stock["div_yield"] = cash_yield
-        yield_live = growth.get("source_status") == "live" and stock["field_sources"].get("price") == "live"
-        stock["field_sources"]["div_yield"] = "live" if cash_yield is not None and yield_live else "previous" if cash_yield is not None else "unavailable"
-        stock["field_updated_at"]["div_yield"] = growth.get("retrieved_at") if cash_yield is not None else None
-        stock.setdefault("field_metadata", {})["div_yield"] = dict(
-            label="Tatsächliche Barausschüttungen TTM / aktueller Kurs",
-            source_url=f"https://finance.yahoo.com/quote/{quote(stock['ticker'], safe='')}/history/",
-            currency=stock.get("currency"), share_basis=stock.get("share_basis"),
-            cash_dividends_ttm=stock.get("dividend_annual"), price=stock.get("price"),
-            price_as_of=stock.get("as_of"), dividends_as_of=growth.get("end"),
-            dividends_retrieved_at=growth.get("retrieved_at"),
-            method="Summe tatsächlicher Barausschüttungen der letzten zwölf Monate am Ex-Tag / Kurs × 100. Sonder-/Zusatzdividenden enthalten; kein garantierter künftiger Ertrag. Reguläre Dividendenreferenz separat.")
+        if not is_etf:
+            stock["div_yield"] = cash_yield
+            yield_live = growth.get("source_status") == "live" and stock["field_sources"].get("price") == "live"
+            stock["field_sources"]["div_yield"] = "live" if cash_yield is not None and yield_live else "previous" if cash_yield is not None else "unavailable"
+            stock["field_updated_at"]["div_yield"] = growth.get("retrieved_at") if cash_yield is not None else None
+            stock.setdefault("field_metadata", {})["div_yield"] = dict(
+                label="Tatsächliche Barausschüttungen TTM / aktueller Kurs",
+                source_url=f"https://finance.yahoo.com/quote/{quote(stock['ticker'], safe='')}/history/",
+                currency=stock.get("currency"), share_basis=stock.get("share_basis"),
+                cash_dividends_ttm=stock.get("dividend_annual"), price=stock.get("price"),
+                price_as_of=stock.get("as_of"), dividends_as_of=growth.get("end"),
+                dividends_retrieved_at=growth.get("retrieved_at"),
+                method="Summe tatsächlicher Barausschüttungen der letzten zwölf Monate am Ex-Tag / Kurs × 100. Sonder-/Zusatzdividenden enthalten; kein garantierter künftiger Ertrag. Reguläre Dividendenreferenz separat.")
     required = ["price", "sma200", "rsi14", "currency", "distribution_yield_ttm"] if is_etf else ["current_pe", "forward_pe", "price", "sma200", "rsi14", "currency", *( ["ps_ratio"] if portfolio_id == "tech" else ["div_yield", "roe"])]
     sources = [stock["field_sources"][field] for field in required]
     def resolved(field: str) -> bool:
