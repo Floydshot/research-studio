@@ -19,7 +19,7 @@ function aggregateOverview(entries, years) {
     if(!Array.isArray(entry.result.series)||entry.result.series.length!==years*12+1||entry.result.years!==undefined&&entry.result.years!==years)return fail('Bitte Zeitraum für '+(entry.name||entry.id)+' anpassen',[entry.id]);
     if(!entry.result.final||!Array.isArray(entry.result.final.positions))return fail('Bitte '+(entry.name||entry.id)+' anpassen',[entry.id]);
     if(entry.result.final.positions.some(position=>!position||typeof position.id!=='string'||!position.id.trim()||!Number.isFinite(position.weight)||position.weight<0))return fail('Bitte Positionen für '+(entry.name||entry.id)+' anpassen',[entry.id]);
-    if((entry.result.initial>0||entry.result.monthly>0)&&!entry.result.final.positions.length)return fail('Bitte Positionen für '+(entry.name||entry.id)+' anpassen',[entry.id]);
+    if(!entry.result.retirementPlan&&(entry.result.initial>0||entry.result.monthly>0)&&!entry.result.final.positions.length)return fail('Bitte Positionen für '+(entry.name||entry.id)+' anpassen',[entry.id]);
     if(usesDividends(entry)&&(!Number.isFinite(entry.result.initialDividendGrossAnnual)||!Number.isFinite(entry.result.initialDividendNetAnnual)))return fail('Bitte '+(entry.name||entry.id)+' anpassen',[entry.id]);
   }
   // Every model must be recomputed for the chosen common horizon; no extension
@@ -28,19 +28,23 @@ function aggregateOverview(entries, years) {
   for(let index=0;index<entries.length;index++)for(let month=0;month<=years*12;month++){
     const row=maps[index].get(month);
     if(!row||required.some(key=>!Number.isFinite(row[key])))return fail('Bitte Zeitraum für '+(entries[index].name||entries[index].id)+' anpassen',[entries[index].id]);
+    if(entries[index].result.retirementPlan&&(!Number.isFinite(row.stateAllowance)||row.stateAllowance<0))return fail('Bitte Zulage für '+(entries[index].name||entries[index].id)+' anpassen',[entries[index].id]);
   }
   const initial=entries.reduce((sum,e)=>sum+e.result.initial,0),monthly=entries.reduce((sum,e)=>sum+e.result.monthly,0);
+  const allowanceIndexes=entries.flatMap((entry,index)=>entry.result.retirementPlan?[index]:[]);
   const series=Array.from({length:years*12+1},(_,month)=>{
     const parts=entries.map((entry,index)=>({...maps[index].get(month),id:entry.id,name:entry.name||entry.id}));
     const row={month,year:month/12,parts};
     for(const key of required)row[key]=parts.reduce((sum,p)=>sum+p[key],0);
+    if(allowanceIndexes.length)row.stateAllowance=allowanceIndexes.reduce((sum,index)=>sum+parts[index].stateAllowance,0);
     return row;
   });
-  if(!Number.isFinite(initial)||!Number.isFinite(monthly)||series.some(row=>required.some(key=>!Number.isFinite(row[key]))))return fail('Bitte kleinere Depotwerte anpassen');
-  const final={...series.at(-1),gain:series.at(-1).wealth-series.at(-1).contributions};
+  if(!Number.isFinite(initial)||!Number.isFinite(monthly)||series.some(row=>required.some(key=>!Number.isFinite(row[key]))||!Number.isFinite(row.stateAllowance??0)))return fail('Bitte kleinere Depotwerte anpassen');
+  const last=series.at(-1),final={...last,gain:last.wealth-last.contributions-(last.stateAllowance??0)};
   const annual=series.filter(row=>row.month>0&&row.month%12===0).map(row=>{
     const previous=series[row.month-12],paidIn=row.contributions-previous.contributions;
-    return {...row,paidIn,annualPortfolioGain:row.portfolio-previous.portfolio-paidIn,annualGain:row.wealth-previous.wealth-paidIn};
+    const annualStateAllowance=(row.stateAllowance??0)-(previous.stateAllowance??0);
+    return {...row,paidIn,...(allowanceIndexes.length?{annualStateAllowance}:{}),annualPortfolioGain:row.portfolio-previous.portfolio-paidIn-annualStateAllowance,annualGain:row.wealth-previous.wealth-paidIn-annualStateAllowance};
   });
   const weightFor=e=>initial>0?e.result.initial:monthly>0?e.result.monthly:0,denominator=initial||monthly;
   const rate=(entry,key)=>key==='weightedYieldPct'&&!usesDividends(entry)?0:entry.result[key];
