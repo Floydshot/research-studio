@@ -26,12 +26,13 @@ const modelStart = html.indexOf('const FutureModel = (() => {');
 const modelEnd = html.indexOf('\nconst PortfolioInput = ', modelStart);
 assert.ok(modelStart >= 0 && modelEnd > modelStart);
 const functions = [
-  'projectDepotIds', 'basePortfolio', 'portfolio', 'httpsSource',
+  'projectDepotIds', 'futureRetirementDepotId', 'futureIsRetirementDepot', 'basePortfolio', 'portfolio', 'httpsSource',
   'futureUsesDividends', 'futureModelsDividends', 'futureValidInput',
   'futureInputIssues', 'futureInputMessage', 'futureDefaults', 'futureSettings',
   'projectSettingsSnapshot', 'saveFutureSettings', 'setFutureHorizon',
   'loadFutureSettings', 'createCustomDepot', 'futureCatalog', 'futureScenarioStocks',
-  'futureFx', 'futureStockAssumptions', 'emptyProjectDepot', 'calculateProjectDepot',
+  'futureFx', 'futureStockAssumptions', 'futureStartingValue', 'projectRetirementDepot',
+  'emptyProjectDepot', 'calculateProjectDepot',
   'resetProjectView'
 ];
 
