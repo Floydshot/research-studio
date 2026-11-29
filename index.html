@@ -721,7 +721,7 @@
   <section id="overview-composition" class="overview-composition" aria-label="Zusammensetzung der Depots"></section>
 </section>
 
-        <footer id="research-footer" class="footer"><p id="research-explanation" hidden>P/E und historische Referenz zeigen den Bewertungsabstand. JEPQ verwendet Fondskennzahlen. Quellenstatus steht an jeder Kennzahl.</p><span class="data-links"><a href="https://finance.yahoo.com/" target="_blank" rel="noopener noreferrer">Yahoo Finance ↗</a> · <a href="https://www.tokiomarinehd.com/ir/stock/return.html" target="_blank" rel="noopener noreferrer">Tokio Marine IR ↗</a></span></footer>
+        <footer id="research-footer" class="footer"><p id="research-explanation" hidden>P/E und historische Referenz zeigen den Bewertungsabstand. ETFs verwenden Fondskennzahlen. Quellenstatus steht an jeder Kennzahl.</p><span class="data-links"><a href="https://finance.yahoo.com/" target="_blank" rel="noopener noreferrer">Yahoo Finance ↗</a> · <a href="https://www.tokiomarinehd.com/ir/stock/return.html" target="_blank" rel="noopener noreferrer">Tokio Marine IR ↗</a></span></footer>
       </div>
       <p id="announcer" class="sr-only" aria-live="polite"></p>
     </main>
@@ -1099,6 +1099,12 @@
       const meta = stock.field_metadata && stock.field_metadata[field];
       if (!meta || typeof meta !== 'object') return null;
       const url = typeof meta.source_url === 'string' ? meta.source_url : '';
+      if (stock.ticker === 'QDVE.DE' && field === 'current_pe') {
+        const official = url === 'https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf';
+        const asOf = typeof meta.as_of === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(meta.as_of) && Number.isFinite(Date.parse(meta.as_of)) && new Date(meta.as_of).toISOString().slice(0,10) === meta.as_of;
+        const retrieved = typeof meta.retrieved_at === 'string' && /(?:Z|[+-]\d{2}:\d{2})$/.test(meta.retrieved_at) && Number.isFinite(Date.parse(meta.retrieved_at));
+        return official && meta.validation_version === 1 && meta.fact_type === 'fund_holdings_trailing_pe' && meta.isin === 'IE00B3WJKG14' && stock.isin === meta.isin && meta.provider === 'iShares/BlackRock' && asOf && retrieved && typeof meta.method === 'string' && meta.method.trim() && positive(stock.current_pe) !== null ? meta : null;
+      }
       if (stock.ticker === 'NET' && field === 'current_pe') {
         const official = /^https:\/\/(?:www\.|data\.)?sec\.gov\//.test(url) || /^https:\/\/www\.cloudflare\.com\//.test(url);
         return official && meta.validation_version === 1 && meta.fact_type === 'gaap_ttm_earnings' && meta.currency === 'USD' && meta.accounting_basis === 'US-GAAP' && meta.period_end && meta.retrieved_at && meta.method && meta.not_applicable === true && number(meta.ttm_net_income_usd) !== null && Number(meta.ttm_net_income_usd) <= 0 && stock.current_pe === null ? meta : null;
@@ -1123,6 +1129,7 @@
       const status = source(stock, field);
       if (stock.ticker === 'TSM' && field === 'ps_ratio' && stock.field_metadata?.ps_ratio?.validation_version === 1 && ['live', 'previous'].includes(status)) return status === 'previous' ? 'FX-bereinigter Vorwert' : 'Yahoo · FX-bereinigt';
       const meta = issuerMetric(stock, field);
+      if (stock.ticker === 'QDVE.DE' && field === 'current_pe' && meta) return 'iShares · ' + (status === 'previous' ? 'Vorwert (' + returnDate(meta.as_of) + ')' : 'Portfoliokennzahl');
       if (stock.ticker === 'NET' && field === 'current_pe' && meta?.not_applicable === true) return 'GAAP-Verlust';
       if (stock.ticker === 'D05.SI' && field === 'roe' && meta) return 'DBS · annualisiert' + (status === 'previous' ? ' · Vorwert' : '');
       if (meta && meta.unavailable_reason) return field === 'hist_pe' ? 'nicht vergleichbar' : 'nicht verfügbar';
@@ -1382,7 +1389,7 @@
         const etf = isETF(stock), recommendation=shoppingRecommendation(stock), card = el('article', 'stock-card' + (etf ? ' fund-card' : '') + (state.selected === stock.ticker ? ' selected' : ''));
         card.tabIndex = 0; card.setAttribute('role', 'button'); card.setAttribute('aria-pressed', String(state.selected === stock.ticker)); card.setAttribute('aria-label', stock.name + ' (' + stock.ticker + ') im Diagramm auswählen'); card.dataset.ticker = stock.ticker;
         card.addEventListener('click', event => { if (!event.target.closest('button,a,input,select,textarea,details,summary')) select(stock.ticker); }); card.addEventListener('keydown', event => { if (event.target === card && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); select(stock.ticker); } });
-        const head = el('div', 'stock-head'); head.append(companyLogo(stock.ticker, 'stock-symbol')); const names = el('div', 'stock-names'), name = el('h3', 'stock-title', etf ? stock.ticker + ' · Income ETF' : stock.name); name.title = stock.name; names.append(name, el('div', 'stock-ticker', stock.ticker + (etf ? ' · ETF · US' : ''))); head.append(names);
+        const head = el('div', 'stock-head'); head.append(companyLogo(stock.ticker, 'stock-symbol')); const names = el('div', 'stock-names'), name = el('h3', 'stock-title', stock.name); name.title = stock.name; names.append(name, el('div', 'stock-ticker', stock.ticker + (etf ? ' · ETF' : ''))); head.append(names);
         const price = el('div', 'stock-price'); price.title = provenance(stock, 'price'); price.append(el('div', 'price-value', number(stock.price) === null ? '—' : moneyAmount(stock.price) + (stock.currency ? ' ' + stock.currency : ''))); head.append(price); card.append(head);
         const cluster = el('div', 'stock-cluster'), clusterName = el('span', 'stock-cluster-name', stock.cluster); clusterName.title = stock.cluster; cluster.append(clusterName);
         if (!shoppingStockFresh(stock)) cluster.append(el('span', 'source-status stock-stale-status', 'not up to date')); card.append(cluster);
@@ -1539,11 +1546,11 @@
       const notes = individualOnlyPortfolio() ? ['Historische Referenzen: belegte Jahresend-Multiples und Dividendenrenditen. Geschäftsjahre, Aktienbasis, ausgeschlossene Verlustjahre und Quellen stehen an der jeweiligen Kennzahl.'] : ['Historische Referenzen: Nutzervorgaben (5J/10J), sofern nicht separat belegt.'];
       if (state.visible.some(stock => ['GS', 'JPM', 'MS', 'AFL'].includes(stock.ticker) && issuerMetric(stock, 'hist_pe'))) notes.push('GS, JPM, MS und AFL: 5J-Referenz aus Jahresendkursen und berichteten verwässerten GAAP-Jahresgewinnen; Methode, Zeitraum und Quellen stehen an der Kennzahl.');
       if (state.visible.some(stock => stock.ticker === '8766.T')) notes.push('Tokio Marine: 5J-Referenz = Mittel der Jahresend-KGVs FY2021–FY2025 (J-GAAP); aktuelle KGVs nach IFRS, daher nur eingeschränkt vergleichbar.');
-      if (state.visible.some(isETF)) notes.push('JEPQ: Fonds-KGV und Ausschüttungen (12M), ohne historische Referenz.');
+      if (state.visible.some(stock => stock.ticker === 'JEPQ')) notes.push('JEPQ: Fonds-KGV und Ausschüttungen (12M), ohne historische Referenz.');
       $('research-content').querySelector('.chart-note span').textContent = notes.join(' ');
       series.forEach(s => { const item = el('li'), swatch = el('span', 'legend-swatch'); swatch.style.backgroundColor = s.color; item.append(swatch, document.createTextNode(s.label)); legend.append(item); });
       $('metric-pe').setAttribute('aria-pressed', String(state.metric === 'pe')); $('metric-secondary').setAttribute('aria-pressed', String(state.metric === 'secondary'));
-      $('chart-subtitle').textContent = state.metric === 'pe' ? 'KGV · gemeldete Gewinne, historische Referenz und Gewinnprognose' : individualOnlyPortfolio() ? 'Dividendenrendite in Prozent · historische Jahresend-Referenzen' : !futureUsesDividends() ? 'Kurs-Umsatz-Verhältnis · aktueller Wert und feste historische Referenz' : 'Dividenden und ETF-Ausschüttungsrendite in Prozent · JEPQ: letzte 12 Monate';
+      $('chart-subtitle').textContent = state.metric === 'pe' ? 'KGV · gemeldete Gewinne, historische Referenz und Gewinnprognose' : individualOnlyPortfolio() ? 'Dividendenrendite in Prozent · historische Jahresend-Referenzen' : !futureUsesDividends() ? 'Kurs-Umsatz-Verhältnis · aktueller Wert und feste historische Referenz' : 'Dividenden und ETF-Ausschüttungsrendite in Prozent' + (state.visible.some(stock => stock.ticker === 'JEPQ') ? ' · JEPQ: letzte 12 Monate' : '');
       if (!window.Chart) { renderFallback(series); return; }
       $('chart-fallback').hidden = true; $('chart-scroll').hidden = false;
       const minWidth = Math.max(580, state.visible.length * (series.length === 3 ? 85 : 72)); $('chart-inner').style.minWidth = minWidth + 'px';
@@ -1936,6 +1943,7 @@ const PortfolioInput = (() => {
       const ticker = stock.ticker.trim(); if (known.has(ticker)) continue; known.set(ticker,stock);
       add(identifiers,ticker.toUpperCase(),ticker);
       if (typeof stock.isin === 'string') add(identifiers,stock.isin.trim().toUpperCase(),ticker);
+      if (typeof stock.wkn === 'string') add(identifiers,stock.wkn.trim().toUpperCase(),ticker);
       if (SHARED_ISINS[ticker]) add(identifiers,SHARED_ISINS[ticker],ticker);
       for (const name of [stock.name,ticker,ticker.split('.')[0],...(ALIASES[ticker] || []),...(Array.isArray(stock.aliases) ? stock.aliases : [])]) {
         add(names,normalize(name),ticker); add(cores,core(name),ticker);
@@ -1969,11 +1977,11 @@ const PortfolioInput = (() => {
     const candidates=['\t',';','|',','].filter(d=>line.includes(d));
     for(const delimiter of candidates) {
       let cells;try {cells=csvCells(line,delimiter);}catch(_){continue;}
-      const ids=cells.map((value,index)=>({value:normalize(value),index})).filter(x=>/^(?:name|aktie|aktien|position|positionen|wertpapier|bezeichnung|company|instrument|ticker|symbol|isin)$/.test(x.value));
+      const ids=cells.map((value,index)=>({value:normalize(value),index})).filter(x=>/^(?:name|aktie|aktien|position|positionen|wertpapier|bezeichnung|company|instrument|ticker|symbol|isin|wkn)$/.test(x.value));
       const values=cells.map((value,index)=>({mode:unitMode(value),index})).filter(x=>x.mode);
-      if(ids.length&&values.length) return {delimiter,nameIndex:(ids.find(x=>/^(?:ticker|symbol|isin)$/.test(x.value))||ids[0]).index,values};
+      if(ids.length&&values.length) return {delimiter,nameIndex:(ids.find(x=>/^(?:ticker|symbol|isin|wkn)$/.test(x.value))||ids[0]).index,values};
     }
-    if (/^(?:aktie|aktien|position|positionen|wertpapier|name|company|ticker|symbol|isin)\s+(?:anzahl|st[uü]ck|shares?|gewichtung|weight)/i.test(line.trim())) return {delimiter:null,nameIndex:0,values:[{mode:unitMode(line),index:1}]};
+    if (/^(?:aktie|aktien|position|positionen|wertpapier|name|company|ticker|symbol|isin|wkn)\s+(?:anzahl|st[uü]ck|shares?|gewichtung|weight)/i.test(line.trim())) return {delimiter:null,nameIndex:0,values:[{mode:unitMode(line),index:1}]};
     return null;
   }
   function numberValue(raw,mode,locale) {
@@ -2053,7 +2061,7 @@ const PortfolioInput = (() => {
           }
           if(candidates.length===1){name=candidates[0].name;matches=candidates[0].matches;amount=candidates[0].amount;}
         }
-        if(!matches.length)throw new Error('„'+name+'“ wurde in diesem Depot nicht gefunden. Bitte den genauen Namen, Ticker oder die ISIN verwenden.');
+        if(!matches.length)throw new Error('„'+name+'“ wurde in diesem Depot nicht gefunden. Bitte den genauen Namen, Ticker, die ISIN oder WKN verwenden.');
         if(matches.length!==1)throw new Error('„'+name+'“ ist mehrdeutig ('+matches.join(', ')+'). Bitte den vollständigen Ticker verwenden.');
         parsed.push({ticker:matches[0],inputName:name,line:i+1,...amount,locale:amount.locale||(header&&header.locale)||null});
       }catch(e){error(i+1,e.message||'Zeile konnte nicht gelesen werden.');}
@@ -2206,8 +2214,8 @@ const PortfolioInput = (() => {
     function futureCatalogMatches(query) {
       const value=futureCatalogNormalize(query),tokens=value.split(/\s+/).filter(Boolean);if(!tokens.length)return [];
       return futureCatalog().map(stock=>{
-        const name=futureCatalogNormalize(stock.name),ticker=futureCatalogNormalize(stock.ticker),isin=futureCatalogNormalize(stock.isin),aliases=(stock.aliases||[]).map(futureCatalogNormalize),text=[name,ticker,isin,...aliases].join(' ');
-        return {stock,score:value===ticker||value===isin?0:name.startsWith(value)?1:2,matches:tokens.every(token=>text.includes(token))};
+        const name=futureCatalogNormalize(stock.name),ticker=futureCatalogNormalize(stock.ticker),isin=futureCatalogNormalize(stock.isin),wkn=futureCatalogNormalize(stock.wkn),aliases=(stock.aliases||[]).map(futureCatalogNormalize),text=[name,ticker,isin,wkn,...aliases].join(' ');
+        return {stock,score:value===ticker||value===isin||value===wkn?0:name.startsWith(value)?1:2,matches:tokens.every(token=>text.includes(token))};
       }).filter(item=>item.matches).sort((a,b)=>a.score-b.score||a.stock.name.localeCompare(b.stock.name,'de-DE')).slice(0,8).map(item=>item.stock);
     }
     function addFutureCatalogStock(ticker) {
