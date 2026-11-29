@@ -35,6 +35,12 @@ eq(sanitizeProjectSettings({ customDepots: [custom(2, { settings: {} })] }).cust
 eq(sanitizeProjectSettings({ customDepots: [custom(2, { name: '  Mein   Dividenden-Depot  ' })] }).customDepots[0].name, 'Mein Dividenden-Depot');
 eq(sanitizeProjectSettings({ customDepots: [custom(2, { name: '🏛️'.repeat(20) })] }).customDepots.length, 1, 'bounded Unicode names supported');
 eq(sanitizeProjectSettings({ customDepots: [custom(2, { dividends: false })] }).customDepots[0].dividends, false, 'Growth type remains explicit');
+eq(sanitizeProjectSettings({ depotMeta: { tech: { name: 'HP state', retirement: true } } }).depotMeta.tech,
+  { name: 'HP state', retirement: true }, 'built-in retirement metadata preserves the flag');
+for (const retirement of [null, false, 1, 'true']) {
+  reject({ customDepots: [custom(1, { retirement })] }, 'custom retirement marker accepts only literal true or absence');
+  reject({ depotMeta: { tech: { retirement } } }, 'built-in retirement marker accepts only literal true or absence');
+}
 eq(sanitizeProjectSettings({ customDepots: Array.from({ length: 20 }, (_, i) => custom(i + 1)) }).customDepots.length, 20);
 
 for (const invalid of [null, {}, 'depot-one', 'tech', 'value', '__proto__', depotId(1).toUpperCase(), depotId(1) + '/state']) {
@@ -178,11 +184,12 @@ try {
 
   const named = structuredClone(state.settings);
   named.depotMeta = { tech: { name: 'Mein Wachstum' }, value: { name: 'Mein Einkommen', deleted: true } };
-  named.customDepots = [custom(10, { name: 'Tech Stonks' })];
+  named.customDepots = [custom(10, { name: 'Tech Stonks', retirement: true })];
   const holdingsBeforeRename = structuredClone({ tech: named.tech, value: named.value });
   response = await save('floyd', floydCookie, state.revision, named);
   eq(response.status, 200); state = await response.json();
   eq(state.settings.depotMeta, named.depotMeta, 'rename and built-in deletion persist');
+  eq(state.settings.customDepots, named.customDepots, 'retirement metadata persists with all scenario inputs');
   eq({ tech: state.settings.tech, value: state.settings.value }, holdingsBeforeRename, 'rename/delete does not alter holdings or inputs');
   eq((await (await call('floyd', 'state', 'GET', undefined, { Cookie: floydCookie })).json()).settings.depotMeta,
     named.depotMeta, 'a second device sees names and deletion flags');
