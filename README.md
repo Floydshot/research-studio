@@ -57,6 +57,14 @@ GitHub's own 05:30/06:30 UTC schedules remain a fallback, with a Berlin-time/fre
 
 Checks: `python -m unittest scripts/test_issuer_net.py scripts/test_issuer_dbs.py scripts/test_researched_metrics.py`.
 
+## Accumulating technology ETF in the research catalog
+
+WKN `A142N1` / ISIN `IE00B3WJKG14` identifies the iShares S&P 500 Information Technology Sector UCITS ETF USD (Acc). The catalog uses its `QDVE.DE` Xetra quotation in EUR; the fund share-class currency is USD and its domicile is Ireland. WKN, ISIN and exchange ticker all resolve through Outlook search and portfolio import. Adding the catalog entry does not select it for any portfolio.
+
+Reserve ETFs participate in the same daily refresh as portfolio securities. The issuer-confirmed accumulating policy and complete cash history produce zero external distributions and no defined dividend-growth CAGR; the projection uses zero cash growth without adding internally retained income a second time. Price, technical indicators and return periods remain on the EUR-listed share basis.
+
+`issuer_qdve.py` reads the dated holdings P/E from the official iShares product components and verifies the ISIN, accumulating policy and published methodology. This adjusted fund statistic is not company earnings or a fund-level forward earnings forecast. The checked issuer reports do not provide a comparable five- or ten-year P/E series, so the catalog records that coverage gap explicitly; it does not backfill historical portfolios using today's constituents. Company ROE, sales and forward-P/E metrics are inapplicable to this fund. The individual staged-entry proposal remains a disclosed technical assumption; ETF automatic buy signals stay disabled.
+
 ## Stock requests
 
 The Outlook catalog opens an in-app request form instead of redirecting to GitHub. `POST /api/projects/{open|floyd|ts}/stock-requests` only accepts a bounded stock name, a client-generated UUID and an empty honeypot. Private routes require the existing profile session. Same-origin checks, transactional limits of five requests per source IP per UTC day and thirty globally, and a 24-hour name duplicate check bound notification volume. D1 stores only requests and delivery state in separate tables; this endpoint cannot alter holdings, the researched catalog or source code.
