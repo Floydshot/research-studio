@@ -24,7 +24,7 @@ const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
 const TICKER = /^[A-Za-z0-9.^=-]{1,24}$/;
 const CUSTOM_DEPOT_ID = /^depot-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
-const CUSTOM_DEPOT_KEYS = new Set(['id', 'name', 'dividends', 'settings']);
+const CUSTOM_DEPOT_KEYS = new Set(['id', 'name', 'dividends', 'retirement', 'settings']);
 const RESERVED_DEPOT_NAMES = new Set(['overview', 'a24']);
 const BUILTIN_DEPOT_NAMES = Object.freeze({ tech: 'Tech Stonks', value: 'Value Stonks' });
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
@@ -161,12 +161,16 @@ function sanitizeDepotMeta(input) {
   if (!plainObject(input) || Object.keys(input).some(key => !Object.prototype.hasOwnProperty.call(BUILTIN_DEPOT_NAMES, key))) inputError();
   const result = {};
   for (const [id, meta] of Object.entries(input)) {
-    if (!plainObject(meta) || Object.keys(meta).some(key => !['name', 'deleted'].includes(key))) inputError();
+    if (!plainObject(meta) || Object.keys(meta).some(key => !['name', 'deleted', 'retirement'].includes(key))) inputError();
     result[id] = {};
     if (meta.name !== undefined) result[id].name = normalizedDepotName(meta.name);
     if (meta.deleted !== undefined) {
       if (typeof meta.deleted !== 'boolean') inputError();
       result[id].deleted = meta.deleted;
+    }
+    if (meta.retirement !== undefined) {
+      if (meta.retirement !== true) inputError();
+      result[id].retirement = true;
     }
   }
   return result;
@@ -234,8 +238,11 @@ export function sanitizeProjectSettings(input, existingMetadata = {}) {
       const name = normalizedDepotName(depot.name);
       const normalizedName = name.toLocaleLowerCase('de-DE');
       if (names.has(normalizedName) || typeof depot.dividends !== 'boolean') inputError();
+      if (depot.retirement !== undefined && depot.retirement !== true) inputError();
       ids.add(depot.id); names.add(normalizedName);
-      return { id: depot.id, name, dividends: depot.dividends, settings: sanitizeScenario(depot.settings) };
+      const result = { id: depot.id, name, dividends: depot.dividends, settings: sanitizeScenario(depot.settings) };
+      if (depot.retirement === true) result.retirement = true;
+      return result;
     });
   } else {
     for (const value of existingMetadata.customDepotNames || []) {
