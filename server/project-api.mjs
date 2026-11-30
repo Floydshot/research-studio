@@ -199,7 +199,7 @@ function sanitizeScenario(input) {
   for (const [key, minimum, maximum] of [['initial', 0, 1e9], ['monthly', 0, 1e7], ['manual', -99, 1000], ['dividendGrowthPct', -100, 1000]]) {
     if (input[key] !== undefined) { if (!numeric(input[key], minimum, maximum)) inputError(); result[key] = input[key]; }
   }
-  for (const [key, allowed] of [['allocationMode', ['weights', 'shares']], ['source', ['manual', '5y', '10y', 'all']], ['years', [5, 10, 15, 20, 30]]]) {
+  for (const [key, allowed] of [['allocationMode', ['weights', 'shares']], ['source', ['manual', '5y', '10y', 'all']], ['years', [5, 10, 15, 20, 30]], ['dividendCalculation', ['finanzfluss', 'per-share']]]) {
     if (input[key] !== undefined) { if (!allowed.includes(input[key])) inputError(); result[key] = input[key]; }
   }
   if (input.dividendProjection !== undefined) {
@@ -450,6 +450,8 @@ export async function handleProjectApi(request, env) {
     const valueGrowthProvided = settings.value.dividendGrowthScenario !== undefined;
     const techDividendIncreaseProvided = Object.hasOwn(settings.tech, 'dividendGrowthPct');
     const valueDividendIncreaseProvided = Object.hasOwn(settings.value, 'dividendGrowthPct');
+    const techDividendCalculationProvided = Object.hasOwn(settings.tech, 'dividendCalculation');
+    const valueDividendCalculationProvided = Object.hasOwn(settings.value, 'dividendCalculation');
     const update = await env.DB.prepare(`UPDATE project_states SET settings=json_set(
       json_patch(?,CASE WHEN ? THEN '{}' WHEN json_type(settings,'$.depotMeta')='object' THEN json_object('depotMeta',json_extract(settings,'$.depotMeta')) ELSE '{}' END),
       '$.tech.removed',json(CASE WHEN ? THEN ? ELSE COALESCE(json_extract(settings,'$.tech.removed'),'{}') END),
@@ -464,6 +466,8 @@ export async function handleProjectApi(request, env) {
       CASE WHEN NOT ? AND json_type(settings,'$.value.dividendGrowthScenario')='object' THEN '$.value.dividendGrowthScenario' END,json_extract(settings,'$.value.dividendGrowthScenario'),
       CASE WHEN NOT ? AND json_type(settings,'$.tech.dividendGrowthPct') IN ('integer','real','null') THEN '$.tech.dividendGrowthPct' END,json_extract(settings,'$.tech.dividendGrowthPct'),
       CASE WHEN NOT ? AND json_type(settings,'$.value.dividendGrowthPct') IN ('integer','real','null') THEN '$.value.dividendGrowthPct' END,json_extract(settings,'$.value.dividendGrowthPct'),
+      CASE WHEN NOT ? AND json_extract(settings,'$.tech.dividendCalculation') IN ('finanzfluss','per-share') THEN '$.tech.dividendCalculation' END,json_extract(settings,'$.tech.dividendCalculation'),
+      CASE WHEN NOT ? AND json_extract(settings,'$.value.dividendCalculation') IN ('finanzfluss','per-share') THEN '$.value.dividendCalculation' END,json_extract(settings,'$.value.dividendCalculation'),
       '$.customDepots',json(CASE WHEN ? THEN ? ELSE COALESCE(json_extract(settings,'$.customDepots'),'[]') END)
       ),revision=revision+1,updated_at=? WHERE project=? AND revision=? RETURNING revision,settings`).bind(
       JSON.stringify(settings), depotMetaProvided ? 1 : 0, techRemovedProvided ? 1 : 0, JSON.stringify(settings.tech.removed || {}),
@@ -475,6 +479,7 @@ export async function handleProjectApi(request, env) {
       techProjectionProvided ? 1 : 0, valueProjectionProvided ? 1 : 0,
       techGrowthProvided ? 1 : 0, valueGrowthProvided ? 1 : 0,
       techDividendIncreaseProvided ? 1 : 0, valueDividendIncreaseProvided ? 1 : 0,
+      techDividendCalculationProvided ? 1 : 0, valueDividendCalculationProvided ? 1 : 0,
       customDepotsProvided ? 1 : 0, JSON.stringify(settings.customDepots || []), Date.now(), project, expected).first();
     if (!update) throw new ApiError(409, 'Projekt wurde inzwischen geändert. Bitte neu laden.');
     return json({ project, revision: update.revision, settings: JSON.parse(update.settings) }, 200, { ETag: '"' + update.revision + '"' });
