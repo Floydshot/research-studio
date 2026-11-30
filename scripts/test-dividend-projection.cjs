@@ -113,50 +113,66 @@ near(extreme.dividendYieldWarnings[0].peakYieldPct, 4 * Math.pow(2, 9));
 near(extreme.final.last12MonthsDividends, 40 * Math.pow(2, 9));
 assert.equal(model.projectPriceAndDividends({positions: [{...priceMode, dividendGrowthPct: null}], initial: 1000, monthly: 0, years: 5, reinvest: false}).code, 'dividend_growth');
 
-// Finanzfluss scenario with its dividend deduction enabled: the gross return
-// stays fixed, while the opening-balance yield grows at a separate rate.
-const growingYieldInput = {
+// The chosen rate compounds dividends per share. The ex-dividend price adjusts
+// so that a fully reinvested, untaxed position earns the selected gross return.
+const growingDividendInput = {
   positions: [{id: 'Benchmark', weight: 1, totalReturnPct: 7, dividendYieldPct: 4.87}],
-  initial: 250000, monthly: 0, years: 30, reinvest: true,
-  dividendTaxRate: model.DIVIDEND_TAX_RATE, dividendYieldGrowthPct: 5
+  initial: 250000, monthly: 0, years: 20, reinvest: true,
+  dividendTaxRate: model.DIVIDEND_TAX_RATE, dividendGrowthPct: 5
 };
-const growingYield = model.projectGrowingDividendYield(growingYieldInput);
-assert.equal(growingYield.error, undefined);
-assert.equal(growingYield.dividendYieldGrowthPct, 5);
-near(growingYield.series[11].dividendsCumulative, 0);
-near(growingYield.series[12].last12MonthsDividends, 12175);
-near(growingYield.final.portfolio, 846355.2550483544);
-near(growingYield.final.last12MonthsDividendsNet, 122806.19242434652);
-near(growingYield.final.cash, 0);
+const growingDividend = model.projectGrowingDividend(growingDividendInput);
+assert.equal(growingDividend.error, undefined);
+assert.equal(growingDividend.dividendGrowthPct, 5);
+near(growingDividend.series[11].dividendsCumulative, 0);
+near(growingDividend.series[12].last12MonthsDividends, 12175);
+near(growingDividend.series[24].annualDividendInitial, 12783.75);
+near(growingDividend.final.portfolio, 667333.1451557174);
+near(growingDividend.final.last12MonthsDividendsNet, 60561.20834949696);
+near(growingDividend.final.cash, 0);
 
-const growingYieldPayout = model.projectGrowingDividendYield({...growingYieldInput, reinvest:false});
-assert.equal(growingYieldPayout.error, undefined);
-near(growingYieldPayout.final.portfolio, 76004.9281984138);
-near(growingYieldPayout.final.cash, 468046.50965020666);
-near(growingYieldPayout.final.last12MonthsDividendsNet, 12900.128435911462);
+const growingDividendPayout = model.projectGrowingDividend({...growingDividendInput, reinvest:false});
+assert.equal(growingDividendPayout.error, undefined);
+near(growingDividendPayout.series[12].last12MonthsDividends, 12175);
+near(growingDividendPayout.series[24].last12MonthsDividends, 12783.75);
+near(growingDividendPayout.final.portfolio, 226945.6770897494);
+near(growingDividendPayout.final.cash, 296398.0460229631);
+near(growingDividendPayout.final.last12MonthsDividends, 12175 * 1.05 ** 19);
+near(growingDividendPayout.final.dividendsAnnualRunRate, 12175 * 1.05 ** 20);
 
-const growingYieldGross = model.projectGrowingDividendYield({...growingYieldInput, dividendTaxRate:0});
-assert.equal(growingYieldGross.error, undefined);
-for (let year = 1; year <= growingYieldInput.years; year++) {
-  const row = growingYieldGross.series[year * 12], previous = growingYieldGross.series[(year - 1) * 12];
-  near(row.portfolio, growingYieldInput.initial * 1.07 ** year);
-  near(row.last12MonthsDividends, previous.portfolio * (.0487 * 1.05 ** (year - 1)));
+const growingDividendGross = model.projectGrowingDividend({...growingDividendInput, dividendTaxRate:0});
+assert.equal(growingDividendGross.error, undefined);
+for (let year = 1; year <= growingDividendInput.years; year++) {
+  const row = growingDividendGross.series[year * 12];
+  near(row.portfolio, growingDividendInput.initial * 1.07 ** year);
+  near(row.annualDividendInitial, 12175 * 1.05 ** (year - 1));
 }
 
-const growthWithMonthlyBuys = model.projectGrowingDividendYield({
-  ...growingYieldInput, positions:[{id:'Monthly',weight:1,totalReturnPct:4,dividendYieldPct:4}],
+const growthWithMonthlyBuys = model.projectGrowingDividend({
+  ...growingDividendInput, positions:[{id:'Monthly',weight:1,totalReturnPct:4,dividendYieldPct:4}],
   initial:0, monthly:100, years:1, reinvest:false, dividendTaxRate:0
 });
 near(growthWithMonthlyBuys.final.portfolio, 1200);
 near(growthWithMonthlyBuys.final.cash, 44);
 near(growthWithMonthlyBuys.final.annualDividendContributions, 44);
 
-const decline = model.projectGrowingDividendYield({...growingYieldInput, years:2, dividendYieldGrowthPct:-100});
+const flat = model.projectGrowingDividend({...growingDividendInput, years:2, reinvest:false, dividendGrowthPct:0});
+near(flat.final.last12MonthsDividends, 12175);
+const decline = model.projectGrowingDividend({...growingDividendInput, years:2, dividendGrowthPct:-100});
 assert.equal(decline.error, undefined);
 near(decline.final.last12MonthsDividends, 0);
-const invalidGrowth = model.projectGrowingDividendYield({...growingYieldInput, dividendYieldGrowthPct:100});
-assert.equal(invalidGrowth.code, 'dividend_yield_growth');
-assert.match(invalidGrowth.error, /Benchmark.*Jahr 6/);
-assert.equal(model.projectGrowingDividendYield({...growingYieldInput, dividendYieldGrowthPct:null}).code, 'dividend_yield_growth');
+const noDividend = model.projectGrowingDividend({
+  ...growingDividendInput, years:30, dividendGrowthPct:100,
+  positions:[{...growingDividendInput.positions[0],dividendYieldPct:0}]
+});
+assert.equal(noDividend.error, undefined);
+near(noDividend.final.portfolio, growingDividendInput.initial * 1.07 ** 30);
+near(noDividend.final.dividendsCumulative, 0);
+const excessiveGrowth = model.projectGrowingDividend({...growingDividendInput, dividendGrowthPct:100});
+assert.equal(excessiveGrowth.code, 'dividend_growth');
+assert.match(excessiveGrowth.error, /Benchmark.*Jahr 5/);
+const infeasibleHorizon = model.projectGrowingDividend({...growingDividendInput, years:30});
+assert.equal(infeasibleHorizon.code, 'dividend_growth');
+assert.match(infeasibleHorizon.error, /Benchmark.*Jahr 29/);
+assert.equal(model.projectGrowingDividend({...growingDividendInput, dividendGrowthPct:null}).code, 'dividend_growth');
 
-console.log('PASS constant yield, independent dividends, growing payout yield with fixed gross return, contributions and taxes');
+console.log('PASS constant yield, independent dividends, growing dividends per share with fixed gross return, contributions and taxes');
