@@ -7320,14 +7320,15 @@ def refresh_ecb_fx(previous: Any, fetcher: Callable[[], dict[str, Any]] | None =
 
 
 def calculate_period_returns(history: Any, ticker: str, info: dict[str, Any] | None = None,
-                             retrieved_at: str | None = None, issuer_cash: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Reinvest cash dividends on raw split-adjusted Close, never Adj Close."""
+                             retrieved_at: str | None = None, issuer_cash: dict[str, Any] | None = None,
+                             *, price_only: bool = False) -> dict[str, Any]:
+    """Use raw split-adjusted Close and optionally reinvest cash dividends."""
     import pandas as pd
     stamp = retrieved_at or iso_now()
     now = datetime.fromisoformat(stamp)
     if now.tzinfo is None:
         raise ValueError("Rendite-Abrufzeitpunkt hat keine Zeitzone")
-    if history is None or history.empty or "Close" not in history or "Dividends" not in history:
+    if history is None or history.empty or "Close" not in history or (not price_only and "Dividends" not in history):
         raise ValueError("Vollständige Kurs-/Ausschüttungshistorie fehlt")
     frame = history.sort_index().copy()
     frame = frame.loc[~frame.index.duplicated(keep="last")]
@@ -7335,10 +7336,11 @@ def calculate_period_returns(history: Any, ticker: str, info: dict[str, Any] | N
     if frame.empty:
         raise ValueError("Keine abgeschlossenen Handelssitzungen verfügbar")
     close = pd.to_numeric(frame["Close"], errors="coerce")
-    dividend = pd.to_numeric(frame["Dividends"], errors="coerce")
-    capital = pd.to_numeric(frame["Capital Gains"], errors="coerce") if "Capital Gains" in frame else pd.Series(0.0, index=frame.index)
+    zero_cash = pd.Series(0.0, index=frame.index)
+    dividend = zero_cash if price_only else pd.to_numeric(frame["Dividends"], errors="coerce")
+    capital = pd.to_numeric(frame["Capital Gains"], errors="coerce") if not price_only and "Capital Gains" in frame else zero_cash
     issuer_cash_applied = []
-    if ticker == "JEPQ" and issuer_cash is not None:
+    if not price_only and ticker == "JEPQ" and issuer_cash is not None:
         if issuer_cash.get("provider") != "JPMorgan Asset Management" or issuer_cash.get("source_url") != JEPQ_RETURN_CASH_SOURCE:
             raise ValueError("JEPQ-Ausschüttungsquelle nicht bestätigt")
         dates_to_indices = {index.date().isoformat(): index for index in frame.index}
@@ -7355,15 +7357,15 @@ def calculate_period_returns(history: Any, ticker: str, info: dict[str, Any] | N
                 dividend.loc[index] = amount
                 capital.loc[index] = gain
                 issuer_cash_applied.append(dict(date=date, dividend=amount, capital_gain=gain))
-    bad_dates = {}
-    for index in frame.index:
-        if finite_number(close.loc[index]) is None or close.loc[index] <= 0:
-            bad_dates[index.date()] = "Ungültiger Schlusskurs im Zeitraum"
-        if (finite_number(dividend.loc[index]) is None or dividend.loc[index] < 0 or
-                finite_number(capital.loc[index]) is None or capital.loc[index] < 0):
-            bad_dates[index.date()] = "Ungültige Ausschüttung im Zeitraum"
+    valid = close.map(lambda value: finite_number(value) is not None and value > 0)
+    bad_dates = {index.date(): "Ungültiger Schlusskurs im Zeitraum" for index in close.index[~valid]}
+    if not price_only:
+        for index in frame.index:
+            if (finite_number(dividend.loc[index]) is None or dividend.loc[index] < 0 or
+                    finite_number(capital.loc[index]) is None or capital.loc[index] < 0):
+                bad_dates[index.date()] = "Ungültige Ausschüttung im Zeitraum"
     corrections = []
-    if ticker == TOKIO_TICKER:
+    if not price_only and ticker == TOKIO_TICKER:
         # Yahoo's one malformed 15:1 split-day event retains the old share basis.
         # Older cash events are already normalized: never divide them again.
         for index in frame.index:
@@ -7378,7 +7380,6 @@ def calculate_period_returns(history: Any, ticker: str, info: dict[str, Any] | N
                                         reason="Emittenten-Interimsdividende 122,5 JPY auf 15:1-Aktienbasis normiert; nur dieses fehlerhafte Yahoo-Ereignis."))
             elif amount is None or not math.isclose(amount, 122.5 / 15, abs_tol=0.01):
                 bad_dates[index.date()] = "Tokio-Splitdividende nicht eindeutig auf einheitlicher Aktienbasis bestätigt"
-    valid = close.map(lambda value: finite_number(value) is not None and value > 0)
     close = close.loc[valid]
     dividend = dividend.loc[valid]
     capital = capital.loc[valid]
@@ -7409,7 +7410,7 @@ def calculate_period_returns(history: Any, ticker: str, info: dict[str, Any] | N
     cash_dates = [index.date().isoformat() for index in cash[cash > 0].index]
     result["last_distribution_date"] = cash_dates[-1] if cash_dates else None
     result["cash_events_count"] = len(cash_dates)
-    if ticker == "JEPQ":
+    if not price_only and ticker == "JEPQ":
         # JEPQ distributes monthly. The known Yahoo max-history endpoint can
         # omit recent events; an old cash tail is not a complete total return.
         if not cash_dates or (end.date() - datetime.strptime(cash_dates[-1], "%Y-%m-%d").date()).days > 45:
@@ -7661,12 +7662,7 @@ def calculate_reserve_price_returns(history: Any, ticker: str, info: dict[str, A
     The caller can provide issuer-corrected closes for corporate actions without
     changing the cash-inclusive return calculation or mutating its input frame.
     """
-    if history is None:
-        raise ValueError("Kursrenditehistorie fehlt")
-    price_history = history.copy(deep=True)
-    price_history["Dividends"] = 0.0
-    price_history["Capital Gains"] = 0.0
-    result = calculate_period_returns(price_history, ticker, info, retrieved_at)
+    result = calculate_period_returns(history, ticker, info, retrieved_at, price_only=True)
     result.update(basis="price_return", type="price_return", method=PRICE_RETURN_METHOD)
     available = result.get("available_history")
     if isinstance(available, dict):
@@ -7783,7 +7779,8 @@ def valid_period_returns(value: Any, ticker: str, stamp: str) -> dict[str, Any] 
 def valid_price_returns(value: Any, ticker: str, stamp: str) -> dict[str, Any] | None:
     """A price series cannot be accepted as reinvested total returns or vice versa."""
     if (not isinstance(value, dict) or value.get("type") != "price_return" or
-            value.get("method") != PRICE_RETURN_METHOD):
+            value.get("method") != PRICE_RETURN_METHOD or
+            not isinstance(value.get("currency"), str) or not re.fullmatch(r"[A-Z]{3}", value["currency"])):
         return None
     return _valid_period_returns(value, ticker, stamp, basis="price_return")
 
@@ -7805,10 +7802,14 @@ def apply_period_returns(stock: dict[str, Any], previous: dict[str, Any], payloa
         stock["returns"] = unavailable_period_returns(stock["ticker"], rejection or "Gesamtrenditehistorie noch nicht verfügbar")
 
 
-def apply_reserve_price_returns(stock: dict[str, Any], previous: dict[str, Any],
-                                payload: dict[str, Any], stamp: str) -> None:
+def apply_price_returns(stock: dict[str, Any], previous: dict[str, Any],
+                        payload: dict[str, Any], stamp: str) -> None:
     fresh = valid_price_returns(payload.get("price_returns"), stock["ticker"], stamp)
     prior = valid_price_returns(previous.get("price_returns"), stock["ticker"], stamp)
+    if fresh and fresh["currency"] != stock.get("currency"):
+        fresh = None
+    if prior and prior["currency"] != stock.get("currency"):
+        prior = None
     if fresh and (not prior or fresh["as_of"] >= prior["as_of"]):
         chosen = fresh
         chosen["source_status"] = "live"
@@ -8020,22 +8021,34 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int) -> None:
                     detail = f"Reserve-Historienbasis: {type(exc).__name__}: {str(exc)[:180]}"
                     pipe.send(dict(dividend_growth_error=detail, returns_error=detail, price_returns_error=detail))
             else:
-                issuer_cash = fetch_jepq_return_cash() if ticker == "JEPQ" else None
                 try:
-                    pipe.send(dict(dividend_growth=calculate_dividend_growth(long_history, ticker, return_info, iso_now(), issuer_cash)))
+                    price_returns = calculate_reserve_price_returns(long_history, ticker, return_info, iso_now())
+                    if price_corrections:
+                        price_returns["price_corrections"] = deepcopy(price_corrections)
+                        price_returns["available_history"]["price_corrections"] = deepcopy(price_corrections)
+                    pipe.send(dict(price_returns=price_returns))
                 except Exception as exc:
-                    pipe.send(dict(dividend_growth_error=f"Dividendenwachstum: {type(exc).__name__}: {str(exc)[:180]}"))
-                returns = calculate_period_returns(long_history, ticker, return_info, iso_now(), issuer_cash)
-                if price_corrections:
-                    returns["price_corrections"] = price_corrections
-                    returns["available_history"]["price_corrections"] = deepcopy(price_corrections)
-                    returns["method"] += (
-                        " DBS: fehlender Yahoo-Schlusskurs vom 23.11.2026 durch den belegten "
-                        "SGX-Schlusskurs von 65,76 SGD ersetzt; fünf benachbarte Kurse bestätigen "
-                        "die gleiche Aktienbasis. Quelle: " + price_corrections[0]["source_url"])
-                pipe.send(dict(returns=returns))
+                    pipe.send(dict(price_returns_error=f"Kursrendite-Historie: {type(exc).__name__}: {str(exc)[:180]}"))
+                try:
+                    issuer_cash = fetch_jepq_return_cash() if ticker == "JEPQ" else None
+                    try:
+                        pipe.send(dict(dividend_growth=calculate_dividend_growth(long_history, ticker, return_info, iso_now(), issuer_cash)))
+                    except Exception as exc:
+                        pipe.send(dict(dividend_growth_error=f"Dividendenwachstum: {type(exc).__name__}: {str(exc)[:180]}"))
+                    returns = calculate_period_returns(long_history, ticker, return_info, iso_now(), issuer_cash)
+                    if price_corrections:
+                        returns["price_corrections"] = price_corrections
+                        returns["available_history"]["price_corrections"] = deepcopy(price_corrections)
+                        returns["method"] += (
+                            " DBS: fehlender Yahoo-Schlusskurs vom 23.11.2026 durch den belegten "
+                            "SGX-Schlusskurs von 65,76 SGD ersetzt; fünf benachbarte Kurse bestätigen "
+                            "die gleiche Aktienbasis. Quelle: " + price_corrections[0]["source_url"])
+                    pipe.send(dict(returns=returns))
+                except Exception as exc:
+                    pipe.send(dict(returns_error=f"Gesamtrendite-Historie: {type(exc).__name__}: {str(exc)[:180]}"))
         except Exception as exc:
-            pipe.send(dict(returns_error=f"Gesamtrendite-Historie: {type(exc).__name__}: {str(exc)[:180]}"))
+            detail = f"Kurshistorie: {type(exc).__name__}: {str(exc)[:180]}"
+            pipe.send(dict(returns_error=detail, price_returns_error=detail))
         if ticker == TSM_TICKER:
             # Keep quote, technicals and total returns even if this optional
             # currency endpoint reaches its own or the overall time limit.
@@ -8514,10 +8527,10 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
     # The run stamp is its start, while this optional endpoint arrives later.
     # Validate against the actual merge time without changing its source stamp.
     apply_period_returns(stock, previous, payload, iso_now())
+    apply_price_returns(stock, previous, payload, iso_now())
     if portfolio_id != 'universe':
         apply_dividend_growth(stock, previous, payload)
     if portfolio_id == 'universe':
-        apply_reserve_price_returns(stock, previous, payload, iso_now())
         stock["simulation_ready"] = (finite_number(stock.get("price")) is not None and stock["price"] > 0
                                      and stock.get("currency") in {"USD", "EUR"}
                                      and valid_dividend_growth(stock.get("dividend_growth"), stock["ticker"], stock["currency"]) is not None
