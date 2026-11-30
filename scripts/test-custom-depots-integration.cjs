@@ -31,7 +31,7 @@ const functions = [
   'futureInputIssues', 'futureInputMessage', 'futureDefaults', 'futureSettings',
   'projectSettingsSnapshot', 'saveFutureSettings', 'setFutureHorizon',
   'loadFutureSettings', 'createCustomDepot', 'futureCatalog', 'futureScenarioStocks',
-  'futureFx', 'futureStockAssumptions', 'futureStartingValue', 'projectRetirementDepot',
+  'futureFx', 'futureStockAssumptions', 'futureStartingValue', 'projectRetirementDepot', 'projectOutlookDepot',
   'emptyProjectDepot', 'calculateProjectDepot',
   'resetProjectView'
 ];
