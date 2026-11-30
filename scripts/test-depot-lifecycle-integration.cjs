@@ -35,12 +35,12 @@ const scenario = overrides => ({
 });
 const saved = {
   tech: scenario({ shares: { MSFT: 11 }, weights: { MSFT: 100 }, returnOverrides: { MSFT: 12 }, includeInOverview: false }),
-  value: scenario({ shares: { 'ALV.DE': 22 }, weights: { 'ALV.DE': 100 }, returnOverrides: { 'ALV.DE': 9 }, dividendReturnBasis: 'total' }),
+  value: scenario({ shares: { 'ALV.DE': 22 }, weights: { 'ALV.DE': 100 }, returnOverrides: { 'ALV.DE': 9 }, dividendReturnBasis: 'price' }),
   customDepots: [
     { id: customId, name: 'Private Custom Growth', dividends: false,
       settings: scenario({ initial: 0, shares: { AAPL: 3 }, extraTickers: ['AAPL'], returnOverrides: { AAPL: 13 } }) },
     { id: otherId, name: 'Private Custom Income', dividends: true,
-      settings: scenario({ initial: 0, shares: { 'TTE.PA': 4 }, extraTickers: ['TTE.PA'], reinvest: false, dividendReturnBasis: 'total' }) }
+      settings: scenario({ initial: 0, shares: { 'TTE.PA': 4 }, extraTickers: ['TTE.PA'], reinvest: false, dividendReturnBasis: 'price' }) }
   ],
   depotMeta: { tech: { name: 'Private Growth' }, value: { name: 'Private Income', deleted: false } },
   overview: { years: 15 }
@@ -107,6 +107,11 @@ function activate(id, settings) {
 
 (async () => {
   const beforePublic = json('state.data');
+  const legacySaved = clone(saved);
+  legacySaved.value.dividendReturnBasis = 'total';
+  legacySaved.customDepots[1].settings.dividendReturnBasis = 'total';
+  activate('floyd', legacySaved);
+  eq(json('projectSettingsSnapshot()'), saved, 'legacy dividend depots migrate only the basis marker and preserve saved inputs');
   activate('floyd', saved);
   eq(json('projectSettingsSnapshot()'), saved, 'metadata and every scenario round-trip unchanged');
   eq(run('basePortfolio("tech").name'), 'Private Growth');
