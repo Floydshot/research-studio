@@ -28,7 +28,7 @@ assert.ok(modelStart >= 0 && modelEnd > modelStart);
 const functions = [
   'projectDepotIds', 'futureRetirementDepotId', 'futureIsRetirementDepot', 'basePortfolio', 'portfolio', 'httpsSource',
   'futureUsesDividends', 'futureModelsDividends', 'futureValidInput',
-  'futureHasHpDividendGrowth', 'futureDpsGrowthRate',
+  'futureHasHpDividendGrowth', 'futureDpsGrowthRate', 'futureCurrentDividendYield',
   'futureInputIssues', 'futureInputMessage', 'futureDefaults', 'futureSettings',
   'projectSettingsSnapshot', 'saveFutureSettings', 'setFutureHorizon',
   'loadFutureSettings', 'createCustomDepot', 'futureCatalog', 'futureScenarioStocks',
@@ -273,7 +273,8 @@ run(`
     depotMeta:{value:{name:'HP Dividends'}},
     value:{schemaVersion:2,migrated:true,initial:250000,manual:7,monthly:0,
       weights:{'ALV.DE':25,'TTE.PA':75},extraTickers:['TTE.PA'],
-      reinvest:false,dividendGrowthScenario:{total:{source:'manual',manualRatePct:5},separate:{source:'10y',manualRatePct:3}}},
+      reinvest:false,dividendCalculation:'per-share',
+      dividendGrowthScenario:{total:{source:'manual',manualRatePct:5},separate:{source:'10y',manualRatePct:3}}},
     overview:{years:5}
   });
 `);
@@ -332,4 +333,15 @@ eq(json("calculateProjectDepot('value',5).result.final.positions.map(row=>row.di
 eq(run("futureDpsGrowthRate(futureSettings('value'),'value')"),5,'new shared input survives reload');
 context.window.ProjectWorkspaces.id = 'ts';
 eq(run("futureHasHpDividendGrowth('value')"),false,'the controls and override are scoped to Floyd');
+context.window.ProjectWorkspaces.id = 'floyd';
+run("futureSettings('value').dividendGrowthPct=5; futureSettings('value').source='manual'; futureSettings('value').manual=7; delete futureSettings('value').dividendCalculation");
+const comparison = json("calculateProjectDepot('value',30).result");
+eq(comparison.finanzfluss,true,'HP Dividends initially uses the reference mode');
+near(comparison.series[24].last12MonthsDividends / comparison.series[12].last12MonthsDividends,1.07*1.05,'Finanzfluss grows yield on the rising opening balance');
+run("futureSettings('value').dividendCalculation='per-share'; loadFutureSettings(projectSettingsSnapshot())");
+eq(run("futureSettings('value').dividendCalculation"),'per-share','saved explicit per-share choice survives reload');
+near(run("futureCurrentDividendYield([{included:true,weight:30,dividendYieldPct:2},{included:true,weight:70,dividendYieldPct:6},{included:false,weight:100,dividendYieldPct:20}])"),4.8,'current yield uses selected capital weights');
+near(run("futureCurrentDividendYield([{included:true,weight:2000,dividendYieldPct:6},{included:true,weight:8000,dividendYieldPct:0}])"),1.2,'current yield weights by position value in shares mode including non-payers');
+eq(run("futureCurrentDividendYield([{included:false,weight:100,dividendYieldPct:6}])"),null,'empty selection has no current yield');
+eq(run("futureCurrentDividendYield([{included:true,weight:100,dividendYieldPct:null}])"),null,'missing included yield is not silently replaced');
 console.log('PASS', checks, 'actual custom-depot settings, projection, shared-horizon, empty-state and project-isolation integration checks');
