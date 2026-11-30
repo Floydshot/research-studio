@@ -25,6 +25,7 @@ const MAX_ATTEMPTS = 5;
 const TICKER = /^[A-Za-z0-9.^=-]{1,24}$/;
 const CUSTOM_DEPOT_ID = /^depot-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const CUSTOM_DEPOT_KEYS = new Set(['id', 'name', 'dividends', 'retirement', 'settings']);
+const DIVIDEND_PROJECTION_KEYS = new Set(['mode', 'priceGrowthPct', 'dividendGrowthPct']);
 const RESERVED_DEPOT_NAMES = new Set(['overview', 'a24']);
 const BUILTIN_DEPOT_NAMES = Object.freeze({ tech: 'Tech Stonks', value: 'Value Stonks' });
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
@@ -187,6 +188,13 @@ function sanitizeScenario(input) {
   }
   for (const [key, allowed] of [['allocationMode', ['weights', 'shares']], ['source', ['manual', '5y', '10y', 'all']], ['years', [5, 10, 15, 20, 30]]]) {
     if (input[key] !== undefined) { if (!allowed.includes(input[key])) inputError(); result[key] = input[key]; }
+  }
+  if (input.dividendProjection !== undefined) {
+    const projection = input.dividendProjection;
+    if (!plainObject(projection) || Object.keys(projection).some(key => !DIVIDEND_PROJECTION_KEYS.has(key))) inputError();
+    const { mode, priceGrowthPct, dividendGrowthPct } = projection;
+    if (!['total', 'separate'].includes(mode) || !numeric(priceGrowthPct, -99, 1000) || !numeric(dividendGrowthPct, -100, 1000)) inputError();
+    result.dividendProjection = { mode, priceGrowthPct, dividendGrowthPct };
   }
   result.includeInOverview = true;
   for (const key of ['extend', 'reinvest', 'migrated', 'includeInOverview']) if (input[key] !== undefined) {
@@ -412,15 +420,16 @@ export async function handleProjectApi(request, env) {
       existingMetadata = { depotMeta: JSON.parse(row.depot_meta || '{}'), customDepotNames: JSON.parse(row.custom_names || '[]') };
     }
     const settings = sanitizeProjectSettings(body.settings, existingMetadata);
-    // Missing persisted maps identify an older client. Preserve the current maps
-    // inside the same CAS UPDATE rather than reading then merging in JavaScript.
-    // An explicitly supplied map (including {}) deliberately replaces its map.
+    // Preserve optional settings omitted by older clients in the CAS UPDATE.
+    // Explicitly supplied settings still replace their existing values.
     const techRemovedProvided = plainObject(body.settings.tech) && Object.prototype.hasOwnProperty.call(body.settings.tech, 'removed');
     const valueRemovedProvided = plainObject(body.settings.value) && Object.prototype.hasOwnProperty.call(body.settings.value, 'removed');
     const techReturnsProvided = plainObject(body.settings.tech) && Object.prototype.hasOwnProperty.call(body.settings.tech, 'returnOverrides');
     const valueReturnsProvided = plainObject(body.settings.value) && Object.prototype.hasOwnProperty.call(body.settings.value, 'returnOverrides');
     const techOverviewProvided = plainObject(body.settings.tech) && Object.prototype.hasOwnProperty.call(body.settings.tech, 'includeInOverview');
     const valueOverviewProvided = plainObject(body.settings.value) && Object.prototype.hasOwnProperty.call(body.settings.value, 'includeInOverview');
+    const techProjectionProvided = settings.tech.dividendProjection !== undefined;
+    const valueProjectionProvided = settings.value.dividendProjection !== undefined;
     const update = await env.DB.prepare(`UPDATE project_states SET settings=json_set(
       json_patch(?,CASE WHEN ? THEN '{}' WHEN json_type(settings,'$.depotMeta')='object' THEN json_object('depotMeta',json_extract(settings,'$.depotMeta')) ELSE '{}' END),
       '$.tech.removed',json(CASE WHEN ? THEN ? ELSE COALESCE(json_extract(settings,'$.tech.removed'),'{}') END),
@@ -429,6 +438,8 @@ export async function handleProjectApi(request, env) {
       '$.value.returnOverrides',json(CASE WHEN ? THEN ? ELSE COALESCE(json_extract(settings,'$.value.returnOverrides'),'{}') END),
       '$.tech.includeInOverview',json(CASE WHEN ? THEN ? WHEN json_type(settings,'$.tech.includeInOverview')='false' THEN 'false' ELSE 'true' END),
       '$.value.includeInOverview',json(CASE WHEN ? THEN ? WHEN json_type(settings,'$.value.includeInOverview')='false' THEN 'false' ELSE 'true' END),
+      CASE WHEN NOT ? AND json_type(settings,'$.tech.dividendProjection')='object' THEN '$.tech.dividendProjection' END,json_extract(settings,'$.tech.dividendProjection'),
+      CASE WHEN NOT ? AND json_type(settings,'$.value.dividendProjection')='object' THEN '$.value.dividendProjection' END,json_extract(settings,'$.value.dividendProjection'),
       '$.customDepots',json(CASE WHEN ? THEN ? ELSE COALESCE(json_extract(settings,'$.customDepots'),'[]') END)
       ),revision=revision+1,updated_at=? WHERE project=? AND revision=? RETURNING revision,settings`).bind(
       JSON.stringify(settings), depotMetaProvided ? 1 : 0, techRemovedProvided ? 1 : 0, JSON.stringify(settings.tech.removed || {}),
@@ -437,6 +448,7 @@ export async function handleProjectApi(request, env) {
       valueReturnsProvided ? 1 : 0, JSON.stringify(settings.value.returnOverrides || {}),
       techOverviewProvided ? 1 : 0, JSON.stringify(settings.tech.includeInOverview),
       valueOverviewProvided ? 1 : 0, JSON.stringify(settings.value.includeInOverview),
+      techProjectionProvided ? 1 : 0, valueProjectionProvided ? 1 : 0,
       customDepotsProvided ? 1 : 0, JSON.stringify(settings.customDepots || []), Date.now(), project, expected).first();
     if (!update) throw new ApiError(409, 'Projekt wurde inzwischen geändert. Bitte neu laden.');
     return json({ project, revision: update.revision, settings: JSON.parse(update.settings) }, 200, { ETag: '"' + update.revision + '"' });
