@@ -28,7 +28,7 @@ assert.ok(modelStart >= 0 && modelEnd > modelStart);
 const functions = [
   'projectDepotIds', 'futureRetirementDepotId', 'futureIsRetirementDepot', 'basePortfolio', 'portfolio', 'httpsSource',
   'futureUsesDividends', 'futureModelsDividends', 'futureValidInput',
-  'futureUsesPriceReturns', 'futureDpsGrowthRate', 'futureCurrentDividendYield',
+  'futureDpsGrowthRate', 'futureCurrentDividendYield',
   'futureInputIssues', 'futureInputMessage', 'futureDefaults', 'futureSettings',
   'projectSettingsSnapshot', 'saveFutureSettings', 'setFutureHorizon',
   'loadFutureSettings', 'createCustomDepot', 'futureCatalog', 'futureScenarioStocks',
@@ -36,6 +36,22 @@ const functions = [
   'emptyProjectDepot', 'calculateProjectDepot',
   'resetProjectView'
 ];
+
+function historicalReturns(ticker, priceRate) {
+  const history = {
+    version: 1, source_status: 'live', currency: 'EUR', as_of: '2025-11-26', since: '2005-11-26',
+    retrieved_at: '2025-11-27T08:00:00+01:00', source_url: 'https://finance.yahoo.com/quote/' + ticker + '/history/'
+  };
+  const periods = (first, second, third) => ({
+    '5y': { value: first, start: '2020-11-26', end: history.as_of, annualized: true },
+    '10y': { value: second, start: '2015-11-26', end: history.as_of, annualized: true },
+    all: { value: third, start: history.since, end: history.as_of, annualized: true }
+  });
+  return {
+    price_returns: { ...history, basis: 'price_return', periods: periods(priceRate, priceRate + 1, priceRate + 2) },
+    returns: { ...history, basis: 'total_return', periods: periods(65, 66, 67) }
+  };
+}
 
 const templateData = {
   portfolios: [
@@ -46,14 +62,14 @@ const templateData = {
     { id: 'value', name: 'Value Stonks', cluster_order: ['Versicherer'], stocks: [
       { ticker: 'ALV.DE', name: 'Allianz', cluster: 'Versicherer', price: 200, currency: 'EUR',
         dividend_annual: 10, dividend_growth: { status: 'confirmed', currency: 'EUR', projection_rate_pct: 8 },
-        field_sources: { div_yield: 'live' }, div_yield: 5 }
+        field_sources: { div_yield: 'live' }, div_yield: 5, ...historicalReturns('ALV.DE', 3) }
     ] },
     { id: 'classic', name: 'A24', cluster_order: ['Classic'], stocks: [] }
   ],
   security_universe: { stocks: [
     { ticker: 'TTE.PA', name: 'TotalEnergies', cluster: 'Energy', price: 60, currency: 'EUR',
       dividend_annual: 4, dividend_growth: { status: 'confirmed', currency: 'EUR', projection_rate_pct: 4.5 },
-      field_sources: { div_yield: 'live' }, div_yield: 4 / 60 * 100 }
+      field_sources: { div_yield: 'live' }, div_yield: 4 / 60 * 100, ...historicalReturns('TTE.PA', 9) }
   ] },
   fx_rates: { base: 'EUR', rates: { USD: 1.2 }, source_url: 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml',
     as_of: '2026-11-25', status: 'live' }
@@ -74,9 +90,9 @@ const saved = {
       settings: { ...baseScenario, allocationMode: 'shares', includeInOverview: false,
         shares: { MSFT: 2.5, 'TTE.PA': 10 }, returnOverrides: { MSFT: 12, 'TTE.PA': 14 },
         extraTickers: ['MSFT', 'TTE.PA'], years: 10 } },
-    { id: dividendId, name: 'A24 Dividends', dividends: true,
+    { id: dividendId, name: 'A20 Dividends', dividends: true,
       settings: { ...baseScenario, initial: 12000, monthly: 100, reinvest: false,
-        weights: { 'TTE.PA': 100 }, extraTickers: ['TTE.PA'] } }
+        weights: { 'TTE.PA': 100 }, extraTickers: ['TTE.PA'], dividendReturnBasis: 'total' } }
   ]
 };
 
@@ -193,21 +209,25 @@ eq(dividendEntry.dividends, true);
 eq(dividendEntry.result.error, undefined);
 assert.ok(dividendEntry.result.final.last12MonthsDividendsNet > 0); checks++;
 eq(run(`futureDpsGrowthRate(futureSettings('${dividendId}'),'${dividendId}')`), 0, 'existing dividend depots get the annual dividend input');
-eq(run(`futureUsesPriceReturns('${dividendId}')`), false, 'a saved total return remains a total-return assumption');
-const oldMonthlyPriceFactor = Math.pow(1.07, 1 / 12) - (4 / 60) / 12;
-near(dividendEntry.result.weightedPriceReturnPct, (oldMonthlyPriceFactor ** 12 - 1) * 100, 'existing dividends are subtracted from the original gross total return to obtain the old price path');
+eq(run(`futureSettings('${dividendId}').dividendReturnBasis`), 'price', 'existing dividend depots replace the legacy total-return marker');
+eq(run(`futureSettings('${dividendId}').manual`), 7, 'an existing depot retains its entered percentage');
+near(dividendEntry.result.weightedPriceReturnPct, 7, 'the saved percentage now applies solely to the stock price');
 run(`futureSettings('${dividendId}').monthly=0`);
 const legacyZeroGrowth = json(`calculateProjectDepot('${dividendId}',5).result`);
-near(legacyZeroGrowth.final.portfolio, 12000 * oldMonthlyPriceFactor ** 60, 'legacy price growth stays on its original path');
+near(legacyZeroGrowth.final.portfolio, 12000 * 1.07 ** 5, 'the old marker cannot subtract dividends from the stock price path');
 near(legacyZeroGrowth.final.last12MonthsDividendsNet, legacyZeroGrowth.series[12].last12MonthsDividendsNet, 'the default per-share dividend remains flat');
 run(`futureSettings('${dividendId}').dividendGrowthPct=5`);
 const legacyDividendGrowth = json(`calculateProjectDepot('${dividendId}',5).result`);
 near(legacyDividendGrowth.final.portfolio, legacyZeroGrowth.final.portfolio, 'cash dividend growth stays separate from the legacy price path');
 near(legacyDividendGrowth.final.last12MonthsDividendsNet, legacyZeroGrowth.series[12].last12MonthsDividendsNet * 1.05 ** 4, 'an existing depot compounds the dividend per share');
 run(`futureSettings('${dividendId}').returnOverrides['TTE.PA']=11`);
-const oldOverridePriceFactor = Math.pow(1.11, 1 / 12) - (4 / 60) / 12;
-near(run(`calculateProjectDepot('${dividendId}',5).result.final.portfolio`), 12000 * oldOverridePriceFactor ** 60, 'a saved position override also keeps its original total-return basis');
+near(run(`calculateProjectDepot('${dividendId}',5).result.final.portfolio`), 12000 * 1.11 ** 5, 'an individual override on an existing depot also applies only to the price');
 run(`delete futureSettings('${dividendId}').returnOverrides['TTE.PA']`);
+for (const [source, rate] of [['5y', 9], ['10y', 10], ['all', 11]]) {
+  run(`futureSettings('${dividendId}').source='${source}'`);
+  near(run(`calculateProjectDepot('${dividendId}',5).result.weightedPriceReturnPct`), rate, 'existing custom depots use price-only historical returns just like HP Dividends');
+}
+run(`futureSettings('${dividendId}').source='manual'`);
 run(`futureSettings('${dividendId}').monthly=100; delete futureSettings('${dividendId}').dividendGrowthPct`);
 
 run(`futureStudio.customDepots.push({id:'${emptyId}',name:'Empty new',dividends:true});
@@ -235,7 +255,7 @@ splitSettings.dividendProjection={mode:'separate',priceGrowthPct:4,dividendGrowt
 splitSettings.source='10y';
 splitSettings.returnOverrides['TTE.PA']=90;
 loadFutureSettings(withLegacySplit);`);
-eq(run(`futureUsesPriceReturns('${dividendId}')`), true, 'an older split model in a non-HP depot retains its price basis');
+eq(run(`futureSettings('${dividendId}').dividendReturnBasis`), 'price', 'an older split model in a non-HP depot retains its price basis');
 eq(run(`futureSettings('${dividendId}').source`), 'manual', 'the previously selected split inputs remain active');
 near(run(`calculateProjectDepot('${dividendId}',5).result.weightedPriceReturnPct`), 4, 'the original separately-entered price rate survives migration without reactivating dormant total-return overrides');
 eq(run(`futureDpsGrowthRate(futureSettings('${dividendId}'),'${dividendId}')`), 6, 'the original separately-entered dividend growth survives migration');
@@ -258,11 +278,11 @@ eq(writes.at(-1).project, 'floyd');
 eq(writes.at(-1).settings.customDepots.at(-1).name, 'Neues Wachstum');
 run("createCustomDepot({name:'Neue Dividenden',dividends:true},{projectId:'floyd',isCurrent:()=>true})");
 const newDividendId = run('state.portfolio');
-eq(run(`futureUsesPriceReturns('${newDividendId}')`), true, 'new dividend depots start with a price-return assumption');
+eq(run(`futureSettings('${newDividendId}').dividendReturnBasis`), 'price', 'new dividend depots start with a price-return assumption');
 eq(run(`futureDpsGrowthRate(futureSettings('${newDividendId}'),'${newDividendId}')`), 0, 'new dividend depots start with zero per-share growth');
 eq(writes.at(-1).settings.customDepots.at(-1).settings.dividendReturnBasis, 'price', 'the new basis is persisted from creation');
 run(`const newIncomeSettings=projectSettingsSnapshot(); loadFutureSettings(newIncomeSettings)`);
-eq(run(`futureUsesPriceReturns('${newDividendId}')`), true, 'the new price basis survives reload');
+eq(run(`futureSettings('${newDividendId}').dividendReturnBasis`), 'price', 'the new price basis survives reload');
 const createdCount = run('futureStudio.customDepots.length');
 for (const expression of [
   `createCustomDepot({name:'Bad',dividends:true},{projectId:'ts',isCurrent:()=>true})`,
@@ -323,8 +343,8 @@ run(`
     overview:{years:5}
   });
 `);
-eq(run("futureUsesPriceReturns('value')"),true);
-eq(run("futureUsesPriceReturns('tech')"),false);
+eq(run("futureSettings('value').dividendReturnBasis"),'price');
+eq(run("futureSettings('tech').dividendReturnBasis"),undefined);
 eq(run("futureDpsGrowthRate(futureSettings('value'),'value')"),0,'legacy yield growth is never migrated as dividend growth');
 const zeroGrowthResult = json("calculateProjectDepot('value',5).result");
 eq(zeroGrowthResult.error, undefined, 'zero-growth default calculates the projection');
@@ -353,17 +373,6 @@ near(run("calculateProjectDepot('value',5).result.series[24].last12MonthsDividen
 run("futureSettings('value').returnOverrides['ALV.DE']=9");
 near(run("calculateProjectDepot('value',5).result.weightedPriceReturnPct"),7.5,'individual price assumption overrides the scenario rate');
 run("delete futureSettings('value').returnOverrides['ALV.DE']");
-run(`
-  for (const [stock,value] of [[state.data.portfolios[1].stocks[0],3],[state.data.security_universe.stocks[0],9]]) {
-    const period = (value,start) => ({value,start,end:'2025-11-26',annualized:true});
-    const history = {
-      version:1, source_status:'live', currency:'EUR', as_of:'2025-11-26', since:'2005-11-26',
-      retrieved_at:'2025-11-27T08:00:00+01:00', source_url:'https://finance.yahoo.com/quote/'+stock.ticker+'/history/',
-    };
-    stock.price_returns = {...history,basis:'price_return',periods:{'5y':period(value,'2020-11-26'),'10y':period(value+1,'2015-11-26'),all:period(value+2,'2005-11-26')}};
-    stock.returns = {...history,basis:'total_return',periods:{'5y':period(65,'2020-11-26')}};
-  }
-`);
 for (const [source,rate] of [['5y',7.5],['10y',8.5],['all',9.5]]) {
   run(`futureSettings('value').source='${source}'`);
   near(run("calculateProjectDepot('value',5).result.weightedPriceReturnPct"),rate,'historical scenario uses only historical closing prices');
