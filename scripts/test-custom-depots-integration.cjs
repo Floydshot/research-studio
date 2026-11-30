@@ -28,7 +28,7 @@ assert.ok(modelStart >= 0 && modelEnd > modelStart);
 const functions = [
   'projectDepotIds', 'futureRetirementDepotId', 'futureIsRetirementDepot', 'basePortfolio', 'portfolio', 'httpsSource',
   'futureUsesDividends', 'futureModelsDividends', 'futureValidInput',
-  'futureHasHpDividendGrowth', 'futureDividendGrowthMode', 'futureDividendGrowthOptions',
+  'futureHasHpDividendGrowth', 'futureDpsGrowthRate',
   'futureInputIssues', 'futureInputMessage', 'futureDefaults', 'futureSettings',
   'projectSettingsSnapshot', 'saveFutureSettings', 'setFutureHorizon',
   'loadFutureSettings', 'createCustomDepot', 'futureCatalog', 'futureScenarioStocks',
@@ -273,25 +273,24 @@ run(`
     depotMeta:{value:{name:'HP Dividends'}},
     value:{schemaVersion:2,migrated:true,initial:250000,manual:7,monthly:0,
       weights:{'ALV.DE':25,'TTE.PA':75},extraTickers:['TTE.PA'],
-      dividendGrowthScenario:{total:{source:'5y',manualRatePct:5},separate:{source:'10y',manualRatePct:3}}},
+      reinvest:false,dividendGrowthScenario:{total:{source:'manual',manualRatePct:5},separate:{source:'10y',manualRatePct:3}}},
     overview:{years:5}
-  });
-  Object.assign(state.data.portfolios[1].stocks[0].dividend_growth, {
-    source_status:'live',growth_periods:{'5y':{rate_pct:5,yield_growth_pct:2},'10y':{rate_pct:6,yield_growth_pct:3},all:{rate_pct:7,yield_growth_pct:4}}
-  });
-  Object.assign(state.data.security_universe.stocks[0].dividend_growth, {
-    source_status:'live',growth_periods:{'5y':{rate_pct:9,yield_growth_pct:8},'10y':{rate_pct:10,yield_growth_pct:9}}
   });
 `);
 eq(run("futureHasHpDividendGrowth('value')"),true);
 eq(run("futureHasHpDividendGrowth('tech')"),false);
-near(run("calculateProjectDepot('value',5).result.dividendYieldGrowthPct"),6.5,'5-year weighted estimate uses verified yield growth and current weights');
-eq(run("futureDividendGrowthOptions(futureSettings('value'),calculateProjectDepot('value',5).rows,'value').periods.all.coverage"),.25);
-run("futureSettings('value').dividendGrowthScenario.total.source='manual'");
-near(run("calculateProjectDepot('value',5).result.dividendYieldGrowthPct"),5,'manual growth overrides the historical average');
+eq(run("futureDpsGrowthRate(futureSettings('value'),'value')"),0,'legacy yield growth is never migrated as dividend growth');
+run("futureSettings('value').dividendGrowthScenario.separate.source='manual'");
+eq(run("futureDpsGrowthRate(futureSettings('value'),'value')"),3,'reuse legacy separate-model per-share input');
+run("futureSettings('value').dividendGrowthPct=5");
+eq(run("calculateProjectDepot('value',5).result.dividendGrowthPct"),5,'common growth flows into fixed-total projection in Overview');
+near(run("calculateProjectDepot('value',5).result.series[24].last12MonthsDividends / calculateProjectDepot('value',5).result.series[12].last12MonthsDividends"),1.05,'payout with fixed shares follows annual DPS growth');
 run("futureSettings('value').dividendProjection={mode:'separate',priceGrowthPct:3,dividendGrowthPct:null}");
-eq(json("calculateProjectDepot('value',5).result.final.positions.map(row=>row.dividendGrowthPct)"),[9,9],'independent model applies common weighted per-share growth');
-eq(json("projectSettingsSnapshot().value.dividendGrowthScenario"),{total:{source:'manual',manualRatePct:5},separate:{source:'10y',manualRatePct:3}});
+eq(json("calculateProjectDepot('value',5).result.final.positions.map(row=>row.dividendGrowthPct)"),[5,5],'independent model applies the same common per-share growth');
+run("loadFutureSettings(projectSettingsSnapshot())");
+eq(run("futureDpsGrowthRate(futureSettings('value'),'value')"),5,'new shared input survives reload');
+run("futureSettings('value').dividendGrowthPct=null");
+eq(run("calculateProjectDepot('value',5).result.error"),'Bitte jährliche Erhöhung der Dividende anpassen');
 context.window.ProjectWorkspaces.id = 'ts';
 eq(run("futureHasHpDividendGrowth('value')"),false,'the controls and override are scoped to Floyd');
 console.log('PASS', checks, 'actual custom-depot settings, projection, shared-horizon, empty-state and project-isolation integration checks');
