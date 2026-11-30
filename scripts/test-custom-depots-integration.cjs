@@ -28,7 +28,7 @@ assert.ok(modelStart >= 0 && modelEnd > modelStart);
 const functions = [
   'projectDepotIds', 'futureRetirementDepotId', 'futureIsRetirementDepot', 'basePortfolio', 'portfolio', 'httpsSource',
   'futureUsesDividends', 'futureModelsDividends', 'futureValidInput',
-  'futureDpsGrowthRate', 'futureCurrentDividendYield',
+  'futureDpsGrowthRate', 'futureCurrentDividendYield', 'futureAnnualNetPayout',
   'futureInputIssues', 'futureInputMessage', 'futureDefaults', 'futureSettings',
   'projectSettingsSnapshot', 'saveFutureSettings', 'setFutureHorizon',
   'loadFutureSettings', 'createCustomDepot', 'futureCatalog', 'futureScenarioStocks',
@@ -208,6 +208,19 @@ const dividendEntry = json(`calculateProjectDepot('${dividendId}',15)`);
 eq(dividendEntry.dividends, true);
 eq(dividendEntry.result.error, undefined);
 assert.ok(dividendEntry.result.final.last12MonthsDividendsNet > 0); checks++;
+const annualNetPayout = run('futureAnnualNetPayout');
+const payoutSeries = dividendEntry.result.series;
+near(annualNetPayout(payoutSeries[24], payoutSeries[12]), payoutSeries[24].last12MonthsDividendsNet,
+  'yearly payout excludes amounts paid the previous year');
+const reinvestedSeries = json("calculateProjectDepot('value',15).result.series");
+assert.ok(reinvestedSeries[24].last12MonthsDividends > 0, 'reinvestment still generates gross dividends'); checks++;
+near(annualNetPayout(reinvestedSeries[24], reinvestedSeries[12]), 0,
+  'reinvestment yields no cash payout');
+const mixedSeries = json(`window.aggregateOverview([calculateProjectDepot('value',15),calculateProjectDepot('${dividendId}',15)],15).series`);
+near(annualNetPayout(mixedSeries[24], mixedSeries[12]), payoutSeries[24].last12MonthsDividendsNet,
+  'mixed Overview counts only dividends paid out');
+near(mixedSeries[24].last12MonthsDividends, payoutSeries[24].last12MonthsDividends + reinvestedSeries[24].last12MonthsDividends,
+  'mixed Overview still reports gross dividends from both depots');
 eq(run(`futureDpsGrowthRate(futureSettings('${dividendId}'),'${dividendId}')`), 0, 'existing dividend depots get the annual dividend input');
 eq(run(`futureSettings('${dividendId}').dividendReturnBasis`), 'price', 'existing dividend depots replace the legacy total-return marker');
 eq(run(`futureSettings('${dividendId}').manual`), 7, 'an existing depot retains its entered percentage');
