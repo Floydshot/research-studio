@@ -108,6 +108,7 @@ class HistoryCompletenessTests(unittest.TestCase):
         self.assertTrue(maximum[0]["actions"])
         self.assertEqual(result["returns"]["quality_notes"][0]["date"], "2026-11-26")
         self.assertIsNone(m.valid_period_returns(result["returns"], "CS.PA", stamp))
+        self.assertIsNone(m.valid_price_returns(result["price_returns"], "CS.PA", stamp))
 
     def test_after_open_live_bar_cannot_hide_the_missing_closed_session(self):
         stamp = "2026-11-27T10:00:00+01:00"
@@ -162,6 +163,40 @@ class HistoryCompletenessTests(unittest.TestCase):
         self.assertEqual(price["as_of"], "2026-11-26")
         self.assertEqual(total["basis"], "total_return")
         self.assertEqual(price["basis"], "price_return")
+
+    def test_core_prices_use_raw_close_and_keep_verified_currency_in_merge(self):
+        stamp = "2026-11-27T10:00:00+01:00"
+        frame = history(recovered=True)
+        frame.loc["2026-11-26", "Dividends"] = 2.0
+        frame["Adj Close"] = 99.0
+        result, calls = self.worker(frame, stamp=stamp)
+        price = m.valid_price_returns(result["price_returns"], "CS.PA", stamp)
+        self.assertEqual(len([call for call in calls if call["period"] == "max"]), 1)
+        self.assertAlmostEqual(price["periods"]["1d"]["value"], (45.72 / 44.88 - 1) * 100, places=5)
+        self.assertGreater(result["returns"]["periods"]["1d"]["value"], price["periods"]["1d"]["value"])
+        self.assertEqual(price["currency"], "EUR")
+        seed = deepcopy(next(stock for group in m.build_seed_data()["portfolios"]
+                             for stock in group["stocks"] if stock["ticker"] == "CS.PA"))
+        with patch.object(m, "iso_now", return_value=stamp):
+            fresh = m.merge_stock(seed, {}, result, "value", stamp)
+            previous = m.merge_stock(seed, fresh, {"info": result["info"]}, "value", stamp)
+            wrong_currency = m.calculate_reserve_price_returns(
+                frame, "CS.PA", {**result["info"], "currency": "USD"}, stamp)
+            rejected = m.merge_stock(seed, {}, {**result, "price_returns": wrong_currency}, "value", stamp)
+        self.assertEqual(fresh["price_returns"]["source_status"], "live")
+        self.assertEqual(previous["price_returns"]["source_status"], "previous")
+        self.assertEqual(previous["price_returns"]["retrieved_at"], fresh["price_returns"]["retrieved_at"])
+        self.assertEqual(rejected["price_returns"]["source_status"], "unavailable")
+
+    def test_price_returns_do_not_require_jepq_distributions(self):
+        stamp = "2026-11-27T10:00:00+01:00"
+        frame = history(holiday=True, zone="America/New_York")
+        info = {"currency": "USD", "exchangeTimezoneName": "America/New_York"}
+        with self.assertRaisesRegex(ValueError, "JEPQ-Barausschüttungen"):
+            m.calculate_period_returns(frame, "JEPQ", info, stamp)
+        price = m.calculate_reserve_price_returns(frame.drop(columns=["Dividends"]), "JEPQ", info, stamp)
+        self.assertIsNotNone(m.valid_price_returns(price, "JEPQ", stamp))
+        self.assertEqual(price["cash_events_count"], 0)
 
     def test_rejected_worker_response_does_not_redate_a_valid_prior(self):
         stamp = "2026-11-27T10:00:00+01:00"
