@@ -20,7 +20,7 @@ function constant(name) {
   return match[0];
 }
 const functions = [
-  'projectDepotIds', 'futureRetirementDepotId', 'futureIsRetirementDepot', 'basePortfolio', 'futureDefaults', 'futureSettings',
+  'projectDepotIds', 'futureRetirementDepotId', 'futureIsRetirementDepot', 'basePortfolio', 'futureModelsDividends', 'futureDefaults', 'futureSettings',
   'projectSettingsSnapshot', 'saveFutureSettings', 'setFutureHorizon',
   'loadFutureSettings', 'resetProjectView', 'depotActionContext',
   'commitDepotChange', 'renameProjectDepot', 'dropProjectDepot'
@@ -35,12 +35,12 @@ const scenario = overrides => ({
 });
 const saved = {
   tech: scenario({ shares: { MSFT: 11 }, weights: { MSFT: 100 }, returnOverrides: { MSFT: 12 }, includeInOverview: false }),
-  value: scenario({ shares: { 'ALV.DE': 22 }, weights: { 'ALV.DE': 100 }, returnOverrides: { 'ALV.DE': 9 } }),
+  value: scenario({ shares: { 'ALV.DE': 22 }, weights: { 'ALV.DE': 100 }, returnOverrides: { 'ALV.DE': 9 }, dividendReturnBasis: 'total' }),
   customDepots: [
     { id: customId, name: 'Private Custom Growth', dividends: false,
       settings: scenario({ initial: 0, shares: { AAPL: 3 }, extraTickers: ['AAPL'], returnOverrides: { AAPL: 13 } }) },
     { id: otherId, name: 'Private Custom Income', dividends: true,
-      settings: scenario({ initial: 0, shares: { 'TTE.PA': 4 }, extraTickers: ['TTE.PA'], reinvest: false }) }
+      settings: scenario({ initial: 0, shares: { 'TTE.PA': 4 }, extraTickers: ['TTE.PA'], reinvest: false, dividendReturnBasis: 'total' }) }
   ],
   depotMeta: { tech: { name: 'Private Growth' }, value: { name: 'Private Income', deleted: false } },
   overview: { years: 15 }
