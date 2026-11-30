@@ -689,10 +689,10 @@
       </div>
     </div>
     <div id="future-comparison-inputs" class="future-comparison-inputs" hidden>
-      <label class="future-field" for="future-dividend-calculation" hidden>Dividendenberechnung <select id="future-dividend-calculation" aria-describedby="future-dividend-basis-note"><option value="finanzfluss">Finanzfluss</option><option value="per-share">Dividende je Aktie</option></select></label>
+      <label class="future-field" for="future-dividend-calculation" hidden>Dividendenberechnung <select id="future-dividend-calculation" aria-describedby="future-dividend-basis-note"><option value="per-share">Dividende je Aktie</option><option value="finanzfluss">Finanzfluss</option></select></label>
       <label class="future-field" for="future-price-growth">Kurszuwachs pro Jahr <span class="future-input-unit"><input id="future-price-growth" type="number" min="-99" max="1000" step="any" inputmode="decimal"><span>%</span></span></label>
       <label class="future-field" for="future-dividend-growth">Dividendenwachstum je Aktie <span class="future-input-unit"><input id="future-dividend-growth" type="number" min="-100" max="1000" step="any" inputmode="decimal" placeholder="Historisch"><span>%</span></span></label>
-      <label class="future-field" for="future-growth-manual" hidden>Jährliche Erhöhung der Dividende <span class="future-input-unit"><input id="future-growth-manual" type="number" min="-100" max="1000" step="any" inputmode="decimal"><span>%</span></span></label>
+      <label class="future-field" for="future-growth-manual" hidden>Jährliche Dividendenerhöhung je Aktie <span class="future-input-unit"><input id="future-growth-manual" type="number" min="-100" max="1000" step="any" inputmode="decimal"><span>%</span></span></label>
     </div>
     <p id="future-dividend-basis-note" hidden class="future-estimate-note"></p>
     <p id="future-retirement-note" hidden class="future-retirement-note"><span id="future-retirement-terms"></span> <a href="https://www.bundesfinanzministerium.de/neue-altersvorsorge/private-altersvorsorge/pav-rechner.html" target="_blank" rel="noopener noreferrer">BMF ↗</a></p>
@@ -2610,7 +2610,7 @@ const PortfolioInput = (() => {
       $('future-source').value = source;
       const manualField = $('future-growth-manual');
       const calculation = $('future-dividend-calculation');
-      const finanzfluss = priceBased && settings.dividendCalculation !== 'per-share';
+      const finanzfluss = priceBased && settings.dividendCalculation === 'finanzfluss';
       calculation.closest('label').hidden = !priceBased;
       calculation.value = finanzfluss ? 'finanzfluss' : 'per-share';
       const comparisonInputs = $('future-comparison-inputs');
@@ -2621,7 +2621,9 @@ const PortfolioInput = (() => {
       depotOptions.hidden = !dividends;
       $('future-price-growth').closest('label').hidden = !separate;
       $('future-dividend-growth').closest('label').hidden = !separate;
-      manualField.closest('label').hidden = !priceBased;
+      const growthLabel = manualField.closest('label');
+      growthLabel.hidden = !priceBased;
+      growthLabel.firstChild.textContent = finanzfluss ? 'Jährliche Erhöhung der Dividendenrendite ' : 'Jährliche Dividendenerhöhung je Aktie ';
       if (document.activeElement !== manualField) manualField.value = dpsGrowth ?? '';
       $('future-rate-field').hidden = separate;
       const basisNote = $('future-dividend-basis-note');
@@ -2904,7 +2906,7 @@ const PortfolioInput = (() => {
       }
       if(!futureUsesDividends()){root.append(el('p','','Die gewählte Gesamtrenditebasis wird direkt als jährliche Wertentwicklung fortgeschrieben; Einzahlungen erfolgen am Monatsende und Gewinne sind unversteuert. Historische Gesamtrenditen enthalten bereits wiederangelegte Ausschüttungen.'));return;}
       const priceBased = futureHasHpDividendGrowth(state.portfolio, settings);
-      const finanzfluss = priceBased && settings.dividendCalculation !== 'per-share';
+      const finanzfluss = priceBased && settings.dividendCalculation === 'finanzfluss';
       root.append(el('p','','Outlook ist eine Modellrechnung. Historische Renditen und Dividendensteigerungen sind keine Vorhersage. Deine eingegebenen Stückzahlen, Gewichte und Szenarien werden getrennt nach Projekt und Depot gespeichert.'));
       const list=el('ul');for(const text of ['Alle Beträge werden in EUR modelliert. Bei Stückzahlen ergibt sich der Startwert aus Shares × aktuellem Kurs ÷ Währungseinheiten je EUR. Die ausgewiesenen Wechselkurse bleiben im Szenario konstant; historische Prozentrenditen werden nicht nachträglich in EUR umgerechnet.','Gewichtungen sind Prozentwerte. Nach Ausschlüssen oder Sektorfiltern wird die sichtbare, eingeschlossene Auswahl für die Projektion auf 100% normiert. Im Shares-Modus ergibt sich die Gewichtung aus den aktuellen Positionswerten. Einzahlungen folgen den Startgewichten. Es gibt kein automatisches Rebalancing.',(finanzfluss ? 'Finanzfluss rechnet mit einem vereinfachten Gesamtdepot. Die gewichtete Brutto-Dividendenrendite geht mit zwei Nachkommastellen ein und steigt ab Jahr 2 mit der eingegebenen Rate. Dividenden werden auf das Kapital zu Jahresbeginn berechnet.' : priceBased ? 'Die Renditebasis modelliert den Aktienkurs. Die Dividende je Aktie wird separat berechnet und wächst ab Jahr 2 mit der eingegebenen Rate.' : 'Im Gesamtrendite-Modell ergeben Kursänderung und Brutto-Dividende zusammen die gewählte Gesamtrendite. Die Ausschüttungsrendite bleibt dabei konstant. Einzahlungen erfolgen am Monatsende.'),(finanzfluss ? 'Die Jahresrate entspricht zwölf Monatsbeiträgen zu Jahresbeginn. Der Depotwert in der Tabelle steht vor der Wiederanlage der laufenden Jahresdividende. Der Graph enthält die Wiederanlage.' : priceBased ? 'Die erste Jahresdividende entspricht der bisherigen Zwölfmonatsausschüttung. Auszahlungen und Wiederanlage nach Steuern erfolgen zum Jahresende.' : 'Im Vergleichsmodell wachsen der Kurs und die Dividende je Aktie unabhängig. Das Modell zahlt jährlich am Jahresende aus. Bei leerem Wachstumsfeld startet es mit der Dividende der letzten zwölf Monate und verwendet ab dem zweiten Jahr die historische Steigerungsrate je Position. Die Wiederanlage nutzt nach pauschaler Steuer die Netto-Dividende.'),'Die 10-Jahres-Rate ist das geometrische Jahreswachstum (CAGR) der Dividendensumme je Aktie in vergleichbaren Zwölfmonatsfenstern: (Enddividende / Anfangsdividende)^(1 / Jahre) − 1. Kürzere Historien und neutrale Ersatzannahmen stehen an der jeweiligen Kennzahl. Bei Nichtzahlern werden keine künftigen Dividenden erfunden.','Ausgeschüttete Netto-Dividenden werden als unverzinstes Cash gesammelt. Gesamtvermögen = Depotwert + Netto-Cashbestand. Reinvestierte Netto-Dividenden sind bereits im Depotwert enthalten und dürfen nicht noch einmal hinzuaddiert werden. Die heutigen Netto-Ausschüttungen oben basieren ausschließlich auf dem heutigen Startbestand × seiner Brutto-Ausschüttungsrendite × 73,625 %, ohne künftige Sparraten, Dividendensteigerungen oder Wiederanlage.','Die Netto-Modellrechnung zieht pauschal 25 % Kapitalertragsteuer und 5,5 % Solidaritätszuschlag auf diese Steuer ab, zusammen 26,375 % der Brutto-Ausschüttung; ohne Kirchensteuer. Sparer-Pauschbetrag/Freistellungsauftrag, Verlustverrechnung, Quellensteueranrechnung, ETF-/Fonds-Teilfreistellung und sonstige individuelle Steuermerkmale werden nicht berücksichtigt. Gebühren und Inflation fehlen ebenfalls. Nicht realisierte Kursgewinne werden nicht besteuert; ein Verkauf des Depots ist nicht modelliert. Die Prozentangaben sind Startgewichte; die Gewichte verändern sich mit Kursen und Ausschüttungen.'])list.append(el('li','',text));root.append(list);
       if(settings.source!=='manual' && settings.dividendProjection?.mode !== 'separate'){
@@ -3015,7 +3017,7 @@ const PortfolioInput = (() => {
         dividendGrowthPct:separate&&dpsGrowth!==undefined ? dpsGrowth : dividendGrowthPct
       }));
       const input = {positions, initial, monthly:settings.monthly, years:settings.years, reinvest:dividends&&settings.reinvest, dividendTaxRate:dividends?FutureModel.DIVIDEND_TAX_RATE:0};
-      if (dividends && dpsGrowth !== undefined && settings.dividendCalculation !== 'per-share') return FutureModel.projectFinanzfluss(input);
+      if (dividends && dpsGrowth !== undefined && settings.dividendCalculation === 'finanzfluss') return FutureModel.projectFinanzfluss(input);
       if (separate) return FutureModel.projectPriceAndDividends(input);
       return FutureModel.project(input);
     }
