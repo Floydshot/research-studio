@@ -158,4 +158,46 @@ const cancelled = compare({...incomePosition, dividendGrowthPct: -100}, {...inco
 near(cancelled.series[12].last12MonthsDividends, 12175);
 near(cancelled.series[24].last12MonthsDividends, 0);
 
-console.log('PASS fixed-total-return baseline, independent 30-year share-price and dividend growth, contributions and taxes');
+const finanzflussInput = {
+  ...incomeScenario, reinvest: false,
+  positions: [
+    {...incomePosition, id:'First', weight:25, priceReturnPct:4, dividendYieldPct:3.14},
+    {...incomePosition, id:'Second', weight:75, priceReturnPct:8, dividendYieldPct:5.438}
+  ]
+};
+const finanzfluss = model.projectFinanzfluss(finanzflussInput);
+assert.equal(finanzfluss.error, undefined);
+assert.equal(finanzfluss.finanzfluss, true);
+assert.equal(finanzfluss.positionCount, 2);
+near(finanzfluss.weightedPriceReturnPct, 7);
+near(finanzfluss.weightedYieldPct, 4.8635);
+near(finanzfluss.comparisonYieldPct, 4.86);
+for (const [year, tableCapital, netPayout] of [[1,267500,8945.44],[2,286225,10050.20],[30,1903063.76,261951.45]]) {
+  const row = finanzfluss.series[year * 12];
+  near(Number(row.tablePortfolio.toFixed(2)), tableCapital);
+  near(Number(row.last12MonthsDividendsNet.toFixed(2)), netPayout);
+  near(row.portfolio, row.tablePortfolio);
+}
+const referenceGrowth = 1.07 * 1.05;
+near(finanzfluss.final.cash, 250000 * .0486 * (1 - model.DIVIDEND_TAX_RATE) * (referenceGrowth ** 30 - 1) / (referenceGrowth - 1));
+
+const financeReinvest = model.projectFinanzfluss({
+  initial:1000, monthly:100, years:2, reinvest:true,
+  positions:[{...priceMode, dividendGrowthPct:0}]
+});
+assert.equal(financeReinvest.error, undefined);
+near(financeReinvest.series[0].contributions, 1000);
+near(financeReinvest.series[1].contributions, 2200);
+near(financeReinvest.series[12].annualDividendContributions, 48);
+near(financeReinvest.series[12].last12MonthsDividends, 88);
+near(financeReinvest.series[12].tablePortfolio, 2266);
+near(financeReinvest.series[12].portfolio, 2354);
+near(financeReinvest.series[24].contributions, 3400);
+near(financeReinvest.final.last12MonthsDividends, 142.16);
+near(financeReinvest.final.tablePortfolio, 3554 * 1.03);
+near(financeReinvest.final.portfolio, 3554 * 1.07);
+near(financeReinvest.final.cash, 0);
+const mismatchedGrowth = finanzflussInput.positions.map((position,index) => ({...position,dividendGrowthPct:index}));
+assert.equal(model.projectFinanzfluss({...finanzflussInput, positions:mismatchedGrowth}).code, 'dividend_growth');
+assert.equal(model.projectFinanzfluss({...finanzflussInput, positions:[{...incomePosition, dividendGrowthPct:1001}]}).code, 'dividend_growth');
+console.log('PASS fixed-total-return baseline, independent share-price and dividend growth, and Finanzfluss reference projection');
