@@ -2,7 +2,7 @@
   'use strict';
   const LIMIT = 65536, TICKER = /^[A-Za-z0-9.^=-]{1,24}$/;
   const FORBIDDEN = new Set(['__proto__', 'prototype', 'constructor']);
-  const FIELDS = new Set(['schemaVersion', 'allocationMode', 'initial', 'monthly', 'source', 'manual', 'years', 'extend', 'reinvest', 'includeInOverview', 'excluded', 'removed', 'weights', 'shares', 'returnOverrides', 'extraTickers', 'migrated', 'dividendProjection']);
+  const FIELDS = new Set(['schemaVersion', 'allocationMode', 'initial', 'monthly', 'source', 'manual', 'years', 'extend', 'reinvest', 'includeInOverview', 'excluded', 'removed', 'weights', 'shares', 'returnOverrides', 'extraTickers', 'migrated', 'dividendProjection', 'dividendGrowthScenario']);
   const DIVIDEND_PROJECTION_FIELDS = new Set(['mode', 'priceGrowthPct', 'dividendGrowthPct']);
   const $ = id => document.getElementById(id);
   let config = null, pending = null, generation = 0, initialized = false, applying = false, status = 'idle';
@@ -15,6 +15,18 @@
       if (!Array.isArray(value) && !plain(value)) invalid();
       for (const [key, child] of Object.entries(value)) { if (FORBIDDEN.has(key)) invalid(); safeTree(child, depth + 1, count); }
     }
+  }
+  function parseDividendGrowthScenario(input) {
+    if (!plain(input)) invalid();
+    const result = {};
+    for (const [mode, setting] of Object.entries(input)) {
+      if (!['total', 'separate'].includes(mode) || !plain(setting) ||
+        Object.keys(setting).some(key => !['source', 'manualRatePct'].includes(key))) invalid();
+      const { source, manualRatePct } = setting;
+      if (!['default', '5y', '10y', 'all', 'manual'].includes(source) || !allowedNumber(manualRatePct, -100, 1000)) invalid();
+      result[mode] = { source, manualRatePct };
+    }
+    return result;
   }
   function scenario(value) {
     if (!plain(value) || value.schemaVersion !== 2 || Object.keys(value).some(key => !FIELDS.has(key))) invalid();
@@ -31,6 +43,9 @@
       const { mode, priceGrowthPct, dividendGrowthPct } = projection;
       if (!['total', 'separate'].includes(mode) || !allowedNumber(priceGrowthPct, -99, 1000) || !allowedNumber(dividendGrowthPct, -100, 1000)) invalid();
       result.dividendProjection = { mode, priceGrowthPct, dividendGrowthPct };
+    }
+    if (value.dividendGrowthScenario !== undefined) {
+      result.dividendGrowthScenario = parseDividendGrowthScenario(value.dividendGrowthScenario);
     }
     for (const key of ['extend', 'reinvest', 'migrated', 'includeInOverview']) if (value[key] !== undefined) { if (typeof value[key] !== 'boolean') invalid(); result[key] = value[key]; }
     for (const key of ['excluded', 'removed', 'weights', 'shares', 'returnOverrides']) if (value[key] !== undefined) {
