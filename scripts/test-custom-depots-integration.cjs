@@ -280,7 +280,25 @@ run(`
 eq(run("futureHasHpDividendGrowth('value')"),true);
 eq(run("futureHasHpDividendGrowth('tech')"),false);
 eq(run("futureDpsGrowthRate(futureSettings('value'),'value')"),0,'legacy yield growth is never migrated as dividend growth');
+const zeroGrowthResult = json("calculateProjectDepot('value',5).result");
+eq(zeroGrowthResult.error, undefined, 'zero-growth default calculates the projection');
+near(zeroGrowthResult.final.portfolio,250000 * 1.07 ** 5,'with payout, zero dividend growth preserves the pure price path');
+assert.ok(zeroGrowthResult.series[12].last12MonthsDividendsNet > 0,'zero growth still pays the existing dividend'); checks++;
+for (const year of [2,3,4,5]) {
+  near(zeroGrowthResult.series[year * 12].last12MonthsDividendsNet,zeroGrowthResult.series[12].last12MonthsDividendsNet,'without new shares, dividend payouts stay flat');
+}
+run("futureSettings('value').dividendGrowthPct=null; loadFutureSettings(projectSettingsSnapshot())");
+eq(run("futureDpsGrowthRate(futureSettings('value'),'value')"),0,'saved blank defaults to zero');
+eq(json("calculateProjectDepot('value',5).result.series"),zeroGrowthResult.series,'saved blank produces the same chart data');
+run("futureSettings('value').dividendGrowthPct=0");
+eq(json("calculateProjectDepot('value',5).result.series"),zeroGrowthResult.series,'explicit zero produces the same chart data');
+run("futureSettings('value').reinvest=true");
+assert.ok(run("calculateProjectDepot('value',5).result.final.last12MonthsDividendsNet") > zeroGrowthResult.final.last12MonthsDividendsNet,'reinvestment adds dividend-paying shares at zero per-share growth'); checks++;
+run("futureSettings('value').reinvest=false; delete futureSettings('value').dividendGrowthPct");
 run("futureSettings('value').dividendGrowthScenario.separate.source='manual'");
+run("futureSettings('value').dividendGrowthScenario.separate.manualRatePct=null");
+eq(run("futureDpsGrowthRate(futureSettings('value'),'value')"),0,'legacy blank per-share input defaults to zero');
+run("futureSettings('value').dividendGrowthScenario.separate.manualRatePct=3");
 eq(run("futureDpsGrowthRate(futureSettings('value'),'value')"),3,'reuse legacy separate-model per-share input');
 run("futureSettings('value').dividendGrowthPct=5");
 eq(run("calculateProjectDepot('value',30).result.weightedPriceReturnPct"),7,'manual scenario is an annual price assumption');
@@ -312,8 +330,6 @@ eq(run("futureSettings('value').source"),'manual','legacy split model uses the u
 eq(run("futureSettings('value').manual"),3,'legacy separately-entered price is retained');
 eq(json("calculateProjectDepot('value',5).result.final.positions.map(row=>row.dividendGrowthPct)"),[5,5],'independent model applies the same common per-share growth');
 eq(run("futureDpsGrowthRate(futureSettings('value'),'value')"),5,'new shared input survives reload');
-run("futureSettings('value').dividendGrowthPct=null");
-eq(run("calculateProjectDepot('value',5).result.error"),'Bitte jährliche Erhöhung der Dividende anpassen');
 context.window.ProjectWorkspaces.id = 'ts';
 eq(run("futureHasHpDividendGrowth('value')"),false,'the controls and override are scoped to Floyd');
 console.log('PASS', checks, 'actual custom-depot settings, projection, shared-horizon, empty-state and project-isolation integration checks');
