@@ -28,7 +28,17 @@ const original = {
 };
 
 const clean = sanitizeProjectSettings(original);
+const separateProjection = { mode: 'separate', priceGrowthPct: 3.5, dividendGrowthPct: null };
+const totalProjection = { ...separateProjection, mode: 'total' };
 eq(clean, original, 'complete private scenario round-trips unchanged');
+eq(sanitizeProjectSettings({ value: { dividendProjection: separateProjection } }).value.dividendProjection, separateProjection);
+eq(sanitizeProjectSettings({ customDepots: [custom(1, { settings: { dividendProjection: totalProjection } })] })
+  .customDepots[0].settings.dividendProjection, totalProjection, 'switching modes retains scenario inputs');
+for (const dividendProjection of [null, [], {}, { ...separateProjection, mode: 'automatic' },
+  { ...separateProjection, priceGrowthPct: -100 }, { ...separateProjection, dividendGrowthPct: 1001 },
+  { ...separateProjection, dividendGrowthPct: '4' }, { ...separateProjection, unexpected: true }]) {
+  reject({ value: { dividendProjection } }, 'range/shape validation on dividend scenarios');
+}
 eq(sanitizeProjectSettings({}).tech.includeInOverview, true, 'old Tech defaults to Overview');
 eq(sanitizeProjectSettings({}).value.includeInOverview, true, 'old Value defaults to Overview');
 eq(sanitizeProjectSettings({ customDepots: [custom(2, { settings: {} })] }).customDepots[0].settings.includeInOverview, true);
@@ -148,6 +158,12 @@ try {
 
   // A still-open old UI has no new collection/toggles. Its CAS update must not
   // erase another device's new feature data or reset a false flag to true.
+  const configured = structuredClone(state.settings);
+  configured.value.dividendProjection = separateProjection;
+  configured.customDepots[0].settings.dividendProjection = separateProjection;
+  response = await save('floyd', floydCookie, state.revision, configured);
+  eq(response.status, 200); state = await response.json();
+  eq(state.settings, configured, 'settings persist for built-in and custom depots');
   const legacy = structuredClone(original);
   delete legacy.customDepots;
   delete legacy.tech.includeInOverview; delete legacy.value.includeInOverview;
@@ -156,7 +172,8 @@ try {
   legacy.tech.monthly = 75;
   response = await save('floyd', floydCookie, state.revision, legacy);
   eq(response.status, 200); state = await response.json();
-  eq(state.settings.customDepots, original.customDepots, 'old-client save preserves complete collection atomically');
+  eq(state.settings.customDepots, configured.customDepots, 'old-client save preserves complete collection atomically');
+  eq(state.settings.value.dividendProjection, separateProjection, 'old-client save preserves built-in scenario including its null input');
   eq(state.settings.tech.includeInOverview, false, 'old client preserves false include flag');
   eq(state.settings.value.includeInOverview, true);
   eq(state.settings.tech.removed, original.tech.removed);
@@ -166,11 +183,13 @@ try {
 
   const toggled = structuredClone(state.settings);
   toggled.tech.includeInOverview = true; toggled.value.includeInOverview = false;
+  toggled.value.dividendProjection = totalProjection;
   toggled.customDepots[0].settings.includeInOverview = true;
   response = await save('floyd', floydCookie, state.revision, toggled);
   eq(response.status, 200); state = await response.json();
   eq(state.settings.tech.includeInOverview, true);
   eq(state.settings.value.includeInOverview, false);
+  eq(state.settings.value.dividendProjection, totalProjection, 'explicit switch replaces the mode without losing saved rates');
   eq(state.settings.customDepots[0].settings.includeInOverview, true);
   eq(state.settings.tech.shares, original.tech.shares, 'toggle does not affect shares');
 
@@ -252,10 +271,11 @@ try {
 
   const legacyCode = await readFile(new URL('../client/project-import.js', import.meta.url), 'utf8');
   const sandbox = { window: {}, TextEncoder, Intl }; vm.createContext(sandbox); vm.runInContext(legacyCode, sandbox);
-  const importText = JSON.stringify({ app: 'research-studio', version: 1, settings: { tech: original.tech, value: original.value, overview: original.overview } });
+  const importText = JSON.stringify({ app: 'research-studio', version: 1, settings: { tech: original.tech, value: { ...original.value, dividendProjection: separateProjection }, overview: original.overview } });
   sandbox.importText = importText;
   const imported = vm.runInContext('ProjectImportResult = window.ProjectImport.parse(importText); JSON.stringify(ProjectImportResult)', sandbox);
   eq(JSON.parse(imported).tech.includeInOverview, false, 'legacy importer accepts new optional flag');
   eq(JSON.parse(imported).tech.shares, original.tech.shares);
+  eq(JSON.parse(imported).value.dividendProjection, separateProjection, 'importer retains optional dividend scenario');
   console.log('PASS', checks, 'custom-depot schema, persistence, backwards compatibility, CAS, input budgets and project isolation checks');
 } finally { db.close(); }
