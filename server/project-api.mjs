@@ -177,6 +177,19 @@ function sanitizeDepotMeta(input) {
   return result;
 }
 
+function sanitizeDividendGrowthScenario(input) {
+  if (!plainObject(input)) inputError();
+  const result = {};
+  for (const [mode, setting] of Object.entries(input)) {
+    if (!['total', 'separate'].includes(mode) || !plainObject(setting) ||
+      Object.keys(setting).some(key => !['source', 'manualRatePct'].includes(key))) inputError();
+    const { source, manualRatePct } = setting;
+    if (!['default', '5y', '10y', 'all', 'manual'].includes(source) || !numeric(manualRatePct, -100, 1000)) inputError();
+    result[mode] = { source, manualRatePct };
+  }
+  return result;
+}
+
 function sanitizeScenario(input) {
   if (!plainObject(input)) inputError();
   const result = {};
@@ -195,6 +208,9 @@ function sanitizeScenario(input) {
     const { mode, priceGrowthPct, dividendGrowthPct } = projection;
     if (!['total', 'separate'].includes(mode) || !numeric(priceGrowthPct, -99, 1000) || !numeric(dividendGrowthPct, -100, 1000)) inputError();
     result.dividendProjection = { mode, priceGrowthPct, dividendGrowthPct };
+  }
+  if (input.dividendGrowthScenario !== undefined) {
+    result.dividendGrowthScenario = sanitizeDividendGrowthScenario(input.dividendGrowthScenario);
   }
   result.includeInOverview = true;
   for (const key of ['extend', 'reinvest', 'migrated', 'includeInOverview']) if (input[key] !== undefined) {
@@ -430,6 +446,8 @@ export async function handleProjectApi(request, env) {
     const valueOverviewProvided = plainObject(body.settings.value) && Object.prototype.hasOwnProperty.call(body.settings.value, 'includeInOverview');
     const techProjectionProvided = settings.tech.dividendProjection !== undefined;
     const valueProjectionProvided = settings.value.dividendProjection !== undefined;
+    const techGrowthProvided = settings.tech.dividendGrowthScenario !== undefined;
+    const valueGrowthProvided = settings.value.dividendGrowthScenario !== undefined;
     const update = await env.DB.prepare(`UPDATE project_states SET settings=json_set(
       json_patch(?,CASE WHEN ? THEN '{}' WHEN json_type(settings,'$.depotMeta')='object' THEN json_object('depotMeta',json_extract(settings,'$.depotMeta')) ELSE '{}' END),
       '$.tech.removed',json(CASE WHEN ? THEN ? ELSE COALESCE(json_extract(settings,'$.tech.removed'),'{}') END),
@@ -440,6 +458,8 @@ export async function handleProjectApi(request, env) {
       '$.value.includeInOverview',json(CASE WHEN ? THEN ? WHEN json_type(settings,'$.value.includeInOverview')='false' THEN 'false' ELSE 'true' END),
       CASE WHEN NOT ? AND json_type(settings,'$.tech.dividendProjection')='object' THEN '$.tech.dividendProjection' END,json_extract(settings,'$.tech.dividendProjection'),
       CASE WHEN NOT ? AND json_type(settings,'$.value.dividendProjection')='object' THEN '$.value.dividendProjection' END,json_extract(settings,'$.value.dividendProjection'),
+      CASE WHEN NOT ? AND json_type(settings,'$.tech.dividendGrowthScenario')='object' THEN '$.tech.dividendGrowthScenario' END,json_extract(settings,'$.tech.dividendGrowthScenario'),
+      CASE WHEN NOT ? AND json_type(settings,'$.value.dividendGrowthScenario')='object' THEN '$.value.dividendGrowthScenario' END,json_extract(settings,'$.value.dividendGrowthScenario'),
       '$.customDepots',json(CASE WHEN ? THEN ? ELSE COALESCE(json_extract(settings,'$.customDepots'),'[]') END)
       ),revision=revision+1,updated_at=? WHERE project=? AND revision=? RETURNING revision,settings`).bind(
       JSON.stringify(settings), depotMetaProvided ? 1 : 0, techRemovedProvided ? 1 : 0, JSON.stringify(settings.tech.removed || {}),
@@ -449,6 +469,7 @@ export async function handleProjectApi(request, env) {
       techOverviewProvided ? 1 : 0, JSON.stringify(settings.tech.includeInOverview),
       valueOverviewProvided ? 1 : 0, JSON.stringify(settings.value.includeInOverview),
       techProjectionProvided ? 1 : 0, valueProjectionProvided ? 1 : 0,
+      techGrowthProvided ? 1 : 0, valueGrowthProvided ? 1 : 0,
       customDepotsProvided ? 1 : 0, JSON.stringify(settings.customDepots || []), Date.now(), project, expected).first();
     if (!update) throw new ApiError(409, 'Projekt wurde inzwischen geändert. Bitte neu laden.');
     return json({ project, revision: update.revision, settings: JSON.parse(update.settings) }, 200, { ETag: '"' + update.revision + '"' });
