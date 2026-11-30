@@ -2,7 +2,7 @@
   'use strict';
   const LIMIT = 65536, TICKER = /^[A-Za-z0-9.^=-]{1,24}$/;
   const FORBIDDEN = new Set(['__proto__', 'prototype', 'constructor']);
-  const FIELDS = new Set(['schemaVersion', 'allocationMode', 'initial', 'monthly', 'source', 'manual', 'years', 'extend', 'reinvest', 'includeInOverview', 'excluded', 'removed', 'weights', 'shares', 'returnOverrides', 'extraTickers', 'migrated', 'dividendProjection', 'dividendGrowthScenario']);
+  const FIELDS = new Set(['schemaVersion', 'allocationMode', 'initial', 'monthly', 'source', 'manual', 'years', 'extend', 'reinvest', 'includeInOverview', 'excluded', 'removed', 'weights', 'shares', 'returnOverrides', 'extraTickers', 'migrated', 'dividendProjection', 'dividendGrowthScenario', 'dividendGrowthPct']);
   const DIVIDEND_PROJECTION_FIELDS = new Set(['mode', 'priceGrowthPct', 'dividendGrowthPct']);
   const $ = id => document.getElementById(id);
   let config = null, pending = null, generation = 0, initialized = false, applying = false, status = 'idle';
@@ -31,7 +31,7 @@
   function scenario(value) {
     if (!plain(value) || value.schemaVersion !== 2 || Object.keys(value).some(key => !FIELDS.has(key))) invalid();
     const result = { schemaVersion: 2 };
-    for (const [key, min, max] of [['initial', 0, 1e9], ['monthly', 0, 1e7], ['manual', -99, 1000]]) if (value[key] !== undefined) {
+    for (const [key, min, max] of [['initial', 0, 1e9], ['monthly', 0, 1e7], ['manual', -99, 1000], ['dividendGrowthPct', -100, 1000]]) if (value[key] !== undefined) {
       if (!allowedNumber(value[key], min, max)) invalid(); result[key] = value[key];
     }
     for (const [key, allowed] of [['allocationMode', ['weights', 'shares']], ['source', ['manual', '5y', '10y', 'all']], ['years', [5, 10, 15, 20, 30]]]) if (value[key] !== undefined) {
