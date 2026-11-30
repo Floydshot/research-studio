@@ -314,12 +314,13 @@
     .future-input-grid{margin-left:0;margin-right:0}
     .future-retirement-note{margin:10px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
     .future-retirement-note a{color:inherit;text-underline-offset:2px}
-    .future-comparison-inputs{display:flex;flex-wrap:wrap;gap:10px 12px;margin-top:10px}
+    .future-comparison-inputs{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px;margin-top:10px}
+    .future-comparison-inputs>.future-field:has(#future-growth-manual){flex-basis:180px}
     .future-payout-summary{margin:0 19px 8px}
     .future-settings{width:900px}
     .future-rate-controls{display:flex;align-items:flex-end;gap:12px;min-width:0}
     .future-rate-controls:has(#future-dividend-options[hidden]){display:contents}
-    .future-rate-controls #future-dividend-options{margin:0;min-height:31px;display:flex;align-items:center}
+    #future-dividend-options{margin:0;min-height:31px;display:flex;align-items:center}
     .future-check .future-reinvest-switch{appearance:none;-webkit-appearance:none;position:relative;width:32px;height:18px;padding:0;border:0;border-radius:12px;background:var(--line);cursor:pointer;transition:background .15s}
     .future-reinvest-switch::before{content:'';position:absolute;width:14px;height:14px;left:2px;top:2px;border-radius:50%;background:var(--text);transition:transform .15s}
     .future-reinvest-switch:checked{background:var(--outlook-value-blue,var(--teal))}
@@ -529,6 +530,12 @@
   #future-panel .future-rate-controls{min-width:0;flex-wrap:wrap}
   .overview-depot.overview-excluded>.overview-depot-heading h3,.overview-depot.overview-excluded>dl{opacity:.5}
   @media(max-width:700px){#future-panel .future-rate-controls{display:flex;grid-column:1/-1;align-items:flex-end;gap:12px 18px}.future-depot-options{gap:8px 16px}.future-depot-options>.future-reinvest-label{font-size:10px}}
+  #future-primary-rate:not(:has(>#future-outlook-depot-options)){flex:0 1 166px}
+  @media(max-width:700px){
+    #future-panel #future-primary-rate:not(:has(>#future-outlook-depot-options)){grid-column:auto}
+    #future-comparison-inputs:has(>#future-outlook-depot-options){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,340px)}
+    #future-comparison-inputs>#future-outlook-depot-options{grid-column:1/-1}
+  }
 </style>
 
 <style id="overview-compact-layout">
@@ -673,7 +680,13 @@
       <label id="future-initial-label" class="future-field" for="future-initial">Startkapital <span class="future-input-unit"><input id="future-initial" type="number" min="0" max="1000000000" step="100" inputmode="decimal" value="10000"><span>€</span></span></label>
       <label id="future-monthly-label" class="future-field" for="future-monthly">Monatliche Einzahlung <span class="future-input-unit"><input id="future-monthly" type="number" min="0" max="10000000" step="50" inputmode="decimal" value="0"><span>€</span></span></label>
       <label class="future-field" for="future-source">Rendite als Szenario <select id="future-source"><option value="manual">Manuell festlegen</option><option value="5y">Historische Basis · 5 Jahre</option><option value="10y">Historische Basis · 10 Jahre</option><option value="all">Historische Basis · All Time</option><option value="separate" id="future-source-separate" hidden>Kurs &amp; Dividende getrennt</option></select></label>
-      <div class="future-rate-controls"><label id="future-rate-field" class="future-field" for="future-rate">Gesamtrendite pro Jahr <span class="future-input-unit"><input id="future-rate" type="number" min="-99" max="1000" step="0.5" inputmode="decimal" value="7"><span>%</span></span></label><div class="future-depot-options"><div id="future-dividend-options" class="future-options-row"><div class="future-dividend-mode"><label class="future-check future-reinvest-label"><input id="future-reinvest" class="future-reinvest-switch" type="checkbox" role="switch" checked> Dividenden reinvestieren</label><p id="future-dividend-mode-copy" hidden>Ausschüttungen bleiben im Depot und wachsen mit.</p></div></div><label id="future-overview-option" class="future-check future-reinvest-label" hidden><input id="future-add-overview" class="future-reinvest-switch" type="checkbox" role="switch" checked> Add to Overview</label></div></div>
+      <div id="future-primary-rate" class="future-rate-controls">
+        <label id="future-rate-field" class="future-field" for="future-rate">Gesamtrendite pro Jahr <span class="future-input-unit"><input id="future-rate" type="number" min="-99" max="1000" step="0.5" inputmode="decimal" value="7"><span>%</span></span></label>
+        <div id="future-outlook-depot-options" class="future-depot-options">
+          <div id="future-dividend-options" class="future-options-row"><div class="future-dividend-mode"><label class="future-check future-reinvest-label"><input id="future-reinvest" class="future-reinvest-switch" type="checkbox" role="switch" checked> Dividenden reinvestieren</label><p id="future-dividend-mode-copy" hidden>Ausschüttungen bleiben im Depot und wachsen mit.</p></div></div>
+          <label id="future-overview-option" class="future-check future-reinvest-label" hidden><input id="future-add-overview" class="future-reinvest-switch" type="checkbox" role="switch" checked> Add to Overview</label>
+        </div>
+      </div>
     </div>
     <div id="future-comparison-inputs" class="future-comparison-inputs" hidden>
       <label class="future-field" for="future-dividend-calculation" hidden>Dividendenberechnung <select id="future-dividend-calculation" aria-describedby="future-dividend-basis-note"><option value="finanzfluss">Finanzfluss</option><option value="per-share">Dividende je Aktie</option></select></label>
@@ -2600,19 +2613,27 @@ const PortfolioInput = (() => {
       const finanzfluss = priceBased && settings.dividendCalculation !== 'per-share';
       calculation.closest('label').hidden = !priceBased;
       calculation.value = finanzfluss ? 'finanzfluss' : 'per-share';
-      $('future-comparison-inputs').hidden = !separate && !priceBased;
+      const comparisonInputs = $('future-comparison-inputs');
+      comparisonInputs.hidden = !separate && !priceBased;
+      const depotOptions = $('future-outlook-depot-options');
+      const optionsRow = priceBased ? comparisonInputs : $('future-primary-rate');
+      if (depotOptions.parentElement !== optionsRow) optionsRow.append(depotOptions);
+      depotOptions.hidden = !dividends;
       $('future-price-growth').closest('label').hidden = !separate;
       $('future-dividend-growth').closest('label').hidden = !separate;
       manualField.closest('label').hidden = !priceBased;
       if (document.activeElement !== manualField) manualField.value = dpsGrowth ?? '';
       $('future-rate-field').hidden = separate;
-      $('future-dividend-basis-note').hidden = !dividends;
-      $('future-dividend-basis-note').textContent = priceBased
+      const basisNote = $('future-dividend-basis-note');
+      basisNote.hidden = !dividends;
+      basisNote.classList.toggle('sr-only', priceBased);
+      basisNote.textContent = priceBased
         ? finanzfluss
           ? 'Finanzfluss rechnet die jährliche Erhöhung auf die Dividendenrendite.' + (settings.monthly > 0 ? ' Zwölf Monatsbeiträge fließen zu Jahresbeginn ein.' : '')
           : 'Die jährliche Erhöhung gilt für die Dividende je Aktie. Ausschüttungen zum Jahresende.'
         : separate ? 'Kurszuwachs ohne Dividenden. Ausschüttungen zum Jahresende. Leeres Wachstumsfeld nutzt die Historie je Position.'
         : 'Die Gesamtrendite enthält Kursentwicklung und Dividenden. Das Modell rechnet monatlich mit konstanter Ausschüttungsrendite.';
+      calculation.title = priceBased ? basisNote.textContent : '';
       for (const [id,key] of [['future-price-growth','priceGrowthPct'],['future-dividend-growth','dividendGrowthPct']]) {
         const input = $(id);
         if (input !== document.activeElement) {
@@ -2638,7 +2659,6 @@ const PortfolioInput = (() => {
       $('future-reinvest').checked = settings.reinvest; $('future-years-30').hidden = false;
       $('future-dividend-options').hidden = !futureUsesDividends();
       $('future-overview-option').hidden=!window.ProjectWorkspaces?.private;$('future-add-overview').checked=settings.includeInOverview!==false;
-      document.querySelector('.future-depot-options').hidden=!futureUsesDividends();
       $('future-years').querySelectorAll('button[data-years]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.years) === settings.years)));
       $('future-dividend-mode-copy').textContent = settings.reinvest ? 'Nur Netto-Ausschüttungen nach pauschaler Steuer kaufen weitere Anteile.' : 'Nur Netto-Ausschüttungen nach pauschaler Steuer fließen auf ein unverzinstes Cash-Konto.';
       $('future-assumption-note').textContent = priceBased
