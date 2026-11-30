@@ -273,7 +273,7 @@ run(`
     depotMeta:{value:{name:'HP Dividends'}},
     value:{schemaVersion:2,migrated:true,initial:250000,manual:7,monthly:0,
       weights:{'ALV.DE':25,'TTE.PA':75},extraTickers:['TTE.PA'],
-      reinvest:false,dividendCalculation:'per-share',
+      reinvest:false,
       dividendGrowthScenario:{total:{source:'manual',manualRatePct:5},separate:{source:'10y',manualRatePct:3}}},
     overview:{years:5}
   });
@@ -335,9 +335,14 @@ context.window.ProjectWorkspaces.id = 'ts';
 eq(run("futureHasHpDividendGrowth('value')"),false,'the controls and override are scoped to Floyd');
 context.window.ProjectWorkspaces.id = 'floyd';
 run("futureSettings('value').dividendGrowthPct=5; futureSettings('value').source='manual'; futureSettings('value').manual=7; delete futureSettings('value').dividendCalculation");
+const defaultProjection = json("calculateProjectDepot('value',30).result");
+eq(defaultProjection.finanzfluss,undefined,'HP Dividends starts with per-share growth');
+near(defaultProjection.series[24].last12MonthsDividends / defaultProjection.series[12].last12MonthsDividends,1.05,'the default growth input applies to the cash dividend per share');
+run("futureSettings('value').dividendCalculation='finanzfluss'; loadFutureSettings(projectSettingsSnapshot())");
 const comparison = json("calculateProjectDepot('value',30).result");
-eq(comparison.finanzfluss,true,'HP Dividends initially uses the reference mode');
+eq(comparison.finanzfluss,true,'the explicit Finanzfluss choice survives reload');
 near(comparison.series[24].last12MonthsDividends / comparison.series[12].last12MonthsDividends,1.07*1.05,'Finanzfluss grows yield on the rising opening balance');
+near(comparison.series[24].last12MonthsDividendsNet,250000*1.07*0.0625*1.05*0.73625,'Finanzfluss projects the second-year net dividend with the original comparison formula');
 run("futureSettings('value').dividendCalculation='per-share'; loadFutureSettings(projectSettingsSnapshot())");
 eq(run("futureSettings('value').dividendCalculation"),'per-share','saved explicit per-share choice survives reload');
 near(run("futureCurrentDividendYield([{included:true,weight:30,dividendYieldPct:2},{included:true,weight:70,dividendYieldPct:6},{included:false,weight:100,dividendYieldPct:20}])"),4.8,'current yield uses selected capital weights');
