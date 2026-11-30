@@ -28,7 +28,7 @@ assert.ok(modelStart >= 0 && modelEnd > modelStart);
 const functions = [
   'projectDepotIds', 'futureRetirementDepotId', 'futureIsRetirementDepot', 'basePortfolio', 'portfolio', 'httpsSource',
   'futureUsesDividends', 'futureModelsDividends', 'futureValidInput',
-  'futureHasHpDividendGrowth', 'futureDpsGrowthRate', 'futureCurrentDividendYield',
+  'futureUsesPriceReturns', 'futureDpsGrowthRate', 'futureCurrentDividendYield',
   'futureInputIssues', 'futureInputMessage', 'futureDefaults', 'futureSettings',
   'projectSettingsSnapshot', 'saveFutureSettings', 'setFutureHorizon',
   'loadFutureSettings', 'createCustomDepot', 'futureCatalog', 'futureScenarioStocks',
@@ -74,7 +74,7 @@ const saved = {
       settings: { ...baseScenario, allocationMode: 'shares', includeInOverview: false,
         shares: { MSFT: 2.5, 'TTE.PA': 10 }, returnOverrides: { MSFT: 12, 'TTE.PA': 14 },
         extraTickers: ['MSFT', 'TTE.PA'], years: 10 } },
-    { id: dividendId, name: 'Mein Einkommen', dividends: true,
+    { id: dividendId, name: 'A24 Dividends', dividends: true,
       settings: { ...baseScenario, initial: 12000, monthly: 100, reinvest: false,
         weights: { 'TTE.PA': 100 }, extraTickers: ['TTE.PA'] } }
   ]
@@ -167,7 +167,7 @@ run(`delete futureSettings('${growthId}').removed.MSFT`);
 const growthAssumption = json(`futureStockAssumptions(futureCatalog().find(stock=>stock.ticker==='TTE.PA'),futureSettings('${growthId}'),'${growthId}')`);
 eq(growthAssumption.totalReturnPct, 14, 'card override wins over manual base');
 eq(growthAssumption.dividendYieldPct, 0, 'growth depot excludes dividend yield');
-eq(growthAssumption.dividendGrowthPct, 0, 'growth depot excludes dividend growth');
+eq(run(`futureDpsGrowthRate(futureSettings('${growthId}'),'${growthId}')`), undefined, 'growth depot excludes the dividend increase input');
 eq(growthAssumption.problem, null);
 near(growthAssumption.valueEUR, 600);
 near(growthAssumption.weight, 600);
@@ -179,7 +179,7 @@ assert.match(run(`calculateProjectDepot('${growthId}',15).result.error`), /Share
 run(`futureSettings('${growthId}').shares['TTE.PA']=10`);
 const dividendAssumption = json(`futureStockAssumptions(futureCatalog().find(stock=>stock.ticker==='TTE.PA'),futureSettings('${dividendId}'),'${dividendId}')`);
 near(dividendAssumption.dividendYieldPct, 4 / 60 * 100);
-near(dividendAssumption.dividendGrowthPct, 4.5);
+near(dividendAssumption.growth.projection_rate_pct, 4.5, 'the source dividend-growth observation stays available');
 eq(dividendAssumption.problem, null);
 const growthEntry = json(`calculateProjectDepot('${growthId}',15)`);
 eq(growthEntry.dividends, false);
@@ -192,6 +192,23 @@ const dividendEntry = json(`calculateProjectDepot('${dividendId}',15)`);
 eq(dividendEntry.dividends, true);
 eq(dividendEntry.result.error, undefined);
 assert.ok(dividendEntry.result.final.last12MonthsDividendsNet > 0); checks++;
+eq(run(`futureDpsGrowthRate(futureSettings('${dividendId}'),'${dividendId}')`), 0, 'existing dividend depots get the annual dividend input');
+eq(run(`futureUsesPriceReturns('${dividendId}')`), false, 'a saved total return remains a total-return assumption');
+const oldMonthlyPriceFactor = Math.pow(1.07, 1 / 12) - (4 / 60) / 12;
+near(dividendEntry.result.weightedPriceReturnPct, (oldMonthlyPriceFactor ** 12 - 1) * 100, 'existing dividends are subtracted from the original gross total return to obtain the old price path');
+run(`futureSettings('${dividendId}').monthly=0`);
+const legacyZeroGrowth = json(`calculateProjectDepot('${dividendId}',5).result`);
+near(legacyZeroGrowth.final.portfolio, 12000 * oldMonthlyPriceFactor ** 60, 'legacy price growth stays on its original path');
+near(legacyZeroGrowth.final.last12MonthsDividendsNet, legacyZeroGrowth.series[12].last12MonthsDividendsNet, 'the default per-share dividend remains flat');
+run(`futureSettings('${dividendId}').dividendGrowthPct=5`);
+const legacyDividendGrowth = json(`calculateProjectDepot('${dividendId}',5).result`);
+near(legacyDividendGrowth.final.portfolio, legacyZeroGrowth.final.portfolio, 'cash dividend growth stays separate from the legacy price path');
+near(legacyDividendGrowth.final.last12MonthsDividendsNet, legacyZeroGrowth.series[12].last12MonthsDividendsNet * 1.05 ** 4, 'an existing depot compounds the dividend per share');
+run(`futureSettings('${dividendId}').returnOverrides['TTE.PA']=11`);
+const oldOverridePriceFactor = Math.pow(1.11, 1 / 12) - (4 / 60) / 12;
+near(run(`calculateProjectDepot('${dividendId}',5).result.final.portfolio`), 12000 * oldOverridePriceFactor ** 60, 'a saved position override also keeps its original total-return basis');
+run(`delete futureSettings('${dividendId}').returnOverrides['TTE.PA']`);
+run(`futureSettings('${dividendId}').monthly=100; delete futureSettings('${dividendId}').dividendGrowthPct`);
 
 run(`futureStudio.customDepots.push({id:'${emptyId}',name:'Empty new',dividends:true});
 futureStudio.settings['${emptyId}']={...futureDefaults(),initial:0,monthly:0,years:15,migrated:true};`);
@@ -210,6 +227,22 @@ run(`futureSettings('${emptyId}').initial=0;futureSettings('${emptyId}').monthly
 assert.match(run(`calculateProjectDepot('${emptyId}',15).result.error`), /Positionen/); checks++;
 run(`futureSettings('${emptyId}').monthly=0`);
 
+run(`const originalExistingDepots=projectSettingsSnapshot();
+const withLegacySplit=structuredClone(originalExistingDepots);
+const splitSettings=withLegacySplit.customDepots.find(item=>item.id==='${dividendId}').settings;
+delete splitSettings.dividendReturnBasis;
+splitSettings.dividendProjection={mode:'separate',priceGrowthPct:4,dividendGrowthPct:6};
+splitSettings.source='10y';
+splitSettings.returnOverrides['TTE.PA']=90;
+loadFutureSettings(withLegacySplit);`);
+eq(run(`futureUsesPriceReturns('${dividendId}')`), true, 'an older split model in a non-HP depot retains its price basis');
+eq(run(`futureSettings('${dividendId}').source`), 'manual', 'the previously selected split inputs remain active');
+near(run(`calculateProjectDepot('${dividendId}',5).result.weightedPriceReturnPct`), 4, 'the original separately-entered price rate survives migration without reactivating dormant total-return overrides');
+eq(run(`futureDpsGrowthRate(futureSettings('${dividendId}'),'${dividendId}')`), 6, 'the original separately-entered dividend growth survives migration');
+run(`withLegacySplit.customDepots.find(item=>item.id==='${dividendId}').retirement=true; loadFutureSettings(withLegacySplit)`);
+eq(run(`futureDpsGrowthRate(futureSettings('${dividendId}'),'${dividendId}')`), undefined, 'a retirement plan stays outside the dividend inputs');
+run('loadFutureSettings(originalExistingDepots)');
+
 const beforeCreateSaves = writes.length;
 run(`createCustomDepot({name:' Neues Wachstum ',dividends:false},{projectId:'floyd',isCurrent:()=>true})`);
 const newId = run('state.portfolio');
@@ -223,6 +256,13 @@ eq(run(`futureSettings('${newId}').years`), 30);
 eq(writes.length, beforeCreateSaves + 1);
 eq(writes.at(-1).project, 'floyd');
 eq(writes.at(-1).settings.customDepots.at(-1).name, 'Neues Wachstum');
+run("createCustomDepot({name:'Neue Dividenden',dividends:true},{projectId:'floyd',isCurrent:()=>true})");
+const newDividendId = run('state.portfolio');
+eq(run(`futureUsesPriceReturns('${newDividendId}')`), true, 'new dividend depots start with a price-return assumption');
+eq(run(`futureDpsGrowthRate(futureSettings('${newDividendId}'),'${newDividendId}')`), 0, 'new dividend depots start with zero per-share growth');
+eq(writes.at(-1).settings.customDepots.at(-1).settings.dividendReturnBasis, 'price', 'the new basis is persisted from creation');
+run(`const newIncomeSettings=projectSettingsSnapshot(); loadFutureSettings(newIncomeSettings)`);
+eq(run(`futureUsesPriceReturns('${newDividendId}')`), true, 'the new price basis survives reload');
 const createdCount = run('futureStudio.customDepots.length');
 for (const expression of [
   `createCustomDepot({name:'Bad',dividends:true},{projectId:'ts',isCurrent:()=>true})`,
@@ -249,6 +289,9 @@ context.window.ProjectWorkspaces.id = 'ts';
 run('loadFutureSettings({tech:{schemaVersion:2},value:{schemaVersion:2},overview:{years:10}})');
 eq(json('projectDepotIds()'), ['tech', 'value'], 'another private project does not inherit Floyd depots');
 eq(json('projectSettingsSnapshot().customDepots'), []);
+eq(run("futureDpsGrowthRate(futureSettings('value'),'value')"), 0, 'TS dividend depots have the dividend increase input');
+eq(run("futureDpsGrowthRate(futureSettings('tech'),'tech')"), undefined, 'TS growth depots stay free of dividend controls');
+eq(run("calculateProjectDepot('value',5).result.error"), undefined, 'a TS dividend depot projects with the unified inputs');
 run('state.projectReady=true;saveFutureSettings()');
 eq(writes.at(-1).project, 'ts');
 eq(writes.at(-1).settings.customDepots.length, 0);
@@ -259,6 +302,8 @@ storage.set('research-studio-open-v1', JSON.stringify(saved));
 run('loadFutureSettings()');
 eq(json('projectDepotIds()'), ['tech', 'value'], 'Open never hydrates private custom metadata');
 eq(json('projectSettingsSnapshot().customDepots'), []);
+eq(run("futureDpsGrowthRate(futureSettings('value'),'value')"), 0, 'Open dividend depots share the same default growth input');
+eq(run("calculateProjectDepot('value',5).result.error"), undefined, 'an Open dividend depot projects with the unified inputs');
 const privateWritesBeforeOpen = writes.length;
 run('state.projectReady=true;saveFutureSettings()');
 eq(writes.length, privateWritesBeforeOpen, 'Open does not call private state save');
@@ -278,8 +323,8 @@ run(`
     overview:{years:5}
   });
 `);
-eq(run("futureHasHpDividendGrowth('value')"),true);
-eq(run("futureHasHpDividendGrowth('tech')"),false);
+eq(run("futureUsesPriceReturns('value')"),true);
+eq(run("futureUsesPriceReturns('tech')"),false);
 eq(run("futureDpsGrowthRate(futureSettings('value'),'value')"),0,'legacy yield growth is never migrated as dividend growth');
 const zeroGrowthResult = json("calculateProjectDepot('value',5).result");
 eq(zeroGrowthResult.error, undefined, 'zero-growth default calculates the projection');
@@ -325,14 +370,20 @@ for (const [source,rate] of [['5y',7.5],['10y',8.5],['all',9.5]]) {
 }
 run("futureSettings('value').source='5y'; state.data.portfolios[1].stocks[0].price_returns=null");
 eq(run("calculateProjectDepot('value',5).result.error"),'Bitte Renditebasis anpassen','missing historical prices never fall back to a total return');
-run("futureSettings('value').dividendProjection={mode:'separate',priceGrowthPct:3,dividendGrowthPct:null}");
-run("loadFutureSettings(projectSettingsSnapshot())");
+run(`
+  delete futureSettings('value').dividendReturnBasis;
+  futureSettings('value').dividendProjection={mode:'separate',priceGrowthPct:3,dividendGrowthPct:null};
+  const legacyHpSplit=projectSettingsSnapshot(), loadedMarketData=state.data;
+  state.data=null;
+  loadFutureSettings(legacyHpSplit);
+  state.data=loadedMarketData;
+`);
 eq(run("futureSettings('value').source"),'manual','legacy split model uses the unified price control');
 eq(run("futureSettings('value').manual"),3,'legacy separately-entered price is retained');
 eq(json("calculateProjectDepot('value',5).result.final.positions.map(row=>row.dividendGrowthPct)"),[5,5],'independent model applies the same common per-share growth');
 eq(run("futureDpsGrowthRate(futureSettings('value'),'value')"),5,'new shared input survives reload');
 context.window.ProjectWorkspaces.id = 'ts';
-eq(run("futureHasHpDividendGrowth('value')"),false,'the controls and override are scoped to Floyd');
+eq(run("futureDpsGrowthRate(futureSettings('value'),'value')"),5,'a dividend depot retains its explicit dividend increase in any workspace');
 context.window.ProjectWorkspaces.id = 'floyd';
 run("futureSettings('value').dividendGrowthPct=5; futureSettings('value').source='manual'; futureSettings('value').manual=7; delete futureSettings('value').dividendCalculation");
 const defaultProjection = json("calculateProjectDepot('value',30).result");
