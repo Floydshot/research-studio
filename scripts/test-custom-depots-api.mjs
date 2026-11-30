@@ -30,6 +30,10 @@ const original = {
 const clean = sanitizeProjectSettings(original);
 const separateProjection = { mode: 'separate', priceGrowthPct: 3.5, dividendGrowthPct: null };
 const totalProjection = { ...separateProjection, mode: 'total' };
+const growthScenario = {
+  total: { source: '5y', manualRatePct: null },
+  separate: { source: 'manual', manualRatePct: 4.25 }
+};
 eq(clean, original, 'complete private scenario round-trips unchanged');
 eq(sanitizeProjectSettings({ value: { dividendProjection: separateProjection } }).value.dividendProjection, separateProjection);
 eq(sanitizeProjectSettings({ customDepots: [custom(1, { settings: { dividendProjection: totalProjection } })] })
@@ -38,6 +42,15 @@ for (const dividendProjection of [null, [], {}, { ...separateProjection, mode: '
   { ...separateProjection, priceGrowthPct: -100 }, { ...separateProjection, dividendGrowthPct: 1001 },
   { ...separateProjection, dividendGrowthPct: '4' }, { ...separateProjection, unexpected: true }]) {
   reject({ value: { dividendProjection } }, 'range/shape validation on dividend scenarios');
+}
+eq(sanitizeProjectSettings({ value: { dividendGrowthScenario: growthScenario } }).value.dividendGrowthScenario, growthScenario);
+eq(sanitizeProjectSettings({ customDepots: [custom(1, { settings: { dividendGrowthScenario: { total: growthScenario.total } } })] })
+  .customDepots[0].settings.dividendGrowthScenario, { total: growthScenario.total }, 'one-mode configuration is supported');
+for (const dividendGrowthScenario of [null, [], { other: growthScenario.total }, { total: null },
+  { separate: { source: '5y' } }, { total: { ...growthScenario.total, source: '3y' } },
+  { total: { ...growthScenario.total, manualRatePct: -101 } }, { total: { ...growthScenario.total, manualRatePct: 1001 } },
+  { total: { ...growthScenario.total, unexpected: true } }]) {
+  reject({ value: { dividendGrowthScenario } }, 'range/shape validation on dividend-growth scenarios');
 }
 eq(sanitizeProjectSettings({}).tech.includeInOverview, true, 'old Tech defaults to Overview');
 eq(sanitizeProjectSettings({}).value.includeInOverview, true, 'old Value defaults to Overview');
@@ -161,6 +174,8 @@ try {
   const configured = structuredClone(state.settings);
   configured.value.dividendProjection = separateProjection;
   configured.customDepots[0].settings.dividendProjection = separateProjection;
+  configured.value.dividendGrowthScenario = growthScenario;
+  configured.customDepots[0].settings.dividendGrowthScenario = growthScenario;
   response = await save('floyd', floydCookie, state.revision, configured);
   eq(response.status, 200); state = await response.json();
   eq(state.settings, configured, 'settings persist for built-in and custom depots');
@@ -174,6 +189,7 @@ try {
   eq(response.status, 200); state = await response.json();
   eq(state.settings.customDepots, configured.customDepots, 'old-client save preserves complete collection atomically');
   eq(state.settings.value.dividendProjection, separateProjection, 'old-client save preserves built-in scenario including its null input');
+  eq(state.settings.value.dividendGrowthScenario, growthScenario, 'old-client save preserves both growth modes on a built-in depot');
   eq(state.settings.tech.includeInOverview, false, 'old client preserves false include flag');
   eq(state.settings.value.includeInOverview, true);
   eq(state.settings.tech.removed, original.tech.removed);
@@ -184,12 +200,14 @@ try {
   const toggled = structuredClone(state.settings);
   toggled.tech.includeInOverview = true; toggled.value.includeInOverview = false;
   toggled.value.dividendProjection = totalProjection;
+  toggled.value.dividendGrowthScenario = { ...growthScenario, total: { source: 'default', manualRatePct: 6 } };
   toggled.customDepots[0].settings.includeInOverview = true;
   response = await save('floyd', floydCookie, state.revision, toggled);
   eq(response.status, 200); state = await response.json();
   eq(state.settings.tech.includeInOverview, true);
   eq(state.settings.value.includeInOverview, false);
   eq(state.settings.value.dividendProjection, totalProjection, 'explicit switch replaces the mode without losing saved rates');
+  eq(state.settings.value.dividendGrowthScenario, toggled.value.dividendGrowthScenario, 'explicit growth scenario replacement keeps selected modes');
   eq(state.settings.customDepots[0].settings.includeInOverview, true);
   eq(state.settings.tech.shares, original.tech.shares, 'toggle does not affect shares');
 
@@ -271,11 +289,12 @@ try {
 
   const legacyCode = await readFile(new URL('../client/project-import.js', import.meta.url), 'utf8');
   const sandbox = { window: {}, TextEncoder, Intl }; vm.createContext(sandbox); vm.runInContext(legacyCode, sandbox);
-  const importText = JSON.stringify({ app: 'research-studio', version: 1, settings: { tech: original.tech, value: { ...original.value, dividendProjection: separateProjection }, overview: original.overview } });
+  const importText = JSON.stringify({ app: 'research-studio', version: 1, settings: { tech: original.tech, value: { ...original.value, dividendProjection: separateProjection, dividendGrowthScenario: growthScenario }, overview: original.overview } });
   sandbox.importText = importText;
   const imported = vm.runInContext('ProjectImportResult = window.ProjectImport.parse(importText); JSON.stringify(ProjectImportResult)', sandbox);
   eq(JSON.parse(imported).tech.includeInOverview, false, 'legacy importer accepts new optional flag');
   eq(JSON.parse(imported).tech.shares, original.tech.shares);
   eq(JSON.parse(imported).value.dividendProjection, separateProjection, 'importer retains optional dividend scenario');
+  eq(JSON.parse(imported).value.dividendGrowthScenario, growthScenario, 'importer retains the two dividend-growth modes');
   console.log('PASS', checks, 'custom-depot schema, persistence, backwards compatibility, CAS, input budgets and project isolation checks');
 } finally { db.close(); }
