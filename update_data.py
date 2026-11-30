@@ -17,7 +17,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 from copy import deepcopy
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from io import BytesIO
@@ -6847,6 +6847,22 @@ DIVIDEND_GROWTH_METHOD = (
     "Null-Anfangswert verwenden den frühesten vollständigen positiven 12M-Jahresanker innerhalb "
     "der zehn Jahre mit der üblichen Anzahl von Zahlungen. Eine solche Ersatzrate ist keine 10J-Rate."
 )
+DIVIDEND_PERIOD_GROWTH_METHOD = (
+    "Jährliches geometrisches Wachstum der rollierenden 12M-Barausschüttung je Aktie auf einheitlicher "
+    "Aktienbasis, brutto nach Ex-Tag. All Time beginnt am frühesten vergleichbaren vollen Jahresanker."
+)
+DIVIDEND_YIELD_GROWTH_METHOD = (
+    "Jährliches geometrisches Wachstum der 12M-Bruttoausschüttungsrendite. Je Jahresanker wird die "
+    "Barausschüttung je Aktie durch den letzten vergleichbaren splitbereinigten Schlusskurs am oder vor "
+    "dem Stichtag geteilt. Der Schlusskurs ist um Barausschüttungen nicht bereinigt."
+)
+DIVIDEND_PERIOD_HISTORY_LIMITS = {
+    # Earlier AXA Yahoo figures include tax-credit amounts and inconsistent split scaling.
+    # Hannover's 2001 cash record (€0.85) disagrees with the reported €1.13 + €0.08.
+    "CS.PA": ("2009-05-08", "https://www.axa.com/en/investor/dividends"),
+    "HNR1.DE": ("2001-07-24", "https://www.hannover-re.com/en/investors/share/dividends/"),
+}
+DIVIDEND_ANCHOR_CLOSE_MAX_DAYS = 10
 DIVIDEND_PRIMARY_SOURCES = {
     "AMZN": "https://ir.aboutamazon.com/faqs/default.aspx",
     "AMD": "https://ir.amd.com/contacts-faq/faq",
@@ -6862,6 +6878,8 @@ DIVIDEND_PRIMARY_SOURCES = {
     "MSFT": "https://www.microsoft.com/investor/reports/ar26/",
     "AAPL": "https://investor.apple.com/dividend-history/",
     "ALV.DE": "https://www.allianz.com/en/investor_relations/share/dividend.html",
+    "CS.PA": DIVIDEND_PERIOD_HISTORY_LIMITS["CS.PA"][1],
+    "HNR1.DE": DIVIDEND_PERIOD_HISTORY_LIMITS["HNR1.DE"][1],
     "MUV2.DE": "https://www.munichre.com/de/unternehmen/investoren/aktien/dividende.html",
     "8766.T": "https://www.tokiomarinehd.com/en/ir/stock/return.html",
     "D05.SI": "https://www.dbs.com/investors/dividend/default.page",
@@ -6869,6 +6887,79 @@ DIVIDEND_PRIMARY_SOURCES = {
     "JEPQ": JEPQ_RETURN_CASH_SOURCE,
     "VOW3.DE": "https://annualreport2016.volkswagenag.com/notes/balance-sheet-disclosures/liabilities/equity.html",
 }
+
+
+def dividend_annualized_change(start: float, end: float, years: float) -> float:
+    return (math.pow(end / start, 1 / years) - 1) * 100
+
+
+def calculate_dividend_periods(ticker: str, frame: Any, dates: Any, observations: list[dict[str, Any]],
+                               observe: Callable[[Any], dict[str, Any]]) -> dict[str, Any]:
+    import pandas as pd
+
+    end, first = dates[-1], dates[0]
+    latest = observations[-1]
+    closing_cash = latest["annual_dividend"]
+    limit = DIVIDEND_PERIOD_HISTORY_LIMITS.get(ticker)
+    earliest = pd.Timestamp(limit[0]) if limit else first - pd.Timedelta(days=5)
+    closes = pd.Series(frame["Close"].map(finite_number).to_numpy(), index=dates, dtype=float)
+    closes = closes.loc[closes > 0]
+    # Apply the same unexplained unit-jump check already used for Tokio price returns.
+    last_tokio_jump = None
+    if ticker == TOKIO_TICKER:
+        ratios = closes / closes.shift(1)
+        jumps = ratios[(ratios > 1.8) | (ratios < .5)]
+        if not jumps.empty:
+            last_tokio_jump = jumps.index[-1]
+
+    def close_at(anchor: Any) -> tuple[str, float] | None:
+        index = closes.index.searchsorted(anchor, side="right") - 1
+        if index < 0:
+            return None
+        date = closes.index[index]
+        if (anchor - date).days > DIVIDEND_ANCHOR_CLOSE_MAX_DAYS:
+            return None
+        if last_tokio_jump is not None and date < last_tokio_jump:
+            return None
+        return date.date().isoformat(), float(closes.iloc[index])
+
+    closing_quote = close_at(end)
+
+    def period(years: int) -> dict[str, Any] | None:
+        anchor = end - pd.DateOffset(years=years)
+        row = observations[-1 - years] if years <= 10 else observe(anchor)
+        initial_cash = row["annual_dividend"]
+        if (not row["complete"] or initial_cash <= 0
+                or pd.Timestamp(row["window_start_exclusive"]) < earliest):
+            return None
+        result = dict(rate_pct=round(dividend_annualized_change(initial_cash, closing_cash, years), 8),
+                      start=row["as_of"], end=latest["as_of"], years=years,
+                      start_annual_dividend=initial_cash, end_annual_dividend=closing_cash,
+                      method=DIVIDEND_PERIOD_GROWTH_METHOD)
+        initial_quote = close_at(anchor)
+        if initial_quote and closing_quote:
+            start_date, start_close = initial_quote
+            end_date, end_close = closing_quote
+            start_yield = initial_cash / start_close * 100
+            end_yield = closing_cash / end_close * 100
+            result.update(yield_growth_pct=round(dividend_annualized_change(start_yield, end_yield, years), 8),
+                          start_close=start_close, end_close=end_close,
+                          start_close_date=start_date, end_close_date=end_date,
+                          start_yield_pct=start_yield, end_yield_pct=end_yield,
+                          yield_method=DIVIDEND_YIELD_GROWTH_METHOD)
+        return result
+
+    periods = {}
+    for years in (5, 10):
+        row = period(years)
+        if row is not None:
+            periods[f"{years}y"] = row
+    for years in range(end.year - first.year, 0, -1):
+        row = period(years)
+        if row is not None:
+            periods["all"] = row
+            break
+    return periods
 
 
 def unavailable_dividend_growth(ticker: str, reason: str) -> dict[str, Any]:
@@ -7012,6 +7103,10 @@ def calculate_dividend_growth(history: Any, ticker: str, info: dict[str, Any] | 
                   share_basis="Aktuelle gelistete Aktien-/ADS-Basis; Cashbeträge bereits splitbereinigt",
                   date_basis="ex_dividend_date", expected_payments_per_year=expected,
                   history_since=first.date().isoformat(), cash_events=[dict(date=index.date().isoformat(), amount=round(float(value), 10), source_url=JEPQ_RETURN_CASH_SOURCE if ticker == "JEPQ" and index in issuer_dates else source_url) for index, value in cash.items() if value > 0 and index > end - pd.DateOffset(years=11)])
+    if status != "no_dividend":
+        periods = calculate_dividend_periods(ticker, frame, dates, observations, observation)
+        if periods:
+            result["growth_periods"] = periods
     if ticker == "JEPQ":
         result["cash_source_url"] = JEPQ_RETURN_CASH_SOURCE
         result["issuer_cash_first_date"] = min(issuer_dates).date().isoformat()
@@ -7027,6 +7122,64 @@ def calculate_dividend_growth(history: Any, ticker: str, info: dict[str, Any] | 
     if corrections:
         result["cash_corrections"] = corrections
     return result
+
+
+def valid_dividend_yield_growth(row: dict[str, Any], start: date, end: date,
+                                opening_cash: float, closing_cash: float, years: int) -> bool:
+    start_close = finite_number(row.get("start_close"))
+    end_close = finite_number(row.get("end_close"))
+    start_yield = finite_number(row.get("start_yield_pct"))
+    end_yield = finite_number(row.get("end_yield_pct"))
+    growth = finite_number(row.get("yield_growth_pct"))
+    if (start_close is None or start_close <= 0 or end_close is None or end_close <= 0
+            or start_yield is None or start_yield <= 0 or end_yield is None or end_yield < 0
+            or growth is None or row.get("yield_method") != DIVIDEND_YIELD_GROWTH_METHOD):
+        return False
+    try:
+        start_close_date = date.fromisoformat(row["start_close_date"])
+        end_close_date = date.fromisoformat(row["end_close_date"])
+        return (0 <= (start - start_close_date).days <= DIVIDEND_ANCHOR_CLOSE_MAX_DAYS
+                and 0 <= (end - end_close_date).days <= DIVIDEND_ANCHOR_CLOSE_MAX_DAYS
+                and math.isclose(start_yield, opening_cash / start_close * 100, abs_tol=1e-8)
+                and math.isclose(end_yield, closing_cash / end_close * 100, abs_tol=1e-8)
+                and math.isclose(growth, dividend_annualized_change(start_yield, end_yield, years), abs_tol=1e-6))
+    except (KeyError, ValueError, TypeError, OverflowError):
+        return False
+
+
+def valid_dividend_periods(value: Any, end: date, closing_cash: float) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        return {}
+    periods = {}
+    yield_fields = ("yield_growth_pct", "start_close", "end_close", "start_close_date", "end_close_date",
+                    "start_yield_pct", "end_yield_pct", "yield_method")
+    for key in ("5y", "10y", "all"):
+        row = value.get(key)
+        if not isinstance(row, dict) or row.get("end") != end.isoformat():
+            continue
+        years = row.get("years")
+        initial = finite_number(row.get("start_annual_dividend"))
+        rate = finite_number(row.get("rate_pct"))
+        if (type(years) is not int or not 0 < years < end.year or initial is None or initial <= 0
+                or finite_number(row.get("end_annual_dividend")) != closing_cash or rate is None
+                or row.get("method") != DIVIDEND_PERIOD_GROWTH_METHOD
+                or (key != "all" and key != f"{years}y")):
+            continue
+        try:
+            start_year = end.year - years
+            try:
+                start = end.replace(year=start_year)
+            except ValueError:
+                start = end.replace(year=start_year, day=28)  # February 29 maps to February 28.
+            if row.get("start") != start.isoformat() or not math.isclose(
+                    rate, dividend_annualized_change(initial, closing_cash, years), abs_tol=1e-6):
+                continue
+        except (OverflowError, ValueError):
+            continue
+        if not valid_dividend_yield_growth(row, start, end, initial, closing_cash, years):
+            row = {field: content for field, content in row.items() if field not in yield_fields}
+        periods[key] = row
+    return periods
 
 
 def valid_dividend_growth(value: Any, ticker: str, currency: str | None = None) -> dict[str, Any] | None:
@@ -7073,7 +7226,11 @@ def valid_dividend_growth(value: Any, ticker: str, currency: str | None = None) 
             return None
     except (KeyError, ValueError, TypeError, OverflowError):
         return None
-    return deepcopy(value)
+    result = deepcopy(value)
+    periods = valid_dividend_periods(result.pop("growth_periods", None), end, annual)
+    if periods and result["status"] != "no_dividend":
+        result["growth_periods"] = periods
+    return result
 
 
 def apply_dividend_growth(stock: dict[str, Any], previous: dict[str, Any], payload: dict[str, Any]) -> None:
