@@ -2182,9 +2182,9 @@ const PortfolioInput = (() => {
     }
     function futureDpsGrowthRate(settings, id=state.portfolio) {
       if (!futureHasHpDividendGrowth(id, settings)) return undefined;
-      if (Object.hasOwn(settings, 'dividendGrowthPct')) return settings.dividendGrowthPct;
+      if (Object.hasOwn(settings, 'dividendGrowthPct')) return settings.dividendGrowthPct ?? 0;
       const legacy = settings.dividendGrowthScenario?.separate;
-      if (legacy?.source === 'manual') return legacy.manualRatePct;
+      if (legacy?.source === 'manual') return legacy.manualRatePct ?? 0;
       if (!legacy || legacy.source === 'default') return settings.dividendProjection?.dividendGrowthPct ?? 0;
       return 0;
     }
@@ -2472,16 +2472,25 @@ const PortfolioInput = (() => {
         settings.dividendProjection[key] = Number.isFinite(val) ? val : null;
         saveFutureSettings();renderFutureStudio();
       });
-      $('future-growth-manual').addEventListener('input', event => {
+      const dividendGrowthInput = $('future-growth-manual');
+      dividendGrowthInput.addEventListener('input', () => {
         const settings = futureSettings();
         if (!futureHasHpDividendGrowth(state.portfolio,settings)) return;
-        const value = event.target.valueAsNumber;
-        const rate = futureValidInput(value,-100,1000) ? value : null;
+        if (!dividendGrowthInput.validity.valid) {
+          dividendGrowthInput.setAttribute('aria-invalid','true');
+          dividendGrowthInput.closest('.future-input-unit').classList.add('future-input-invalid');
+          return;
+        }
+        const rate = dividendGrowthInput.value === '' ? 0 : dividendGrowthInput.valueAsNumber;
         if (settings.dividendGrowthPct !== rate) {
           settings.dividendGrowthPct = rate;
           saveFutureSettings();
         }
         renderFutureStudio();
+      });
+      dividendGrowthInput.addEventListener('blur', () => {
+        if (!dividendGrowthInput.validity.valid) dividendGrowthInput.reportValidity();
+        else if (dividendGrowthInput.value === '') dividendGrowthInput.value = '0';
       });
       $('future-allocation').addEventListener('click', event => { const button=event.target.closest('[data-allocation-mode]');if(!button)return;futureSettings().allocationMode = button.dataset.allocationMode; saveFutureSettings(); renderFutureStudio(); });
       $('future-reinvest').addEventListener('change', event => { futureSettings().reinvest = event.target.checked; saveFutureSettings(); renderFutureStudio(); });
