@@ -69,6 +69,16 @@ for (const dividendCalculation of [null, true, 1, [], {}, '', 'Finanzfluss', 'to
 }
 reject({ customDepots: [custom(1, { settings: { dividendCalculation: 'total' } })] });
 eq(Object.hasOwn(clean.value, 'dividendCalculation'), false, 'legacy scenarios retain an absent calculation mode');
+for (const dividendReturnBasis of ['price', 'total']) {
+  eq(sanitizeProjectSettings({ value: { dividendReturnBasis } }).value.dividendReturnBasis, dividendReturnBasis);
+  eq(sanitizeProjectSettings({ customDepots: [custom(1, { settings: { dividendReturnBasis } })] })
+    .customDepots[0].settings.dividendReturnBasis, dividendReturnBasis);
+}
+for (const dividendReturnBasis of [null, true, 1, [], {}, '', 'Price', 'per-share']) {
+  reject({ value: { dividendReturnBasis } }, 'dividend return basis must match a supported mode');
+}
+reject({ customDepots: [custom(1, { settings: { dividendReturnBasis: 'per-share' } })] });
+eq(Object.hasOwn(clean.value, 'dividendReturnBasis'), false, 'legacy scenarios retain an absent dividend return basis');
 eq(sanitizeProjectSettings({}).tech.includeInOverview, true, 'old Tech defaults to Overview');
 eq(sanitizeProjectSettings({}).value.includeInOverview, true, 'old Value defaults to Overview');
 eq(sanitizeProjectSettings({ customDepots: [custom(2, { settings: {} })] }).customDepots[0].settings.includeInOverview, true);
@@ -197,6 +207,8 @@ try {
   configured.customDepots[0].settings.dividendGrowthPct = 0;
   configured.value.dividendCalculation = 'finanzfluss';
   configured.customDepots[0].settings.dividendCalculation = 'per-share';
+  configured.value.dividendReturnBasis = 'total';
+  configured.customDepots[0].settings.dividendReturnBasis = 'price';
   response = await save('floyd', floydCookie, state.revision, configured);
   eq(response.status, 200); state = await response.json();
   eq(state.settings, configured, 'settings persist for built-in and custom depots');
@@ -215,6 +227,8 @@ try {
   eq(Object.hasOwn(state.settings.tech, 'dividendGrowthPct'), false, 'omitted annual dividend increase stays absent');
   eq(state.settings.value.dividendCalculation, 'finanzfluss', 'old-client save preserves built-in calculation mode');
   eq(Object.hasOwn(state.settings.tech, 'dividendCalculation'), false, 'omitted calculation mode stays absent');
+  eq(state.settings.value.dividendReturnBasis, 'total', 'old-client save preserves built-in dividend return basis');
+  eq(Object.hasOwn(state.settings.tech, 'dividendReturnBasis'), false, 'omitted dividend return basis stays absent');
   eq(state.settings.tech.includeInOverview, false, 'old client preserves false include flag');
   eq(state.settings.value.includeInOverview, true);
   eq(state.settings.tech.removed, original.tech.removed);
@@ -229,6 +243,8 @@ try {
   toggled.value.dividendGrowthPct = null;
   toggled.tech.dividendCalculation = 'finanzfluss';
   toggled.value.dividendCalculation = 'per-share';
+  toggled.tech.dividendReturnBasis = 'total';
+  toggled.value.dividendReturnBasis = 'price';
   toggled.customDepots[0].settings.includeInOverview = true;
   toggled.customDepots[0].settings.dividendCalculation = 'finanzfluss';
   response = await save('floyd', floydCookie, state.revision, toggled);
@@ -240,6 +256,8 @@ try {
   eq(state.settings.value.dividendGrowthPct, null, 'explicit null clears the annual dividend increase input');
   eq(state.settings.value.dividendCalculation, 'per-share', 'explicit selection replaces the saved calculation mode');
   eq(state.settings.customDepots[0].settings.dividendCalculation, 'finanzfluss', 'custom calculation mode is updated');
+  eq(state.settings.value.dividendReturnBasis, 'price', 'explicit selection replaces the saved dividend return basis');
+  eq(state.settings.customDepots[0].settings.dividendReturnBasis, 'price', 'custom dividend return basis is retained');
   eq(state.settings.customDepots[0].settings.includeInOverview, true);
   eq(state.settings.tech.shares, original.tech.shares, 'toggle does not affect shares');
 
@@ -319,13 +337,15 @@ try {
   eq(largeSettings.value.dividendGrowthPct, null, 'old-client save preserves explicitly cleared dividend increase');
   eq(largeSettings.tech.dividendCalculation, 'finanzfluss', 'omitted tech calculation mode is retained independently');
   eq(largeSettings.value.dividendCalculation, 'per-share', 'omitted value calculation mode is retained independently');
+  eq(largeSettings.tech.dividendReturnBasis, 'total', 'omitted tech dividend return basis is retained independently');
+  eq(largeSettings.value.dividendReturnBasis, 'price', 'omitted value dividend return basis is retained independently');
   eq((await call('floyd', 'login', 'POST', { password: 'x'.repeat(70000) })).status, 413, 'login keeps smaller existing budget');
   eq((await save('floyd', floydCookie, state.revision + 1, { ...large, ignored: 'x'.repeat(524288) })).status, 413, 'state hard byte cap enforced');
   eq((await call('floyd', 'state', 'PUT', { settings: original }, { Cookie: floydCookie, 'If-Match': String(state.revision + 1), Origin: 'https://evil.example' })).status, 403);
 
   const legacyCode = await readFile(new URL('../client/project-import.js', import.meta.url), 'utf8');
   const sandbox = { window: {}, TextEncoder, Intl }; vm.createContext(sandbox); vm.runInContext(legacyCode, sandbox);
-  const importText = JSON.stringify({ app: 'research-studio', version: 1, settings: { tech: original.tech, value: { ...original.value, dividendProjection: separateProjection, dividendGrowthScenario: growthScenario, dividendGrowthPct: 5, dividendCalculation: 'per-share' }, overview: original.overview } });
+  const importText = JSON.stringify({ app: 'research-studio', version: 1, settings: { tech: original.tech, value: { ...original.value, dividendProjection: separateProjection, dividendGrowthScenario: growthScenario, dividendGrowthPct: 5, dividendCalculation: 'per-share', dividendReturnBasis: 'price' }, overview: original.overview } });
   sandbox.importText = importText;
   const imported = vm.runInContext('ProjectImportResult = window.ProjectImport.parse(importText); JSON.stringify(ProjectImportResult)', sandbox);
   eq(JSON.parse(imported).tech.includeInOverview, false, 'legacy importer accepts new optional flag');
@@ -336,7 +356,11 @@ try {
   eq(Object.hasOwn(JSON.parse(imported).tech, 'dividendGrowthPct'), false, 'legacy import source retains absent annual dividend increase');
   eq(JSON.parse(imported).value.dividendCalculation, 'per-share', 'importer retains explicit calculation mode');
   eq(Object.hasOwn(JSON.parse(imported).tech, 'dividendCalculation'), false, 'legacy import source retains absent calculation mode');
+  eq(JSON.parse(imported).value.dividendReturnBasis, 'price', 'importer retains explicit dividend return basis');
+  eq(Object.hasOwn(JSON.parse(imported).tech, 'dividendReturnBasis'), false, 'legacy import source retains absent dividend return basis');
   sandbox.importText = importText.replace('"per-share"', '"invalid"');
+  assert.throws(() => vm.runInContext('window.ProjectImport.parse(importText)', sandbox), /gültige Depot-Datei/); checks++;
+  sandbox.importText = importText.replace('"dividendReturnBasis":"price"', '"dividendReturnBasis":"unknown"');
   assert.throws(() => vm.runInContext('window.ProjectImport.parse(importText)', sandbox), /gültige Depot-Datei/); checks++;
   console.log('PASS', checks, 'custom-depot schema, persistence, backwards compatibility, CAS, input budgets and project isolation checks');
 } finally { db.close(); }
