@@ -283,11 +283,34 @@ eq(run("futureDpsGrowthRate(futureSettings('value'),'value')"),0,'legacy yield g
 run("futureSettings('value').dividendGrowthScenario.separate.source='manual'");
 eq(run("futureDpsGrowthRate(futureSettings('value'),'value')"),3,'reuse legacy separate-model per-share input');
 run("futureSettings('value').dividendGrowthPct=5");
-eq(run("calculateProjectDepot('value',5).result.dividendGrowthPct"),5,'common growth flows into fixed-total projection in Overview');
+eq(run("calculateProjectDepot('value',30).result.weightedPriceReturnPct"),7,'manual scenario is an annual price assumption');
+near(run("calculateProjectDepot('value',30).result.final.portfolio"),250000 * 1.07 ** 30,'30-year price valuation stays independent of dividend payouts');
 near(run("calculateProjectDepot('value',5).result.series[24].last12MonthsDividends / calculateProjectDepot('value',5).result.series[12].last12MonthsDividends"),1.05,'payout with fixed shares follows annual DPS growth');
+run("futureSettings('value').returnOverrides['ALV.DE']=9");
+near(run("calculateProjectDepot('value',5).result.weightedPriceReturnPct"),7.5,'individual price assumption overrides the scenario rate');
+run("delete futureSettings('value').returnOverrides['ALV.DE']");
+run(`
+  for (const [stock,value] of [[state.data.portfolios[1].stocks[0],3],[state.data.security_universe.stocks[0],9]]) {
+    const period = (value,start) => ({value,start,end:'2025-11-26',annualized:true});
+    const history = {
+      version:1, source_status:'live', currency:'EUR', as_of:'2025-11-26', since:'2005-11-26',
+      retrieved_at:'2025-11-27T08:00:00+01:00', source_url:'https://finance.yahoo.com/quote/'+stock.ticker+'/history/',
+    };
+    stock.price_returns = {...history,basis:'price_return',periods:{'5y':period(value,'2020-11-26'),'10y':period(value+1,'2015-11-26'),all:period(value+2,'2005-11-26')}};
+    stock.returns = {...history,basis:'total_return',periods:{'5y':period(65,'2020-11-26')}};
+  }
+`);
+for (const [source,rate] of [['5y',7.5],['10y',8.5],['all',9.5]]) {
+  run(`futureSettings('value').source='${source}'`);
+  near(run("calculateProjectDepot('value',5).result.weightedPriceReturnPct"),rate,'historical scenario uses only historical closing prices');
+}
+run("futureSettings('value').source='5y'; state.data.portfolios[1].stocks[0].price_returns=null");
+eq(run("calculateProjectDepot('value',5).result.error"),'Bitte Renditebasis anpassen','missing historical prices never fall back to a total return');
 run("futureSettings('value').dividendProjection={mode:'separate',priceGrowthPct:3,dividendGrowthPct:null}");
-eq(json("calculateProjectDepot('value',5).result.final.positions.map(row=>row.dividendGrowthPct)"),[5,5],'independent model applies the same common per-share growth');
 run("loadFutureSettings(projectSettingsSnapshot())");
+eq(run("futureSettings('value').source"),'manual','legacy split model uses the unified price control');
+eq(run("futureSettings('value').manual"),3,'legacy separately-entered price is retained');
+eq(json("calculateProjectDepot('value',5).result.final.positions.map(row=>row.dividendGrowthPct)"),[5,5],'independent model applies the same common per-share growth');
 eq(run("futureDpsGrowthRate(futureSettings('value'),'value')"),5,'new shared input survives reload');
 run("futureSettings('value').dividendGrowthPct=null");
 eq(run("calculateProjectDepot('value',5).result.error"),'Bitte jährliche Erhöhung der Dividende anpassen');
