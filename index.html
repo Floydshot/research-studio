@@ -315,7 +315,7 @@
     .future-retirement-note{margin:10px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
     .future-retirement-note a{color:inherit;text-underline-offset:2px}
     .future-comparison-inputs{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px;margin-top:10px}
-    .future-comparison-inputs>.future-field:has(#future-growth-manual){flex-basis:180px}
+    .future-input-grid>.future-field:has(#future-growth-manual){flex-basis:180px}
     .future-payout-summary{margin:0 19px 8px}
     .future-settings{width:900px}
     .future-rate-controls{display:flex;align-items:flex-end;gap:12px;min-width:0}
@@ -530,11 +530,18 @@
   #future-panel .future-rate-controls{min-width:0;flex-wrap:wrap}
   .overview-depot.overview-excluded>.overview-depot-heading h3,.overview-depot.overview-excluded>dl{opacity:.5}
   @media(max-width:700px){#future-panel .future-rate-controls{display:flex;grid-column:1/-1;align-items:flex-end;gap:12px 18px}.future-depot-options{gap:8px 16px}.future-depot-options>.future-reinvest-label{font-size:10px}}
+  .future-settings:has(>#future-input-grid>#future-outlook-depot-options){width:1180px}
   #future-primary-rate:not(:has(>#future-outlook-depot-options)){flex:0 1 166px}
+  @media(min-width:900px){
+    #future-input-grid:has(>#future-outlook-depot-options){
+      display:grid;
+      grid-template-columns:minmax(100px,140px) minmax(110px,140px) minmax(130px,200px) minmax(105px,166px) minmax(135px,180px) minmax(160px,1fr);
+    }
+  }
   @media(max-width:700px){
+    .future-settings:has(>#future-input-grid>#future-outlook-depot-options){width:100%}
     #future-panel #future-primary-rate:not(:has(>#future-outlook-depot-options)){grid-column:auto}
-    #future-comparison-inputs:has(>#future-outlook-depot-options){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,340px)}
-    #future-comparison-inputs>#future-outlook-depot-options{grid-column:1/-1}
+    #future-input-grid>#future-outlook-depot-options{grid-column:1/-1}
   }
 </style>
 
@@ -676,7 +683,7 @@
   <div class="future-settings" aria-label="Annahmen für die Depotprojektion">
     <div class="future-settings-heading"><h2 class="title-with-info">Inputs</h2></div>
     <div id="future-horizon-controls" class="future-horizon-controls" hidden><fieldset class="future-horizon"><legend>Zeitraum</legend><div id="future-years" class="future-year-buttons"><button type="button" data-years="5">5 J</button><button type="button" data-years="10">10 J</button><button type="button" data-years="15">15 J</button><button type="button" data-years="20" aria-pressed="true">20 J</button><button type="button" id="future-years-30" data-years="30">30 J</button></div></fieldset></div>
-    <div class="future-input-grid">
+    <div id="future-input-grid" class="future-input-grid">
       <label id="future-initial-label" class="future-field" for="future-initial">Startkapital <span class="future-input-unit"><input id="future-initial" type="number" min="0" max="1000000000" step="100" inputmode="decimal" value="10000"><span>€</span></span></label>
       <label id="future-monthly-label" class="future-field" for="future-monthly">Monatliche Einzahlung <span class="future-input-unit"><input id="future-monthly" type="number" min="0" max="10000000" step="50" inputmode="decimal" value="0"><span>€</span></span></label>
       <label class="future-field" for="future-source">Rendite als Szenario <select id="future-source"><option value="manual">Manuell festlegen</option><option value="5y">Historische Basis · 5 Jahre</option><option value="10y">Historische Basis · 10 Jahre</option><option value="all">Historische Basis · All Time</option><option value="separate" id="future-source-separate" hidden>Kurs &amp; Dividende getrennt</option></select></label>
@@ -687,12 +694,11 @@
           <label id="future-overview-option" class="future-check future-reinvest-label" hidden><input id="future-add-overview" class="future-reinvest-switch" type="checkbox" role="switch" checked> Add to Overview</label>
         </div>
       </div>
+      <label class="future-field" for="future-growth-manual" hidden>Jährliche Dividendenerhöhung je Aktie <span class="future-input-unit"><input id="future-growth-manual" type="number" min="-100" max="1000" step="any" inputmode="decimal"><span>%</span></span></label>
     </div>
     <div id="future-comparison-inputs" class="future-comparison-inputs" hidden>
-      <label class="future-field" for="future-dividend-calculation" hidden>Dividendenberechnung <select id="future-dividend-calculation" aria-describedby="future-dividend-basis-note"><option value="per-share">Dividende je Aktie</option><option value="finanzfluss">Finanzfluss</option></select></label>
       <label class="future-field" for="future-price-growth">Kurszuwachs pro Jahr <span class="future-input-unit"><input id="future-price-growth" type="number" min="-99" max="1000" step="any" inputmode="decimal"><span>%</span></span></label>
       <label class="future-field" for="future-dividend-growth">Dividendenwachstum je Aktie <span class="future-input-unit"><input id="future-dividend-growth" type="number" min="-100" max="1000" step="any" inputmode="decimal" placeholder="Historisch"><span>%</span></span></label>
-      <label class="future-field" for="future-growth-manual" hidden>Jährliche Dividendenerhöhung je Aktie <span class="future-input-unit"><input id="future-growth-manual" type="number" min="-100" max="1000" step="any" inputmode="decimal"><span>%</span></span></label>
     </div>
     <p id="future-dividend-basis-note" hidden class="future-estimate-note"></p>
     <p id="future-retirement-note" hidden class="future-retirement-note"><span id="future-retirement-terms"></span> <a href="https://www.bundesfinanzministerium.de/neue-altersvorsorge/private-altersvorsorge/pav-rechner.html" target="_blank" rel="noopener noreferrer">BMF ↗</a></p>
@@ -1822,7 +1828,7 @@ const FutureModel = (() => {
       ? checked(asset.startingAnnualYield * Math.pow(1 + asset.dividendGrowthPct / 100, year))
       : checked(asset.startingAnnualYield * asset.price);
   }
-  function buildProjection(input, retirementPlan, independentDividends, finanzfluss = false) {
+  function buildProjection(input, retirementPlan, independentDividends) {
     try {
       if (!input || typeof input !== 'object') fail('input', 'Projektionsannahmen fehlen.');
       const { positions, initial, monthly, years, reinvest } = input;
@@ -1848,7 +1854,7 @@ const FutureModel = (() => {
       if (!rows.length) fail('weight', 'Mindestens eine Position benötigt ein positives Gewicht.');
       const maxWeight = Math.max(...rows.map(position => position.weight));
       const denominator = rows.reduce((sum, position) => sum + position.weight / maxWeight, 0);
-      const startingAssets = rows.map(position => {
+      const assets = rows.map(position => {
         const { id, dividendYieldPct } = position;
         const annualRate = independentDividends ? position.priceReturnPct : position.totalReturnPct;
         const growth = position.dividendGrowthPct;
@@ -1872,32 +1878,13 @@ const FutureModel = (() => {
           dividendsCumulative: 0, dividendsNetCumulative: 0, cash: 0, flows: [],
           firstExceptionalYieldYear: null, peakYieldPct: 0 };
       });
-      const weightedReturnPct = startingAssets.reduce((sum, asset) => sum + asset.weight * asset.totalReturnPct, 0);
-      const weightedYieldPct = startingAssets.reduce((sum, asset) => sum + asset.weight * asset.dividendYieldPct, 0);
-      const weightedPriceReturnPct = startingAssets.reduce((sum, asset) => sum + asset.weight * asset.priceReturnPct, 0);
+      const weightedReturnPct = assets.reduce((sum, asset) => sum + asset.weight * asset.totalReturnPct, 0);
+      const weightedYieldPct = assets.reduce((sum, asset) => sum + asset.weight * asset.dividendYieldPct, 0);
+      const weightedPriceReturnPct = assets.reduce((sum, asset) => sum + asset.weight * asset.priceReturnPct, 0);
       if (![weightedReturnPct, weightedYieldPct, weightedPriceReturnPct].every(finite)) fail('overflow', 'Die gewichteten Annahmen liegen außerhalb des Zahlenbereichs.');
-      let assets = startingAssets;
-      let comparisonYieldPct;
-      if (finanzfluss) {
-        const payers = startingAssets.filter(asset => asset.dividendYieldPct > 0);
-        const yieldGrowthPct = payers[0]?.dividendGrowthPct ?? 0;
-        if (yieldGrowthPct > 1000 || payers.some(asset => asset.dividendGrowthPct !== yieldGrowthPct)) {
-          fail('dividend_growth', 'Bitte eine gemeinsame jährliche Dividendenerhöhung zwischen −100 und 1.000 % eingeben.');
-        }
-        // Finanzfluss starts with a single yield input rounded to two decimals.
-        // For that aggregate portfolio, dividend per share tracks both price
-        // growth and the specified increase in dividend yield.
-        comparisonYieldPct = Number(new Intl.NumberFormat('en-US', {maximumFractionDigits:2}).format(weightedYieldPct));
-        const annualPriceFactor = 1 + weightedPriceReturnPct / 100;
-        const annualDividendFactor = annualPriceFactor * (1 + yieldGrowthPct / 100);
-        assets = [{...startingAssets[0], id:'Depot', weight:1, unitsInitial:initial,
-          totalReturnPct:weightedPriceReturnPct + comparisonYieldPct, priceReturnPct:weightedPriceReturnPct,
-          priceFactor:Math.pow(annualPriceFactor, 1 / 12), startingAnnualYield:comparisonYieldPct / 100,
-          dividendYieldPct:comparisonYieldPct, dividendGrowthPct:checked((annualDividendFactor - 1) * 100)}];
-      }
       const series = [], flows = [];
       let stateAllowance = 0;
-      const sample = (month, annualStateAllowance = 0, portfolioBeforeReinvestment) => {
+      const sample = (month, annualStateAllowance = 0) => {
         const portfolio = checked(assets.reduce((sum, asset) => sum + checked((asset.unitsInitial + asset.unitsContributions + asset.unitsReinvested) * asset.price), 0));
         const dividendsCumulative = checked(assets.reduce((sum, asset) => sum + asset.dividendsCumulative, 0));
         const dividendsNetCumulative = checked(assets.reduce((sum, asset) => sum + asset.dividendsNetCumulative, 0));
@@ -1911,9 +1898,7 @@ const FutureModel = (() => {
         const annualDividendInitialNet = checked(annualDividendInitial * netDividendFactor);
         const annualDividendContributionsNet = checked(annualDividendContributions * netDividendFactor);
         const annualDividendReinvestedNet = checked(annualDividendReinvested * netDividendFactor);
-        const contributionMonths = finanzfluss ? Math.ceil(month / 12) * 12 : month;
-        return { month, year: month / 12, portfolio, contributions: initial + monthly * contributionMonths,
-          ...(finanzfluss ? {tablePortfolio:portfolioBeforeReinvestment ?? portfolio} : {}),
+        return { month, year: month / 12, portfolio, contributions: initial + monthly * month,
           ...(retirementPlan ? { stateAllowance, annualStateAllowance } : {}),
           dividendsCumulative, dividendsNetCumulative, dividendTaxesCumulative,
           cash, wealth: checked(portfolio + cash), dividendsAnnualRunRate,
@@ -1930,12 +1915,8 @@ const FutureModel = (() => {
         const allowance = retirementPlan && isYearEnd ? retirementPlan.annualAllowance : 0;
         stateAllowance += allowance;
         const flow = { initial: 0, contributions: 0, reinvested: 0 };
-        let portfolioBeforeReinvestment;
         for (const asset of assets) {
-          if (isYearStart) {
-            asset.openingYearPrice = asset.price;
-            if (finanzfluss) asset.unitsContributions = checked(asset.unitsContributions + monthly * 12 / asset.price);
-          }
+          if (isYearStart) asset.openingYearPrice = asset.price;
           const payout = !independentDividends || isYearEnd
             ? annualDividendPerShare(asset, year, independentDividends) / (independentDividends ? 1 : 12)
             : 0;
@@ -1953,21 +1934,16 @@ const FutureModel = (() => {
           if (!reinvest) asset.cash = checked(asset.cash + netDividend);
           asset.price = checked(asset.price * asset.priceFactor);
           if (asset.price <= 0) fail('decomposition', 'Der modellierte Kurs für ' + asset.id + ' ist zu klein für eine verlässliche Stückzahlberechnung.');
-          if (finanzfluss && isYearEnd) {
-            // The reference table shows end capital before paying/reinvesting
-            // this year's net dividend. Next year's opening includes it.
-            portfolioBeforeReinvestment = checked((asset.unitsInitial + asset.unitsContributions + asset.unitsReinvested) * asset.price);
-          }
           if (reinvest) asset.unitsReinvested = checked(asset.unitsReinvested + netDividend / asset.price);
           // End-of-month purchases occur after any distribution for the month.
-          if (!finanzfluss) asset.unitsContributions = checked(asset.unitsContributions + (monthly + allowance) * asset.weight / asset.price);
+          asset.unitsContributions = checked(asset.unitsContributions + (monthly + allowance) * asset.weight / asset.price);
           asset.flows.push(dividend);
           flow.initial = checked(flow.initial + fromInitial);
           flow.contributions = checked(flow.contributions + fromContributions);
           flow.reinvested = checked(flow.reinvested + fromReinvested);
         }
         flows.push(flow);
-        series.push(sample(month, allowance, portfolioBeforeReinvestment));
+        series.push(sample(month, allowance));
       }
       const last = series[series.length - 1];
       const final = { ...last, gain: last.wealth - last.contributions - stateAllowance,
@@ -1985,18 +1961,17 @@ const FutureModel = (() => {
       }));
       const scenarioCAGR = initial > 0 && monthly === 0 && years > 0 ? (Math.pow(last.wealth / initial, 1 / years) - 1) * 100 : null;
       return { series, final, weightedReturnPct, weightedYieldPct, weightedPriceReturnPct, scenarioCAGR,
-        positionCount: startingAssets.length, years, reinvest, initial, monthly, dividendTaxRate, dividendConstraints: [], dividendYieldWarnings,
-        ...(finanzfluss ? { finanzfluss:true, comparisonYieldPct } : {}),
+        positionCount: assets.length, years, reinvest, initial, monthly, dividendTaxRate, dividendConstraints: [], dividendYieldWarnings,
         ...(retirementPlan ? { retirementPlan } : {}),
         initialDividendGrossAnnual: checked(initial * weightedYieldPct / 100),
         initialDividendNetAnnual: checked(initial * weightedYieldPct / 100 * netDividendFactor),
         dividendTaxMethod: 'flat_rate_on_each_gross_cash_distribution_before_reinvestment_or_payout',
         capitalGainsTaxOnUnsoldPortfolio: false,
-        allocation: finanzfluss ? 'aggregate_initial_weighted_portfolio' : 'normalized_initial_and_monthly_contributions_no_rebalancing',
-        dividendMethod: finanzfluss ? 'annual_growth_of_opening_dividend_yield_paid_at_year_end' : independentDividends ? 'independent_dps_growth_paid_at_year_end' : 'fixed_starting_dividend_yield_paid_monthly',
+        allocation: 'normalized_initial_and_monthly_contributions_no_rebalancing',
+        dividendMethod: independentDividends ? 'independent_dps_growth_paid_at_year_end' : 'fixed_starting_dividend_yield_paid_monthly',
         priceMethod: independentDividends ? 'independent_ex_dividend_price_growth' : 'gross_total_return_on_opening_price_less_actual_gross_distribution',
         returnBasis: independentDividends ? 'first_year_price_return_plus_initial_dividend_yield' : 'fixed_annual_gross_total_return_including_dividends_per_position',
-        contributionTiming: finanzfluss ? 'start_of_year' : 'end_of_month', cashInterestPct: 0 };
+        contributionTiming: 'end_of_month', cashInterestPct: 0 };
     } catch (error) {
       return { error: error && error.message ? error.message : 'Das Szenario konnte nicht berechnet werden.', code: error && error.code ? error.code : 'calculation' };
     }
@@ -2006,9 +1981,6 @@ const FutureModel = (() => {
   }
   function projectPriceAndDividends(input) {
     return buildProjection(input, null, true);
-  }
-  function projectFinanzfluss(input) {
-    return buildProjection(input, null, true, true);
   }
   function projectRetirement({ positions, years, manualReturnPct }) {
     if (!Array.isArray(positions)) return { error: 'Bitte Positionen anpassen', code: 'positions' };
@@ -2027,7 +1999,7 @@ const FutureModel = (() => {
     }
     return result;
   }
-  return Object.freeze({ project, projectPriceAndDividends, projectFinanzfluss, projectRetirement, RETIREMENT_PLAN, annualRateFromPeriod, periodRateDetails, resolveHistoricalRate, MAX_YEARS, MAX_VALUE, DIVIDEND_TAX_RATE });
+  return Object.freeze({ project, projectPriceAndDividends, projectRetirement, RETIREMENT_PLAN, annualRateFromPeriod, periodRateDetails, resolveHistoricalRate, MAX_YEARS, MAX_VALUE, DIVIDEND_TAX_RATE });
 })();
 
 const PortfolioInput = (() => {
@@ -2522,13 +2494,6 @@ const PortfolioInput = (() => {
         saveFutureSettings();renderFutureStudio();
       });
       const dividendGrowthInput = $('future-growth-manual');
-      $('future-dividend-calculation').addEventListener('change', event => {
-        const settings = futureSettings(), mode = event.target.value;
-        if (!futureHasHpDividendGrowth(state.portfolio, settings) || !['finanzfluss','per-share'].includes(mode)) return;
-        settings.dividendCalculation = mode;
-        saveFutureSettings();
-        renderFutureStudio();
-      });
       dividendGrowthInput.addEventListener('input', () => {
         const settings = futureSettings();
         if (!futureHasHpDividendGrowth(state.portfolio,settings)) return;
@@ -2609,33 +2574,20 @@ const PortfolioInput = (() => {
       $('future-source').disabled = emptyRetirementDepot;
       $('future-source').value = source;
       const manualField = $('future-growth-manual');
-      const calculation = $('future-dividend-calculation');
-      const finanzfluss = priceBased && settings.dividendCalculation === 'finanzfluss';
-      calculation.closest('label').hidden = !priceBased;
-      calculation.value = finanzfluss ? 'finanzfluss' : 'per-share';
-      const comparisonInputs = $('future-comparison-inputs');
-      comparisonInputs.hidden = !separate && !priceBased;
+      $('future-comparison-inputs').hidden = !separate;
       const depotOptions = $('future-outlook-depot-options');
-      const optionsRow = priceBased ? comparisonInputs : $('future-primary-rate');
+      const optionsRow = $(priceBased ? 'future-input-grid' : 'future-primary-rate');
       if (depotOptions.parentElement !== optionsRow) optionsRow.append(depotOptions);
       depotOptions.hidden = !dividends;
       $('future-price-growth').closest('label').hidden = !separate;
       $('future-dividend-growth').closest('label').hidden = !separate;
-      const growthLabel = manualField.closest('label');
-      growthLabel.hidden = !priceBased;
-      growthLabel.firstChild.textContent = finanzfluss ? 'Jährliche Erhöhung der Dividendenrendite ' : 'Jährliche Dividendenerhöhung je Aktie ';
+      manualField.closest('label').hidden = !priceBased;
       if (document.activeElement !== manualField) manualField.value = dpsGrowth ?? '';
       $('future-rate-field').hidden = separate;
       const basisNote = $('future-dividend-basis-note');
-      basisNote.hidden = !dividends;
-      basisNote.classList.toggle('sr-only', priceBased);
-      basisNote.textContent = priceBased
-        ? finanzfluss
-          ? 'Finanzfluss rechnet die jährliche Erhöhung auf die Dividendenrendite.' + (settings.monthly > 0 ? ' Zwölf Monatsbeiträge fließen zu Jahresbeginn ein.' : '')
-          : 'Die jährliche Erhöhung gilt für die Dividende je Aktie. Ausschüttungen zum Jahresende.'
-        : separate ? 'Kurszuwachs ohne Dividenden. Ausschüttungen zum Jahresende. Leeres Wachstumsfeld nutzt die Historie je Position.'
+      basisNote.hidden = !dividends || priceBased;
+      basisNote.textContent = separate ? 'Kurszuwachs ohne Dividenden. Ausschüttungen zum Jahresende. Leeres Wachstumsfeld nutzt die Historie je Position.'
         : 'Die Gesamtrendite enthält Kursentwicklung und Dividenden. Das Modell rechnet monatlich mit konstanter Ausschüttungsrendite.';
-      calculation.title = priceBased ? basisNote.textContent : '';
       for (const [id,key] of [['future-price-growth','priceGrowthPct'],['future-dividend-growth','dividendGrowthPct']]) {
         const input = $(id);
         if (input !== document.activeElement) {
@@ -2887,15 +2839,14 @@ const PortfolioInput = (() => {
     }
     function futureYearTable(result, settings, retirement) {
       const body=$('future-year-body'),note=$('future-year-note'),table=body.closest('table'),dividends=futureUsesDividends();body.replaceChildren();
-      const portfolioLabel = result?.finanzfluss && settings.reinvest ? 'Depotwert vor Wiederanlage' : 'Depotwert';
-      const columns = retirement ? ['Jahr', 'Depotwert', 'Eigenbeitrag', 'Grundzulage', 'Wertzuwachs'] : dividends ? ['Jahr',portfolioLabel,'Dividenden im Jahr (brutto)','Ausschüttung im Jahr (netto)','Ø Ausschüttung pro Monat (netto)'] : ['Jahr','Depotwert','Einzahlung','Rendite'];
+      const columns = retirement ? ['Jahr', 'Depotwert', 'Eigenbeitrag', 'Grundzulage', 'Wertzuwachs'] : dividends ? ['Jahr','Depotwert','Dividenden im Jahr (brutto)','Ausschüttung im Jahr (netto)','Ø Ausschüttung pro Monat (netto)'] : ['Jahr','Depotwert','Einzahlung','Rendite'];
       const header=el('tr');for(const title of columns){const th=el('th','',title);th.scope='col';if(dividends&&title==='Ø Ausschüttung pro Monat (netto)')th.title='Monatsdurchschnitt: Jahres-Netto geteilt durch 12, keine konkreten Zahlungstermine.';header.append(th);}table.querySelector('thead').replaceChildren(header);
       table.querySelector('caption').textContent=retirement?'Jährlicher Eigenbeitrag, staatliche Grundzulage, Wertzuwachs und Depotwert.':dividends?'Depotwert und jährliche Brutto- und Netto-Ausschüttungen ab Jahr 1; monatlicher Netto-Durchschnitt als Jahres-Netto geteilt durch 12.':'Depotwert, Einzahlungen und Wertzuwachs im jeweiligen Jahr ab Jahr 1';
       note.textContent=dividends?'Brutto und netto nach pauschal 26,375 % Steuer ohne Kirchensteuer; Monatsdurchschnitt = Jahres-Netto ÷ 12, keine Zahlungstermine.':'Einzahlung je Jahr ohne Startkapital; Rendite = Depotwert am Jahresende minus Vorjahreswert minus Einzahlungen, vor Steuern.';
       if (retirement) note.textContent = 'Wertzuwachs = Depotwert minus Vorjahreswert, Eigenbeitrag und Grundzulage.';
       if(!result||result.error)return;
       for(let year=1;year<=settings.years;year++){const row=result.series.find(item=>item.month===year*12),previous=result.series.find(item=>item.month===(year-1)*12);if(!row||!previous)continue;const paidIn=row.contributions-previous.contributions,annualGain=row.portfolio-previous.portfolio-paidIn;
-        const values=retirement?[futureMoney(row.portfolio),futureMoney(paidIn,false),futureMoney(row.annualStateAllowance,false),futureMoney(annualGain-row.annualStateAllowance,false)]:dividends?[futureMoney(row.tablePortfolio ?? row.portfolio),futureMoney(row.last12MonthsDividends,false),futureMoney(row.last12MonthsDividendsNet,false),futureMoney(row.last12MonthsDividendsNet/12,false)]:[futureMoney(row.portfolio),futureMoney(paidIn,false),futureMoney(annualGain,false)];
+        const values=retirement?[futureMoney(row.portfolio),futureMoney(paidIn,false),futureMoney(row.annualStateAllowance,false),futureMoney(annualGain-row.annualStateAllowance,false)]:dividends?[futureMoney(row.portfolio),futureMoney(row.last12MonthsDividends,false),futureMoney(row.last12MonthsDividendsNet,false),futureMoney(row.last12MonthsDividendsNet/12,false)]:[futureMoney(row.portfolio),futureMoney(paidIn,false),futureMoney(annualGain,false)];
         const tr=el('tr'),label=el('th','','Jahr '+year);label.scope='row';tr.append(label);for(const value of values)tr.append(el('td','',value));body.append(tr);}
     }
     function futureMethod(rows, settings) {
@@ -2906,9 +2857,8 @@ const PortfolioInput = (() => {
       }
       if(!futureUsesDividends()){root.append(el('p','','Die gewählte Gesamtrenditebasis wird direkt als jährliche Wertentwicklung fortgeschrieben; Einzahlungen erfolgen am Monatsende und Gewinne sind unversteuert. Historische Gesamtrenditen enthalten bereits wiederangelegte Ausschüttungen.'));return;}
       const priceBased = futureHasHpDividendGrowth(state.portfolio, settings);
-      const finanzfluss = priceBased && settings.dividendCalculation === 'finanzfluss';
       root.append(el('p','','Outlook ist eine Modellrechnung. Historische Renditen und Dividendensteigerungen sind keine Vorhersage. Deine eingegebenen Stückzahlen, Gewichte und Szenarien werden getrennt nach Projekt und Depot gespeichert.'));
-      const list=el('ul');for(const text of ['Alle Beträge werden in EUR modelliert. Bei Stückzahlen ergibt sich der Startwert aus Shares × aktuellem Kurs ÷ Währungseinheiten je EUR. Die ausgewiesenen Wechselkurse bleiben im Szenario konstant; historische Prozentrenditen werden nicht nachträglich in EUR umgerechnet.','Gewichtungen sind Prozentwerte. Nach Ausschlüssen oder Sektorfiltern wird die sichtbare, eingeschlossene Auswahl für die Projektion auf 100% normiert. Im Shares-Modus ergibt sich die Gewichtung aus den aktuellen Positionswerten. Einzahlungen folgen den Startgewichten. Es gibt kein automatisches Rebalancing.',(finanzfluss ? 'Finanzfluss rechnet mit einem vereinfachten Gesamtdepot. Die gewichtete Brutto-Dividendenrendite geht mit zwei Nachkommastellen ein und steigt ab Jahr 2 mit der eingegebenen Rate. Dividenden werden auf das Kapital zu Jahresbeginn berechnet.' : priceBased ? 'Die Renditebasis modelliert den Aktienkurs. Die Dividende je Aktie wird separat berechnet und wächst ab Jahr 2 mit der eingegebenen Rate.' : 'Im Gesamtrendite-Modell ergeben Kursänderung und Brutto-Dividende zusammen die gewählte Gesamtrendite. Die Ausschüttungsrendite bleibt dabei konstant. Einzahlungen erfolgen am Monatsende.'),(finanzfluss ? 'Die Jahresrate entspricht zwölf Monatsbeiträgen zu Jahresbeginn. Der Depotwert in der Tabelle steht vor der Wiederanlage der laufenden Jahresdividende. Der Graph enthält die Wiederanlage.' : priceBased ? 'Die erste Jahresdividende entspricht der bisherigen Zwölfmonatsausschüttung. Auszahlungen und Wiederanlage nach Steuern erfolgen zum Jahresende.' : 'Im Vergleichsmodell wachsen der Kurs und die Dividende je Aktie unabhängig. Das Modell zahlt jährlich am Jahresende aus. Bei leerem Wachstumsfeld startet es mit der Dividende der letzten zwölf Monate und verwendet ab dem zweiten Jahr die historische Steigerungsrate je Position. Die Wiederanlage nutzt nach pauschaler Steuer die Netto-Dividende.'),'Die 10-Jahres-Rate ist das geometrische Jahreswachstum (CAGR) der Dividendensumme je Aktie in vergleichbaren Zwölfmonatsfenstern: (Enddividende / Anfangsdividende)^(1 / Jahre) − 1. Kürzere Historien und neutrale Ersatzannahmen stehen an der jeweiligen Kennzahl. Bei Nichtzahlern werden keine künftigen Dividenden erfunden.','Ausgeschüttete Netto-Dividenden werden als unverzinstes Cash gesammelt. Gesamtvermögen = Depotwert + Netto-Cashbestand. Reinvestierte Netto-Dividenden sind bereits im Depotwert enthalten und dürfen nicht noch einmal hinzuaddiert werden. Die heutigen Netto-Ausschüttungen oben basieren ausschließlich auf dem heutigen Startbestand × seiner Brutto-Ausschüttungsrendite × 73,625 %, ohne künftige Sparraten, Dividendensteigerungen oder Wiederanlage.','Die Netto-Modellrechnung zieht pauschal 25 % Kapitalertragsteuer und 5,5 % Solidaritätszuschlag auf diese Steuer ab, zusammen 26,375 % der Brutto-Ausschüttung; ohne Kirchensteuer. Sparer-Pauschbetrag/Freistellungsauftrag, Verlustverrechnung, Quellensteueranrechnung, ETF-/Fonds-Teilfreistellung und sonstige individuelle Steuermerkmale werden nicht berücksichtigt. Gebühren und Inflation fehlen ebenfalls. Nicht realisierte Kursgewinne werden nicht besteuert; ein Verkauf des Depots ist nicht modelliert. Die Prozentangaben sind Startgewichte; die Gewichte verändern sich mit Kursen und Ausschüttungen.'])list.append(el('li','',text));root.append(list);
+      const list=el('ul');for(const text of ['Alle Beträge werden in EUR modelliert. Bei Stückzahlen ergibt sich der Startwert aus Shares × aktuellem Kurs ÷ Währungseinheiten je EUR. Die ausgewiesenen Wechselkurse bleiben im Szenario konstant; historische Prozentrenditen werden nicht nachträglich in EUR umgerechnet.','Gewichtungen sind Prozentwerte. Nach Ausschlüssen oder Sektorfiltern wird die sichtbare, eingeschlossene Auswahl für die Projektion auf 100% normiert. Im Shares-Modus ergibt sich die Gewichtung aus den aktuellen Positionswerten. Monatliche Einzahlungen erfolgen am Monatsende nach diesen Startgewichten. Es gibt kein automatisches Rebalancing.',(priceBased ? 'Die Renditebasis modelliert den Aktienkurs. Die Dividende je Aktie wird separat berechnet und wächst ab Jahr 2 mit der eingegebenen Rate.' : 'Im Gesamtrendite-Modell ergeben Kursänderung und Brutto-Dividende zusammen die gewählte Gesamtrendite. Die Ausschüttungsrendite bleibt dabei konstant.'),(priceBased ? 'Die erste Jahresdividende entspricht der bisherigen Zwölfmonatsausschüttung. Auszahlungen und Wiederanlage nach Steuern erfolgen zum Jahresende.' : 'Im Vergleichsmodell wachsen der Kurs und die Dividende je Aktie unabhängig. Das Modell zahlt jährlich am Jahresende aus. Bei leerem Wachstumsfeld startet es mit der Dividende der letzten zwölf Monate und verwendet ab dem zweiten Jahr die historische Steigerungsrate je Position. Die Wiederanlage nutzt nach pauschaler Steuer die Netto-Dividende.'),'Die 10-Jahres-Rate ist das geometrische Jahreswachstum (CAGR) der Dividendensumme je Aktie in vergleichbaren Zwölfmonatsfenstern: (Enddividende / Anfangsdividende)^(1 / Jahre) − 1. Kürzere Historien und neutrale Ersatzannahmen stehen an der jeweiligen Kennzahl. Bei Nichtzahlern werden keine künftigen Dividenden erfunden.','Ausgeschüttete Netto-Dividenden werden als unverzinstes Cash gesammelt. Gesamtvermögen = Depotwert + Netto-Cashbestand. Reinvestierte Netto-Dividenden sind bereits im Depotwert enthalten und dürfen nicht noch einmal hinzuaddiert werden. Die heutigen Netto-Ausschüttungen oben basieren ausschließlich auf dem heutigen Startbestand × seiner Brutto-Ausschüttungsrendite × 73,625 %, ohne künftige Sparraten, Dividendensteigerungen oder Wiederanlage.','Die Netto-Modellrechnung zieht pauschal 25 % Kapitalertragsteuer und 5,5 % Solidaritätszuschlag auf diese Steuer ab, zusammen 26,375 % der Brutto-Ausschüttung; ohne Kirchensteuer. Sparer-Pauschbetrag/Freistellungsauftrag, Verlustverrechnung, Quellensteueranrechnung, ETF-/Fonds-Teilfreistellung und sonstige individuelle Steuermerkmale werden nicht berücksichtigt. Gebühren und Inflation fehlen ebenfalls. Nicht realisierte Kursgewinne werden nicht besteuert; ein Verkauf des Depots ist nicht modelliert. Die Prozentangaben sind Startgewichte; die Gewichte verändern sich mit Kursen und Ausschüttungen.'])list.append(el('li','',text));root.append(list);
       if(settings.source!=='manual' && settings.dividendProjection?.mode !== 'separate'){
         root.append(el('p','','Fehlt ein vollständiger 5-/10-Jahres- oder All-Time-Renditezeitraum, wird die längste geeignete eigene '+(priceBased?'Kursrendite':'Gesamtrendite')+'historie als Ersatzbasis verwendet. Bei 5/10 Jahren ist sie höchstens so lang wie der gewählte Zeitraum. Bekannte Datenbrüche werden ausgeschlossen. Die historischen Messwerte in der Rendite-Tabelle bleiben unverändert.'));
         const sources=el('ul');for(const row of rows.filter(item=>item.included)){const li=el('li'),period=row.period;if(row.customReturn){li.textContent=row.stock.name+': Individuelle '+(priceBased?'Kursrendite':'Brutto-Renditeannahme')+' '+futurePercent(row.totalReturnPct)+' p. a.';sources.append(li);continue;}li.append(document.createTextNode(row.stock.name+': '+(row.estimated?'Ersatzbasis · ':'')+futurePercent(row.totalReturnPct)+' p. a.'+(period&&period.start&&period.end?' · '+period.start+' bis '+period.end:'')+' · '+row.stock.currency+(row.details?' · '+fmt(row.details.sampleYears,2)+' Jahre eigene Historie':'')+(row.estimated?' · '+row.details.reason:'')+(row.details&&row.details.warning?' · '+row.details.warning:'')));const source=priceBased ? (row.details ? httpsSource(row.stock.price_returns?.source_url) : null) : returnSourceUrl(row.stock);if(source){const link=el('a','',' · Renditequelle ↗');link.href=source;link.target='_blank';link.rel='noopener noreferrer';li.append(link);}sources.append(li);}root.append(el('p','','Verwendete Renditebasis:'),sources);
@@ -3017,7 +2967,6 @@ const PortfolioInput = (() => {
         dividendGrowthPct:separate&&dpsGrowth!==undefined ? dpsGrowth : dividendGrowthPct
       }));
       const input = {positions, initial, monthly:settings.monthly, years:settings.years, reinvest:dividends&&settings.reinvest, dividendTaxRate:dividends?FutureModel.DIVIDEND_TAX_RATE:0};
-      if (dividends && dpsGrowth !== undefined && settings.dividendCalculation === 'finanzfluss') return FutureModel.projectFinanzfluss(input);
       if (separate) return FutureModel.projectPriceAndDividends(input);
       return FutureModel.project(input);
     }
