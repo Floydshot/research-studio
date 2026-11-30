@@ -22,8 +22,8 @@ const closedForm = (initial, monthly, month, annualRatePct) => {
   return initial * grossFactor ** month + monthly * Array.from({length: month}, (_, i) => grossFactor ** i).reduce((sum, part) => sum + part, 0);
 };
 
-// Gross total return remains exactly the chosen assumption even when historical
-// DPS growth reaches the distribution constraint for many years.
+// Gross total return and the starting yield alone determine the default path.
+// Historical DPS can be extreme, different, or missing without changing it.
 for (const totalReturnPct of [0, 7, -20]) {
   for (const dividendYieldPct of [0, 1, main.dividendYieldPct]) {
     const stress = project({...main, totalReturnPct, dividendYieldPct});
@@ -33,7 +33,6 @@ for (const totalReturnPct of [0, 7, -20]) {
     }
     if (dividendYieldPct === 0) {
       assert.equal(stress.final.dividendsCumulative, 0);
-      assert.equal(stress.dividendConstraints.length, 0);
     }
   }
 }
@@ -43,10 +42,10 @@ near(twoPositions.final.portfolio, closedForm(4000, 40, 360, 7) + closedForm(600
 const gross = project(main);
 const net = project(main, {dividendTaxRate: model.DIVIDEND_TAX_RATE});
 const paidOut = project(main, {reinvest: false, dividendTaxRate: model.DIVIDEND_TAX_RATE});
-assert.equal(net.dividendConstraints.length, 1);
-assert.equal(net.dividendConstraints[0].id, main.id);
-assert.ok(net.dividendConstraints[0].firstYear > 1 && net.dividendConstraints[0].firstYear < 10);
-assert.ok(net.dividendConstraints[0].months > 240);
+assert.deepEqual(net.series, project({...main, dividendGrowthPct: 40}, {dividendTaxRate: model.DIVIDEND_TAX_RATE}).series);
+assert.deepEqual(net.series, project({...main, dividendGrowthPct: null}, {dividendTaxRate: model.DIVIDEND_TAX_RATE}).series);
+assert.equal(net.final.positions[0].dividendGrowthPct, main.dividendGrowthPct);
+assert.equal(net.dividendYieldWarnings.length, 0);
 assert.ok(paidOut.final.wealth < net.final.wealth && net.final.wealth < gross.final.wealth);
 for (const result of [net, paidOut]) {
   const factor = 1 - model.DIVIDEND_TAX_RATE;
@@ -57,6 +56,7 @@ for (const result of [net, paidOut]) {
     near(row.last12MonthsDividends, row.dividendsCumulative - earlier.dividendsCumulative);
     near(row.last12MonthsDividendsNet, row.annualDividendInitialNet + row.annualDividendContributionsNet + row.annualDividendReinvestedNet);
     near(row.dividendsAnnualRunRateNet, row.dividendsAnnualRunRate * factor);
+    near(row.dividendsAnnualRunRate, row.portfolio * main.dividendYieldPct / 100);
     near(row.wealth, result.reinvest ? row.portfolio : row.portfolio + row.dividendsNetCumulative);
     if (result.reinvest) near(row.cash, 0);
     else near(row.annualDividendReinvestedNet, 0);
@@ -64,25 +64,53 @@ for (const result of [net, paidOut]) {
   near(result.final.dividendsAnnualRunRate, result.final.positions[0].annualDividendRunRate);
   near(result.final.dividendsAnnualRunRateNet, result.final.positions[0].annualDividendRunRateNet);
 }
+const monthFactor = Math.pow(1 + main.totalReturnPct / 100, 1 / 12);
+const monthYield = main.dividendYieldPct / 1200;
+near(net.final.portfolio, closedForm(10000, 100, 360, (Math.pow(monthFactor - monthYield * model.DIVIDEND_TAX_RATE, 12) - 1) * 100));
+near(paidOut.final.portfolio, closedForm(10000, 100, 360, (Math.pow(monthFactor - monthYield, 12) - 1) * 100));
 
-// A real lower-growth path remains independent from the return input until
-// the actual available monthly distribution budget would be exceeded.
-const low = {id: 'Low yield', weight: 100, totalReturnPct: 7, dividendYieldPct: 1, dividendGrowthPct: 5};
-const noContributions = {initial: 10000, monthly: 0, years: 5, reinvest: false};
-const lowGrowth = project(low, noContributions);
-assert.equal(lowGrowth.dividendConstraints.length, 0);
-near(lowGrowth.initialDividendGrossAnnual, 100);
-near(lowGrowth.series[12].last12MonthsDividends, 100);
-near(lowGrowth.series[24].last12MonthsDividends, 105);
-near(lowGrowth.series[12].dividendsAnnualRunRate, 105);
-const shrinking = project({...low, dividendGrowthPct: -50}, noContributions);
-near(shrinking.series[24].last12MonthsDividends, 50);
-
-// Without gross gains and with no tax, payout removes exactly that money out
-// of invested capital. Even extreme DPS history cannot create extra wealth.
 const flatPayout = project({...main, totalReturnPct: 0, dividendGrowthPct: 40.9463}, {monthly: 0, reinvest: false});
 near(flatPayout.final.wealth, 10000);
 assert.ok(flatPayout.final.cash > 0 && flatPayout.final.portfolio > 0);
-assert.ok(flatPayout.dividendConstraints.length > 0);
 
-console.log('PASS gross total return identity, dividend growth, taxes, payouts, savings timing and historical DPS stress cases');
+const priceMode = {id: 'Comparison', weight: 100, priceReturnPct: 3, dividendYieldPct: 4, dividendGrowthPct: 3};
+const compare = (position, overrides = {}) => {
+  const result = model.projectPriceAndDividends({positions: [position], initial: 1000, monthly: 0, years: 5, reinvest: true, ...overrides});
+  assert.equal(result.error, undefined);
+  return result;
+};
+// Public Finanzfluss numeric reference: 3% price, 4% initial yield, 0% yield
+// growth (therefore DPS grows 3%), annual reinvestment, no tax or markdown.
+const financeBenchmark = compare(priceMode);
+near(financeBenchmark.weightedReturnPct, 7);
+near(financeBenchmark.weightedPriceReturnPct, 3);
+for (let year = 1; year <= 5; year++) {
+  const row = financeBenchmark.series[year * 12];
+  near(row.portfolio, 1000 * Math.pow(1.07, year));
+  near(row.last12MonthsDividends, 40 * Math.pow(1.07, year - 1));
+  near(row.dividendsAnnualRunRate, 40 * Math.pow(1.07, year));
+}
+near(financeBenchmark.series[11].dividendsCumulative, 0);
+const annualTaxed = compare(priceMode, {dividendTaxRate: model.DIVIDEND_TAX_RATE});
+near(annualTaxed.final.portfolio, 1000 * Math.pow(1.03 + .04 * (1 - model.DIVIDEND_TAX_RATE), 5));
+const annualPaid = compare(priceMode, {reinvest: false});
+near(annualPaid.final.portfolio, 1000 * Math.pow(1.03, 5));
+near(annualPaid.final.cash, 40 * (Math.pow(1.03, 5) - 1) / .03);
+near(annualPaid.final.last12MonthsDividends, 40 * Math.pow(1.03, 4));
+
+const deposits = compare({...priceMode, priceReturnPct: 0, dividendGrowthPct: 0}, {initial: 0, monthly: 100, reinvest: false});
+near(deposits.series[12].last12MonthsDividends, 1100 * .04);
+near(deposits.series[24].last12MonthsDividends, 2300 * .04);
+near(deposits.series[12].annualDividendContributions, 1100 * .04);
+const shrinking = compare({...priceMode, dividendGrowthPct: -50}, {reinvest: false});
+near(shrinking.series[24].last12MonthsDividends, 20);
+
+const extreme = compare({...priceMode, priceReturnPct: 0, dividendGrowthPct: 100}, {years: 10, reinvest: false});
+assert.equal(extreme.dividendYieldWarnings.length, 1);
+assert.equal(extreme.dividendYieldWarnings[0].id, priceMode.id);
+assert.equal(extreme.dividendYieldWarnings[0].firstYear, 6);
+near(extreme.dividendYieldWarnings[0].peakYieldPct, 4 * Math.pow(2, 9));
+near(extreme.final.last12MonthsDividends, 40 * Math.pow(2, 9));
+assert.equal(model.projectPriceAndDividends({positions: [{...priceMode, dividendGrowthPct: null}], initial: 1000, monthly: 0, years: 5, reinvest: false}).code, 'dividend_growth');
+
+console.log('PASS constant-yield total return, annual payout benchmark, independent dividend growth, contributions, taxes and extreme-yield warnings');
