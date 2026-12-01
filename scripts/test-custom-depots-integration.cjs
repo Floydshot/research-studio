@@ -28,7 +28,8 @@ assert.ok(modelStart >= 0 && modelEnd > modelStart);
 const functions = [
   'projectDepotIds', 'futureRetirementDepotId', 'futureIsRetirementDepot', 'basePortfolio', 'portfolio', 'httpsSource',
   'futureUsesDividends', 'futureModelsDividends', 'futureValidInput',
-  'futureDpsGrowthRate', 'futureCurrentDividendYield', 'futureAnnualNetPayout',
+  'futureDpsGrowthRate', 'futureCurrentDividendYield', 'futureAnnualNetPayout', 'futureSummary', 'futureYearTable',
+  'overviewSummary', 'el',
   'futureInputIssues', 'futureInputMessage', 'futureDefaults', 'futureSettings',
   'projectSettingsSnapshot', 'saveFutureSettings', 'setFutureHorizon',
   'loadFutureSettings', 'createCustomDepot', 'futureCatalog', 'futureScenarioStocks',
@@ -102,16 +103,21 @@ const near = (actual, expected, message) => { assert.ok(Number.isFinite(actual) 
 const nodes = new Map();
 const removedTabs = [], closedDialogs = [], destroyedCharts = [], resetModules = [];
 function node(id) {
-  if (!nodes.has(id)) nodes.set(id, { id, hidden: false, value: 'old private input', textContent: '',
-    replaceChildren() { this.cleared = true; }, remove() { removedTabs.push(id); }, close() { closedDialogs.push(id); } });
+  if (!nodes.has(id)) nodes.set(id, { id, hidden: false, value: 'old private input', ...element(),
+    remove() { removedTabs.push(id); }, close() { closedDialogs.push(id); } });
   return nodes.get(id);
+}
+function element() {
+  return { children: [], textContent: '',
+    append(...children) { this.children.push(...children); },
+    replaceChildren(...children) { this.children = children; this.cleared = true; } };
 }
 const writes = [], openWrites = [], storage = new Map();
 let generated = 0;
 const context = vm.createContext({
   console, URL, Intl, structuredClone,
   crypto: { randomUUID: () => (++generated).toString(16).padStart(8, '0') + '-aaaa-4aaa-8aaa-aaaaaaaaaaaa' },
-  document: { querySelectorAll(selector) {
+  document: { createElement: element, querySelectorAll(selector) {
     if (selector === '[data-custom-depot]') return [node('old-custom-tab')];
     if (selector.startsWith('dialog[open]')) return [node('old-modal')];
     return [];
@@ -126,7 +132,7 @@ const context = vm.createContext({
   syncStudioView() {}, syncProjectPanels() {}, renderFilters() {}, render() {},
   fixture: structuredClone(templateData), supplied: structuredClone(saved)
 });
-const declarations = [constant('number'), constant('positive'), constant('futureNumber'), constant('FUTURE_STORAGE'), constant('futureStudio')].join('\n');
+const declarations = ['number', 'positive', 'fmt', 'futureNumber', 'futureMoney', 'futurePercent', 'FUTURE_STORAGE', 'futureStudio'].map(constant).join('\n');
 vm.runInContext(`
 const state={data:fixture,projectReady:true,portfolio:'tech',view:'future',overview:false,cluster:'Alle',search:'',selected:null,chart:null};
 const returnsSort={tech:{key:'category'},value:{key:'category'}};
@@ -210,17 +216,63 @@ eq(dividendEntry.result.error, undefined);
 assert.ok(dividendEntry.result.final.last12MonthsDividendsNet > 0); checks++;
 const annualNetPayout = run('futureAnnualNetPayout');
 const payoutSeries = dividendEntry.result.series;
-near(annualNetPayout(payoutSeries[24], payoutSeries[12]), payoutSeries[24].last12MonthsDividendsNet,
-  'yearly payout excludes amounts paid the previous year');
-const reinvestedSeries = json("calculateProjectDepot('value',15).result.series");
-assert.ok(reinvestedSeries[24].last12MonthsDividends > 0, 'reinvestment still generates gross dividends'); checks++;
-near(annualNetPayout(reinvestedSeries[24], reinvestedSeries[12]), 0,
-  'reinvestment yields no cash payout');
-const mixedSeries = json(`window.aggregateOverview([calculateProjectDepot('value',15),calculateProjectDepot('${dividendId}',15)],15).series`);
-near(annualNetPayout(mixedSeries[24], mixedSeries[12]), payoutSeries[24].last12MonthsDividendsNet,
-  'mixed Overview counts only dividends paid out');
-near(mixedSeries[24].last12MonthsDividends, payoutSeries[24].last12MonthsDividends + reinvestedSeries[24].last12MonthsDividends,
-  'mixed Overview still reports gross dividends from both depots');
+const reinvestedResult = json("calculateProjectDepot('value',15).result");
+const mixedResult = json(`window.aggregateOverview([calculateProjectDepot('value',15),calculateProjectDepot('${dividendId}',15)],15)`);
+for (const year of [1, 2, 15]) {
+  const month = year * 12;
+  const paid = payoutSeries[month];
+  const reinvested = reinvestedResult.series[month];
+  assert.ok(reinvested.last12MonthsDividends > 0, 'reinvestment still generates gross dividends'); checks++;
+  near(annualNetPayout(dividendEntry.result, year), paid.last12MonthsDividendsNet,
+    'yearly payout excludes amounts paid in previous years');
+  near(annualNetPayout(reinvestedResult, year), 0, 'reinvestment yields no cash payout');
+  near(annualNetPayout(mixedResult, year), paid.last12MonthsDividendsNet, 'mixed Overview counts only dividends paid out');
+  near(mixedResult.series[month].last12MonthsDividends, paid.last12MonthsDividends + reinvested.last12MonthsDividends,
+    'mixed Overview still reports gross dividends from both depots');
+}
+eq(annualNetPayout(dividendEntry.result, 0), null, 'the starting point has no previous-year window');
+eq(annualNetPayout(dividendEntry.result, 16), null, 'a window beyond the projection is unavailable');
+const incompletePayout = { series: [...payoutSeries] };
+incompletePayout.series[12] = { ...payoutSeries[12], cash: null };
+eq(annualNetPayout(incompletePayout, 2), null, 'a missing starting cash balance is unavailable rather than a zero payout');
+const cellText = element => element.children.map(row => row.children.map(cell => cell.textContent));
+const annualTableBody = node('future-year-body');
+const annualTableParts = { thead: element(), caption: element() };
+annualTableBody.closest = () => ({ querySelector: section => annualTableParts[section] });
+const displayCustomDividend = () => {
+  run(`{
+    const id = '${dividendId}', entry = calculateProjectDepot(id, 15);
+    state.portfolio = id;
+    futureSummary(entry.rows, entry.settings, entry.result, entry.result.initial, false);
+    futureYearTable(entry.result, entry.settings, false);
+    state.portfolio = 'tech';
+  }`);
+  return { summary: cellText(node('summary')), annual: cellText(annualTableBody), modeHidden: node('future-year-mode').hidden };
+};
+const payoutDisplay = displayCustomDividend();
+const payoutInFinalYear = payoutSeries[180].last12MonthsDividendsNet;
+const finalYearPayout = run(`futureMoney(${payoutInFinalYear}, false)`);
+const finalYearMonthlyPayout = run(`futureMoney(${payoutInFinalYear / 12}, false)`);
+const zeroEuros = run('futureMoney(0, false)');
+eq(payoutDisplay.summary[1][0], 'Netto-Dividenden heute', 'the current dividend estimate is labelled separately from cash paid out');
+eq(payoutDisplay.summary[3], ['Auszahlung netto Jahr 15', finalYearPayout],
+  'the end-year KPI displays the actual annual payout');
+eq(cellText(annualTableParts.thead)[0].slice(-2), ['Auszahlung im Jahr (netto)', 'Ø Auszahlung pro Monat (netto)'],
+  'the annual table labels both payout amounts');
+eq(payoutDisplay.annual[14].slice(-2), [finalYearPayout, finalYearMonthlyPayout], 'the table shows annual and average monthly actual cash payouts');
+eq(payoutDisplay.modeHidden, true, 'the reinvestment status is hidden when cash is paid out');
+run(`futureSettings('${dividendId}').reinvest=true`);
+const reinvestedDisplay = displayCustomDividend();
+eq(reinvestedDisplay.summary[1], payoutDisplay.summary[1], 'the current dividend estimate survives switching to reinvestment');
+eq(reinvestedDisplay.summary[3], ['Auszahlung netto Jahr 15', zeroEuros],
+  'the end-year cash payout KPI reads zero when reinvesting');
+eq(reinvestedDisplay.modeHidden, false, 'the reinvestment status is visible while reinvesting');
+assert.ok(reinvestedDisplay.annual.every(row => row[2] !== zeroEuros && row[3] === zeroEuros && row[4] === zeroEuros),
+  'all annual rows pair positive gross dividends with zero annual and monthly cash while reinvesting'); checks++;
+run(`futureSettings('${dividendId}').reinvest=false`);
+run(`overviewSummary(window.aggregateOverview([calculateProjectDepot('value',15),calculateProjectDepot('${dividendId}',15)],15),15)`);
+eq(cellText(node('overview-summary'))[3], ['Auszahlung netto Jahr 15', finalYearPayout],
+  'the mixed Overview KPI excludes reinvested dividends from actual payouts');
 eq(run(`futureDpsGrowthRate(futureSettings('${dividendId}'),'${dividendId}')`), 0, 'existing dividend depots get the annual dividend input');
 eq(run(`futureSettings('${dividendId}').dividendReturnBasis`), 'price', 'existing dividend depots replace the legacy total-return marker');
 eq(run(`futureSettings('${dividendId}').manual`), 7, 'an existing depot retains its entered percentage');
