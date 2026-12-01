@@ -420,7 +420,9 @@
     .status-dot.live{background:var(--fresh-green);box-shadow:0 0 0 4px color-mix(in srgb,var(--fresh-green) 7%,transparent)}
     .future-year-details,.future-dividends-panel,.overview-dividends-panel{border-top:0}
     .overview-chart-wrap{height:330px}
-    #future-year-title .section-info{display:none}
+    .future-year-heading{display:flex;align-items:baseline;gap:7px 12px;flex-wrap:wrap}
+    .future-year-heading h3{margin:0}
+    .future-year-mode{color:var(--muted);font-size:10px;font-weight:400}
     .tabs .tab{flex:0 0 110px}
     .overview-depot dt,.overview-depot dd{font-size:11px}
     .overview-depot dd{display:flex;align-items:center;min-height:31px;overflow-wrap:anywhere}
@@ -709,7 +711,7 @@
     <div id="future-chart-fallback" class="future-chart-fallback" hidden></div>
     <section id="future-dividends-panel" class="future-dividends-panel" aria-labelledby="future-dividends-title"><h3 id="future-dividends-title" class="title-with-info">Dividenden pro Jahr (netto)</h3><p id="future-dividends-copy" hidden></p><div id="future-dividends-wrap" class="future-dividends-wrap" role="region" aria-label="Jahresdividenden, horizontal scrollbar" tabindex="0"><div id="future-dividends-inner" class="future-dividends-inner"><canvas id="future-dividends-chart" role="img" aria-label="Jährliche Netto-Dividenden aus Startkapital, Einzahlungen und Wiederanlage nach pauschaler Ausschüttungssteuer. Enthält ausgezahlte und wiederangelegte Dividenden."></canvas></div></div><div id="future-dividends-fallback" class="future-chart-fallback" hidden></div></section>
     <div class="future-chart-caption" hidden><span id="future-chart-caption"></span><span>Nominal · Ausschüttungen nach pauschaler Steuer · ohne Gebühren</span></div>
-    <section class="future-year-details" aria-labelledby="future-year-title"><h3 id="future-year-title" class="title-with-info">Jahreswerte <button type="button" class="section-info" data-info-title="Jahreswerte" data-info-sources="future-year-note" aria-label="Informationen zu Jahreswerte" title="Informationen zu Jahreswerte"><span aria-hidden="true">i</span></button></h3><p id="future-year-note" hidden></p><div class="future-year-scroll"><table class="future-year-table" aria-describedby="future-year-note"><caption class="sr-only">Depotwert, erwirtschaftete Bruttodividenden und tatsächlich ausgezahlte Nettodividenden ab Jahr 1.</caption><thead><tr><th scope="col">Jahr</th><th scope="col">Depotwert</th><th scope="col">Dividenden im Jahr (brutto)</th><th scope="col">Auszahlung im Jahr (netto)</th><th scope="col" title="Jährliche Netto-Auszahlung geteilt durch zwölf.">Ø Auszahlung pro Monat (netto)</th></tr></thead><tbody id="future-year-body"></tbody></table></div></section>
+    <section class="future-year-details" aria-labelledby="future-year-title"><div class="future-year-heading"><h3 id="future-year-title">Jahreswerte</h3><span id="future-year-mode" class="future-year-mode" hidden>Wiederanlage aktiv</span></div><p id="future-year-note" hidden></p><div class="future-year-scroll"><table class="future-year-table" aria-describedby="future-year-note"><caption class="sr-only">Depotwert, erwirtschaftete Bruttodividenden und tatsächlich ausgezahlte Nettodividenden ab Jahr 1.</caption><thead><tr><th scope="col">Jahr</th><th scope="col">Depotwert</th><th scope="col">Dividenden im Jahr (brutto)</th><th scope="col">Auszahlung im Jahr (netto)</th><th scope="col" title="Jährliche Netto-Auszahlung geteilt durch zwölf.">Ø Auszahlung pro Monat (netto)</th></tr></thead><tbody id="future-year-body"></tbody></table></div></section>
   </section>
   <div class="future-positions-heading"><div><h2 class="title-with-info">Positionen im Szenario</h2><p id="future-selection-copy" hidden>Kachel anklicken, um eine Position aus- oder einzuschließen.</p></div><div class="future-selection-actions future-top-actions"><div id="future-allocation" class="future-allocation-control" role="group" aria-label="Eingabeformat der Positionen"><button type="button" data-allocation-mode="weights" aria-pressed="true">Allocation %</button><button type="button" data-allocation-mode="shares" aria-pressed="false">Shares</button></div><button type="button" id="future-input-open">Portfolio input</button></div></div>
   <div class="future-position-controls"><div id="future-cluster-slot"></div><div class="future-selection-actions"><button type="button" id="future-include-all">Alle einschließen</button><button type="button" id="future-equal-weights">Gleich gewichten</button></div></div>
@@ -2586,9 +2588,9 @@ const PortfolioInput = (() => {
         ['Depotwert nach ' + settings.years + ' Jahren', retirementValue(result?.final?.portfolio)]
       ] : [
         [dividends ? 'Gesamtwert' : 'Startkapital', futureMoney(start)],
-        [dividends ? 'Ausschüttung netto heute' : 'Einzahlungen gesamt', dividends ? futureMoney(currentNet,false) : good ? futureMoney(result.final.contributions-result.initial,false) : '—'],
+        [dividends ? 'Netto-Dividenden heute' : 'Einzahlungen gesamt', dividends ? futureMoney(currentNet,false) : good ? futureMoney(result.final.contributions-result.initial,false) : '—'],
         [dividends ? 'Dividendenrendite' : 'Depotwert nach ' + settings.years + ' Jahren', dividends ? futurePercent(currentYield) : good ? futureMoney(result.final.portfolio) : '—'],
-        [dividends ? 'Ausschüttung netto Jahr ' + settings.years : 'Wachstum pro Jahr', good ? dividends ? futureMoney(result.final.last12MonthsDividendsNet, false) : futurePercent(result.weightedReturnPct) : '—']
+        [dividends ? 'Auszahlung netto Jahr ' + settings.years : 'Wachstum pro Jahr', good ? dividends ? futureMoney(futureAnnualNetPayout(result, settings.years), false) : futurePercent(result.weightedReturnPct) : '—']
       ];
       const root = $('summary'); root.replaceChildren();
       for (const [label, value] of values) { const card=el('div','summary-item');card.append(el('p','summary-label',label),el('div','summary-value',value));root.append(card); }
@@ -2777,9 +2779,16 @@ const PortfolioInput = (() => {
       }
       fallback.append(svg);
     }
-    function futureAnnualNetPayout(row, previous) { return Math.max(0, row.cash - previous.cash); }
+    function futureAnnualNetPayout(result, year) {
+      if (!Number.isInteger(year) || year < 1) return null;
+      const month = year * 12;
+      const endCash = result?.series?.[month]?.cash;
+      const startCash = result?.series?.[month - 12]?.cash;
+      return Number.isFinite(endCash) && Number.isFinite(startCash) ? Math.max(0, endCash - startCash) : null;
+    }
     function futureYearTable(result, settings, retirement) {
       const body=$('future-year-body'),note=$('future-year-note'),table=body.closest('table'),dividends=futureUsesDividends();body.replaceChildren();
+      $('future-year-mode').hidden = !dividends || !settings.reinvest || !result || Boolean(result.error);
       const columns = retirement ? ['Jahr', 'Depotwert', 'Eigenbeitrag', 'Grundzulage', 'Wertzuwachs'] : dividends ? ['Jahr','Depotwert','Dividenden im Jahr (brutto)','Auszahlung im Jahr (netto)','Ø Auszahlung pro Monat (netto)'] : ['Jahr','Depotwert','Einzahlung','Rendite'];
       const header=el('tr');for(const title of columns){const th=el('th','',title);th.scope='col';if(dividends&&title==='Ø Auszahlung pro Monat (netto)')th.title='Jährliche Netto-Auszahlung geteilt durch zwölf.';header.append(th);}table.querySelector('thead').replaceChildren(header);
       table.querySelector('caption').textContent=retirement?'Jährlicher Eigenbeitrag, staatliche Grundzulage, Wertzuwachs und Depotwert.':dividends?'Depotwert, erwirtschaftete Bruttodividenden und tatsächlich ausgezahlte Nettodividenden ab Jahr 1.':'Depotwert, Einzahlungen und Wertzuwachs im jeweiligen Jahr ab Jahr 1';
@@ -2787,8 +2796,9 @@ const PortfolioInput = (() => {
       if (retirement) note.textContent = 'Wertzuwachs = Depotwert minus Vorjahreswert, Eigenbeitrag und Grundzulage.';
       if(!result||result.error)return;
       for(let year=1;year<=settings.years;year++){const row=result.series.find(item=>item.month===year*12),previous=result.series.find(item=>item.month===(year-1)*12);if(!row||!previous)continue;const paidIn=row.contributions-previous.contributions,annualGain=row.portfolio-previous.portfolio-paidIn;
-        const netPayout=dividends?futureAnnualNetPayout(row,previous):0;
-        const values=retirement?[futureMoney(row.portfolio),futureMoney(paidIn,false),futureMoney(row.annualStateAllowance,false),futureMoney(annualGain-row.annualStateAllowance,false)]:dividends?[futureMoney(row.portfolio),futureMoney(row.last12MonthsDividends,false),futureMoney(netPayout,false),futureMoney(netPayout/12,false)]:[futureMoney(row.portfolio),futureMoney(paidIn,false),futureMoney(annualGain,false)];
+        const netPayout=dividends?futureAnnualNetPayout(result,year):null;
+        const monthlyPayout=netPayout===null?null:netPayout/12;
+        const values=retirement?[futureMoney(row.portfolio),futureMoney(paidIn,false),futureMoney(row.annualStateAllowance,false),futureMoney(annualGain-row.annualStateAllowance,false)]:dividends?[futureMoney(row.portfolio),futureMoney(row.last12MonthsDividends,false),futureMoney(netPayout,false),futureMoney(monthlyPayout,false)]:[futureMoney(row.portfolio),futureMoney(paidIn,false),futureMoney(annualGain,false)];
         const tr=el('tr'),label=el('th','','Jahr '+year);label.scope='row';tr.append(label);for(const value of values)tr.append(el('td','',value));body.append(tr);}
     }
     function futureMethod(rows, settings) {
@@ -2929,7 +2939,7 @@ const PortfolioInput = (() => {
     }
     function overviewSummary(result,years) {
       const root=$('overview-summary');root.replaceChildren();const good=result&&!result.error;
-      for(const [label,value]of [['Startkapital',good?futureMoney(result.initial):'—'],['Ausschüttung netto heute',good?futureMoney(result.initialDividendNetAnnual,false):'—'],['Depotwert nach '+years+' Jahren',good?futureMoney(result.final.portfolio):'—'],['Ausschüttung netto Jahr '+years,good?futureMoney(result.final.last12MonthsDividendsNet,false):'—']]){const tile=el('div','summary-item');tile.append(el('p','summary-label',label),el('div','summary-value',value));root.append(tile);}
+      for(const [label,value]of [['Startkapital',good?futureMoney(result.initial):'—'],['Netto-Dividenden heute',good?futureMoney(result.initialDividendNetAnnual,false):'—'],['Depotwert nach '+years+' Jahren',good?futureMoney(result.final.portfolio):'—'],['Auszahlung netto Jahr '+years,good?futureMoney(futureAnnualNetPayout(result,years),false):'—']]){const tile=el('div','summary-item');tile.append(el('p','summary-label',label),el('div','summary-value',value));root.append(tile);}
     }
     function depotActionContext() {
       return {projectId:window.ProjectWorkspaces?.id,private:window.ProjectWorkspaces?.private,unlocked:window.ProjectWorkspaces?.unlocked,ready:state.projectReady&&!!window.ProjectWorkspaces?.private,view:state.view,portfolioId:state.overview?'overview':state.portfolio,overview:state.overview,depots:['tech','value',...(futureStudio.customDepots||[]).map(item=>item.id)].map(id=>({id,name:basePortfolio(id)?.name||(id==='tech'?'Tech Stonks':'Value Stonks')}))};
@@ -3107,8 +3117,9 @@ const PortfolioInput = (() => {
       body.replaceChildren();
       if(!result.error)for(const row of result.annual){
         const tr=el('tr'),label=el('th','','Jahr '+row.year);label.scope='row';tr.append(label);
-        const netPayout = futureAnnualNetPayout(row, result.series[row.month - 12]);
-        const values = [row.portfolio, row.paidIn, ...(showAllowance ? [row.annualStateAllowance] : []), row.last12MonthsDividends, netPayout, netPayout / 12];
+        const netPayout = futureAnnualNetPayout(result, row.year);
+        const monthlyPayout = netPayout === null ? null : netPayout / 12;
+        const values = [row.portfolio, row.paidIn, ...(showAllowance ? [row.annualStateAllowance] : []), row.last12MonthsDividends, netPayout, monthlyPayout];
         values.forEach((value, index) => tr.append(el('td','',futureMoney(value, index === 0))));
         body.append(tr);
       }
