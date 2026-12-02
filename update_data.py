@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from collections.abc import Mapping
 from copy import deepcopy
 from datetime import date, datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
@@ -37,7 +38,9 @@ from urllib.request import Request, urlopen
 from urllib.parse import quote, urljoin, urlparse
 from zoneinfo import ZoneInfo
 from refresh_repair import repair_incomplete_stocks
-from history_corrections import apply_history_corrections
+from history_corrections import (
+    apply_history_corrections, repair_yahoo_previous_close, yahoo_previous_close_gap,
+)
 
 
 BERLIN = ZoneInfo("Europe/Berlin")
@@ -7917,7 +7920,8 @@ def apply_tsm_ps_ratio(stock: dict[str, Any], previous: dict[str, Any], payload:
         metadata["ps_ratio"] = prior
 
 
-def _fetch_worker(ticker: str, pipe: Any, attempts: int) -> None:
+def _fetch_worker(ticker: str, pipe: Any, attempts: int,
+                  prior_quote: dict[str, Any] | None = None) -> None:
     """Separate process gives even Ticker.info a hard overall time limit."""
     try:
         import yfinance as yf
@@ -8009,23 +8013,46 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int) -> None:
             # the provider supplies that session's actual closing price.
             long_history = security.history(period="max", interval="1d", auto_adjust=False, actions=True, keepna=True, timeout=12)
             metadata = security.get_history_metadata()
-            return_info = {**(metadata if isinstance(metadata, dict) else {}), **info}
+            history_info = (
+                {key: metadata[key] for key in ("currency", "exchangeTimezoneName", "currentTradingPeriod")
+                 if key in metadata and metadata[key] is not None}
+                if isinstance(metadata, Mapping) else {}
+            )
+            return_info = {**history_info, **info}
             long_history, price_corrections = apply_history_corrections(
                 long_history, ticker, currency=return_info.get("currency"),
                 isin="SG1L01001701" if ticker == "D05.SI" else None,
                 auto_adjust=False, retrieved_at=iso_now())
+            correction_time = iso_now()
+            if prior_quote and return_info.get("currency") == prior_quote["currency"] and yahoo_previous_close_gap(
+                    long_history, ticker, history_metadata=metadata,
+                    prior_quote=prior_quote, retrieved_at=correction_time):
+                try:
+                    intraday = yf.Ticker(ticker)
+                    recent = intraday.history(period="1d", interval="1m", auto_adjust=False,
+                                              actions=False, prepost=False, timeout=8)
+                    if not recent.empty:
+                        long_history, close_repairs = repair_yahoo_previous_close(
+                            long_history, ticker, history_metadata=metadata,
+                            prior_quote=prior_quote, intraday_metadata=intraday.get_history_metadata(),
+                            retrieved_at=iso_now())
+                        price_corrections.extend(close_repairs)
+                except Exception as exc:
+                    pipe.send(dict(warnings=[f"Yahoo-Vortagesschluss: {type(exc).__name__}: {str(exc)[:160]}"]))
             if ticker in RESERVE_TICKERS:
                 try:
-                    pipe.send(calculate_reserve_history_payload(long_history, ticker, return_info, iso_now()))
+                    reserve = calculate_reserve_history_payload(long_history, ticker, return_info, iso_now())
+                    for field in ("returns", "price_returns"):
+                        if field in reserve:
+                            attach_history_corrections(reserve[field], price_corrections)
+                    pipe.send(reserve)
                 except Exception as exc:
                     detail = f"Reserve-Historienbasis: {type(exc).__name__}: {str(exc)[:180]}"
                     pipe.send(dict(dividend_growth_error=detail, returns_error=detail, price_returns_error=detail))
             else:
                 try:
                     price_returns = calculate_reserve_price_returns(long_history, ticker, return_info, iso_now())
-                    if price_corrections:
-                        price_returns["price_corrections"] = deepcopy(price_corrections)
-                        price_returns["available_history"]["price_corrections"] = deepcopy(price_corrections)
+                    attach_history_corrections(price_returns, price_corrections)
                     pipe.send(dict(price_returns=price_returns))
                 except Exception as exc:
                     pipe.send(dict(price_returns_error=f"Kursrendite-Historie: {type(exc).__name__}: {str(exc)[:180]}"))
@@ -8036,13 +8063,7 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int) -> None:
                     except Exception as exc:
                         pipe.send(dict(dividend_growth_error=f"Dividendenwachstum: {type(exc).__name__}: {str(exc)[:180]}"))
                     returns = calculate_period_returns(long_history, ticker, return_info, iso_now(), issuer_cash)
-                    if price_corrections:
-                        returns["price_corrections"] = price_corrections
-                        returns["available_history"]["price_corrections"] = deepcopy(price_corrections)
-                        returns["method"] += (
-                            " DBS: fehlender Yahoo-Schlusskurs vom 23.11.2026 durch den belegten "
-                            "SGX-Schlusskurs von 65,76 SGD ersetzt; fünf benachbarte Kurse bestätigen "
-                            "die gleiche Aktienbasis. Quelle: " + price_corrections[0]["source_url"])
+                    attach_history_corrections(returns, price_corrections)
                     pipe.send(dict(returns=returns))
                 except Exception as exc:
                     pipe.send(dict(returns_error=f"Gesamtrendite-Historie: {type(exc).__name__}: {str(exc)[:180]}"))
@@ -8078,10 +8099,30 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int) -> None:
         pipe.close()
 
 
-def fetch_ticker(ticker: str, timeout: float = 45.0, attempts: int = 2) -> dict[str, Any]:
+def attach_history_corrections(series: dict[str, Any], corrections: list[dict[str, Any]]) -> None:
+    if not corrections:
+        return
+    series["price_corrections"] = deepcopy(corrections)
+    series["available_history"]["price_corrections"] = deepcopy(corrections)
+    if series["basis"] == "total_return":
+        for correction in corrections:
+            if correction["provider"] == "Investing.com":
+                series["method"] += (
+                    " DBS: fehlender Yahoo-Schlusskurs vom 23.11.2026 durch den belegten "
+                    "SGX-Schlusskurs von 65,76 SGD ersetzt; fünf benachbarte Kurse bestätigen "
+                    "die gleiche Aktienbasis. Quelle: " + correction["source_url"])
+            elif correction["provider"] == "Yahoo Finance":
+                series["method"] += (
+                    f" Schlusskurs vom {correction['date']} über die Yahoo-Vortagesschlussfelder "
+                    "und das datierte Kursfeld des Morgenlaufs bestätigt. Quelle: "
+                    + correction["source_url"])
+
+
+def fetch_ticker(ticker: str, timeout: float = 45.0, attempts: int = 2, *,
+                 prior_quote: dict[str, Any] | None = None) -> dict[str, Any]:
     context = mp.get_context("spawn")
     parent_pipe, child_pipe = context.Pipe(duplex=False)
-    worker = context.Process(target=_fetch_worker, args=(ticker, child_pipe, attempts), daemon=True)
+    worker = context.Process(target=_fetch_worker, args=(ticker, child_pipe, attempts, prior_quote), daemon=True)
     result: dict[str, Any] = dict(warnings=[])
     worker.start()
     child_pipe.close()
@@ -8779,6 +8820,34 @@ def load_previous(path: Path) -> dict[str, Any]:
     return payload
 
 
+def previous_yahoo_close_quotes(previous: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    batch = previous.get("refresh_batch") or {}
+    if batch.get("version") != 1 or batch.get("status") != "partial":
+        return {}
+    quotes: dict[str, dict[str, Any]] = {}
+    conflicting = set()
+    groups = [*previous.get("portfolios", []), previous.get("security_universe") or {}]
+    for group in groups:
+        for stock in group.get("stocks", []):
+            ticker = stock.get("ticker")
+            refresh = stock.get("refresh") or {}
+            sources = stock.get("field_sources") or {}
+            missing = set(refresh.get("missing_fields") or ())
+            if (not ticker or refresh.get("batch_id") != batch.get("id")
+                    or not missing or not missing <= {"returns", "price_returns"}
+                    or sources.get("price") != "live" or sources.get("currency") != "live"
+                    or stock.get("currency") not in {"EUR", "CHF"}):
+                continue
+            observed = dict(ticker=ticker, currency=stock.get("currency"), price=stock.get("price"),
+                            as_of=stock.get("as_of"), retrieved_at=(stock.get("field_updated_at") or {}).get("price"),
+                            field_source="live", batch_id=batch.get("id"), batch_started_at=batch.get("started_at"),
+                            batch_completed_at=batch.get("completed_at"))
+            if ticker in quotes and quotes[ticker] != observed:
+                conflicting.add(ticker)
+            quotes[ticker] = observed
+    return {ticker: observed for ticker, observed in quotes.items() if ticker not in conflicting}
+
+
 def atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
     text = json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -8818,7 +8887,9 @@ def main(argv: list[str] | None = None) -> int:
             import yfinance  # noqa: F401
             import pypdf  # noqa: F401
             previous = load_previous(args.output)
-            result = build_live_data(previous, fetcher=lambda ticker: fetch_ticker(ticker, args.ticker_timeout, args.attempts))
+            quotes = previous_yahoo_close_quotes(previous)
+            result = build_live_data(previous, fetcher=lambda ticker: fetch_ticker(
+                ticker, args.ticker_timeout, args.attempts, prior_quote=quotes.get(ticker)))
         atomic_write_json(args.output, result)
     except (OSError, ValueError, ImportError) as exc:
         print(f"Update fehlgeschlagen: {exc}", file=sys.stderr)
