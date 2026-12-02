@@ -1,6 +1,7 @@
-"""Prove that the approved DBS close exception cannot widen into a fallback."""
+"""Exercise the exact evidence and boundaries for close corrections."""
 from pathlib import Path
 from copy import deepcopy
+from datetime import datetime
 import sys
 import types
 import unittest
@@ -239,6 +240,249 @@ class HistoryCorrectionTests(unittest.TestCase):
             self.assertEqual(result["field_sources"][field], "previous")
             self.assertEqual(result["field_updated_at"][field], previous["field_updated_at"][field])
             self.assertEqual(result["field_metadata"][field], previous["field_metadata"][field])
+
+
+class YahooPreviousCloseTests(unittest.TestCase):
+    stamp = "2026-12-02T09:30:00+01:00"
+    close_date = "2026-12-01"
+
+    def evidence(self, ticker="ALV.DE", value=465.60):
+        exchange, name, zone, currency = {
+            "ALV.DE": ("GER", "XETRA", "Europe/Berlin", "EUR"),
+            "CS.PA": ("PAR", "Paris", "Europe/Paris", "EUR"),
+            "SLHN.SW": ("EBS", "Swiss", "Europe/Zurich", "CHF"),
+            "QDVE.DE": ("GER", "XETRA", "Europe/Berlin", "EUR"),
+        }[ticker]
+        frame = pd.DataFrame(
+            {"Close": [462.0, 463.4, 466.8, float("nan"), 466.9], "Dividends": 0.0, "Stock Splits": 0.0},
+            index=pd.to_datetime(["2026-11-26", "2026-11-27", "2026-11-30", self.close_date, "2026-12-02"]).tz_localize(zone),
+        )
+        frame["Adj Close"] = frame["Close"] - 0.50
+        frame["Capital Gains"] = 0.0
+        daily = {
+            "symbol": ticker, "exchangeName": exchange, "fullExchangeName": name,
+            "exchangeTimezoneName": zone, "currency": currency, "dataGranularity": "1d",
+            "instrumentType": "ETF" if ticker == "QDVE.DE" else "EQUITY",
+            "regularMarketTime": int(datetime.fromisoformat("2026-12-02T09:27:00+01:00").timestamp()),
+            "currentTradingPeriod": {"regular": {
+                "start": int(datetime.fromisoformat("2026-12-02T09:00:00+01:00").timestamp()),
+                "end": int(datetime.fromisoformat("2026-12-02T17:30:00+01:00").timestamp()),
+            }},
+        }
+        intraday = {**deepcopy(daily), "range": "1d", "dataGranularity": "1m",
+                    "previousClose": value, "chartPreviousClose": value}
+        prior = dict(
+            ticker=ticker, currency=currency, field_source="live", price=value,
+            as_of="2026-12-01T16:35:04+00:00", retrieved_at="2026-12-02T07:41:34+01:00",
+            batch_id="2026-12-02T07:41:23+01:00", batch_started_at="2026-12-02T07:41:23+01:00",
+            batch_completed_at="2026-12-02T07:42:17+01:00",
+        )
+        return frame, dict(ticker=ticker, history_metadata=daily, prior_quote=prior,
+                           intraday_metadata=intraday, retrieved_at=self.stamp)
+
+    @staticmethod
+    def detect(frame, params):
+        return c.yahoo_previous_close_gap(frame, **{key: value for key, value in params.items() if key != "intraday_metadata"})
+
+    def assert_rejected(self, frame, params, *, eligible=False):
+        original = frame.copy(deep=True)
+        self.assertEqual(self.detect(frame, params), self.close_date if eligible else None)
+        corrected, notes = c.repair_yahoo_previous_close(frame, **params)
+        pd.testing.assert_frame_equal(frame, original)
+        pd.testing.assert_frame_equal(corrected, original)
+        self.assertEqual(notes, [])
+
+    def test_fill_one_close_only_and_keep_sources(self):
+        for ticker, price in (("ALV.DE", 465.60), ("CS.PA", 46.06), ("SLHN.SW", 984.60), ("QDVE.DE", 42.095)):
+            with self.subTest(ticker=ticker):
+                frame, params = self.evidence(ticker, price)
+                self.assertEqual(self.detect(frame, params), self.close_date)
+                original = frame.copy(deep=True)
+                corrected, notes = c.repair_yahoo_previous_close(frame, **params)
+                pd.testing.assert_frame_equal(frame, original)
+                expected = original.copy(deep=True)
+                expected.loc[self.close_date, "Close"] = price
+                pd.testing.assert_frame_equal(corrected, expected)
+                self.assertEqual(len(notes), 1)
+                note = notes[0]
+                self.assertEqual(note["source_as_of"], self.close_date)
+                self.assertEqual(note["next_session"], "2026-12-02")
+                self.assertEqual(note["quote_as_of"], params["prior_quote"]["as_of"])
+                self.assertEqual(note["quote_batch_id"], params["prior_quote"]["batch_id"])
+                self.assertEqual(note["provider"], "Yahoo Finance")
+                self.assertEqual(note["value"], price)
+                self.assertIn(f"/{ticker}?period1=1796166000&period2=1796252400&interval=1m", note["source_url"])
+                self.assertEqual(self.detect(corrected, params), None)
+
+    def test_accept_yfinance_formatted_metadata_and_alternate_index_timezone(self):
+        from collections import UserDict
+        frame, params = self.evidence()
+        frame.index = frame.index.tz_convert("UTC")
+        for parameter in ("history_metadata", "intraday_metadata"):
+            metadata = params[parameter]
+            metadata["regularMarketTime"] = pd.to_datetime(metadata["regularMarketTime"], unit="s", utc=True)
+            for key, seconds in metadata["currentTradingPeriod"]["regular"].items():
+                metadata["currentTradingPeriod"]["regular"][key] = pd.to_datetime(seconds, unit="s", utc=True)
+            params[parameter] = UserDict(metadata)
+        corrected, notes = c.repair_yahoo_previous_close(frame, **params)
+        self.assertEqual(len(notes), 1)
+        self.assertEqual(corrected["Close"].iloc[-2], 465.60)
+
+    def test_present_close_unrecognized_value_and_additional_recent_holes_are_unchanged(self):
+        for date, close in ((self.close_date, 465.60), (self.close_date, 0), (self.close_date, float("inf")),
+                            ("2026-11-30", float("nan")), ("2026-12-02", float("nan"))):
+            with self.subTest(date=date, close=close):
+                frame, params = self.evidence()
+                frame.loc[date, "Close"] = close
+                self.assert_rejected(frame, params)
+        frame, params = self.evidence()
+        self.assert_rejected(frame.drop(frame.index[-2]), params)
+        self.assert_rejected(frame.drop(frame.index[-1]), params)
+        self.assert_rejected(pd.concat([frame.iloc[:-1], frame.iloc[[-2]], frame.iloc[[-1]]]), params)
+
+    def test_no_repair_across_corporate_action_or_unknown_event(self):
+        for date in (self.close_date, "2026-12-02"):
+            for column, event in (("Stock Splits", 2), ("Dividends", 1.50), ("Capital Gains", float("nan"))):
+                with self.subTest(date=date, column=column, event=event):
+                    frame, params = self.evidence()
+                    frame.loc[date, column] = event
+                    self.assert_rejected(frame, params)
+
+    def test_require_exact_listing_identity_and_current_regular_session(self):
+        for key, invalid in (("symbol", "ALV.DU"), ("exchangeName", "FRA"), ("fullExchangeName", "Frankfurt"),
+                             ("exchangeTimezoneName", "America/New_York"), ("currency", "CHF"),
+                             ("instrumentType", "FUND"), ("YF repair?", True),
+                             ("regularMarketTime", "2026-12-01T17:35:00+01:00"),
+                             ("regularMarketTime", "2026-12-02T08:50:00+01:00"),
+                             ("regularMarketTime", "2026-12-02T09:40:00+01:00"),
+                             ("currentTradingPeriod", None), ("dataGranularity", "1wk")):
+            for label in ("history_metadata", "intraday_metadata"):
+                with self.subTest(label=label, key=key, invalid=invalid):
+                    frame, params = self.evidence()
+                    params[label][key] = invalid
+                    self.assert_rejected(frame, params, eligible=label == "intraday_metadata")
+        frame, params = self.evidence()
+        params["intraday_metadata"]["range"] = "5d"
+        self.assert_rejected(frame, params, eligible=True)
+
+    def test_require_fresh_same_morning_post_close_quote_to_match_both_fields(self):
+        for key, invalid in (("ticker", "ALV.DU"), ("currency", "CHF"), ("field_source", "previous"),
+                             ("price", 0), ("price", False), ("as_of", "2026-12-01T17:00:00+01:00"),
+                             ("as_of", "2026-12-01T20:00:00+01:00"), ("as_of", "2026-11-30T17:35:00+01:00"),
+                             ("batch_id", "2026-12-01T07:41:23+01:00"),
+                             ("retrieved_at", "2026-12-02T07:29:00+01:00"), ("retrieved_at", "2026-12-02T08:00:00+01:00"),
+                             ("batch_completed_at", "2026-12-02T09:05:00+01:00")):
+            with self.subTest(key=key, invalid=invalid):
+                frame, params = self.evidence()
+                params["prior_quote"][key] = invalid
+                self.assert_rejected(frame, params)
+        for key in ("previousClose", "chartPreviousClose"):
+            for invalid in (None, float("inf"), 465.59):
+                with self.subTest(key=key, invalid=invalid):
+                    frame, params = self.evidence()
+                    params["intraday_metadata"][key] = invalid
+                    self.assert_rejected(frame, params, eligible=True)
+
+    @staticmethod
+    def published_batch(params):
+        prior = params["prior_quote"]
+        stock = {
+            "ticker": prior["ticker"], "currency": prior["currency"], "price": prior["price"],
+            "as_of": prior["as_of"], "field_updated_at": {"price": prior["retrieved_at"]},
+            "field_sources": {"price": "live", "currency": "live"},
+            "refresh": {"batch_id": prior["batch_id"], "missing_fields": ["returns"]},
+        }
+        return {
+            "refresh_batch": {"version": 1, "status": "partial", "id": prior["batch_id"],
+                              "started_at": prior["batch_started_at"], "completed_at": prior["batch_completed_at"]},
+            "portfolios": [{"stocks": [stock]}],
+        }
+
+    def test_extract_only_same_batch_live_quotes_for_return_gaps(self):
+        _, params = self.evidence()
+        published = self.published_batch(params)
+        stock = published["portfolios"][0]["stocks"][0]
+        self.assertEqual(m.previous_yahoo_close_quotes(published), {"ALV.DE": params["prior_quote"]})
+        scenarios = [
+            {"refresh": {"batch_id": "older", "missing_fields": ["returns"]}},
+            {"refresh": {"batch_id": stock["refresh"]["batch_id"], "missing_fields": ["returns", "rsi14"]}},
+            {"field_sources": {"price": "previous", "currency": "live"}},
+            {"field_sources": {"price": "live", "currency": "previous"}},
+        ]
+        for overrides in scenarios:
+            with self.subTest(overrides=overrides):
+                candidate = deepcopy(published)
+                candidate["portfolios"][0]["stocks"][0].update(overrides)
+                self.assertEqual(m.previous_yahoo_close_quotes(candidate), {})
+        published["security_universe"] = {"stocks": [{**stock, "price": 466.00}]}
+        self.assertEqual(m.previous_yahoo_close_quotes(published), {})
+
+    def fetch_with_evidence(self, frame, params, *, currency=None):
+        calls, messages = [], []
+        ticker = params["ticker"]
+        metadata = params["history_metadata"]
+        prior_quote = m.previous_yahoo_close_quotes(self.published_batch(params))[ticker]
+
+        class Security:
+            info = dict(symbol=ticker, currency=currency or metadata["currency"], currentPrice=frame["Close"].iloc[-1],
+                        regularMarketTime=metadata["regularMarketTime"], trailingPE=16)
+
+            def __init__(self, symbol):
+                self.interval = None
+
+            def history(self, **kwargs):
+                calls.append(kwargs)
+                self.interval = kwargs["interval"]
+                return frame.copy(deep=True)
+
+            def get_history_metadata(self):
+                return params["intraday_metadata"] if self.interval == "1m" else metadata
+
+        class Pipe:
+            def send(self, value):
+                messages.append(value)
+
+            def close(self):
+                pass
+
+        provider = types.ModuleType("yfinance")
+        provider.Ticker = Security
+        issuer = types.ModuleType("issuer_qdve")
+        issuer.fetch_qdve_fundamentals = lambda: {}
+        with patch.dict(sys.modules, {"yfinance": provider, "issuer_qdve": issuer}), patch.object(m, "iso_now", return_value=self.stamp):
+            m._fetch_worker(ticker, Pipe(), 1, prior_quote)
+        return calls, {key: value for message in messages for key, value in message.items()}
+
+    def test_worker_repairs_total_and_price_returns_for_equity_and_reserve(self):
+        for ticker, price in (("ALV.DE", 465.60), ("QDVE.DE", 42.095)):
+            with self.subTest(ticker=ticker):
+                frame, params = self.evidence(ticker, price)
+                calls, payload = self.fetch_with_evidence(frame, params)
+                self.assertEqual([call["interval"] for call in calls], ["1d", "1d", "1m"])
+                self.assertIn("returns", payload, payload)
+                self.assertIn("price_returns", payload, payload)
+                for field in ("returns", "price_returns"):
+                    series = payload[field]
+                    self.assertEqual(series["as_of"], self.close_date)
+                    self.assertEqual(series["currency"], params["prior_quote"]["currency"])
+                    corrections = series["price_corrections"]
+                    self.assertEqual(corrections, series["available_history"]["price_corrections"])
+                    self.assertEqual(corrections[0]["provider"], "Yahoo Finance")
+                    self.assertEqual(corrections[0]["value"], price)
+                    self.assertAlmostEqual(series["periods"]["1d"]["value"], (price / 466.8 - 1) * 100, places=5)
+                self.assertIn(payload["returns"]["price_corrections"][0]["source_url"], payload["returns"]["method"])
+                self.assertTrue(pd.isna(frame.loc[self.close_date, "Close"]))
+
+    def test_worker_skips_intraday_when_close_or_currency_is_ineligible(self):
+        frame, params = self.evidence()
+        calls, payload = self.fetch_with_evidence(frame, params, currency="CHF")
+        self.assertEqual([call["interval"] for call in calls], ["1d", "1d"])
+        self.assertNotIn("price_corrections", payload.get("returns", {}))
+        frame.loc[self.close_date, "Close"] = 467.0
+        calls, payload = self.fetch_with_evidence(frame, params)
+        self.assertEqual([call["interval"] for call in calls], ["1d", "1d"])
+        self.assertEqual(payload["returns"]["as_of"], self.close_date)
+        self.assertNotIn("price_corrections", payload["returns"])
 
 
 if __name__ == "__main__":
