@@ -1,13 +1,12 @@
-"""Narrow, source-labelled corrections for independently observed daily closes.
-
-The single approved exception below replaces one reported Yahoo price hole.
-It is not an alternate history provider and never adds rows or cash events.
-"""
+"""Source-labelled corrections for corroborated daily closes."""
 from __future__ import annotations
 
-from datetime import date, datetime
+from collections.abc import Mapping
+from datetime import date, datetime, time, timedelta, timezone
 import math
+import re
 from typing import TYPE_CHECKING, Any
+from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
 if TYPE_CHECKING:
@@ -31,6 +30,12 @@ DBS_OVERLAP_CLOSES = (
 )
 DBS_QUOTE_TOLERANCE = 0.005
 SINGAPORE = ZoneInfo("Asia/Singapore")
+BERLIN = ZoneInfo("Europe/Berlin")
+YAHOO_EXCHANGES = {
+    "DE": ("GER", "XETRA", "Europe/Berlin", "EUR"),
+    "PA": ("PAR", "Paris", "Europe/Paris", "EUR"),
+    "SW": ("EBS", "Swiss", "Europe/Zurich", "CHF"),
+}
 
 
 def _finite_number(value: Any) -> float | None:
@@ -113,5 +118,161 @@ aware indices are interpreted in the listing's Asia/Singapore time zone.
         price_basis="Daily Close from auto_adjust=False history; five surrounding Yahoo closes agree",
         overlap_tolerance=DBS_QUOTE_TOLERANCE, overlap_checks=overlaps,
         reason="Approved dated Investing.com close replaces only Yahoo's missing/nonpositive 23 November 2026 Close; cash events remain unchanged.",
+    )
+    return corrected, [correction]
+
+
+def _aware_timestamp(value: Any) -> datetime | None:
+    try:
+        if type(value) is int:
+            value = datetime.fromtimestamp(value, timezone.utc)
+        if isinstance(value, str):
+            value = datetime.fromisoformat(value)
+        if isinstance(value, datetime) and value.utcoffset() is not None:
+            return value
+    except (TypeError, ValueError, OverflowError, OSError):
+        pass
+    return None
+
+
+def _yahoo_listing_matches(metadata: Any, ticker: str, exchange: tuple[str, str, str, str]) -> bool:
+    return (
+        isinstance(metadata, Mapping)
+        and metadata.get("symbol") == ticker
+        and tuple(metadata.get(key) for key in ("exchangeName", "fullExchangeName", "exchangeTimezoneName", "currency")) == exchange
+        and metadata.get("instrumentType") in ("EQUITY", "ETF")
+        and not metadata.get("YF repair?")
+    )
+
+
+def _today_regular_session(metadata: Mapping, zone: ZoneInfo, now: datetime) -> tuple[datetime, datetime, datetime] | None:
+    trading = metadata.get("currentTradingPeriod")
+    regular = trading.get("regular") if isinstance(trading, Mapping) else None
+    if not isinstance(regular, Mapping):
+        return None
+    start = _aware_timestamp(regular.get("start"))
+    end = _aware_timestamp(regular.get("end"))
+    trade = _aware_timestamp(metadata.get("regularMarketTime"))
+    if start is None or end is None or trade is None:
+        return None
+    start, end, trade = (value.astimezone(zone) for value in (start, end, trade))
+    today = now.astimezone(zone).date()
+    if start.date() != today or end.date() != today or trade.date() != today:
+        return None
+    # A timestamp from yesterday or outside the regular session cannot anchor
+    # either previous-close field to this session. Allow the closing auction.
+    if not start < end or not start <= trade <= min(now, end + timedelta(minutes=30)):
+        return None
+    return start, end, trade
+
+
+def _yahoo_previous_close_candidate(history: pd.DataFrame, ticker: str, *,
+                                    history_metadata: Mapping | None, prior_quote: Mapping | None,
+                                    retrieved_at: str) -> tuple[Any, date, datetime, datetime, float] | None:
+    import pandas as pd
+
+    match = re.fullmatch(r"[A-Z0-9-]+\.(DE|PA|SW)", ticker) if isinstance(ticker, str) else None
+    if match is None or not isinstance(prior_quote, Mapping):
+        return None
+    exchange = YAHOO_EXCHANGES[match.group(1)]
+    if not _yahoo_listing_matches(history_metadata, ticker, exchange) or history_metadata.get("dataGranularity") != "1d":
+        return None
+    if prior_quote.get("ticker") != ticker or prior_quote.get("currency") != exchange[-1] or prior_quote.get("field_source") != "live":
+        return None
+    now = _aware_timestamp(retrieved_at)
+    quote_at = _aware_timestamp(prior_quote.get("as_of"))
+    quote_fetch = _aware_timestamp(prior_quote.get("retrieved_at"))
+    batch_start = _aware_timestamp(prior_quote.get("batch_started_at"))
+    batch_end = _aware_timestamp(prior_quote.get("batch_completed_at"))
+    value = _finite_number(prior_quote.get("price"))
+    if any(stamp is None for stamp in (now, quote_at, quote_fetch, batch_start, batch_end)) or value is None or value <= 0:
+        return None
+    today = now.astimezone(BERLIN).date()
+    morning_due = datetime.combine(today, time(7, 30), BERLIN)
+    if (prior_quote.get("batch_id") != prior_quote.get("batch_started_at") or
+            not quote_at < morning_due <= batch_start <= quote_fetch <= batch_end <= now or
+            batch_end >= datetime.combine(today, time(9), BERLIN)):
+        return None
+    zone = ZoneInfo(exchange[-2])
+    session = _today_regular_session(history_metadata, zone, now)
+    if session is None:
+        return None
+    start, end, _ = session
+    quote_local = quote_at.astimezone(zone)
+    close_date = quote_local.date()
+    if not (timedelta(days=1) <= today - close_date <= timedelta(days=4) and time(17, 30) <= quote_local.time() <= time(18)):
+        return None
+    if (not isinstance(history, pd.DataFrame) or len(history) < 3 or
+            not isinstance(history.index, pd.DatetimeIndex) or history.index.hasnans or
+            history.index.has_duplicates or not history.index.is_monotonic_increasing or
+            not history.columns.is_unique or not {"Close", "Dividends", "Stock Splits"} <= set(history.columns)):
+        return None
+    recent = history.tail(6)
+    local_index = recent.index if recent.index.tz is None else recent.index.tz_convert(zone)
+    dates = list(local_index.date)
+    if dates[-2:] != [close_date, today] or len(set(dates)) != len(dates):
+        return None
+    if not pd.isna(recent["Close"].iloc[-2]):
+        return None
+    if any((value or 0) <= 0 for value in map(_finite_number, recent["Close"].drop(recent.index[-2]))):
+        return None
+    # Reject action or split-basis implications on either side of the open.
+    actions = [key for key in ("Dividends", "Stock Splits", "Capital Gains") if key in recent]
+    if any(_finite_number(value) != 0.0 for row in recent[actions].tail(2).itertuples(index=False, name=None) for value in row):
+        return None
+    return recent.index[-2], close_date, start, end, value
+
+
+def yahoo_previous_close_gap(history: pd.DataFrame, ticker: str, *,
+                             history_metadata: Mapping | None, prior_quote: Mapping | None,
+                             retrieved_at: str) -> str | None:
+    """Identify the single eligible missing recent close before fetching corroboration."""
+    candidate = _yahoo_previous_close_candidate(
+        history, ticker, history_metadata=history_metadata, prior_quote=prior_quote, retrieved_at=retrieved_at)
+    return candidate[1].isoformat() if candidate else None
+
+
+def repair_yahoo_previous_close(history: pd.DataFrame, ticker: str, *,
+                                history_metadata: Mapping | None, prior_quote: Mapping | None,
+                                intraday_metadata: Mapping | None, retrieved_at: str
+                                ) -> tuple[pd.DataFrame, list[dict[str, Any]]]:
+    """Fill one existing null raw Close with corroborated Yahoo prior-session data."""
+    candidate = _yahoo_previous_close_candidate(
+        history, ticker, history_metadata=history_metadata, prior_quote=prior_quote, retrieved_at=retrieved_at)
+    if candidate is None:
+        return history, []
+    exchange = YAHOO_EXCHANGES[ticker.rsplit(".", 1)[-1]]
+    if (not _yahoo_listing_matches(intraday_metadata, ticker, exchange) or
+            intraday_metadata.get("instrumentType") != history_metadata.get("instrumentType") or
+            intraday_metadata.get("dataGranularity") != "1m" or intraday_metadata.get("range") != "1d"):
+        return history, []
+    position, close_date, start, end, measured_close = candidate
+    zone = ZoneInfo(exchange[-2])
+    corroborating_session = _today_regular_session(intraday_metadata, zone, _aware_timestamp(retrieved_at))
+    previous_close = _finite_number(intraday_metadata.get("previousClose"))
+    chart_previous_close = _finite_number(intraday_metadata.get("chartPreviousClose"))
+    if (corroborating_session is None or corroborating_session[:2] != (start, end) or
+            not measured_close == previous_close == chart_previous_close):
+        return history, []
+    corrected = history.copy(deep=True)
+    corrected.loc[position, "Close"] = measured_close
+    ticker_path = quote(ticker, safe="")
+    chart = f"https://query2.finance.yahoo.com/v8/finance/chart/{ticker_path}"
+    session_start = datetime.combine(start.date(), time.min, zone)
+    session_end = session_start + timedelta(days=1)
+    dated_chart = f"{chart}?period1={int(session_start.timestamp())}&period2={int(session_end.timestamp())}&interval=1m"
+    correction = dict(
+        version=1, type="observed_close_replacement", provider="Yahoo Finance",
+        ticker=ticker, exchange=exchange[1], exchange_code=exchange[0], currency=exchange[-1],
+        date=close_date.isoformat(), field="Close", original=None, value=measured_close,
+        source_url=dated_chart, observed_source_url=f"{chart}?range=1d&interval=1m",
+        quote_source_url=f"https://finance.yahoo.com/quote/{ticker_path}/",
+        quote_snapshot_history_url="https://github.com/Floydshot/research-studio/commits/main/data.json",
+        source_as_of=close_date.isoformat(), quote_as_of=prior_quote["as_of"],
+        quote_retrieved_at=prior_quote["retrieved_at"], quote_batch_id=prior_quote["batch_id"],
+        next_session=start.date().isoformat(), next_session_trade_at=corroborating_session[2].isoformat(),
+        applied_at=retrieved_at,
+        price_basis="Same Yahoo listing and currency; raw daily Close without dividend adjustment",
+        reason="Yahoo previousClose and chartPreviousClose agree with the date-stamped closing quote from the same morning batch.",
     )
     return corrected, [correction]
