@@ -1,6 +1,7 @@
 /** Cloudflare Cron orchestration only; market-data computation stays in Actions. */
 const MINUTE = 60_000;
 const MAX_ATTEMPTS = 3;
+const DEFERRED_HISTORY = 'deferred_yahoo_history';
 const LEASE_MS = 2 * MINUTE;
 const DISPATCH_GRACE_MS = 10 * MINUTE;
 const PUBLICATION_GRACE_MS = 5 * MINUTE;
@@ -20,7 +21,7 @@ function localParts(timestamp) {
     .filter(part => part.type !== 'literal').map(part => [part.type, part.value]));
 }
 
-/** Includes the 08:25 check, in both CET and CEST; never starts before 07:30. */
+/** Includes the 08:25 morning check and 09:15–09:40 history catch-up in CET and CEST. */
 export function berlinRefreshWindow(timestamp) {
   if (!Number.isFinite(timestamp)) throw new TypeError('Invalid scheduler timestamp');
   const parts = localParts(timestamp), day = `${parts.year}-${parts.month}-${parts.day}`;
@@ -28,24 +29,36 @@ export function berlinRefreshWindow(timestamp) {
   const summerCandidate = base + (5 * 60 + 30) * MINUTE;
   const dueAt = localParts(summerCandidate).hour === '07' ? summerCandidate : base + (6 * 60 + 30) * MINUTE;
   const windowEndsAt = dueAt + 56 * MINUTE;
-  return { day, dueAt, windowEndsAt, inWindow: timestamp >= dueAt && timestamp < windowEndsAt };
+  const catchupAt = dueAt + 105 * MINUTE;
+  const catchup = timestamp >= catchupAt && timestamp < catchupAt + 26 * MINUTE;
+  return { day, dueAt, windowEndsAt, catchupAt, catchup, inWindow: catchup || (timestamp >= dueAt && timestamp < windowEndsAt) };
+}
+
+function batchTimes(batch, window, now) {
+  if (!batch || batch.version !== 1 || batch.id !== batch.started_at) return null;
+  const started = Date.parse(batch.started_at), completed = Date.parse(batch.completed_at);
+  return Number.isFinite(started) && Number.isFinite(completed) && started >= window.dueAt &&
+    completed >= started && completed <= now + CLOCK_SKEW_MS ? { started, completed } : null;
+}
+
+function sharedProvidersCurrent(batch, times) {
+  return [batch.providers?.cnn, batch.providers?.ecb].every(provider => {
+    const retrieved = Date.parse(provider?.retrieved_at);
+    return provider?.status === 'live' && Number.isFinite(retrieved) && retrieved >= times.started && retrieved <= times.completed;
+  });
 }
 
 /** Complete only after every security and all shared providers are current. */
 export function refreshBatchIsCurrent(payload, window, now) {
   const batch = payload?.refresh_batch;
-  if (!batch || batch.version !== 1 || batch.status !== 'live' || batch.id !== batch.started_at) return false;
-  const started = Date.parse(batch.started_at), completed = Date.parse(batch.completed_at);
-  if (!Number.isFinite(started) || !Number.isFinite(completed) || started < window.dueAt || completed < started || completed > now + CLOCK_SKEW_MS) return false;
-  const { yahoo, cnn, ecb } = batch.providers || {};
+  const times = batchTimes(batch, window, now);
+  if (!times || batch.status !== 'live') return false;
+  const { yahoo } = batch.providers || {};
   if (!yahoo || yahoo.status !== 'live' || !Number.isSafeInteger(yahoo.stock_count) || yahoo.stock_count < 1 || yahoo.complete_stock_count !== yahoo.stock_count) return false;
   const counts = batch.stock_counts;
   if (!counts || typeof counts !== 'object' || Array.isArray(counts) || counts.live !== yahoo.stock_count ||
       !Object.entries(counts).every(([status, count]) => ['live', 'partial', 'stale', 'initial'].includes(status) && Number.isSafeInteger(count) && count >= 0 && (status === 'live' || count === 0))) return false;
-  return [cnn, ecb].every(provider => {
-    const retrieved = Date.parse(provider?.retrieved_at);
-    return provider?.status === 'live' && Number.isFinite(retrieved) && retrieved >= started && retrieved <= completed;
-  });
+  return sharedProvidersCurrent(batch, times);
 }
 
 function configurationError(code) {
@@ -96,11 +109,31 @@ async function requestJson(fetchFn, url, options = {}, limit = 1_000_000) {
   } finally { clearTimeout(timer); }
 }
 
-async function readPublishedBatch(fetchFn, now) {
+async function readPublishedBatch(fetchFn, now, full = false) {
   const options = { headers: { Accept: 'application/json', 'Cache-Control': 'no-cache', 'User-Agent': 'Research-Studio-Refresh-Scheduler' }, cache: 'no-store', cf: { cacheTtl: 0 } };
-  let result = await requestJson(fetchFn, `${PAGES}/refresh-status.json?_refresh=${now}`, options, 64_000);
-  if (result.status === 404) result = await requestJson(fetchFn, `${PAGES}/data.json?_refresh=${now}`, options, 4_000_000);
+  let result = full ? null : await requestJson(fetchFn, `${PAGES}/refresh-status.json?_refresh=${now}`, options, 64_000);
+  if (!result || result.status === 404) result = await requestJson(fetchFn, `${PAGES}/data.json?_refresh=${now}`, options, 4_000_000);
   return result.status === 200 ? result.data : null;
+}
+
+async function hasYahooHistoryGap(published, latest, window, now, fetchFn) {
+  const batch = published?.refresh_batch, times = batchTimes(batch, window, now);
+  if (!times || batch.status !== 'partial' || !sharedProvidersCurrent(batch, times)) return false;
+  const runStarted = timestamp(latest?.created_at), runFinished = timestamp(latest?.updated_at);
+  if (runStarted === null || runFinished === null || times.started < runStarted || times.completed > runFinished) return false;
+  const yahoo = batch.providers?.yahoo, counts = batch.stock_counts, missing = counts?.partial;
+  if (yahoo?.status !== 'partial' || !Number.isSafeInteger(yahoo.stock_count) || !Number.isSafeInteger(yahoo.complete_stock_count) ||
+      counts?.live !== yahoo.complete_stock_count || counts.live < 0 || !Number.isSafeInteger(missing) || missing < 1 ||
+      counts.live + missing !== yahoo.stock_count || (counts.stale ?? 0) !== 0 || (counts.initial ?? 0) !== 0) return false;
+  let full;
+  try { full = published.refresh_repairs ? published : await readPublishedBatch(fetchFn, now, true); }
+  catch (_) { return false; }
+  const repairs = full?.refresh_repairs, unresolved = repairs?.unresolved;
+  return full?.refresh_batch?.id === batch.id && full.refresh_batch.completed_at === batch.completed_at &&
+    full.refresh_batch.status === 'partial' && repairs?.version === 1 && Array.isArray(unresolved) &&
+    unresolved.length > 0 && unresolved.length <= missing && unresolved.every(gap =>
+      typeof gap?.ticker === 'string' && /^[A-Z0-9-]+\.(DE|PA|SW)$/.test(gap.ticker) && Array.isArray(gap.fields) &&
+      gap.fields.length > 0 && gap.fields.every(field => field === 'returns' || field === 'price_returns'));
 }
 
 function githubHeaders(token) {
@@ -145,6 +178,11 @@ export async function runRefreshScheduler(controller, env, dependencies = {}) {
       ON CONFLICT(day) DO UPDATE SET outcome='complete',lease_token=NULL,lease_until=0,updated_at=excluded.updated_at,last_error=NULL`).bind(window.day, now).run();
     return result(window, 'complete', { attempts: previous?.attempts || 0 });
   }
+  const deferred = previous?.outcome === DEFERRED_HISTORY;
+  if (deferred && !window.catchup) return result(window, DEFERRED_HISTORY, { attempts: previous.attempts });
+  if (window.catchup && !deferred && !(previous?.request_at >= window.catchupAt)) {
+    return result(window, 'catchup_not_needed', { attempts: previous?.attempts || 0 });
+  }
 
   await db.prepare("INSERT OR IGNORE INTO refresh_scheduler_days(day,updated_at) VALUES(?,?)").bind(window.day, now).run();
   const lease = randomUUID();
@@ -156,8 +194,10 @@ export async function runRefreshScheduler(controller, env, dependencies = {}) {
   }
 
   const release = async (outcome, lastError = null, runId = row.run_id) => {
+    // Keep the deferral through transient checks until a third dispatch consumes it.
+    const savedOutcome = row.outcome === DEFERRED_HISTORY && row.attempts === MAX_ATTEMPTS - 1 ? DEFERRED_HISTORY : outcome;
     await db.prepare(`UPDATE refresh_scheduler_days SET outcome=?,last_error=?,run_id=?,lease_token=NULL,lease_until=0,updated_at=?
-      WHERE day=? AND lease_token=?`).bind(outcome, lastError, runId, now, window.day, lease).run();
+      WHERE day=? AND lease_token=?`).bind(savedOutcome, lastError, runId, now, window.day, lease).run();
   };
   try {
     const runs = await listRuns(fetchFn, token, window.day);
@@ -182,6 +222,11 @@ export async function runRefreshScheduler(controller, env, dependencies = {}) {
     if (row.attempts >= MAX_ATTEMPTS) {
       await release('attempts_exhausted', 'refresh_not_published');
       return result(window, 'attempts_exhausted', { attempts: row.attempts });
+    }
+    if (!window.catchup && row.attempts === MAX_ATTEMPTS - 1 && failed &&
+        await hasYahooHistoryGap(published, latest, window, now, fetchFn)) {
+      await release(DEFERRED_HISTORY, null, safeRunId(latest.id));
+      return result(window, DEFERRED_HISTORY, { attempts: row.attempts });
     }
 
     const requestId = randomUUID();
