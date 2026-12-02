@@ -51,7 +51,8 @@ function fixture(options = {}) {
       if (target.origin === 'https://floydshot.github.io') {
         eq(request.headers.Authorization, undefined, 'GitHub token never sent to public data host');
         if (target.pathname.endsWith('refresh-status.json') && state.sidecarMissing) return new Response(null, { status: 404 });
-        return new Response(JSON.stringify(state.payload), { status: state.feedStatus || 200 });
+        const payload = target.pathname.endsWith('/data.json') && state.fullPayload !== undefined ? state.fullPayload : state.payload;
+        return new Response(JSON.stringify(payload), { status: state.feedStatus || 200 });
       }
       eq(target.origin, 'https://api.github.com', 'credential destination is fixed');
       eq(request.headers.Authorization, `Bearer ${TOKEN}`);
@@ -82,6 +83,10 @@ for (const [date, due] of [
   eq(berlinRefreshWindow(at - 1).inWindow, false, 'never early');
   eq(berlinRefreshWindow(at + 55 * minute + 59_999).inWindow, true, '08:25 check accepted');
   eq(berlinRefreshWindow(at + 56 * minute).inWindow, false, 'no late uncontrolled dispatch');
+  eq(berlinRefreshWindow(at + 105 * minute - 1).inWindow, false, 'gap between morning and catch-up');
+  eq(berlinRefreshWindow(at + 105 * minute).catchup, true, '09:15 local on either side of DST');
+  eq(berlinRefreshWindow(at + 130 * minute + 59_999).catchup, true, '09:40 check accepted');
+  eq(berlinRefreshWindow(at + 131 * minute).inWindow, false, 'catch-up ends before 09:41');
 }
 
 const fresh = batch(), window = berlinRefreshWindow(winterDue);
@@ -179,6 +184,88 @@ f.clock.value += 10 * minute;
 eq((await f.run()).outcome, 'attempts_exhausted'); eq(f.state.posts.length, 3, 'hard bound on daily dispatch attempts');
 f.state.payload = batch(winterDue + 29 * minute); f.clock.value += 2 * minute;
 eq((await f.run()).outcome, 'complete', 'third attempt can still complete after budget exhausted');
+
+async function afterSecondMorningFailure() {
+  const f = fixture();
+  const runAt = minuteOffset => new Date(winterDue + minuteOffset * minute).toISOString();
+  const failRun = (offset, id) => ({
+    id, event: 'workflow_dispatch', status: 'completed', conclusion: 'failure',
+    created_at: runAt(offset), updated_at: runAt(offset + 2),
+    display_title: `refresh-2026-11-24-${f.state.posts.at(-1).inputs.request_id}`
+  });
+  eq((await f.run()).attempts, 1, 'first attempt starts at 07:30');
+  f.state.runs.push(failRun(0, 1000));
+  f.clock.value = winterDue + 5 * minute;
+  eq((await f.run()).attempts, 2, 'second attempt starts at 07:35 when the first failed');
+  f.state.runs.push(failRun(5, 1001));
+  f.clock.value = winterDue + 10 * minute;
+  f.state.payload = batch(winterDue + 5 * minute);
+  const published = f.state.payload.refresh_batch;
+  published.status = 'partial';
+  published.stock_counts = { live: 52, partial: 2 };
+  Object.assign(published.providers.yahoo, { status: 'partial', complete_stock_count: 52 });
+  f.state.fullPayload = {
+    refresh_batch: structuredClone(published),
+    refresh_repairs: { version: 1, unresolved: [{ ticker: 'EXAMPLE.DE', fields: ['returns', 'price_returns'] }] }
+  };
+  return f;
+}
+
+f = await afterSecondMorningFailure();
+eq((await f.run()).outcome, 'deferred_yahoo_history', 'strictly confirmed return gaps move the third attempt');
+eq(f.state.posts.length, 2);
+const fullFetches = () => f.state.requests.filter(request => new URL(request.url).pathname.endsWith('/data.json')).length;
+eq(fullFetches(), 1);
+f.clock.value += 5 * minute;
+eq((await f.run()).outcome, 'deferred_yahoo_history');
+eq(fullFetches(), 1, 'durable deferral avoids repeatedly downloading market data');
+f.clock.value = winterDue + 105 * minute;
+const active = { id: 1002, event: 'workflow_dispatch', status: 'in_progress', created_at: new Date(f.clock.value - minute).toISOString() };
+f.state.runs.push(active);
+eq((await f.run()).outcome, 'running', 'scheduled catch-up yields to an active manual refresh');
+eq(f.db.row().outcome, 'deferred_yahoo_history', 'checking an active run retains the deferral');
+f.state.runs.pop();
+f.clock.value += 5 * minute;
+eq((await f.run()).attempts, 3, 'third attempt starts in the catch-up window after the active run');
+f.clock.value += 10 * minute;
+eq((await f.run()).outcome, 'attempts_exhausted');
+eq(f.state.posts.length, 3, 'late catch-up still honors the daily cap');
+f.state.payload = batch(f.clock.value);
+f.clock.value += 5 * minute;
+eq((await f.run()).outcome, 'complete', 'late full publication clears exhausted status');
+
+f = await afterSecondMorningFailure();
+await f.run();
+f.clock.value = winterDue + 105 * minute;
+eq((await f.run()).attempts, 3, 'an idle catch-up starts promptly at 09:15');
+eq(f.state.posts.length, 3);
+
+f = await afterSecondMorningFailure();
+await f.run();
+f.clock.value = winterDue + 105 * minute;
+f.state.payload = batch(winterDue + 70 * minute);
+eq((await f.run()).outcome, 'complete', 'intervening manual publication prevents late dispatch');
+eq(f.state.posts.length, 2);
+
+for (const mutate of [
+  f => { f.state.payload.refresh_batch.providers.ecb.status = 'previous'; },
+  f => { f.state.fullPayload.refresh_repairs.unresolved[0].fields.push('price'); },
+  f => { f.state.fullPayload.refresh_repairs.unresolved[0].ticker = 'EXAMPLE'; },
+  f => { f.state.fullPayload.refresh_batch.id = 'different publication'; },
+  f => { f.state.runs.at(-1).created_at = new Date(winterDue + 6 * minute).toISOString(); },
+  f => { f.state.fullPayload.refresh_repairs.unresolved = []; },
+  f => { f.state.fullPayload = null; }
+]) {
+  f = await afterSecondMorningFailure();
+  mutate(f);
+  eq((await f.run()).attempts, 3, 'unproven Yahoo return gap preserves the standard morning retry');
+  f.clock.value = winterDue + 105 * minute;
+  eq((await f.run()).outcome, 'catchup_not_needed');
+  eq(f.state.posts.length, 3);
+}
+f = fixture({ now: winterDue + 105 * minute, payload: partial });
+eq((await f.run()).outcome, 'catchup_not_needed', 'arbitrary partial batch cannot start fresh late attempts');
+eq(f.state.posts.length, 0);
 
 f = fixture();
 await f.run();
