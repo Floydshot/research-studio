@@ -445,9 +445,6 @@
   .future-return-suffix{font-size:9px;font-weight:normal;font-style:normal;white-space:normal;color:var(--muted)}
   .future-card-return-reset{display:inline-grid;place-items:center;flex:none;width:18px;height:22px;padding:0;border:0;background:transparent;color:var(--muted);font-size:14px;font-weight:400}
   .future-card-return-reset:hover{color:var(--text)}
-  .future-card-weight{display:flex;flex:none;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;gap:0 3px;max-width:46%;padding-top:3px;font-size:11px;font-weight:500;color:var(--muted)}
-  .future-card-weight>span:first-child{white-space:nowrap}
-  .future-allocation-suffix{font-size:9px;font-weight:400;white-space:nowrap}
   .future-card .future-allocation-fields{grid-template-columns:minmax(0,1fr)}
   .future-card .future-allocation-fields>label{max-width:150px;width:100%}
 </style>
@@ -590,26 +587,35 @@
   .future-positions-heading{flex-wrap:wrap;gap:10px 16px;align-items:center}
   .future-positions-heading>.future-top-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;min-width:0;max-width:100%;margin-left:auto}
   .future-card{display:flex;flex-direction:column;min-height:180px;container-type:inline-size}
-  .future-card-heading{display:grid;grid-template-columns:minmax(0,1fr) fit-content(45%);grid-template-areas:"identity value" "context context";column-gap:9px}
-  .future-card-heading .stock-head{grid-area:identity;align-self:start;cursor:pointer}
-  .future-card-position{grid-area:value;align-self:start;text-align:right}
-  .future-card-context{grid-area:context;position:relative;padding-inline-end:54px}
-  .future-card-actions{position:absolute;inset-inline-end:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:3px}
+  .future-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .future-card-heading .stock-head{flex:1;cursor:pointer}
+  .future-card-actions{display:flex;flex:none;gap:3px}
   .future-card-toggle,.future-card-edit{display:grid;place-items:center;flex:none;width:24px;height:24px;padding:0;border:0;background:transparent;color:var(--muted)}
   .future-card-edit svg{justify-self:end}
   .future-card-edit:hover,.future-card-edit[aria-pressed=true]{color:var(--text);background:var(--surface-2)}
-  .future-card-display{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:auto;border-top:1px solid var(--line-soft);padding-top:10px}
-  .future-card-display>:last-child{text-align:right}
-  .future-card-stat{display:grid;align-content:start;gap:2px;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-  .future-card-stat>strong{font-size:12px;font-weight:550;line-height:1.4}
-  .future-card-stat>span{font-size:9px;line-height:1.5;color:var(--faint)}
-  @container (max-width:139px){
-    .future-card-heading{grid-template-columns:minmax(0,1fr);grid-template-areas:"identity" "context" "value"}
-    .future-card-position{margin:4px 0 9px}
-    .future-card-display{gap:6px}
+  .future-card-display{display:grid;grid-template-columns:minmax(0,1.25fr) repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto;gap:2px 9px;margin:4px 0 10px}
+  .future-card-stat{display:grid;grid-row:span 3;grid-template-rows:subgrid;align-items:baseline;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .future-card-stat+.future-card-stat{border-inline-start:1px solid var(--line-soft);padding-inline-start:9px}
+  .future-card-stat>strong{font-size:15px;font-weight:550;line-height:1.35}
+  .future-card-position>strong{font-size:18px;font-weight:600;letter-spacing:-.25px}
+  .future-card-stat>span,.future-card-growth-label{font-size:9px;line-height:1.5;color:var(--faint)}
+  .future-card-ytd.is-positive>strong{color:#6bdfb4}
+  .future-card-ytd.is-negative>strong{color:#f3949c}
+  html[data-theme="light"] .future-card-ytd.is-positive>strong{color:#146541}
+  html[data-theme="light"] .future-card-ytd.is-negative>strong{color:#b83243}
+  .future-card-footer{margin-top:auto;border-top:1px solid var(--line-soft);padding-top:8px}
+  .future-card-growth{display:flex;justify-content:flex-end;align-items:baseline;gap:6px;font-size:11px;font-variant-numeric:tabular-nums}
+  .future-card-growth>strong{font-weight:550}
+  .future-card-footer .future-card-rate{justify-content:flex-end;padding:0}
+  .future-card-footer .future-card-return{flex:0 1 auto}
+  @container (max-width:205px){
+    .future-card-display{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,auto)}
+    .future-card-position{grid-column:1/-1;grid-row:1/span 3;border-bottom:1px solid var(--line-soft);padding-bottom:6px}
+    .future-card-stat+.future-card-stat{grid-row:4/span 2;padding-top:5px}
+    .future-card-stat+.future-card-ytd{border-inline-start:0;padding-inline-start:0}
   }
   .future-card-status:empty{display:none}
-  .future-card-rate[hidden],.future-card-fields[hidden],.future-card-display[hidden],.future-card-metrics[hidden]{display:none!important}
+  .future-card-rate[hidden],.future-card-growth[hidden],.future-card-fields[hidden],.future-card-metrics[hidden]{display:none!important}
   .overview-value-countries{margin-top:22px;color:var(--text)}
   .overview-value-countries h3{margin:0 0 7px;font-size:11px;font-weight:600;line-height:1.5}
   .overview-country-table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums;color:var(--text)}
@@ -619,7 +625,7 @@
   .overview-sector-segment{cursor:pointer}
   .overview-sector-popover{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);max-width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--text);box-shadow:0 4px 16px #0002;font-size:12px;font-weight:500;line-height:1.4;text-align:center;pointer-events:none}
   .overview-sector-popover[hidden]{display:none!important}
-  @media(max-width:700px){.future-positions-heading>.future-top-actions{gap:5px}.future-top-actions button{font-size:9px}.future-card{min-height:172px}.future-card-heading{column-gap:7px}.future-card-stat>strong{font-size:11px}}
+  @media(max-width:700px){.future-positions-heading>.future-top-actions{gap:5px}.future-top-actions button{font-size:9px}.future-card{min-height:172px}}
 </style>
 </head>
 <body>
@@ -2624,9 +2630,9 @@ const PortfolioInput = (() => {
       if(active&&active.matches('#future-panel input[type="number"]'))active.dispatchEvent(new Event('change',{bubbles:true}));
     }
     function futureCardKey(ticker,portfolioId=state.portfolio) { return [window.ProjectWorkspaces?.id||'open',portfolioId,ticker].join(':'); }
-    function futureCardStat(value,label,hint) {
-      const stat = el('div','future-card-stat');
-      stat.append(el('strong','',value),el('span','',label));
+    function futureCardStat(label,value,kind,hint) {
+      const stat = el('div','future-card-stat '+kind);
+      stat.append(el('span','',label),el('strong','',value));
       if (hint) stat.title = hint;
       return stat;
     }
@@ -2637,18 +2643,17 @@ const PortfolioInput = (() => {
       const values = window.scenarioCardDisplay(row,settings,weightTotal);
       const shares = values.shares === null ? '—' : new Intl.NumberFormat('de-DE',{maximumFractionDigits:4}).format(values.shares);
       const positionValue = values.valueEUR === null ? '—' : new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(values.valueEUR);
-      const position = futureCardStat(positionValue,shares+' Shares',values.derivedShares ? 'Stückzahl aus aktueller Gewichtung, Depotwert und Kurs berechnet.' : '');
-      position.classList.add('future-card-position');
-      const identity = stockCardHead(stock), context = stockCardCluster(stock);
-      context.classList.add('future-card-context');
+      const position = futureCardStat('Positionswert',positionValue,'future-card-position',values.derivedShares ? 'Stückzahl aus aktueller Gewichtung, Depotwert und Kurs berechnet.' : '');
+      position.append(el('span','',shares+' Shares'));
+      const identity = stockCardHead(stock);
       const toggle = el('button','future-card-toggle'); toggle.type = 'button'; toggle.setAttribute('aria-pressed',String(row.included)); toggle.setAttribute('aria-label',stock.name + (row.included ? ' aus Projektion ausschließen' : ' in Projektion einschließen'));
       const inclusion = el('span','future-inclusion',row.included ? '✓' : '+'); inclusion.setAttribute('aria-hidden','true'); toggle.append(inclusion);
       const heading=el('div','future-card-heading'),edit=el('button','future-card-edit');edit.id='future-edit-'+stock.ticker;edit.type='button';edit.setAttribute('aria-label',stock.name+(editing?' Bearbeitung beenden':' bearbeiten'));edit.setAttribute('aria-pressed',String(editing));edit.title=editing?'Bearbeitung beenden':'Bearbeiten';edit.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></svg>';
       const openEditor=()=>{if(!isCurrent())return;futureStudio.editingCards[key]=true;commitActiveFutureInput();if(!isCurrent())return;renderFutureStudio();$('future-quantity-'+stock.ticker)?.focus({preventScroll:true});};
       edit.addEventListener('pointerdown',event=>event.preventDefault());edit.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(!isCurrent())return;if(!editing){openEditor();return;}futureStudio.editingCards[key]=false;commitActiveFutureInput();if(!isCurrent())return;if(card.isConnected)renderFutureStudio();$('future-edit-'+stock.ticker)?.focus({preventScroll:true});});
       const actions = el('div','future-card-actions');
-      actions.append(toggle,edit); context.append(actions);
-      heading.append(identity,position,context); card.append(heading);
+      actions.append(toggle,edit);
+      heading.append(identity,actions); card.append(heading,stockCardCluster(stock));
       const flip = () => {if(!isCurrent())return;const include=!row.included;commitActiveFutureInput();if(!isCurrent())return;const current=futureStockAssumptions(stock,settings,portfolioId);if(include){if(!(current.quantity>0)){openEditor();return;}delete settings.excluded[stock.ticker];}else settings.excluded[stock.ticker]=true;saveFutureSettings();renderFutureStudio();};
       identity.addEventListener('pointerdown',event=>event.preventDefault());identity.addEventListener('click',flip);
       toggle.addEventListener('pointerdown',event=>event.preventDefault());toggle.addEventListener('click',flip);
@@ -2660,7 +2665,7 @@ const PortfolioInput = (() => {
       const commitRate=()=>{if(!isCurrent()||row.separate)return false;if(returnCommitted||!returnEdited&&returnInput.value===initialReturnInput)return false;returnCommitted=true;const value=returnInput.value.trim()===''?null:returnInput.valueAsNumber;settings.returnOverrides||={};settings.returnOverrides[stock.ticker]=futureNumber(value)!==null&&value>=-99&&value<=1000?value:null;saveFutureSettings();renderFutureStudio();return true;};
       returnInput.addEventListener('change',commitRate);returnInput.addEventListener('blur',commitRate);returnInput.addEventListener('keydown',event=>{if(event.key==='Enter'&&isCurrent()){event.preventDefault();event.stopPropagation();commitRate();$('future-return-'+stock.ticker)?.focus({preventScroll:true});}});
       if(row.estimated&&!row.customReturn){const estimate=el('span','future-return-estimate','≈');estimate.setAttribute('aria-hidden','true');returnUnit.append(estimate);}returnUnit.append(returnInput,el('span','future-return-suffix',row.separate||row.priceBased?'% Kurs p. a.':'% growth p.a.')); basis.append(returnUnit);
-      const effectiveWeight = el('span','future-card-weight'), allocationText = row.included && weightTotal > 0 && row.weight > 0 ? fmt(row.weight / weightTotal * 100,2) + '%' : row.included ? '—' : '0%'; effectiveWeight.append(el('span','',allocationText),el('span','future-allocation-suffix','allocation')); effectiveWeight.title = 'Effektive Gewichtung im aktuellen Szenario'; effectiveWeight.setAttribute('aria-label','Effektive Gewichtung: '+allocationText); rate.append(basis,effectiveWeight);
+      rate.append(el('span','future-card-growth-label','Annual Growth'),basis);
       const rateLabel = row.priceBased ? 'Kursrendite' : 'Gesamtrendite';
       const sourceLabel = row.customReturn ? 'Eigene Renditebasis für diese Position' : settings.source === 'manual' ? 'Eigene Renditebasis' : row.estimated ? 'Ersatzbasis · ' + fmt(row.details.sampleYears,2) + ' J Historie' : ({'5y':'5 Jahre','10y':'10 Jahre',all:'All Time'}[settings.source] || '') + ' · ' + rateLabel;
       if(row.customReturn){const reset=el('button','future-card-return-reset','↺');reset.type='button';reset.setAttribute('aria-label',stock.name+' Renditebasis zurücksetzen');reset.title='Zur gewählten Renditebasis zurücksetzen';reset.addEventListener('pointerdown',event=>event.preventDefault());reset.addEventListener('mousedown',event=>event.preventDefault());reset.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(!isCurrent())return;returnCommitted=true;commitActiveFutureInput();if(!isCurrent())return;delete settings.returnOverrides[stock.ticker];saveFutureSettings();renderFutureStudio();$('future-return-'+stock.ticker)?.focus({preventScroll:true});});basis.append(reset);}
@@ -2668,13 +2673,18 @@ const PortfolioInput = (() => {
       const percentage = new Intl.NumberFormat('de-DE',{maximumFractionDigits:2});
       const allocation = values.allocationPct === null ? '—' : percentage.format(values.allocationPct)+'%';
       const growth = values.totalReturnPct === null ? '—' : (row.estimated&&!row.customReturn?'≈ ':'')+percentage.format(values.totalReturnPct)+'%';
+      const ytd = returnNumber(stock,'ytd');
+      const ytdStat = futureCardStat('Year to date',signedPercent(ytd),'future-card-ytd',returnTitle(stock,'ytd'));
+      if (ytd !== null && returnStatus(stock) === 'live') {
+        ytdStat.classList.toggle('is-positive',ytd > 0);
+        ytdStat.classList.toggle('is-negative',ytd < 0);
+      }
       const display = el('div','future-card-display');
       display.append(
-        futureCardStat(allocation,'Depot Allocation','Effektive Gewichtung der Position im aktuellen Szenario.'),
-        futureCardStat(growth,'Annual Growth',rate.title)
+        position,ytdStat,
+        futureCardStat('Depot Allocation',allocation,'future-card-allocation','Effektive Gewichtung der Position im aktuellen Szenario.')
       );
-      display.hidden=editing;
-      rate.hidden=!editing;card.append(display,rate);
+      card.append(display);
       if (futureUsesDividends()) {
       const metrics = el('div','future-card-metrics'), dividend = el('div','future-readonly'), growth = el('div','future-readonly');
       dividend.append(el('span','', stock.asset_type === 'etf' ? 'Ausschüttungsrendite · brutto' : 'Dividendenrendite · brutto'), el('strong','',futurePercent(row.dividendYieldPct)));
@@ -2690,6 +2700,10 @@ const PortfolioInput = (() => {
       quantity.addEventListener('change',commitQuantity);quantity.addEventListener('blur',commitQuantity);quantity.addEventListener('keydown',event=>{if(event.key==='Enter'&&isCurrent()){event.preventDefault();event.stopPropagation();commitQuantity();$('future-quantity-'+stock.ticker)?.focus({preventScroll:true});}});
       fields.append(quantityLabel);fields.hidden=!editing;card.append(fields);
       if (sharesMode) { const price = positive(stock.price); quantity.title = (price === null ? 'Kurs fehlt' : moneyAmount(price) + ' ' + stock.currency + ' / Share') + ' · ' + provenance(stock,'price') + (row.fx && row.fx.as_of ? ' · EUR-Wechselkurs: ' + row.fx.as_of : ''); }
+      const growthFooter = el('div','future-card-footer'), growthReadout = el('div','future-card-growth');
+      growthReadout.append(el('span','future-card-growth-label','Annual Growth'),el('strong','',growth));
+      growthReadout.title = rate.title; growthReadout.hidden = editing; rate.hidden = !editing;
+      growthFooter.append(growthReadout,rate); card.append(growthFooter);
       const status = el('div','future-card-status'); status.addEventListener('click',event=>event.stopPropagation());
       if (row.problem && !['quantity','return'].includes(row.problemField) && (row.included || row.quantity > 0)) { const warning = el('p','future-card-warning',row.problem); warning.title = row.problem; warning.tabIndex = 0; status.append(warning); }
       if (!row.included) { const footer=el('div','future-card-removal'),remove=el('button','future-card-remove','Entfernen');remove.type='button';remove.setAttribute('aria-label',stock.name+' entfernen');remove.addEventListener('pointerdown',event=>event.preventDefault());remove.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(!isCurrent())return;commitActiveFutureInput();if(isCurrent()&&!futureStockAssumptions(stock,settings,portfolioId).included)window.ProjectRemoval?.open(stock.ticker,remove);});footer.addEventListener('click',event=>event.stopPropagation());footer.append(remove);status.append(footer); }
