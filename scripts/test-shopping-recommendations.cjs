@@ -101,7 +101,7 @@ function unavailable(candidate, message, setup) {
 }
 
 const buy = expectKey(stock(), 'buy', 'fresh existing buy tranche is restored');
-eq(buy.label, 'Sofort kaufen');
+eq(buy.label, 'Kaufenswert');
 eq(buy.color, 'emerald');
 eq(buy.basis, 'Forward-P/E-Regel', 'generic and personal rules stay distinct');
 const dip = expectKey(stock({ forward_pe: 27, tranche_key: 'dip' }), 'dip', 'fresh existing dip tranche is restored');
