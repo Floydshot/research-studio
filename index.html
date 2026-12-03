@@ -590,10 +590,12 @@
   .overview-holdings-plot.has-selection .overview-holdings-segment[aria-pressed=false]{opacity:.35}
   .overview-holdings-readout{position:absolute;inset:auto 15% 11%;max-width:680px;margin-inline:auto;pointer-events:none}
   .overview-holdings-amount{text-align:center;font-size:clamp(20px,7cqi,76px);font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1.04;overflow-wrap:anywhere}
-  .overview-holdings-details{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;margin:clamp(6px,1.3cqi,16px) auto 0;max-width:440px;padding-top:clamp(5px,1cqi,12px);border-top:1px solid var(--line-soft);font-size:clamp(11px,2.1cqi,19px);line-height:1.25}
-  .overview-holdings-name{min-width:0;overflow-wrap:anywhere}
+  .overview-holdings-details{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;margin:clamp(6px,1.3cqi,16px) auto 0;max-width:440px;padding-top:clamp(5px,1cqi,12px);border-top:1px solid var(--line-soft);font-size:clamp(11px,2.1cqi,19px);line-height:1.25}
+  .overview-holdings-identity{display:flex;align-items:center;gap:clamp(6px,1cqi,10px);min-width:0;overflow-wrap:anywhere}
+  .overview-holdings-identity .stock-symbol{width:clamp(23px,6cqi,31px);height:clamp(23px,6cqi,31px)}
+  .overview-holdings-name{display:grid;gap:2px;min-width:0;font-weight:600}
   .overview-holdings-allocation{flex:none;text-align:right;font-variant-numeric:tabular-nums}
-  .overview-holdings-allocation small{display:block;font-size:.68em;color:var(--muted)}
+  .overview-holdings-details small{display:block;font-size:max(9px,.68em);font-weight:400;color:var(--muted)}
   @media(max-width:700px){.overview-holdings{padding:13px}.overview-holdings-plot{margin-top:8px}}
 </style>
 
@@ -3164,8 +3166,8 @@ const PortfolioInput = (() => {
       readout.setAttribute('role','status');
       readout.setAttribute('aria-atomic','true');
       const amount = el('div','overview-holdings-amount'), subtitle = el('div','overview-holdings-details');
-      const name = el('span','overview-holdings-name'), allocation = el('span','overview-holdings-allocation');
-      subtitle.append(name,allocation);
+      const identity = el('span','overview-holdings-identity'), allocation = el('span','overview-holdings-allocation');
+      subtitle.append(identity,allocation);
       readout.append(amount,subtitle);
       plot.append(svg,readout);
       root.replaceChildren(head,plot);
@@ -3180,9 +3182,16 @@ const PortfolioInput = (() => {
         plot.classList.toggle('has-selection',!!position);
         for (const [key,{segment}] of segments) segment.setAttribute('aria-pressed',String(key===selected));
         amount.textContent = futureMoney(position?.value ?? holdings.totalValue,false);
-        name.textContent = position?.name ?? (holdings.error || holdings.companyCount + (holdings.companyCount === 1 ? ' Position' : ' Positionen'));
         allocation.replaceChildren();
-        if (position) allocation.append(document.createTextNode(futurePercent(position.allocationPct)),el('small','','Depot Allocation'));
+        if (position) {
+          const copy = el('span','overview-holdings-name');
+          copy.append(el('span','',position.name));
+          if (position.stock?.cluster) copy.append(el('small','',position.stock.cluster));
+          identity.replaceChildren(companyLogo(position.ticker,'stock-symbol'),copy);
+          allocation.append(document.createTextNode(futurePercent(position.allocationPct)),el('small','','Depot Allocation'));
+        } else {
+          identity.textContent = holdings.error || holdings.companyCount + (holdings.companyCount === 1 ? ' Position' : ' Positionen');
+        }
       }
 
       let start = Math.PI;
