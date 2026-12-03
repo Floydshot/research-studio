@@ -578,6 +578,24 @@
   .overview-sector-allocation{font-variant-numeric:tabular-nums;white-space:nowrap}
   @media(max-width:700px){.overview-sector-group{padding:16px 13px}.overview-sector-pie svg{width:280px}.overview-sector-legend{grid-template-columns:1fr;gap:8px}}
 </style>
+<style id="overview-holdings-layout">
+  .overview-holdings{margin-top:22px;padding:18px 20px 20px;background:var(--surface);border-radius:8px;min-width:0}
+  .overview-holdings-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px}
+  .overview-holdings-select{max-width:min(100%,240px);height:32px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font-size:11px}
+  .overview-holdings-plot{position:relative;margin:14px auto 0;container-type:inline-size}
+  .overview-holdings-plot svg{display:block;width:100%;height:auto}
+  .overview-holdings-track{fill:var(--surface-2)}
+  .overview-holdings-segment{cursor:pointer;transition:opacity .15s,filter .15s}
+  .overview-holdings-segment:hover,.overview-holdings-segment:focus-visible{filter:brightness(.86)}
+  .overview-holdings-plot.has-selection .overview-holdings-segment[aria-pressed=false]{opacity:.35}
+  .overview-holdings-readout{position:absolute;inset:auto 15% 11%;max-width:680px;margin-inline:auto;pointer-events:none}
+  .overview-holdings-amount{text-align:center;font-size:clamp(20px,7cqi,76px);font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1.04;overflow-wrap:anywhere}
+  .overview-holdings-details{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;margin:clamp(6px,1.3cqi,16px) auto 0;max-width:440px;padding-top:clamp(5px,1cqi,12px);border-top:1px solid var(--line-soft);font-size:clamp(11px,2.1cqi,19px);line-height:1.25}
+  .overview-holdings-name{min-width:0;overflow-wrap:anywhere}
+  .overview-holdings-allocation{flex:none;text-align:right;font-variant-numeric:tabular-nums}
+  .overview-holdings-allocation small{display:block;font-size:.68em;color:var(--muted)}
+  @media(max-width:700px){.overview-holdings{padding:13px}.overview-holdings-plot{margin-top:8px}}
+</style>
 
 <style id="overview-equal-metric-type">
   .overview-depot .overview-depot-value,.overview-depot dd{font-family:var(--font);font-size:12px;font-weight:500;font-style:normal;line-height:1.4;letter-spacing:normal;font-variant-numeric:tabular-nums}
@@ -698,7 +716,7 @@
     <div class="future-settings-heading"><h2 class="title-with-info">Inputs</h2></div>
     <div id="future-horizon-controls" class="future-horizon-controls" hidden><fieldset class="future-horizon"><legend>Zeitraum</legend><div id="future-years" class="future-year-buttons"><button type="button" data-years="5">5 J</button><button type="button" data-years="10">10 J</button><button type="button" data-years="15">15 J</button><button type="button" data-years="20" aria-pressed="true">20 J</button><button type="button" id="future-years-30" data-years="30">30 J</button></div></fieldset></div>
     <div id="future-input-grid" class="future-input-grid">
-      <label id="future-initial-label" class="future-field" for="future-initial">Startkapital <span class="future-input-unit"><input id="future-initial" type="number" min="0" max="1000000000" step="100" inputmode="decimal" value="10000"><span>€</span></span></label>
+      <label id="future-initial-label" class="future-field" for="future-initial">Depotwert <span class="future-input-unit"><input id="future-initial" type="number" min="0" max="1000000000" step="100" inputmode="decimal" value="10000"><span>€</span></span></label>
       <label id="future-monthly-label" class="future-field" for="future-monthly">Monatliche Einzahlung <span class="future-input-unit"><input id="future-monthly" type="number" min="0" max="10000000" step="50" inputmode="decimal" value="0"><span>€</span></span></label>
       <label class="future-field" for="future-source">Rendite als Szenario <select id="future-source"><option value="manual">Manuell festlegen</option><option value="5y">Historische Basis · 5 Jahre</option><option value="10y">Historische Basis · 10 Jahre</option><option value="all">Historische Basis · All Time</option></select></label>
       <div id="future-primary-rate" class="future-rate-controls">
@@ -760,6 +778,7 @@
     <section class="future-year-details" aria-labelledby="overview-year-title"><h3 id="overview-year-title" class="overview-title">Jahreswerte</h3><div class="future-year-scroll"><table class="future-year-table"><caption class="sr-only">Depotwert und Einzahlungen der eingeschlossenen Depots sowie erwirtschaftete Bruttodividenden und tatsächlich ausgezahlte Nettodividenden.</caption><thead><tr><th scope="col">Jahr</th><th scope="col">Depotwert</th><th scope="col">Einzahlung</th><th scope="col">Dividenden im Jahr (brutto)</th><th scope="col">Auszahlung im Jahr (netto)</th><th scope="col" title="Jährliche Netto-Auszahlung geteilt durch zwölf.">Ø Auszahlung pro Monat (netto)</th></tr></thead><tbody id="overview-year-body"></tbody></table></div></section>
   </section>
   <section id="overview-composition" class="overview-composition" aria-label="Zusammensetzung der Depots"></section>
+  <section id="overview-holdings" class="overview-holdings" aria-labelledby="overview-holdings-title"></section>
 </section>
 
         <footer id="research-footer" class="footer"><p id="research-explanation" hidden>P/E und historische Referenz zeigen den Bewertungsabstand. ETFs verwenden Fondskennzahlen. Quellenstatus steht an jeder Kennzahl.</p><span class="data-links"><a href="https://finance.yahoo.com/" target="_blank" rel="noopener noreferrer">Yahoo Finance ↗</a> · <a href="https://www.tokiomarinehd.com/ir/stock/return.html" target="_blank" rel="noopener noreferrer">Tokio Marine IR ↗</a></span></footer>
@@ -798,7 +817,7 @@
   <div id="refresh-toast" class="refresh-toast" role="status" aria-live="polite" aria-atomic="true" data-tone="success" hidden><span id="toast-icon" class="toast-icon" aria-hidden="true">✓</span><div><strong id="toast-title" class="toast-title"></strong><p id="toast-message" class="toast-message"></p></div><button type="button" id="toast-close" class="toast-close" aria-label="Meldung schließen">×</button></div>
   <script src="client/project-workspaces.js"></script>
   <script src="client/overview-model.js"></script>
-  <script src="client/portfolio-composition.js"></script>
+  <script src="client/portfolio-composition.js?v=overview-holdings"></script>
   <script src="client/security-countries.js"></script>
   <script src="client/scenario-card-display.js"></script>
   <script src="client/depot-actions.js"></script>
@@ -2232,7 +2251,7 @@ const PortfolioInput = (() => {
     }
     function futureInputIssues(settings, initial, rows, retirement = false, dpsGrowth) {
       const issues=[];
-      if(!retirement&&settings.allocationMode!=='shares'&&!futureValidInput(initial,0,1e9))issues.push({id:'future-initial',label:'Startkapital'});
+      if(!retirement&&settings.allocationMode!=='shares'&&!futureValidInput(initial,0,1e9))issues.push({id:'future-initial',label:'Depotwert'});
       if(!retirement&&!futureValidInput(settings.monthly,0,1e7))issues.push({id:'future-monthly',label:'Monatliche Einzahlung'});
       if (dpsGrowth !== undefined && !futureValidInput(dpsGrowth, -100, 1000)) issues.push({id:'future-growth-manual',label:'jährliche Erhöhung der Dividende'});
       const needsManualRate = retirement && !rows.length || settings.source === 'manual' && rows.some(row => row.included && !row.customReturn);
@@ -2552,7 +2571,7 @@ const PortfolioInput = (() => {
       if (document.activeElement !== $('future-initial') || shares || retirement) $('future-initial').value = futureNumber(initial) === null ? '' : String(Math.round(initial));
       $('future-initial').disabled = shares && !retirement;
       $('future-initial').readOnly = $('future-monthly').readOnly = retirement;
-      $('future-initial-label').firstChild.textContent = shares && !retirement ? 'Depotwert aus Shares ' : 'Startkapital ';
+      $('future-initial-label').firstChild.textContent = retirement ? 'Startkapital ' : 'Depotwert ';
       $('future-monthly-label').firstChild.textContent = retirement ? 'Eigenbeitrag pro Monat ' : 'Monatliche Einzahlung ';
       if (document.activeElement !== $('future-monthly') || retirement) $('future-monthly').value = ownMonthly === null ? '' : String(Math.round(ownMonthly));
       const source = emptyRetirementDepot ? 'manual' : settings.source;
@@ -2617,7 +2636,7 @@ const PortfolioInput = (() => {
         ['Wertzuwachs gesamt', retirementValue(result?.final?.gain)],
         ['Depotwert nach ' + settings.years + ' Jahren', retirementValue(result?.final?.portfolio)]
       ] : [
-        [dividends ? 'Gesamtwert' : 'Startkapital', futureMoney(start)],
+        ['Depotwert', futureMoney(start)],
         [dividends ? 'Netto-Dividenden heute' : 'Einzahlungen gesamt', dividends ? futureMoney(currentNet,false) : good ? futureMoney(result.final.contributions-result.initial,false) : '—'],
         [dividends ? 'Dividendenrendite' : 'Depotwert nach ' + settings.years + ' Jahren', dividends ? futurePercent(currentYield) : good ? futureMoney(result.final.portfolio) : '—'],
         [dividends ? 'Auszahlung netto Jahr ' + settings.years : 'Wachstum pro Jahr', good ? dividends ? futureMoney(futureAnnualNetPayout(result, settings.years), false) : futurePercent(result.weightedReturnPct) : '—']
@@ -2935,6 +2954,7 @@ const PortfolioInput = (() => {
       for(const chart of [futureStudio.chart,futureStudio.dividendChart,state.chart,...overviewState.charts])if(chart)chart.destroy();
       futureStudio.chart=null;futureStudio.dividendChart=null;state.chart=null;overviewState.charts=[];
       for(const id of ['summary','cards','future-cards','future-year-body','future-chart-fallback','future-dividends-fallback','overview-summary','overview-depots','overview-composition','overview-year-body','overview-chart-fallback','overview-dividends-fallback','overview-rate','future-catalog-results','future-catalog-status','announcer','section-info-title','section-info-copy','future-error','overview-error','future-method-copy','future-allocation-note','future-chart-caption','future-initial-rates','future-estimate-note','future-extreme-note','future-payout-summary','future-selection-copy','future-input-preview'])$(id)?.replaceChildren();
+      $('overview-holdings').replaceChildren();
       for(const id of ['future-initial','future-monthly','future-rate','future-growth-manual','future-input-text','future-catalog-search'])if($(id))$(id).value='';
       for(const dialog of document.querySelectorAll('dialog[open]:not(#project-login-dialog)'))dialog.close();
       $('app').hidden=true;$('loading').hidden=true;
@@ -2995,9 +3015,10 @@ const PortfolioInput = (() => {
       const result=projectOutlookDepot(settings,included,initial,entry.dividends,dpsGrowth);
       return {...entry,result};
     }
-    function overviewSummary(result,years) {
+    function overviewSummary(result,years,holdings) {
       const root=$('overview-summary');root.replaceChildren();const good=result&&!result.error;
-      for(const [label,value]of [['Startkapital',good?futureMoney(result.initial):'—'],['Netto-Dividenden heute',good?futureMoney(result.initialDividendNetAnnual,false):'—'],['Depotwert nach '+years+' Jahren',good?futureMoney(result.final.portfolio):'—'],['Auszahlung netto Jahr '+years,good?futureMoney(futureAnnualNetPayout(result,years),false):'—']]){const tile=el('div','summary-item');tile.append(el('p','summary-label',label),el('div','summary-value',value));root.append(tile);}
+      const currentValue=holdings?.totalValue??(good?result.initial:null);
+      for(const [label,value]of [['Depotwert',futureMoney(currentValue,false)],['Netto-Dividenden heute',good?futureMoney(result.initialDividendNetAnnual,false):'—'],['Depotwert nach '+years+' Jahren',good?futureMoney(result.final.portfolio):'—'],['Auszahlung netto Jahr '+years,good?futureMoney(futureAnnualNetPayout(result,years),false):'—']]){const tile=el('div','summary-item');tile.append(el('p','summary-label',label),el('div','summary-value',value));root.append(tile);}
     }
     function depotActionContext() {
       return {projectId:window.ProjectWorkspaces?.id,private:window.ProjectWorkspaces?.private,unlocked:window.ProjectWorkspaces?.unlocked,ready:state.projectReady&&!!window.ProjectWorkspaces?.private,view:state.view,portfolioId:state.overview?'overview':state.portfolio,overview:state.overview,depots:['tech','value',...(futureStudio.customDepots||[]).map(item=>item.id)].map(id=>({id,name:basePortfolio(id)?.name||(id==='tech'?'Tech Stonks':'Value Stonks')}))};
@@ -3105,6 +3126,92 @@ const PortfolioInput = (() => {
       }
       overviewSectorComposition(composition,root);
     }
+    function renderOverviewHoldings(holdings) {
+      const root = $('overview-holdings'), head = el('div','overview-holdings-head');
+      const heading = el('h2','overview-title','Positionen');
+      heading.id = 'overview-holdings-title';
+      const selector = el('select','overview-holdings-select');
+      selector.setAttribute('aria-label','Position im Halbkreis auswählen');
+      const all = el('option','','Alle Positionen');
+      all.value = '';
+      selector.append(all);
+      selector.hidden = !holdings.positions.length;
+      head.append(heading,selector);
+
+      const plot = el('div','overview-holdings-plot');
+      const svgNamespace = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNamespace,'svg');
+      svg.setAttribute('viewBox','0 0 1000 510');
+      svg.setAttribute('role','group');
+      svg.setAttribute('aria-label','Anteil jeder Position am aktuellen Depotwert');
+      // Segment angles remain proportional even when a holding is too small to tap.
+      const point = (radius,angle) => [500 + radius * Math.cos(angle),500 + radius * Math.sin(angle)].join(' ');
+      const path = (from,to) => 'M '+point(488,from)+' A 488 488 0 0 1 '+point(488,to)
+        +' L '+point(409,to)+' A 409 409 0 0 0 '+point(409,from)+' Z';
+      const track = document.createElementNS(svgNamespace,'path');
+      track.setAttribute('class','overview-holdings-track');
+      track.setAttribute('d',path(Math.PI,2*Math.PI));
+      track.setAttribute('aria-hidden','true');
+      svg.append(track);
+
+      const readout = el('div','overview-holdings-readout');
+      readout.setAttribute('role','status');
+      readout.setAttribute('aria-atomic','true');
+      const amount = el('div','overview-holdings-amount'), subtitle = el('div','overview-holdings-details');
+      const name = el('span','overview-holdings-name'), allocation = el('span','overview-holdings-allocation');
+      subtitle.append(name,allocation);
+      readout.append(amount,subtitle);
+      plot.append(svg,readout);
+      root.replaceChildren(head,plot);
+
+      const palette = ['#7d9ec9','#82b8ab','#ba9ace','#dda1b4','#ebbe88','#799eae','#a7bb86','#e5a292','#969ad0','#8fbccc','#cab38e','#b3a5cc'];
+      const segments = new Map();
+      let selected = '';
+      function selectPosition(ticker = '') {
+        const position = segments.get(ticker)?.position;
+        selected = position?.ticker ?? '';
+        selector.value = selected;
+        plot.classList.toggle('has-selection',!!position);
+        for (const [key,{segment}] of segments) segment.setAttribute('aria-pressed',String(key===selected));
+        amount.textContent = futureMoney(position?.value ?? holdings.totalValue,false);
+        name.textContent = position?.name ?? (holdings.error || holdings.companyCount + (holdings.companyCount === 1 ? ' Position' : ' Positionen'));
+        allocation.replaceChildren();
+        if (position) allocation.append(document.createTextNode(futurePercent(position.allocationPct)),el('small','','Depot Allocation'));
+      }
+
+      let start = Math.PI;
+      holdings.positions.forEach((position,index) => {
+        const {ticker,name,value,allocationPct} = position;
+        const end = index === holdings.positions.length-1 ? 2*Math.PI : Math.min(2*Math.PI,start + Math.PI * (value/holdings.totalValue));
+        const gap = Math.min(.0035,(end-start)*.1);
+        const segment = document.createElementNS(svgNamespace,'path');
+        segment.setAttribute('d',path(start+gap,end-gap));
+        segment.setAttribute('fill',palette[index % palette.length]);
+        segment.setAttribute('class','overview-holdings-segment');
+        segment.setAttribute('role','button');
+        segment.setAttribute('tabindex','0');
+        const label = name+' · '+futureMoney(value,false)+' · '+futurePercent(allocationPct)+' Depot Allocation';
+        segment.setAttribute('aria-label',label);
+        const title = document.createElementNS(svgNamespace,'title');
+        title.textContent = label;
+        segment.append(title);
+        const toggle = () => selectPosition(selected===ticker?'':ticker);
+        segment.addEventListener('click',event=>{event.stopPropagation();toggle();});
+        segment.addEventListener('keydown',event=>{
+          if (event.key === 'Enter' || event.key === ' ') {event.preventDefault();toggle();}
+        });
+        const option = el('option','',name+' · '+ticker);
+        option.value = ticker;
+        selector.append(option);
+        segments.set(ticker,{position,segment});
+        svg.append(segment);
+        start = end;
+      });
+      selector.addEventListener('change',()=>selectPosition(selector.value));
+      plot.addEventListener('click',()=>selectPosition());
+      plot.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();selectPosition();}});
+      selectPosition();
+    }
     function overviewCharts(result,years) {
       for(const chart of overviewState.charts)chart.destroy();overviewState.charts=[];
       for(const id of ['overview-chart-wrap','overview-dividends-panel'])$(id).hidden=!!result.error;
@@ -3155,8 +3262,9 @@ const PortfolioInput = (() => {
     function renderOverview() {
       if(!state.projectReady||!state.data||!state.overview||!window.ProjectWorkspaces?.private||!window.ProjectWorkspaces.unlocked)return;
       const years=futureStudio.overviewYears||20,entries=projectDepotIds().map(id=>calculateProjectDepot(id,years)),result=window.aggregateOverview(entries,years);
+      const {combined:holdings} = window.aggregateComposition(entries,{combine:true});
       $('overview-dividends-wrap').hidden=false;
-      overviewSummary(result,years);overviewDepotCards(entries);overviewComposition(entries);$('overview-years').querySelectorAll('[data-years]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.years)===years)));
+      overviewSummary(result,years,holdings);overviewDepotCards(entries);overviewComposition(entries);renderOverviewHoldings(holdings);$('overview-years').querySelectorAll('[data-years]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.years)===years)));
       $('overview-error').hidden=!result.error;$('overview-error').textContent=result.error||'';
       const overviewRate = $('overview-rate');
       const hasSeparate = entries.some(entry => entry.includeInOverview && entry.dividends);
