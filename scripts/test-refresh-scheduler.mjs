@@ -51,8 +51,15 @@ function fixture(options = {}) {
       if (target.origin === 'https://floydshot.github.io') {
         eq(request.headers.Authorization, undefined, 'GitHub token never sent to public data host');
         if (target.pathname.endsWith('refresh-status.json') && state.sidecarMissing) return new Response(null, { status: 404 });
-        const payload = target.pathname.endsWith('/data.json') && state.fullPayload !== undefined ? state.fullPayload : state.payload;
-        return new Response(JSON.stringify(payload), { status: state.feedStatus || 200 });
+        const full = target.pathname.endsWith('/data.json');
+        const payload = full && state.fullPayload !== undefined ? state.fullPayload : state.payload;
+        return new Response(JSON.stringify(payload), { status: (full && state.fullFeedStatus) || state.feedStatus || 200 });
+      }
+      if (target.origin === 'https://raw.githubusercontent.com') {
+        eq(target.pathname, '/Floydshot/research-studio/main/data.json');
+        eq(request.headers.Authorization, undefined, 'GitHub token never sent to raw data host');
+        eq(request.method, undefined, 'raw fallback is read-only');
+        return new Response(JSON.stringify(state.rawPayload ?? null), { status: state.rawPayload ? 200 : 404 });
       }
       eq(target.origin, 'https://api.github.com', 'credential destination is fixed');
       eq(request.headers.Authorization, `Bearer ${TOKEN}`);
@@ -247,18 +254,66 @@ f.state.payload = batch(winterDue + 70 * minute);
 eq((await f.run()).outcome, 'complete', 'intervening manual publication prevents late dispatch');
 eq(f.state.posts.length, 2);
 
-for (const mutate of [
-  f => { f.state.payload.refresh_batch.providers.ecb.status = 'previous'; },
-  f => { f.state.fullPayload.refresh_repairs.unresolved[0].fields.push('price'); },
-  f => { f.state.fullPayload.refresh_repairs.unresolved[0].ticker = 'EXAMPLE'; },
-  f => { f.state.fullPayload.refresh_batch.id = 'different publication'; },
-  f => { f.state.runs.at(-1).created_at = new Date(winterDue + 6 * minute).toISOString(); },
-  f => { f.state.fullPayload.refresh_repairs.unresolved = []; },
-  f => { f.state.fullPayload = null; }
+const rawFetches = f => f.state.requests.filter(request => new URL(request.url).hostname === 'raw.githubusercontent.com').length;
+f = await afterSecondMorningFailure();
+const firstBatch = batch().refresh_batch;
+firstBatch.status = 'partial';
+firstBatch.stock_counts = { live: 52, partial: 2 };
+Object.assign(firstBatch.providers.yahoo, { status: 'partial', complete_stock_count: 52 });
+f.state.payload = { refresh_batch: firstBatch };
+eq((await f.run()).outcome, 'deferred_yahoo_history', 'lagging status sidecar cannot mask failed run proof in full Pages data');
+eq(rawFetches(f), 0);
+
+f = await afterSecondMorningFailure();
+f.state.fullPayload = batch(winterDue + 8 * minute);
+eq((await f.run()).outcome, 'complete', 'a healthy full Pages batch prevents a repeat despite a stale sidecar');
+eq(f.state.posts.length, 2);
+eq(rawFetches(f), 0);
+
+for (const hideFull of [
+  f => { f.state.fullFeedStatus = 503; },
+  f => { f.state.fullPayload = batch(winterDue - 86400000); },
+  f => { f.state.fullPayload.refresh_batch.id = 'mismatched batch'; }
 ]) {
   f = await afterSecondMorningFailure();
+  f.state.rawPayload = structuredClone(f.state.fullPayload);
+  hideFull(f);
+  eq((await f.run()).outcome, 'deferred_yahoo_history', 'raw committed snapshot can confirm the failed run independently');
+  eq(rawFetches(f), 1);
+  f.clock.value = winterDue + 105 * minute;
+  eq((await f.run()).attempts, 3, 'verified raw proof keeps the 09:15 catch-up');
+}
+
+for (const leaveStale of [false, true]) {
+  f = await afterSecondMorningFailure();
+  const confirmed = f.state.fullPayload;
+  f.state.fullFeedStatus = 503;
+  if (leaveStale) {
+    f.state.rawPayload = structuredClone(confirmed);
+    f.state.rawPayload.refresh_batch = batch(winterDue - 86400000).refresh_batch;
+  }
+  eq((await f.run()).outcome, 'awaiting_history_publication', 'unavailable or stale data allows one publication grace check');
+  eq((await f.run()).outcome, 'awaiting_history_publication', 'a duplicate event in the same slot cannot consume the grace');
+  eq(f.state.posts.length, 2);
+  f.clock.value += 5 * minute;
+  if (!leaveStale) f.state.fullFeedStatus = 200;
+  eq((await f.run()).outcome, leaveStale ? 'dispatched' : 'deferred_yahoo_history');
+  f.clock.value = winterDue + 105 * minute;
+  eq((await f.run()).outcome, leaveStale ? 'catchup_not_needed' : 'dispatched');
+  eq(f.state.posts.length, 3, 'the grace does not increase the dispatch budget');
+}
+
+for (const mutate of [
+  f => { f.state.fullPayload.refresh_batch.providers.ecb.status = 'previous'; },
+  f => { f.state.fullPayload.refresh_repairs.unresolved[0].fields.push('price'); },
+  f => { f.state.fullPayload.refresh_repairs.unresolved[0].ticker = 'EXAMPLE'; },
+  f => { f.state.fullPayload.refresh_repairs.unresolved = []; }
+]) {
+  f = await afterSecondMorningFailure();
+  f.state.rawPayload = structuredClone(f.state.fullPayload);
   mutate(f);
-  eq((await f.run()).attempts, 3, 'unproven Yahoo return gap preserves the standard morning retry');
+  eq((await f.run()).attempts, 3, 'latest full Pages non-history gap preserves the standard morning retry');
+  eq(rawFetches(f), 0, 'raw fallback cannot override valid latest Pages evidence');
   f.clock.value = winterDue + 105 * minute;
   eq((await f.run()).outcome, 'catchup_not_needed');
   eq(f.state.posts.length, 3);
