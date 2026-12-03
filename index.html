@@ -752,6 +752,7 @@
   <dialog id="future-input-dialog" class="future-input-dialog" aria-labelledby="future-input-title" aria-describedby="future-input-help"><div class="title-with-info"><h2 id="future-input-title">Portfolio input</h2><button type="button" class="section-info" data-info-title="Portfolio input" data-info-sources="future-input-help" data-info-text="Füge eine Position pro Zeile ein, z. B. Microsoft 40% oder MSFT 12 Shares. Nicht genannte Positionen werden im aktuellen Depot aus dem Szenario ausgeschlossen. Beim Übernehmen werden Suche und Kategorienfilter zurückgesetzt." aria-label="Informationen zu Portfolio input" title="Informationen zu Portfolio input"><span aria-hidden="true">i</span></button></div><p id="future-input-help" hidden>Füge deine Positionen mit Stückzahl oder Prozentgewicht ein, eine pro Zeile. Es werden ausschließlich Werte des ausgewählten Depots zugeordnet.</p><label class="future-field" for="future-input-mode">Eingabeformat <select id="future-input-mode"><option value="auto">Automatisch erkennen</option><option value="weights">Gewichtung in %</option><option value="shares">Anzahl Shares</option></select></label><label for="future-input-text" class="future-import-label">Deine Positionen</label><textarea id="future-input-text" rows="7" maxlength="20000" spellcheck="false" placeholder="Microsoft 40%&#10;Apple 30%&#10;Alphabet 30%&#10;&#10;oder: MSFT 12 Shares"></textarea><div id="future-input-preview" class="future-input-preview" role="status" aria-live="polite"></div><div class="future-import-actions"><button type="button" id="future-input-cancel">Abbrechen</button><button type="button" id="future-input-apply" disabled>Übernehmen</button></div></dialog>
   <div id="future-method-copy" class="future-method" hidden></div>
   <div id="future-returns-slot"></div>
+  <section id="future-holdings" class="overview-holdings" aria-labelledby="future-holdings-title"></section>
   <div id="future-depot-actions"></div>
 </section>
 
@@ -2938,6 +2939,10 @@ const PortfolioInput = (() => {
       syncFutureInputErrors(inputIssues);
       $('future-selection-copy').textContent='Kachel anklicken: grau = ausgeschlossen. '+included.length+' von '+rows.length+' sichtbaren Positionen enthalten. '+(settings.allocationMode==='shares'?(retirement?'Shares bestimmen die Verteilung der Sparrate.':'Startwert und Gewichte folgen deinen Shares.'):'Gewichte gelten für diese Auswahl.');
       futureMethod(rows,settings);renderFutureCatalogSearch();renderReturns();
+      const {combined:holdings} = window.aggregateComposition([
+        {id:state.portfolio,name:portfolio().name,dividends:futureModelsDividends(),currentValue:initial,rows}
+      ],{combine:true});
+      renderHoldingsChart($('future-holdings'),holdings);
     }
 
         const overviewState={charts:[],request:0};
@@ -2955,6 +2960,7 @@ const PortfolioInput = (() => {
       futureStudio.chart=null;futureStudio.dividendChart=null;state.chart=null;overviewState.charts=[];
       for(const id of ['summary','cards','future-cards','future-year-body','future-chart-fallback','future-dividends-fallback','overview-summary','overview-depots','overview-composition','overview-year-body','overview-chart-fallback','overview-dividends-fallback','overview-rate','future-catalog-results','future-catalog-status','announcer','section-info-title','section-info-copy','future-error','overview-error','future-method-copy','future-allocation-note','future-chart-caption','future-initial-rates','future-estimate-note','future-extreme-note','future-payout-summary','future-selection-copy','future-input-preview'])$(id)?.replaceChildren();
       $('overview-holdings').replaceChildren();
+      $('future-holdings').replaceChildren();
       for(const id of ['future-initial','future-monthly','future-rate','future-growth-manual','future-input-text','future-catalog-search'])if($(id))$(id).value='';
       for(const dialog of document.querySelectorAll('dialog[open]:not(#project-login-dialog)'))dialog.close();
       $('app').hidden=true;$('loading').hidden=true;
@@ -3126,10 +3132,10 @@ const PortfolioInput = (() => {
       }
       overviewSectorComposition(composition,root);
     }
-    function renderOverviewHoldings(holdings) {
-      const root = $('overview-holdings'), head = el('div','overview-holdings-head');
+    function renderHoldingsChart(root,holdings) {
+      const head = el('div','overview-holdings-head');
       const heading = el('h2','overview-title','Positionen');
-      heading.id = 'overview-holdings-title';
+      heading.id = root.id+'-title';
       const selector = el('select','overview-holdings-select');
       selector.setAttribute('aria-label','Position im Halbkreis auswählen');
       const all = el('option','','Alle Positionen');
@@ -3264,7 +3270,7 @@ const PortfolioInput = (() => {
       const years=futureStudio.overviewYears||20,entries=projectDepotIds().map(id=>calculateProjectDepot(id,years)),result=window.aggregateOverview(entries,years);
       const {combined:holdings} = window.aggregateComposition(entries,{combine:true});
       $('overview-dividends-wrap').hidden=false;
-      overviewSummary(result,years,holdings);overviewDepotCards(entries);overviewComposition(entries);renderOverviewHoldings(holdings);$('overview-years').querySelectorAll('[data-years]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.years)===years)));
+      overviewSummary(result,years,holdings);overviewDepotCards(entries);overviewComposition(entries);renderHoldingsChart($('overview-holdings'),holdings);$('overview-years').querySelectorAll('[data-years]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.years)===years)));
       $('overview-error').hidden=!result.error;$('overview-error').textContent=result.error||'';
       const overviewRate = $('overview-rate');
       const hasSeparate = entries.some(entry => entry.includeInOverview && entry.dividends);
