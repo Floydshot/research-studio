@@ -40,6 +40,20 @@ near(result.dividends.positions.reduce((sum,position)=>sum+position.allocationPc
 near(result.dividends.positions.reduce((sum,position)=>sum+position.payoutPct,0),100,'Payout contributions sum to 100%');
 equal(entries,before,'The function never mutates entries, rows or stock records');
 
+const mixedIncome = depot('mixed-income',true,50000,[
+  row('A','Alpha',3,null),row('O','Realty Income',1,null),row('NO','Excluded',4,5,{included:false})
+],{currentValue:50000,result:{error:'Missing future growth and dividend yield'}});
+const excludedFromCombined = depot('excluded',false,90000,[row('X','Excluded depot',1)],{includeInOverview:false});
+const combined = aggregateComposition([growthA,mixedIncome,excludedFromCombined],{combine:true}).combined;
+near(combined.totalValue,150000,'Combined current value uses included depots even with missing projection assumptions');
+equal(combined.companyCount,3,'A holding in both depot types is a single position');
+equal(combined.positions.map(position=>position.ticker),['A','B','O'],'Combined chart keeps active holdings in value order');
+near(combined.positions[0].value,97500,'A cross-depot holding combines its EUR values');
+near(combined.positions[0].allocationPct,65,'Combined allocation uses the total across depot types');
+near(combined.positions.reduce((sum,position)=>sum+position.allocationPct,0),100,'Combined segments sum to the full chart');
+equal(aggregateComposition([],{combine:true}).combined.companyCount,0,'Combined view supports empty projects');
+equal(aggregateComposition([growthA,depot('missing-price',true,100,[row('P','Missing price',null)])],{combine:true}).combined.totalValue,null,'An unpriced holding prevents a misleading partial total');
+
 const reversed=aggregateComposition([...entries].reverse());
 equal(reversed,result,'Input depot order does not change totals or ordering');
 const fractional=[depot('fraction-c',true,1000.01,[row('A','Alpha',1/3,1.7),row('B','Beta',2/3,3.3)]),depot('fraction-a',true,999.99,[row('A','Alpha',.1,1.7),row('B','Beta',.9,3.3)]),depot('fraction-b',true,1234.56,[row('A','Alpha',.7,1.7),row('B','Beta',.3,3.3)])];
