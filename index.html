@@ -456,9 +456,8 @@
   .shopping-card-sort{margin-left:auto}
   .stock-card{display:flex;flex-direction:column;align-self:start}
   .stock-card .metrics{margin-bottom:0}
-  .stock-card-footer{position:relative;min-width:0;margin-top:8px}
-  .fund-card .stock-card-footer{padding-top:28px}
-  .stock-card .valuation-row{display:flex;flex-wrap:wrap;min-height:28px;gap:3px 8px;margin:0 36px 0 0}
+  .stock-card-footer{flex:none;min-width:0;margin-top:auto;padding-top:8px;font-size:9px}
+  .stock-card .valuation-row{display:flex;flex:1;flex-wrap:wrap;align-items:baseline;min-width:0;min-height:0;gap:3px 8px;margin:0;font:inherit}
   .stock-card .stock-stale-status{color:#d3636d}
   html[data-theme="light"] .stock-card .stock-stale-status{color:#b83243}
   .stock-card .shopping-recommendation-row{display:flex;align-items:center;min-height:25px;margin:0 0 10px}
@@ -467,17 +466,18 @@
   .stock-card .shopping-recommendation.orange{color:#f0b58a;background:#35251c;border-color:#6c4830}
   html[data-theme="light"] .stock-card .shopping-recommendation.emerald{color:#146541;background:#e3f5eb;border-color:#add6be}
   html[data-theme="light"] .stock-card .shopping-recommendation.orange{color:#955019;background:#fff0e3;border-color:#e5bf9a}
-  .shopping-indicator{min-width:0}
-  .shopping-indicator-toggle{position:absolute;top:0;right:0;display:grid;place-items:center;width:28px;min-height:28px;list-style:none;cursor:pointer;color:var(--faint);border-radius:3px}
+  .shopping-indicator-toggle{display:flex;align-items:flex-end;gap:6px;min-height:22px;list-style:none;cursor:pointer;border-radius:3px}
   .shopping-indicator-toggle::-webkit-details-marker{display:none}
-  .shopping-indicator-toggle:hover{color:var(--text)}
-  .shopping-indicator-chevron{width:17px;height:17px;display:grid;place-items:center;font-size:17px;line-height:1;transition:transform .14s}
-  .shopping-indicator[open] .shopping-indicator-chevron{transform:rotate(180deg)}
-  .shopping-indicator-copy{margin-top:4px;padding-top:8px;border-top:1px solid var(--line-soft);cursor:default}
+  .shopping-indicator-toggle:focus-visible{outline:2px solid var(--sky);outline-offset:3px}
+  .shopping-indicator-chevron{display:grid;place-items:center;flex:none;width:2em;height:1.5em;margin-inline-start:auto;color:var(--faint)}
+  .shopping-indicator-chevron::before{content:'';width:.7em;height:.7em;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:translateY(-.18em) rotate(45deg);transition:transform .14s}
+  .shopping-indicator-toggle:hover .shopping-indicator-chevron,.shopping-indicator-toggle:focus-visible .shopping-indicator-chevron{color:var(--text)}
+  .shopping-indicator[open] .shopping-indicator-chevron::before{transform:translateY(.18em) rotate(225deg)}
+  .shopping-indicator-copy{margin-top:8px;padding-top:8px;border-top:1px solid var(--line-soft);cursor:default}
   .shopping-indicator-copy .trigger-text{min-height:0;margin:0;overflow-wrap:anywhere}
   .shopping-indicator-note{margin:7px 0 0;color:var(--faint);font-size:9px;line-height:1.6;overflow-wrap:anywhere}
   .shopping-indicator-sources{display:flex;flex-wrap:wrap;gap:4px 10px;margin:6px 0 0;font-size:9px}
-  @media(max-width:700px){.stock-card .shopping-recommendation{font-size:8px}.stock-card .shopping-recommendation-row{margin-bottom:8px}}
+  @media(max-width:700px){.stock-card-footer,.stock-card .shopping-recommendation{font-size:8px}.stock-card .shopping-recommendation-row{margin-bottom:8px}}
 </style>
 <style id="uniform-position-cards">
   .cards,.future-cards{grid-auto-rows:1fr;align-items:stretch}
@@ -489,7 +489,7 @@
   .stock-card .metric-cell{display:grid;grid-template-rows:12px 26px auto;align-content:start;border-right:0}
   .stock-card .metric-cell:not(:last-child)>:is(.metric-label,.metric-value){border-right:1px solid var(--line-soft)}
   .stock-card .metric-label{overflow:hidden;text-overflow:ellipsis}
-  .stock-card .metric-source{max-height:24px;overflow:auto;overflow-wrap:anywhere}
+  .stock-card .metric-source{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .future-cards>.future-card{min-width:0}
   .future-card .future-card-category{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .future-card .future-card-return{display:grid;grid-template-columns:minmax(0,1fr) 18px;align-items:start;gap:3px}
@@ -1321,7 +1321,7 @@
     function trancheKey(stock) { if (individualOnlyPortfolio()) return 'individual'; if (isETF(stock)) return 'unavailable'; if (['buy', 'dip', 'watch', 'unavailable', 'individual'].includes(stock.tranche_key)) return stock.tranche_key; const f = positive(stock.forward_pe); if (f === null) return 'unavailable'; return !futureUsesDividends() ? f < 24 ? 'buy' : f <= 29 ? 'dip' : 'watch' : f <= 11.3 ? 'buy' : f <= 13 ? 'dip' : 'watch'; }
     function shoppingRecommendation(stock) {
       const result = (key, basis, reason='') => ({key,basis,reason,
-        label:{buy:'Sofort kaufen',dip:'Bei Rücksetzer nachkaufen',watch:'Hold',unavailable:'Daten prüfen',individual:'Individuell prüfen',etf:'ETF separat bewerten'}[key],
+        label:{buy:'Kaufenswert',dip:'Bei Rücksetzer nachkaufen',watch:'Hold',unavailable:'Daten prüfen',individual:'Individuell prüfen',etf:'ETF separat bewerten'}[key],
         color:{buy:'emerald',dip:'sky',watch:'amber',unavailable:'orange',individual:'slate',etf:'slate'}[key]});
       if(isETF(stock))return result('etf','ETF-Einordnung');
       if(individualOnlyPortfolio()||stock.tranche_policy==='individual_only'||stock.tranche_key==='individual')return result('individual','Individueller Vorschlag');
@@ -1356,11 +1356,12 @@
       const key=trancheKey(stock);
       return ['buy','dip','watch'].includes(key)?result(key,basis):unavailable();
     }
-    function shoppingIndicatorDetails(stock, recommendation) {
-      const details=el('details','shopping-indicator'),summary=el('summary','shopping-indicator-toggle');
+    function shoppingIndicatorDetails(stock, recommendation, valuation) {
+      const details=el('details','shopping-indicator stock-card-footer'),summary=el('summary','shopping-indicator-toggle');
       summary.title='Persönlicher Nachkauf-Indikator';
+      if(valuation)summary.append(valuation);
       summary.append(el('span','sr-only','Persönlicher Nachkauf-Indikator für '+stock.name));
-      const chevron=el('span','shopping-indicator-chevron','⌄');chevron.setAttribute('aria-hidden','true');summary.append(chevron);details.append(summary);
+      const chevron=el('span','shopping-indicator-chevron');chevron.setAttribute('aria-hidden','true');summary.append(chevron);details.append(summary);
       const copy=el('div','shopping-indicator-copy');
       copy.append(el('span','trigger-label',isETF(stock)?'ETF-Einordnung':'Persönlicher Nachkauf-Indikator'),el('p','trigger-text',stock.buy_trigger||'Keine bestätigte individuelle Regel verfügbar.'));
       copy.append(el('p','shopping-indicator-note',recommendation.basis==='Forward-P/E-Regel'?'Einstufung nach Forward-P/E-Regel; persönlicher Indikator als eigener, nicht rückgetesteter Vorschlag.':isETF(stock)?'Für diesen ETF wird kein automatisches Kaufsignal berechnet.':'Eigener Vorschlag, nicht rückgetestet.'));
@@ -1434,16 +1435,18 @@
         const cluster = el('div', 'stock-cluster'), clusterName = el('span', 'stock-cluster-name', stock.cluster); clusterName.title = stock.cluster; cluster.append(clusterName);
         if (!shoppingStockFresh(stock)) cluster.append(el('span', 'source-status stock-stale-status', 'not up to date')); card.append(cluster);
         const recommendationRow=el('div','shopping-recommendation-row'),badge=el('span','tranche shopping-recommendation '+recommendation.color,recommendation.label);badge.title=recommendation.basis+(recommendation.reason?' · '+recommendation.reason:'');recommendationRow.append(badge);card.append(recommendationRow);
-        const metrics = el('div', 'metrics'), footer = el('div', 'stock-card-footer');
+        const metrics = el('div', 'metrics');
+        let valuation;
         if (etf) {
           metrics.append(metricCell(stock, 'Fonds-KGV', peText(stock.current_pe), 'current_pe'), metricCell(stock, 'Rendite 12M', percent(stock.distribution_yield_ttm), 'distribution_yield_ttm', false, true), metricCell(stock, 'Auszahl./Anteil', number(stock.distributions_per_share_ttm) === null ? '—' : moneyAmount(stock.distributions_per_share_ttm) + (stock.currency ? ' ' + stock.currency : ''), 'distributions_per_share_ttm'), metricCell(stock, 'Kurs', number(stock.price) === null ? '—' : moneyAmount(stock.price), 'price'));
           card.append(metrics);
         } else {
           metrics.append(metricCell(stock, 'P/E', peText(stock.current_pe), 'current_pe'), metricCell(stock, 'Hist. P/E', peText(stock.hist_pe), 'hist_pe', true), metricCell(stock, 'Forward P/E', peText(stock.forward_pe), 'forward_pe', false, true), !futureUsesDividends() ? metricCell(stock, 'P/S', number(stock.ps_ratio) === null ? '—' : fmt(stock.ps_ratio) + '×', 'ps_ratio') : metricCell(stock, dividendForecast(stock) ? 'Div. (Prognose)' : 'Div.-Rendite', percent(stock.div_yield), 'div_yield')); card.append(metrics);
-          const valuation = el('div', 'valuation-row'), historical = issuerMetric(stock, 'hist_pe'); const spread = historicalPESpread(stock); const methodsDiffer = historical && historical.comparable_to_current === false, loss = issuerMetric(stock, 'current_pe')?.not_applicable === true; const spreadNode = el('span', 'spread' + (spread === null ? '' : spread < 0 ? ' discount' : ' premium'), loss ? 'P/E bei Verlust nicht sinnvoll' : methodsDiffer ? stock.ticker === '8766.T' ? 'IFRS / J-GAAP' : 'KGV-Basis abweichend' : spread === null ? 'P/E-Abstand nicht verfügbar' : signedPercent(spread) + ' P/E vs Hist. P/E'); spreadNode.title = loss ? provenance(stock, 'current_pe') : methodsDiffer ? historical.comparison_note || 'Aktuelles und historisches KGV haben unterschiedliche Berechnungsgrundlagen; kein direkter Bewertungsabstand ableitbar.' : historical ? 'Vergleich des aktuellen P/E mit ' + (historical.label || 'der belegten historischen Referenz') + (historical.period ? ' (' + historical.period + ')' : '') + '. ' + (historical.comparison_note || '') + ' Kein Kurspotenzial.' : 'Vergleich des aktuellen P/E mit der festen historischen Nutzervorgabe; kein Kurspotenzial.'; valuation.append(spreadNode);
-          const companion = !futureUsesDividends() ? metricLabel(stock, 'hist_ps', 'Hist. P/S') + ' ' + (number(stock.hist_ps) === null ? '—' : fmt(stock.hist_ps) + '×') : metricLabel(stock, 'roe', 'ROE') + ' ' + percent(stock.roe); const companionNode = el('span', '', companion); companionNode.title = !futureUsesDividends() ? issuerMetric(stock, 'hist_ps') ? provenance(stock, 'hist_ps') : number(stock.hist_ps) === null ? 'Keine historische KUV-Referenz hinterlegt.' : 'Feste Nutzervorgabe (5J/10J)' : provenance(stock, 'roe'); valuation.append(companionNode); footer.append(valuation);
+          valuation = el('span', 'valuation-row');
+          const historical = issuerMetric(stock, 'hist_pe'); const spread = historicalPESpread(stock); const methodsDiffer = historical && historical.comparable_to_current === false, loss = issuerMetric(stock, 'current_pe')?.not_applicable === true; const spreadNode = el('span', 'spread' + (spread === null ? '' : spread < 0 ? ' discount' : ' premium'), loss ? 'P/E bei Verlust nicht sinnvoll' : methodsDiffer ? stock.ticker === '8766.T' ? 'IFRS / J-GAAP' : 'KGV-Basis abweichend' : spread === null ? 'P/E-Abstand nicht verfügbar' : signedPercent(spread) + ' P/E vs Hist. P/E'); spreadNode.title = loss ? provenance(stock, 'current_pe') : methodsDiffer ? historical.comparison_note || 'Aktuelles und historisches KGV haben unterschiedliche Berechnungsgrundlagen; kein direkter Bewertungsabstand ableitbar.' : historical ? 'Vergleich des aktuellen P/E mit ' + (historical.label || 'der belegten historischen Referenz') + (historical.period ? ' (' + historical.period + ')' : '') + '. ' + (historical.comparison_note || '') + ' Kein Kurspotenzial.' : 'Vergleich des aktuellen P/E mit der festen historischen Nutzervorgabe; kein Kurspotenzial.'; valuation.append(spreadNode);
+          const companion = !futureUsesDividends() ? metricLabel(stock, 'hist_ps', 'Hist. P/S') + ' ' + (number(stock.hist_ps) === null ? '—' : fmt(stock.hist_ps) + '×') : metricLabel(stock, 'roe', 'ROE') + ' ' + percent(stock.roe); const companionNode = el('span', '', companion); companionNode.title = !futureUsesDividends() ? issuerMetric(stock, 'hist_ps') ? provenance(stock, 'hist_ps') : number(stock.hist_ps) === null ? 'Keine historische KUV-Referenz hinterlegt.' : 'Feste Nutzervorgabe (5J/10J)' : provenance(stock, 'roe'); valuation.append(companionNode);
         }
-        footer.append(shoppingIndicatorDetails(stock,recommendation));card.append(footer);container.append(card);
+        card.append(shoppingIndicatorDetails(stock,recommendation,valuation));container.append(card);
       });
       $('empty').hidden = !!state.visible.length;
     }
