@@ -2672,7 +2672,7 @@ const PortfolioInput = (() => {
       const editing=futureStudio.editingCards[key]===true||(row.selected&&row.problemField==='quantity')||(row.included&&row.problemField==='return');
       const stock = row.stock, card = el('article','future-card' + (row.included ? '' : ' excluded') + (row.included && row.problem ? ' problem' : '')); card.dataset.futureTicker = stock.ticker;card.classList.toggle('editing',editing);
       const values = window.scenarioCardDisplay(row,settings,weightTotal);
-      const shares = values.shares === null ? '—' : new Intl.NumberFormat('de-DE',{maximumFractionDigits:4}).format(values.shares);
+      const shares = values.shares === null ? '—' : new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}).format(values.shares);
       const positionValue = values.valueEUR === null ? '—' : new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(values.valueEUR);
       const position = futureCardStat(shares+' Shares',positionValue,'future-card-position',values.derivedShares ? 'Stückzahl aus aktueller Gewichtung, Depotwert und Kurs berechnet.' : '');
       const identity = stockCardHead(stock);
@@ -2695,7 +2695,7 @@ const PortfolioInput = (() => {
       const commitRate=()=>{if(!isCurrent()||row.separate)return false;if(returnCommitted||!returnEdited&&returnInput.value===initialReturnInput)return false;returnCommitted=true;const value=returnInput.value.trim()===''?null:returnInput.valueAsNumber;settings.returnOverrides||={};settings.returnOverrides[stock.ticker]=futureNumber(value)!==null&&value>=-99&&value<=1000?value:null;saveFutureSettings();renderFutureStudio();return true;};
       returnInput.addEventListener('change',commitRate);returnInput.addEventListener('blur',commitRate);returnInput.addEventListener('keydown',event=>{if(event.key==='Enter'&&isCurrent()){event.preventDefault();event.stopPropagation();commitRate();$('future-return-'+stock.ticker)?.focus({preventScroll:true});}});
       if(row.estimated&&!row.customReturn){const estimate=el('span','future-return-estimate','≈');estimate.setAttribute('aria-hidden','true');returnUnit.append(estimate);}returnUnit.append(returnInput,el('span','future-return-suffix',row.separate||row.priceBased?'% Kurs p. a.':'% growth p.a.')); basis.append(returnUnit);
-      const growthLabel = 'Projected Annual Growth';
+      const growthLabel = 'Annual Growth Forecast';
       rate.append(el('span','future-card-growth-label',growthLabel),basis);
       const rateLabel = row.priceBased ? 'Kursrendite' : 'Gesamtrendite';
       const sourceLabel = row.customReturn ? 'Eigene Renditebasis für diese Position' : settings.source === 'manual' ? 'Eigene Renditebasis' : row.estimated ? 'Ersatzbasis · ' + fmt(row.details.sampleYears,2) + ' J Historie' : ({'5y':'5 Jahre','10y':'10 Jahre',all:'All Time'}[settings.source] || '') + ' · ' + rateLabel;
@@ -2713,7 +2713,7 @@ const PortfolioInput = (() => {
       const display = el('div','future-card-display');
       display.append(
         position,ytdStat,
-        futureCardStat('Depot Allocation',allocation,'future-card-allocation','Effektive Gewichtung der Position im aktuellen Szenario.')
+        futureCardStat('Allocation',allocation,'future-card-allocation','Effektive Gewichtung der Position im aktuellen Szenario.')
       );
       card.append(display);
       if (futureUsesDividends()) {
@@ -2725,7 +2725,8 @@ const PortfolioInput = (() => {
       growth.append(el('span','',row.growth?.status === 'confirmed' ? 'Dividendenwachstum · 10J' : 'Dividendenwachstum'),el('strong',row.growth?.status === 'confirmed' || row.growth?.status === 'no_dividend' ? '' : 'future-growth-estimate',growthValue)); growth.title = futureGrowthProvenance(row.growth); metrics.append(dividend,growth);metrics.hidden=!editing;card.append(metrics);
       }
       const fields = el('div','future-card-fields future-allocation-fields'), sharesMode = settings.allocationMode === 'shares';
-      const quantityLabel = el('label','',sharesMode ? 'Anzahl Shares' : 'Allocation'), quantityWrap = el('span','future-small-input'), quantity = el('input'); quantity.id='future-quantity-'+stock.ticker; quantity.type = 'number'; quantity.min = '0'; quantity.max = sharesMode ? '1000000000' : '100'; quantity.step = sharesMode ? 'any' : '0.1'; quantity.value = futureNumber(row.quantity) === null ? '' : String(Math.round(row.quantity * 1e8) / 1e8); quantity.setAttribute('aria-label',stock.name + (sharesMode ? ' Anzahl Shares' : ' Gewichtung in Prozent')); quantityWrap.append(quantity,el('span','',sharesMode ? 'Shares' : '%')); quantityLabel.append(quantityWrap);
+      const quantityLabel = el('label','',sharesMode ? 'Anzahl Shares' : 'Allocation'), quantityWrap = el('span','future-small-input'), quantity = el('input'); quantity.id='future-quantity-'+stock.ticker; quantity.type = 'number'; quantity.min = '0'; quantity.max = sharesMode ? '1000000000' : '100'; quantity.step = sharesMode ? 'any' : '0.1'; quantity.setAttribute('aria-label',stock.name + (sharesMode ? ' Anzahl Shares' : ' Gewichtung in Prozent')); quantityWrap.append(quantity,el('span','',sharesMode ? 'Shares' : '%')); quantityLabel.append(quantityWrap);
+      quantity.value = futureNumber(row.quantity) === null ? '' : String(sharesMode ? row.quantity : Math.round(row.quantity * 1e8) / 1e8);
       const initialQuantityInput=quantity.value;let quantityCommitted=false;
       const commitQuantity=()=>{if(!isCurrent())return false;if(quantityCommitted||quantity.value===initialQuantityInput)return false;quantityCommitted=true;const parsed=quantity.value.trim()===''?null:quantity.valueAsNumber,value=futureNumber(parsed);(sharesMode?settings.shares:settings.weights)[stock.ticker]=value;if(value>0)delete settings.excluded[stock.ticker];else if(value===0)settings.excluded[stock.ticker]=true;saveFutureSettings();renderFutureStudio();return true;};
       quantity.addEventListener('change',commitQuantity);quantity.addEventListener('blur',commitQuantity);quantity.addEventListener('keydown',event=>{if(event.key==='Enter'&&isCurrent()){event.preventDefault();event.stopPropagation();commitQuantity();$('future-quantity-'+stock.ticker)?.focus({preventScroll:true});}});
