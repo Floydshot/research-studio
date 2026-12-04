@@ -562,16 +562,19 @@
 
 <style id="overview-sector-charts">
   .overview-sector-group{background:var(--surface);padding:18px 19px;border-radius:8px;min-width:0}
-  .overview-sector-pie{display:flex;justify-content:center;margin:20px 0 18px}
-  .overview-sector-pie svg{display:block;width:320px;max-width:100%;height:auto;overflow:visible}
-  .overview-sector-segment{stroke:var(--surface);stroke-width:1.5;transition:opacity .15s}
-  .overview-sector-segment:hover,.overview-sector-segment:focus{opacity:.82;outline:none;stroke:var(--text);stroke-width:2}
+  .overview-sector-ring.overview-holdings-viewport{width:100%;max-width:450px;margin:12px auto 18px}
+  .overview-sector-ring .overview-holdings-xray-badge{gap:4px;padding:3px 6px;font-size:10px}
+  .overview-sector-readout{position:absolute;inset:50% 24% auto;transform:translateY(-50%);pointer-events:none;text-align:center;overflow-wrap:anywhere}
+  .overview-sector-readout .overview-holdings-amount{display:block;margin-bottom:4px}
+  .overview-sector-caption{font-size:clamp(11px,3.8cqi,16px);color:var(--muted)}
   .overview-sector-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px;list-style:none;padding:0;margin:0;font-size:11px;line-height:1.5}
+  .overview-sector-legend[hidden]{display:none}
+  .overview-holdings>.overview-sector-legend{margin-top:14px}
   .overview-sector-legend li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:start;min-width:0}
   .overview-sector-swatch{display:block;width:10px;height:10px;margin-top:3px;border-radius:3px}
   .overview-sector-name{overflow-wrap:anywhere}
   .overview-sector-allocation{font-variant-numeric:tabular-nums;white-space:nowrap}
-  @media(max-width:700px){.overview-sector-group{padding:16px 13px}.overview-sector-pie svg{width:280px}.overview-sector-legend{grid-template-columns:1fr;gap:8px}}
+  @media(max-width:700px){.overview-sector-group{padding:16px 13px}.overview-sector-legend{grid-template-columns:1fr;gap:8px}}
 </style>
 <style id="overview-holdings-layout">
   .overview-holdings{margin-top:22px;padding:18px 20px 20px;background:var(--surface);border-radius:8px;min-width:0}
@@ -647,10 +650,6 @@
   .overview-country-table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums;color:var(--text)}
   .overview-country-table th,.overview-country-table td{padding:5px 0;font-size:11px;font-weight:400;line-height:1.5;background:transparent;color:inherit;border:0}
   .overview-country-table th{text-align:left}.overview-country-table td{text-align:right}
-  .overview-sector-pie{position:relative}
-  .overview-sector-segment{cursor:pointer}
-  .overview-sector-popover{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);max-width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--text);box-shadow:0 4px 16px #0002;font-size:12px;font-weight:500;line-height:1.4;text-align:center;pointer-events:none}
-  .overview-sector-popover[hidden]{display:none!important}
   @media(max-width:700px){.future-positions-heading>.future-top-actions{gap:5px}.future-top-actions button{font-size:9px}.future-card{min-height:172px}}
 </style>
 </head>
@@ -825,7 +824,7 @@
   <div id="refresh-toast" class="refresh-toast" role="status" aria-live="polite" aria-atomic="true" data-tone="success" hidden><span id="toast-icon" class="toast-icon" aria-hidden="true">✓</span><div><strong id="toast-title" class="toast-title"></strong><p id="toast-message" class="toast-message"></p></div><button type="button" id="toast-close" class="toast-close" aria-label="Meldung schließen">×</button></div>
   <script src="client/project-workspaces.js"></script>
   <script src="client/overview-model.js"></script>
-  <script src="client/portfolio-composition.js?v=overview-holdings"></script>
+  <script src="client/portfolio-composition.js?v=sector-rings"></script>
   <script src="client/security-countries.js"></script>
   <script src="client/scenario-card-display.js"></script>
   <script src="client/depot-actions.js"></script>
@@ -2954,10 +2953,10 @@ const PortfolioInput = (() => {
       const {combined:holdings} = window.aggregateComposition([
         {id:state.portfolio,name:portfolio().name,dividends:futureModelsDividends(),currentValue:initial,rows}
       ],{combine:true});
-      renderHoldingsChart($('future-holdings'),holdings);
+      renderHoldingsChart($('future-holdings'),holdings,{order:portfolio().cluster_order,valueSectors:futureModelsDividends()});
     }
 
-        const overviewState={charts:[],request:0,xRay:false};
+        const overviewState={charts:[],request:0,xRay:false,holdingsBySector:false,sectorXRay:{}};
     function resetProjectView() {
       for(const id of ['returns-head','returns-body'])$(id).replaceChildren();
       window.StockRequests?.reset();
@@ -2971,11 +2970,9 @@ const PortfolioInput = (() => {
       for(const chart of [futureStudio.chart,futureStudio.dividendChart,state.chart,...overviewState.charts])if(chart)chart.destroy();
       futureStudio.chart=null;futureStudio.dividendChart=null;state.chart=null;overviewState.charts=[];
       for(const id of ['summary','cards','future-cards','future-year-body','future-chart-fallback','future-dividends-fallback','overview-summary','overview-depots','overview-composition','overview-year-body','overview-chart-fallback','overview-dividends-fallback','overview-rate','future-catalog-results','future-catalog-status','announcer','section-info-title','section-info-copy','future-error','overview-error','future-method-copy','future-allocation-note','future-chart-caption','future-initial-rates','future-estimate-note','future-extreme-note','future-payout-summary','future-selection-copy','future-input-preview'])$(id)?.replaceChildren();
-      for (const id of ['overview-holdings','future-holdings']) {
-        const root = $(id);
-        overviewState.holdingsObservers?.get(root)?.disconnect();
-        root.replaceChildren();
-      }
+      for (const observer of overviewState.holdingsObservers?.values() || []) observer.disconnect();
+      overviewState.holdingsObservers?.clear();
+      for (const id of ['overview-holdings','future-holdings']) $(id).replaceChildren();
       for(const id of ['future-initial','future-monthly','future-rate','future-growth-manual','future-input-text','future-catalog-search'])if($(id))$(id).value='';
       for(const dialog of document.querySelectorAll('dialog[open]:not(#project-login-dialog)'))dialog.close();
       $('app').hidden=true;$('loading').hidden=true;
@@ -3095,24 +3092,6 @@ const PortfolioInput = (() => {
       const index=order.indexOf(name),hash=Array.from(name).reduce((value,char)=>(value*31+char.codePointAt(0))>>>0,0);
       return index>=0&&index<palette.length?palette[index]:'hsl('+((hash*137.508)%360).toFixed(1)+' 55% 78%)';
     }
-    function overviewSectorPie(sectors,title,colorFor=overviewSectorColor) {
-      const ns='http://www.w3.org/2000/svg',wrap=el('div','overview-sector-pie'),svg=document.createElementNS(ns,'svg');
-      svg.setAttribute('viewBox','0 0 340 340');svg.setAttribute('role','group');svg.setAttribute('aria-label',title+' nach aktuellem Depotwert');
-      const description=document.createElementNS(ns,'desc');description.textContent=sectors.map(sector=>sector.name+': '+futurePercent(sector.allocationPct)).join('; ');svg.append(description);
-      const badge=el('div','overview-sector-popover');badge.hidden=true;badge.id='sector-label-'+title.toLowerCase().replace(/[^a-z0-9]+/g,'-');badge.setAttribute('role','status');badge.setAttribute('aria-live','polite');
-      const hide=()=>{badge.hidden=true;for(const segment of svg.querySelectorAll('[aria-pressed]'))segment.setAttribute('aria-pressed','false');};
-      const show=(segment,label)=>{hide();badge.textContent=label;badge.hidden=false;segment.setAttribute('aria-pressed','true');};
-      wrap.addEventListener('focusout',event=>{if(!wrap.contains(event.relatedTarget))hide();});wrap.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();hide();}});svg.addEventListener('click',event=>{if(event.target===svg)hide();});
-      let start=-Math.PI/2;
-      for(const sector of sectors){
-        const fraction=sector.allocationPct/100;if(fraction<=0)continue;
-        const end=start+fraction*Math.PI*2,point=angle=>[170+156*Math.cos(angle),170+156*Math.sin(angle)],from=point(start),to=point(end),segment=document.createElementNS(ns,fraction>=1-1e-12?'circle':'path');
-        if(segment.tagName==='circle'){segment.setAttribute('cx','170');segment.setAttribute('cy','170');segment.setAttribute('r','156');}
-        else segment.setAttribute('d','M 170 170 L '+from.join(' ')+' A 156 156 0 '+(fraction>.5?1:0)+' 1 '+to.join(' ')+' Z');
-        const label=sector.name+' · '+futurePercent(sector.allocationPct),caption=document.createElementNS(ns,'title');caption.textContent=label;segment.append(caption);segment.setAttribute('fill',colorFor(sector.name));segment.setAttribute('class','overview-sector-segment');segment.setAttribute('tabindex','0');segment.setAttribute('role','button');segment.setAttribute('aria-label',label);segment.setAttribute('aria-pressed','false');segment.setAttribute('aria-describedby',badge.id);segment.addEventListener('click',event=>{event.stopPropagation();show(segment,label);});segment.addEventListener('focus',()=>show(segment,label));segment.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();event.stopPropagation();show(segment,label);}});svg.append(segment);start=end;
-      }
-      wrap.append(svg,badge);return wrap;
-    }
     function overviewAllocationLegend(rows,title,colorFor) {
       const legend=el('ul','overview-sector-legend');legend.setAttribute('aria-label','Legende '+title);
       for(const row of rows){const item=el('li'),swatch=el('span','overview-sector-swatch'),name=el('span','overview-sector-name',row.name),allocation=el('span','overview-sector-allocation',futurePercent(row.allocationPct));swatch.style.backgroundColor=colorFor(row.name);swatch.setAttribute('aria-hidden','true');item.append(swatch,name,allocation);legend.append(item);}
@@ -3125,18 +3104,25 @@ const PortfolioInput = (() => {
       const table=el('table','overview-country-table');table.setAttribute('aria-label','Länderaufteilung Value');const body=el('tbody');
       for(const country of countries){const row=el('tr'),name=el('th','',country.name);name.scope='row';row.append(name,el('td','',futurePercent(country.allocationPct)));body.append(row);}table.append(body);section.append(table);return section;
     }
+    function overviewSectorRows(group,key) {
+      const valueSectors = key==='dividends';
+      const order = basePortfolio(valueSectors?'value':'tech')?.cluster_order || [];
+      return window.aggregateCompositionSectors(group,order,{valueSectors});
+    }
     function overviewSectorComposition(composition,root) {
-      for(const [key,title,id] of [['growth','Growth','tech'],['dividends','Value','value']]){
+      for(const [key,title] of [['growth','Growth'],['dividends','Value']]){
         const group=composition[key],section=el('section','overview-sector-group'),heading=el('h2','overview-title',title+' · Sektoren');section.append(heading);section.setAttribute('aria-label',title+' nach Sektoren');
-        const order=state.data?.portfolios.find(portfolio=>portfolio.id===id)?.cluster_order||[],sectors=window.aggregateCompositionSectors(group,order,{valueSectors:key==='dividends'});
+        section.id='overview-sectors-'+key;
+        const sectors=overviewSectorRows(group,key);
+        overviewState.holdingsObservers?.get(section.id)?.disconnect();
+        overviewState.holdingsObservers?.delete(section.id);
         if(!sectors.length){section.append(el('p','overview-composition-empty',group.error||'Keine Positionen enthalten.'));root.append(section);continue;}
-        section.append(overviewSectorPie(sectors,title+' · Sektoren'));
+        renderSectorRing(section,heading,sectors,group.totalValue,key);
         section.append(overviewAllocationLegend(sectors,title+' · Sektoren',overviewSectorColor));if(key==='dividends')section.append(overviewValueCountries(group));root.append(section);
       }
     }
-    function overviewComposition(entries) {
+    function overviewComposition(composition) {
       const root=$('overview-composition');root.replaceChildren();
-      const composition=window.aggregateComposition(entries);
       for(const [key,title]of [['growth','Growth'],['dividends','Value']]){
         const group=composition[key],section=el('section','overview-composition-group'),head=el('div','overview-composition-heading');head.append(el('h2','overview-title',title),el('span','overview-composition-total',group.error?'—':futureMoney(group.totalValue,false)));section.append(head);
         if(group.error){section.append(el('p','overview-error',group.error));root.append(section);continue;}
@@ -3147,187 +3133,186 @@ const PortfolioInput = (() => {
       }
       overviewSectorComposition(composition,root);
     }
-    function placeHoldingsLabels(plot,readout,segments) {
+    function placeHoldingsLabels(plot,readout,segments,viewHeight) {
       const {width,height,left,top} = plot.getBoundingClientRect();
       const summary = readout.getBoundingClientRect();
       const labels = [...segments.values()].sort((a,b)=>a.span-b.span).map(({badge,anchors})=>({
         badge,anchors,size:badge.getBoundingClientRect()
       }));
       // Narrow slices have fewer places to fit their label. Leave room for the center readout too.
-      const occupied = [{left:summary.left-left,top:Math.min(height*.5,summary.top-top),right:summary.right-left,bottom:height}];
+      const fullCircle = viewHeight===1000;
+      const reserved = fullCircle
+        ? {left:width*.25,top:height*.39,right:width*.75,bottom:height*.61}
+        : {left:summary.left-left,top:Math.min(height*.5,summary.top-top),right:summary.right-left,bottom:height};
       const alignments = [[.5,.5],[.5,.14],[.5,.86],[.15,.5],[.85,.5],[.15,.14],[.85,.14],[.15,.86],[.85,.86]];
       const clamp = (value,max) => Math.max(0,Math.min(value,max));
-      let totalOverlap = 0;
-      for (const {badge,anchors,size} of labels) {
-        const radius = Math.min(size.width,size.height)/2;
-        let best, leastOverlap = Infinity;
-        candidates: for (const [viewX,viewY] of anchors) {
-          const x = viewX*width/1000, y = viewY*height/510;
-          for (const [across,down] of alignments) {
-            const left = clamp(x-size.width*across,width-size.width);
-            const top = clamp(y-size.height*down,height-size.height);
-            const box = {left,top,right:left+size.width,bottom:top+size.height};
-            // The sector point has to be inside the actual rounded pill, including near its ends.
-            const dx = Math.max(box.left+radius-x,x-box.right+radius,0);
-            const dy = Math.max(box.top+radius-y,y-box.bottom+radius,0);
-            if (dx*dx+dy*dy > (radius-1)*(radius-1)) continue;
-            const overlap = occupied.reduce((area,other,index)=>area + (index===0 ? 4 : 1)
-              * Math.max(0,Math.min(box.right,other.right)-Math.max(box.left,other.left)+3)
-              * Math.max(0,Math.min(box.bottom,other.bottom)-Math.max(box.top,other.top)+3),0);
-            if (overlap < leastOverlap) { best = box; leastOverlap = overlap; }
-            if (overlap === 0) break candidates;
+      function pack(ordered) {
+        const occupied = [reserved], positions = [];
+        let totalOverlap = 0;
+        for (const {badge,anchors,size} of ordered) {
+          const radius = Math.min(size.width,size.height)/2;
+          let best, leastOverlap = Infinity;
+          candidates: for (const [viewX,viewY] of anchors) {
+            const x = viewX*width/1000, y = viewY*height/viewHeight;
+            for (const [across,down] of alignments) {
+              const left = clamp(x-size.width*across,width-size.width);
+              const top = clamp(y-size.height*down,height-size.height);
+              const box = {left,top,right:left+size.width,bottom:top+size.height};
+              // The sector point has to be inside the actual rounded pill, including near its ends.
+              const dx = Math.max(box.left+radius-x,x-box.right+radius,0);
+              const dy = Math.max(box.top+radius-y,y-box.bottom+radius,0);
+              if (dx*dx+dy*dy > (radius-1)*(radius-1)) continue;
+              const overlap = occupied.reduce((area,other,index)=>area + (index===0 ? 4 : 1)
+                * Math.max(0,Math.min(box.right,other.right)-Math.max(box.left,other.left)+3)
+                * Math.max(0,Math.min(box.bottom,other.bottom)-Math.max(box.top,other.top)+3),0);
+              if (overlap < leastOverlap) { best = box; leastOverlap = overlap; }
+              if (overlap === 0) break candidates;
+            }
           }
+          positions.push({badge,box:best});
+          occupied.push(best);
+          totalOverlap += leastOverlap;
         }
-        badge.style.left = best.left+'px';
-        badge.style.top = best.top+'px';
-        occupied.push(best);
-        totalOverlap += leastOverlap;
+        return {positions,totalOverlap};
       }
-      return totalOverlap;
+      let packed = pack(labels);
+      if (fullCircle && packed.totalOverlap) {
+        const alternative = pack(labels.slice().reverse());
+        if (alternative.totalOverlap < packed.totalOverlap) packed = alternative;
+      }
+      for (const {badge,box} of packed.positions) {
+        badge.style.left = box.left+'px';
+        badge.style.top = box.top+'px';
+      }
+      return packed.totalOverlap;
     }
-    function renderHoldingsChart(root,holdings) {
-      const observers = overviewState.holdingsObservers ??= new WeakMap();
-      observers.get(root)?.disconnect();
-      const head = el('div','overview-holdings-head');
-      const heading = el('h2','overview-title','Positionen');
-      heading.id = root.id+'-title';
-      const controls = el('div','overview-holdings-controls');
-      const selector = el('select','overview-holdings-select');
-      selector.setAttribute('aria-label','Position im Halbkreis auswählen');
-      const all = el('option','','Alle Positionen');
-      all.value = '';
-      selector.append(all);
-      const xRayLabel = el('label','future-check');
-      const xRayToggle = el('input','future-reinvest-switch');
-      xRayToggle.type = 'checkbox';
-      xRayToggle.setAttribute('role','switch');
-      xRayToggle.checked = overviewState.xRay;
-      xRayLabel.append(xRayToggle,document.createTextNode('X Ray'));
-      controls.append(selector,xRayLabel);
-      controls.hidden = !holdings.positions.length;
-      head.append(heading,controls);
-
+    function ringSwitch(label,enabled,controlsId,onChange) {
+      const field = el('label','future-check'), toggle = el('input','future-reinvest-switch');
+      toggle.type = 'checkbox';
+      toggle.checked = enabled;
+      toggle.setAttribute('role','switch');
+      toggle.setAttribute('aria-controls',controlsId);
+      toggle.addEventListener('change',()=>onChange(toggle.checked));
+      field.append(toggle,document.createTextNode(label));
+      return field;
+    }
+    function createAllocationRing(id,{fullCircle=false,title,readout,onSelect}) {
       const viewport = el('div','overview-holdings-viewport');
       const plot = el('div','overview-holdings-plot');
-      const svgNamespace = 'http://www.w3.org/2000/svg';
-      const svg = document.createElementNS(svgNamespace,'svg');
-      svg.setAttribute('viewBox','0 0 1000 510');
+      const namespace = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(namespace,'svg');
+      const viewHeight = fullCircle ? 1000 : 510;
+      const startAngle = fullCircle ? -Math.PI/2 : Math.PI;
+      const sweep = fullCircle ? 2*Math.PI : Math.PI;
+      const outerRadius = fullCircle ? 438 : 488;
+      const innerRadius = fullCircle ? 367 : 409;
+      svg.setAttribute('viewBox','0 0 1000 '+viewHeight);
       svg.setAttribute('role','group');
-      svg.setAttribute('aria-label','Anteil jeder Position am aktuellen Depotwert');
-      // Segment angles remain proportional even when a holding is too small to tap.
+      svg.setAttribute('aria-label',title);
       const coordinates = (radius,angle) => [500 + radius * Math.cos(angle),500 + radius * Math.sin(angle)];
       const point = (radius,angle) => coordinates(radius,angle).join(' ');
-      const path = (from,to) => 'M '+point(488,from)+' A 488 488 0 0 1 '+point(488,to)
-        +' L '+point(409,to)+' A 409 409 0 0 0 '+point(409,from)+' Z';
-      const track = document.createElementNS(svgNamespace,'path');
+      const arc = (radius,from,to) => 'A '+radius+' '+radius+' 0 '+Number(Math.abs(to-from)>Math.PI)
+        +' '+Number(to>from)+' '+point(radius,to);
+      const arcs = (radius,from,to) => {
+        if (Math.abs(to-from)<2*Math.PI-1e-10) return arc(radius,from,to);
+        const middle = (from+to)/2;
+        return arc(radius,from,middle)+' '+arc(radius,middle,to);
+      };
+      const path = (from,to) => 'M '+point(outerRadius,from)+' '+arcs(outerRadius,from,to)
+        +' L '+point(innerRadius,to)+' '+arcs(innerRadius,to,from)+' Z';
+      const track = document.createElementNS(namespace,'path');
       track.setAttribute('class','overview-holdings-track');
-      track.setAttribute('d',path(Math.PI,2*Math.PI));
+      track.setAttribute('d',path(startAngle,startAngle+sweep));
       track.setAttribute('aria-hidden','true');
-      svg.append(track);
-
-      const readout = el('div','overview-holdings-readout');
-      readout.setAttribute('role','status');
-      readout.setAttribute('aria-atomic','true');
-      const amount = el('div','overview-holdings-amount'), subtitle = el('div','overview-holdings-details');
-      const identity = el('span','overview-holdings-identity'), allocation = el('span','overview-holdings-allocation');
-      subtitle.append(identity,allocation);
-      readout.append(amount,subtitle);
       const overlay = el('div','overview-holdings-xray-overlay');
-      overlay.id = `${root.id}-xray-overlay`;
-      xRayToggle.setAttribute('aria-controls',overlay.id);
+      overlay.id = id+'-xray-overlay';
+      overlay.hidden = true;
+      plot.id = id+'-plot';
       plot.append(svg,readout,overlay);
       viewport.append(plot);
-      root.replaceChildren(head,viewport);
 
-      const palette = ['#7d9ec9','#82b8ab','#ba9ace','#dda1b4','#ebbe88','#799eae','#a7bb86','#e5a292','#969ad0','#8fbccc','#cab38e','#b3a5cc'];
       const segments = new Map();
-      let selected = '';
-      function selectPosition(ticker = '') {
-        const position = segments.get(ticker)?.position;
-        selected = position?.ticker ?? '';
-        selector.value = selected;
-        plot.classList.toggle('has-selection',!!position);
-        for (const [key,{segment,badge}] of segments) {
-          segment.setAttribute('aria-pressed',String(key===selected));
-          badge.setAttribute('aria-pressed',String(key===selected));
+      let selected = '', lastWidth = 0;
+      function choose(key = '') {
+        selected = segments.has(key) ? key : '';
+        plot.classList.toggle('has-selection',!!selected);
+        for (const [id,{segment,badge}] of segments) {
+          segment.setAttribute('aria-pressed',String(id===selected));
+          badge.setAttribute('aria-pressed',String(id===selected));
         }
-        amount.textContent = futureMoney(position?.value ?? holdings.totalValue,false);
-        allocation.replaceChildren();
-        if (position) {
-          const copy = el('span','overview-holdings-name');
-          copy.append(el('span','',position.name));
-          if (position.stock?.cluster) copy.append(el('small','',position.stock.cluster));
-          identity.replaceChildren(companyLogo(position.ticker,'stock-symbol'),copy);
-          allocation.append(document.createTextNode(futurePercent(position.allocationPct)),el('small','','Depot Allocation'));
-        } else {
-          identity.textContent = holdings.error || holdings.companyCount + (holdings.companyCount === 1 ? ' Position' : ' Positionen');
-        }
+        onSelect(segments.get(selected)?.item);
       }
-
-      let start = Math.PI;
-      holdings.positions.forEach((position,index) => {
-        const {ticker,name,value,allocationPct} = position;
-        const end = index === holdings.positions.length-1 ? 2*Math.PI : Math.min(2*Math.PI,start + Math.PI * (value/holdings.totalValue));
-        const gap = Math.min(.0035,(end-start)*.1);
-        const segment = document.createElementNS(svgNamespace,'path');
-        segment.setAttribute('d',path(start+gap,end-gap));
-        const color = palette[index % palette.length];
-        segment.setAttribute('fill',color);
-        segment.setAttribute('class','overview-holdings-segment');
-        segment.setAttribute('role','button');
-        segment.setAttribute('tabindex','0');
-        const label = name+' · '+futureMoney(value,false)+' · '+futurePercent(allocationPct)+' Depot Allocation';
-        segment.setAttribute('aria-label',label);
-        const title = document.createElementNS(svgNamespace,'title');
-        title.textContent = label;
-        segment.append(title);
-        const toggle = () => selectPosition(selected===ticker?'':ticker);
-        segment.addEventListener('click',event=>{event.stopPropagation();toggle();});
-        segment.addEventListener('keydown',event=>{
-          if (event.key === 'Enter' || event.key === ' ') {event.preventDefault();toggle();}
+      function setItems(items,totalValue,colorFor) {
+        segments.clear();
+        svg.replaceChildren(track);
+        overlay.replaceChildren();
+        let start = startAngle;
+        items.forEach((item,index)=>{
+          const {key,name,value,allocationPct} = item;
+          const end = index === items.length-1 ? startAngle+sweep : Math.min(startAngle+sweep,start+sweep*(value/totalValue));
+          const span = end-start;
+          const gap = fullCircle && items.length===1 ? 0 : Math.min(.0035,span*.1);
+          const color = colorFor(item,index);
+          const segment = document.createElementNS(namespace,'path');
+          segment.setAttribute('d',path(start+gap,end-gap));
+          segment.setAttribute('fill',color);
+          segment.setAttribute('class','overview-holdings-segment');
+          segment.setAttribute('role','button');
+          segment.setAttribute('tabindex','0');
+          segment.setAttribute('aria-label',item.label);
+          const caption = document.createElementNS(namespace,'title');
+          caption.textContent = item.label;
+          segment.append(caption);
+          const toggle = () => choose(selected===key?'':key);
+          segment.addEventListener('click',event=>{event.stopPropagation();toggle();});
+          segment.addEventListener('keydown',event=>{
+            if (event.key === 'Enter' || event.key === ' ') {event.preventDefault();toggle();}
+          });
+          const badge = el('button','overview-holdings-xray-badge');
+          badge.type = 'button';
+          badge.style.setProperty('--position-color',color);
+          badge.append(el('strong','',futurePercent(allocationPct)),el('span','',name));
+          badge.addEventListener('click',event=>{event.stopPropagation();toggle();});
+          const radii = [(innerRadius+outerRadius)/2,innerRadius+4,outerRadius-4];
+          const angles = fullCircle ? [.5,.15,.85,.03,.97] : [.5,.15,.85];
+          const anchors = radii.flatMap(radius=>angles.map(fraction=>coordinates(radius,start+gap+(span-2*gap)*fraction)));
+          segments.set(key,{item,segment,badge,anchors,span});
+          overlay.append(badge);
+          svg.append(segment);
+          start = end;
         });
-        const option = el('option','',name+' · '+ticker);
-        option.value = ticker;
-        selector.append(option);
-        const badge = el('button','overview-holdings-xray-badge');
-        badge.type = 'button';
-        badge.style.setProperty('--position-color',color);
-        badge.append(el('strong','',futurePercent(allocationPct)),el('span','',name));
-        badge.addEventListener('click',event=>{event.stopPropagation();toggle();});
-        const span = end-start;
-        const anchors = [449,419,478].flatMap(radius=>[.5,.15,.85].map(fraction=>coordinates(radius,start+gap+(span-2*gap)*fraction)));
-        segments.set(ticker,{position,segment,badge,anchors,span});
-        overlay.append(badge);
-        svg.append(segment);
-        start = end;
-      });
-      selector.addEventListener('change',()=>selectPosition(selector.value));
-      plot.addEventListener('click',()=>selectPosition());
-      plot.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();selectPosition();}});
-      let lastWidth = 0;
+        choose(selected);
+        lastWidth = 0;
+        if (!overlay.hidden) layoutLabels();
+      }
+      plot.addEventListener('click',()=>choose());
+      plot.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();choose();}});
       function layoutLabels() {
         const width = viewport.clientWidth;
         if (!width || width===lastWidth) return;
         lastWidth = width;
         const scrollFraction = viewport.scrollLeft / Math.max(1,viewport.scrollWidth-width);
-        const widths = new Set([1,1.45,1.9,2.4,3,3.5].map(factor=>Math.max(width,Math.min(1500,Math.ceil(width*factor)))));
+        const widths = fullCircle ? [width] : new Set([1,1.45,1.9,2.4,3,3.5]
+          .map(factor=>Math.max(width,Math.min(1500,Math.ceil(width*factor)))));
         let bestWidth = width, leastOverlap = Infinity;
         for (const candidate of widths) {
           plot.style.width = candidate+'px';
-          const overlap = placeHoldingsLabels(plot,readout,segments);
+          const overlap = placeHoldingsLabels(plot,readout,segments,viewHeight);
           if (overlap < leastOverlap) { bestWidth = candidate; leastOverlap = overlap; }
           if (!overlap) break;
         }
         if (plot.style.width !== bestWidth+'px') {
           plot.style.width = bestWidth+'px';
-          placeHoldingsLabels(plot,readout,segments);
+          placeHoldingsLabels(plot,readout,segments,viewHeight);
         }
         viewport.scrollLeft = (bestWidth-width)*scrollFraction;
       }
       const observer = new ResizeObserver(layoutLabels);
-      observers.set(root,observer);
-      function updateXRay() {
-        const enabled = xRayToggle.checked && segments.size > 0;
+      const observers = overviewState.holdingsObservers ??= new Map();
+      observers.get(id)?.disconnect();
+      observers.set(id,observer);
+      function setXRay(enabled) {
+        enabled = enabled && segments.size > 0;
         overlay.hidden = !enabled;
         viewport.classList.toggle('is-xray',enabled);
         if (enabled) {
@@ -3339,12 +3324,96 @@ const PortfolioInput = (() => {
           lastWidth = 0;
         }
       }
-      xRayToggle.addEventListener('change',()=>{
-        overviewState.xRay = xRayToggle.checked;
-        updateXRay();
-      });
-      selectPosition();
-      updateXRay();
+      return {viewport,plot,overlay,setItems,setXRay,choose};
+    }
+    function renderSectorRing(root,heading,sectors,totalValue,key) {
+      const readout = el('div','overview-sector-readout');
+      readout.setAttribute('role','status');
+      readout.setAttribute('aria-atomic','true');
+      const amount = el('strong','overview-holdings-amount'), name = el('span','overview-sector-caption');
+      readout.append(amount,name);
+      const ring = createAllocationRing(root.id,{fullCircle:true,title:heading.textContent+' nach aktuellem Depotwert',readout,
+        onSelect(sector) {
+          amount.textContent = sector ? futurePercent(sector.allocationPct) : '';
+          name.textContent = sector?.name || '';
+        }});
+      const head = el('div','overview-holdings-head'), controls = el('div','overview-holdings-controls');
+      controls.append(ringSwitch('X Ray',!!overviewState.sectorXRay[key],ring.overlay.id,enabled=>{
+        overviewState.sectorXRay[key] = enabled;
+        ring.setXRay(enabled);
+      }));
+      head.append(heading,controls);
+      ring.viewport.classList.add('overview-sector-ring');
+      root.append(head,ring.viewport);
+      ring.setItems(sectors.map(sector=>({...sector,key:sector.name,label:sector.name+' · '+futurePercent(sector.allocationPct)})),
+        totalValue,sector=>overviewSectorColor(sector.name));
+      ring.setXRay(!!overviewState.sectorXRay[key]);
+    }
+    function renderHoldingsChart(root,holdings,{order=[],valueSectors=false,sectorForPosition}={}) {
+      const head = el('div','overview-holdings-head'), heading = el('h2','overview-title','Positionen');
+      heading.id = root.id+'-title';
+      const controls = el('div','overview-holdings-controls'), selector = el('select','overview-holdings-select');
+      selector.setAttribute('aria-label','Position im Halbkreis auswählen');
+      const all = el('option','','Alle Positionen');
+      all.value = '';
+      const readout = el('div','overview-holdings-readout');
+      readout.setAttribute('role','status');
+      readout.setAttribute('aria-atomic','true');
+      const amount = el('div','overview-holdings-amount'), subtitle = el('div','overview-holdings-details');
+      const identity = el('span','overview-holdings-identity'), allocation = el('span','overview-holdings-allocation');
+      subtitle.append(identity,allocation);
+      readout.append(amount,subtitle);
+      const ring = createAllocationRing(root.id,{title:'Anteil jeder Position am aktuellen Depotwert',readout,
+        onSelect(position) {
+          selector.value = position?.ticker ?? '';
+          amount.textContent = futureMoney(position?.value ?? holdings.totalValue,false);
+          allocation.replaceChildren();
+          if (position) {
+            const copy = el('span','overview-holdings-name');
+            copy.append(el('span','',position.name));
+            const sector = overviewState.holdingsBySector ? position.sector : position.stock?.cluster;
+            if (sector) copy.append(el('small','',sector));
+            identity.replaceChildren(companyLogo(position.ticker,'stock-symbol'),copy);
+            allocation.append(document.createTextNode(futurePercent(position.allocationPct)),el('small','','Depot Allocation'));
+          } else {
+            identity.textContent = holdings.error || holdings.companyCount + (holdings.companyCount === 1 ? ' Position' : ' Positionen');
+          }
+        }});
+      selector.addEventListener('change',()=>ring.choose(selector.value));
+      const sectorName = sectorForPosition || (position=>window.compositionSectorName(position,valueSectors));
+      const items = holdings.positions.map(position=>({...position,key:position.ticker,sector:sectorName(position),
+        label:position.name+' · '+futureMoney(position.value,false)+' · '+futurePercent(position.allocationPct)+' Depot Allocation'}));
+      const sectors = window.aggregateCompositionSectors(holdings,order,{valueSectors,sectorForPosition:sectorName});
+      const rank = new Map(sectors.map((sector,index)=>[sector.name,index]));
+      const grouped = items.slice().sort((a,b)=>(rank.get(a.sector)??Infinity)-(rank.get(b.sector)??Infinity));
+      const sectorLegend = overviewAllocationLegend(sectors,'Sektoranteile am Depotwert',overviewSectorColor);
+      const palette = ['#7d9ec9','#82b8ab','#ba9ace','#dda1b4','#ebbe88','#799eae','#a7bb86','#e5a292','#969ad0','#8fbccc','#cab38e','#b3a5cc'];
+      function showPositions() {
+        const bySector = overviewState.holdingsBySector;
+        const visible = bySector ? grouped : items;
+        selector.replaceChildren(all,...visible.map(position=>{
+          const option = el('option','',position.name+' · '+position.ticker);
+          option.value = position.ticker;
+          return option;
+        }));
+        ring.setItems(visible,holdings.totalValue,bySector
+          ? position=>overviewSectorColor(position.sector)
+          : (_,index)=>palette[index % palette.length]);
+        sectorLegend.hidden = !bySector || !sectors.length;
+      }
+      controls.append(selector,ringSwitch('X Ray',overviewState.xRay,ring.overlay.id,enabled=>{
+        overviewState.xRay = enabled;
+        ring.setXRay(enabled);
+      }),ringSwitch('Sector',overviewState.holdingsBySector,ring.plot.id+' '+root.id+'-sector-legend',enabled=>{
+        overviewState.holdingsBySector = enabled;
+        showPositions();
+      }));
+      controls.hidden = !items.length;
+      sectorLegend.id = root.id+'-sector-legend';
+      head.append(heading,controls);
+      root.replaceChildren(head,ring.viewport,sectorLegend);
+      showPositions();
+      ring.setXRay(overviewState.xRay);
     }
     function overviewCharts(result,years) {
       for(const chart of overviewState.charts)chart.destroy();overviewState.charts=[];
@@ -3397,8 +3466,17 @@ const PortfolioInput = (() => {
       if(!state.projectReady||!state.data||!state.overview||!window.ProjectWorkspaces?.private||!window.ProjectWorkspaces.unlocked)return;
       const years=futureStudio.overviewYears||20,entries=projectDepotIds().map(id=>calculateProjectDepot(id,years)),result=window.aggregateOverview(entries,years);
       const {combined:holdings} = window.aggregateComposition(entries,{combine:true});
+      const composition = window.aggregateComposition(entries);
+      const growthPositions = new Map(composition.growth.positions.map(position=>[position.ticker,position]));
+      const sectorForPosition = position => {
+        const growthPosition = growthPositions.get(position.ticker);
+        return window.compositionSectorName(growthPosition || position,!growthPosition);
+      };
+      const sectorOrder = [...(basePortfolio('tech')?.cluster_order || []),...overviewSectorRows(composition.dividends,'dividends').map(sector=>sector.name)];
       $('overview-dividends-wrap').hidden=false;
-      overviewSummary(result,years,holdings);overviewDepotCards(entries);overviewComposition(entries);renderHoldingsChart($('overview-holdings'),holdings);$('overview-years').querySelectorAll('[data-years]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.years)===years)));
+      overviewSummary(result,years,holdings);overviewDepotCards(entries);overviewComposition(composition);
+      renderHoldingsChart($('overview-holdings'),holdings,{order:sectorOrder,sectorForPosition});
+      $('overview-years').querySelectorAll('[data-years]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.years)===years)));
       $('overview-error').hidden=!result.error;$('overview-error').textContent=result.error||'';
       const overviewRate = $('overview-rate');
       const hasSeparate = entries.some(entry => entry.includeInOverview && entry.dividends);
