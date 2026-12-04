@@ -565,14 +565,14 @@
   .overview-sector-readout{position:absolute;inset:50% 24% auto;transform:translateY(-50%);pointer-events:none;text-align:center;overflow-wrap:anywhere}
   .overview-sector-readout .overview-holdings-amount{display:block;margin-bottom:4px}
   .overview-sector-caption{font-size:clamp(11px,3.8cqi,16px);color:var(--muted)}
-  .overview-sector-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px;list-style:none;padding:0;margin:0;font-size:11px;line-height:1.5}
+  .overview-sector-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--sector-legend-rows),auto);grid-auto-flow:column;gap:10px 20px;list-style:none;padding:0;margin:0;font-size:11px;line-height:1.5}
   .overview-sector-legend[hidden]{display:none}
   .overview-holdings>.overview-sector-legend{margin-top:14px}
   .overview-sector-legend li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:start;min-width:0}
   .overview-sector-swatch{display:block;width:10px;height:10px;margin-top:3px;border-radius:3px}
   .overview-sector-name{overflow-wrap:anywhere}
   .overview-sector-allocation{font-variant-numeric:tabular-nums;white-space:nowrap}
-  @media(max-width:700px){.overview-sector-group{padding:16px 13px}.overview-sector-legend{grid-template-columns:1fr;gap:8px}}
+  @media(max-width:700px){.overview-sector-group{padding:16px 13px}.overview-sector-legend{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row;gap:8px}}
 </style>
 <style id="overview-holdings-layout">
   .overview-holdings{margin-top:22px;padding:18px 20px 20px;background:var(--surface);border-radius:8px;min-width:0}
@@ -3095,6 +3095,7 @@ const PortfolioInput = (() => {
     function overviewAllocationLegend(rows,title,colorFor) {
       const legend=el('ul','overview-sector-legend');legend.setAttribute('aria-label','Legende '+title);
       const byAllocation = rows.slice().sort((a,b)=>b.allocationPct-a.allocationPct);
+      legend.style.setProperty('--sector-legend-rows',String(Math.max(1,Math.ceil(byAllocation.length/2))));
       for(const row of byAllocation){const item=el('li'),swatch=el('span','overview-sector-swatch'),name=el('span','overview-sector-name',row.name),allocation=el('span','overview-sector-allocation',futurePercent(row.allocationPct));swatch.style.backgroundColor=colorFor(row.name);swatch.setAttribute('aria-hidden','true');item.append(swatch,name,allocation);legend.append(item);}
       return legend;
     }
