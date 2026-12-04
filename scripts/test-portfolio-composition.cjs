@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const {aggregateComposition,aggregateCompositionSectors,aggregateCompositionCountries} = require('../client/portfolio-composition.js');
+const {aggregateComposition,aggregateCompositionSectors,aggregateCompositionCountries,compositionSectorName} = require('../client/portfolio-composition.js');
 let checks=0;
 const equal=(actual,expected,message)=>{assert.deepEqual(actual,expected,message);checks++;};
 const near=(actual,expected,message)=>{assert.ok(Number.isFinite(actual)&&Math.abs(actual-expected)<1e-8*Math.max(1,Math.abs(expected)),`${message}: ${actual} / ${expected}`);checks++;};
@@ -206,6 +206,22 @@ equal(oldPolicy.some(sector=>sector.name==='Integrierte Energie'),true,'Default 
 equal(oldPolicy.some(sector=>sector.name==='Asien & Japan Finanzen'),true,'Default sectors preserve region categories');
 const suffixEntry=depot('suffix-policy',true,30000,[row('GER','German insurers',1,4,{stock:{ticker:'GER',name:'German insurers',cluster:'Erstversicherer Deutschland'}}),row('JPBANK','Japanese banks',1,4,{stock:{ticker:'JPBANK',name:'Japanese banks',cluster:'Banken Japan'}}),row('EUENERGY','European energy',1,4,{stock:{ticker:'EUENERGY',name:'European energy',cluster:'Integrierte Energie Europa'}})]);
 equal(aggregateCompositionSectors(aggregateComposition([suffixEntry]).dividends,[],{valueSectors:true}).map(sector=>sector.name),['Banken','Energie','Erstversicherer'],'Country and region suffixes are removed from Value sector names');
+
+const policyPosition = ticker => policyGroup.positions.find(position=>position.ticker===ticker);
+equal(compositionSectorName(policyPosition('NVDA')),'Semiconducter','A Growth position retains its configured sector');
+equal(compositionSectorName(policyPosition('NVDA'),true),'Technologie','A Value position shares the same sector policy as the aggregate');
+equal(compositionSectorName(policyPosition('D05.SI'),true),'Banken','An individual DBS position resolves as banking in Value');
+equal(compositionSectorName({stock:{cluster:'　Ｂｉｇ　Ｔｅｃｈ　'}}),'Big Tech','A Growth sector name uses the shared normalization');
+equal(compositionSectorName(null),'Sonstige','Missing sector data stays explicitly unassigned');
+equal(browser.window.compositionSectorName(policyPosition('D05.SI'),true),'Banken','Browser and CommonJS use the same position classification');
+
+const sectorForPosition = position => position.ticker==='B' ? '  ' : '　Ｂａｎｋｅｎ　';
+const groupedByCallback=aggregateCompositionSectors(composition.growth,['Sonstige','Banken USA'],{valueSectors:true,sectorForPosition});
+equal(groupedByCallback.map(sector=>sector.name),['Sonstige','Banken'],'Callback sector labels are normalized and use the existing configured order');
+equal(groupedByCallback.map(sector=>sector.companyCount),[1,2],'Grouping a custom classification counts each security once');
+near(groupedByCallback[0].allocationPct,10,'Blank custom labels count toward Sonstige');
+near(groupedByCallback[1].allocationPct,90,'Custom sector allocation uses the same full portfolio market value');
+near(groupedByCallback.reduce((sum,sector)=>sum+sector.allocationPct,0),100,'Custom sector weights reconcile to 100%');
 
 const countries={A:'USA',B:'Deutschland',C:'USA','ALV.DE':'Deutschland','D05.SI':'Singapur',O:'USA'};
 const resolverCalls=[];
