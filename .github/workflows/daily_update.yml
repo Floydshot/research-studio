@@ -126,7 +126,11 @@ jobs:
           batch = data.get('refresh_batch')
           if not isinstance(batch, dict) or batch.get('version') != 1 or batch.get('id') != batch.get('started_at'):
               raise SystemExit('Cannot stage refresh status without a valid shared batch')
-          Path('_site/refresh-status.json').write_text(json.dumps({'refresh_batch': batch}, ensure_ascii=False, allow_nan=False) + '\n', encoding='utf-8')
+          status = {'refresh_batch': batch}
+          repairs = data.get('refresh_repairs')
+          if isinstance(repairs, dict) and repairs.get('version') == 1 and isinstance(repairs.get('unresolved'), list):
+              status['refresh_repairs'] = {'version': 1, 'unresolved': repairs['unresolved']}
+          Path('_site/refresh-status.json').write_text(json.dumps(status, ensure_ascii=False, allow_nan=False) + '\n', encoding='utf-8')
           PY
           touch _site/.nojekyll
 
