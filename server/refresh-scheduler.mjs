@@ -136,8 +136,12 @@ function classifyFailedRunData(payload, latest, window, now) {
 }
 
 async function failedRunPublication(published, latest, window, now, fetchFn) {
+  // The compact status document is staged from the same data as the full
+  // feed. Use it when it proves this run's outcome, even if the full feed lags.
+  const status = published?.refresh_repairs ? classifyFailedRunData(published, latest, window, now) : null;
+  if (status !== null) return status;
   let full;
-  try { full = published?.refresh_repairs ? published : await readPublishedBatch(fetchFn, now, true); }
+  try { full = await readPublishedBatch(fetchFn, now, true); }
   catch (_) { /* A committed copy can confirm why the run failed. */ }
   if (refreshBatchIsCurrent(full, window, now)) return 'complete';
   const pages = classifyFailedRunData(full, latest, window, now);
