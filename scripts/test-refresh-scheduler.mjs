@@ -256,11 +256,18 @@ eq(f.state.posts.length, 2);
 
 const rawFetches = f => f.state.requests.filter(request => new URL(request.url).hostname === 'raw.githubusercontent.com').length;
 f = await afterSecondMorningFailure();
+f.state.payload = structuredClone(f.state.fullPayload);
+f.state.fullFeedStatus = 503;
+eq((await f.run()).outcome, 'deferred_yahoo_history', 'current status proof preserves the after-open retry while the full feed is unavailable');
+eq(fullFetches(), 0, 'compact status proof avoids reading the full dataset');
+eq(rawFetches(f), 0);
+
+f = await afterSecondMorningFailure();
 const firstBatch = batch().refresh_batch;
 firstBatch.status = 'partial';
 firstBatch.stock_counts = { live: 52, partial: 2 };
 Object.assign(firstBatch.providers.yahoo, { status: 'partial', complete_stock_count: 52 });
-f.state.payload = { refresh_batch: firstBatch };
+f.state.payload = { refresh_batch: firstBatch, refresh_repairs: structuredClone(f.state.fullPayload.refresh_repairs) };
 eq((await f.run()).outcome, 'deferred_yahoo_history', 'lagging status sidecar cannot mask failed run proof in full Pages data');
 eq(rawFetches(f), 0);
 
