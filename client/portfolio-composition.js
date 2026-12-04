@@ -157,15 +157,22 @@ function valueCompositionSector(cluster, ticker='') {
   return sector || 'Sonstige';
 }
 
+function compositionSectorName(position, valueSectors=false) {
+  return valueSectors ? valueCompositionSector(position?.stock?.cluster,position?.ticker)
+    : compositionLabel(position?.stock?.cluster)||'Sonstige';
+}
+
 function aggregateCompositionSectors(group, preferredOrder=[], options={}) {
   const valueSectors=options?.valueSectors===true;
   const preferred=Array.isArray(preferredOrder)&&valueSectors ? preferredOrder.flatMap(raw=>{
     const name=compositionLabel(raw);
     return !name ? [] : name==='Asien & Japan Finanzen' ? ['Banken','Erstversicherer','Finanzen'] : [valueCompositionSector(name)];
   }) : preferredOrder;
-  return compositionBreakdown(group, position=>valueSectors
-    ? valueCompositionSector(position.stock?.cluster,position.ticker)
-    : compositionLabel(position.stock?.cluster)||'Sonstige',preferred);
+  const sectorForPosition = options?.sectorForPosition;
+  const labelForPosition = typeof sectorForPosition === 'function'
+    ? position=>compositionLabel(sectorForPosition(position))||'Sonstige'
+    : position=>compositionSectorName(position,valueSectors);
+  return compositionBreakdown(group,labelForPosition,preferred);
 }
 
 function aggregateCompositionCountries(group, countryResolver) {
@@ -181,5 +188,6 @@ if (typeof window !== 'undefined') {
   window.aggregateComposition=aggregateComposition;
   window.aggregateCompositionSectors=aggregateCompositionSectors;
   window.aggregateCompositionCountries=aggregateCompositionCountries;
+  window.compositionSectorName=compositionSectorName;
 }
-if (typeof module !== 'undefined') module.exports={aggregateComposition,aggregateCompositionSectors,aggregateCompositionCountries};
+if (typeof module !== 'undefined') module.exports={aggregateComposition,aggregateCompositionSectors,aggregateCompositionCountries,compositionSectorName};
