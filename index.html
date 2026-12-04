@@ -167,11 +167,10 @@
     .fg-needle { stroke: var(--text); stroke-width: 2; stroke-linecap: round; fill: var(--text); }
     .fg-score { fill: var(--text); font-size: 35px; font-weight: 600; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
     .fg-rating { fill: var(--muted); font-size: 11px; font-weight: 500; }
-    .fg-scale { fill: var(--faint); font-size: 8px; font-variant-numeric: tabular-nums; }
-    .fg-history { margin: 0; display: grid; gap: 5px; min-width: 0; }
-    .fg-history > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 18px; }
+    .fg-history { margin: 0; display: grid; grid-template-columns: repeat(3,max-content); gap: 5px; min-width: 0; }
+    .fg-history > div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; min-height: 18px; }
     .fg-history dt { font-size: 9px; color: var(--faint); white-space: nowrap; }
-    .fg-history dd { margin: 0; display: flex; justify-content: flex-end; align-items: center; gap: 7px; min-width: 0; }
+    .fg-history dd { margin: 0; display: grid; grid-column: span 2; grid-template-columns: subgrid; align-items: center; min-width: 0; }
     .fg-history-rating { color: var(--muted); font-size: 9px; white-space: nowrap; }
     .fg-history-score { min-width: 25px; text-align: center; font-size: 10px; line-height: 22px; font-weight: 600; font-variant-numeric: tabular-nums; border-radius: 50%; color: var(--text); background: var(--fg-inactive); }
     .fg-history-score[data-zone="0"] { color: #44222a; background: var(--fg-extreme-fear); }
@@ -182,7 +181,7 @@
     .fg-meta { margin: -2px 0 0; color: var(--faint); font-size: 9px; line-height: 1.4; }
     .fear-greed[data-status=previous] .fg-meta { color: var(--amber); }
     @media(max-width:850px) { .page-heading { grid-template-columns: minmax(0,1fr); gap: 16px; } .page-title { grid-column: 1; grid-row: 1; } .fear-greed { grid-column: 1; grid-row: 2; justify-self: end; } }
-    @media(max-width:700px) { .page-heading { grid-template-columns: minmax(0,1fr); gap: 18px; } .page-title { grid-column: 1; grid-row: 1; } .fear-greed { grid-column: 1; grid-row: 2; } .fg-content { grid-template-columns: minmax(0,1.08fr) minmax(0,1fr); gap: 12px; } .fg-history { gap: 5px; } .fg-history > div { gap: 6px; } .fg-history dt,.fg-history-rating { font-size: 8px; } .fg-history dd { gap: 5px; } .fg-history-score { min-width: 22px; font-size: 9px; line-height: 21px; } .fg-heading { font-size: 11px; } .fg-meta { font-size: 8px; margin-top: 0; } }
+    @media(max-width:700px) { .page-heading { grid-template-columns: minmax(0,1fr); gap: 18px; } .page-title { grid-column: 1; grid-row: 1; } .fear-greed { grid-column: 1; grid-row: 2; } .fg-content { grid-template-columns: minmax(0,1.08fr) minmax(138px,1fr); gap: 12px; } .fg-history dt,.fg-history-rating { font-size: 8px; } .fg-history-score { min-width: 22px; font-size: 9px; line-height: 21px; } .fg-heading { font-size: 11px; } .fg-meta { font-size: 8px; margin-top: 0; } }
     @media(max-width:700px) {
       .topbar { display: grid; grid-template-columns: minmax(0,1fr) auto; height: auto; min-height: 64px; padding: 12px 0; gap: 12px; }
       .topbar > .brand { grid-column: 1; grid-row: 1; min-width: 0; }
@@ -192,7 +191,6 @@
       .header-actions .update-copy { text-align: left; }
       .header-actions .timestamp { font-size: 9px; white-space: normal; overflow-wrap: anywhere; }
     }
-    @media(max-width:370px) { .fg-history-rating { display: none; } .fg-content { grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); gap: 10px; } .fg-history dt { font-size: 9px; } }
 
 
     .studio-toggle { display: inline-grid; place-items: center; align-self: center; flex: none; width: 31px; height: 31px; padding: 0; border: 0; background: transparent; color: var(--muted); }
@@ -580,7 +578,10 @@
 </style>
 <style id="overview-holdings-layout">
   .overview-holdings{margin-top:22px;padding:18px 20px 20px;background:var(--surface);border-radius:8px;min-width:0}
-  .overview-holdings-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px}
+  .overview-holdings-head{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px 16px}
+  .overview-holdings-controls{display:grid;justify-items:end;gap:9px;max-width:100%;margin-left:auto}
+  .overview-holdings-controls[hidden]{display:none}
+  .overview-holdings-controls .future-check{margin:0;gap:6px}
   .overview-holdings-select{max-width:min(100%,240px);height:32px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font-size:11px}
   .overview-holdings-plot{position:relative;margin:14px auto 0;container-type:inline-size}
   .overview-holdings-plot svg{display:block;width:100%;height:auto}
@@ -588,6 +589,15 @@
   .overview-holdings-segment{cursor:pointer;transition:opacity .15s,filter .15s}
   .overview-holdings-segment:hover,.overview-holdings-segment:focus-visible{filter:brightness(.86)}
   .overview-holdings-plot.has-selection .overview-holdings-segment[aria-pressed=false]{opacity:.35}
+  .overview-holdings-xray-overlay{position:absolute;inset:0;pointer-events:none}
+  .overview-holdings-xray-list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+  .overview-holdings-xray-list:empty,.overview-holdings-xray-list[hidden]{display:none}
+  .overview-holdings-xray-badge{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 9px;background:var(--position-color);border:1px solid var(--surface);border-radius:999px;color:#17212f;font:inherit;font-size:11px;line-height:1.2;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+  .overview-holdings-xray-overlay .overview-holdings-xray-badge{position:absolute;width:max-content;white-space:nowrap;pointer-events:auto}
+  .overview-holdings-xray-badge strong{flex:none;font-variant-numeric:tabular-nums}
+  .overview-holdings-xray-badge[aria-pressed=true]{border-color:#17212f}
+  .overview-holdings-xray-badge:hover{filter:brightness(.93)}
+  .overview-holdings-xray-badge:focus-visible{outline:2px solid var(--text);outline-offset:2px}
   .overview-holdings-readout{position:absolute;inset:auto 15% 11%;max-width:680px;margin-inline:auto;pointer-events:none}
   .overview-holdings-amount{text-align:center;font-size:clamp(20px,7cqi,76px);font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1.04;overflow-wrap:anywhere}
   .overview-holdings-details{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;margin:clamp(6px,1.3cqi,16px) auto 0;max-width:440px;padding-top:clamp(5px,1cqi,12px);border-top:1px solid var(--line-soft);font-size:clamp(11px,2.1cqi,19px);line-height:1.25}
@@ -692,7 +702,6 @@
               <path id="fg-needle" class="fg-needle" style="display:none" aria-hidden="true"/>
               <text id="fg-score" class="fg-score" x="113" y="82" text-anchor="middle" aria-hidden="true">—</text>
               <text id="fg-rating" class="fg-rating" x="113" y="102" text-anchor="middle" aria-hidden="true">Nicht verfügbar</text>
-              <g class="fg-scale" aria-hidden="true"><text x="12" y="121">0</text><text x="113" y="9" text-anchor="middle">50</text><text x="214" y="121" text-anchor="end">100</text></g>
             </svg>
             <dl class="fg-history" aria-label="Historische Vergleichswerte">
               <div><dt>Previous close</dt><dd><span id="fg-previous_close-rating" class="fg-history-rating">—</span><span id="fg-previous_close-score" class="fg-history-score">—</span></dd></div>
@@ -2947,7 +2956,7 @@ const PortfolioInput = (() => {
       renderHoldingsChart($('future-holdings'),holdings);
     }
 
-        const overviewState={charts:[],request:0};
+        const overviewState={charts:[],request:0,xRay:false};
     function resetProjectView() {
       for(const id of ['returns-head','returns-body'])$(id).replaceChildren();
       window.StockRequests?.reset();
@@ -2961,8 +2970,11 @@ const PortfolioInput = (() => {
       for(const chart of [futureStudio.chart,futureStudio.dividendChart,state.chart,...overviewState.charts])if(chart)chart.destroy();
       futureStudio.chart=null;futureStudio.dividendChart=null;state.chart=null;overviewState.charts=[];
       for(const id of ['summary','cards','future-cards','future-year-body','future-chart-fallback','future-dividends-fallback','overview-summary','overview-depots','overview-composition','overview-year-body','overview-chart-fallback','overview-dividends-fallback','overview-rate','future-catalog-results','future-catalog-status','announcer','section-info-title','section-info-copy','future-error','overview-error','future-method-copy','future-allocation-note','future-chart-caption','future-initial-rates','future-estimate-note','future-extreme-note','future-payout-summary','future-selection-copy','future-input-preview'])$(id)?.replaceChildren();
-      $('overview-holdings').replaceChildren();
-      $('future-holdings').replaceChildren();
+      for (const id of ['overview-holdings','future-holdings']) {
+        const root = $(id);
+        overviewState.holdingsObservers?.get(root)?.disconnect();
+        root.replaceChildren();
+      }
       for(const id of ['future-initial','future-monthly','future-rate','future-growth-manual','future-input-text','future-catalog-search'])if($(id))$(id).value='';
       for(const dialog of document.querySelectorAll('dialog[open]:not(#project-login-dialog)'))dialog.close();
       $('app').hidden=true;$('loading').hidden=true;
@@ -3134,17 +3146,57 @@ const PortfolioInput = (() => {
       }
       overviewSectorComposition(composition,root);
     }
+    function placeHoldingsLabels(plot,overlay,list,segments) {
+      const {width,height} = plot.getBoundingClientRect();
+      if (!width || !height) return;
+      const active = document.activeElement;
+      const labels = [...segments.values()];
+      overlay.replaceChildren(...labels.map(({badge})=>badge));
+      const sizes = labels.map(({badge})=>badge.getBoundingClientRect());
+      // Keep the value and selected company clear, even when its name wraps on mobile.
+      const occupied = [{left:width*.15,top:height*.50,width:width*.70,height:height*.50}];
+      const overlaps = (a,b) => a.left < b.left+b.width+4 && a.left+a.width+4 > b.left
+        && a.top < b.top+b.height+4 && a.top+a.height+4 > b.top;
+      labels.forEach(({badge,anchors},index)=>{
+        const size = sizes[index];
+        // On wider charts, try the inside and outside edges of the same slice.
+        const candidates = width >= 700 ? anchors : anchors.slice(0,1);
+        const box = candidates.map(([x,y])=>({
+          left:Math.max(2,Math.min(width-size.width-2,x*width/1000-size.width/2)),
+          top:Math.max(2,Math.min(height-size.height-2,y*height/510-size.height/2)),
+          width:size.width,height:size.height
+        })).find(candidate=>!occupied.some(other=>overlaps(candidate,other)));
+        if (!box || size.width > width-4 || badge.scrollWidth > badge.clientWidth) {
+          list.append(badge);
+        } else {
+          badge.style.left = box.left+'px';
+          badge.style.top = box.top+'px';
+          occupied.push(box);
+        }
+      });
+      if (active && (overlay.contains(active) || list.contains(active))) active.focus({preventScroll:true});
+    }
     function renderHoldingsChart(root,holdings) {
+      const observers = overviewState.holdingsObservers ??= new WeakMap();
+      observers.get(root)?.disconnect();
       const head = el('div','overview-holdings-head');
       const heading = el('h2','overview-title','Positionen');
       heading.id = root.id+'-title';
+      const controls = el('div','overview-holdings-controls');
       const selector = el('select','overview-holdings-select');
       selector.setAttribute('aria-label','Position im Halbkreis auswählen');
       const all = el('option','','Alle Positionen');
       all.value = '';
       selector.append(all);
-      selector.hidden = !holdings.positions.length;
-      head.append(heading,selector);
+      const xRayLabel = el('label','future-check');
+      const xRayToggle = el('input','future-reinvest-switch');
+      xRayToggle.type = 'checkbox';
+      xRayToggle.setAttribute('role','switch');
+      xRayToggle.checked = overviewState.xRay;
+      xRayLabel.append(xRayToggle,document.createTextNode('X Ray'));
+      controls.append(selector,xRayLabel);
+      controls.hidden = !holdings.positions.length;
+      head.append(heading,controls);
 
       const plot = el('div','overview-holdings-plot');
       const svgNamespace = 'http://www.w3.org/2000/svg';
@@ -3153,7 +3205,8 @@ const PortfolioInput = (() => {
       svg.setAttribute('role','group');
       svg.setAttribute('aria-label','Anteil jeder Position am aktuellen Depotwert');
       // Segment angles remain proportional even when a holding is too small to tap.
-      const point = (radius,angle) => [500 + radius * Math.cos(angle),500 + radius * Math.sin(angle)].join(' ');
+      const coordinates = (radius,angle) => [500 + radius * Math.cos(angle),500 + radius * Math.sin(angle)];
+      const point = (radius,angle) => coordinates(radius,angle).join(' ');
       const path = (from,to) => 'M '+point(488,from)+' A 488 488 0 0 1 '+point(488,to)
         +' L '+point(409,to)+' A 409 409 0 0 0 '+point(409,from)+' Z';
       const track = document.createElementNS(svgNamespace,'path');
@@ -3169,8 +3222,13 @@ const PortfolioInput = (() => {
       const identity = el('span','overview-holdings-identity'), allocation = el('span','overview-holdings-allocation');
       subtitle.append(identity,allocation);
       readout.append(amount,subtitle);
-      plot.append(svg,readout);
-      root.replaceChildren(head,plot);
+      const overlay = el('div','overview-holdings-xray-overlay');
+      const list = el('div','overview-holdings-xray-list');
+      xRayToggle.setAttribute('aria-controls',`${root.id}-xray-overlay ${root.id}-xray-list`);
+      overlay.id = `${root.id}-xray-overlay`;
+      list.id = `${root.id}-xray-list`;
+      plot.append(svg,readout,overlay);
+      root.replaceChildren(head,plot,list);
 
       const palette = ['#7d9ec9','#82b8ab','#ba9ace','#dda1b4','#ebbe88','#799eae','#a7bb86','#e5a292','#969ad0','#8fbccc','#cab38e','#b3a5cc'];
       const segments = new Map();
@@ -3180,7 +3238,10 @@ const PortfolioInput = (() => {
         selected = position?.ticker ?? '';
         selector.value = selected;
         plot.classList.toggle('has-selection',!!position);
-        for (const [key,{segment}] of segments) segment.setAttribute('aria-pressed',String(key===selected));
+        for (const [key,{segment,badge}] of segments) {
+          segment.setAttribute('aria-pressed',String(key===selected));
+          badge.setAttribute('aria-pressed',String(key===selected));
+        }
         amount.textContent = futureMoney(position?.value ?? holdings.totalValue,false);
         allocation.replaceChildren();
         if (position) {
@@ -3201,7 +3262,8 @@ const PortfolioInput = (() => {
         const gap = Math.min(.0035,(end-start)*.1);
         const segment = document.createElementNS(svgNamespace,'path');
         segment.setAttribute('d',path(start+gap,end-gap));
-        segment.setAttribute('fill',palette[index % palette.length]);
+        const color = palette[index % palette.length];
+        segment.setAttribute('fill',color);
         segment.setAttribute('class','overview-holdings-segment');
         segment.setAttribute('role','button');
         segment.setAttribute('tabindex','0');
@@ -3218,14 +3280,38 @@ const PortfolioInput = (() => {
         const option = el('option','',name+' · '+ticker);
         option.value = ticker;
         selector.append(option);
-        segments.set(ticker,{position,segment});
+        const badge = el('button','overview-holdings-xray-badge');
+        badge.type = 'button';
+        badge.style.setProperty('--position-color',color);
+        badge.append(el('strong','',futurePercent(allocationPct)),el('span','',name));
+        badge.addEventListener('click',event=>{event.stopPropagation();toggle();});
+        const anchors = [449,420,478].map(radius=>coordinates(radius,(start+end)/2));
+        segments.set(ticker,{position,segment,badge,anchors});
         svg.append(segment);
         start = end;
       });
       selector.addEventListener('change',()=>selectPosition(selector.value));
       plot.addEventListener('click',()=>selectPosition());
       plot.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();selectPosition();}});
+      const layoutLabels = () => placeHoldingsLabels(plot,overlay,list,segments);
+      const observer = new ResizeObserver(layoutLabels);
+      observers.set(root,observer);
+      function updateXRay() {
+        const enabled = xRayToggle.checked && segments.size > 0;
+        overlay.hidden = list.hidden = !enabled;
+        if (enabled) {
+          layoutLabels();
+          observer.observe(plot);
+        } else {
+          observer.disconnect();
+        }
+      }
+      xRayToggle.addEventListener('change',()=>{
+        overviewState.xRay = xRayToggle.checked;
+        updateXRay();
+      });
       selectPosition();
+      updateXRay();
     }
     function overviewCharts(result,years) {
       for(const chart of overviewState.charts)chart.destroy();overviewState.charts=[];
