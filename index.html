@@ -3094,7 +3094,8 @@ const PortfolioInput = (() => {
     }
     function overviewAllocationLegend(rows,title,colorFor) {
       const legend=el('ul','overview-sector-legend');legend.setAttribute('aria-label','Legende '+title);
-      for(const row of rows){const item=el('li'),swatch=el('span','overview-sector-swatch'),name=el('span','overview-sector-name',row.name),allocation=el('span','overview-sector-allocation',futurePercent(row.allocationPct));swatch.style.backgroundColor=colorFor(row.name);swatch.setAttribute('aria-hidden','true');item.append(swatch,name,allocation);legend.append(item);}
+      const byAllocation = rows.slice().sort((a,b)=>b.allocationPct-a.allocationPct);
+      for(const row of byAllocation){const item=el('li'),swatch=el('span','overview-sector-swatch'),name=el('span','overview-sector-name',row.name),allocation=el('span','overview-sector-allocation',futurePercent(row.allocationPct));swatch.style.backgroundColor=colorFor(row.name);swatch.setAttribute('aria-hidden','true');item.append(swatch,name,allocation);legend.append(item);}
       return legend;
     }
     function overviewValueCountries(group) {
