@@ -12,7 +12,7 @@
   <script defer src="./client/appearance.js"></script>
   <style>
     :root {
-      --paper: #f5efe3;
+      --paper: #fcfdff;
       --treehouse: #495a58;
       --accent: #efb69b;
       --gutter: clamp(24px, 5vw, 100px);
@@ -37,7 +37,7 @@
     }
 
     header { align-self: start; }
-    .tree { display: block; width: clamp(54px, 5vw, 78px); height: auto; color: #fff; }
+    .tree { display: block; width: clamp(54px, 5vw, 78px); height: auto; color: var(--paper); }
     main { min-width: 0; position: relative; top: clamp(-16px, -1.2vh, -8px); }
     h1 {
       margin: 0;
@@ -100,9 +100,9 @@
     .landing-login::backdrop { background:#0006; }
     .landing-login h2 { margin:0 0 16px; }
     .landing-login label, .landing-login input { display:block; width:100%; }
-    .landing-login input { margin:4px 0 12px; padding:8px; font:inherit; }
+    .landing-login input { margin:4px 0 12px; padding:8px; font:inherit; color:inherit; }
     .landing-login-actions { display:flex; justify-content:flex-end; gap:8px; }
-    .landing-login button { padding:8px 12px; font:inherit; cursor:pointer; }
+    .landing-login button { padding:8px 12px; font:inherit; color:inherit; cursor:pointer; }
     #landing-login-error { color:var(--accent); }
 
     @media (max-width: 600px) {
