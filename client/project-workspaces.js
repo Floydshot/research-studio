@@ -1,11 +1,7 @@
 (function () {
   'use strict';
 
-  const PROJECTS = Object.freeze({
-    open: Object.freeze({ label: 'Open Projects', emoji: '🌐' }),
-    floyd: Object.freeze({ label: 'Floyd Projects', emoji: '🏛️' }),
-    ts: Object.freeze({ label: 'TS Projects', emoji: '🏛️' })
-  });
+  const PROJECTS = new Set(['open', 'floyd', 'ts']);
   const $ = id => document.getElementById(id);
   let config = null, project = 'open', unlocked = true, revision = null;
   let phase = 'idle', epoch = 0, selection = 0, controller = null;
@@ -39,15 +35,6 @@
     if (dialog.open) dialog.close();
   }
   function updateIdentity() {
-    const item = PROJECTS[project];
-    $('project-menu-label').textContent = item.label;
-    $('project-menu-emoji').textContent = item.emoji;
-    $('project-menu-toggle').setAttribute('aria-label', item.label + ' auswählen');
-    $('project-menu-toggle').disabled = loggingOut;
-    for (const button of $('project-menu').querySelectorAll('[role="menuitem"]:not([hidden])')) {
-      if (button.dataset.project === project) button.setAttribute('aria-current', 'true');
-      else button.removeAttribute('aria-current');
-    }
     $('project-cloud-controls').hidden = true;
     $('project-logout').hidden = true;
     $('project-logout').disabled = loggingOut;
@@ -113,21 +100,9 @@
     unlocked = true; hideLogin(); setPhase('saved');
     return true;
   }
-  function closeMenu(returnFocus = false) {
-    $('project-menu').hidden = true;
-    $('project-menu-toggle').setAttribute('aria-expanded', 'false');
-    if (returnFocus) $('project-menu-toggle').focus();
-  }
-  function openMenu(last = false) {
-    $('project-menu').hidden = false;
-    $('project-menu-toggle').setAttribute('aria-expanded', 'true');
-    const items = [...$('project-menu').querySelectorAll('[role="menuitem"]:not([hidden])')];
-    (last ? items.at(-1) : items.find(item => item.dataset.project === project) || items[0]).focus();
-  }
   function showLogin(id, message = '') {
     if (!isPrivate(id) || project !== id || unlocked) return;
     dialogProject = id; clearPassword(); setLoginError(message);
-    $('project-login-title').textContent = PROJECTS[id].label;
     $('project-login-submit').disabled = false;
     $('project-login-submit').textContent = 'Öffnen';
     const dialog = $('project-login-dialog');
@@ -135,9 +110,8 @@
     $('project-login-username').focus();
   }
   async function select(id) {
-    if (!Object.prototype.hasOwnProperty.call(PROJECTS, id)) throw workspaceError('project');
+    if (!PROJECTS.has(id)) throw workspaceError('project');
     if (loggingOut) return false;
-    closeMenu();
     if (id === project && unlocked) return true;
     const ticket = ++selection;
     if (isPrivate() && unlocked) {
@@ -153,7 +127,7 @@
     if (!isCurrent(token, id)) return false;
     if (id === 'open') {
       await config.onActivate('open', null);
-      if (isCurrent(token, id)) { setPhase('idle'); $('project-menu-toggle').focus(); }
+      if (isCurrent(token, id)) { setPhase('idle'); $('project-home')?.focus(); }
       return true;
     }
     if (loginRequired.has(id)) { setPhase('locked'); showLogin(id); return false; }
@@ -294,20 +268,9 @@
   async function init(options) {
     if (initialized) return api;
     if (!options || typeof options.getSettings !== 'function' || typeof options.onActivate !== 'function' || typeof options.onLock !== 'function') throw workspaceError('configuration');
-    const required = ['project-menu-toggle', 'project-menu-label', 'project-menu-emoji', 'project-menu', 'project-cloud-controls', 'project-sync-status', 'project-logout', 'project-sync-banner', 'project-sync-message', 'project-sync-reload', 'project-sync-retry', 'project-login-dialog', 'project-login-form', 'project-login-title', 'project-login-username', 'project-login-password', 'project-login-error', 'project-login-submit', 'project-login-cancel'];
+    const required = ['project-cloud-controls', 'project-sync-status', 'project-logout', 'project-sync-banner', 'project-sync-message', 'project-sync-reload', 'project-sync-retry', 'project-login-dialog', 'project-login-form', 'project-login-title', 'project-login-username', 'project-login-password', 'project-login-error', 'project-login-submit', 'project-login-cancel'];
     if (required.some(id => !$(id))) throw workspaceError('markup');
     config = options; initialized = true;
-    $('project-menu-toggle').addEventListener('click', () => $('project-menu').hidden ? openMenu() : closeMenu());
-    $('project-menu-toggle').addEventListener('keydown', event => { if (['ArrowDown', 'ArrowUp'].includes(event.key)) { event.preventDefault(); openMenu(event.key === 'ArrowUp'); } });
-    $('project-menu').addEventListener('click', event => { const item = event.target.closest('[data-project]'); if (item) select(item.dataset.project).catch(() => {}); });
-    $('project-menu').addEventListener('keydown', event => {
-      const items = [...$('project-menu').querySelectorAll('[role="menuitem"]:not([hidden])')], index = items.indexOf(document.activeElement);
-      if (event.key === 'Escape') { event.preventDefault(); closeMenu(true); }
-      else if (event.key === 'Tab') closeMenu();
-      else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) { event.preventDefault(); const target = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : (index + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; items[target].focus(); }
-      else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) { const item = items.find(button => (PROJECTS[button.dataset.project]?.label||button.textContent.trim()).toLocaleLowerCase().startsWith(event.key.toLocaleLowerCase())); if (item) item.focus(); }
-    });
-    document.addEventListener('pointerdown', event => { if (!event.target.closest('.project-picker')) closeMenu(); });
     $('project-login-form').addEventListener('submit', login);
     $('project-login-cancel').addEventListener('click', cancelLogin);
     $('project-login-dialog').addEventListener('cancel', event => { event.preventDefault(); cancelLogin(); });
