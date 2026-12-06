@@ -476,11 +476,7 @@
   body>.shell>.topbar{flex-shrink:0}
   body>.shell>main{flex:1 0 auto;min-width:0}
   #research-footer{padding-bottom:0}
-  .site-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none;margin:40px 0 0;padding:0 0 24px;color:var(--faint);font-size:10px;line-height:1.5;text-align:right}
-  .site-footer-home{display:grid;align-items:center;min-width:44px;min-height:44px;border-radius:4px;color:var(--accent-copy-blue,var(--text))}
-  .site-footer-home svg{display:block;width:24px;height:27px}
-  .site-footer-home:hover{color:var(--text)}
-  .site-footer-home:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+  .site-footer{display:flex;align-items:center;justify-content:flex-end;gap:16px;flex:none;margin:40px 0 0;padding:0 0 24px;color:var(--faint);font-size:10px;line-height:1.5;text-align:right}
 </style>
 <style>
   body[data-studio="research"] #summary,
@@ -649,9 +645,7 @@
   <style>
     body[data-private-project] .header-actions .appearance-controls,
     body[data-private-project] #reload { display:none; }
-    body[data-private-project] .site-footer-home { display:none; }
     .project-identity { display:inline-flex; align-items:center; gap:10px; min-width:0; max-width:100%; }
-    body[data-private-project] .site-footer { justify-content:flex-end; padding-top:14px; }
     .project-identity a { display:grid; place-items:center; flex:none; width:40px; height:40px; color:var(--text); border-radius:4px; }
     .project-identity a:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
     .project-identity svg { width:32px; height:auto; }
@@ -841,7 +835,7 @@
   <div id="overview-depots" class="overview-depots"></div>
   <section class="chart-panel overview-chart-panel" aria-labelledby="overview-chart-title"><div class="panel-top"><h2 id="overview-chart-title" class="overview-title">Entwicklung der Depots</h2><span id="overview-rate" class="future-rate-pill"></span></div><p id="overview-error" class="overview-error" role="status" hidden></p><div id="overview-chart-wrap" class="overview-chart-wrap"><div id="overview-chart-inner" class="overview-chart-inner"><canvas id="overview-chart" role="img" aria-label="Modellierter Gesamtwert der eingeschlossenen Depots nach Jahren."></canvas></div></div><div id="overview-chart-fallback" class="future-chart-fallback" hidden></div>
     <section id="overview-dividends-panel" class="overview-dividends-panel" aria-labelledby="overview-dividends-title"><h3 id="overview-dividends-title" class="overview-title">Dividenden pro Jahr (netto)</h3><div id="overview-dividends-wrap" class="overview-chart-wrap"><div id="overview-dividends-inner" class="overview-chart-inner"><canvas id="overview-dividends-chart" role="img" aria-label="Jährliche Netto-Dividenden der eingeschlossenen Dividenden-Depots, nach Startkapital, Einzahlungen und Wiederanlage aufgeteilt."></canvas></div></div><div id="overview-dividends-fallback" class="future-chart-fallback" hidden></div></section>
-    <section class="future-year-details" aria-labelledby="overview-year-title"><h3 id="overview-year-title" class="overview-title">Jahreswerte</h3><div class="future-year-scroll"><table class="future-year-table"><caption class="sr-only">Depotwert und Einzahlungen der eingeschlossenen Depots sowie erwirtschaftete Bruttodividenden und tatsächlich ausgezahlte Nettodividenden.</caption><thead><tr><th scope="col">Jahr</th><th scope="col">Depotwert</th><th scope="col">Einzahlung</th><th scope="col">Dividenden im Jahr (brutto)</th><th scope="col">Auszahlung im Jahr (netto)</th><th scope="col" title="Jährliche Netto-Auszahlung geteilt durch zwölf.">Ø Auszahlung pro Monat (netto)</th></tr></thead><tbody id="overview-year-body"></tbody></table></div></section>
+    <section class="future-year-details" aria-labelledby="overview-year-title"><h3 id="overview-year-title" class="overview-title">Jahreswerte</h3><div class="future-year-scroll"><table class="future-year-table" role="table"><caption class="sr-only">Depotwert und Einzahlungen der eingeschlossenen Depots sowie erwirtschaftete Bruttodividenden und tatsächlich ausgezahlte Nettodividenden.</caption><thead><tr><th scope="col">Jahr</th><th scope="col">Depotwert</th><th scope="col">Einzahlung</th><th scope="col">Dividenden im Jahr (brutto)</th><th scope="col">Auszahlung im Jahr (netto)</th><th scope="col" title="Jährliche Netto-Auszahlung geteilt durch zwölf.">Ø Auszahlung pro Monat (netto)</th></tr></thead><tbody id="overview-year-body"></tbody></table></div></section>
   </section>
   <section id="overview-composition" class="overview-composition" aria-label="Zusammensetzung der Depots"></section>
   <section id="overview-holdings" class="overview-holdings" aria-labelledby="overview-holdings-title"></section>
@@ -852,12 +846,6 @@
       <p id="announcer" class="sr-only" aria-live="polite"></p>
     </main>
     <footer class="site-footer">
-      <a class="site-footer-home" href="./" aria-label="Zur Treehouse-Capital-Startseite">
-        <svg viewBox="0 0 43 48" fill="none" aria-hidden="true">
-          <path d="M21 45V33m0-29c-3 7-6 10-10 14h6c-3 5-7 9-12 13h8l-9 6h34l-8-6h8c-5-4-10-9-13-13h6C27 14 24 10 21 4Z"
-                stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </a>
       <span>@Treehouse Capital 2026</span>
     </footer>
   </div>
@@ -2966,7 +2954,10 @@ const PortfolioInput = (() => {
       return {type:'linear',min:0,max:settings.years+.5,offset:false,stacked:dividends,
         afterBuildTicks:scale=>{scale.ticks=Array.from({length:settings.years+1},(_,value)=>({value}));},
         title:{display:false},grid:{display:true,drawOnChartArea:false,drawTicks:true,tickLength:4,offset:false,color:color('--line')},border:{color:color('--line')},
-        ticks:{color:color('--muted'),stepSize:1,autoSkip:false,minRotation:0,maxRotation:0,font:{size:9},callback:value=>String(value)}};
+        ticks:{color:color('--muted'),stepSize:1,autoSkip:false,minRotation:0,maxRotation:0,font:{size:9},callback(value){
+          const stride = Math.max(1, Math.ceil(settings.years * 22 / Math.max(1, this.width)));
+          return value === settings.years || value % stride === 0 ? String(value) : '';
+        }}};
     }
     function futurePortfolioAxis(initial,values) {
       const start=Number.isFinite(initial)?initial:0;
@@ -3085,6 +3076,16 @@ const PortfolioInput = (() => {
       const startCash = result?.series?.[month - 12]?.cash;
       return Number.isFinite(endCash) && Number.isFinite(startCash) ? Math.max(0, endCash - startCash) : null;
     }
+    function appendAnnualValues(row, header, values) {
+      row.setAttribute('role', 'row');
+      row.firstElementChild.setAttribute('role', 'rowheader');
+      values.forEach((value, index) => {
+        const cell = el('td', '', value);
+        cell.setAttribute('role', 'cell');
+        cell.dataset.label = header.cells[index + 1].textContent;
+        row.append(cell);
+      });
+    }
     function futureYearTable(result, settings, retirement) {
       const body=$('future-year-body'),note=$('future-year-note'),table=body.closest('table'),dividends=futureUsesDividends();body.replaceChildren();
       $('future-year-mode').hidden = !dividends || !settings.reinvest || !result || Boolean(result.error);
@@ -3098,7 +3099,7 @@ const PortfolioInput = (() => {
         const netPayout=dividends?futureAnnualNetPayout(result,year):null;
         const monthlyPayout=netPayout===null?null:netPayout/12;
         const values=retirement?[futureMoney(row.portfolio),futureMoney(paidIn,false),futureMoney(row.annualStateAllowance,false),futureMoney(annualGain-row.annualStateAllowance,false)]:dividends?[futureMoney(row.portfolio),futureMoney(row.last12MonthsDividends,false),futureMoney(netPayout,false),futureMoney(monthlyPayout,false)]:[futureMoney(row.portfolio),futureMoney(paidIn,false),futureMoney(annualGain,false)];
-        const tr=el('tr'),label=el('th','','Jahr '+year);label.scope='row';tr.append(label);for(const value of values)tr.append(el('td','',value));body.append(tr);}
+        const tr=el('tr'),label=el('th','','Jahr '+year);label.scope='row';tr.append(label);appendAnnualValues(tr,header,values);body.append(tr);}
     }
     function futureMethod(rows, settings) {
       const root=$('future-method-copy');root.replaceChildren();
@@ -3167,7 +3168,8 @@ const PortfolioInput = (() => {
       renderHoldingsChart($('future-holdings'),holdings,{order:portfolio().cluster_order,valueSectors:futureModelsDividends()});
     }
 
-    const overviewState={charts:[],request:0,xRay:true,holdingsBySector:false,sectorXRay:{growth:true,dividends:true}};
+    const defaultXRay = !window.matchMedia('(max-width:700px)').matches;
+    const overviewState={charts:[],request:0,xRay:defaultXRay,holdingsBySector:false,sectorXRay:{growth:defaultXRay,dividends:defaultXRay}};
     function resetProjectView() {
       for(const id of ['returns-head','returns-body'])$(id).replaceChildren();
       window.StockRequests?.reset();
@@ -3215,7 +3217,13 @@ const PortfolioInput = (() => {
         initialProject:new URLSearchParams(location.search).get('project'),
         getSettings:projectSettingsSnapshot,
         onLock:id=>{resetProjectView();syncProjectIdentity(id);},
-        onActivate:async(id,settings)=>{resetProjectView();syncProjectIdentity(id);window.ProjectAccount?.activate(id);loadFutureSettings(id==='open'?undefined:settings);state.projectReady=true;if(!projectDepotIds().includes(state.portfolio)){state.portfolio=projectDepotIds()[0]||'tech';if(!projectDepotIds().length&&window.ProjectWorkspaces.private){state.view='future';state.overview=true;}}syncStudioView();syncProjectPanels();if(state.data){$('app').hidden=false;renderFilters();render();}else $('loading').hidden=false;window.ProjectImport?.refresh();}
+        onActivate:async(id,settings)=>{
+          try {
+            const key = 'research-studio:last-private-project';
+            if (id === 'open') localStorage.removeItem(key);
+            else localStorage.setItem(key, id);
+          } catch (_) {}
+          resetProjectView();syncProjectIdentity(id);window.ProjectAccount?.activate(id);loadFutureSettings(id==='open'?undefined:settings);state.projectReady=true;if(!projectDepotIds().includes(state.portfolio)){state.portfolio=projectDepotIds()[0]||'tech';if(!projectDepotIds().length&&window.ProjectWorkspaces.private){state.view='future';state.overview=true;}}syncStudioView();syncProjectPanels();if(state.data){$('app').hidden=false;renderFilters();render();}else $('loading').hidden=false;window.ProjectImport?.refresh();}
       });
       window.ProjectImport?.init({applySettings:async(settings,context)=>{if(!context.isCurrent()||window.ProjectWorkspaces.id!=='floyd'||!state.projectReady)throw new Error('Bitte erneut anmelden.');window.ProjectRemoval?.reset();const current=projectSettingsSnapshot(),incoming={...settings,customDepots:current.customDepots,...(current.depotMeta?{depotMeta:current.depotMeta}:{})};for(const id of ['tech','value'])for(const key of ['removed','returnOverrides','includeInOverview','dividendProjection','dividendGrowthScenario','dividendGrowthPct','dividendCalculation','dividendReturnBasis'])if(!Object.prototype.hasOwnProperty.call(settings[id]||{},key)&&Object.prototype.hasOwnProperty.call(futureSettings(id),key))incoming[id]={...incoming[id],[key]:structuredClone(futureSettings(id)[key])};futureStudio.settings={};loadFutureSettings(incoming);state.overview=false;state.portfolio='tech';state.cluster='Alle';syncStudioView();renderFilters();render();saveFutureSettings();await window.ProjectWorkspaces.flush();}});
     }
@@ -3734,7 +3742,7 @@ const PortfolioInput = (() => {
         const netPayout = futureAnnualNetPayout(result, row.year);
         const monthlyPayout = netPayout === null ? null : netPayout / 12;
         const values = [row.portfolio, row.paidIn, ...(showAllowance ? [row.annualStateAllowance] : []), row.last12MonthsDividends, netPayout, monthlyPayout];
-        values.forEach((value, index) => tr.append(el('td','',futureMoney(value, index === 0))));
+        appendAnnualValues(tr,header,values.map((value, index) => futureMoney(value, index === 0)));
         body.append(tr);
       }
     }
