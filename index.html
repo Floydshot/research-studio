@@ -456,6 +456,9 @@
 <style id="uniform-position-cards">
   .cards{grid-auto-rows:1fr;align-items:stretch}
   .cards>:is(.stock-card,.future-card){align-self:stretch;min-width:0}
+  #cards{grid-auto-rows:auto;align-items:start}
+  #cards>.stock-card{align-self:start;min-height:var(--shopping-card-height,0px)}
+  #cards[data-measuring] .shopping-indicator-copy{display:none}
   .stock-cluster{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:14px}
   .stock-cluster-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .stock-card .stock-stale-status{flex:none;white-space:nowrap}
@@ -1144,6 +1147,7 @@
       }
       document.fonts.ready.then(() => {
         if (document.documentElement.dataset.font !== font) return;
+        sizeShoppingCards();
         for (const chart of [state.chart, futureStudio.chart, futureStudio.dividendChart, ...overviewState.charts]) {
           chart?.update('none');
         }
@@ -1613,6 +1617,24 @@
       const root = $('selection-label'); root.replaceChildren();
       if (state.selected) { const stock = state.visible.find(item => item.ticker === state.selected); if (stock) { root.append(el('span', '', stock.name + ' ausgewählt')); const clear = el('button', 'clear-selection', 'Aufheben'); clear.type = 'button'; clear.addEventListener('click', () => select(state.selected)); root.append(clear); } }
     }
+    function sizeShoppingCards() {
+      const grid = $('cards');
+      if (!grid.children.length || !grid.getClientRects().length) return;
+      grid.dataset.measuring = '';
+      grid.style.removeProperty('--shopping-card-height');
+      const height = Math.max(...Array.from(grid.children, card => card.getBoundingClientRect().height));
+      grid.style.setProperty('--shopping-card-height', height + 'px');
+      delete grid.dataset.measuring;
+    }
+    let shoppingGridWidth = null;
+    const shoppingGridObserver = new ResizeObserver(([entry]) => {
+      const width = entry.contentRect.width;
+      if (width === shoppingGridWidth) return;
+      shoppingGridWidth = width;
+      if (width > 0) sizeShoppingCards();
+    });
+    shoppingGridObserver.observe($('cards'));
+
     function renderCards() {
       const container = $('cards'); container.replaceChildren();
       $('shopping-sort-pe').setAttribute('aria-pressed',String(state.cardSort!=='recommendation'));
@@ -1639,6 +1661,7 @@
         }
         card.append(shoppingIndicatorDetails(stock,recommendation,valuation));container.append(card);
       });
+      sizeShoppingCards();
       $('empty').hidden = !!state.visible.length;
     }
     function returnData(stock) {
