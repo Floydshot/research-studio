@@ -157,6 +157,44 @@
   white-space: nowrap;
 }
 
+dialog > .popup-close,
+#landing-projects > .popup-close {
+  position: absolute;
+  inset-block-start: 7px;
+  inset-inline-end: 7px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: 400 22px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.popup-close:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
+  padding-inline-end: 28px;
+}
+
+#project-account-dialog #project-account-logout {
+  background: transparent;
+  border: 0;
+  color: #d3636d;
+}
+
+#project-account-logout:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .appearance-controls {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
