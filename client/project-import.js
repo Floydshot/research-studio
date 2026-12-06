@@ -1,14 +1,11 @@
 (function () {
   'use strict';
-  const LIMIT = 65536, TICKER = /^[A-Za-z0-9.^=-]{1,24}$/;
+  const LIMIT = 65536;
   const FORBIDDEN = new Set(['__proto__', 'prototype', 'constructor']);
-  const FIELDS = new Set(['schemaVersion', 'allocationMode', 'initial', 'monthly', 'source', 'manual', 'years', 'extend', 'reinvest', 'includeInOverview', 'excluded', 'removed', 'weights', 'shares', 'returnOverrides', 'extraTickers', 'migrated', 'dividendProjection', 'dividendGrowthScenario', 'dividendGrowthPct', 'dividendCalculation', 'dividendReturnBasis']);
-  const DIVIDEND_PROJECTION_FIELDS = new Set(['mode', 'priceGrowthPct', 'dividendGrowthPct']);
   const $ = id => document.getElementById(id);
   let config = null, pending = null, generation = 0, initialized = false, applying = false, status = 'idle';
   function invalid() { throw new Error('Bitte eine gültige Depot-Datei auswählen.'); }
   function plain(value) { return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.getPrototypeOf(value) === Object.prototype; }
-  function allowedNumber(value, min, max) { return value === null || typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max; }
   function safeTree(value, depth = 0, count = { value: 0 }) {
     if (++count.value > 3000 || depth > 8) invalid();
     if (value && typeof value === 'object') {
@@ -16,54 +13,7 @@
       for (const [key, child] of Object.entries(value)) { if (FORBIDDEN.has(key)) invalid(); safeTree(child, depth + 1, count); }
     }
   }
-  function parseDividendGrowthScenario(input) {
-    if (!plain(input)) invalid();
-    const result = {};
-    for (const [mode, setting] of Object.entries(input)) {
-      if (!['total', 'separate'].includes(mode) || !plain(setting) ||
-        Object.keys(setting).some(key => !['source', 'manualRatePct'].includes(key))) invalid();
-      const { source, manualRatePct } = setting;
-      if (!['default', '5y', '10y', 'all', 'manual'].includes(source) || !allowedNumber(manualRatePct, -100, 1000)) invalid();
-      result[mode] = { source, manualRatePct };
-    }
-    return result;
-  }
-  function scenario(value) {
-    if (!plain(value) || value.schemaVersion !== 2 || Object.keys(value).some(key => !FIELDS.has(key))) invalid();
-    const result = { schemaVersion: 2 };
-    for (const [key, min, max] of [['initial', 0, 1e9], ['monthly', 0, 1e7], ['manual', -99, 1000], ['dividendGrowthPct', -100, 1000]]) if (value[key] !== undefined) {
-      if (!allowedNumber(value[key], min, max)) invalid(); result[key] = value[key];
-    }
-    for (const [key, allowed] of [['allocationMode', ['weights', 'shares']], ['source', ['manual', '5y', '10y', 'all']], ['years', [5, 10, 15, 20, 30]], ['dividendCalculation', ['finanzfluss', 'per-share']], ['dividendReturnBasis', ['price', 'total']]]) if (value[key] !== undefined) {
-      if (!allowed.includes(value[key])) invalid(); result[key] = value[key];
-    }
-    if (value.dividendProjection !== undefined) {
-      const projection = value.dividendProjection;
-      if (!plain(projection) || Object.keys(projection).some(key => !DIVIDEND_PROJECTION_FIELDS.has(key))) invalid();
-      const { mode, priceGrowthPct, dividendGrowthPct } = projection;
-      if (!['total', 'separate'].includes(mode) || !allowedNumber(priceGrowthPct, -99, 1000) || !allowedNumber(dividendGrowthPct, -100, 1000)) invalid();
-      result.dividendProjection = { mode, priceGrowthPct, dividendGrowthPct };
-    }
-    if (value.dividendGrowthScenario !== undefined) {
-      result.dividendGrowthScenario = parseDividendGrowthScenario(value.dividendGrowthScenario);
-    }
-    for (const key of ['extend', 'reinvest', 'migrated', 'includeInOverview']) if (value[key] !== undefined) { if (typeof value[key] !== 'boolean') invalid(); result[key] = value[key]; }
-    for (const key of ['excluded', 'removed', 'weights', 'shares', 'returnOverrides']) if (value[key] !== undefined) {
-      if (!plain(value[key]) || Object.keys(value[key]).length > 100) invalid();
-      result[key] = {};
-      for (const [ticker, amount] of Object.entries(value[key])) {
-        if (!TICKER.test(ticker) || FORBIDDEN.has(ticker)) invalid();
-        if (key === 'excluded' || key === 'removed') { if (typeof amount !== 'boolean') invalid(); if (amount) result[key][ticker] = true; }
-        else if (key === 'returnOverrides') { if (!allowedNumber(amount, -99, 1000)) invalid(); result[key][ticker] = amount; }
-        else { if (!allowedNumber(amount, 0, key === 'shares' ? 1e9 : 100)) invalid(); result[key][ticker] = amount; }
-      }
-    }
-    if (value.extraTickers !== undefined) {
-      if (!Array.isArray(value.extraTickers) || value.extraTickers.length > 100 || value.extraTickers.some(ticker => typeof ticker !== 'string' || !TICKER.test(ticker) || FORBIDDEN.has(ticker))) invalid();
-      result.extraTickers = [...new Set(value.extraTickers)];
-    }
-    return result;
-  }
+  function scenario(value) { return window.normalizeResearchScenario(value, invalid, true); }
   function parse(text) {
     if (typeof text !== 'string' || new TextEncoder().encode(text).byteLength > LIMIT) invalid();
     let value; try { value = JSON.parse(text.replace(/^\uFEFF/, '')); } catch (_) { invalid(); }

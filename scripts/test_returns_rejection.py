@@ -58,6 +58,19 @@ class ReturnsRejectionTests(unittest.TestCase):
         self.assertEqual(stock["returns"]["refresh_note"], "Gesamtrendite-Historie: Timeout")
         self.assertEqual(stock["returns"]["retrieved_at"], self.prior["retrieved_at"])
 
+    def test_price_returns_ignore_wrong_currency_and_keep_older_valid_observation(self):
+        basis = dict(basis="price_return", type="price_return", method=m.PRICE_RETURN_METHOD)
+        prior = dict(deepcopy(self.prior), **basis)
+        prior["available_history"].update(basis)
+        fresh = dict(deepcopy(self.fresh), **basis, currency="USD")
+        fresh["available_history"].update(basis, currency="USD")
+        payload = {"price_returns": fresh, "price_returns_error": "Abruf in falscher Währung"}
+        stock = dict(ticker="CS.PA", currency="EUR", field_sources={}, field_updated_at={})
+        m.apply_price_returns(stock, {"price_returns": prior}, payload, self.stamp)
+        self.assertEqual(stock["price_returns"], dict(prior, source_status="previous", refresh_note=payload["price_returns_error"]))
+        self.assertEqual(stock["field_sources"]["price_returns"], "previous")
+        self.assertEqual(stock["field_updated_at"]["price_returns"], prior["retrieved_at"])
+
 
 if __name__ == "__main__":
     unittest.main()

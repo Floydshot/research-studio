@@ -18,12 +18,16 @@ for (const family of ['source-serif-4','source-sans-3','inter','instrument-serif
   }
 }
 for(const [path,type]of [['/index.html','text/html; charset=utf-8'],['/client/project-workspaces.js','text/javascript; charset=utf-8'],['/client/overview-model.js','text/javascript; charset=utf-8'],['/client/portfolio-composition.js','text/javascript; charset=utf-8'],['/client/security-countries.js','text/javascript; charset=utf-8'],['/client/scenario-card-display.js','text/javascript; charset=utf-8'],['/client/depot-actions.js','text/javascript; charset=utf-8'],['/client/custom-depots.js','text/javascript; charset=utf-8'],['/client/project-import.js','text/javascript; charset=utf-8'],['/client/project-removal.js','text/javascript; charset=utf-8'],['/client/stock-requests.js','text/javascript; charset=utf-8'],['/vendor/chart.umd.min.js','text/javascript; charset=utf-8']])assets[path]={type,body:await readFile(root+path,'utf8')};
-const [chartTemplate, amdSnapshot, growthSnapshots, chartClient] = await Promise.all([
+const [chartTemplate, amdSnapshot, growthSnapshots, chartClient, scenarioValidation] = await Promise.all([
   readFile(root + '/purchase-timing/index.html','utf8'),
   readFile(root + '/purchase-timing/amd-market.json','utf8'),
   readFile(root + '/purchase-timing/growth-market.json','utf8'),
-  readFile(root + '/purchase-timing/history.js','utf8')
+  readFile(root + '/purchase-timing/history.js','utf8'),
+  readFile(root + '/client/scenario-validation.js','utf8')
 ]);
+// Keep the deployed importer at one request; the unbuilt page loads both scripts in order.
+assets['/index.html'].body = assets['/index.html'].body.replace('  <script src="client/scenario-validation.js"></script>\n', '');
+assets['/client/project-import.js'].body = scenarioValidation + '\n' + assets['/client/project-import.js'].body;
 const amdMarket = JSON.parse(amdSnapshot);
 const growthMarkets = JSON.parse(growthSnapshots);
 const sentiment = new Map(amdMarket.rows.filter(row => row.fear != null).map(row => [row.date,[row.fear,row.mood]]));

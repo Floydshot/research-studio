@@ -344,7 +344,11 @@ try {
   eq((await call('floyd', 'state', 'PUT', { settings: original }, { Cookie: floydCookie, 'If-Match': String(state.revision + 1), Origin: 'https://evil.example' })).status, 403);
 
   const legacyCode = await readFile(new URL('../client/project-import.js', import.meta.url), 'utf8');
-  const sandbox = { window: {}, TextEncoder, Intl }; vm.createContext(sandbox); vm.runInContext(legacyCode, sandbox);
+  const validationCode = await readFile(new URL('../client/scenario-validation.js', import.meta.url), 'utf8');
+  const sandbox = { window: {}, TextEncoder, Intl };
+  vm.createContext(sandbox);
+  vm.runInContext(validationCode, sandbox);
+  vm.runInContext(legacyCode, sandbox);
   const importText = JSON.stringify({ app: 'research-studio', version: 1, settings: { tech: original.tech, value: { ...original.value, dividendProjection: separateProjection, dividendGrowthScenario: growthScenario, dividendGrowthPct: 5, dividendCalculation: 'per-share', dividendReturnBasis: 'price' }, overview: original.overview } });
   sandbox.importText = importText;
   const imported = vm.runInContext('ProjectImportResult = window.ProjectImport.parse(importText); JSON.stringify(ProjectImportResult)', sandbox);
@@ -362,5 +366,17 @@ try {
   assert.throws(() => vm.runInContext('window.ProjectImport.parse(importText)', sandbox), /gültige Depot-Datei/); checks++;
   sandbox.importText = importText.replace('"dividendReturnBasis":"price"', '"dividendReturnBasis":"unknown"');
   assert.throws(() => vm.runInContext('window.ProjectImport.parse(importText)', sandbox), /gültige Depot-Datei/); checks++;
+  const projectDraft = { schemaVersion: 2, initial: null, excluded: { AMD: false, MSFT: true }, removed: { AMD: false, MSFT: true }, extraTickers: ['AMD', 'AMD'] };
+  sandbox.importText = JSON.stringify({ app: 'research-studio', version: 1, settings: { tech: projectDraft, value: projectDraft } });
+  const importedDraft = JSON.parse(vm.runInContext('JSON.stringify(window.ProjectImport.parse(importText).tech)', sandbox));
+  const savedDraft = sanitizeProjectSettings({ tech: projectDraft }).tech;
+  const normalizedDraft = { schemaVersion: 2, initial: null, excluded: { MSFT: true }, removed: { MSFT: true }, extraTickers: ['AMD'] };
+  eq(importedDraft, normalizedDraft, 'import keeps explicit nulls, omits defaults and discards false flags');
+  eq(savedDraft, { ...normalizedDraft, removed: projectDraft.removed, includeInOverview: true }, 'API preserves explicit removal resets and defaults Overview membership');
+  eq(sanitizeProjectSettings({tech: { ignored: true }}).tech, { schemaVersion: 2, includeInOverview: true }, 'API accepts legacy settings and discards unknown fields');
+  for (const draft of [{ initial: 1 }, { ...projectDraft, ignored: true }]) {
+    sandbox.importText = JSON.stringify({ app: 'research-studio', version: 1, settings: { tech: draft, value: projectDraft } });
+    assert.throws(() => vm.runInContext('window.ProjectImport.parse(importText)', sandbox), /gültige Depot-Datei/); checks++;
+  }
   console.log('PASS', checks, 'custom-depot schema, persistence, backwards compatibility, CAS, input budgets and project isolation checks');
 } finally { db.close(); }

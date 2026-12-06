@@ -1,3 +1,4 @@
+import normalizeScenario from '../client/scenario-validation.js';
 import { handleStockRequests } from './stock-requests.mjs';
 
 /**
@@ -22,10 +23,8 @@ const MAX_SETTINGS_BODY_BYTES = 524288;
 const SESSION_MS = 12 * 60 * 60 * 1000;
 const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
-const TICKER = /^[A-Za-z0-9.^=-]{1,24}$/;
 const CUSTOM_DEPOT_ID = /^depot-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const CUSTOM_DEPOT_KEYS = new Set(['id', 'name', 'dividends', 'retirement', 'settings']);
-const DIVIDEND_PROJECTION_KEYS = new Set(['mode', 'priceGrowthPct', 'dividendGrowthPct']);
 const RESERVED_DEPOT_NAMES = new Set(['overview', 'a24']);
 const BUILTIN_DEPOT_NAMES = Object.freeze({ tech: 'Tech Stonks', value: 'Value Stonks' });
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
@@ -149,7 +148,6 @@ async function readJson(request, maximum = MAX_BODY_BYTES) {
 
 function plainObject(value) { return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.getPrototypeOf(value) === Object.prototype; }
 function inputError() { throw new ApiError(400, 'Bitte Portfolio-Eingaben anpassen.'); }
-function numeric(value, minimum, maximum) { return value === null || typeof value === 'number' && Number.isFinite(value) && value >= minimum && value <= maximum; }
 
 function normalizedDepotName(value) {
   if (typeof value !== 'string' || /[\p{Cc}\p{Cf}\p{Cs}<>]/u.test(value)) inputError();
@@ -177,61 +175,7 @@ function sanitizeDepotMeta(input) {
   return result;
 }
 
-function sanitizeDividendGrowthScenario(input) {
-  if (!plainObject(input)) inputError();
-  const result = {};
-  for (const [mode, setting] of Object.entries(input)) {
-    if (!['total', 'separate'].includes(mode) || !plainObject(setting) ||
-      Object.keys(setting).some(key => !['source', 'manualRatePct'].includes(key))) inputError();
-    const { source, manualRatePct } = setting;
-    if (!['default', '5y', '10y', 'all', 'manual'].includes(source) || !numeric(manualRatePct, -100, 1000)) inputError();
-    result[mode] = { source, manualRatePct };
-  }
-  return result;
-}
-
-function sanitizeScenario(input) {
-  if (!plainObject(input)) inputError();
-  const result = {};
-  for (const key of Object.keys(input)) if (FORBIDDEN_KEYS.has(key)) inputError();
-  if (input.schemaVersion !== undefined && input.schemaVersion !== 2) inputError();
-  result.schemaVersion = 2;
-  for (const [key, minimum, maximum] of [['initial', 0, 1e9], ['monthly', 0, 1e7], ['manual', -99, 1000], ['dividendGrowthPct', -100, 1000]]) {
-    if (input[key] !== undefined) { if (!numeric(input[key], minimum, maximum)) inputError(); result[key] = input[key]; }
-  }
-  for (const [key, allowed] of [['allocationMode', ['weights', 'shares']], ['source', ['manual', '5y', '10y', 'all']], ['years', [5, 10, 15, 20, 30]], ['dividendCalculation', ['finanzfluss', 'per-share']], ['dividendReturnBasis', ['price', 'total']]]) {
-    if (input[key] !== undefined) { if (!allowed.includes(input[key])) inputError(); result[key] = input[key]; }
-  }
-  if (input.dividendProjection !== undefined) {
-    const projection = input.dividendProjection;
-    if (!plainObject(projection) || Object.keys(projection).some(key => !DIVIDEND_PROJECTION_KEYS.has(key))) inputError();
-    const { mode, priceGrowthPct, dividendGrowthPct } = projection;
-    if (!['total', 'separate'].includes(mode) || !numeric(priceGrowthPct, -99, 1000) || !numeric(dividendGrowthPct, -100, 1000)) inputError();
-    result.dividendProjection = { mode, priceGrowthPct, dividendGrowthPct };
-  }
-  if (input.dividendGrowthScenario !== undefined) {
-    result.dividendGrowthScenario = sanitizeDividendGrowthScenario(input.dividendGrowthScenario);
-  }
-  result.includeInOverview = true;
-  for (const key of ['extend', 'reinvest', 'migrated', 'includeInOverview']) if (input[key] !== undefined) {
-    if (typeof input[key] !== 'boolean') inputError(); result[key] = input[key];
-  }
-  for (const key of ['excluded', 'removed', 'weights', 'shares', 'returnOverrides']) if (input[key] !== undefined) {
-    if (!plainObject(input[key]) || Object.keys(input[key]).length > 100) inputError();
-    result[key] = {};
-    for (const [ticker, value] of Object.entries(input[key])) {
-      if (!TICKER.test(ticker) || FORBIDDEN_KEYS.has(ticker)) inputError();
-      if (key === 'excluded' || key === 'removed') { if (typeof value !== 'boolean') inputError(); if (value || key === 'removed') result[key][ticker] = value; }
-      else if (key === 'returnOverrides') { if (!numeric(value, -99, 1000)) inputError(); result[key][ticker] = value; }
-      else { if (!numeric(value, 0, key === 'shares' ? 1e9 : 100)) inputError(); result[key][ticker] = value; }
-    }
-  }
-  if (input.extraTickers !== undefined) {
-    if (!Array.isArray(input.extraTickers) || input.extraTickers.length > 100 || input.extraTickers.some(ticker => typeof ticker !== 'string' || !TICKER.test(ticker) || FORBIDDEN_KEYS.has(ticker))) inputError();
-    result.extraTickers = [...new Set(input.extraTickers)];
-  }
-  return result;
-}
+function sanitizeScenario(input) { return normalizeScenario(input, inputError); }
 
 export function sanitizeProjectSettings(input, existingMetadata = {}) {
   if (!plainObject(input)) inputError();

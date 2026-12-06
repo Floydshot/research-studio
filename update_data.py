@@ -7790,21 +7790,26 @@ def valid_price_returns(value: Any, ticker: str, stamp: str) -> dict[str, Any] |
     return _valid_period_returns(value, ticker, stamp, basis="price_return")
 
 
+def select_latest_returns(fresh: dict[str, Any] | None, prior: dict[str, Any] | None,
+                          previous_note: str) -> dict[str, Any] | None:
+    """Choose between validated copies without moving the observation date backward."""
+    if fresh and (not prior or fresh["as_of"] >= prior["as_of"]):
+        fresh["source_status"] = "live"
+        return fresh
+    if prior:
+        prior.update(source_status="previous", refresh_note=previous_note)
+    return prior
+
+
 def apply_period_returns(stock: dict[str, Any], previous: dict[str, Any], payload: dict[str, Any], stamp: str) -> None:
     fresh = valid_period_returns(payload.get("returns"), stock["ticker"], stamp)
     prior = valid_period_returns(previous.get("returns"), stock["ticker"], stamp)
     rejection = payload.get("returns_error") or (
         "Abgerufene Gesamtrendite-Antwort hat die Prüfung von Struktur, Datums-/Periodenangaben oder Zahlenwerten nicht bestanden; erneuter Abruf erforderlich."
         if "returns" in payload and fresh is None else None)
-    if fresh and (not prior or fresh["as_of"] >= prior["as_of"]):
-        fresh["source_status"] = "live"
-        stock["returns"] = fresh
-    elif prior:
-        prior["source_status"] = "previous"
-        prior["refresh_note"] = rejection or "Kein neuerer bestätigter Gesamtrendite-Datenstand; geprüfter Vorwert mit ursprünglichem Stichtag."
-        stock["returns"] = prior
-    else:
-        stock["returns"] = unavailable_period_returns(stock["ticker"], rejection or "Gesamtrenditehistorie noch nicht verfügbar")
+    chosen = select_latest_returns(
+        fresh, prior, rejection or "Kein neuerer bestätigter Gesamtrendite-Datenstand; geprüfter Vorwert mit ursprünglichem Stichtag.")
+    stock["returns"] = chosen or unavailable_period_returns(stock["ticker"], rejection or "Gesamtrenditehistorie noch nicht verfügbar")
 
 
 def apply_price_returns(stock: dict[str, Any], previous: dict[str, Any],
@@ -7815,15 +7820,11 @@ def apply_price_returns(stock: dict[str, Any], previous: dict[str, Any],
         fresh = None
     if prior and prior["currency"] != stock.get("currency"):
         prior = None
-    if fresh and (not prior or fresh["as_of"] >= prior["as_of"]):
-        chosen = fresh
-        chosen["source_status"] = "live"
-    elif prior:
-        chosen = prior
-        chosen["source_status"] = "previous"
-        chosen["refresh_note"] = payload.get("price_returns_error") or "Kein neuerer bestätigter Kursrendite-Datenstand; geprüfter Vorwert mit ursprünglichem Stichtag."
-    else:
-        chosen = unavailable_period_returns(stock["ticker"], payload.get("price_returns_error") or "Kursrenditehistorie noch nicht verfügbar")
+    error = payload.get("price_returns_error")
+    chosen = select_latest_returns(
+        fresh, prior, error or "Kein neuerer bestätigter Kursrendite-Datenstand; geprüfter Vorwert mit ursprünglichem Stichtag.")
+    if chosen is None:
+        chosen = unavailable_period_returns(stock["ticker"], error or "Kursrenditehistorie noch nicht verfügbar")
         chosen.update(basis="price_return", type="price_return", method=PRICE_RETURN_METHOD)
     stock["price_returns"] = chosen
     stock["field_sources"]["price_returns"] = chosen["source_status"]
