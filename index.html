@@ -389,7 +389,6 @@
 @media(max-width:700px){.project-import-dialog{padding:18px}.project-import-preview table{font-size:10px}.project-import-preview th,.project-import-preview td{padding:7px 3px}}
 
 </style>
-<style>.project-menu #project-import-legacy{border-top:1px solid var(--line);border-radius:0;margin-top:5px;padding-top:10px;color:var(--muted)}</style>
   <style>
     :root{--accent-blue:#5895f1;--accent-copy-blue:#6eadff;--teal:var(--accent-copy-blue);--sky:var(--accent-copy-blue);--chart-current:var(--accent-blue);--chart-forward:#326fa8;--dividend-initial-blue:var(--accent-blue);--dividend-contribution-blue:#326fa8;--dividend-reinvestment-blue:#244f83;--fresh-green:#43d5b3}
     html[data-theme="light"]{--accent-copy-blue:#326fa8;--teal:var(--accent-copy-blue);--sky:var(--accent-copy-blue);--chart-current:var(--accent-blue);--chart-forward:#326fa8;--fresh-green:#087f6b}
@@ -654,6 +653,15 @@
   <style>
     body[data-private-project] .header-actions .appearance-controls,
     body[data-private-project] #reload { display:none; }
+    .project-identity, .site-footer .private-footer-copy { display:none; }
+    body[data-private-project] :is(#project-menu-toggle, #project-menu, .site-footer-home, .public-footer-copy) { display:none; }
+    body[data-private-project] .project-identity { display:inline-flex; align-items:center; gap:10px; min-width:0; max-width:100%; }
+    body[data-private-project] .site-footer { justify-content:flex-end; padding-top:14px; }
+    body[data-private-project] .site-footer .private-footer-copy { display:inline; }
+    .project-identity a { display:grid; place-items:center; flex:none; width:40px; height:40px; color:var(--text); border-radius:4px; }
+    .project-identity a:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+    .project-identity svg { width:32px; height:auto; }
+    #project-identity-username { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .project-account-open { min-width:40px; min-height:40px; color:var(--text); background:transparent; border:0; border-radius:6px; font-size:26px; line-height:1; }
     .project-account-open:hover { background:var(--surface-2); }
     .project-login-dialog h2 + label { margin-top:14px; }
@@ -670,6 +678,38 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand project-picker">
+        <div class="project-identity">
+          <a href="./" aria-label="Zur Treehouse-Capital-Startseite">
+            <svg viewBox="0 0 96 88" aria-hidden="true">
+              <defs>
+                <path id="project-tree-leaves" d="M0 10 2 7 0 6 5 5 4 2 9 3 12 0 15 3 19 1 19 4 24 5 22 7 27 9 22 10 24 13 18 12 16 15 12 12 8 15 7 12 2 13 4 10Z"/>
+              </defs>
+              <g fill="currentColor">
+                <use href="#project-tree-leaves" transform="translate(36 2) scale(.92)"/>
+                <use href="#project-tree-leaves" transform="translate(22 11) rotate(-13) scale(.83)"/>
+                <use href="#project-tree-leaves" transform="translate(53 6) rotate(12) scale(.92)"/>
+                <use href="#project-tree-leaves" transform="translate(12 22) rotate(-14) scale(.9)"/>
+                <use href="#project-tree-leaves" transform="translate(31 18) rotate(6) scale(.84)"/>
+                <use href="#project-tree-leaves" transform="translate(49 21) rotate(-8) scale(.85)"/>
+                <use href="#project-tree-leaves" transform="translate(67 17) rotate(15) scale(.88)"/>
+                <use href="#project-tree-leaves" transform="translate(4 35) rotate(-12)"/>
+                <use href="#project-tree-leaves" transform="translate(22 34) scale(.83)"/>
+                <use href="#project-tree-leaves" transform="translate(53 35) rotate(6) scale(.87)"/>
+                <use href="#project-tree-leaves" transform="translate(70 32) rotate(10) scale(.9)"/>
+                <use href="#project-tree-leaves" transform="translate(2 51) rotate(-10) scale(1.05)"/>
+                <use href="#project-tree-leaves" transform="translate(25 49) rotate(5) scale(.67)"/>
+                <use href="#project-tree-leaves" transform="translate(58 48) rotate(-7) scale(.76)"/>
+                <use href="#project-tree-leaves" transform="translate(72 47) rotate(10) scale(.84)"/>
+                <path d="M35 85C45 81 42 73 44 64c1-8 3-16 1-25 6 7 5 14 5 24-1 11 0 17 10 22-6 0-10-1-14-4-3 3-7 4-11 4Z"/>
+              </g>
+              <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke-width="2.1" d="M47 64C38 53 24 55 12 53m35 4c-9-12-19-13-31-19m30 11C40 36 29 33 23 23m24 22c1-13-10-21-9-33m10 33c3-10 9-20 11-31m-9 38c10-15 21-15 28-26M49 61c9-12 19-14 33-11"/>
+                <path stroke-width="1" d="M26 54c-5 0-11 6-15 10m12-11c-2-3-7-6-10-8m19 1c-4-9-7-11-15-14m14 7c-5-1-11 0-16 2m22-7c-4-9-4-12-3-18m9 12c-1-7 4-14 6-20m2 32c5-7 11-7 16-11m-9 11c7-2 12 0 18 1m-15 10c6-1 10-1 16 6m-2-7c5-5 10-7 16-7M25 86c8-1 13-1 20-6m4 0c6 4 15 5 23 5"/>
+              </g>
+            </svg>
+          </a>
+          <span id="project-identity-username"></span>
+        </div>
   <button id="project-menu-toggle" class="project-menu-toggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="project-menu" aria-label="Open Projects auswählen">
     <span id="project-menu-emoji" class="brand-mark" aria-hidden="true">🌐</span>
     <span id="project-menu-label">Open Projects</span>
@@ -679,7 +719,6 @@
     <button type="button" role="menuitem" data-project="open" aria-current="true"><span aria-hidden="true">🌐</span><span>Open Projects</span></button>
     <button type="button" role="menuitem" data-project="floyd"><span aria-hidden="true">🏛️</span><span>Floyd Projects</span><span class="project-menu-lock" aria-label="Passwortgeschützt">🔒</span></button>
     <button type="button" role="menuitem" data-project="ts"><span aria-hidden="true">🏛️</span><span>TS Projects</span><span class="project-menu-lock" aria-label="Passwortgeschützt">🔒</span></button>
-    <button id="project-import-legacy" class="project-import-menu-item" role="menuitem" type="button" hidden>Depot-Eingaben übernehmen</button>
   </div>
 </div>
       <div class="header-actions">
@@ -835,7 +874,8 @@
                 stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </a>
-      <span>©Floyd Ventures 2026</span>
+      <span class="public-footer-copy">©Floyd Ventures 2026</span>
+      <span class="private-footer-copy">@Treehouse Capital 2026</span>
     </footer>
   </div>
 <dialog id="project-import-dialog" class="project-import-dialog" aria-labelledby="project-import-title" aria-describedby="project-import-help">
@@ -883,6 +923,7 @@
   </form>
   <p id="project-account-status" role="status" aria-live="polite"></p>
   <div class="project-login-actions">
+    <button id="project-import-legacy" type="button" hidden>Depot-Eingaben übernehmen</button>
     <button id="project-account-logout" type="button">Abmelden</button>
     <button id="project-account-close" type="button">Schließen</button>
   </div>
