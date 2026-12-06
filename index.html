@@ -353,27 +353,6 @@
 [data-theme="light"] .project-login-dialog .project-login-error{color:#b73542}
 </style>
 <style>
-.project-import-dialog{width:min(490px,calc(100vw - 32px));max-width:100%;padding:22px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text)}
-.project-import-dialog::backdrop{background:#0007}
-.project-import-dialog h2{margin:0;font-family:var(--font);font-size:17px;font-weight:600;letter-spacing:-.2px}
-.project-import-dialog p{margin:8px 0;color:var(--muted);font-size:11px;line-height:1.5}
-.project-import-dialog .project-import-legacy-link{display:inline-block;margin:4px 0 18px;font-size:11px;color:var(--sky)}
-.project-import-dialog label{display:block;margin:0 0 7px;color:var(--muted);font-size:11px}
-.project-import-dialog input[type=file]{display:block;width:100%;min-width:0;max-width:100%;color:var(--text);font-size:11px}
-.project-import-dialog input[type=file]::file-selector-button{padding:7px 9px;margin-right:9px;border:1px solid var(--line);border-radius:5px;background:var(--surface-2);color:var(--text);font:inherit;cursor:pointer}
-.project-import-dialog .project-import-filename{overflow-wrap:anywhere;margin:8px 0 0;font-size:10px}
-.project-import-preview{margin:16px 0;overflow-x:auto}
-.project-import-preview table{border-collapse:collapse;width:100%;font-size:11px;text-align:right}
-.project-import-preview th,.project-import-preview td{padding:8px 5px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;font-weight:400}
-.project-import-preview thead th{font-size:10px;color:var(--muted)}
-.project-import-preview th:first-child{text-align:left}
-.project-import-dialog .project-import-consent{margin-top:14px;font-size:10px}
-.project-import-dialog .project-import-error{color:#d3636d}
-.project-import-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
-.project-import-actions button{min-height:33px;padding:5px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--text);font-size:12px}
-.project-import-actions button:last-child{background:var(--text);color:var(--bg);border-color:transparent}
-.project-import-actions button:disabled{opacity:.5;cursor:default}
-@media(max-width:700px){.project-import-dialog{padding:18px}.project-import-preview table{font-size:10px}.project-import-preview th,.project-import-preview td{padding:7px 3px}}
 
 </style>
   <style>
@@ -866,18 +845,6 @@
       <span>@Treehouse Capital 2026</span>
     </footer>
   </div>
-<dialog id="project-import-dialog" class="project-import-dialog" aria-labelledby="project-import-title" aria-describedby="project-import-help">
-  <h2 id="project-import-title">Depot-Eingaben übernehmen</h2>
-  <p id="project-import-help">Ersetzt die Eingaben in deinem Konto.</p>
-  <a class="project-import-legacy-link" href="https://floydshot.github.io/research-studio/legacy.html" target="_blank" rel="noopener noreferrer">Bisherige Eingaben öffnen ↗</a>
-  <label for="project-import-file">Gespeicherte Depot-Eingaben auswählen</label>
-  <input id="project-import-file" type="file" accept="application/json,.json" aria-describedby="project-import-consent project-import-error">
-  <p id="project-import-filename" class="project-import-filename"></p>
-  <div id="project-import-preview" class="project-import-preview" hidden></div>
-  <p id="project-import-consent" class="project-import-consent">Die Datei wird erst mit „Übernehmen“ in deinem Konto gespeichert.</p>
-  <p id="project-import-error" class="project-import-error" role="alert" hidden></p>
-  <div class="project-import-actions"><button id="project-import-cancel" type="button">Abbrechen</button><button id="project-import-apply" type="button" disabled>Übernehmen</button></div>
-</dialog>
 <dialog id="project-account-dialog" class="project-login-dialog" aria-labelledby="project-account-title">
   <h2 id="project-account-title">Mein Konto</h2>
   <form id="project-account-details">
@@ -919,7 +886,6 @@
   </details>
   <p id="project-account-status" role="status" aria-live="polite"></p>
   <div class="project-login-actions">
-    <button id="project-import-legacy" type="button" hidden>Depot-Eingaben übernehmen</button>
     <button id="project-account-logout" type="button">Logout</button>
     <button id="project-account-close" type="button">Schließen</button>
   </div>
@@ -953,8 +919,6 @@
   <script src="client/scenario-card-display.js"></script>
   <script src="client/depot-actions.js"></script>
   <script src="client/custom-depots.js"></script>
-  <script src="client/scenario-validation.js"></script>
-  <script src="client/project-import.js"></script>
   <script src="client/project-removal.js"></script>
   <script src="client/stock-requests.js"></script>
   <script src="purchase-history/markets.js"></script>
@@ -3203,7 +3167,6 @@ const PortfolioInput = (() => {
       window.StockRequests?.reset();
       window.ProjectAccount?.reset();
       
-      window.ProjectImport?.reset();
       window.ProjectRemoval?.reset();
       window.CustomDepots?.reset();window.DepotActions?.reset();
       state.projectReady=false;state.overview=false;state.portfolio='tech';state.cluster='Alle';state.search='';state.selected=null;
@@ -3252,9 +3215,8 @@ const PortfolioInput = (() => {
             if (id === 'open') localStorage.removeItem(key);
             else localStorage.setItem(key, id);
           } catch (_) {}
-          resetProjectView();syncProjectIdentity(id);window.ProjectAccount?.activate(id);loadFutureSettings(id==='open'?undefined:settings);state.projectReady=true;if(!projectDepotIds().includes(state.portfolio)){state.portfolio=projectDepotIds()[0]||'tech';if(!projectDepotIds().length&&window.ProjectWorkspaces.private){state.view='future';state.overview=true;}}syncStudioView();syncProjectPanels();if(state.data){$('app').hidden=false;renderFilters();render();}else $('loading').hidden=false;window.ProjectImport?.refresh();}
+          resetProjectView();syncProjectIdentity(id);window.ProjectAccount?.activate(id);loadFutureSettings(id==='open'?undefined:settings);state.projectReady=true;if(!projectDepotIds().includes(state.portfolio)){state.portfolio=projectDepotIds()[0]||'tech';if(!projectDepotIds().length&&window.ProjectWorkspaces.private){state.view='future';state.overview=true;}}syncStudioView();syncProjectPanels();if(state.data){$('app').hidden=false;renderFilters();render();}else $('loading').hidden=false;}
       });
-      window.ProjectImport?.init({applySettings:async(settings,context)=>{if(!context.isCurrent()||window.ProjectWorkspaces.id!=='floyd'||!state.projectReady)throw new Error('Bitte erneut anmelden.');window.ProjectRemoval?.reset();const current=projectSettingsSnapshot(),incoming={...settings,customDepots:current.customDepots,...(current.depotMeta?{depotMeta:current.depotMeta}:{})};for(const id of ['tech','value'])for(const key of ['removed','returnOverrides','includeInOverview','dividendProjection','dividendGrowthScenario','dividendGrowthPct','dividendCalculation','dividendReturnBasis'])if(!Object.prototype.hasOwnProperty.call(settings[id]||{},key)&&Object.prototype.hasOwnProperty.call(futureSettings(id),key))incoming[id]={...incoming[id],[key]:structuredClone(futureSettings(id)[key])};futureStudio.settings={};loadFutureSettings(incoming);state.overview=false;state.portfolio='tech';state.cluster='Alle';syncStudioView();renderFilters();render();saveFutureSettings();await window.ProjectWorkspaces.flush();}});
     }
     function futureStartingValue(settings, included, retirement) {
       if (retirement) return FutureModel.RETIREMENT_PLAN.initial;
