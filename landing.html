@@ -169,6 +169,36 @@
     const loginDialog = document.getElementById('landing-login');
     const loginForm = document.getElementById('landing-login-form');
     const loginError = document.getElementById('landing-login-error');
+    const play = document.querySelector('.play');
+    const projects = document.getElementById('landing-projects');
+    const lastProjectKey = 'research-studio:last-private-project';
+    play.addEventListener('click', async event => {
+      let project;
+      try { project = localStorage.getItem(lastProjectKey); } catch (_) {}
+      if (!['floyd', 'ts'].includes(project)) return;
+      event.preventDefault();
+      play.disabled = true;
+      try {
+        const response = await fetch('/api/projects/' + project + '/session', {
+          credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(4000)
+        });
+        if (response.ok) {
+          const session = await response.json();
+          if (session.authenticated === true && session.project === project) {
+            location.assign('./index.html?project=' + project);
+            return;
+          }
+        }
+        if (response.status === 401) {
+          try { localStorage.removeItem(lastProjectKey); } catch (_) {}
+        }
+      } catch (_) {
+        // If a session cannot be checked, keep the normal project selection available.
+      } finally {
+        play.disabled = false;
+      }
+      if (!projects.matches(':popover-open')) projects.showPopover();
+    });
     let loginAttempt;
     document.getElementById('landing-login-open').addEventListener('click', () => {
       document.getElementById('landing-projects').hidePopover();
@@ -198,6 +228,7 @@
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || 'Anmeldung gerade nicht möglich.');
         if (result.authenticated !== true || !['floyd','ts'].includes(result.project)) throw new Error('Anmeldung gerade nicht möglich.');
+        try { localStorage.setItem(lastProjectKey, result.project); } catch (_) {}
         location.assign('./index.html?project=' + result.project);
       } catch (error) {
         if (error.name !== 'AbortError') {
