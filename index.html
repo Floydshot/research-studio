@@ -7,7 +7,7 @@
   <meta name="stock-requests-enabled" content="true">
   <meta name="theme-color" content="#495a58">
   <meta name="description" content="Open Project — shopping. Aktienportfolios mit Bewertungen, Renditen und Zukunftsszenarien.">
-  <title>Open Project · shopping</title>
+  <title>Treehouse Capital</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='51' text-anchor='middle' font-size='52'%3E%F0%9F%8C%B3%3C/text%3E%3C/svg%3E">
   <script src="client/appearance.js"></script>
   <script>window.ResearchStudioAppearance?.restore();</script>
@@ -3167,7 +3167,6 @@ const PortfolioInput = (() => {
     }
     function syncProjectIdentity(id) {
       $('project-identity-username').textContent = 'Mein Konto';
-      document.title = (id === 'open' ? 'Open Project' : 'Treehouse Capital') + ' · shopping';
       const currentUrl = new URL(location.href);
       if (currentUrl.searchParams.has('project') && currentUrl.searchParams.get('project') !== id) {
         currentUrl.searchParams.set('project', id);
