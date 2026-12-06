@@ -1,0 +1,232 @@
+"""Issuer-verified identity and reference data for reserve income ETFs."""
+
+CHECKED_AT = "2026-12-06"
+
+LDGL_FACTSHEET = "https://dokumenty.analizy.pl/pobierz/etf/E_LG034_AD_USD/KA/2026-09-30"
+LDGL_XETRA = "https://www.cashmarket.deutsche-boerse.com/cash-en/Stay-Informed/newsroom/Xetra-Frankfurt-Newsboard/XETR-NEW-INSTRUMENT-AVAILABLE-15.01.2026-IE0005AJA0P1-4899454"
+LDGL_PROSPECTUS = "https://www.borsaitaliana.it/borsa/etf/scheda/IE0005AJA0P1-ETFP.html?lang=it"
+LDGL_DISTRIBUTIONS = "https://www.borsaitaliana.it/borsa/etf/dividendi.html?isin=IE0005AJA0P1&lang=it&mic=ETFP"
+WINC_ISSUER = "https://www.ishares.com/de/privatanleger/de/produkte/335083/ishares-world-equity-high-income-active-ucits-etf-winc"
+WINC_XETRA = "https://live.deutsche-boerse.com/etf/ishares-world-equity-high-income-ucits-etf-usd-dist?currency=EUR"
+WINC_DISTRIBUTIONS = "https://www.blackrock.com/es/profesionales/literature/shareholder-letters/ishares-iii-plc-shareholder-letters-iswinccpag-en-21-aug-26.pdf"
+JEEP_ISSUER = "https://am.jpmorgan.com/de/de/asset-management/per/products/jpm-europe-equity-premium-income-active-ucits-etf-eur-dist-ie00064twyk9"
+JEEP_LISTINGS = "https://am.jpmorgan.com/se/en/asset-management/institutional/products/jpm-europe-equity-premium-income-active-ucits-etf-eur-dist-ie00064twyk9"
+JEEP_XETRA = "https://live.deutsche-boerse.com/etf/jpm-europe-equity-premium-income-active-ucits-etf-eur-dist"
+JEEP_DISTRIBUTIONS = "https://am.jpmorgan.com/content/dam/jpm-am-aem/emea/ie/en/supplemental/dividend-distributions/jpm58730-etfs-ireland-icav-distribution-announcement-nov.pdf"
+VDIV_FACTSHEET = "https://www.vaneck.com/de/en/library/fact-sheets/tdiv-fact-sheet.pdf"
+VDIV_XETRA = "https://live.deutsche-boerse.com/etf/vaneck-morningstar-developed-markets-dividend-leaders-ucits-etf?mic=XETR"
+VDIV_DISTRIBUTIONS = "https://www.vaneck.com/uk/en/investments/dividend-etf/overview"
+VDIV_EURONEXT = "https://live.euronext.com/en/product/etfs/NL0011683594-XAMS/financial-calendar"
+
+
+LDGL_LOGO = dict(
+    data_uri=(
+        'data:image/png;base64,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'
+    ),
+    source_url='https://group.legalandgeneral.com/favicon.ico',
+    source_page='https://group.legalandgeneral.com/',
+    mime_type='image/png',
+)
+
+WINC_LOGO = dict(
+    data_uri=(
+        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAA'
+        'gAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAIKADAAQAAAABAAAAIAAAAACshmLzAAAAd0lEQVRYCWP8//'
+        '8/AymAlYPjAFC9PQ49B3//+OGAQw6rMBNWUToKjjpgNAQYSc0F1E6fAx4FLKT6CFgOTADqMcCh7wKwHCjAIYdVmGQHQC3HVRBhtQSf4I'
+        'BHwagDRkNgNARGQ2A0BEZDYDQERkNgNARGQ2DAQwAAmvMQrOiCZb0AAAAASUVORK5CYII='
+    ),
+    source_url='https://www.ishares.com/favicon.ico',
+    source_page='https://www.ishares.com/',
+    mime_type='image/png',
+)
+
+JEEP_LOGO = dict(
+    data_uri=(
+        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABBUlEQVR42u2SIUgDcRhH38R6ZxI8vBOTQU'
+        'yb6HEgNkHOMm5wZ5zIxDLTxRXXXBBtAxFsF7QpA5thx99wS2MDbdvJWfc/u6Ypp3FFxJe+9Hj8+HJri7PvTMAUE/IHBNPjY6fksX/kc+'
+        'xXKZgWtuMRiTaKOsNzv4tbrlDcWCWVI06aVyiqyuFu8avg9jogiQd0RJtIhCTxgLpfZXNrm0iEvEmJXfLQdIO8adF5DLMF39H0BWqNc4'
+        'LLJgB3NwFeuYKiqjzct7IbeHsHPwTjgtN6DYBIhKRyxNy8wevLMLuB7bjk1y2eel0ACqZFKiWabpDEQ5aWVwC4OGuQSontuJ+C3P8n/g'
+        'LBB9oSVZ7DlS0uAAAAAElFTkSuQmCC'
+    ),
+    source_url='https://cdn.jpmorganfunds.com/etc/designs/jpm-am-aem/images/favicon.ico',
+    source_page='https://am.jpmorgan.com/us/en/asset-management/adv/',
+    mime_type='image/png',
+)
+
+VDIV_LOGO = dict(
+    data_uri=(
+        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAA'
+        'gAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAEKADAAQAAAABAAAAEAAAAAA0VXHyAAACAElEQVQ4EVXTS0'
+        'hUURzH8XvHoRJEMCIxEVKpTU8TcfABJigtXEQaPQZcBW2KajEQtWip0qJduHDnLtJxVaCI+EjRQqeFkNoUTY6VMjmD5Ijj3Nv3N90j+Y'
+        'fP3HPOPc85/2tbXhS3vlDJRgWuoQElUFsC7xFGBM6v4Uc8/r20vMGHqd9COz5hEjFkoYkCqMEUepHSJLY3+BANIVShG/PYX8XrQ5NVCf'
+        'Vz8ARJHz+Km7iEh/iA/cGULa3kbTlKVRO4uA+fJjiJDjzHKkxnFQ+EJslm3a3MntPjurnj1Pvp0YYv0Lmvo4gtz/DUH9eIPyjFGvZ8tm'
+        '1Fw3ci1Z39s4lU+oZ2cBkakMQFvMQ5pHEC6nMX57HiuG7R9Mf4rt/vG7ds+6xenkYMitfQyi04jjkcwSL032gnb4PP3iTWf2/HuF9HE/'
+        'wf6jiCVjRhGT/RjIuowYExqnxGGRQZvEIhlBcb+AHlQgq6f92Aohi5WxijUKcKFO8whFFViHzs4ihqoWRTdmrMYl5B5ZV1CrehncSxA6'
+        'XtNyhhtKKybwnaiW5Lk95Dn67xKwYRwgOscd/feZrQAmJSvoBiF5StUyaVdd7HOAO9jMD1ss8MpMkqhxZSPMWmzmI66LqCuArdxgRi0D'
+        'HMxxSgPAPlSlIL5CagYiZR/RT0RTbhGBRb0MABLCBrdvcX0Pmnbken57UAAAAASUVORK5CYII='
+    ),
+    source_url='https://www.vaneck.com/favicon.ico',
+    source_page='https://www.vaneck.com/',
+    mime_type='image/png',
+)
+
+
+def _reserve_etf(*, issuer, valuation_note, **reference):
+    primary_source = reference["identity_sources"][0]
+    return dict(
+        asset_type="etf",
+        cluster="Dividenden-ETFs",
+        exchange="Xetra",
+        quote_currency="EUR",
+        distribution_policy="distributing",
+        distribution_policy_source_url=primary_source,
+        hist_pe=None,
+        hist_ps=None,
+        hist_div=None,
+        reference_set="fund-universe-2026",
+        tranche_policy="individual_only",
+        active_in_portfolios=False,
+        prepared_for="future_custom_portfolio_simulation",
+        research_verified_at=CHECKED_AT,
+        field_metadata={
+            "hist_pe": dict(
+                status="unavailable", comparable_to_current=False, provider=issuer,
+                source_url=primary_source, checked_at=CHECKED_AT, method=valuation_note,
+            ),
+            "hist_ps": dict(
+                status="not_applicable", comparable_to_current=False, provider=issuer,
+                source_url=primary_source, checked_at=CHECKED_AT,
+                method="Für den Fonds ist keine vergleichbare historische KUV-Reihe belegt. Umsätze der Portfoliounternehmen sind keine Fondsumsätze.",
+            ),
+        },
+        **reference,
+    )
+
+
+RESERVE_INCOME_ETF_REFERENCES = (
+    _reserve_etf(
+        name="L&G Global Quality Dividends",
+        ticker="LDGL.DE", isin="IE0005AJA0P1", wkn="A41L70", issuer="L&G",
+        aliases=["LDGL", "LDGL.DE", "IE0005AJA0P1", "A41L70", "L&G Global Quality Dividends UCITS ETF"],
+        financial_currency="USD", fund_currency="USD", share_class_currency="USD",
+        country="Irland", domicile="Ireland", instrument_subtype="ucits_dividend_etf",
+        inception_date="2026-01-15", listing_date="2026-01-15",
+        share_basis="Ein Anteil der ausschüttenden USD-Anteilsklasse IE0005AJA0P1, gehandelt auf Xetra in EUR.",
+        logo=LDGL_LOGO,
+        identity_sources=[LDGL_FACTSHEET, LDGL_XETRA, LDGL_PROSPECTUS],
+        primary_valuation="distribution_history_and_technicals",
+        etf_profile=dict(
+            annual_expense_ratio_pct=0.29,
+            distribution_frequency="monthly", distribution_currency="USD",
+            distribution_source_url=LDGL_DISTRIBUTIONS,
+            benchmark="FTSE Developed All Cap Dividend Growth with Quality Net Tax Index",
+            strategy="Physisch optimierte Aktienreplikation mit Dividendenwachstums-, Rendite- und Qualitätsfiltern.",
+            history_note="Zwischen Februar und November 2026 zehn bestätigte Zahlungen zu je 0,0353 USD. Die Historie umfasst noch keine zwölf Monate. Ausschüttungen können aus Fondskapital stammen.",
+            price_history_note="Yahoo Xetra hat am 06.03.2026 keinen vollständigen Tageskurs. Xetra weist den Mai-Ex-Tag am 14.05. aus. Längere Renditefenster benötigen eine entsprechend geprüfte Historie.",
+        ),
+        valuation_note="L&G-Factsheet und Prospekt weisen keine einheitliche historische Reihe für das KGV der Fondsbestände aus.",
+        buy_trigger="Kurs mindestens 8 % unter dem bisherigen Xetra-Schlusshoch und auf oder unter dem Tages-SMA 200.",
+        buy_trigger_rationale="Vorgeschlagene Schwelle für einen deutlichen Rücksetzer des jungen Qualitätsdividenden-ETF. Eine vergleichbare Fondshistorie für Bewertungsmultiplikatoren fehlt.",
+    ),
+    _reserve_etf(
+        name="iShares World Equity High Income",
+        ticker="WINC.DE", isin="IE000KJPDY61", wkn="A40121", issuer="iShares / BlackRock",
+        aliases=["WINC", "WINC.DE", "IE000KJPDY61", "A40121", "iShares World Equity High Income Active UCITS ETF"],
+        financial_currency="USD", fund_currency="USD", share_class_currency="USD",
+        country="Irland", domicile="Ireland", instrument_subtype="ucits_equity_income_etf",
+        inception_date="2024-03-22", listing_date="2024-03-26",
+        share_basis="Ein Anteil der ausschüttenden USD-Anteilsklasse IE000KJPDY61, gehandelt auf Xetra in EUR.",
+        logo=WINC_LOGO,
+        identity_sources=[WINC_ISSUER, WINC_XETRA, WINC_DISTRIBUTIONS],
+        primary_valuation="distribution_history_and_technicals",
+        etf_profile=dict(
+            annual_expense_ratio_pct=0.35,
+            distribution_frequency="monthly", distribution_currency="USD",
+            distribution_source_url=WINC_DISTRIBUTIONS,
+            benchmark="MSCI World Index (Net), Vergleichsmaßstab",
+            strategy="Aktives weltweites Aktienportfolio mit Verkauf von Kaufoptionen für laufende Erträge.",
+            fund_holdings_pe=dict(value=24.70, as_of="2026-12-03", source_url=WINC_ISSUER),
+            issuer_nav_distribution_yield_pct=dict(value=11.22, as_of="2026-12-03", source_url=WINC_ISSUER),
+            history_note="BlackRock kündigte die Umstellung von quartalsweisen auf monatliche Ausschüttungen ab September 2026 an. Einzelzahlungen über den Wechsel hinweg nicht als Wachstumsrate vergleichen.",
+            price_history_note="Yahoo Xetra hat am 06.03.2026 keinen vollständigen Tageskurs. Historische Renditefenster über diesen Tag sind bis zur Quellenprüfung eingeschränkt.",
+        ),
+        valuation_note="BlackRock publiziert datierte Fondsbestands-KGVs. Eine durchgängig gleich berechnete historische Referenz für den aktiven Fonds ist nicht belegt.",
+        buy_trigger="Ausschüttungsbereinigter Xetra-Kurs unter seinem Tages-SMA 200 und RSI (14) höchstens 45.",
+        buy_trigger_rationale="Vorgeschlagene Rücksetzerregel für das Aktien- und Optionsportfolio. Eine ausschüttungsbereinigte Reihe reduziert den Einfluss einzelner Ex-Tage auf die Kursindikatoren.",
+    ),
+    _reserve_etf(
+        name="JPM Europe Equity Premium Income",
+        ticker="JEEP.DE", isin="IE00064TWYK9", wkn="A41W9Q", issuer="J.P. Morgan Asset Management",
+        aliases=["JEEP", "JEEP.DE", "JEPE", "IE00064TWYK9", "A41W9Q", "JPM Europe Equity Premium Income Active UCITS ETF"],
+        financial_currency="EUR", fund_currency="EUR", share_class_currency="EUR",
+        country="Irland", domicile="Ireland", instrument_subtype="ucits_equity_income_etf",
+        inception_date="2026-02-12", listing_date="2026-02-19",
+        share_basis="Ein Anteil der ausschüttenden EUR-Anteilsklasse IE00064TWYK9, gehandelt auf Xetra in EUR.",
+        logo=JEEP_LOGO,
+        identity_sources=[JEEP_ISSUER, JEEP_LISTINGS, JEEP_XETRA],
+        primary_valuation="distribution_history_and_technicals",
+        etf_profile=dict(
+            annual_expense_ratio_pct=0.35,
+            distribution_frequency="monthly", distribution_currency="EUR",
+            distribution_source_url=JEEP_DISTRIBUTIONS,
+            benchmark="MSCI Europe Index (Total Return Net)",
+            strategy="Aktives europäisches Aktienportfolio mit Optionsprämien als zusätzlicher Ertragsquelle.",
+            history_note="Bestätigte November-Ausschüttung 0,1808 EUR je Anteil (Ex-Tag 12.11.2026). Noch keine vollständige Xetra-12-Monats-Historie und keine langfristige Ausschüttungswachstumsrate.",
+            price_history_note="Die geprüfte Yahoo-Xetra-Kurshistorie beginnt erst am 18.06.2026. Für längere Renditefenster und den SMA 200 fehlen ausreichend bestätigte Handelstage.",
+        ),
+        valuation_note="J.P. Morgan veröffentlicht Kurs-, NAV- und Ausschüttungsdaten. Eine einheitliche historische Fondsbestands-KGV-Referenz ist nicht belegt.",
+        buy_trigger="Ausschüttungsbereinigter EUR-Kurs auf oder unter dem 100-Tage-SMA und RSI (14) ≤ 45. Xetra-Kurs höchstens 0,5 % über dem NAV desselben Handelstags.",
+        buy_trigger_rationale="Vorgeschlagene Schwellen für Rücksetzer und schwächeres Momentum bei der jungen europäischen Optionsstrategie. Der gleichdatierte NAV begrenzt den Aufpreis gegenüber dem Fondsvermögen je Anteil.",
+    ),
+    _reserve_etf(
+        name="VanEck Dividend Leaders",
+        ticker="VDIV.DE", isin="NL0011683594", wkn="A2JAHJ", issuer="VanEck",
+        aliases=["TDIV", "TDIV.AS", "VDIV", "VDIV.DE", "NL0011683594", "A2JAHJ", "VanEck Morningstar Developed Markets Dividend Leaders UCITS ETF"],
+        financial_currency="EUR", fund_currency="EUR", share_class_currency="EUR",
+        country="Niederlande", domicile="Netherlands", instrument_subtype="ucits_dividend_etf",
+        inception_date="2016-05-23",
+        share_basis="Ein Anteil der ausschüttenden EUR-Anteilsklasse NL0011683594. Xetra-Kurse von VDIV.DE bilden die EUR-Renditebasis. TDIV.AS ist dieselbe Anteilsklasse in Amsterdam.",
+        logo=VDIV_LOGO,
+        identity_sources=[VDIV_FACTSHEET, VDIV_XETRA, VDIV_DISTRIBUTIONS, VDIV_EURONEXT],
+        primary_valuation="distribution_yield_and_technicals",
+        etf_profile=dict(
+            annual_expense_ratio_pct=0.38,
+            distribution_frequency="quarterly", distribution_currency="EUR",
+            distribution_source_url=VDIV_DISTRIBUTIONS,
+            benchmark="Morningstar Developed Markets Large Cap Dividend Leaders Screened Select Index",
+            strategy="Physisch voll replizierter Korb dividendenstarker Aktien aus Industrieländern.",
+            fund_holdings_pe=dict(value=12.97, as_of="2026-11-30", source_url=VDIV_FACTSHEET),
+            issuer_nav_distribution_yield_pct=dict(value=3.00, as_of="2026-11-30", source_url=VDIV_FACTSHEET),
+            history_note="VanEck und Euronext belegen Ausschüttungen in EUR. Die Emittentenrendite verwendet den NAV und gehört getrennt von einer Ausschüttungsrendite auf Xetra-Kursbasis ausgewiesen.",
+        ),
+        valuation_note="Einzelne Fondsbestands-KGVs sind im VanEck-Factsheet belegt. Eine durchgängige und methodisch einheitliche historische Reihe wurde nicht bestätigt.",
+        buy_trigger="12-Monats-Ausschüttungsrendite über ihrem Fünfjahresmedian bei mindestens stabiler Ausschüttung je Anteil.",
+        buy_trigger_rationale="Vorgeschlagener Vergleich mit der eigenen Ausschüttungshistorie. Für den Median sind belegte EUR-Ausschüttungen und Xetra-Schlusskurse auf derselben Anteilbasis nötig.",
+    ),
+)
