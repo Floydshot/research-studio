@@ -1,23 +1,16 @@
 <!DOCTYPE html>
-<html lang="de" data-theme="dark">
+<html lang="de" data-theme="dark" data-background="petrol" data-font="clove">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
   <meta name="stock-requests-enabled" content="true">
-  <meta name="theme-color" content="#0b1119">
+  <meta name="theme-color" content="#495a58">
   <meta name="description" content="floyd projects — shopping. Aktienportfolios mit Bewertungen, Renditen und Zukunftsszenarien.">
   <title>floyd projects · shopping</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='51' text-anchor='middle' font-size='52'%3E%F0%9F%8F%9B%EF%B8%8F%3C/text%3E%3C/svg%3E">
-  <script>
-    (() => {
-      let theme = 'dark';
-      try { const saved = localStorage.getItem('floyd-projects-theme'); if (saved === 'light' || saved === 'dark') theme = saved; } catch (_) {}
-      document.documentElement.dataset.theme = theme;
-      document.querySelector('meta[name="color-scheme"]').content = theme;
-      document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#ffffff' : '#0b1119';
-    })();
-  </script>
+  <script src="client/appearance.js"></script>
+  <script>window.ResearchStudioAppearance?.restore();</script>
   <script defer src="vendor/chart.umd.min.js" onerror="window.chartLoadFailed=true"></script>
   <style>
     :root{--bg:#0b1119;--surface:#101923;--surface-2:#131e2a;--line:#24313f;--line-soft:#1b2835;--text:#e7edf4;--muted:#91a2b5;--faint:#74879b;--teal:#43d5b3;--sky:#6bbcf7;--amber:#e4b566;--font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -25,7 +18,7 @@
     @media(min-width:1420px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.chart-inner{height:302px}}@media(max-width:1100px){.toolbar{align-items:flex-start}.table-controls{margin-left:auto}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.brand-sub{display:none}}@media(max-width:700px){.shell{padding:0 17px}.topbar{height:56px}.brand{font-size:12px}.brand-separator,.workspace{display:none}.page-heading{padding:21px 0 20px;align-items:flex-start;flex-direction:column;gap:15px}.heading-line{gap:8px}h1{font-size:25px}.subtitle{font-size:11px;line-height:1.6}.update-area{justify-content:space-between;width:100%;gap:8px}.update-copy{text-align:left}.status-line{justify-content:flex-start}.timestamp{font-size:9px}.tabs{gap:20px;overflow-x:auto;margin-bottom:14px}.tab{font-size:12px;padding-bottom:12px}.summary{grid-template-columns:repeat(2,1fr);margin-bottom:15px}.summary-item{padding:12px 14px}.summary-item:nth-child(2){border-right:0}.summary-item:nth-child(-n+2){border-bottom:1px solid var(--line)}.summary-value{font-size:22px}.summary-note{font-size:9px}.toolbar{gap:12px}.clusters{gap:3px}.cluster{padding:5px 8px;font-size:10px}.table-controls{width:100%;justify-content:space-between;gap:10px}.search-wrap{flex:1}.search{width:100%}.panel-top{padding:14px 13px 0;gap:12px;flex-wrap:wrap}.chart-meta{padding:12px 13px 0;align-items:flex-start;flex-direction:column;gap:7px}.legend{gap:14px;font-size:9px}.chart-scroll{padding:6px 9px 0}.chart-inner{height:270px}.chart-note{padding:9px 13px;font-size:9px;gap:6px;flex-direction:column}.chart-note span:last-child{white-space:normal}.details-help{display:none}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stock-card,.future-card{padding:12px}.stock-head{gap:7px}.stock-symbol{display:none}.stock-title{font-size:11px}.stock-price{display:none}.tranche{font-size:8px}.source-status{font-size:8px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:8px;gap:8px 5px}.metric-cell:nth-child(2){border:0}.metric-label{font-size:8px}.metric-value{font-size:18px}.valuation-row{display:block;min-height:30px;font-size:8px}.valuation-row>span{display:block}.trigger-text{font-size:9px;min-height:44px}.technicals{font-size:8px;display:block;line-height:1.8}.technicals>span{display:block}.technical-value{font-size:9px}.footer{font-size:9px;flex-direction:column;gap:9px}.notice{font-size:10px}.chart-panel{margin-bottom:19px}}@media(max-width:360px){.shell{padding:0 12px}.cards{grid-template-columns:1fr}.stock-symbol{display:grid}.stock-price{display:block}.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.metric-cell:nth-child(2){border-right:1px solid var(--line-soft)}.tranche{font-size:9px}.valuation-row{display:flex;min-height:auto}.trigger-text{min-height:28px}.technicals{display:flex}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}@media print{body{background:#fff;color:#111}.shell{padding:0}.stock-card,.summary,.chart-panel{background:#fff;break-inside:avoid}.toolbar,.reload,.metric-switch,.details-help{display:none}.cards{grid-template-columns:repeat(3,1fr)}.stock-card{border-color:#aaa}.metric-value,.trigger-text,.price-value,.stock-title,.section-title{color:#111}}
     .reload{min-width:116px;justify-content:center}.reload-progress{display:none}.reload.loading{opacity:.9;border-color:#426881;color:var(--sky)}.reload.loading .reload-icon{display:none}.reload.loading .reload-progress{display:block}
     .refresh-toast{position:fixed;right:22px;bottom:22px;z-index:100;width:min(420px,calc(100vw - 32px));display:grid;grid-template-columns:22px minmax(0,1fr) 26px;gap:10px;align-items:start;padding:15px;border:1px solid #325c50;border-radius:9px;background:#12231f;box-shadow:0 12px 40px #0006;color:var(--text);animation:toast-in .18s ease-out}.refresh-toast[data-tone=info]{background:#152331;border-color:#35576d}.refresh-toast[data-tone=warning]{background:#292218;border-color:#675334}.refresh-toast[data-tone=error]{background:#2b1d1c;border-color:#805148}.toast-icon{width:22px;height:22px;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;color:var(--teal);font-size:13px;font-weight:650}.refresh-toast[data-tone=info] .toast-icon{color:var(--sky)}.refresh-toast[data-tone=warning] .toast-icon{color:var(--amber)}.refresh-toast[data-tone=error] .toast-icon{color:#f2a296}.toast-title{display:block;font-size:13px;line-height:1.5;font-weight:600}.toast-message{font-size:11px;line-height:1.7;color:#b5c5d3;margin:4px 0 0}.toast-close{border:0;background:transparent;color:var(--muted);width:26px;height:26px;display:grid;place-items:center;font-size:20px;line-height:1;padding:0}.toast-close:hover{color:var(--text);background:#ffffff0a}@keyframes toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@media(max-width:700px){.refresh-toast{right:16px;bottom:max(16px,env(safe-area-inset-bottom));padding:13px;gap:8px}}@media(prefers-reduced-motion:reduce){.refresh-toast{animation:none}}
-    .heading-line h1{font-size:32px;letter-spacing:-.8px}.fund-note{font-size:9px;color:var(--faint);line-height:1.6}.fund-card .metric-value{font-size:15px;letter-spacing:-.3px}.stock-title[title]{cursor:inherit}@media(min-width:701px) and (max-width:1100px){.brand-sub{display:block}}@media(max-width:700px){.heading-line h1{font-size:28px}.topbar{height:auto;min-height:64px;padding:10px 0}.brand{display:flex;gap:10px}.brand-mark{grid-row:auto}.brand .brand-sub{display:block;grid-column:2;font-size:9px;margin:0}.brand-separator{display:none}.cards>:is(.stock-card,.future-card):only-child{grid-column:1 / -1}.fund-card:only-child .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    .fund-note{font-size:9px;color:var(--faint);line-height:1.6}.fund-card .metric-value{font-size:15px;letter-spacing:-.3px}.stock-title[title]{cursor:inherit}@media(min-width:701px) and (max-width:1100px){.brand-sub{display:block}}@media(max-width:700px){.topbar{height:auto;min-height:64px;padding:10px 0}.brand{display:flex;gap:10px}.brand-mark{grid-row:auto}.brand .brand-sub{display:block;grid-column:2;font-size:9px;margin:0}.brand-separator{display:none}.cards>:is(.stock-card,.future-card):only-child{grid-column:1 / -1}.fund-card:only-child .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
     /* Shared typography and chart palette; the dark palette keeps secondary text clear. */
     :root {
@@ -40,11 +33,6 @@
     .source-status.live,.metric-source.fresh { color: #a2d8c6; }
     .metric-source.fallback { color: #dec28e; }
     .stock-warning { color: var(--amber); }
-    .theme-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: none; height: 32px; padding: 0 10px; background: var(--surface); border: 1px solid var(--line); color: var(--text); font-size: 11px; white-space: nowrap; }
-    .theme-toggle:hover { background: var(--surface-2); border-color: var(--faint); }
-    .theme-toggle svg { width: 15px; height: 15px; }
-    .theme-moon,[data-theme=light] .theme-sun { display: none; }
-    [data-theme=light] .theme-moon { display: block; }
     :root[data-theme=light] {
       color-scheme: light;
       --bg: #ffffff; --surface: #f7f9fc; --surface-2: #eef2f6;
@@ -85,9 +73,8 @@
     [data-theme=light] .refresh-toast[data-tone=error] { background: #fff0ed; border-color: #d5aaa1; }
     [data-theme=light] .refresh-toast[data-tone=error] .toast-icon { color: #9e3828; }
     [data-theme=light] .toast-close:hover { background: #17202c0a; }
-    @media(max-width:700px) { .topbar { gap: 10px; } .theme-toggle { padding: 0 8px; gap: 5px; height: 31px; font-size: 10px; } }
     @media(max-width:420px) { .topbar { flex-wrap: wrap; } .brand { flex: 1 1 175px; } }
-    @media print { .theme-toggle { display: none; } .trigger-text,.technical-value { color: #111; } }
+    @media print { .trigger-text,.technical-value { color: #111; } }
     .data-links { flex: none; } .metric-source[href] { text-underline-offset: 2px; }
     :root { --returns-positive: #287b68; --returns-negative: #a74654; }
     :root[data-theme=light] { --returns-positive: #50aa9a; --returns-negative: #d58c93; }
@@ -186,7 +173,6 @@
       .topbar { display: grid; grid-template-columns: minmax(0,1fr) auto; height: auto; min-height: 64px; padding: 12px 0; gap: 12px; }
       .topbar > .brand { grid-column: 1; grid-row: 1; min-width: 0; }
       .header-actions { display: contents; }
-      .header-actions > .theme-toggle { grid-column: 2; grid-row: 1; }
       .header-actions > .update-area { grid-column: 1 / -1; grid-row: 2; width: 100%; min-width: 0; justify-content: space-between; gap: 8px; }
       .header-actions .update-copy { text-align: left; }
       .header-actions .timestamp { font-size: 9px; white-space: normal; overflow-wrap: anywhere; }
@@ -197,8 +183,8 @@
     .studio-toggle:hover { color: var(--text); background: transparent; }
     .studio-toggle svg { width: 15px; height: 15px; }
 
-    .future-panel{margin-top:0}.future-settings{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:17px 19px;margin-bottom:17px}.future-settings-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:15px}.future-settings-heading h2,.future-positions-heading h2{margin:0;font-size:13px;font-weight:600;letter-spacing:-.1px}.future-settings-heading p,.future-positions-heading p{margin:3px 0 0;font-size:10px;color:var(--faint)}.future-scenario-tag{font-size:9px;color:var(--teal);border:1px solid var(--line);padding:2px 7px;border-radius:4px;white-space:nowrap}.future-input-grid{display:grid;grid-template-columns:1fr 1fr 1.4fr 1fr;gap:14px}.future-field{display:flex;min-width:0;flex-direction:column;gap:6px;font-size:10px;color:var(--muted)}.future-field select,.future-input-unit{width:100%;min-width:0;height:36px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text)}.future-field select{padding:0 9px;font-size:11px}.future-input-unit{display:flex;align-items:center;overflow:hidden}.future-input-unit input{width:100%;min-width:0;height:100%;border:0;background:transparent;color:var(--text);padding:0 10px;font-size:12px;font-variant-numeric:tabular-nums;outline-offset:-3px}.future-input-unit>span{padding-right:10px;color:var(--faint);font-size:11px}.future-options-row{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:17px;padding-top:14px;border-top:1px solid var(--line-soft)}.future-horizon{display:flex;align-items:center;flex-wrap:wrap;gap:10px 13px;border:0;padding:0;margin:0;min-width:0}.future-horizon legend{float:left;font-size:10px;color:var(--muted);padding:6px 0;margin-right:3px}.future-year-buttons{display:flex;gap:4px}.future-year-buttons button{padding:5px 10px;font-size:10px;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:5px}.future-year-buttons button[aria-pressed=true]{background:var(--surface-2);border-color:var(--teal);color:var(--text)}.future-check{display:inline-flex;align-items:center;gap:7px;font-size:10px;color:var(--muted);cursor:pointer}.future-check input{accent-color:var(--teal);width:14px;height:14px;margin:0;flex:none}.future-dividend-mode{flex:none}.future-reinvest-label{color:var(--text);font-weight:500}.future-dividend-mode p{margin:4px 0 0;font-size:9px;color:var(--faint)}.future-assumption-note{margin:13px 0 0;font-size:10px;color:var(--muted);line-height:1.6}.future-chart-panel{margin-bottom:20px}.future-rate-pill{font-size:10px;color:var(--teal);white-space:nowrap;padding-top:1px;font-variant-numeric:tabular-nums}.future-chart-wrap{position:relative;height:330px;margin:17px 19px 9px}.future-chart-caption{display:flex;justify-content:space-between;gap:16px;padding:10px 19px 12px;border-top:1px solid var(--line-soft);font-size:9px;line-height:1.6;color:var(--faint)}.future-chart-caption>span:last-child{white-space:nowrap}.future-error{margin:15px 19px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:5px;background:var(--surface-2);color:var(--text);font-size:11px;line-height:1.7}.future-error strong{display:block;font-weight:600;margin-bottom:3px}.future-error p{margin:3px 0;color:var(--muted)}.future-error ul{margin:5px 0 0;padding-left:17px;color:var(--muted)}.future-year-details{border-top:1px solid var(--line-soft);padding:10px 19px 13px;font-size:10px;color:var(--muted)}.future-year-details>summary,.future-method>summary{cursor:pointer;width:max-content;max-width:100%;color:var(--muted)}.future-year-scroll{overflow:auto;max-width:100%;margin-top:10px}.future-year-table{width:100%;min-width:650px;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;font-size:10px}.future-year-table th,.future-year-table td{padding:9px 10px;border-bottom:1px solid var(--line-soft);white-space:nowrap}.future-year-table th{font-weight:500;color:var(--faint)}.future-year-table th:first-child,.future-year-table td:first-child{text-align:left}.future-year-table tbody tr:last-child td{color:var(--text);font-weight:550;border-bottom:0}.future-positions-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:0 0 12px}.future-selection-actions{display:flex;gap:7px;flex-shrink:0}.future-selection-actions button{border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:10px;padding:5px 8px}.future-selection-actions button:hover{color:var(--text);border-color:var(--faint)}.future-card:hover{border-color:var(--faint)}.future-card.excluded{background:var(--surface-2);border-style:dashed;filter:grayscale(1);opacity:.58}.future-card.problem{border-color:var(--amber)}.future-inclusion{width:17px;height:17px;flex:none;border:1px solid var(--line);border-radius:4px;display:grid;place-items:center;color:var(--teal);background:var(--surface-2);font-size:11px}.future-card.excluded .future-inclusion{color:var(--faint);background:transparent}.future-card-rate{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:9px 0 8px;color:var(--text);font-size:13px;font-weight:550;font-variant-numeric:tabular-nums}.future-card-rate small{font-size:9px;font-weight:400;color:var(--faint);text-align:right}.future-card-fields{display:grid;grid-template-columns:1fr 1.25fr;gap:9px;border-top:1px solid var(--line-soft);padding-top:8px}.future-card-fields label{font-size:8px;color:var(--faint);display:block;min-width:0}.future-small-input{display:flex;align-items:center;gap:3px;margin-top:4px}.future-small-input input{width:100%;min-width:0;height:25px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:10px;font-variant-numeric:tabular-nums}.future-small-input>span{font-size:8px;color:var(--muted);white-space:nowrap}.future-card-input-note{font-size:8px;color:var(--faint);margin:5px 0 0;line-height:1.4;min-height:12px}.future-card-warning{margin:6px 0 0;font-size:9px;line-height:1.5;color:var(--amber)}.future-card.excluded input{opacity:.7}.future-no-cards{font-size:11px;color:var(--muted);padding:20px 0}.future-method{font-size:10px;color:var(--muted);padding-top:17px;margin-top:17px;border-top:1px solid var(--line);line-height:1.8}.future-method p{margin:8px 0}.future-method ul{padding-left:17px;margin:7px 0}.future-method a{color:var(--muted);text-underline-offset:3px}.future-chart-fallback{padding:15px 19px;color:var(--muted);font-size:10px}.future-chart-fallback svg{display:block;width:100%;height:auto;max-height:330px}.future-chart-fallback p{margin:5px 0}.future-chart-fallback .future-svg-text{fill:var(--muted);font-size:11px}.future-chart-fallback .future-svg-axis{stroke:var(--line);stroke-width:1}.future-panel input:disabled{opacity:.45}.future-input-unit:has(input:disabled){opacity:.55}
-@media(max-width:1100px){.future-input-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.future-options-row{align-items:flex-start;flex-direction:column;gap:13px}.future-rate-pill{white-space:normal;text-align:right}}@media(max-width:700px){.future-settings{padding:14px 13px}.future-input-grid{gap:12px}.future-field{font-size:9px}.future-field select{font-size:10px}.future-horizon{gap:9px}.future-horizon legend{float:none;width:100%;padding:0}.future-year-buttons button{padding:5px 9px}.future-check{font-size:9px}.future-settings-heading p{font-size:9px;max-width:205px}.future-scenario-tag{font-size:8px}.future-chart-wrap{height:280px;margin:14px 12px 6px}.future-chart-caption{padding:9px 13px;flex-direction:column;gap:3px}.future-chart-caption>span:last-child{white-space:normal}.future-year-details{padding:10px 13px}.future-positions-heading{align-items:flex-start;flex-direction:column;gap:9px}.future-positions-heading p{font-size:9px}.future-inclusion{width:15px;height:15px;font-size:10px}.future-card-fields{gap:6px;grid-template-columns:1fr}.future-card-rate{font-size:12px;align-items:flex-start;flex-direction:column;gap:1px}.future-card-rate small{text-align:left}.future-card-input-note{min-height:0}.future-chart-panel .panel-top{flex-wrap:wrap}.future-rate-pill{text-align:left;font-size:9px}.future-method{font-size:9px}.future-error{margin:12px 13px;font-size:10px}}@media(max-width:360px){.future-input-grid{grid-template-columns:minmax(0,1fr)}.future-selection-actions{gap:5px}.future-selection-actions button{font-size:9px;padding:5px 6px}}@media(prefers-reduced-motion:reduce){.future-card{transition:none}}
+    .future-panel{margin-top:0}.future-settings{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:17px 19px;margin-bottom:17px}.future-positions-heading h2{margin:0;font-size:13px;font-weight:600;letter-spacing:-.1px}.future-positions-heading p{margin:3px 0 0;font-size:10px;color:var(--faint)}.future-scenario-tag{font-size:9px;color:var(--teal);border:1px solid var(--line);padding:2px 7px;border-radius:4px;white-space:nowrap}.future-input-grid{display:grid;grid-template-columns:1fr 1fr 1.4fr 1fr;gap:14px}.future-field{display:flex;min-width:0;flex-direction:column;gap:6px;font-size:10px;color:var(--muted)}.future-field select,.future-input-unit{width:100%;min-width:0;height:36px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text)}.future-field select{padding:0 9px;font-size:11px}.future-input-unit{display:flex;align-items:center;overflow:hidden}.future-input-unit input{width:100%;min-width:0;height:100%;border:0;background:transparent;color:var(--text);padding:0 10px;font-size:12px;font-variant-numeric:tabular-nums;outline-offset:-3px}.future-input-unit>span{padding-right:10px;color:var(--faint);font-size:11px}.future-options-row{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:17px;padding-top:14px;border-top:1px solid var(--line-soft)}.future-horizon{display:flex;align-items:center;flex-wrap:wrap;gap:10px 13px;border:0;padding:0;margin:0;min-width:0}.future-horizon legend{float:left;font-size:10px;color:var(--muted);padding:6px 0;margin-right:3px}.future-year-buttons{display:flex;gap:4px}.future-year-buttons button{padding:5px 10px;font-size:10px;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:5px}.future-year-buttons button[aria-pressed=true]{background:var(--surface-2);border-color:var(--teal);color:var(--text)}.future-check{display:inline-flex;align-items:center;gap:7px;font-size:10px;color:var(--muted);cursor:pointer}.future-check input{accent-color:var(--teal);width:14px;height:14px;margin:0;flex:none}.future-dividend-mode{flex:none}.future-reinvest-label{color:var(--text);font-weight:500}.future-dividend-mode p{margin:4px 0 0;font-size:9px;color:var(--faint)}.future-assumption-note{margin:13px 0 0;font-size:10px;color:var(--muted);line-height:1.6}.future-chart-panel{margin-bottom:20px}.future-rate-pill{font-size:10px;color:var(--teal);white-space:nowrap;padding-top:1px;font-variant-numeric:tabular-nums}.future-chart-wrap{position:relative;height:330px;margin:17px 19px 9px}.future-chart-caption{display:flex;justify-content:space-between;gap:16px;padding:10px 19px 12px;border-top:1px solid var(--line-soft);font-size:9px;line-height:1.6;color:var(--faint)}.future-chart-caption>span:last-child{white-space:nowrap}.future-error{margin:15px 19px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:5px;background:var(--surface-2);color:var(--text);font-size:11px;line-height:1.7}.future-error strong{display:block;font-weight:600;margin-bottom:3px}.future-error p{margin:3px 0;color:var(--muted)}.future-error ul{margin:5px 0 0;padding-left:17px;color:var(--muted)}.future-year-details{border-top:1px solid var(--line-soft);padding:10px 19px 13px;font-size:10px;color:var(--muted)}.future-year-details>summary,.future-method>summary{cursor:pointer;width:max-content;max-width:100%;color:var(--muted)}.future-year-scroll{overflow:auto;max-width:100%;margin-top:10px}.future-year-table{width:100%;min-width:650px;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;font-size:10px}.future-year-table th,.future-year-table td{padding:9px 10px;border-bottom:1px solid var(--line-soft);white-space:nowrap}.future-year-table th{font-weight:500;color:var(--faint)}.future-year-table th:first-child,.future-year-table td:first-child{text-align:left}.future-year-table tbody tr:last-child td{color:var(--text);font-weight:550;border-bottom:0}.future-positions-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:0 0 12px}.future-selection-actions{display:flex;gap:7px;flex-shrink:0}.future-selection-actions>button{border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:10px;padding:5px 8px}.future-selection-actions>button:hover{color:var(--text);border-color:var(--faint)}.future-card:hover{border-color:var(--faint)}.future-card.excluded{background:var(--surface-2);border-style:dashed;filter:grayscale(1);opacity:.58}.future-card.problem{border-color:var(--amber)}.future-inclusion{width:17px;height:17px;flex:none;border:1px solid var(--line);border-radius:4px;display:grid;place-items:center;color:var(--teal);background:var(--surface-2);font-size:11px}.future-card.excluded .future-inclusion{color:var(--faint);background:transparent}.future-card-rate{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:9px 0 8px;color:var(--text);font-size:13px;font-weight:550;font-variant-numeric:tabular-nums}.future-card-rate small{font-size:9px;font-weight:400;color:var(--faint);text-align:right}.future-card-fields{display:grid;grid-template-columns:1fr 1.25fr;gap:9px;border-top:1px solid var(--line-soft);padding-top:8px}.future-card-fields label{font-size:8px;color:var(--faint);display:block;min-width:0}.future-small-input{display:flex;align-items:center;gap:3px;margin-top:4px}.future-small-input input{width:100%;min-width:0;height:25px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:10px;font-variant-numeric:tabular-nums}.future-small-input>span{font-size:8px;color:var(--muted);white-space:nowrap}.future-card-input-note{font-size:8px;color:var(--faint);margin:5px 0 0;line-height:1.4;min-height:12px}.future-card-warning{margin:6px 0 0;font-size:9px;line-height:1.5;color:var(--amber)}.future-card.excluded input{opacity:.7}.future-no-cards{font-size:11px;color:var(--muted);padding:20px 0}.future-method{font-size:10px;color:var(--muted);padding-top:17px;margin-top:17px;border-top:1px solid var(--line);line-height:1.8}.future-method p{margin:8px 0}.future-method ul{padding-left:17px;margin:7px 0}.future-method a{color:var(--muted);text-underline-offset:3px}.future-chart-fallback{padding:15px 19px;color:var(--muted);font-size:10px}.future-chart-fallback svg{display:block;width:100%;height:auto;max-height:330px}.future-chart-fallback p{margin:5px 0}.future-chart-fallback .future-svg-text{fill:var(--muted);font-size:11px}.future-chart-fallback .future-svg-axis{stroke:var(--line);stroke-width:1}.future-panel input:disabled{opacity:.45}.future-input-unit:has(input:disabled){opacity:.55}
+@media(max-width:1100px){.future-input-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.future-options-row{align-items:flex-start;flex-direction:column;gap:13px}.future-rate-pill{white-space:normal;text-align:right}}@media(max-width:700px){.future-settings{padding:14px 13px}.future-input-grid{gap:12px}.future-field{font-size:9px}.future-field select{font-size:10px}.future-horizon{gap:9px}.future-horizon legend{float:none;width:100%;padding:0}.future-year-buttons button{padding:5px 9px}.future-check{font-size:9px}.future-scenario-tag{font-size:8px}.future-chart-wrap{height:280px;margin:14px 12px 6px}.future-chart-caption{padding:9px 13px;flex-direction:column;gap:3px}.future-chart-caption>span:last-child{white-space:normal}.future-year-details{padding:10px 13px}.future-positions-heading{align-items:flex-start;flex-direction:column;gap:9px}.future-positions-heading p{font-size:9px}.future-inclusion{width:15px;height:15px;font-size:10px}.future-card-fields{gap:6px;grid-template-columns:1fr}.future-card-rate{font-size:12px;align-items:flex-start;flex-direction:column;gap:1px}.future-card-rate small{text-align:left}.future-card-input-note{min-height:0}.future-chart-panel .panel-top{flex-wrap:wrap}.future-rate-pill{text-align:left;font-size:9px}.future-method{font-size:9px}.future-error{margin:12px 13px;font-size:10px}}@media(max-width:360px){.future-input-grid{grid-template-columns:minmax(0,1fr)}.future-selection-actions{gap:5px}.future-selection-actions>button{font-size:9px;padding:5px 6px}}@media(prefers-reduced-motion:reduce){.future-card{transition:none}}
 
 
     /* Borderless gray surfaces; focus rings and colored state cues stay visible. */
@@ -206,10 +192,10 @@
     .status-dot,.status-dot.stale,[data-theme=light] .status-dot.stale { background: var(--amber); }
     .status-dot.live { background: var(--teal); }
     .summary,.summary-item,.chart-panel,.stock-card:not(.selected),.returns-panel,
-    .search,.sort,.reload,.theme-toggle,.studio-toggle,.metric-switch,.cluster,
+    .search,.sort,.reload,.studio-toggle,.metric-switch,.cluster,
     .future-settings,.future-card:not(.problem),.future-field select,.future-input-unit,
     .future-small-input input,.future-year-buttons button:not([aria-pressed=true]),
-    .future-selection-actions button,.future-inclusion,.future-scenario-tag { border-color: transparent !important; }
+    .future-selection-actions>button,.future-inclusion,.future-scenario-tag { border-color: transparent !important; }
 
     .future-estimate-note { margin: 8px 0 0; font-size: 10px; line-height: 1.6; color: var(--muted); }
     .future-extreme-note{color:var(--amber);padding-top:4px;line-height:1.8}
@@ -221,7 +207,7 @@
     .future-allocation-row{display:flex;align-items:flex-end;gap:18px;margin-top:16px}.future-allocation-row>.future-field{flex:0 0 205px}.future-allocation-note{margin:0 0 1px;font-size:10px;line-height:1.7;color:var(--muted);max-width:880px}.future-allocation-note a{color:inherit;text-underline-offset:2px}.future-allocation-value>span{display:block;color:var(--faint);font-size:8px;margin-bottom:5px}.future-allocation-fields{grid-template-columns:1fr 1fr;align-items:end}.future-allocation-value{min-width:0;padding-bottom:3px}.future-allocation-value>strong{font-size:11px;font-weight:500;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.future-selection-actions{flex-wrap:wrap;justify-content:flex-end}.future-selection-actions #future-input-open{color:var(--teal);background:var(--surface-2)}.future-rate-pill{white-space:normal;text-align:right;max-width:50%;line-height:1.6}.future-dividends-panel{padding:17px 19px 4px;border-top:1px solid var(--line-soft)}.future-dividends-panel>h3{font-size:12px;font-weight:600;margin:0 0 5px}.future-dividends-panel>p{font-size:9px;color:var(--muted);line-height:1.7;margin:0 0 12px}.future-dividends-wrap{position:relative;height:265px}.future-dividends-panel .future-chart-fallback{padding:0}.future-input-dialog{width:min(620px,calc(100vw - 32px));max-height:85vh;overflow:auto;box-sizing:border-box;border:0;border-radius:10px;background:var(--surface);color:var(--text);padding:23px;box-shadow:0 18px 80px #0005}.future-input-dialog::backdrop{background:#0008;backdrop-filter:blur(3px)}.future-input-dialog h2{font-size:17px;letter-spacing:-.25px;margin:0 0 9px}.future-input-dialog>p{font-size:11px;line-height:1.7;color:var(--muted);margin:0 0 17px}.future-input-dialog>.future-field{width:220px;max-width:100%;margin-bottom:17px}.future-import-label{display:block;font-size:10px;margin-bottom:7px;color:var(--muted)}.future-input-dialog textarea{box-sizing:border-box;width:100%;resize:vertical;min-height:155px;max-height:320px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;padding:10px}.future-input-preview{font-size:10px;line-height:1.7;color:var(--muted);margin-top:12px}.future-input-preview p{margin:7px 0}.future-import-summary{color:var(--text);font-weight:550}.future-import-matches{display:grid;grid-template-columns:1fr 1fr;gap:4px 15px;margin:8px 0;padding-left:16px}.future-import-matches>li{min-width:0;overflow-wrap:anywhere}.future-input-preview .future-import-error{color:var(--amber)}.future-input-preview .future-import-warning{color:var(--amber)}.future-import-effect{color:var(--faint)}.future-import-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}.future-import-actions button{font-size:11px;padding:7px 12px;border:1px solid transparent;background:var(--surface-2);color:var(--text);border-radius:5px}.future-import-actions #future-input-apply{background:var(--teal);color:var(--bg);font-weight:600}.future-import-actions button:disabled{opacity:.35;cursor:default}
     @media(max-width:700px){.future-allocation-row{align-items:stretch;flex-direction:column;gap:10px}.future-allocation-row>.future-field{flex:auto}.future-positions-heading{align-items:flex-start;flex-wrap:wrap}.future-selection-actions{justify-content:flex-start;flex-shrink:1}.future-rate-pill{max-width:100%;text-align:left}.future-dividends-panel{padding:14px 13px 2px}.future-dividends-wrap{height:240px}.future-input-dialog{padding:18px}.future-import-matches{grid-template-columns:1fr}.future-chart-panel>.panel-top{flex-wrap:wrap}}
 
-  .overview-depot-heading h3{min-width:0;flex:1}.overview-depot-heading .overview-depot-open{font:inherit;color:var(--text);text-align:left;overflow-wrap:anywhere;padding:0}.overview-depot-heading .overview-depot-edit{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;padding:5px;color:var(--muted);border-radius:5px}.overview-depot-heading button:hover{color:var(--accent-blue)}.overview-depot-heading button:focus-visible{outline:2px solid var(--accent-blue);outline-offset:3px}.overview-depot-value{font-size:25px;line-height:1.3;font-weight:600;letter-spacing:-.5px;font-variant-numeric:tabular-nums;margin:0 0 18px;overflow-wrap:anywhere}.overview-depot dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.overview-depot dd{min-height:24px}.overview-depot .future-depot-options{display:flex;flex-direction:column;align-items:flex-start;gap:9px;margin-top:auto}.overview-depot{display:flex;flex-direction:column}.overview-depot.overview-excluded>.overview-depot-metrics{opacity:.5}.overview-composition{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:30px}.overview-composition-group{background:var(--surface);padding:18px 19px;border-radius:8px;min-width:0}.overview-composition-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.overview-composition-total{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}.overview-composition-scroll{overflow-x:auto}.overview-composition-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.overview-composition-table th{font-size:10px;font-weight:400;color:var(--muted);padding:0 0 10px;text-align:right;white-space:nowrap}.overview-composition-table th:first-child{text-align:left}.overview-composition-table td{padding:10px 0;font-size:11px;text-align:right}.overview-composition-table th+th,.overview-composition-table td+td{padding-left:15px}.overview-composition-table td:first-child{text-align:left}.overview-composition-company{display:flex;align-items:center;gap:9px;min-width:150px}.overview-composition-logo{width:25px;height:25px;flex:none}.overview-composition-empty{color:var(--muted);font-size:11px;margin:0}.overview-composition-table tr+tr td{border-top:1px solid var(--line-soft)}@media(max-width:700px){.overview-composition{grid-template-columns:1fr;gap:14px;margin-top:23px}.overview-composition-group{padding:14px 13px}.overview-depot-value{font-size:23px}.overview-depot dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .overview-depot-heading h3{min-width:0;flex:1}.overview-depot-heading .overview-depot-open{font:inherit;color:var(--text);text-align:left;overflow-wrap:anywhere;padding:0}.overview-depot-heading .overview-depot-edit{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;padding:5px;color:var(--muted);border-radius:5px}.overview-depot-heading button:hover{color:var(--accent-blue)}.overview-depot-heading button:focus-visible{outline:2px solid var(--accent-blue);outline-offset:3px}.overview-depot-value{font-size:25px;line-height:1.3;font-weight:600;letter-spacing:-.5px;font-variant-numeric:tabular-nums;margin:0 0 18px;overflow-wrap:anywhere}.overview-depot dd{min-height:24px}.overview-depot .future-depot-options{display:flex;flex-direction:column;align-items:flex-start;gap:9px;margin-top:auto}.overview-depot{display:flex;flex-direction:column}.overview-depot.overview-excluded>.overview-depot-metrics{opacity:.5}.overview-composition{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:30px}.overview-composition-group{background:var(--surface);padding:18px 19px;border-radius:8px;min-width:0}.overview-composition-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.overview-composition-total{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}.overview-composition-scroll{overflow-x:auto}.overview-composition-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.overview-composition-table th{font-size:10px;font-weight:400;color:var(--muted);padding:0 0 10px;text-align:right;white-space:nowrap}.overview-composition-table th:first-child{text-align:left}.overview-composition-table td{padding:10px 0;font-size:11px;text-align:right}.overview-composition-table th+th,.overview-composition-table td+td{padding-left:15px}.overview-composition-table td:first-child{text-align:left}.overview-composition-company{display:flex;align-items:center;gap:9px;min-width:150px}.overview-composition-logo{width:25px;height:25px;flex:none}.overview-composition-empty{color:var(--muted);font-size:11px;margin:0}.overview-composition-table tr+tr td{border-top:1px solid var(--line-soft)}@media(max-width:700px){.overview-composition{grid-template-columns:1fr;gap:14px;margin-top:23px}.overview-composition-group{padding:14px 13px}.overview-depot-value{font-size:23px}}
   </style>
 
   <style>
@@ -233,7 +219,6 @@
   <style>
     /* Compact Outlook inputs and position controls. */
     .future-settings{background:transparent;border:0;border-radius:0;padding:0 0 14px;margin-bottom:8px}
-    .future-settings-heading{margin-bottom:10px}.future-settings-heading h2{font-size:12px}
     .future-input-grid{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px}
     .future-settings .future-field{flex:0 1 140px;gap:4px;font-size:9px}
     .future-settings .future-field:has(#future-source){flex-basis:200px}
@@ -251,7 +236,7 @@
     .future-positions-heading #future-input-open{color:var(--text);font-weight:400;background:var(--surface);white-space:nowrap}
     .future-position-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px 13px;margin-bottom:14px}
     #future-cluster-slot{min-width:0}.future-position-controls .future-selection-actions{justify-content:flex-start;flex-shrink:1}
-    .future-position-controls .future-selection-actions button{font-weight:400}
+    .future-position-controls .future-selection-actions>button{font-weight:400}
     .future-year-details>h3{font-size:11px;font-weight:500;color:var(--muted);margin:0}
     body[data-studio="future"] .toolbar{justify-content:flex-end;margin-bottom:8px}
     @media(max-width:700px){
@@ -280,7 +265,6 @@
     body[data-studio="future"] #summary .teal{color:var(--outlook-value-blue)}
     .future-rate-pill{color:var(--outlook-copy-blue,var(--teal))}
     .future-settings{width:682px;max-width:100%;margin:22px auto 25px;padding:0}
-    .future-settings-heading{justify-content:center;margin-bottom:10px}
     .future-horizon-controls{justify-content:center;margin:0 0 13px;min-height:30px}
     .future-input-grid{justify-content:center}
     .future-options-row{justify-content:center;margin-top:12px}
@@ -308,7 +292,7 @@
   <style>
     /* Keep the Inputs spacing, aligned with the content edge. */
     .future-settings{margin-left:0;margin-right:0}
-    .future-settings-heading,.future-horizon-controls,.future-input-grid,.future-options-row{justify-content:flex-start}
+    .future-horizon-controls,.future-input-grid,.future-options-row{justify-content:flex-start}
     .future-input-grid{margin-left:0;margin-right:0}
     .future-retirement-note{margin:10px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
     .future-retirement-note a{color:inherit;text-underline-offset:2px}
@@ -339,8 +323,8 @@
     .future-catalog-search{max-width:720px;margin:20px 0 0}.future-catalog-search>input{width:100%;height:38px;padding:0 12px;background:var(--surface);border:1px solid transparent;border-radius:7px;color:var(--text);font-size:12px}.future-catalog-search>input::placeholder{color:var(--muted)}.future-catalog-search>ul{list-style:none;padding:5px;margin:6px 0 0;background:var(--surface);border-radius:8px}.future-catalog-option{display:flex;align-items:center;gap:10px;width:100%;padding:9px;border:0;background:transparent;color:var(--text);text-align:left}.future-catalog-option:hover,.future-catalog-option:focus-visible{background:var(--surface-2)}.future-catalog-option:disabled{cursor:default;opacity:.55}.future-catalog-logo{width:27px;height:27px;flex:none}.future-catalog-copy{flex:1;min-width:0}.future-catalog-copy>strong{display:block;font-size:11px;font-weight:500}.future-catalog-copy>small{display:block;font-size:9px;color:var(--muted);margin-top:2px}.future-catalog-action{font-size:10px;color:var(--muted);white-space:nowrap}.future-catalog-status{min-height:0;font-size:11px;color:var(--muted);margin:7px 0 0}.future-catalog-status:empty{display:none}.future-catalog-request{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:9px;font-size:11px;color:var(--muted)}.future-request-button{display:inline-flex;align-items:center;min-height:29px;padding:4px 9px;border-radius:5px;background:var(--surface-2);color:var(--text);text-decoration:none}.future-catalog-request>small{flex-basis:100%;font-size:10px}@media(max-width:700px){.future-catalog-search{margin-top:16px}.future-catalog-option{gap:7px}.future-catalog-action{font-size:9px}}
   </style>
 <style>
-.overview-inputs{margin:22px 0 18px}.overview-inputs h2{font-size:12px;font-weight:600;margin:0 0 10px}.overview-inputs fieldset{border:0;padding:0;margin:0;display:flex;align-items:center;gap:10px}.overview-inputs legend{float:left;font-size:9px;padding:4px 0;margin:0}.overview-inputs .future-year-buttons{display:flex;gap:4px}.overview-inputs button{border:1px solid transparent;border-radius:5px;background:transparent;color:var(--muted);font-size:10px;padding:5px 11px}.overview-inputs button[aria-pressed=true]{border-color:var(--outlook-value-blue,#8eafe0);background:var(--surface-2);color:var(--text)}
-.overview-depots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:22px}.overview-depot{background:var(--surface);padding:16px 19px;border-radius:8px;min-width:0}.overview-depot-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.overview-depot-heading h3{font-size:13px;font-weight:600;margin:0}.overview-depot-heading button{border:0;background:transparent;padding:3px 0;font-size:10px;color:var(--muted)}.overview-depot dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 13px;font-variant-numeric:tabular-nums}.overview-depot dt{font-size:9px;color:var(--muted)}.overview-depot dd{font-size:13px;font-weight:500;margin:4px 0 0}.overview-depot .future-check{font-size:10px;color:var(--text)}.overview-title{font-family:var(--font);font-size:13px;font-weight:600;letter-spacing:-.1px;line-height:1.5;margin:0;color:var(--text)}.overview-chart-panel .panel-top{align-items:center}.overview-chart-wrap{height:320px;overflow-x:auto;margin:14px 19px 6px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.overview-chart-inner{height:100%;position:relative}.overview-dividends-panel{padding-top:20px;border-top:1px solid var(--line-soft)}.overview-dividends-panel>h3{margin-left:19px;margin-right:19px}.overview-dividends-panel .overview-chart-wrap{height:260px}.overview-error{color:var(--input-error,#b73542);font-size:11px;margin:14px 19px}.overview-chart-panel{padding-bottom:0}.overview-chart-panel .future-year-details h3{font-size:13px;font-weight:600;color:var(--text)}
+.overview-inputs{margin:22px 0 18px}.overview-inputs fieldset{border:0;padding:0;margin:0;display:flex;align-items:center;gap:10px}.overview-inputs legend{float:left;font-size:9px;padding:4px 0;margin:0}.overview-inputs .future-year-buttons{display:flex;gap:4px}.overview-inputs button{border:1px solid transparent;border-radius:5px;background:transparent;color:var(--muted);font-size:10px;padding:5px 11px}.overview-inputs button[aria-pressed=true]{border-color:var(--outlook-value-blue,#8eafe0);background:var(--surface-2);color:var(--text)}
+.overview-depots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:22px}.overview-depot{background:var(--surface);padding:16px 19px;border-radius:8px;min-width:0}.overview-depot-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.overview-depot-heading h3{font-size:13px;font-weight:600;margin:0}.overview-depot-heading button{border:0;background:transparent;padding:3px 0;font-size:10px;color:var(--muted)}.overview-depot dt{font-size:9px;color:var(--muted)}.overview-depot dd{font-size:13px;font-weight:500;margin:4px 0 0}.overview-depot .future-check{font-size:10px;color:var(--text)}.overview-title{font-family:var(--font);font-size:13px;font-weight:600;letter-spacing:-.1px;line-height:1.5;margin:0;color:var(--text)}.overview-chart-panel .panel-top{align-items:center}.overview-chart-wrap{height:320px;overflow-x:auto;margin:14px 19px 6px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.overview-chart-inner{height:100%;position:relative}.overview-dividends-panel{padding-top:20px;border-top:1px solid var(--line-soft)}.overview-dividends-panel>h3{margin-left:19px;margin-right:19px}.overview-dividends-panel .overview-chart-wrap{height:260px}.overview-error{color:var(--input-error,#b73542);font-size:11px;margin:14px 19px}.overview-chart-panel{padding-bottom:0}.overview-chart-panel .future-year-details h3{font-size:13px;font-weight:600;color:var(--text)}
 @media(max-width:700px){.overview-depots{grid-template-columns:1fr}.overview-depot{padding:13px}.overview-chart-wrap{margin-left:13px;margin-right:13px}.overview-dividends-panel>h3{margin-left:13px;margin-right:13px}.overview-depot dd{font-size:12px}.overview-inputs{margin-top:18px}.overview-chart-panel .panel-top{align-items:flex-start;flex-wrap:wrap;gap:8px}}
 
 </style>
@@ -409,7 +393,6 @@
   <style>
     :root{--accent-blue:#5895f1;--accent-copy-blue:#6eadff;--teal:var(--accent-copy-blue);--sky:var(--accent-copy-blue);--chart-current:var(--accent-blue);--chart-forward:#326fa8;--dividend-initial-blue:var(--accent-blue);--dividend-contribution-blue:#326fa8;--dividend-reinvestment-blue:#244f83;--fresh-green:#43d5b3}
     html[data-theme="light"]{--accent-copy-blue:#326fa8;--teal:var(--accent-copy-blue);--sky:var(--accent-copy-blue);--chart-current:var(--accent-blue);--chart-forward:#326fa8;--fresh-green:#087f6b}
-    .heading-line h1{flex:0 0 8ch;min-width:0}
     .tabs{border-bottom:0}
     .tab[aria-selected=true]::after{background:var(--accent-blue)}
     .tab[aria-selected=true] .tab-number,html[data-theme="light"] .tab[aria-selected=true] .tab-number{background:color-mix(in srgb,var(--accent-blue) 12%,transparent);color:var(--accent-copy-blue)}
@@ -431,9 +414,6 @@
     @media(max-width:700px){.tabs{gap:8px}.tabs .tab{flex-basis:90px}body[data-studio="future"] :is(#summary,#overview-summary) .summary-value{font-size:19px}}
   </style>
 <style id="outlook-card-allocation">
-  .future-allocation-control{display:inline-flex;align-items:center;gap:2px;max-width:100%;padding:2px;border-radius:6px;background:var(--surface)}
-  .future-allocation-control button{min-height:25px;padding:3px 8px;border:0;border-radius:4px;background:transparent;color:var(--muted);font-size:11px;font-weight:400;white-space:nowrap}
-  .future-allocation-control button[aria-pressed="true"]{background:var(--surface-2);color:var(--text);box-shadow:inset 0 0 0 1px var(--outlook-value-blue,var(--sky))}
   .future-card .future-card-rate{flex-direction:row;align-items:flex-start;gap:6px}
   .future-card-return{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0}
   .future-card-return{flex:1;gap:3px}
@@ -501,7 +481,11 @@
   body>.shell>.topbar{flex-shrink:0}
   body>.shell>main{flex:1 0 auto;min-width:0}
   #research-footer{padding-bottom:0}
-  .site-footer{flex:none;margin:40px 0 0;padding:0 0 24px;color:var(--faint);font-size:10px;line-height:1.5;text-align:right}
+  .site-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none;margin:40px 0 0;padding:0 0 24px;color:var(--faint);font-size:10px;line-height:1.5;text-align:right}
+  .site-footer-home{display:grid;align-items:center;min-width:44px;min-height:44px;border-radius:4px;color:var(--accent-copy-blue,var(--text))}
+  .site-footer-home svg{display:block;width:24px;height:27px}
+  .site-footer-home:hover{color:var(--text)}
+  .site-footer-home:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 </style>
 <style>
   body[data-studio="research"] #summary,
@@ -541,33 +525,32 @@
   .overview-depot-heading{min-height:22px;margin-bottom:10px;gap:8px}
   .overview-depot-heading h3{font-size:12px;line-height:1.4}
   .overview-depot-heading .overview-depot-edit{width:24px;height:24px;padding:4px}
-  .overview-depot-value{font-size:19px;line-height:1.3;margin:0;letter-spacing:-.3px;align-self:end}
-  .overview-depot-metrics{display:grid;grid-template-columns:1.2fr .65fr 1fr 1.45fr;gap:10px;align-items:end;margin-bottom:12px}.overview-depot dl{display:contents}
+  .overview-depot-metrics{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.65fr) minmax(0,1fr) minmax(0,1.45fr);gap:10px;align-items:end;margin:0 0 12px}
   .overview-depot dt{font-size:10px;line-height:1.4;min-height:28px;margin:0;color:var(--muted)}
   .overview-depot dd{display:block;min-height:0;margin:3px 0 0;font-size:12px;font-weight:500;line-height:1.4}
   .overview-depot .future-depot-options{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:18px;row-gap:6px;min-height:24px;margin-top:auto}
   .overview-depot .future-check{font-size:10px;line-height:1.4;margin:0}
   .overview-depot .overview-error{font-size:10px;margin:7px 0 0}
-  @container(max-width:480px){.overview-depot-metrics{grid-template-columns:1fr 1fr 1.5fr;row-gap:10px}.overview-depot-value{grid-column:1/-1}}
+  @container(max-width:480px){.overview-depot-metrics{grid-template-columns:1fr 1fr 1.5fr;row-gap:10px}.overview-depot-metrics>div:first-child{grid-column:1/-1}.overview-depot-metrics>div:first-child dt{min-height:0}}
   @media(max-width:700px){
     .overview-depots{grid-template-columns:1fr}
     .overview-depot{padding:12px 13px;min-height:185px}
-    .overview-depot-value{font-size:19px}
     .overview-depot dt{min-height:28px}
     .overview-depot .future-depot-options{min-height:42px;column-gap:12px}
   }
 </style>
 
 <style id="overview-sector-charts">
-  .overview-sector-group{background:var(--surface);padding:18px 19px;border-radius:8px;min-width:0}
-  .overview-sector-ring.overview-holdings-viewport{width:100%;max-width:450px;margin:12px auto 18px}
+  .overview-sector-group{--sector-ring-width:450px;background:var(--surface);padding:18px 19px;border-radius:8px;min-width:0}
+  .overview-sector-ring.overview-holdings-viewport{width:100%;max-width:var(--sector-ring-width);margin:12px auto 18px}
   .overview-sector-ring .overview-holdings-xray-badge{gap:4px;padding:3px 6px;font-size:10px}
   .overview-sector-readout{position:absolute;inset:50% 24% auto;transform:translateY(-50%);pointer-events:none;text-align:center;overflow-wrap:anywhere}
   .overview-sector-readout .overview-holdings-amount{display:block;margin-bottom:4px}
   .overview-sector-caption{font-size:clamp(11px,3.8cqi,16px);color:var(--muted)}
   .overview-sector-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--sector-legend-rows),auto);grid-auto-flow:column;gap:10px 20px;list-style:none;padding:0;margin:0;font-size:11px;line-height:1.5}
   .overview-sector-legend[hidden]{display:none}
-  .overview-holdings>.overview-sector-legend{margin-top:14px}
+  .overview-sector-group>.overview-sector-legend{width:min(100%,var(--sector-ring-width));margin-inline:auto}
+  .overview-holdings>.overview-sector-legend{width:min(100%,var(--holdings-center-width));margin:14px auto 0}
   .overview-sector-legend li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:start;min-width:0}
   .overview-sector-swatch{display:block;width:10px;height:10px;margin-top:3px;border-radius:3px}
   .overview-sector-name{overflow-wrap:anywhere}
@@ -575,7 +558,7 @@
   @media(max-width:700px){.overview-sector-group{padding:16px 13px}.overview-sector-legend{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row;gap:8px}}
 </style>
 <style id="overview-holdings-layout">
-  .overview-holdings{margin-top:22px;padding:18px 20px 20px;background:var(--surface);border-radius:8px;min-width:0}
+  .overview-holdings{--holdings-center-width:520px;margin-top:22px;padding:18px 20px 20px;background:var(--surface);border-radius:8px;min-width:0}
   .overview-holdings-head{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px 16px}
   .overview-holdings-controls{display:grid;justify-items:end;gap:9px;max-width:100%;margin-left:auto}
   .overview-holdings-controls[hidden]{display:none}
@@ -595,19 +578,20 @@
   .overview-holdings-xray-badge[aria-pressed=true]{border-color:#17212f;z-index:1}
   .overview-holdings-xray-badge:hover{filter:brightness(.93);z-index:2}
   .overview-holdings-xray-badge:focus-visible{outline:2px solid var(--text);outline-offset:2px;z-index:2}
-  .overview-holdings-readout{position:absolute;inset:auto 15% 11%;max-width:680px;margin-inline:auto;pointer-events:none}
+  .overview-holdings-readout{position:absolute;inset:auto 15% 11%;max-width:var(--holdings-center-width);margin-inline:auto;pointer-events:none}
   .overview-holdings-amount{text-align:center;font-size:clamp(20px,7cqi,76px);font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1.04;overflow-wrap:anywhere}
-  .overview-holdings-details{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;margin:clamp(6px,1.3cqi,16px) auto 0;max-width:440px;padding-top:clamp(5px,1cqi,12px);border-top:1px solid var(--line-soft);font-size:clamp(11px,2.1cqi,19px);line-height:1.25}
+  .overview-holdings-details{display:flex;justify-content:center;align-items:center;gap:6px clamp(10px,2cqi,24px);margin:clamp(6px,1.3cqi,16px) auto 0;padding-top:clamp(5px,1cqi,12px);border-top:1px solid var(--line-soft);font-size:clamp(11px,2.1cqi,19px);line-height:1.25}
   .overview-holdings-identity{display:flex;align-items:center;gap:clamp(6px,1cqi,10px);min-width:0;overflow-wrap:anywhere}
   .overview-holdings-identity .stock-symbol{width:clamp(23px,6cqi,31px);height:clamp(23px,6cqi,31px)}
   .overview-holdings-name{display:grid;gap:2px;min-width:0;font-weight:600}
   .overview-holdings-allocation{flex:none;text-align:right;font-variant-numeric:tabular-nums}
+  .overview-holdings-allocation:empty{display:none}
   .overview-holdings-details small{display:block;font-size:max(9px,.68em);font-weight:400;color:var(--muted)}
   @media(max-width:700px){.overview-holdings{padding:13px}.overview-holdings-viewport{margin-top:8px}.overview-holdings-xray-badge{gap:4px;padding:3px 6px;font-size:10px}}
 </style>
 
 <style id="overview-equal-metric-type">
-  .overview-depot .overview-depot-value,.overview-depot dd{font-family:var(--font);font-size:12px;font-weight:500;font-style:normal;line-height:1.4;letter-spacing:normal;font-variant-numeric:tabular-nums}
+  .overview-depot dd{font-family:var(--font);font-size:12px;font-weight:500;font-style:normal;line-height:1.4;letter-spacing:normal;font-variant-numeric:tabular-nums}
 </style>
 
 <style id="outlook-readonly-cards">
@@ -644,8 +628,30 @@
   .overview-country-table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums;color:var(--text)}
   .overview-country-table th,.overview-country-table td{padding:5px 0;font-size:11px;font-weight:400;line-height:1.5;background:transparent;color:inherit;border:0}
   .overview-country-table th{text-align:left}.overview-country-table td{text-align:right}
-  @media(max-width:700px){.future-positions-heading>.future-top-actions{gap:5px}.future-top-actions button{font-size:9px}.future-card{min-height:172px}}
+  @media(max-width:700px){.future-positions-heading>.future-top-actions{gap:5px}.future-top-actions>button{font-size:9px}.future-card{min-height:172px}}
 </style>
+<style>
+  .future-card:not(.editing) .future-card-footer{display:flex;align-items:center;gap:6px}
+  .future-card-footer .future-card-growth{flex:none}
+  .future-purchase-history{min-width:0;padding:3px 6px;background:transparent;border:1px solid var(--line);border-radius:5px;color:var(--muted);font-size:9px;line-height:1.2;overflow-wrap:anywhere}
+  .future-purchase-history:hover,.future-purchase-history:focus-visible{color:var(--text);border-color:var(--faint)}
+  @container (max-width:205px){
+    .future-card:not(.editing) .future-card-footer{gap:4px}
+    .future-purchase-history{padding:2px 1px;font-size:8px;line-height:1.15}
+  }
+  .purchase-history-dialog{width:min(440px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:0;overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 80px #0005}
+  .purchase-history-dialog.has-chart{width:min(1440px,calc(100% - 32px))}
+  .purchase-history-dialog::backdrop{background:#0008;backdrop-filter:blur(3px)}
+  .purchase-history-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line-soft)}
+  .purchase-history-dialog.has-chart>.purchase-history-heading{display:none}
+  .purchase-history-heading h2{margin:0;font-size:14px;overflow-wrap:anywhere}
+  .purchase-history-close{flex:none;width:30px;height:30px;padding:0;background:transparent;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:19px;line-height:1}
+  .purchase-history-close:hover{color:var(--text);background:var(--surface-2)}
+  .purchase-history-content>p{margin:0;padding:16px;color:var(--muted);font-size:12px}
+  .purchase-history-frame{display:block;width:100%;height:min(75dvh,780px);border:0}
+  @media(max-width:700px){.purchase-history-dialog.has-chart{width:calc(100% - 16px);max-height:calc(100dvh - 16px)}.purchase-history-heading{padding:8px 12px}.purchase-history-frame{height:calc(100dvh - 26px)}}
+</style>
+  <link rel="stylesheet" href="client/appearance.css">
 </head>
 <body>
   <div class="shell">
@@ -670,7 +676,30 @@
   <button id="project-logout" class="project-logout" type="button" hidden>Abmelden</button>
 </div>
         <div class="update-area"><div class="update-copy"><div class="status-line" role="status"><span id="status-dot" class="status-dot" aria-hidden="true"></span><span id="status-text">Daten werden geladen</span></div><div id="timestamp" class="timestamp">Datenquellen: Yahoo Finance · Emittenten-IR</div></div><button type="button" id="reload" class="reload" aria-label="Daten erneut laden" aria-busy="false" title="Lädt den neuesten veröffentlichten Datenstand erneut."><svg class="reload-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.2 7A6.5 6.5 0 1 0 16 13M16.2 3.5V7H12.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="reload-progress" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="2" opacity=".25"/><path d="M17 10a7 7 0 0 0-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="reload-label">Aktualisieren</span></button></div>
-      <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Zu Light Mode wechseln" title="Zu Light Mode wechseln"><svg class="theme-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="theme-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.4 14.2A8.6 8.6 0 0 1 9.8 3.6a8.6 8.6 0 1 0 10.6 10.6Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="theme-label">Light Mode</span></button>
+        <div class="appearance-controls">
+          <label for="appearance-background">Background
+            <span class="appearance-selection">
+              <span id="appearance-background-value" aria-hidden="true">Treehouse</span>
+              <svg class="project-menu-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <select id="appearance-background">
+                <option value="light">Paper</option>
+                <option value="taupe">Redwood</option>
+                <option value="petrol" selected>Treehouse</option>
+              </select>
+            </span>
+          </label>
+          <label for="appearance-font">Font
+            <span class="appearance-selection">
+              <span id="appearance-font-value" aria-hidden="true">Clove</span>
+              <svg class="project-menu-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <select id="appearance-font">
+                <option value="blackstone">Blackstone</option>
+                <option value="eulerpool">Eulerpool</option>
+                <option value="clove" selected>Clove</option>
+              </select>
+            </span>
+          </label>
+        </div>
       </div>
     </header>
     <main>
@@ -713,7 +742,6 @@
           <div class="toolbar"><div id="clusters" class="clusters" role="group" aria-label="Nach Cluster filtern"></div><div class="table-controls"><div class="search-wrap"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.4"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><label for="search" class="sr-only">Werte nach Name oder Ticker suchen</label><input id="search" class="search" type="search" autocomplete="off" placeholder="Name oder Ticker suchen"></div></div></div>
           <section id="future-panel" class="future-panel" aria-labelledby="future-title" hidden>
   <div class="future-settings" aria-label="Annahmen für die Depotprojektion">
-    <div class="future-settings-heading"><h2 class="title-with-info">Inputs</h2></div>
     <div id="future-horizon-controls" class="future-horizon-controls" hidden><fieldset class="future-horizon"><legend>Zeitraum</legend><div id="future-years" class="future-year-buttons"><button type="button" data-years="5">5 J</button><button type="button" data-years="10">10 J</button><button type="button" data-years="15">15 J</button><button type="button" data-years="20" aria-pressed="true">20 J</button><button type="button" id="future-years-30" data-years="30">30 J</button></div></fieldset></div>
     <div id="future-input-grid" class="future-input-grid">
       <label id="future-initial-label" class="future-field" for="future-initial">Depotwert <span class="future-input-unit"><input id="future-initial" type="number" min="0" max="1000000000" step="100" inputmode="decimal" value="10000"><span>€</span></span></label>
@@ -744,7 +772,7 @@
     <div class="future-chart-caption" hidden><span id="future-chart-caption"></span><span>Nominal · Ausschüttungen nach pauschaler Steuer · ohne Gebühren</span></div>
     <section class="future-year-details" aria-labelledby="future-year-title"><div class="future-year-heading"><h3 id="future-year-title">Jahreswerte</h3><span id="future-year-mode" class="future-year-mode" hidden>Wiederanlage aktiv</span></div><p id="future-year-note" hidden></p><div class="future-year-scroll"><table class="future-year-table" aria-describedby="future-year-note"><caption class="sr-only">Depotwert, erwirtschaftete Bruttodividenden und tatsächlich ausgezahlte Nettodividenden ab Jahr 1.</caption><thead><tr><th scope="col">Jahr</th><th scope="col">Depotwert</th><th scope="col">Dividenden im Jahr (brutto)</th><th scope="col">Auszahlung im Jahr (netto)</th><th scope="col" title="Jährliche Netto-Auszahlung geteilt durch zwölf.">Ø Auszahlung pro Monat (netto)</th></tr></thead><tbody id="future-year-body"></tbody></table></div></section>
   </section>
-  <div class="future-positions-heading"><div><h2 class="title-with-info">Positionen im Szenario</h2><p id="future-selection-copy" hidden>Kachel anklicken, um eine Position aus- oder einzuschließen.</p></div><div class="future-selection-actions future-top-actions"><div id="future-allocation" class="future-allocation-control" role="group" aria-label="Eingabeformat der Positionen"><button type="button" data-allocation-mode="weights" aria-pressed="true">Allocation %</button><button type="button" data-allocation-mode="shares" aria-pressed="false">Shares</button></div><button type="button" id="future-input-open">Portfolio input</button></div></div>
+  <div class="future-positions-heading"><div><h2 class="title-with-info">Positionen im Szenario</h2><p id="future-selection-copy" hidden>Kachel anklicken, um eine Position aus- oder einzuschließen.</p></div><div class="future-selection-actions future-top-actions"><div id="future-allocation" class="metric-switch" role="group" aria-label="Eingabeformat der Positionen"><button class="metric-btn" type="button" data-allocation-mode="weights" aria-pressed="true">Allocation %</button><button class="metric-btn" type="button" data-allocation-mode="shares" aria-pressed="false">Shares</button></div><button type="button" id="future-input-open">Portfolio input</button></div></div>
   <div class="future-position-controls"><div id="future-cluster-slot"></div><div class="future-selection-actions"><button type="button" id="future-include-all">Alle einschließen</button><button type="button" id="future-equal-weights">Gleich gewichten</button></div></div>
   <div id="future-cards" class="cards future-cards" aria-label="Positionen für die Depotprojektion"></div>
   <section class="future-catalog-search" aria-label="Weitere Aktien hinzufügen"><label for="future-catalog-search" class="sr-only">weitere aktien hinzufügen</label><input id="future-catalog-search" type="search" maxlength="160" autocomplete="off" spellcheck="false" placeholder="weitere aktien hinzufügen" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="future-catalog-results"><ul id="future-catalog-results" role="listbox" aria-label="Aktienvorschläge" hidden></ul><p id="future-catalog-status" class="future-catalog-status" role="status" aria-live="polite"></p></section>
@@ -772,7 +800,7 @@
         <p id="portfolio-empty" class="future-no-cards" hidden>Noch kein Depot. Erstelle ein Depot über + New Depot.</p>
         <section id="overview-panel" role="tabpanel" aria-labelledby="tab-overview" hidden>
   <div id="overview-summary" class="summary" aria-label="Eingeschlossene Depots zusammen"></div>
-  <div class="overview-inputs"><h2>Inputs</h2><fieldset class="future-horizon"><legend>Zeitraum</legend><div id="overview-years" class="future-year-buttons"><button type="button" data-years="5">5 J</button><button type="button" data-years="10">10 J</button><button type="button" data-years="15">15 J</button><button type="button" data-years="20">20 J</button><button type="button" data-years="30">30 J</button></div></fieldset></div>
+  <div class="overview-inputs"><fieldset class="future-horizon"><legend>Zeitraum</legend><div id="overview-years" class="future-year-buttons"><button type="button" data-years="5">5 J</button><button type="button" data-years="10">10 J</button><button type="button" data-years="15">15 J</button><button type="button" data-years="20">20 J</button><button type="button" data-years="30">30 J</button></div></fieldset></div>
   <div id="overview-depots" class="overview-depots"></div>
   <section class="chart-panel overview-chart-panel" aria-labelledby="overview-chart-title"><div class="panel-top"><h2 id="overview-chart-title" class="overview-title">Entwicklung der Depots</h2><span id="overview-rate" class="future-rate-pill"></span></div><p id="overview-error" class="overview-error" role="status" hidden></p><div id="overview-chart-wrap" class="overview-chart-wrap"><div id="overview-chart-inner" class="overview-chart-inner"><canvas id="overview-chart" role="img" aria-label="Modellierter Gesamtwert der eingeschlossenen Depots nach Jahren."></canvas></div></div><div id="overview-chart-fallback" class="future-chart-fallback" hidden></div>
     <section id="overview-dividends-panel" class="overview-dividends-panel" aria-labelledby="overview-dividends-title"><h3 id="overview-dividends-title" class="overview-title">Dividenden pro Jahr (netto)</h3><div id="overview-dividends-wrap" class="overview-chart-wrap"><div id="overview-dividends-inner" class="overview-chart-inner"><canvas id="overview-dividends-chart" role="img" aria-label="Jährliche Netto-Dividenden der eingeschlossenen Dividenden-Depots, nach Startkapital, Einzahlungen und Wiederanlage aufgeteilt."></canvas></div></div><div id="overview-dividends-fallback" class="future-chart-fallback" hidden></div></section>
@@ -786,7 +814,15 @@
       </div>
       <p id="announcer" class="sr-only" aria-live="polite"></p>
     </main>
-    <footer class="site-footer">©Floyd Ventures 2026</footer>
+    <footer class="site-footer">
+      <a class="site-footer-home" href="./" aria-label="Zur Treehouse-Capital-Startseite">
+        <svg viewBox="0 0 43 48" fill="none" aria-hidden="true">
+          <path d="M21 45V33m0-29c-3 7-6 10-10 14h6c-3 5-7 9-12 13h8l-9 6h34l-8-6h8c-5-4-10-9-13-13h6C27 14 24 10 21 4Z"
+                stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+      <span>©Floyd Ventures 2026</span>
+    </footer>
   </div>
 <dialog id="project-import-dialog" class="project-import-dialog" aria-labelledby="project-import-title" aria-describedby="project-import-help">
   <h2 id="project-import-title">Depot-Eingaben übernehmen</h2>
@@ -814,6 +850,10 @@
   </form>
 </dialog>
   <dialog id="section-info-dialog" class="section-info-dialog" aria-labelledby="section-info-title"><div class="section-info-heading"><h2 id="section-info-title"></h2><button type="button" id="section-info-close" class="section-info-close" aria-label="Information schließen">×</button></div><div id="section-info-copy" class="section-info-copy"></div></dialog>
+  <dialog id="purchase-history-dialog" class="purchase-history-dialog" aria-labelledby="purchase-history-title">
+    <header class="purchase-history-heading"><h2 id="purchase-history-title">Purchase history</h2><button id="purchase-history-close" class="purchase-history-close" type="button" aria-label="Kaufhistorie schließen">×</button></header>
+    <div id="purchase-history-content" class="purchase-history-content"></div>
+  </dialog>
   <style>.metrics-glossary{display:grid;gap:10px;margin:0}.metrics-glossary dt{font-weight:600;color:var(--text)}.metrics-glossary dd{margin:1px 0 0;line-height:1.5}</style>
   <div id="refresh-toast" class="refresh-toast" role="status" aria-live="polite" aria-atomic="true" data-tone="success" hidden><span id="toast-icon" class="toast-icon" aria-hidden="true">✓</span><div><strong id="toast-title" class="toast-title"></strong><p id="toast-message" class="toast-message"></p></div><button type="button" id="toast-close" class="toast-close" aria-label="Meldung schließen">×</button></div>
   <script src="client/project-workspaces.js"></script>
@@ -826,6 +866,7 @@
   <script src="client/project-import.js"></script>
   <script src="client/project-removal.js"></script>
   <script src="client/stock-requests.js"></script>
+  <script src="purchase-history/markets.js"></script>
   <script>
   'use strict';
   (() => {
@@ -990,27 +1031,39 @@
     const returnColumns = [['1d', '1D'], ['1w', '1W'], ['1m', '1M'], ['6m', '6M'], ['ytd', 'YTD'], ['1y', '1Y'], ['3y', '3Y*'], ['5y', '5Y*'], ['10y', '10Y*'], ['all', 'ALL TIME*']];
     const returnsSort = Object.fromEntries(PORTFOLIO_IDS.map(id => [id, { key: 'category', direction: 1 }]));
 
-    function syncThemeButton() {
-      const light = document.documentElement.dataset.theme === 'light';
-      const action = 'Zu ' + (light ? 'Dark Mode' : 'Light Mode') + ' wechseln';
-      $('theme-toggle').setAttribute('aria-label', action);
-      $('theme-toggle').title = action;
-      $('theme-label').textContent = light ? 'Dark Mode' : 'Light Mode';
+    function setChartFont() {
+      if (window.Chart) Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
     }
-    function setTheme(theme) {
-      document.documentElement.dataset.theme = theme;
-      document.querySelector('meta[name="color-scheme"]').content = theme;
-      document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#ffffff' : '#0b1119';
-      try { localStorage.setItem('floyd-projects-theme', theme); } catch (_) {}
-      syncThemeButton();
-      if (state.data) { if (state.view === 'future') renderFutureStudio(); else renderChart(); }
+    function syncAppearanceLabels() {
+      for (const id of ['appearance-background', 'appearance-font']) {
+        $(id+'-value').textContent = $(id).selectedOptions[0].label;
+      }
+    }
+    function changeAppearance() {
+      const background = $('appearance-background').value, font = $('appearance-font').value;
+      window.ResearchStudioAppearance?.save(background, font);
+      syncAppearanceLabels();
+      if (state.data) {
+        if (state.view === 'future') renderFutureStudio();
+        else renderChart();
+      }
+      document.fonts.ready.then(() => {
+        if (document.documentElement.dataset.font !== font) return;
+        for (const chart of [state.chart, futureStudio.chart, futureStudio.dividendChart, ...overviewState.charts]) {
+          chart?.update('none');
+        }
+      });
     }
     function chartPalette() {
       const styles = getComputedStyle(document.documentElement), color = name => styles.getPropertyValue(name).trim();
       return { current: color('--chart-current'), reference: color('--chart-reference'), forward: color('--chart-forward'), text: color('--chart-text'), dim: color('--chart-dim'), grid: color('--chart-grid'), border: color('--chart-border'), tooltip: color('--chart-tooltip-bg'), tooltipBorder: color('--chart-tooltip-border'), title: color('--text') };
     }
-    syncThemeButton();
-    $('theme-toggle').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'));
+    const appearance = document.documentElement.dataset;
+    $('appearance-background').value = appearance.background || 'petrol';
+    $('appearance-font').value = appearance.font || 'clove';
+    syncAppearanceLabels();
+    $('appearance-background').addEventListener('change', changeAppearance);
+    $('appearance-font').addEventListener('change', changeAppearance);
 
     function dismissToast() { clearTimeout(toastTimer); toastTimer = null; const toast = $('refresh-toast'), focused = toast.contains(document.activeElement); toast.hidden = true; if (focused) $('reload').focus(); }
     function scheduleToastDismiss() { clearTimeout(toastTimer); const toast = $('refresh-toast'); if (toast.hidden || toast.matches(':hover') || toast.contains(document.activeElement)) return; toastTimer = setTimeout(dismissToast, 10000); }
@@ -1628,6 +1681,7 @@
       state.visible.forEach(stock => { const row = el('tr', stock.ticker === state.selected ? 'selected' : ''); const cell = el('td'), button = el('button', '', stock.name + ' · ' + stock.ticker); button.type = 'button'; button.setAttribute('aria-pressed', String(state.selected === stock.ticker)); button.addEventListener('click', () => select(stock.ticker)); cell.append(button); row.append(cell); series.forEach(s => { const cell = el('td', '', chartText(stock, s.field)); cell.title = s.reference && !issuerMetric(stock, s.field) ? 'Feste Nutzervorgabe (5J/10J)' : provenance(stock, metricField(stock, s.field)); row.append(cell); }); body.append(row); }); table.append(body); root.append(table);
     }
     function renderChart() {
+      setChartFont();
       const colors = chartPalette(), series = chartSeries(colors), legend = $('legend'); legend.replaceChildren();
       const notes = individualOnlyPortfolio() ? ['Historische Referenzen: belegte Jahresend-Multiples und Dividendenrenditen. Geschäftsjahre, Aktienbasis, ausgeschlossene Verlustjahre und Quellen stehen an der jeweiligen Kennzahl.'] : ['Historische Referenzen: Nutzervorgaben (5J/10J), sofern nicht separat belegt.'];
       if (state.visible.some(stock => ['GS', 'JPM', 'MS', 'AFL'].includes(stock.ticker) && issuerMetric(stock, 'hist_pe'))) notes.push('GS, JPM, MS und AFL: 5J-Referenz aus Jahresendkursen und berichteten verwässerten GAAP-Jahresgewinnen; Methode, Zeitraum und Quellen stehen an der Kennzahl.');
@@ -1641,7 +1695,7 @@
       $('chart-fallback').hidden = true; $('chart-scroll').hidden = false;
       const minWidth = Math.max(580, state.visible.length * (series.length === 3 ? 85 : 72)); $('chart-inner').style.minWidth = minWidth + 'px';
       const datasets = series.map(s => ({ label: s.label, data: state.visible.map(stock => chartValue(stock, s.field)), backgroundColor: state.visible.map(stock => !state.selected || state.selected === stock.ticker ? s.color : s.color + '35'), hoverBackgroundColor: s.color, borderWidth: 0, borderRadius: { topLeft: 2, topRight: 2 }, maxBarThickness: 17, categoryPercentage: .62, barPercentage: .88 }));
-      const config = { type: 'bar', data: { labels: state.visible.map(stock => stock.ticker), datasets }, options: { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false }, layout: { padding: { top: 10, right: 6, left: 0, bottom: 3 } }, plugins: { legend: { display: false }, tooltip: { backgroundColor: colors.tooltip, borderColor: colors.tooltipBorder, borderWidth: 1, cornerRadius: 6, padding: 12, titleColor: colors.title, bodyColor: colors.text, titleFont: { size: 11, weight: '600' }, bodyFont: { size: 10 }, displayColors: true, boxWidth: 7, boxHeight: 7, callbacks: { title(items) { const stock = state.visible[items[0]?.dataIndex]; return stock ? stock.name + ' · ' + stock.ticker : ''; }, label(context) { const stock = state.visible[context.dataIndex], s = series[context.datasetIndex]; const raw = metricValue(stock, s.field), capped = chartValue(stock, s.field); let label = chartLabel(stock, s) + ': ' + chartText(stock, s.field); if (s.field === 'current_pe' && number(raw) !== null && Number(raw) < 0 && capped !== null) label += ' · Rohwert ' + fmt(raw) + '×; kein positives KGV'; if (number(raw) !== null && capped !== null && Number(raw) !== capped) label += ' (Balken auf ' + fmt(capped, 0) + '× begrenzt)'; return label; }, afterLabel(context) { const stock = state.visible[context.dataIndex], s = series[context.datasetIndex]; return s.reference && !issuerMetric(stock, s.field) ? 'Vorgabe (5J/10J), nicht unabhängig verifiziert' : provenance(stock, metricField(stock, s.field)); } } } }, scales: { x: { grid: { display: false, drawTicks: false }, border: { color: colors.border }, ticks: { color: ctx => !state.selected || state.visible[ctx.index]?.ticker === state.selected ? colors.text : colors.dim, font: { size: 10, weight: '500', family: '-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif' }, maxRotation: 0, autoSkip: false, padding: 12 } }, y: { beginAtZero: true, border: { display: false, dash: [3, 4] }, grid: { color: colors.grid, tickLength: 0 }, ticks: { color: colors.text, count: 5, font: { size: 9 }, padding: 9, callback(value) { return fmt(value, Number(value) % 1 ? 1 : 0) + (futureUsesDividends() && state.metric === 'secondary' ? '%' : '×'); } } } }, onHover(event, elements, chart) { chart.canvas.style.cursor = elements.length ? 'pointer' : 'default'; }, onClick(event, elements) { if (elements.length && state.visible[elements[0].index]) select(state.visible[elements[0].index].ticker, true); } } };
+      const config = { type: 'bar', data: { labels: state.visible.map(stock => stock.ticker), datasets }, options: { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false }, layout: { padding: { top: 10, right: 6, left: 0, bottom: 3 } }, plugins: { legend: { display: false }, tooltip: { backgroundColor: colors.tooltip, borderColor: colors.tooltipBorder, borderWidth: 1, cornerRadius: 6, padding: 12, titleColor: colors.title, bodyColor: colors.text, titleFont: { size: 11, weight: '600' }, bodyFont: { size: 10 }, displayColors: true, boxWidth: 7, boxHeight: 7, callbacks: { title(items) { const stock = state.visible[items[0]?.dataIndex]; return stock ? stock.name + ' · ' + stock.ticker : ''; }, label(context) { const stock = state.visible[context.dataIndex], s = series[context.datasetIndex]; const raw = metricValue(stock, s.field), capped = chartValue(stock, s.field); let label = chartLabel(stock, s) + ': ' + chartText(stock, s.field); if (s.field === 'current_pe' && number(raw) !== null && Number(raw) < 0 && capped !== null) label += ' · Rohwert ' + fmt(raw) + '×; kein positives KGV'; if (number(raw) !== null && capped !== null && Number(raw) !== capped) label += ' (Balken auf ' + fmt(capped, 0) + '× begrenzt)'; return label; }, afterLabel(context) { const stock = state.visible[context.dataIndex], s = series[context.datasetIndex]; return s.reference && !issuerMetric(stock, s.field) ? 'Vorgabe (5J/10J), nicht unabhängig verifiziert' : provenance(stock, metricField(stock, s.field)); } } } }, scales: { x: { grid: { display: false, drawTicks: false }, border: { color: colors.border }, ticks: { color: ctx => !state.selected || state.visible[ctx.index]?.ticker === state.selected ? colors.text : colors.dim, font: { size: 10, weight: '500' }, maxRotation: 0, autoSkip: false, padding: 12 } }, y: { beginAtZero: true, border: { display: false, dash: [3, 4] }, grid: { color: colors.grid, tickLength: 0 }, ticks: { color: colors.text, count: 5, font: { size: 9 }, padding: 9, callback(value) { return fmt(value, Number(value) % 1 ? 1 : 0) + (futureUsesDividends() && state.metric === 'secondary' ? '%' : '×'); } } } }, onHover(event, elements, chart) { chart.canvas.style.cursor = elements.length ? 'pointer' : 'default'; }, onClick(event, elements) { if (elements.length && state.visible[elements[0].index]) select(state.visible[elements[0].index].ticker, true); } } };
       if (state.chart) { state.chart.data = config.data; state.chart.options = config.options; state.chart.update('none'); }
       else { try { state.chart = new Chart($('valuation-chart'), config); } catch (error) { renderFallback(series); } }
     }
@@ -2653,6 +2707,53 @@ const PortfolioInput = (() => {
       const active=document.activeElement;
       if(active&&active.matches('#future-panel input[type="number"]'))active.dispatchEvent(new Event('change',{bubbles:true}));
     }
+    let returnPurchaseHistoryFocus;
+    function openPurchaseHistory(stock, trigger, projectId, isCurrent) {
+      const dialog = $('purchase-history-dialog'), content = $('purchase-history-content');
+      if (dialog.open) return;
+      const hasChart = window.PurchaseHistoryMarkets?.[stock.ticker] === stock.currency;
+      $('purchase-history-title').textContent = 'Purchase history · ' + stock.name;
+      dialog.classList.toggle('has-chart',hasChart);
+      if (hasChart) {
+        const chart = el('iframe','purchase-history-frame');
+        chart.title = 'Kaufhistorie · ' + stock.name;
+        chart.referrerPolicy = 'no-referrer';
+        const {theme,background,font} = document.documentElement.dataset;
+        const query = new URLSearchParams({chart:'1',ticker:stock.ticker,scope:projectId||'open',theme,background,font});
+        chart.src = '/purchase-history/' + encodeURIComponent(stock.ticker.toLowerCase()) + '.html?' + query;
+        content.replaceChildren(chart);
+      } else {
+        content.replaceChildren(el('p','','Für '+stock.name+' ('+stock.ticker+') stehen noch keine Kursdaten für die Kaufhistorie bereit.'));
+      }
+      returnPurchaseHistoryFocus = () => {
+        if (!isCurrent()) return;
+        const button = trigger.isConnected ? trigger
+          : document.querySelector('[data-future-ticker="'+CSS.escape(stock.ticker)+'"] .future-purchase-history');
+        button?.focus({preventScroll:true});
+      };
+      dialog.showModal();
+      const focusTarget=hasChart ? content.querySelector('iframe') : $('purchase-history-close');
+      focusTarget?.focus({preventScroll:true});
+    }
+    function initPurchaseHistory() {
+      const dialog = $('purchase-history-dialog'), content = $('purchase-history-content');
+      $('purchase-history-close').addEventListener('click',()=>dialog.close());
+      dialog.addEventListener('click',event=>{
+        if (event.target!==dialog) return;
+        const box=dialog.getBoundingClientRect();
+        if (event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom) dialog.close();
+      });
+      dialog.addEventListener('close',()=>{
+        if (dialog.open) return;
+        content.replaceChildren();
+        returnPurchaseHistoryFocus?.();
+        returnPurchaseHistoryFocus = null;
+      });
+      window.addEventListener('message',event=>{
+        if (dialog.open&&event.origin===window.location.origin&&event.data?.type==='purchase-history:close'
+          &&event.source===content.querySelector('iframe')?.contentWindow) dialog.close();
+      });
+    }
     function futureCardKey(ticker,portfolioId=state.portfolio) { return [window.ProjectWorkspaces?.id||'open',portfolioId,ticker].join(':'); }
     function futureCardStat(label,value,kind,hint,highlight=false) {
       const stat = el('div','metric-cell future-card-stat '+kind);
@@ -2734,6 +2835,17 @@ const PortfolioInput = (() => {
       const growthFooter = el('div','future-card-footer');
       const growthReadout = futureCardStat(growthLabel,growth,'future-card-growth',rate.title,true);
       growthReadout.hidden = editing; rate.hidden = !editing;
+      if (!editing && !futureModelsDividends(portfolioId)) {
+        const history = el('button','future-purchase-history','Purchase history');
+        history.type = 'button';
+        history.setAttribute('aria-label','Purchase history · '+stock.name);
+        history.setAttribute('aria-haspopup','dialog');
+        history.addEventListener('click',event=>{
+          event.stopPropagation();
+          if (isCurrent()) openPurchaseHistory(stock,history,projectId,isCurrent);
+        });
+        growthFooter.append(history);
+      }
       growthFooter.append(rate,growthReadout); card.append(growthFooter);
       const status = el('div','future-card-status'); status.addEventListener('click',event=>event.stopPropagation());
       if (row.problem && !['quantity','return'].includes(row.problemField) && (row.included || row.quantity > 0)) { const warning = el('p','future-card-warning',row.problem); warning.title = row.problem; warning.tabIndex = 0; status.append(warning); }
@@ -2907,6 +3019,7 @@ const PortfolioInput = (() => {
       const growthSources=el('ul');for(const row of rows.filter(item=>item.included)){const li=el('li','',row.stock.name+': '+futureGrowthText(row.growth)+(row.growth?.start&&row.growth?.end?' · '+row.growth.start+' bis '+row.growth.end:'')+(row.growth?.warning?' · '+row.growth.warning:''));li.title=futureGrowthProvenance(row.growth);const url=httpsSource(row.growth?.source_url);if(url){const link=el('a','',' · Dividendenquelle ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';li.append(link);}growthSources.append(li);}root.append(el('p','','Dividendenwachstum je Position:'),growthSources);
     }
     function renderFutureStudio() {
+      setChartFont();
       if(!futureStudio.initialized||!state.data||!state.projectReady||state.view!=='future')return;
       if(state.overview){renderOverview();return;}
       const settings=futureSettings(),rows=futureFilteredStocks().map(stock=>futureStockAssumptions(stock,settings)),included=rows.filter(row=>row.included),problems=included.filter(row=>row.problem);
@@ -2956,7 +3069,7 @@ const PortfolioInput = (() => {
       renderHoldingsChart($('future-holdings'),holdings,{order:portfolio().cluster_order,valueSectors:futureModelsDividends()});
     }
 
-        const overviewState={charts:[],request:0,xRay:false,holdingsBySector:false,sectorXRay:{}};
+    const overviewState={charts:[],request:0,xRay:true,holdingsBySector:false,sectorXRay:{growth:true,dividends:true}};
     function resetProjectView() {
       for(const id of ['returns-head','returns-body'])$(id).replaceChildren();
       window.StockRequests?.reset();
@@ -2981,6 +3094,11 @@ const PortfolioInput = (() => {
       const names={open:['Open Projects','🌐'],floyd:['Floyd Projects','🏛️'],ts:['TS Projects','🏛️']},item=names[id]||names.open;
       document.title=item[0]+' · shopping';
       const icon=document.querySelector('link[rel="icon"]');if(icon)icon.href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><text x="32" y="51" text-anchor="middle" font-size="52">'+item[1]+'</text></svg>');
+      const currentUrl = new URL(location.href);
+      if (currentUrl.searchParams.has('project') && currentUrl.searchParams.get('project') !== id) {
+        currentUrl.searchParams.set('project', id);
+        history.replaceState(history.state, '', currentUrl);
+      }
     }
     async function initProjects() {
       for(const pair of [['overview-chart-wrap','overview-dividends-wrap'],['overview-chart-fallback','overview-dividends-fallback']])for(const[sourceId,targetId]of[pair,[...pair].reverse()])$(sourceId).addEventListener('scroll',()=>{const source=$(sourceId),target=$(targetId);if(Math.abs(source.scrollLeft-target.scrollLeft)>.5)target.scrollLeft=source.scrollLeft;},{passive:true});
@@ -2991,6 +3109,7 @@ const PortfolioInput = (() => {
       window.StockRequests?.init({getContext:()=>({projectId:window.ProjectWorkspaces.id,ready:state.projectReady&&(!window.ProjectWorkspaces.private||window.ProjectWorkspaces.unlocked)})});
       window.ProjectRemoval?.init({getContext:()=>({projectId:window.ProjectWorkspaces.id,portfolioId:state.portfolio,ready:state.projectReady&&state.view==='future'&&!state.overview&&(!window.ProjectWorkspaces.private||window.ProjectWorkspaces.unlocked)}),onRemove:removeFutureStock});
       await window.ProjectWorkspaces.init({
+        initialProject:new URLSearchParams(location.search).get('project'),
         getSettings:projectSettingsSnapshot,
         onLock:id=>{resetProjectView();syncProjectIdentity(id);},
         onActivate:async(id,settings)=>{resetProjectView();syncProjectIdentity(id);loadFutureSettings(id==='open'?undefined:settings);state.projectReady=true;if(!projectDepotIds().includes(state.portfolio)){state.portfolio=projectDepotIds()[0]||'tech';if(!projectDepotIds().length&&window.ProjectWorkspaces.private){state.view='future';state.overview=true;}}syncStudioView();syncProjectPanels();if(state.data){$('app').hidden=false;renderFilters();render();}else $('loading').hidden=false;window.ProjectImport?.refresh();}
@@ -3073,11 +3192,21 @@ const PortfolioInput = (() => {
         open.type='button';open.addEventListener('click',()=>changePortfolio(entry.id));title.append(open);
         edit.type='button';edit.setAttribute('aria-label',entry.name+' umbenennen');edit.title='Depot umbenennen';edit.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></svg>';
         edit.addEventListener('click',()=>window.DepotActions?.rename(entry.id,edit));head.append(title,edit);card.append(head);
-        const details=el('dl'),good=!entry.result.error,composition=window.aggregateComposition([{...entry,includeInOverview:true,settings:{...entry.settings,includeInOverview:true}}]),current=entry.dividends?composition.dividends:composition.growth;
-        const metrics=el('div','overview-depot-metrics');metrics.append(el('div','overview-depot-value',current.error?'—':futureMoney(current.totalValue,false)));
-        const rateLabel = entry.dividends ? 'Kurszuwachs' : 'Rendite';
-        const rate = entry.dividends ? entry.result.weightedPriceReturnPct : entry.result.weightedReturnPct;
-        for(const [label,value]of [['Companies',String(entry.rows.filter(row=>row.included).length)],[rateLabel,good?futurePercent(rate)+' p. a.':'—'],...(entry.dividends?[['Monatliche Ausschüttung netto',current.error?'—':futureMoney(current.annualNet/12,false)]]:[])]){const item=el('div');item.append(el('dt','',label),el('dd','',value));details.append(item);}metrics.append(details);card.append(metrics);
+        const details=el('dl','overview-depot-metrics');
+        const composition=window.aggregateComposition([{...entry,includeInOverview:true,settings:{...entry.settings,includeInOverview:true}}]);
+        const current=entry.dividends?composition.dividends:composition.growth;
+        const rateLabel=entry.dividends?'Kurszuwachs':'Rendite';
+        const rate=entry.dividends?entry.result.weightedPriceReturnPct:entry.result.weightedReturnPct;
+        const metrics=[
+          ['Total',current.error?'—':futureMoney(current.totalValue,false)],
+          ['Companies',String(entry.rows.filter(row=>row.included).length)],
+          [rateLabel,entry.result.error?'—':futurePercent(rate)+' p. a.']
+        ];
+        if(entry.dividends)metrics.push(['Monatliche Ausschüttung netto',current.error?'—':futureMoney(current.annualNet/12,false)]);
+        for(const [label,value]of metrics){
+          const item=el('div');item.append(el('dt','',label),el('dd','',value));details.append(item);
+        }
+        card.append(details);
         const options=el('div','future-depot-options');
         for(const [key,caption,checked]of [['includeInOverview','Add to Overview',entry.includeInOverview],...(entry.dividends?[['reinvest','Dividenden reinvestieren',entry.settings.reinvest]]:[])]){
           const label=el('label','future-check future-reinvest-label'),toggle=el('input','future-reinvest-switch');toggle.type='checkbox';toggle.setAttribute('role','switch');toggle.setAttribute('aria-label',entry.name+' '+caption);toggle.checked=checked;toggle.addEventListener('change',()=>{futureSettings(entry.id)[key]=toggle.checked;saveFutureSettings();renderOverview();});label.append(toggle,document.createTextNode(caption));options.append(label);
@@ -3115,7 +3244,7 @@ const PortfolioInput = (() => {
       for(const [key,title] of [['growth','Growth'],['dividends','Value']]){
         const group=composition[key],section=el('section','overview-sector-group'),heading=el('h2','overview-title',title+' · Sektoren');section.append(heading);section.setAttribute('aria-label',title+' nach Sektoren');
         section.id='overview-sectors-'+key;
-        const sectors=overviewSectorRows(group,key);
+        const sectors=overviewSectorRows(group,key).sort((a,b)=>b.value-a.value);
         overviewState.holdingsObservers?.get(section.id)?.disconnect();
         overviewState.holdingsObservers?.delete(section.id);
         if(!sectors.length){section.append(el('p','overview-composition-empty',group.error||'Keine Positionen enthalten.'));root.append(section);continue;}
@@ -3204,7 +3333,7 @@ const PortfolioInput = (() => {
       const namespace = 'http://www.w3.org/2000/svg';
       const svg = document.createElementNS(namespace,'svg');
       const viewHeight = fullCircle ? 1000 : 510;
-      const startAngle = fullCircle ? -Math.PI/2 : Math.PI;
+      const startAngle = Math.PI;
       const sweep = fullCircle ? 2*Math.PI : Math.PI;
       const outerRadius = fullCircle ? 438 : 488;
       const innerRadius = fullCircle ? 367 : 409;
@@ -3292,8 +3421,9 @@ const PortfolioInput = (() => {
       function layoutLabels() {
         const width = viewport.clientWidth;
         if (!width || width===lastWidth) return;
+        const scrollRange = lastWidth ? plot.offsetWidth-lastWidth : 0;
+        const scrollFraction = scrollRange > 0 ? viewport.scrollLeft / scrollRange : .5;
         lastWidth = width;
-        const scrollFraction = viewport.scrollLeft / Math.max(1,viewport.scrollWidth-width);
         const widths = fullCircle ? [width] : new Set([1,1.45,1.9,2.4,3,3.5]
           .map(factor=>Math.max(width,Math.min(1500,Math.ceil(width*factor)))));
         let bestWidth = width, leastOverlap = Infinity;
@@ -3385,7 +3515,8 @@ const PortfolioInput = (() => {
       const sectorName = sectorForPosition || (position=>window.compositionSectorName(position,valueSectors));
       const items = holdings.positions.map(position=>({...position,key:position.ticker,sector:sectorName(position),
         label:position.name+' · '+futureMoney(position.value,false)+' · '+futurePercent(position.allocationPct)+' Depot Allocation'}));
-      const sectors = window.aggregateCompositionSectors(holdings,order,{valueSectors,sectorForPosition:sectorName});
+      const sectors = window.aggregateCompositionSectors(holdings,order,{valueSectors,sectorForPosition:sectorName})
+        .sort((a,b)=>b.value-a.value);
       const rank = new Map(sectors.map((sector,index)=>[sector.name,index]));
       const grouped = items.slice().sort((a,b)=>(rank.get(a.sector)??Infinity)-(rank.get(b.sector)??Infinity));
       const sectorLegend = overviewAllocationLegend(sectors,'Sektoranteile am Depotwert',overviewSectorColor);
@@ -3507,6 +3638,7 @@ const PortfolioInput = (() => {
 
 
     initSectionInfo();
+    initPurchaseHistory();
     initFutureStudio();
     syncStudioView();
     renderFearGreed();

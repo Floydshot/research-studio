@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaufhistorie · Research Studio</title>
+<style>
+  :root{color-scheme:light;--text:#172637;--muted:#52647a;--line:#dce5ef;--surface:#fff;--bg:#f4f7fb;--detail:#f8fafd;--price:#1c6098;--fair:#087b69;--hist-pe:#876019;--fear:#9252a1;--shadow:0 12px 30px #182f4b0d;--font:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-family:var(--font);font-variant-numeric:tabular-nums}
+  :root[data-theme=dark]{color-scheme:dark;--text:#e3edf8;--muted:#acbfd4;--line:#34465b;--surface:#172434;--bg:#141f2c;--detail:#1d2b3d;--price:#81baf1;--fair:#70ceb1;--hist-pe:#e5bc7a;--fear:#d5a5e1;--shadow:none}
+  *{box-sizing:border-box}body{margin:0;color:var(--text);background:var(--bg);font-size:14px}button,input,select,textarea{font:inherit;color:inherit}button,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--price);outline-offset:3px}a{color:var(--price)}[hidden]{display:none!important}
+  .shell{max-width:1390px;margin:auto;padding:0 32px 38px}.brand{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding:19px 0;color:var(--muted)}.brand strong{color:var(--text);font-size:13px;font-weight:650}.brand span{font-size:12px}
+  .heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:27px 0 20px}.heading h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.05em;line-height:1.04;margin:0 0 7px}.heading p{margin:0;color:var(--muted)}
+  .button,.tabs button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 13px;font-weight:600;white-space:nowrap}.button:hover,.tabs button:hover{border-color:#a1b6ca}.button.primary{color:#fff;background:var(--price);border-color:var(--price)}
+  .stats,.ranking{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}.stat{padding:14px 16px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}.stat span{color:var(--muted);font-size:11px}.stat strong{display:block;color:var(--text);font-size:clamp(17px,2.4vw,25px);font-weight:650;letter-spacing:-.045em;margin-top:3px}
+  .ranking{margin:0 0 15px}.rank-card{display:flex;align-items:center;justify-content:space-between;gap:6px;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:650}.rank-card strong{font-size:17px;font-weight:650}.rank-note{color:var(--muted);font-size:11px;margin:-8px 0 15px}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.tabs button[aria-selected=true]{border-color:#a9c5df;background:#e6f0fa;color:#225882}
+  .panel{border:1px solid var(--line);background:var(--surface);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}.panel-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:10px 18px;flex-wrap:wrap;padding:16px 18px;border-bottom:1px solid var(--line)}.panel-heading h2{margin:0;font-size:16px;letter-spacing:-.014em}.panel-heading p{margin:4px 0 0;font-size:12px;color:var(--muted)}
+  .tools{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}.tools label{display:flex;align-items:center;gap:6px;color:var(--muted);white-space:nowrap;font-size:12px}.tools select{padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+  .zoom{display:inline-flex;gap:4px}.tools .button{font-size:12px;padding:5px 8px}.zoom .button{min-width:28px}.tools .button:disabled{opacity:.45;cursor:default}
+  .chart-layout{display:grid;grid-template-columns:minmax(0,1fr) 268px}.plot-wrap{min-width:0;padding:14px 17px 9px}.plot{height:408px;position:relative}.plot canvas{cursor:grab;touch-action:pan-y}.plot canvas.is-dragging{cursor:grabbing}.plot canvas:focus-visible{outline:2px solid var(--price);outline-offset:3px}
+  .chart-layers{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;padding:8px 0 3px}
+  .chart-layer{padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-size:11px;line-height:1.35;white-space:nowrap}
+  .chart-layer:hover,.chart-layer[aria-pressed=true]{color:var(--text);border-color:var(--price)}
+  .chart-layer[aria-pressed=true]{background:color-mix(in srgb,var(--price) 14%,var(--surface));font-weight:600}
+  .chart-source{display:block;width:fit-content;margin:6px auto 0;color:var(--muted);font-size:10px}
+  .chart-expanded .chart-layout{grid-template-columns:minmax(0,1fr)}.chart-expanded .plot{height:clamp(390px,68vh,750px)}.chart-expanded .detail{border-left:0;border-top:1px solid var(--line)}.chart-expanded .detail select{max-width:330px}
+  .detail{padding:17px;border-left:1px solid var(--line);background:var(--detail);min-width:0}.detail-header{display:flex;justify-content:space-between;align-items:center;gap:6px}.detail h3{margin:0;font-size:14px}.detail select{max-width:100%;margin:12px 0 10px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);width:100%}.detail .copy{margin:6px 0;color:var(--muted);font-size:12px;line-height:1.55}.detail dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 5px;margin:12px 0 0;font-size:12px}.detail dt{color:var(--muted)}.detail dd{margin:0;text-align:right;font-weight:600;max-width:150px}
+  .detail #buy-performance{border-top:1px solid var(--line);padding-top:12px}.detail #manual-note{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;overflow-wrap:anywhere;white-space:pre-line}.detail #manual-note strong{color:var(--text);font-weight:600}
+  .summary-row{padding:8px 0;border-bottom:1px solid var(--line)}.summary-row:last-child{border-bottom:0}.summary-row h4{margin:0}.summary-row .pill{padding:3px 7px}.summary-row dl{margin:5px 0 0;gap:4px 5px}.summary-row dd{white-space:nowrap}
+  .pill{display:inline-block;border-radius:999px;font-weight:600;font-size:11px;padding:4px 8px;background:#edf1f6;color:#415269;white-space:nowrap}.perfect{background:#dff3ea;color:#126447}.good{background:#fcf0c7;color:#735412}.not-cool{background:#f9e1e3;color:#9a2838}
+  button.pill{display:inline-flex;align-items:center;gap:4px;border:1px solid transparent}button.pill:hover{border-color:currentColor}button.pill::after{content:"";width:4px;height:4px;border-right:1px solid;border-bottom:1px solid;transform:rotate(45deg);margin:0 1px 2px}
+  .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:815px;text-align:right;font-size:12px}th,td{padding:9px 13px;border-bottom:1px solid var(--line);white-space:nowrap}thead{background:#f8fafd}th{font-size:11px;color:var(--muted);font-weight:600}th:first-child,td:first-child,th:last-child,td:last-child{text-align:left}tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#f7fbff}.vol{display:flex;justify-content:flex-end;align-items:center;gap:8px}.volbar{display:inline-block;width:45px;height:4px;border-radius:4px;background:#e4edf5}.volbar i{display:block;height:100%;background:#4385b7;border-radius:4px}
+  details.sources{color:var(--muted);font-size:12px;margin:15px 0 0;line-height:1.55}details.sources summary{cursor:pointer;color:var(--text);font-weight:650}details.sources p{margin:8px 0}details.sources ul{margin:8px 0;padding-left:17px}.error{padding:12px;color:#982939;background:#fff0f1;border-radius:7px}.empty{padding:18px;color:var(--muted)}
+  dialog{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;max-width:min(620px,96vw);width:100%;padding:20px;box-shadow:var(--shadow)}dialog::backdrop{background:#19314988}dialog h2{margin:0 0 8px}dialog p{margin:6px 0;color:var(--muted);font-size:13px}textarea{width:100%;min-height:180px;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:7px;resize:vertical;background:var(--surface);font:12px ui-monospace,monospace}.dialog-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+  #rating-dialog{max-width:min(420px,96vw)}#rating-dialog label{display:block;color:var(--muted);font-size:12px;margin-top:12px}#rating-dialog textarea{display:block;min-height:70px;margin:5px 0 14px;font:inherit}#rating-dialog select{display:block;margin-top:5px;border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:6px 12px}
+  #import-dialog{max-width:min(460px,calc(100% - 24px))}
+  .trade-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 16px}
+  .trade-fields label{display:grid;gap:4px;min-width:0;color:var(--muted);font-size:12px}
+  .trade-fields input{width:100%;min-width:0;min-height:35px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text)}
+  .trade-fields input[aria-invalid=true]{border-color:#b54b56}
+  #import-split-note,#import-bulk{margin:0 0 14px}
+  #import-bulk summary{color:var(--muted);font-size:12px;cursor:pointer}
+  .chart-only{background:var(--surface)}.chart-only .shell{max-width:none;padding:0}.chart-only .panel{border:0;border-radius:0;box-shadow:none}
+  .chart-close{display:none}
+  .chart-only .chart-header{position:relative;justify-content:flex-end;padding:8px 12px;border-bottom:0}
+  .chart-only #chart-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .chart-only :is(#visible-range,.chart-range,.chart-source){display:none}
+  .chart-only .chart-header .tools{justify-content:flex-end;gap:6px}
+  .chart-only .tools .chart-close{display:inline-grid;width:28px;height:28px;place-items:center;padding:0;font-size:19px;line-height:1}
+  .chart-only.chart-unavailable :is(.chart-layout,.tools > :not(#chart-close)){display:none}
+  @media(max-width:900px){.shell{padding-inline:19px}.chart-layout{grid-template-columns:1fr}.detail{border-left:0;border-top:1px solid var(--line)}.detail select{max-width:330px}.plot{height:340px}}
+  @media(max-width:520px){.shell{padding-inline:11px}.heading{align-items:flex-start;flex-direction:column;padding-top:20px}.stats,.ranking{gap:6px}.stat,.rank-card{padding:8px}.panel-heading,.detail{padding:13px}.plot-wrap{padding:9px 7px}.plot{height:300px}.trade-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.trade-fields label:first-child{grid-column:1/-1}.trade-fields input{font-size:16px}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="brand"><strong>Research Studio</strong><span id="market-brand"></span></header>
+  <div class="heading"><div><h1 id="page-title">Timing deiner Käufe</h1><p id="coverage">Historischer Stand</p></div><button id="open-import" class="button" type="button">Käufe einfügen</button></div>
+  <p id="load-error" class="error" role="alert" hidden></p>
+  <div class="stats" aria-label="Kaufhistorie">
+    <div class="stat"><span>Käufe</span><strong id="count">—</strong></div>
+    <div class="stat"><span>Investiert</span><strong id="total">—</strong></div>
+    <div class="stat"><span>Ø Kaufpreis je Aktie</span><strong id="average">—</strong></div>
+  </div>
+  <div class="ranking" role="group" aria-label="Gesamtranking">
+    <div class="rank-card perfect"><span>Perfect</span><strong id="perfect-count">—</strong></div>
+    <div class="rank-card good"><span>Good</span><strong id="good-count">—</strong></div>
+    <div class="rank-card not-cool"><span>Not cool</span><strong id="not-cool-count">—</strong></div>
+  </div>
+  <p id="rank-note" class="rank-note" hidden></p>
+  <nav role="tablist" aria-label="Ansicht" class="tabs">
+    <button id="chart-tab" type="button" role="tab" aria-selected="true" aria-controls="chart-view">Kurschart</button>
+    <button id="table-tab" type="button" role="tab" aria-selected="false" aria-controls="table-view" tabindex="-1">Timing-Übersicht</button>
+  </nav>
+  <section id="chart-view" role="tabpanel" aria-labelledby="chart-tab" class="panel">
+    <header class="panel-heading chart-header">
+      <div><h2 id="chart-title">Kursverlauf in Euro</h2><p id="visible-range"></p></div>
+      <div class="tools">
+        <label class="chart-range">Zeitraum <select id="range"><option value="all">Gesamt</option><option value="1">1 Jahr</option><option value="3">3 Jahre</option><option value="5">5 Jahre</option><option value="10">10 Jahre</option><option value="custom" hidden>Manuell</option></select></label>
+        <div class="zoom" role="group" aria-label="Chart-Zoom"><button type="button" class="button" id="zoom-out" aria-label="Herauszoomen">−</button><button type="button" class="button" id="zoom-in" aria-label="Hineinzoomen">+</button></div>
+        <button type="button" class="button" id="expand-chart" aria-pressed="false" aria-controls="history">Chart vergrößern</button>
+        <button type="button" class="button" id="chart-import" hidden>Kauf hinzufügen</button>
+        <button type="button" class="button chart-close" id="chart-close" aria-label="Kaufhistorie schließen">×</button>
+      </div>
+    </header>
+    <div class="chart-layout">
+      <div class="plot-wrap">
+        <div class="plot"><canvas id="history" role="img" tabindex="0" aria-label="Kursverlauf und Kaufpunkte. Mit Plus und Minus zoomen, mit Pfeiltasten den Zeitraum verschieben."></canvas></div>
+        <div class="chart-layers" role="group" aria-label="Chart-Linien und Käufe">
+          <button type="button" class="chart-layer" id="layer-price" aria-pressed="true" aria-controls="history">Kurs</button>
+          <button type="button" class="chart-layer" id="layer-pe" aria-pressed="false" aria-controls="history">KGV</button>
+          <button type="button" class="chart-layer" id="layer-fair" aria-pressed="false" aria-controls="history" title="Kursreferenz aus historischem KGV">Fair Value</button>
+          <button type="button" class="chart-layer" id="layer-fear" aria-pressed="false" aria-controls="history">Fear &amp; Greed</button>
+          <button type="button" class="chart-layer" id="layer-buys" aria-pressed="true" aria-controls="history" title="Kaufpunkte, deren Größe den Kaufbetrag anzeigt">BUY</button>
+        </div>
+        <a id="price-source" class="chart-source" target="_blank" rel="noopener noreferrer" hidden>Kursquelle ↗</a>
+      </div>
+      <aside class="detail" aria-label="Kaufdetails">
+        <div class="detail-header"><h3 id="detail-title">Kaufübersicht</h3><button type="button" id="rating" class="pill" title="Ranking ändern" aria-haspopup="dialog" hidden></button></div>
+        <select id="buy-select" aria-label="Kauf auswählen"></select>
+        <div id="buy-overview"></div>
+        <div id="buy-detail" hidden>
+          <p id="buy-description" class="copy"></p>
+          <dl id="buy-metrics"></dl>
+          <dl id="buy-performance"></dl>
+          <p id="performance-date" class="copy"></p>
+          <p id="manual-note" class="copy" hidden></p>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <section id="table-view" role="tabpanel" aria-labelledby="table-tab" class="panel" hidden>
+    <header class="panel-heading"><div><h2>Timing je Kauf</h2><p>Preise und Beträge aus deiner Liste</p></div>
+      <div class="tools"><label>Sortieren <select id="sort"><option value="date">Neueste zuerst</option><option value="timing">Bestes Timing zuerst</option><option value="amount">Größter Kaufbetrag zuerst</option></select></label></div>
+    </header>
+    <div class="table-wrap">
+      <table><thead><tr><th scope="col">Datum</th><th scope="col">Kurs</th><th scope="col">Stück</th><th scope="col">Kaufbetrag</th><th scope="col">Fear &amp; Greed</th><th scope="col">KGV beim Kauf</th><th scope="col">Hist. KGV</th><th scope="col">Abstand</th><th scope="col">Timing</th></tr></thead><tbody id="buys"></tbody></table>
+      <p class="empty" id="empty-table" hidden>Käufe einfügen, um das Timing zu vergleichen.</p>
+    </div>
+  </section>
+  <details class="sources">
+    <summary>Datenquellen und Bewertungsregeln</summary>
+    <div id="method"></div>
+  </details>
+</main>
+<dialog id="import-dialog" aria-labelledby="import-title">
+  <form id="import-form" method="dialog">
+    <h2 id="import-title">Kauf hinzufügen</h2>
+    <div class="trade-fields">
+      <label>Datum<input id="trade-date" type="date"></label>
+      <label>Stück<input id="trade-shares" type="number" min="0.00000001" step="any" inputmode="decimal" lang="de"></label>
+      <label>Kaufpreis je Aktie in €<input id="trade-price" type="number" min="0.00000001" step="any" inputmode="decimal" lang="de"></label>
+    </div>
+    <p id="import-split-note" hidden>Ausführungspreise unverändert eingeben. Der Chart rechnet veröffentlichte Aktiensplits um.</p>
+    <details id="import-bulk" hidden>
+      <summary>Käufe aus Tabelle übernehmen</summary>
+      <p>Preis in EUR, Stück, Betrag in EUR, Datum. Tabellenkopie mit Tabulatoren, Semikolon-CSV oder eine Angabe pro Zeile.</p>
+      <textarea id="import-text" aria-label="Kaufhistorie" spellcheck="false" placeholder="64,38 €;8;515,04 €;28.05.2021"></textarea>
+    </details>
+    <p id="import-error" class="error" role="alert" hidden></p>
+    <div class="dialog-actions"><button type="button" id="cancel-import" class="button">Abbrechen</button><button type="submit" class="button primary">Speichern</button></div>
+  </form>
+</dialog>
+<dialog id="rating-dialog" aria-labelledby="rating-title">
+  <form id="rating-form" method="dialog">
+    <h2 id="rating-title">Ranking ändern</h2>
+    <label>Ranking <select id="manual-rating" required><option value="perfect">Perfect</option><option value="good">Good</option><option value="not-cool">Not cool</option></select></label>
+    <label>Kommentar <textarea id="manual-comment" rows="3" maxlength="1000"></textarea></label>
+    <div class="dialog-actions">
+      <button type="button" id="reset-rating" class="button" hidden>Zurücksetzen</button>
+      <button type="button" id="cancel-rating" class="button">Abbrechen</button>
+      <button type="submit" class="button primary">Speichern</button>
+    </div>
+  </form>
+</dialog>
+<!-- MARKET_DATA -->
+<!-- BUY_DATA -->
+<!-- CHART_JS -->
+<!-- TIMING_JS -->
+</body>
+</html>

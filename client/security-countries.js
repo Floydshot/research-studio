@@ -13,7 +13,7 @@
   'use strict';
   const checkedAt = '2026-11-28';
   const definition = 'Unternehmenssitz; bei ETFs Fondsdomizil. Keine Zuordnung nach Handelsplatz, Handelswährung oder Umsatzregion.';
-  const countries = Object.freeze({ US:'USA', DE:'Deutschland', CH:'Schweiz', FR:'Frankreich', JP:'Japan', SG:'Singapur', TW:'Taiwan', GB:'Vereinigtes Königreich', IE:'Irland' });
+  const countries = Object.freeze({ US:'USA', DE:'Deutschland', CH:'Schweiz', FR:'Frankreich', JP:'Japan', SG:'Singapur', TW:'Taiwan', GB:'Vereinigtes Königreich', IE:'Irland', NL:'Niederlande' });
   // [ticker, ISO 3166-1 country code, issuer, source URL, optional basis/note/verification date]
   const rows = [
     ['GOOGL','US','Alphabet Inc.','https://abc.xyz/investor/board-and-governance/corporate-governance-guidelines/default.aspx'],
@@ -47,6 +47,10 @@
     ['AFL','US','Aflac Incorporated','https://careers.aflac.com/content/Aflac-Locations/?locale=en_US'],
     ['JEPQ','US','JPMorgan Nasdaq Equity Premium Income ETF','https://www.sec.gov/Archives/edgar/data/1485894/000119312526425282/d379738d485bpos.htm','fund_domicile','U.S. JEPQ, ISIN US46654Q2030, a series of J.P. Morgan Exchange-Traded Fund Trust, a Delaware statutory trust; not the Canadian fund or Irish UCITS ETF.'],
     ['QDVE.DE','IE','iShares S&P 500 Information Technology Sector UCITS ETF USD (Acc)','https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf','fund_domicile','Irish accumulating UCITS fund; the EUR Xetra listing does not change its fund domicile.','2026-11-29'],
+    ['LDGL.DE','IE','L&G Global Quality Dividends UCITS ETF USD Dist','https://fundcentres.landg.com/en/de/institutional/fund-centre/ETF/Global-Quality-Dividends/IE0005AJA0P1/','fund_domicile','Irish distributing UCITS fund, ISIN IE0005AJA0P1.','2026-12-06'],
+    ['WINC.DE','IE','iShares World Equity High Income Active UCITS ETF USD Dist','https://www.ishares.com/uk/individual/en/products/335083/ishares-world-equity-high-income-ucits-etf','fund_domicile','Irish distributing UCITS fund, ISIN IE000KJPDY61.','2026-12-06'],
+    ['JEEP.DE','IE','JPM Europe Equity Premium Income Active UCITS ETF EUR Dist','https://am.jpmorgan.com/de/de/asset-management/per/products/jpm-europe-equity-premium-income-active-ucits-etf-eur-dist-ie00064twyk9','fund_domicile','Irish distributing UCITS fund, ISIN IE00064TWYK9.','2026-12-06'],
+    ['VDIV.DE','NL','VanEck Morningstar Developed Markets Dividend Leaders UCITS ETF','https://www.vaneck.com/de/en/library/fact-sheets/tdiv-fact-sheet.pdf','fund_domicile','Dutch distributing UCITS fund, ISIN NL0011683594; listed as TDIV on Euronext Amsterdam.','2026-12-06'],
     ['ADS.DE','DE','adidas AG','https://www.adidas-group.com/de/uber-uns/hauptsitze'],
     ['VOW3.DE','DE','Volkswagen AG','https://www.volkswagen-group.com/de/impressum-15695'],
     ['JNJ','US','Johnson & Johnson','https://www.jnj.com/download/johnson-johnson-2025-annual-report'],

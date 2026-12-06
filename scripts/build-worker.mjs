@@ -2,11 +2,67 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const assets={};
+for (const [path, type] of [
+  ['/landing.html', 'text/html; charset=utf-8'],
+  ['/client/appearance.js', 'text/javascript; charset=utf-8'],
+  ['/client/appearance.css', 'text/css; charset=utf-8']
+]) {
+  assets[path] = {type, body: await readFile(root + path, 'utf8')};
+}
+for (const family of ['source-serif-4','source-sans-3','inter','instrument-serif','cousine']) {
+  const license = '/vendor/fonts/' + family + '.OFL.txt';
+  assets[license] = {type:'text/plain; charset=utf-8',body:await readFile(root + license,'utf8')};
+  for (const weight of family === 'cousine' ? ['', '-bold'] : ['']) {
+    const path = '/vendor/fonts/' + family + weight + '.woff2';
+    assets[path] = {type:'font/woff2',body:(await readFile(root + path)).toString('base64'),binary:true};
+  }
+}
 for(const [path,type]of [['/index.html','text/html; charset=utf-8'],['/client/project-workspaces.js','text/javascript; charset=utf-8'],['/client/overview-model.js','text/javascript; charset=utf-8'],['/client/portfolio-composition.js','text/javascript; charset=utf-8'],['/client/security-countries.js','text/javascript; charset=utf-8'],['/client/scenario-card-display.js','text/javascript; charset=utf-8'],['/client/depot-actions.js','text/javascript; charset=utf-8'],['/client/custom-depots.js','text/javascript; charset=utf-8'],['/client/project-import.js','text/javascript; charset=utf-8'],['/client/project-removal.js','text/javascript; charset=utf-8'],['/client/stock-requests.js','text/javascript; charset=utf-8'],['/vendor/chart.umd.min.js','text/javascript; charset=utf-8']])assets[path]={type,body:await readFile(root+path,'utf8')};
+const [chartTemplate, amdSnapshot, growthSnapshots, chartClient] = await Promise.all([
+  readFile(root + '/purchase-timing/index.html','utf8'),
+  readFile(root + '/purchase-timing/amd-market.json','utf8'),
+  readFile(root + '/purchase-timing/growth-market.json','utf8'),
+  readFile(root + '/purchase-timing/history.js','utf8')
+]);
+const amdMarket = JSON.parse(amdSnapshot);
+const growthMarkets = JSON.parse(growthSnapshots);
+const sentiment = new Map(amdMarket.rows.filter(row => row.fear != null).map(row => [row.date,[row.fear,row.mood]]));
+const safeJSON = value => JSON.stringify(value).replaceAll('<','\\u003c');
+const chartShell = chartTemplate
+  .replace('</head>', '<link rel="stylesheet" href="/client/appearance.css">\n<script src="/client/appearance.js"></script>\n</head>')
+  .replace('<!-- BUY_DATA -->', '<script id="buy-data" type="application/json">""</script>')
+  .replace('<!-- CHART_JS -->', '<script src="/vendor/chart.umd.min.js"></script>')
+  .replace('<!-- TIMING_JS -->', '<script src="/purchase-history/history.js"></script>');
+assets['/purchase-history/history.js'] = {type:'text/javascript; charset=utf-8',body:chartClient};
+const chartCurrencies = {AMD:'USD'};
+function addPurchaseChart(market) {
+  assets['/purchase-history/'+market.ticker.toLowerCase()+'.html'] = {
+    type:'text/html; charset=utf-8',
+    body:chartShell.replace('<!-- MARKET_DATA -->', () => '<script id="market-data" type="application/json">' + safeJSON(market) + '</script>'),
+    embeddable:true
+  };
+}
+addPurchaseChart(amdMarket);
+for (const snapshot of growthMarkets) {
+  if (!/^[A-Z][A-Z0-9.]{0,14}$/.test(snapshot.ticker) || Object.hasOwn(chartCurrencies,snapshot.ticker)
+    || !/^[A-Z]{3}$/.test(snapshot.currency) || !snapshot.rows.length
+    || snapshot.rows[0][0] !== snapshot.from || snapshot.rows.at(-1)[0] !== snapshot.through
+    || snapshot.rows.some(([date,close],i) => !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(close) || close<=0
+      || (i>0 && date<=snapshot.rows[i-1][0]))) {
+    throw new Error('Invalid public purchase chart snapshot: '+snapshot.ticker);
+  }
+  chartCurrencies[snapshot.ticker] = snapshot.currency;
+  const rows = snapshot.rows.map(([date,close]) => [date,close,...(sentiment.get(date)||[])]);
+  addPurchaseChart({...snapshot,rows});
+}
+assets['/purchase-history/markets.js'] = {
+  type:'text/javascript; charset=utf-8',
+  body:'window.PurchaseHistoryMarkets = Object.freeze('+safeJSON(chartCurrencies)+');'
+};
 const api="import {handleProjectApi} from '../server/project-api.mjs';\nimport {withStockRequestMailer} from '../server/stock-request-mail.mjs';\nimport {runRefreshScheduler} from '../server/refresh-scheduler.mjs';\nexport {ProjectPasswordVerifier} from '../server/password-verifier.mjs';\n";
 const code=api+'\nconst PUBLIC_ASSETS='+JSON.stringify(assets)+';\n'+String.raw`
 async function stockMailConfigured(env){const get=async name=>{try{const regional=env['SECRET_'+name],value=regional!==undefined?regional&&typeof regional.get==='function'?await regional.get():null:env[name];return typeof value==='string'&&value.trim()?value:null;}catch(_){return null;}};const[from,to]=await Promise.all([get('STOCK_REQUEST_FROM'),get('STOCK_REQUEST_TO')]);if(!from||from.length>320||/[\r\n]/.test(from)||!to||!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(to))return false;if(typeof env.STOCK_REQUEST_EMAIL?.send==='function')return true;const key=await get('RESEND_API_KEY');return !!key&&key.trim().length>=20&&!/[\r\n]/.test(key);}
-function publicHeaders(type,cache='no-cache') {return {'Content-Type':type,'Cache-Control':cache,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"};}
+function publicHeaders(type,cache='no-cache',embeddable=false) {return {'Content-Type':type,'Cache-Control':cache,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; font-src 'self'; frame-ancestors "+(embeddable?"'self'":"'none'")+"; base-uri 'none'; form-action 'self'"};}
 export default {
  async scheduled(controller,env) {
   const outcome=await runRefreshScheduler(controller,env);
@@ -24,10 +80,11 @@ export default {
     if(!upstream.ok)return new Response('Marktdaten sind gerade nicht erreichbar.',{status:503,headers:publicHeaders('text/plain; charset=utf-8','no-store')});
     return new Response(request.method==='HEAD'?null:upstream.body,{headers:publicHeaders('application/json; charset=utf-8',url.searchParams.has('_refresh')?'no-store':'public, max-age=60')});
    }
-   const key=url.pathname==='/'?'/index.html':url.pathname,asset=PUBLIC_ASSETS[key];
+   const key=url.pathname==='/'?'/landing.html':url.pathname,asset=PUBLIC_ASSETS[key];
    if(!asset)return new Response('Nicht gefunden',{status:404,headers:publicHeaders('text/plain; charset=utf-8')});
    const body=key==='/index.html'&&!await stockMailConfigured(env)?asset.body.replace('<meta name="stock-requests-enabled" content="true">','<meta name="stock-requests-enabled" content="false">'):asset.body;
-   return new Response(request.method==='HEAD'?null:body,{headers:publicHeaders(asset.type)});
+   const payload=request.method==='HEAD'?null:asset.binary?Uint8Array.from(atob(body),character=>character.charCodeAt(0)):body;
+   return new Response(payload,{headers:publicHeaders(asset.type,asset.binary?'public, max-age=86400':'no-cache',asset.embeddable)});
   } catch (_) { return new Response('Gerade nicht verfügbar.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}}); }
  }
 };

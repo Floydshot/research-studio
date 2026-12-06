@@ -53,7 +53,7 @@ const inputStart = html.indexOf('const PortfolioInput = (() => {');
 const inputEnd = html.indexOf('\n    const futureStudio = ', inputStart);
 assert.ok(inputStart >= 0 && inputEnd > inputStart);
 vm.runInContext(html.slice(inputStart,inputEnd) + '\nglobalThis.PortfolioInput = PortfolioInput;', context);
-for(const name of ['futureCatalog','futureCatalogNormalize','futureCatalogMatches','isETF','renderCards','renderChart'])vm.runInContext(declaration(name),context);
+for(const name of ['futureCatalog','futureCatalogNormalize','futureCatalogMatches','isETF','stockCardHead','stockCardCluster','renderCards','setChartFont','renderChart'])vm.runInContext(declaration(name),context);
 for(const name of ['source','httpsSource','issuerMetric','fieldSourceText','dateText','provenance','returnDate'])vm.runInContext(declaration(name),context);
 vm.runInContext(html.match(/^    const sourceText = [^\n]+/m)[0],context);
 const matches = query => context.futureCatalogMatches(query).map(stock=>stock.ticker);
@@ -92,6 +92,11 @@ equal(country.checked_at,'2026-11-29','New verification does not rewrite older c
 equal(country.source_url,'https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf','Fund domicile retains its primary source');
 equal(securityCountry('JEPQ'),'USA','The existing U.S. ETF retains its domicile');
 equal(securityCountry('NVDA'),'USA','Existing company countries remain intact');
+for (const [ticker,code,countryName] of [['LDGL.DE','IE','Irland'],['WINC.DE','IE','Irland'],['JEEP.DE','IE','Irland'],['VDIV.DE','NL','Niederlande']]) {
+  const domicile=countryInfo({ticker,currency:'EUR'});
+  equal([domicile.country_code,domicile.country,domicile.basis],[code,countryName,'fund_domicile'],'EUR listing retains the documented domicile: '+ticker);
+  ok(domicile.source_url.startsWith('https://') && domicile.checked_at==='2026-12-06','Domicile retains issuer evidence: '+ticker);
+}
 const fundPE={...qdve,current_pe:30.24433,field_sources:{current_pe:'live'},
   field_updated_at:{current_pe:'2026-11-29T16:52:45+00:00'},field_metadata:{current_pe:{
     validation_version:1,fact_type:'fund_holdings_trailing_pe',isin:qdve.isin,

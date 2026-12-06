@@ -315,7 +315,8 @@
     $('project-sync-retry').addEventListener('click', () => flush().catch(() => {}));
     window.addEventListener('beforeunload', event => { if (isPrivate() && unlocked && (pending || writing || phase === 'conflict' || phase === 'unsaved')) { event.preventDefault(); event.returnValue = ''; } });
     project = 'open'; unlocked = true; revision = null; setPhase('idle');
-    await config.onActivate('open', null);
+    if (isPrivate(config.initialProject)) await select(config.initialProject);
+    else await config.onActivate('open', null);
     return api;
   }
   const api = Object.freeze({ init, save, flush, select, logout,
