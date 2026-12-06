@@ -6,8 +6,8 @@
   <meta name="color-scheme" content="dark light">
   <meta name="stock-requests-enabled" content="true">
   <meta name="theme-color" content="#495a58">
-  <meta name="description" content="floyd projects — shopping. Aktienportfolios mit Bewertungen, Renditen und Zukunftsszenarien.">
-  <title>floyd projects · shopping</title>
+  <meta name="description" content="Open Project — shopping. Aktienportfolios mit Bewertungen, Renditen und Zukunftsszenarien.">
+  <title>Open Project · shopping</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='51' text-anchor='middle' font-size='52'%3E%F0%9F%8F%9B%EF%B8%8F%3C/text%3E%3C/svg%3E">
   <script src="client/appearance.js"></script>
   <script>window.ResearchStudioAppearance?.restore();</script>
@@ -331,14 +331,7 @@
 <style>
 /* Project picker, private session state and password dialog. */
 .project-picker{position:relative;min-width:0}
-.project-menu-toggle{display:inline-flex;align-items:center;gap:10px;padding:0;border:0;background:transparent;color:var(--text);font:inherit;letter-spacing:inherit;white-space:nowrap}
 .project-menu-chevron{width:15px;height:15px;color:var(--muted);transition:transform .15s}
-.project-menu-toggle[aria-expanded=true] .project-menu-chevron{transform:rotate(180deg)}
-.project-menu{position:absolute;left:0;top:calc(100% + 12px);z-index:100;min-width:216px;padding:5px;border:1px solid var(--line);border-radius:8px;background:var(--surface);box-shadow:0 10px 30px #0002}
-.project-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;background:transparent;color:var(--text);text-align:left;font-size:12px;font-weight:500;white-space:nowrap}
-.project-menu button:hover,.project-menu button:focus-visible,.project-menu button[aria-current=true]{background:var(--surface-2)}
-.project-menu button>span:first-child{width:24px;font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:19px;text-align:center}
-.project-menu-lock{margin-left:auto;font-size:10px;opacity:.65}
 .project-cloud-controls{display:flex;align-items:center;gap:10px;min-width:0}
 .project-sync-status{color:var(--muted);font-size:10px;white-space:nowrap}
 .project-sync-status[data-status=saved]{color:var(--teal)}
@@ -358,7 +351,7 @@
 .project-login-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
 .project-login-actions button{min-height:33px;padding:5px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--text);font-size:12px}
 .project-login-actions button[type=submit]{background:var(--text);color:var(--bg);border-color:transparent}
-@media(max-width:700px){.project-menu-toggle{gap:7px;font-size:12px}.project-cloud-controls{gap:5px}.project-sync-status{font-size:9px}.project-logout{font-size:9px;padding:4px 6px}.project-login-dialog{padding:18px}}
+@media(max-width:700px){.project-cloud-controls{gap:5px}.project-sync-status{font-size:9px}.project-logout{font-size:9px;padding:4px 6px}.project-login-dialog{padding:18px}}
 
 </style>
 <style>
@@ -656,11 +649,9 @@
   <style>
     body[data-private-project] .header-actions .appearance-controls,
     body[data-private-project] #reload { display:none; }
-    .project-identity, .site-footer .private-footer-copy { display:none; }
-    body[data-private-project] :is(#project-menu-toggle, #project-menu, .site-footer-home, .public-footer-copy) { display:none; }
-    body[data-private-project] .project-identity { display:inline-flex; align-items:center; gap:10px; min-width:0; max-width:100%; }
+    body[data-private-project] .site-footer-home { display:none; }
+    .project-identity { display:inline-flex; align-items:center; gap:10px; min-width:0; max-width:100%; }
     body[data-private-project] .site-footer { justify-content:flex-end; padding-top:14px; }
-    body[data-private-project] .site-footer .private-footer-copy { display:inline; }
     .project-identity a { display:grid; place-items:center; flex:none; width:40px; height:40px; color:var(--text); border-radius:4px; }
     .project-identity a:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
     .project-identity svg { width:32px; height:auto; }
@@ -682,7 +673,7 @@
     <header class="topbar">
       <div class="brand project-picker">
         <div class="project-identity">
-          <a href="./" aria-label="Zur Treehouse-Capital-Startseite">
+          <a id="project-home" href="./" aria-label="Zur Treehouse-Capital-Startseite">
             <svg viewBox="0 0 96 88" aria-hidden="true">
               <defs>
                 <path id="project-tree-leaves" d="M0 10 2 7 0 6 5 5 4 2 9 3 12 0 15 3 19 1 19 4 24 5 22 7 27 9 22 10 24 13 18 12 16 15 12 12 8 15 7 12 2 13 4 10Z"/>
@@ -711,18 +702,8 @@
               </g>
             </svg>
           </a>
-          <span id="project-identity-username"></span>
+          <span id="project-identity-username">Open Project</span>
         </div>
-  <button id="project-menu-toggle" class="project-menu-toggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="project-menu" aria-label="Open Projects auswählen">
-    <span id="project-menu-emoji" class="brand-mark" aria-hidden="true">🌐</span>
-    <span id="project-menu-label">Open Projects</span>
-    <svg class="project-menu-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  </button>
-  <div id="project-menu" class="project-menu" role="menu" aria-label="Projekt auswählen" hidden>
-    <button type="button" role="menuitem" data-project="open" aria-current="true"><span aria-hidden="true">🌐</span><span>Open Projects</span></button>
-    <button type="button" role="menuitem" data-project="floyd"><span aria-hidden="true">🏛️</span><span>Floyd Projects</span><span class="project-menu-lock" aria-label="Passwortgeschützt">🔒</span></button>
-    <button type="button" role="menuitem" data-project="ts"><span aria-hidden="true">🏛️</span><span>TS Projects</span><span class="project-menu-lock" aria-label="Passwortgeschützt">🔒</span></button>
-  </div>
 </div>
       <div class="header-actions">
 <div id="project-cloud-controls" class="project-cloud-controls" hidden>
@@ -877,19 +858,18 @@
                 stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </a>
-      <span class="public-footer-copy">©Floyd Ventures 2026</span>
-      <span class="private-footer-copy">@Treehouse Capital 2026</span>
+      <span>@Treehouse Capital 2026</span>
     </footer>
   </div>
 <dialog id="project-import-dialog" class="project-import-dialog" aria-labelledby="project-import-title" aria-describedby="project-import-help">
   <h2 id="project-import-title">Depot-Eingaben übernehmen</h2>
-  <p id="project-import-help">Ersetzt die Eingaben in deinem Floyd-Bereich.</p>
+  <p id="project-import-help">Ersetzt die Eingaben in deinem Konto.</p>
   <a class="project-import-legacy-link" href="https://floydshot.github.io/research-studio/legacy.html" target="_blank" rel="noopener noreferrer">Bisherige Eingaben öffnen ↗</a>
   <label for="project-import-file">Gespeicherte Depot-Eingaben auswählen</label>
   <input id="project-import-file" type="file" accept="application/json,.json" aria-describedby="project-import-consent project-import-error">
   <p id="project-import-filename" class="project-import-filename"></p>
   <div id="project-import-preview" class="project-import-preview" hidden></div>
-  <p id="project-import-consent" class="project-import-consent">Die Datei wird erst mit „Übernehmen“ in Floyd Projects gespeichert.</p>
+  <p id="project-import-consent" class="project-import-consent">Die Datei wird erst mit „Übernehmen“ in deinem Konto gespeichert.</p>
   <p id="project-import-error" class="project-import-error" role="alert" hidden></p>
   <div class="project-import-actions"><button id="project-import-cancel" type="button">Abbrechen</button><button id="project-import-apply" type="button" disabled>Übernehmen</button></div>
 </dialog>
@@ -933,7 +913,7 @@
 </dialog>
 <dialog id="project-login-dialog" class="project-login-dialog" aria-labelledby="project-login-title">
   <form id="project-login-form" novalidate>
-    <h2 id="project-login-title">Login</h2>
+    <h2 id="project-login-title">Welcome Sir</h2>
     <label for="project-login-username">Benutzername</label>
     <input id="project-login-username" name="username" autocomplete="username" autocapitalize="none" maxlength="32" required>
     <label for="project-login-password">Passwort</label>
@@ -3210,9 +3190,8 @@ const PortfolioInput = (() => {
       $('app').hidden=true;$('loading').hidden=true;
     }
     function syncProjectIdentity(id) {
-      const names={open:['Open Projects','🌐'],floyd:['Floyd Projects','🏛️'],ts:['TS Projects','🏛️']},item=names[id]||names.open;
-      document.title=item[0]+' · shopping';
-      const icon=document.querySelector('link[rel="icon"]');if(icon)icon.href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><text x="32" y="51" text-anchor="middle" font-size="52">'+item[1]+'</text></svg>');
+      $('project-identity-username').textContent = id === 'open' ? 'Open Project' : '';
+      document.title = (id === 'open' ? 'Open Project' : 'Treehouse Capital') + ' · shopping';
       const currentUrl = new URL(location.href);
       if (currentUrl.searchParams.has('project') && currentUrl.searchParams.get('project') !== id) {
         currentUrl.searchParams.set('project', id);
