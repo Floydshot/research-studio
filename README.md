@@ -27,7 +27,7 @@ Both Tech and Value expose `Allocation % / Shares` as direct input-mode buttons.
 
 The one-time `project-membership-2026-11-21-v1` database migration runs on the first authenticated state read/write. It removes NET/NOW from TS Tech and AVGO/TSM from Floyd Tech, and leaves Allianz, AXA, Munich Re, Hannover Re and DBS in Floyd Value. It retains numeric inputs and dormant shares/weights, and records a separate atomic migration marker so later explicit restorations are respected. Older clients that omit `removed` preserve the stored map.
 
-The old GitHub Pages address redirects to the Cloudflare application. `legacy.html` retains the previous browser-local view and can export Tech/Value inputs as a JSON file. The import action in the unlocked Floyd Projects menu validates and previews that file, and saves it only after explicit confirmation. A24 is excluded from this migration.
+The GitHub Pages address redirects to the Cloudflare application and publishes the shared market-data feed and refresh status. Floyd and TS are the only private workspaces. Their saved depots are stored in Cloudflare D1.
 
 The Overview sums both independent monthly projections for the shared selected horizon. Changing the horizon in any Outlook view updates all three views while preserving each depot's capital, monthly purchases, saved exclusions and extra positions. Tech uses the selected total-return basis directly for growth in every workspace and has no separate dividend model. Overview dividends and the reinvestment control come exclusively from Value Stonks. Its charts follow the individual depot presentation: consolidated portfolio value and annual net distributions by the origin of Value's invested capital. Historical rates remain assumptions rather than predictions.
 
