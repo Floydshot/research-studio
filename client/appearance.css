@@ -319,7 +319,7 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
   border-color: var(--line);
 }
 
-:root:is([data-background="taupe"],[data-background="petrol"]) :is(.project-login-error, .project-import-error, .stock-stale-status, .field-error strong) {
+:root:is([data-background="taupe"],[data-background="petrol"]) :is(.project-login-error, .stock-stale-status, .field-error strong) {
   color: var(--notice-error);
 }
 
