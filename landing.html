@@ -8,6 +8,7 @@
   <title>Treehouse Capital</title>
   <link rel="preload" href="./vendor/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./client/appearance.css">
+  <script defer src="./client/appearance.js"></script>
   <style>
     :root {
       --paper: #f5efe3;
@@ -72,7 +73,7 @@
       min-width: 220px;
       max-width: calc(100vw - var(--right) - var(--gutter));
       margin: 0;
-      padding: 5px;
+      padding: 34px 5px 5px;
       border: 1px solid #718478;
       border-radius: 8px;
       background: var(--treehouse);
@@ -146,6 +147,7 @@
   <footer>
     <button class="play" type="button" popovertarget="landing-projects">Play</button>
     <nav id="landing-projects" class="projects" popover="auto" aria-label="Projekt auswählen">
+      <button class="popup-close" type="button" aria-label="Schließen" popovertarget="landing-projects" popovertargetaction="hide">×</button>
       <ul>
         <li><a href="./index.html?project=open" autofocus><span aria-hidden="true">🌐</span><span>Open Project</span></a></li>
         <li><button type="button" id="landing-login-open" aria-haspopup="dialog"><span aria-hidden="true">⌂</span><span>Login</span></button></li>
