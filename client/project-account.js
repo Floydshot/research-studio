@@ -18,6 +18,8 @@
   }
 
   function showAccount(account) {
+    const username = $('project-identity-username');
+    if (username) username.textContent = account.username;
     const defaults = document.documentElement.dataset;
     const form = $('project-account-details');
     const background = account.background || defaults.background;
@@ -39,6 +41,8 @@
     active?.controller.abort();
     active = null;
     delete document.body.dataset.privateProject;
+    const username = $('project-identity-username');
+    if (username) username.textContent = '';
     $('project-account-open').hidden = true;
     const dialog = $('project-account-dialog');
     if (dialog.open) dialog.close();
