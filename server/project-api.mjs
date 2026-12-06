@@ -92,12 +92,22 @@ function parsePasswordHash(value) {
   return { salt: hexToBytes(parts[2]), expected: hexToBytes(parts[3]), iterations: 100000 };
 }
 
+async function derivePassword(password, salt, iterations) {
+  const key = await crypto.subtle.importKey('raw', ENCODER.encode(password), 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256));
+}
+
+export async function hashProjectPassword(password) {
+  const salt = crypto.getRandomValues(new Uint8Array(32));
+  const derived = await derivePassword(password, salt, 100000);
+  return 'pbkdf2-sha256$100000$' + bytesToHex(salt) + '$' + bytesToHex(derived);
+}
+
 export async function verifyPassword(password, encoded) {
-  if (typeof password !== 'string' || password.length < 1 || password.length > 256) return false;
+  if (!validPassword(password)) return false;
   if (typeof encoded !== 'string' || encoded.length > 256) throw new ApiError(503, 'Projektzugang ist noch nicht eingerichtet.');
   const { salt, expected, iterations } = parsePasswordHash(encoded);
-  const key = await crypto.subtle.importKey('raw', ENCODER.encode(password), 'PBKDF2', false, ['deriveBits']);
-  const actual = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256));
+  const actual = await derivePassword(password, salt, iterations);
   // Workers exposes a native timing-resistant comparison. The standards-only
   // local adapter uses native HMAC verification rather than a JavaScript loop.
   if (typeof crypto.subtle.timingSafeEqual === 'function') return crypto.subtle.timingSafeEqual(actual, expected);
@@ -226,6 +236,8 @@ async function ensureSchema(db) {
   if (!db || typeof db.prepare !== 'function' || typeof db.batch !== 'function') throw new ApiError(503, 'Projektspeicher ist noch nicht eingerichtet.');
   if (!schemaPromises.has(db)) {
     const promise = db.batch([
+      db.prepare("CREATE TABLE IF NOT EXISTS project_accounts (project TEXT PRIMARY KEY CHECK(project IN ('floyd','ts')), username TEXT NOT NULL COLLATE NOCASE UNIQUE, email TEXT NOT NULL DEFAULT '', background TEXT, font TEXT, password_hash TEXT)"),
+      db.prepare("INSERT OR IGNORE INTO project_accounts(project,username) VALUES ('floyd','Floyd'),('ts','TS')"),
       db.prepare("CREATE TABLE IF NOT EXISTS project_states (project TEXT PRIMARY KEY CHECK(project IN ('floyd','ts')), revision INTEGER NOT NULL DEFAULT 0, settings TEXT NOT NULL, updated_at INTEGER NOT NULL)"),
       db.prepare("CREATE TABLE IF NOT EXISTS project_sessions (session_hash TEXT PRIMARY KEY, project TEXT NOT NULL CHECK(project IN ('floyd','ts')), credential_version TEXT NOT NULL, expires_at INTEGER NOT NULL)"),
       db.prepare('CREATE INDEX IF NOT EXISTS project_sessions_expiry ON project_sessions(expires_at)'),
@@ -282,12 +294,13 @@ async function requireSession(request, env, project) {
   const sessionHash = await digest(token);
   const session = await env.DB.prepare('SELECT project,credential_version,expires_at FROM project_sessions WHERE session_hash=? AND project=? AND expires_at>?').bind(sessionHash, project, Date.now()).first();
   if (!session) throw new ApiError(401, 'Bitte anmelden.');
-  const encoded = await readSecret(env, passwordKey(project)); parsePasswordHash(encoded);
+  const account = await loadAccount(env, project);
+  const encoded = await accountCredential(env, account);
   if (session.credential_version !== await digest(encoded)) {
     await env.DB.prepare('DELETE FROM project_sessions WHERE session_hash=?').bind(sessionHash).run();
     throw new ApiError(401, 'Bitte erneut anmelden.');
   }
-  return { sessionHash, expiresAt: session.expires_at };
+  return { sessionHash, expiresAt: session.expires_at, account, encoded };
 }
 
 async function attemptKey(request, env, project) {
@@ -297,22 +310,53 @@ async function attemptKey(request, env, project) {
   return bytesToHex(new Uint8Array(await crypto.subtle.sign('HMAC', key, ENCODER.encode(project + ':' + (request.headers.get('CF-Connecting-IP') || 'unknown')))));
 }
 
-async function login(request, env, project) {
-  const body = await readJson(request);
-  if (!plainObject(body) || typeof body.password !== 'string' || body.password.length < 1 || body.password.length > 256) throw new ApiError(400, 'Bitte Passwort anpassen.');
-  const encoded = await readSecret(env, passwordKey(project)); parsePasswordHash(encoded);
-  const ipHash = await attemptKey(request, env, project), now = Date.now(), threshold = now - ATTEMPT_WINDOW_MS;
+function validPassword(value) { return typeof value === 'string' && value.length >= 1 && value.length <= 256; }
+function cleanUsername(value) {
+  const name = typeof value === 'string' ? value.trim() : '';
+  return /^[A-Za-z0-9._-]{2,32}$/.test(name) ? name : null;
+}
+
+async function loadAccount(env, project) {
+  const account = await env.DB.prepare('SELECT * FROM project_accounts WHERE project=?').bind(project).first();
+  if (!account) throw new ApiError(503, 'Projektzugang ist noch nicht eingerichtet.');
+  return account;
+}
+
+async function accountCredential(env, account) {
+  const encoded = account.password_hash ?? await readSecret(env, passwordKey(account.project));
+  parsePasswordHash(encoded);
+  return encoded;
+}
+
+function publicAccount({ username, email, background, font }) { return { username, email, background, font }; }
+
+async function countAttempt(request, env, project, scope) {
+  const ipHash = await attemptKey(request, env, scope), now = Date.now(), threshold = now - ATTEMPT_WINDOW_MS;
   // The increment is atomic, so parallel attempts cannot bypass the limit.
   const attempt = await env.DB.prepare('INSERT INTO project_login_attempts(project,ip_hash,failures,window_start) VALUES(?,?,1,?) ON CONFLICT(project,ip_hash) DO UPDATE SET failures=CASE WHEN window_start<=? THEN 1 ELSE MIN(failures+1,6) END,window_start=CASE WHEN window_start<=? THEN excluded.window_start ELSE window_start END RETURNING failures,window_start').bind(project, ipHash, now, threshold, threshold).first();
   if (!attempt || attempt.failures > MAX_ATTEMPTS) {
     const wait = Math.max(1, Math.ceil(((attempt?.window_start || now) + ATTEMPT_WINDOW_MS - now) / 1000));
     throw new ApiError(429, 'Zu viele Versuche. Bitte später erneut versuchen.', { 'Retry-After': String(wait) });
   }
-  if (!await verifyViaDurableObject(env, project, body.password, encoded)) throw new ApiError(401, 'Passwort stimmt nicht.');
+  return { ipHash, now, threshold };
+}
+
+async function login(request, env, requestedProject = null) {
+  const body = await readJson(request);
+  if (!plainObject(body) || !cleanUsername(body.username) || !validPassword(body.password)) {
+    throw new ApiError(400, 'Bitte Benutzername und Passwort eingeben.');
+  }
+  const bucket = 'floyd';
+  const { ipHash, now, threshold } = await countAttempt(request, env, bucket, 'login');
+  const account = await env.DB.prepare('SELECT * FROM project_accounts WHERE username=?').bind(cleanUsername(body.username)).first();
+  const project = account?.project;
+  const encoded = account ? await accountCredential(env, account) : 'pbkdf2-sha256$100000$' + '00'.repeat(16) + '$' + '00'.repeat(32);
+  const valid = await verifyViaDurableObject(env, bucket, body.password, encoded);
+  if (!valid || !account || (requestedProject && requestedProject !== project)) throw new ApiError(401, 'Benutzername oder Passwort stimmt nicht.');
   const token = bytesToHex(crypto.getRandomValues(new Uint8Array(32))), expiresAt = now + SESSION_MS;
   const oldToken = readCookie(request, project);
   const statements = [
-    env.DB.prepare('DELETE FROM project_login_attempts WHERE project=? AND ip_hash=?').bind(project, ipHash),
+    env.DB.prepare('DELETE FROM project_login_attempts WHERE project=? AND ip_hash=?').bind(bucket, ipHash),
     env.DB.prepare('DELETE FROM project_sessions WHERE expires_at<=?').bind(now),
     env.DB.prepare('DELETE FROM project_login_attempts WHERE window_start<?').bind(threshold),
     env.DB.prepare('INSERT INTO project_sessions(session_hash,project,credential_version,expires_at) VALUES(?,?,?,?)').bind(await digest(token), project, await digest(encoded), expiresAt)
@@ -320,6 +364,48 @@ async function login(request, env, project) {
   if (oldToken) statements.push(env.DB.prepare('DELETE FROM project_sessions WHERE session_hash=? AND project=?').bind(await digest(oldToken), project));
   await env.DB.batch(statements);
   return json({ authenticated: true, project, expiresAt }, 200, { 'Set-Cookie': sessionCookie(project, token, SESSION_MS / 1000) });
+}
+
+async function confirmAccountPassword(request, env, session, password) {
+  const { project } = session.account;
+  const { ipHash } = await countAttempt(request, env, project, project + ':account');
+  if (!await verifyViaDurableObject(env, project, password, session.encoded)) throw new ApiError(401, 'Aktuelles Passwort stimmt nicht.');
+  await env.DB.prepare('DELETE FROM project_login_attempts WHERE project=? AND ip_hash=?').bind(project, ipHash).run();
+}
+
+async function updateAccount(request, env, session) {
+  const { account } = session, body = await readJson(request);
+  if (!plainObject(body)) inputError();
+  const username = cleanUsername(body.username);
+  const email = typeof body.email === 'string' ? body.email.trim() : null;
+  if (!username || email === null || email.length > 254 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ||
+      !['light', 'taupe', 'petrol'].includes(body.background) || !['blackstone', 'eulerpool', 'clove'].includes(body.font)) {
+    throw new ApiError(400, 'Bitte Benutzernamen, E-Mail und Darstellung prüfen.');
+  }
+  if (username !== account.username || email !== account.email) {
+    await confirmAccountPassword(request, env, session, body.currentPassword);
+  }
+  const saved = await env.DB.prepare(`UPDATE OR IGNORE project_accounts SET username=?,email=?,background=?,font=?
+    WHERE project=? AND password_hash IS ? AND username=? COLLATE BINARY AND email=? RETURNING username,email,background,font`)
+    .bind(username, email, body.background, body.font, account.project, account.password_hash, account.username, account.email).first();
+  if (!saved) throw new ApiError(409, 'Benutzername vergeben oder Konto inzwischen geändert. Bitte erneut öffnen.');
+  return json({ account: publicAccount(saved) });
+}
+
+async function changeAccountPassword(request, env, session) {
+  const body = await readJson(request);
+  if (!plainObject(body) || !validPassword(body.newPassword) || body.newPassword.length < 15 || body.newPassword === body.currentPassword) {
+    throw new ApiError(400, 'Bitte ein anderes Passwort mit mindestens 15 Zeichen wählen.');
+  }
+  await confirmAccountPassword(request, env, session, body.currentPassword);
+  const { project, password_hash } = session.account, namespace = env.PASSWORD_VERIFIER;
+  const encoded = await namespace.get(namespace.idFromName('project:' + project)).hash(body.newPassword);
+  parsePasswordHash(encoded);
+  const saved = await env.DB.prepare('UPDATE project_accounts SET password_hash=? WHERE project=? AND password_hash IS ? RETURNING project')
+    .bind(encoded, project, password_hash).first();
+  if (!saved) throw new ApiError(409, 'Passwort inzwischen geändert. Bitte erneut anmelden.');
+  // The changed credential version invalidates all existing sessions on their next request.
+  return json({ authenticated: false, project }, 200, { 'Set-Cookie': sessionCookie(project, '', 0) });
 }
 
 async function stateResponse(env, project) {
@@ -345,15 +431,23 @@ export async function handleProjectApi(request, env) {
       if (project !== 'open') { await ensureSchema(env.DB); await requireSession(request, env, project); }
       return await handleStockRequests(request, env, { project });
     }
-    const route = /^\/api\/projects\/(floyd|ts)\/(login|session|state|logout)$/.exec(pathname);
+    if (pathname === '/api/projects/login') {
+      if (request.method !== 'POST') throw new ApiError(405, 'Diese Methode ist nicht erlaubt.', { Allow: 'POST' });
+      assertSameOrigin(request);
+      await ensureSchema(env.DB);
+      return await login(request, env);
+    }
+    const route = /^\/api\/projects\/(floyd|ts)\/(login|session|state|logout|account|password)$/.exec(pathname);
     if (!route || !PRIVATE_PROJECTS.has(route[1])) throw new ApiError(404, 'Projekt nicht gefunden.');
     const [, project, action] = route;
-    const allowed = action === 'state' ? ['GET', 'PUT'] : action === 'session' ? ['GET'] : ['POST'];
+    const allowed = ['state', 'account'].includes(action) ? ['GET', 'PUT'] : action === 'session' ? ['GET'] : ['POST'];
     if (!allowed.includes(request.method)) throw new ApiError(405, 'Diese Methode ist nicht erlaubt.', { Allow: allowed.join(', ') });
     if (request.method !== 'GET') assertSameOrigin(request);
     await ensureSchema(env.DB);
     if (action === 'login') return await login(request, env, project);
     const session = await requireSession(request, env, project);
+    if (action === 'account') return request.method === 'GET' ? json({ account: publicAccount(session.account) }) : await updateAccount(request, env, session);
+    if (action === 'password') return await changeAccountPassword(request, env, session);
     if (action === 'session') return json({ authenticated: true, project, expiresAt: session.expiresAt });
     if (action === 'logout') {
       await env.DB.prepare('DELETE FROM project_sessions WHERE session_hash=? AND project=?').bind(session.sessionHash, project).run();

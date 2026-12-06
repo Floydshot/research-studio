@@ -651,6 +651,19 @@
   .purchase-history-frame{display:block;width:100%;height:min(75dvh,780px);border:0}
   @media(max-width:700px){.purchase-history-dialog.has-chart{width:calc(100% - 16px);max-height:calc(100dvh - 16px)}.purchase-history-heading{padding:8px 12px}.purchase-history-frame{height:calc(100dvh - 26px)}}
 </style>
+  <style>
+    body[data-private-project] .header-actions .appearance-controls,
+    body[data-private-project] #reload { display:none; }
+    .project-account-open { min-width:40px; min-height:40px; color:var(--text); background:transparent; border:0; border-radius:6px; font-size:26px; line-height:1; }
+    .project-account-open:hover { background:var(--surface-2); }
+    .project-login-dialog h2 + label { margin-top:14px; }
+    .project-login-dialog input + label { margin-top:12px; }
+    #project-account-dialog fieldset { border:0; margin:16px 0 0; padding:0; min-width:0; }
+    #project-account-dialog legend { padding:0; margin:0 0 8px; }
+    #project-account-dialog .project-login-actions { margin-top:10px; }
+    .project-account-appearance { display:flex; gap:12px; margin-top:12px; }
+    .project-account-appearance select { display:block; min-height:32px; width:100%; }
+  </style>
   <link rel="stylesheet" href="client/appearance.css">
 </head>
 <body>
@@ -676,6 +689,7 @@
   <button id="project-logout" class="project-logout" type="button" hidden>Abmelden</button>
 </div>
         <div class="update-area"><div class="update-copy"><div class="status-line" role="status"><span id="status-dot" class="status-dot" aria-hidden="true"></span><span id="status-text">Daten werden geladen</span></div><div id="timestamp" class="timestamp">Datenquellen: Yahoo Finance · Emittenten-IR</div></div><button type="button" id="reload" class="reload" aria-label="Daten erneut laden" aria-busy="false" title="Lädt den neuesten veröffentlichten Datenstand erneut."><svg class="reload-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.2 7A6.5 6.5 0 1 0 16 13M16.2 3.5V7H12.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="reload-progress" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="2" opacity=".25"/><path d="M17 10a7 7 0 0 0-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="reload-label">Aktualisieren</span></button></div>
+        <button id="project-account-open" class="project-account-open" type="button" aria-label="Mein Konto" aria-haspopup="dialog" hidden>⌂</button>
         <div class="appearance-controls">
           <label for="appearance-background">Background
             <span class="appearance-selection">
@@ -836,12 +850,50 @@
   <p id="project-import-error" class="project-import-error" role="alert" hidden></p>
   <div class="project-import-actions"><button id="project-import-cancel" type="button">Abbrechen</button><button id="project-import-apply" type="button" disabled>Übernehmen</button></div>
 </dialog>
-<dialog id="project-login-dialog" class="project-login-dialog" aria-labelledby="project-login-title" aria-describedby="project-login-help">
+<dialog id="project-account-dialog" class="project-login-dialog" aria-labelledby="project-account-title">
+  <h2 id="project-account-title">Mein Konto</h2>
+  <form id="project-account-details">
+    <fieldset disabled>
+      <label for="project-account-username">Benutzername</label>
+      <input id="project-account-username" name="username" autocomplete="username" required pattern="[A-Za-z0-9._\-]{2,32}" maxlength="32">
+      <label for="project-account-email">E-Mail</label>
+      <input id="project-account-email" name="email" type="email" autocomplete="email" maxlength="254">
+      <div class="project-account-appearance">
+        <div><label for="project-account-background">Background</label>
+          <select id="project-account-background" name="background"><option value="light">Paper</option><option value="taupe">Redwood</option><option value="petrol">Treehouse</option></select>
+        </div>
+        <div><label for="project-account-font">Font</label>
+          <select id="project-account-font" name="font"><option value="blackstone">Blackstone</option><option value="eulerpool">Eulerpool</option><option value="clove">Clove</option></select>
+        </div>
+      </div>
+      <label for="project-account-current">Aktuelles Passwort für Änderungen an Benutzername oder E-Mail</label>
+      <input id="project-account-current" name="currentPassword" type="password" autocomplete="current-password" maxlength="256">
+      <div class="project-login-actions"><button type="submit">Speichern</button></div>
+    </fieldset>
+  </form>
+  <form id="project-account-password">
+    <fieldset disabled>
+      <legend>Passwort ändern</legend>
+      <label for="project-account-current-password">Aktuelles Passwort</label>
+      <input id="project-account-current-password" name="currentPassword" type="password" autocomplete="current-password" maxlength="256" required>
+      <label for="project-account-new-password">Neues Passwort (mindestens 15 Zeichen)</label>
+      <input id="project-account-new-password" name="newPassword" type="password" autocomplete="new-password" minlength="15" maxlength="256" required>
+      <div class="project-login-actions"><button type="submit">Passwort ändern</button></div>
+    </fieldset>
+  </form>
+  <p id="project-account-status" role="status" aria-live="polite"></p>
+  <div class="project-login-actions">
+    <button id="project-account-logout" type="button">Abmelden</button>
+    <button id="project-account-close" type="button">Schließen</button>
+  </div>
+</dialog>
+<dialog id="project-login-dialog" class="project-login-dialog" aria-labelledby="project-login-title">
   <form id="project-login-form" novalidate>
-    <h2 id="project-login-title">Floyd Projects</h2>
-    <p id="project-login-help">Mit Passwort öffnen.</p>
+    <h2 id="project-login-title">Login</h2>
+    <label for="project-login-username">Benutzername</label>
+    <input id="project-login-username" name="username" autocomplete="username" autocapitalize="none" maxlength="32" required>
     <label for="project-login-password">Passwort</label>
-    <input id="project-login-password" name="password" type="password" inputmode="numeric" autocomplete="current-password" aria-describedby="project-login-error" spellcheck="false" required>
+    <input id="project-login-password" name="password" type="password" autocomplete="current-password" maxlength="256" aria-describedby="project-login-error" spellcheck="false" required>
     <p id="project-login-error" class="project-login-error" role="alert" hidden></p>
     <div class="project-login-actions">
       <button id="project-login-cancel" type="button">Abbrechen</button>
@@ -857,6 +909,7 @@
   <style>.metrics-glossary{display:grid;gap:10px;margin:0}.metrics-glossary dt{font-weight:600;color:var(--text)}.metrics-glossary dd{margin:1px 0 0;line-height:1.5}</style>
   <div id="refresh-toast" class="refresh-toast" role="status" aria-live="polite" aria-atomic="true" data-tone="success" hidden><span id="toast-icon" class="toast-icon" aria-hidden="true">✓</span><div><strong id="toast-title" class="toast-title"></strong><p id="toast-message" class="toast-message"></p></div><button type="button" id="toast-close" class="toast-close" aria-label="Meldung schließen">×</button></div>
   <script src="client/project-workspaces.js"></script>
+  <script src="client/project-account.js"></script>
   <script src="client/overview-model.js"></script>
   <script src="client/portfolio-composition.js?v=sector-rings"></script>
   <script src="client/security-countries.js"></script>
@@ -1040,11 +1093,11 @@
         $(id+'-value').textContent = $(id).selectedOptions[0].label;
       }
     }
-    function changeAppearance() {
+    function changeAppearance(persist = true) {
       const background = $('appearance-background').value, font = $('appearance-font').value;
-      window.ResearchStudioAppearance?.save(background, font);
+      window.ResearchStudioAppearance?.[persist ? 'save' : 'apply'](background, font);
       syncAppearanceLabels();
-      if (state.data) {
+      if (state.data && state.projectReady) {
         if (state.view === 'future') renderFutureStudio();
         else renderChart();
       }
@@ -3074,6 +3127,7 @@ const PortfolioInput = (() => {
     function resetProjectView() {
       for(const id of ['returns-head','returns-body'])$(id).replaceChildren();
       window.StockRequests?.reset();
+      window.ProjectAccount?.reset();
       
       window.ProjectImport?.reset();
       window.ProjectRemoval?.reset();
@@ -3109,11 +3163,16 @@ const PortfolioInput = (() => {
       window.CustomDepots?.init({getContext:()=>({projectId:window.ProjectWorkspaces.id,private:window.ProjectWorkspaces.private,unlocked:window.ProjectWorkspaces.unlocked,ready:state.projectReady,depots:['tech','value',...futureStudio.customDepots.map(item=>item.id)].map(id=>({id,name:basePortfolio(id)?.name}))}),onCreate:createCustomDepot});
       window.StockRequests?.init({getContext:()=>({projectId:window.ProjectWorkspaces.id,ready:state.projectReady&&(!window.ProjectWorkspaces.private||window.ProjectWorkspaces.unlocked)})});
       window.ProjectRemoval?.init({getContext:()=>({projectId:window.ProjectWorkspaces.id,portfolioId:state.portfolio,ready:state.projectReady&&state.view==='future'&&!state.overview&&(!window.ProjectWorkspaces.private||window.ProjectWorkspaces.unlocked)}),onRemove:removeFutureStock});
+      window.ProjectAccount?.init((background, font) => {
+        $('appearance-background').value = background;
+        $('appearance-font').value = font;
+        changeAppearance(false);
+      });
       await window.ProjectWorkspaces.init({
         initialProject:new URLSearchParams(location.search).get('project'),
         getSettings:projectSettingsSnapshot,
         onLock:id=>{resetProjectView();syncProjectIdentity(id);},
-        onActivate:async(id,settings)=>{resetProjectView();syncProjectIdentity(id);loadFutureSettings(id==='open'?undefined:settings);state.projectReady=true;if(!projectDepotIds().includes(state.portfolio)){state.portfolio=projectDepotIds()[0]||'tech';if(!projectDepotIds().length&&window.ProjectWorkspaces.private){state.view='future';state.overview=true;}}syncStudioView();syncProjectPanels();if(state.data){$('app').hidden=false;renderFilters();render();}else $('loading').hidden=false;window.ProjectImport?.refresh();}
+        onActivate:async(id,settings)=>{resetProjectView();syncProjectIdentity(id);window.ProjectAccount?.activate(id);loadFutureSettings(id==='open'?undefined:settings);state.projectReady=true;if(!projectDepotIds().includes(state.portfolio)){state.portfolio=projectDepotIds()[0]||'tech';if(!projectDepotIds().length&&window.ProjectWorkspaces.private){state.view='future';state.overview=true;}}syncStudioView();syncProjectPanels();if(state.data){$('app').hidden=false;renderFilters();render();}else $('loading').hidden=false;window.ProjectImport?.refresh();}
       });
       window.ProjectImport?.init({applySettings:async(settings,context)=>{if(!context.isCurrent()||window.ProjectWorkspaces.id!=='floyd'||!state.projectReady)throw new Error('Bitte erneut anmelden.');window.ProjectRemoval?.reset();const current=projectSettingsSnapshot(),incoming={...settings,customDepots:current.customDepots,...(current.depotMeta?{depotMeta:current.depotMeta}:{})};for(const id of ['tech','value'])for(const key of ['removed','returnOverrides','includeInOverview','dividendProjection','dividendGrowthScenario','dividendGrowthPct','dividendCalculation','dividendReturnBasis'])if(!Object.prototype.hasOwnProperty.call(settings[id]||{},key)&&Object.prototype.hasOwnProperty.call(futureSettings(id),key))incoming[id]={...incoming[id],[key]:structuredClone(futureSettings(id)[key])};futureStudio.settings={};loadFutureSettings(incoming);state.overview=false;state.portfolio='tech';state.cluster='Alle';syncStudioView();renderFilters();render();saveFutureSettings();await window.ProjectWorkspaces.flush();}});
     }

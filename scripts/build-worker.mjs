@@ -5,6 +5,7 @@ const assets={};
 for (const [path, type] of [
   ['/landing.html', 'text/html; charset=utf-8'],
   ['/client/appearance.js', 'text/javascript; charset=utf-8'],
+  ['/client/project-account.js', 'text/javascript; charset=utf-8'],
   ['/client/appearance.css', 'text/css; charset=utf-8']
 ]) {
   assets[path] = {type, body: await readFile(root + path, 'utf8')};

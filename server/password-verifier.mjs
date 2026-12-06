@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { verifyPassword } from './project-api.mjs';
+import { hashProjectPassword, verifyPassword } from './project-api.mjs';
 
 /**
  * Internal password-stretching service. Only the bound Worker can call it;
@@ -8,6 +8,8 @@ import { verifyPassword } from './project-api.mjs';
  * separate 30-second default CPU budget per invocation.
  */
 export class ProjectPasswordVerifier extends DurableObject {
+  async hash(password) { return await hashProjectPassword(password); }
+
   async verify(password, encoded) {
     return await verifyPassword(password, encoded);
   }

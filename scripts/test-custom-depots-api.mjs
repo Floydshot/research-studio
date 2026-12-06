@@ -3,7 +3,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, webcrypto } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
-import { handleProjectApi, sanitizeProjectSettings, verifyPassword } from '../server/project-api.mjs';
+import { handleProjectApi, sanitizeProjectSettings, verifyPassword, hashProjectPassword } from '../server/project-api.mjs';
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 let checks = 0;
@@ -166,9 +166,9 @@ async function hash(password) {
 const db = new LocalD1(), origin = 'https://depot-tests.example';
 const env = { DB: db, FLOYD_PASSWORD_HASH: await hash('local-test-only-floyd'), TS_PASSWORD_HASH: await hash('local-test-only-ts'),
   SESSION_SECRET: randomBytes(32).toString('hex'),
-  PASSWORD_VERIFIER: { idFromName: name => name, get: () => ({ verify: verifyPassword }) } };
+  PASSWORD_VERIFIER: { idFromName: name => name, get: () => ({ verify: verifyPassword, hash: hashProjectPassword }) } };
 async function call(project, action, method = 'GET', body, headers = {}) {
-  return handleProjectApi(new Request(`${origin}/api/projects/${project}/${action}`, { method,
+  return handleProjectApi(new Request(`${origin}/api/projects/${project ? project + "/" : ""}${action}`, { method,
     headers: { ...(method !== 'GET' ? { Origin: origin, 'Content-Type': 'application/json' } : {}), ...headers },
     body: body === undefined ? undefined : JSON.stringify(body) }), env);
 }
@@ -176,8 +176,8 @@ const cookie = response => response.headers.get('set-cookie').split(';')[0];
 const save = (project, token, revision, settings) => call(project, 'state', 'PUT', { settings }, { Cookie: token, 'If-Match': String(revision) });
 
 try {
-  const floydLogin = await call('floyd', 'login', 'POST', { password: 'local-test-only-floyd' });
-  const tsLogin = await call('ts', 'login', 'POST', { password: 'local-test-only-ts' });
+  const floydLogin = await call('', 'login', 'POST', { username: 'Floyd', password: 'local-test-only-floyd' });
+  const tsLogin = await call('ts', 'login', 'POST', { username: 'TS', password: 'local-test-only-ts' });
   eq(floydLogin.status, 200); eq(tsLogin.status, 200);
   const floydCookie = cookie(floydLogin), tsCookie = cookie(tsLogin);
   const floydInitial = await (await call('floyd', 'state', 'GET', undefined, { Cookie: floydCookie })).json();
@@ -378,5 +378,30 @@ try {
     sandbox.importText = JSON.stringify({ app: 'research-studio', version: 1, settings: { tech: draft, value: projectDraft } });
     assert.throws(() => vm.runInContext('window.ProjectImport.parse(importText)', sandbox), /gültige Depot-Datei/); checks++;
   }
+  const fHeaders = { Cookie: floydCookie }, tHeaders = { Cookie: tsCookie };
+  const draftAccount = { username: 'Floyd-2', email: 'floyd@example.test', background: 'taupe', font: 'clove' };
+  eq((await call('floyd', 'account', 'GET')).status, 401, 'account data requires a session');
+  eq((await call('ts', 'account', 'GET', undefined, fHeaders)).status, 401, 'account isolation');
+  eq((await (await call('floyd', 'account', 'GET', undefined, fHeaders)).json()).account,
+    { username: 'Floyd', email: '', background: null, font: null }, 'existing account defaults are migrated without reading passwords');
+  eq((await call('floyd', 'account', 'PUT', draftAccount, fHeaders)).status, 401, 'identity changes require current password');
+  eq((await call('floyd', 'account', 'PUT', { ...draftAccount, username: 'ts', currentPassword: 'local-test-only-floyd' }, fHeaders)).status,
+    409, 'reserved by other account, including case variants');
+  const accountSave = await call('floyd', 'account', 'PUT', { ...draftAccount, currentPassword: 'local-test-only-floyd' }, fHeaders);
+  eq(await accountSave.json(), { account: draftAccount }, 'public account data excludes password hashes');
+  eq((await call('', 'login', 'POST', { username:'Floyd', password:'local-test-only-floyd' })).status, 401, 'old login name no longer works');
+  eq((await call('ts', 'login', 'POST', { username:'Floyd-2', password:'local-test-only-floyd' })).status, 401, 'fixed route cannot grant another project');
+  eq((await call('floyd', 'login', 'POST', { password:'local-test-only-floyd' })).status, 400, 'no password-only endpoint');
+  const rerouted = await call('', 'login', 'POST', { username:'floyd-2', password:'local-test-only-floyd' });
+  eq((await rerouted.clone().json()).project, 'floyd', 'changed name selects its original project');
+  const anotherFloyd = { Cookie: cookie(rerouted) };
+  eq((await call('floyd', 'password', 'POST', { currentPassword:'wrong', newPassword:'new-password-long-enough' }, fHeaders)).status, 401);
+  const change = await call('floyd', 'password', 'POST', { currentPassword:'local-test-only-floyd', newPassword:'new-password-long-enough' }, fHeaders);
+  eq(change.status, 200);
+  assert.match(change.headers.get('set-cookie'), /Max-Age=0/); checks++;
+  for (const headers of [fHeaders, anotherFloyd]) eq((await call('floyd', 'session', 'GET', undefined, headers)).status, 401, 'all sessions from previous credential invalidated');
+  eq((await call('ts', 'session', 'GET', undefined, tHeaders)).status, 200, 'other account session stays valid');
+  eq((await call('', 'login', 'POST', { username:'floyd-2', password:'local-test-only-floyd' })).status, 401);
+  eq((await call('', 'login', 'POST', { username:'floyd-2', password:'new-password-long-enough' })).status, 200);
   console.log('PASS', checks, 'custom-depot schema, persistence, backwards compatibility, CAS, input budgets and project isolation checks');
 } finally { db.close(); }
