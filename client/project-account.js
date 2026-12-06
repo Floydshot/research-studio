@@ -20,6 +20,7 @@
   function showAccount(account) {
     const username = $('project-identity-username');
     if (username) username.textContent = account.username;
+    $('project-account-title').textContent = account.username + "'s Treehouse";
     const defaults = document.documentElement.dataset;
     const form = $('project-account-details');
     const background = account.background || defaults.background;
@@ -43,6 +44,7 @@
     delete document.body.dataset.privateProject;
     const username = $('project-identity-username');
     if (username) username.textContent = '';
+    $('project-account-title').textContent = 'Treehouse';
     $('project-account-open').hidden = true;
     const dialog = $('project-account-dialog');
     if (dialog.open) dialog.close();
