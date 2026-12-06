@@ -38,5 +38,32 @@
     } catch (_) {}
   }
 
+  // Share one close control across the dashboard, landing page, and purchase charts.
+  function addDialogClose(dialog) {
+    if (dialog.querySelector(':scope > .popup-close, #purchase-history-close')) return;
+    let button = dialog.querySelector('#project-account-close, #section-info-close');
+    if (!button) {
+      button = document.createElement('button');
+      button.type = 'button';
+      button.addEventListener('click', () => {
+        if (typeof dialog.requestClose === 'function') dialog.requestClose();
+        else if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close();
+      });
+    }
+    button.classList.add('popup-close');
+    button.setAttribute('aria-label', 'Schließen');
+    button.textContent = '×';
+    dialog.prepend(button);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('dialog').forEach(addDialogClose);
+    new MutationObserver(records => {
+      for (const {target} of records) {
+        if (target instanceof HTMLDialogElement && target.open) addDialogClose(target);
+      }
+    }).observe(document.body, {subtree:true, attributes:true, attributeFilter:['open']});
+  });
+
   window.ResearchStudioAppearance = {apply, restore, save};
 })();
