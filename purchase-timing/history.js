@@ -210,7 +210,6 @@ async function init() {
   const buyDataset=instance=>instance.data.datasets.find(dataset=>dataset.id==='buys');
   let bounds = [toTime(market.from),toTime(market.through)], view = bounds;
   let frame = null, drag, suppressBuyClick = false;
-  document.title=ticker+' · Kaufhistorie';
   get('market-brand').textContent=exchange ? ticker+' · '+exchange : ticker;
   get('page-title').textContent='Timing deiner '+ticker+'-Käufe';
   get('chart-title').textContent=ticker+' in Euro';
