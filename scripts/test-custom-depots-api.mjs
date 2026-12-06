@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, webcrypto } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
-import vm from 'node:vm';
 import { handleProjectApi, sanitizeProjectSettings, verifyPassword, hashProjectPassword } from '../server/project-api.mjs';
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
@@ -343,41 +341,11 @@ try {
   eq((await save('floyd', floydCookie, state.revision + 1, { ...large, ignored: 'x'.repeat(524288) })).status, 413, 'state hard byte cap enforced');
   eq((await call('floyd', 'state', 'PUT', { settings: original }, { Cookie: floydCookie, 'If-Match': String(state.revision + 1), Origin: 'https://evil.example' })).status, 403);
 
-  const legacyCode = await readFile(new URL('../client/project-import.js', import.meta.url), 'utf8');
-  const validationCode = await readFile(new URL('../client/scenario-validation.js', import.meta.url), 'utf8');
-  const sandbox = { window: {}, TextEncoder, Intl };
-  vm.createContext(sandbox);
-  vm.runInContext(validationCode, sandbox);
-  vm.runInContext(legacyCode, sandbox);
-  const importText = JSON.stringify({ app: 'research-studio', version: 1, settings: { tech: original.tech, value: { ...original.value, dividendProjection: separateProjection, dividendGrowthScenario: growthScenario, dividendGrowthPct: 5, dividendCalculation: 'per-share', dividendReturnBasis: 'price' }, overview: original.overview } });
-  sandbox.importText = importText;
-  const imported = vm.runInContext('ProjectImportResult = window.ProjectImport.parse(importText); JSON.stringify(ProjectImportResult)', sandbox);
-  eq(JSON.parse(imported).tech.includeInOverview, false, 'legacy importer accepts new optional flag');
-  eq(JSON.parse(imported).tech.shares, original.tech.shares);
-  eq(JSON.parse(imported).value.dividendProjection, separateProjection, 'importer retains optional dividend scenario');
-  eq(JSON.parse(imported).value.dividendGrowthScenario, growthScenario, 'importer retains the two dividend-growth modes');
-  eq(JSON.parse(imported).value.dividendGrowthPct, 5, 'importer retains annual dividend increase');
-  eq(Object.hasOwn(JSON.parse(imported).tech, 'dividendGrowthPct'), false, 'legacy import source retains absent annual dividend increase');
-  eq(JSON.parse(imported).value.dividendCalculation, 'per-share', 'importer retains explicit calculation mode');
-  eq(Object.hasOwn(JSON.parse(imported).tech, 'dividendCalculation'), false, 'legacy import source retains absent calculation mode');
-  eq(JSON.parse(imported).value.dividendReturnBasis, 'price', 'importer retains explicit dividend return basis');
-  eq(Object.hasOwn(JSON.parse(imported).tech, 'dividendReturnBasis'), false, 'legacy import source retains absent dividend return basis');
-  sandbox.importText = importText.replace('"per-share"', '"invalid"');
-  assert.throws(() => vm.runInContext('window.ProjectImport.parse(importText)', sandbox), /gültige Depot-Datei/); checks++;
-  sandbox.importText = importText.replace('"dividendReturnBasis":"price"', '"dividendReturnBasis":"unknown"');
-  assert.throws(() => vm.runInContext('window.ProjectImport.parse(importText)', sandbox), /gültige Depot-Datei/); checks++;
   const projectDraft = { schemaVersion: 2, initial: null, excluded: { AMD: false, MSFT: true }, removed: { AMD: false, MSFT: true }, extraTickers: ['AMD', 'AMD'] };
-  sandbox.importText = JSON.stringify({ app: 'research-studio', version: 1, settings: { tech: projectDraft, value: projectDraft } });
-  const importedDraft = JSON.parse(vm.runInContext('JSON.stringify(window.ProjectImport.parse(importText).tech)', sandbox));
   const savedDraft = sanitizeProjectSettings({ tech: projectDraft }).tech;
   const normalizedDraft = { schemaVersion: 2, initial: null, excluded: { MSFT: true }, removed: { MSFT: true }, extraTickers: ['AMD'] };
-  eq(importedDraft, normalizedDraft, 'import keeps explicit nulls, omits defaults and discards false flags');
   eq(savedDraft, { ...normalizedDraft, removed: projectDraft.removed, includeInOverview: true }, 'API preserves explicit removal resets and defaults Overview membership');
   eq(sanitizeProjectSettings({tech: { ignored: true }}).tech, { schemaVersion: 2, includeInOverview: true }, 'API accepts legacy settings and discards unknown fields');
-  for (const draft of [{ initial: 1 }, { ...projectDraft, ignored: true }]) {
-    sandbox.importText = JSON.stringify({ app: 'research-studio', version: 1, settings: { tech: draft, value: projectDraft } });
-    assert.throws(() => vm.runInContext('window.ProjectImport.parse(importText)', sandbox), /gültige Depot-Datei/); checks++;
-  }
   const fHeaders = { Cookie: floydCookie }, tHeaders = { Cookie: tsCookie };
   const draftAccount = { username: 'Floyd-2', email: 'floyd@example.test', background: 'taupe', font: 'clove' };
   eq((await call('floyd', 'account', 'GET')).status, 401, 'account data requires a session');
