@@ -76,6 +76,10 @@
   --buy-flag: #704737;
 }
 
+:root[data-background="petrol"] #studio-title {
+  color: #fcfdff;
+}
+
 :root[data-background] {
   --bg: var(--design-background, #495a58);
 }
