@@ -657,9 +657,12 @@
     .project-login-dialog h2 + label { margin-top:14px; }
     .project-login-dialog input + label { margin-top:12px; }
     #project-account-dialog fieldset { border:0; margin:16px 0 0; padding:0; min-width:0; }
-    #project-account-dialog legend { padding:0; margin:0 0 8px; }
+    .account-password-disclosure { margin-top:16px; }
+    .account-password-disclosure summary { display:flex; align-items:center; gap:5px; width:fit-content; min-height:28px; font-size:13px; font-weight:600; cursor:pointer; }
+    .account-password-disclosure summary::-webkit-details-marker { display:none; }
+    .account-password-disclosure[open] .project-menu-chevron { transform:rotate(180deg); }
     #project-account-dialog .project-login-actions { margin-top:10px; }
-    .project-account-appearance { display:flex; gap:12px; margin-top:12px; }
+    .project-account-appearance { display:flex; gap:12px; margin-bottom:12px; }
     .plain-dropdown { position:relative; display:inline-grid; max-width:100%; }
     .plain-dropdown select {
       appearance:none; field-sizing:content; max-width:100%; min-height:28px; padding:0 20px 0 0;
@@ -879,10 +882,6 @@
   <h2 id="project-account-title">Mein Konto</h2>
   <form id="project-account-details">
     <fieldset disabled>
-      <label for="project-account-username">Benutzername</label>
-      <input id="project-account-username" name="username" autocomplete="username" required pattern="[A-Za-z0-9._\-]{2,32}" maxlength="32">
-      <label for="project-account-email">E-Mail</label>
-      <input id="project-account-email" name="email" type="email" autocomplete="email" maxlength="254">
       <div class="project-account-appearance">
         <div><label for="project-account-background">Background</label>
           <span class="plain-dropdown">
@@ -897,21 +896,27 @@
           </span>
         </div>
       </div>
+      <label for="project-account-username">Benutzername</label>
+      <input id="project-account-username" name="username" autocomplete="username" required pattern="[A-Za-z0-9._\-]{2,32}" maxlength="32">
+      <label for="project-account-email">E-Mail</label>
+      <input id="project-account-email" name="email" type="email" autocomplete="email" maxlength="254">
       <label for="project-account-current">Aktuelles Passwort für Änderungen an Benutzername oder E-Mail</label>
       <input id="project-account-current" name="currentPassword" type="password" autocomplete="current-password" maxlength="256">
       <div class="project-login-actions"><button type="submit">Speichern</button></div>
     </fieldset>
   </form>
-  <form id="project-account-password">
-    <fieldset disabled>
-      <legend>Passwort ändern</legend>
-      <label for="project-account-current-password">Aktuelles Passwort</label>
-      <input id="project-account-current-password" name="currentPassword" type="password" autocomplete="current-password" maxlength="256" required>
-      <label for="project-account-new-password">Neues Passwort (mindestens 15 Zeichen)</label>
-      <input id="project-account-new-password" name="newPassword" type="password" autocomplete="new-password" minlength="15" maxlength="256" required>
-      <div class="project-login-actions"><button type="submit">Passwort ändern</button></div>
-    </fieldset>
-  </form>
+  <details id="project-password-disclosure" class="account-password-disclosure">
+    <summary>Passwort ändern<svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg></summary>
+    <form id="project-account-password">
+      <fieldset disabled>
+        <label for="project-account-current-password">Aktuelles Passwort</label>
+        <input id="project-account-current-password" name="currentPassword" type="password" autocomplete="current-password" maxlength="256" required>
+        <label for="project-account-new-password">Neues Passwort (mindestens 15 Zeichen)</label>
+        <input id="project-account-new-password" name="newPassword" type="password" autocomplete="new-password" minlength="15" maxlength="256" required>
+        <div class="project-login-actions"><button type="submit">Passwort ändern</button></div>
+      </fieldset>
+    </form>
+  </details>
   <p id="project-account-status" role="status" aria-live="polite"></p>
   <div class="project-login-actions">
     <button id="project-import-legacy" type="button" hidden>Depot-Eingaben übernehmen</button>
@@ -3236,6 +3241,7 @@ const PortfolioInput = (() => {
         $('appearance-font').value = font;
         changeAppearance(false);
       });
+      $('project-account-dialog').addEventListener('close', () => { $('project-password-disclosure').open = false; });
       await window.ProjectWorkspaces.init({
         initialProject:new URLSearchParams(location.search).get('project'),
         getSettings:projectSettingsSnapshot,
