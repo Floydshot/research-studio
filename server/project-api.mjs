@@ -42,9 +42,7 @@ const MEMBERSHIP_REMOVALS = Object.freeze({
 });
 
 export const PROJECT_CATALOG = Object.freeze([
-  Object.freeze({ id: 'open', name: 'Open Projects', emoji: '🌐', protected: false }),
-  Object.freeze({ id: 'floyd', name: 'Floyd Projects', emoji: '🏛️', protected: true }),
-  Object.freeze({ id: 'ts', name: 'TS Projects', emoji: '🏛️', protected: true })
+  Object.freeze({ id: 'open', name: 'Open Project', emoji: '🌐', protected: false })
 ]);
 
 class ApiError extends Error {
