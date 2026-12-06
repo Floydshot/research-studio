@@ -665,7 +665,15 @@
     #project-account-dialog legend { padding:0; margin:0 0 8px; }
     #project-account-dialog .project-login-actions { margin-top:10px; }
     .project-account-appearance { display:flex; gap:12px; margin-top:12px; }
-    .project-account-appearance select { display:block; min-height:32px; width:100%; }
+    .plain-dropdown { position:relative; display:inline-grid; max-width:100%; }
+    .plain-dropdown select {
+      appearance:none; field-sizing:content; max-width:100%; min-height:28px; padding:0 20px 0 0;
+      border:0; background:transparent; color:var(--text); font-size:13px; font-weight:600; cursor:pointer;
+    }
+    .plain-dropdown select:disabled { cursor:default; }
+    .plain-dropdown select:focus-visible { outline:2px solid var(--sky); outline-offset:3px; }
+    .plain-dropdown .project-menu-chevron { position:absolute; inset-inline-end:0; top:50%; translate:0 -50%; pointer-events:none; }
+    @media(max-width:700px) { .plain-dropdown select { font-size:16px; } }
   </style>
   <link rel="stylesheet" href="client/appearance.css">
 </head>
@@ -677,6 +685,7 @@
           <a id="project-home" href="./" aria-label="Zur Treehouse-Capital-Startseite">
             <svg viewBox="0 0 96 88" aria-hidden="true">
               <defs>
+                <path id="project-down-chevron" d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                 <path id="project-house-icon" d="M2 8.5 10 1l8 7.5M4 7v10.25h12V7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                 <path id="project-tree-leaves" d="M0 10 2 7 0 6 5 5 4 2 9 3 12 0 15 3 19 1 19 4 24 5 22 7 27 9 22 10 24 13 18 12 16 15 12 12 8 15 7 12 2 13 4 10Z"/>
               </defs>
@@ -717,7 +726,7 @@
           <label for="appearance-background">Background
             <span class="appearance-selection">
               <span id="appearance-background-value" aria-hidden="true">Treehouse</span>
-              <svg class="project-menu-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
               <select id="appearance-background">
                 <option value="light">Paper</option>
                 <option value="taupe">Redwood</option>
@@ -728,7 +737,7 @@
           <label for="appearance-font">Font
             <span class="appearance-selection">
               <span id="appearance-font-value" aria-hidden="true">Clove</span>
-              <svg class="project-menu-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
               <select id="appearance-font">
                 <option value="blackstone">Blackstone</option>
                 <option value="eulerpool">Eulerpool</option>
@@ -884,10 +893,16 @@
       <input id="project-account-email" name="email" type="email" autocomplete="email" maxlength="254">
       <div class="project-account-appearance">
         <div><label for="project-account-background">Background</label>
-          <select id="project-account-background" name="background"><option value="light">Paper</option><option value="taupe">Redwood</option><option value="petrol">Treehouse</option></select>
+          <span class="plain-dropdown">
+            <select id="project-account-background" name="background"><option value="light">Paper</option><option value="taupe">Redwood</option><option value="petrol">Treehouse</option></select>
+            <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
+          </span>
         </div>
         <div><label for="project-account-font">Font</label>
-          <select id="project-account-font" name="font"><option value="blackstone">Blackstone</option><option value="eulerpool">Eulerpool</option><option value="clove">Clove</option></select>
+          <span class="plain-dropdown">
+            <select id="project-account-font" name="font"><option value="blackstone">Blackstone</option><option value="eulerpool">Eulerpool</option><option value="clove">Clove</option></select>
+            <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
+          </span>
         </div>
       </div>
       <label for="project-account-current">Aktuelles Passwort für Änderungen an Benutzername oder E-Mail</label>
