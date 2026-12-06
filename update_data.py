@@ -41,6 +41,7 @@ from refresh_repair import repair_incomplete_stocks
 from history_corrections import (
     apply_history_corrections, repair_yahoo_previous_close, yahoo_previous_close_gap,
 )
+from reserve_income_etfs import RESERVE_INCOME_ETF_REFERENCES
 
 
 BERLIN = ZoneInfo("Europe/Berlin")
@@ -5874,6 +5875,7 @@ RESERVE_REFERENCES.append(dict(
         "hist_ps": dict(status="not_applicable", provider="iShares / BlackRock", source_url=QDVE_SOURCE,
                         method="Keine bestätigte historische Fonds-KUV-Reihe; Unternehmensumsätze sind keine Fondsumsätze.")},
 ))
+RESERVE_REFERENCES.extend(RESERVE_INCOME_ETF_REFERENCES)
 RESERVE_TICKERS = frozenset(reference['ticker'] for reference in RESERVE_REFERENCES)
 
 
