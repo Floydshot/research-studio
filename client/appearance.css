@@ -226,3 +226,118 @@
     display: none;
   }
 }
+
+:root:is([data-background="taupe"],[data-background="petrol"]) {
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--accent-blue) 30%, transparent);
+  accent-color: var(--accent-blue);
+  --notice-info: var(--accent-copy-blue);
+  --notice-warning: var(--notice-info);
+  --notice-error: #ffb8af;
+}
+
+:root[data-background="petrol"] {
+  --notice-warning: #b7d5bb;
+}
+
+:root[data-background="taupe"] {
+  --notice-warning: #edb8a4;
+}
+
+:root:is([data-background="taupe"],[data-background="petrol"]) .stock-card:active {
+  background: var(--card-hover);
+}
+
+:root:is([data-background="taupe"],[data-background="petrol"]) :is(.stock-card.selected, .fallback-table tr.selected) {
+  background: var(--surface-2);
+  border-color: var(--accent-blue);
+  box-shadow: none;
+}
+
+:root:is([data-background="taupe"],[data-background="petrol"]) :is(.refresh-toast, .notice, .error-panel) {
+  --notice-tone: var(--notice-info);
+  background: color-mix(in srgb, var(--surface) 85%, var(--notice-tone));
+  border-color: color-mix(in srgb, var(--line) 65%, var(--notice-tone));
+  color: var(--text);
+}
+
+:root:is([data-background="taupe"],[data-background="petrol"]) :is(.refresh-toast[data-tone="warning"], .notice) {
+  --notice-tone: var(--notice-warning);
+}
+
+:root:is([data-background="taupe"],[data-background="petrol"]) :is(.refresh-toast[data-tone="error"], .error-panel) {
+  --notice-tone: var(--notice-error);
+}
+
+:root:is([data-background="taupe"],[data-background="petrol"]) :is(.refresh-toast[data-tone] .toast-icon, .error-panel h2) {
+  color: var(--notice-tone);
+}
+
+:root:is([data-background="taupe"],[data-background="petrol"]) .error-panel :is(p, pre) {
+  color: var(--text);
+}
+
+:root:is([data-background="taupe"],[data-background="petrol"]) .error-panel pre {
+  background: var(--card-hover);
+  border-color: var(--line);
+}
+
+:root:is([data-background="taupe"],[data-background="petrol"]) :is(.project-login-error, .project-import-error, .stock-stale-status, .field-error strong) {
+  color: var(--notice-error);
+}
+
+@media (max-width: 700px) {
+  .future-year-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  .future-year-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .future-year-table tbody {
+    display: block;
+  }
+  .future-year-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    padding: 11px 8px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .future-year-table tbody th:first-child {
+    grid-column: 1 / -1;
+    color: var(--text);
+  }
+  .future-year-table tbody :is(th, td),
+  .future-year-table tbody td:first-child {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .future-year-table tbody td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    color: var(--muted);
+    font-size: .9em;
+  }
+  .overview-composition-table,
+  .overview-composition-company {
+    min-width: 0;
+  }
+  .overview-composition-table :is(th, td) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  :is(#future-chart-inner, #future-dividends-inner, #overview-chart-inner, #overview-dividends-inner) {
+    min-width: 0 !important;
+  }
+}
