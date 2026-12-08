@@ -8,6 +8,7 @@ for (const [path, type] of [
   ['/client/appearance.js', 'text/javascript; charset=utf-8'],
   ['/client/project-account.js', 'text/javascript; charset=utf-8'],
   ['/client/appearance.css', 'text/css; charset=utf-8'],
+  ['/client/dividend-calendar.js', 'text/javascript; charset=utf-8'],
   ['/client/purchase-trades.js', 'text/javascript; charset=utf-8'],
   ['/client/eur-market.js', 'text/javascript; charset=utf-8'],
   ['/client/fx-history.json', 'application/json; charset=utf-8'],

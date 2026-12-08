@@ -607,3 +607,59 @@ body[data-studio="research"] #cards:not(:empty) + #empty[hidden] + #research-ret
   background: var(--surface-2);
   color: var(--accent-copy-blue);
 }
+.dividend-calendar {
+  margin-top: var(--studio-section-gap, 32px);
+  padding: clamp(14px, 2.2vw, 28px);
+  background: var(--surface);
+  border-radius: 8px;
+}
+.dividend-calendar-header,
+.dividend-calendar-quarter-head,
+.dividend-calendar-month-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.dividend-calendar-header h2,
+.dividend-calendar-quarter-head h3,
+.dividend-calendar-month-head h4 { margin: 0; }
+.dividend-calendar-total { font-size: clamp(19px, 2vw, 25px); }
+.dividend-calendar-basis { margin: 7px 0 0; font-size: 12px; color: var(--text); }
+.dividend-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 2.2vw, 34px);
+  margin-top: 24px;
+}
+.dividend-calendar-quarter-head {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: clamp(17px, 1.65vw, 22px);
+}
+.dividend-calendar-quarter-head h3 { font: inherit; font-weight: 650; }
+.dividend-calendar-month { margin-top: 18px; }
+.dividend-calendar-month-head { font-size: 13px; }
+.dividend-calendar-month-head h4 { font-size: inherit; font-weight: 650; }
+.dividend-calendar-payments { padding: 0; margin: 6px 0 0; list-style: none; }
+.dividend-calendar-payment {
+  display: grid;
+  grid-template-columns: 21px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 31px;
+  padding-block: 3px;
+  font-size: 12px;
+  line-height: 1.25;
+}
+.dividend-calendar-payment .stock-symbol { width: 21px; height: 21px; padding: 2px; }
+.dividend-calendar-name { overflow-wrap: anywhere; }
+.dividend-calendar-count, .dividend-calendar-value { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dividend-calendar-grid + .dividend-calendar-basis { margin-top: 18px; }
+@media (max-width: 930px) {
+  .dividend-calendar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) {
+  .dividend-calendar-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}

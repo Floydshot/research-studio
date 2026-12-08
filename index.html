@@ -790,6 +790,7 @@
   <div id="future-returns-slot"></div>
   <section id="future-holdings" class="overview-holdings" aria-labelledby="future-holdings-title"></section>
   <div id="future-depot-actions"></div>
+  <section id="future-dividend-calendar" class="dividend-calendar" aria-label="Ausschüttungskalender netto" hidden></section>
 </section>
 
           <section id="performance-panel" aria-label="Performance" hidden>
@@ -909,6 +910,7 @@
   </section>
   <section id="overview-composition" class="overview-composition" aria-label="Zusammensetzung der Depots"></section>
   <section id="overview-holdings" class="overview-holdings" aria-labelledby="overview-holdings-title"></section>
+  <section id="overview-dividend-calendar" class="dividend-calendar" aria-label="Ausschüttungskalender netto" hidden></section>
 </section>
 
         <p id="research-explanation" hidden>P/E und historische Referenz zeigen den Bewertungsabstand. ETFs verwenden Fondskennzahlen. Quellenstatus steht an jeder Kennzahl.</p>
@@ -991,6 +993,7 @@
   <script src="client/project-workspaces.js"></script>
   <script src="client/project-account.js"></script>
   <script src="client/overview-model.js"></script>
+  <script src="client/dividend-calendar.js"></script>
   <script src="client/portfolio-composition.js?v=sector-rings"></script>
   <script src="client/security-countries.js"></script>
   <script src="client/scenario-card-display.js"></script>
@@ -3240,6 +3243,55 @@ const PortfolioInput = (() => {
       const taxSource=el('p','','Steuerannahme: '),taxLink=el('a','','ELSTER · Kapitalertragsteuer-Anmeldung 2026 ↗');taxLink.href='https://www.elster.de/elsterweb/helpGlobal?themaGlobal=help_kapesta_2026';taxLink.target='_blank';taxLink.rel='noopener noreferrer';taxSource.append(taxLink);root.append(taxSource);
       const growthSources=el('ul');for(const row of rows.filter(item=>item.included)){const li=el('li','',row.stock.name+': '+futureGrowthText(row.growth)+(row.growth?.start&&row.growth?.end?' · '+row.growth.start+' bis '+row.growth.end:'')+(row.growth?.warning?' · '+row.growth.warning:''));li.title=futureGrowthProvenance(row.growth);const url=httpsSource(row.growth?.source_url);if(url){const link=el('a','',' · Dividendenquelle ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';li.append(link);}growthSources.append(li);}root.append(el('p','','Dividendenwachstum je Position:'),growthSources);
     }
+    function renderDividendCalendar(root, depots, {overview=false} = {}) {
+      root.replaceChildren();
+      const entries = depots.filter(depot => depot.dividends);
+      root.hidden = !overview && entries.length === 0;
+      if (root.hidden) return;
+
+      const {combined} = window.aggregateComposition(entries, {combine:true});
+      const calendar = window.buildDividendCalendar(combined.positions, quoteEUR, FutureModel.DIVIDEND_TAX_RATE);
+      const header = el('header','dividend-calendar-header');
+      header.append(el('h2','dashboard-section-title','Ausschüttungskalender netto'),
+        el('strong','dividend-calendar-total',combined.error || calendar.unavailable.length && !calendar.total ? '—' : futureMoney(calendar.total,false)));
+      root.append(header,el('p','dividend-calendar-basis','Aktueller Bestand · Ausschüttungen der letzten 12 Monate nach Ex-Tag · vor Wiederanlage'));
+      if (combined.error) {
+        root.append(el('p','dividend-calendar-basis',combined.error));
+        return;
+      }
+
+      const monthFormatter = new Intl.DateTimeFormat('de-DE',{month:'long',timeZone:'UTC'});
+      const grid = el('div','dividend-calendar-grid');
+      calendar.quarters.forEach((quarter, quarterIndex) => {
+        const column = el('section','dividend-calendar-quarter');
+        const quarterHeader = el('header','dividend-calendar-quarter-head');
+        quarterHeader.append(el('h3','','Q'+(quarterIndex+1)),el('strong','',futureMoney(quarter.total,false)));
+        column.append(quarterHeader);
+        quarter.months.forEach((month, monthIndex) => {
+          const section = el('section','dividend-calendar-month');
+          const monthHeader = el('header','dividend-calendar-month-head');
+          const monthName = monthFormatter.format(new Date(Date.UTC(2000,quarterIndex*3+monthIndex,1)));
+          monthHeader.append(el('h4','',monthName),el('strong','',futureMoney(month.total,false)));
+          section.append(monthHeader);
+          if (month.payments.length) {
+            const list = el('ul','dividend-calendar-payments');
+            for (const payment of month.payments) {
+              const row = el('li','dividend-calendar-payment');
+              row.append(companyLogo(payment.ticker,'stock-symbol'),el('span','dividend-calendar-name',payment.name),
+                el('span','dividend-calendar-count',payment.number+'/'+payment.count),
+                el('strong','dividend-calendar-value',futureMoney(payment.net,false)));
+              list.append(row);
+            }
+            section.append(list);
+          }
+          column.append(section);
+        });
+        grid.append(column);
+      });
+      root.append(grid);
+      if (calendar.unavailable.length) root.append(el('p','dividend-calendar-basis','Summen mit verfügbaren Daten. Daten fehlen für '+calendar.unavailable.join(', ')+'.'));
+    }
+
     function renderFutureStudio() {
       setChartFont();
       if(!futureStudio.initialized||!state.data||!state.projectReady||state.view!=='future')return;
@@ -3278,6 +3330,13 @@ const PortfolioInput = (() => {
         {id:state.portfolio,name:portfolio().name,dividends:futureModelsDividends(),currentValue:initial,rows}
       ],{combine:true});
       renderHoldingsChart($('future-holdings'),holdings,{order:portfolio().cluster_order,valueSectors:futureModelsDividends()});
+      const dividends = futureModelsDividends(), calendarEntries = [];
+      if (dividends) {
+        const depotRows = futureScenarioStocks(settings).map(stock=>futureStockAssumptions(stock,settings));
+        const currentValue = futureStartingValue(settings,depotRows.filter(row=>row.included),false);
+        calendarEntries.push({id:state.portfolio, name:portfolio().name, dividends, currentValue, rows:depotRows});
+      }
+      renderDividendCalendar($('future-dividend-calendar'),calendarEntries);
     }
 
     const defaultXRay = !window.matchMedia('(max-width:700px)').matches;
@@ -3300,6 +3359,10 @@ const PortfolioInput = (() => {
       overviewState.holdingsObservers?.clear();
       overviewState.valueCountries=false;
       for (const id of ['overview-holdings','future-holdings']) $(id).replaceChildren();
+      for (const id of ['overview-dividend-calendar','future-dividend-calendar']) {
+        $(id).replaceChildren();
+        $(id).hidden=true;
+      }
       for(const id of ['future-initial','future-monthly','future-rate','future-growth-manual','future-input-text','future-catalog-search'])if($(id))$(id).value='';
       for(const dialog of document.querySelectorAll('dialog[open]:not(#project-login-dialog)'))dialog.close();
       $('app').hidden=true;$('loading').hidden=true;
@@ -3897,6 +3960,7 @@ const PortfolioInput = (() => {
       $('overview-dividends-wrap').hidden=false;
       overviewSummary(result,years,holdings);overviewDepotCards(entries);overviewComposition(composition);
       renderHoldingsChart($('overview-holdings'),holdings,{order:sectorOrder,sectorForPosition});
+      renderDividendCalendar($('overview-dividend-calendar'),entries.filter(entry=>entry.includeInOverview),{overview:true});
       $('overview-years').querySelectorAll('[data-years]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.years)===years)));
       $('overview-error').hidden=!result.error;$('overview-error').textContent=result.error||'';
       overviewCharts(result,years);
