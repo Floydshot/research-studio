@@ -485,5 +485,63 @@ class YahooPreviousCloseTests(unittest.TestCase):
         self.assertNotIn("price_corrections", payload["returns"])
 
 
+class YahooDatedCloseTests(unittest.TestCase):
+    def setUp(self):
+        self.stamp = "2026-12-08T07:46:30+01:00"
+        self.ticker = "ALV.DE"
+        self.span = ("2026-12-07", "2026-12-08")
+        self.long = pd.DataFrame(
+            {"Close": [462.0, 467.5, float("nan")], "Dividends": 0.0, "Stock Splits": 0.0},
+            index=pd.to_datetime(["2026-12-03", "2026-12-04", "2026-12-07"]).tz_localize("Europe/Berlin"),
+        )
+        self.dated = self.long.tail(1).copy()
+        self.dated["Close"] = 471.6000061035156
+        self.meta = dict(symbol=self.ticker, exchangeName="GER", fullExchangeName="XETRA",
+                         exchangeTimezoneName="Europe/Berlin", currency="EUR", dataGranularity="1d",
+                         instrumentType="EQUITY", regularMarketPrice=471.6,
+                         regularMarketTime=datetime.fromisoformat("2026-12-07T17:37:57+01:00"))
+
+    def repair(self, fetch):
+        return c.repair_yahoo_dated_close(self.long, self.ticker, history_metadata=self.meta,
+                                         retrieved_at=self.stamp, fetch_day=fetch)
+
+    def test_repairs_the_missing_completed_session_using_the_dated_bar(self):
+        fetch = unittest.mock.Mock(return_value=(self.dated, self.meta))
+        result, corrections = self.repair(fetch)
+        fetch.assert_called_once_with(*self.span)
+        self.assertTrue(pd.isna(self.long["Close"].iloc[-1]))
+        self.assertEqual(result["Close"].iloc[-1], self.dated["Close"].iloc[0])
+        pd.testing.assert_frame_equal(result.iloc[:-1], self.long.iloc[:-1])
+        self.assertEqual(corrections[0]["source_as_of"], self.span[0])
+        self.assertEqual(corrections[0]["verification"], "dated_daily_bar")
+        self.assertIn("period1=", corrections[0]["source_url"])
+        returns = m.calculate_period_returns(result, self.ticker, self.meta, self.stamp)
+        m.attach_history_corrections(returns, corrections)
+        self.assertIsNotNone(m.valid_period_returns(returns, self.ticker, self.stamp))
+        self.assertIn("datierten Yahoo-Tagesabruf", returns["method"])
+
+    def test_rejects_mismatched_listings_dates_quotes_or_corporate_actions(self):
+        for frame, metadata in (
+            (self.dated, {**self.meta, "currency": "USD"}),
+            (self.dated, {**self.meta, "regularMarketTime": "2026-12-07T17:30:00+01:00"}),
+            (self.dated.assign(Close=471.5), self.meta),
+            (self.dated.assign(Dividends=1), self.meta),
+            (self.dated.shift(1, freq="D"), self.meta),
+        ):
+            with self.subTest(metadata=metadata, frame=frame):
+                result, corrections = self.repair(lambda *_: (frame, metadata))
+                self.assertIs(result, self.long)
+                self.assertEqual(corrections, [])
+
+    def test_leaves_published_closes_and_today_alone(self):
+        fetch = unittest.mock.Mock()
+        self.long.loc[self.long.index[-1], "Close"] = 471.6
+        self.assertEqual(self.repair(fetch)[1], [])
+        self.long.loc[self.long.index[-1], "Close"] = float("nan")
+        self.stamp = "2026-12-07T16:00:00+01:00"
+        self.assertEqual(self.repair(fetch)[1], [])
+        fetch.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
