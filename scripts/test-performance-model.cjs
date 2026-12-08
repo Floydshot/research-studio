@@ -1,0 +1,99 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const model = require('../client/performance-model.js');
+const purchases = require('../client/purchase-trades.js');
+
+const market = model.normalizeMarket({
+  from:'2024-01-02',splits:[{date:'2024-07-01',factor:2}],
+  rows:[['2024-01-02',50],['2024-06-03',55],['2024-07-01',60],['2024-08-01',65],['2024-08-02',70]]
+});
+market.rows.find(row=>row.date==='2024-01-02').fair=55;
+const tradeText='100;2;200;2024-01-02\n62;1;62;2024-08-01';
+const [first,second]=purchases.reviewTrades(tradeText,market);
+assert.equal(first.key,'perfect');
+assert.equal(second.key,'missing');
+const edited=purchases.reviewTrades(tradeText,market,{[first.storageId]:{key:'good',comment:'Manuelle Korrektur'}});
+assert.equal(edited[0].key,'good');
+const ledger=model.ledger(market,[first,second]);
+assert.deepEqual(ledger.at(-1),{date:'2024-08-02',value:350,spent:262});
+assert.equal(model.performanceWindow(ledger,'max').at(-1).gain,88);
+assert.equal(model.performanceWindow(ledger,'max').at(-1).returnRate,88/262);
+assert.equal(model.performanceWindow(ledger,'1d').at(-1).gain,25);
+assert.equal(model.performanceWindow(ledger,'1m').at(-1).gain,48);
+assert.equal(model.ledger(market,[{...first,date:'2023-12-01'}]),null);
+const quoteRows=market.rows.map(row=>({date:row.date,value:row.close,spent:0}));
+assert.equal(model.performanceWindow(quoteRows,'1d',true).at(-1).returnRate,5/65);
+assert.deepEqual(model.performanceWindow(quoteRows,'1y',true),[]);
+const other=[{date:'2024-08-01',value:10,spent:7}];
+assert.deepEqual(model.combinedLedger([ledger,other]).at(-1),{date:'2024-08-01',value:335,spent:269});
+assert.equal(purchases.purchaseRanking([first,second]).groups.missing.volume,62);
+const datedBuys=[{date:'2022-01-01',amount:100},{date:'2023-01-01',amount:200}];
+const closing={date:'2024-01-01',value:100*1.25**2+200*1.25};
+assert.ok(Math.abs(model.purchaseCagr(datedBuys,closing)-.25)<1e-12);
+assert.ok(Math.abs(model.purchaseCagr(datedBuys,{...closing,value:100*.9**2+200*.9})+.1)<1e-12);
+assert.ok(Math.abs(model.purchaseCagr(datedBuys,{...closing,value:300}))<1e-12);
+assert.equal(model.purchaseCagr(datedBuys,{date:'2022-01-01',value:100}),null);
+assert.equal(model.purchaseCagr(datedBuys,null),null);
+
+const prose='Am 28.05.2024 8 Stück zu 64,38 €';
+const markdown='| price | amount | value | date | profit | growth |\n| --- | --- | --- | --- | --- | --- |\n| 64,38 € | 8 | 515,04 € | 28.05.2024 | 20 € | 10% |';
+const expected=[{date:'2024-05-28',shares:8,price:64.38,amount:515.04}];
+assert.deepEqual(purchases.parseImportRows(prose).map(r=>({...r,amount:Number(r.amount.toFixed(2))})),expected);
+assert.deepEqual(purchases.parseImportRows(markdown),expected);
+assert.deepEqual(purchases.parseImportRows('28.05.2024;8;64,38;515,04'),expected);
+assert.throws(()=>purchases.parseImportRows('Kauf am 30.02.2024; 5; 23,10'),/Zeile 1/);
+assert.throws(()=>purchases.parseImportRows('28.05.2024 8 64,38 515,04'),/Zeile 1/);
+const fiveYears=['2019-12-05','2021-12-03','2023-12-05','2024-12-05'].map((date,index)=>({date,value:100+index,spent:0}));
+assert.equal(model.performanceWindow(fiveYears,'3y',true)[0].date,'2021-12-03');
+assert.equal(model.performanceWindow(fiveYears,'5y',true)[0].date,'2019-12-05');
+
+const eurMarket = require('../client/eur-market.js');
+const confirmedFx={base:'EUR',as_of:'2026-12-04',rates:{USD:1.08}};
+const bundled={through:'2026-12-03',rows:[{date:'2026-12-03',close:250}]};
+const freshQuote={currency:'USD',as_of:'2026-12-04T21:00:00+00:00',price:259.2,field_sources:{price:'live'}};
+const fx = eurMarket.rates(null,confirmedFx);
+const mark = eurMarket.quote(freshQuote,fx);
+const updated=model.withLatestQuote(bundled,freshQuote,mark);
+assert.equal(bundled.rows.length,1);
+assert.deepEqual(updated.rows.at(-1),{date:'2026-12-04',close:mark.value,fx:1.08});
+assert.ok(Math.abs(mark.value-240)<1e-10);
+const oneDay=model.performanceWindow(updated.rows.map(({date,close})=>({date,value:close,spent:0})),'1d',true);
+assert.ok(Math.abs(oneDay.at(-1).gain+10)<1e-10);
+assert.equal(model.withLatestQuote(bundled,{...freshQuote,field_sources:{price:'previous'}},mark),bundled);
+assert.equal(eurMarket.quote(freshQuote,eurMarket.rates(null,{...confirmedFx,as_of:'2026-12-07'})),null);
+assert.equal(eurMarket.quote(freshQuote,eurMarket.rates(null,{...confirmedFx,as_of:'2026-11-27'})),null);
+assert.equal(eurMarket.quote({...freshQuote,as_of:'2026-12-07T16:00:00+01:00'},fx).date,'2026-12-07');
+assert.equal(eurMarket.quote({...freshQuote,currency:'EUR'},fx).value,259.2);
+assert.equal(model.withLatestQuote(updated,freshQuote,{...mark,value:241}).rows.at(-1).close,241);
+
+const monday={date:'2026-12-07',value:232,fx:{rate:1.08}};
+const intradayStock={...freshQuote,price_returns:{source_status:'live',currency:'USD',as_of:'2026-12-04',
+  periods:{'1d':{start:'2026-12-03',end:'2026-12-04',annualized:false,value:-4}}}};
+const bridged=model.withLatestQuote(bundled,intradayStock,monday,()=>({rate:1.08}));
+assert.equal(bridged.rows[1].date,'2026-12-04');
+assert.ok(Math.abs(bridged.rows[1].close-240)<1e-10);
+assert.equal(bridged.rows.at(-1).date,'2026-12-07');
+assert.equal(model.withLatestQuote(bundled,intradayStock,monday,()=>null).rows.length,2);
+
+const ecbHistory={currencies:['USD'],rows:[['2024-12-31',1.25],['2025-12-31',1.10],['2026-12-31',1]]};
+const historyFx=eurMarket.rates(ecbHistory);
+const total={start:'2025-12-31',end:'2026-12-31',annualized:false,value:50};
+assert.ok(Math.abs(eurMarket.period(total,'USD',historyFx).value-65)<1e-10);
+const annual={...total,start:'2024-12-31',annualized:true,value:10};
+assert.ok(Math.abs(eurMarket.period(annual,'USD',historyFx).value-(110*1.25**(365.2425/730)-100))<1e-10);
+assert.equal(eurMarket.period(total,'EUR',historyFx),total);
+assert.equal(eurMarket.period(total,'SGD',historyFx).value,null);
+assert.equal(eurMarket.historyInEuro({currency:'USD',periods:{ytd:total}},historyFx).currency,'EUR');
+
+assert.deepEqual(model.periods.slice(-4),[['1y','1J'],['3y','3J'],['5y','5J'],['max','MAX']]);
+const cards=[
+  {id:'a',positionValue:100,growth:-.1,cagr:.05},
+  {id:'b',positionValue:250,growth:null,cagr:-.1},
+  {id:'c',positionValue:200,growth:.2,cagr:null},
+];
+for(const [field,order] of [['positionValue','bca'],['growth','cab'],['cagr','abc']])
+  assert.equal(model.sortPositions(cards,field).map(card=>card.id).join(''),order);
+assert.equal(cards.map(card=>card.id).join(''),'abc');
+
+console.log('PASS performance periods, split-adjusted holdings, buy cash flows and shared ratings');

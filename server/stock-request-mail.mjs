@@ -1,5 +1,5 @@
 /** Server-only mail transport; recipient and sender are configured as secrets. */
-async function readKey(env) {
+export async function readResendKey(env) {
   const regional=env.SECRET_RESEND_API_KEY;
   const value=regional!==undefined?regional&&typeof regional.get==='function'?await regional.get():null:env.RESEND_API_KEY;
   if(typeof value!=='string'||value.trim().length<20||/[\r\n]/.test(value))throw new Error('configuration_unavailable');
@@ -9,7 +9,7 @@ async function readKey(env) {
 export function withStockRequestMailer(env) {
   if(env.STOCK_REQUEST_EMAIL&&typeof env.STOCK_REQUEST_EMAIL.send==='function')return env;
   return {...env,STOCK_REQUEST_EMAIL:{async send(message){
-    const key=await readKey(env),controller=new AbortController();
+    const key=await readResendKey(env),controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),7000);
     try {
       const result=await fetch('https://api.resend.com/emails',{

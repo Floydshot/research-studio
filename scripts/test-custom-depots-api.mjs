@@ -351,12 +351,14 @@ try {
   eq((await call('floyd', 'account', 'GET')).status, 401, 'account data requires a session');
   eq((await call('ts', 'account', 'GET', undefined, fHeaders)).status, 401, 'account isolation');
   eq((await (await call('floyd', 'account', 'GET', undefined, fHeaders)).json()).account,
-    { username: 'Floyd', email: '', background: null, font: null }, 'existing account defaults are migrated without reading passwords');
+    { username: 'Floyd', email: '', background: null, font: null, emailVerified: false, recoveryAvailable: false },
+    'existing account defaults are migrated without reading passwords');
   eq((await call('floyd', 'account', 'PUT', draftAccount, fHeaders)).status, 401, 'identity changes require current password');
   eq((await call('floyd', 'account', 'PUT', { ...draftAccount, username: 'ts', currentPassword: 'local-test-only-floyd' }, fHeaders)).status,
     409, 'reserved by other account, including case variants');
   const accountSave = await call('floyd', 'account', 'PUT', { ...draftAccount, currentPassword: 'local-test-only-floyd' }, fHeaders);
-  eq(await accountSave.json(), { account: draftAccount }, 'public account data excludes password hashes');
+  eq(await accountSave.json(), { account: { ...draftAccount, emailVerified: false, recoveryAvailable: false } },
+    'public account data excludes password hashes');
   eq((await call('', 'login', 'POST', { username:'Floyd', password:'local-test-only-floyd' })).status, 401, 'old login name no longer works');
   eq((await call('ts', 'login', 'POST', { username:'Floyd-2', password:'local-test-only-floyd' })).status, 401, 'fixed route cannot grant another project');
   eq((await call('floyd', 'login', 'POST', { password:'local-test-only-floyd' })).status, 400, 'no password-only endpoint');
@@ -370,6 +372,51 @@ try {
   for (const headers of [fHeaders, anotherFloyd]) eq((await call('floyd', 'session', 'GET', undefined, headers)).status, 401, 'all sessions from previous credential invalidated');
   eq((await call('ts', 'session', 'GET', undefined, tHeaders)).status, 200, 'other account session stays valid');
   eq((await call('', 'login', 'POST', { username:'floyd-2', password:'local-test-only-floyd' })).status, 401);
-  eq((await call('', 'login', 'POST', { username:'floyd-2', password:'new-password-long-enough' })).status, 200);
+  const updatedLogin = await call('', 'login', 'POST', { username:'floyd-2', password:'new-password-long-enough' });
+  eq(updatedLogin.status, 200);
+  const fresh = { Cookie: cookie(updatedLogin) }, mail = [];
+  env.RESEND_API_KEY = 'synthetic-mail-test-key-only';
+  env.STOCK_REQUEST_EMAIL = { async send(message) { mail.push(message); return { accepted: true }; } };
+  env.ACCOUNT_MAIL_FROM = 'example@resend.dev';
+  eq((await call('floyd', 'verify-email', 'POST', {}, fresh)).status, 503, 'test sender is not used for recovery');
+  env.ACCOUNT_MAIL_FROM = 'Treehouse Capital <account@example.test>';
+  eq((await call('floyd', 'verify-email', 'POST', {})).status, 401, 'verification dispatch requires login');
+  eq((await call('', 'request-reset', 'POST', { username: 'Floyd-2' })).status, 202);
+  eq(mail.length, 0, 'unverified recipient cannot reset');
+  eq((await call('floyd', 'verify-email', 'POST', {}, fresh)).status, 202);
+  eq(mail[0].to, draftAccount.email);
+  const tokenFrom = (message, action) => {
+    const link = message.text.split('\n')[1];
+    eq(new URL(link).origin, 'https://research-studio.research-studio.workers.dev', 'recovery origin is fixed');
+    return new URLSearchParams(new URL(link).hash.slice(1)).get(action);
+  };
+  const verifyToken = tokenFrom(mail[0], 'verify');
+  eq((await call('', 'verify-email', 'POST', { token: verifyToken }, { Origin: 'https://other.example' })).status, 403);
+  eq((await call('', 'verify-email', 'POST', { token: verifyToken })).status, 200);
+  eq((await call('', 'verify-email', 'POST', { token: verifyToken })).status, 400, 'verification link is single-use');
+  eq((await (await call('floyd', 'account', 'GET', undefined, fresh)).json()).account.emailVerified, true);
+  const requestReset = username => call('', 'request-reset', 'POST', { username });
+  eq(await (await requestReset('Missing')).json(), await (await requestReset('floyd-2')).json(), 'reset responses do not disclose the account');
+  const resetToken = tokenFrom(mail[1], 'reset');
+  eq(mail[1].to, draftAccount.email);
+  eq((await requestReset('Floyd-2')).status, 202);
+  eq(mail.length, 2, 'repeated requests preserve the active reset link');
+  const reset = (token, ip) => call('', 'reset-password', 'POST', { token, newPassword: 'a-different-long-test-passphrase' }, { 'CF-Connecting-IP': ip });
+  db.sqlite.prepare('UPDATE project_recovery SET reset_until=? WHERE project=?').run(Date.now() - 1, 'floyd');
+  eq((await reset(resetToken, '192.0.2.1')).status, 400, 'expired reset is rejected');
+  db.sqlite.prepare('UPDATE project_recovery SET reset_sent=0 WHERE project=?').run('floyd');
+  eq((await requestReset('Floyd-2')).status, 202);
+  const validReset = tokenFrom(mail[2], 'reset');
+  const outcomes = await Promise.all([reset(validReset, '192.0.2.2'), reset(validReset, '192.0.2.3')]);
+  eq(outcomes.map(result => result.status).sort(), [200, 400], 'concurrent reset only succeeds once');
+  eq(mail.length, 4, 'one password changed notice');
+  eq((await call('floyd', 'session', 'GET', undefined, fresh)).status, 401, 'reset invalidates the previous session');
+  eq((await call('ts', 'session', 'GET', undefined, tHeaders)).status, 200, 'reset is account-specific');
+  const resetLogin = await call('', 'login', 'POST', { username: 'Floyd-2', password: 'a-different-long-test-passphrase' });
+  eq(resetLogin.status, 200);
+  const replacement = await call('floyd', 'account', 'PUT', {
+    ...draftAccount, email: 'new@example.test', currentPassword: 'a-different-long-test-passphrase'
+  }, { Cookie: cookie(resetLogin) });
+  eq((await replacement.json()).account.emailVerified, false, 'changing the address requires verification again');
   console.log('PASS', checks, 'custom-depot schema, persistence, backwards compatibility, CAS, input budgets and project isolation checks');
 } finally { db.close(); }

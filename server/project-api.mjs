@@ -1,5 +1,7 @@
+import purchaseTools from '../client/purchase-trades.js';
 import normalizeScenario from '../client/scenario-validation.js';
 import { handleStockRequests } from './stock-requests.mjs';
+import { readResendKey } from './stock-request-mail.mjs';
 
 /**
  * Private project API for the Research Studio Cloudflare Worker.
@@ -23,6 +25,9 @@ const MAX_SETTINGS_BODY_BYTES = 524288;
 const SESSION_MS = 12 * 60 * 60 * 1000;
 const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
+const RECOVERY_MS = 30 * 60 * 1000;
+const RECOVERY_MAIL_INTERVAL_MS = 2 * 60 * 1000;
+const RECOVERY_ORIGIN = 'https://research-studio.research-studio.workers.dev';
 const CUSTOM_DEPOT_ID = /^depot-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const CUSTOM_DEPOT_KEYS = new Set(['id', 'name', 'dividends', 'retirement', 'settings']);
 const RESERVED_DEPOT_NAMES = new Set(['overview', 'a24']);
@@ -236,7 +241,11 @@ async function ensureSchema(db) {
     const promise = db.batch([
       db.prepare("CREATE TABLE IF NOT EXISTS project_accounts (project TEXT PRIMARY KEY CHECK(project IN ('floyd','ts')), username TEXT NOT NULL COLLATE NOCASE UNIQUE, email TEXT NOT NULL DEFAULT '', background TEXT, font TEXT, password_hash TEXT)"),
       db.prepare("INSERT OR IGNORE INTO project_accounts(project,username) VALUES ('floyd','Floyd'),('ts','TS')"),
+      db.prepare('CREATE TABLE IF NOT EXISTS project_recovery (project TEXT PRIMARY KEY, verified_email TEXT, verify_hash TEXT UNIQUE, verify_until INTEGER, reset_hash TEXT UNIQUE, reset_until INTEGER, reset_version TEXT, verify_sent INTEGER, reset_sent INTEGER)'),
+      db.prepare('CREATE TRIGGER IF NOT EXISTS project_recovery_email_changed AFTER UPDATE OF email ON project_accounts WHEN OLD.email IS NOT NEW.email BEGIN DELETE FROM project_recovery WHERE project=NEW.project; END'),
+      db.prepare('CREATE TRIGGER IF NOT EXISTS project_recovery_password_changed AFTER UPDATE OF password_hash ON project_accounts WHEN OLD.password_hash IS NOT NEW.password_hash BEGIN UPDATE project_recovery SET verify_hash=NULL,reset_hash=NULL,reset_version=NULL WHERE project=NEW.project; END'),
       db.prepare("CREATE TABLE IF NOT EXISTS project_states (project TEXT PRIMARY KEY CHECK(project IN ('floyd','ts')), revision INTEGER NOT NULL DEFAULT 0, settings TEXT NOT NULL, updated_at INTEGER NOT NULL)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS project_purchases (project TEXT NOT NULL CHECK(project IN ('floyd','ts')), ticker TEXT NOT NULL, revision INTEGER NOT NULL, history TEXT NOT NULL, PRIMARY KEY(project,ticker))"),
       db.prepare("CREATE TABLE IF NOT EXISTS project_sessions (session_hash TEXT PRIMARY KEY, project TEXT NOT NULL CHECK(project IN ('floyd','ts')), credential_version TEXT NOT NULL, expires_at INTEGER NOT NULL)"),
       db.prepare('CREATE INDEX IF NOT EXISTS project_sessions_expiry ON project_sessions(expires_at)'),
       db.prepare("CREATE TABLE IF NOT EXISTS project_login_attempts (project TEXT NOT NULL CHECK(project IN ('floyd','ts')), ip_hash TEXT NOT NULL, failures INTEGER NOT NULL, window_start INTEGER NOT NULL, PRIMARY KEY(project,ip_hash))"),
@@ -326,7 +335,25 @@ async function accountCredential(env, account) {
   return encoded;
 }
 
-function publicAccount({ username, email, background, font }) { return { username, email, background, font }; }
+async function recoverySender(env) {
+  try {
+    const from = (await readSecret(env, 'ACCOUNT_MAIL_FROM')).trim();
+    const match = /^(?:[^<>\r\n]+ <)?([^\s@<>]+@[^\s@<>]+\.[^\s@<>]+)>?$/.exec(from);
+    if (!match || from.length > 320 || /@(?:[^@]+\.)?resend\.dev$/i.test(match[1])) return null;
+    await readResendKey(env);
+    return typeof env.STOCK_REQUEST_EMAIL?.send === 'function' ? from : null;
+  } catch {
+    return null;
+  }
+}
+
+async function publicAccount(env, { project, username, email, background, font }) {
+  const [sender, recovery] = await Promise.all([
+    recoverySender(env),
+    env.DB.prepare('SELECT verified_email FROM project_recovery WHERE project=?').bind(project).first()
+  ]);
+  return { username, email, background, font, emailVerified: Boolean(email && recovery?.verified_email === email), recoveryAvailable: Boolean(sender) };
+}
 
 async function countAttempt(request, env, project, scope) {
   const ipHash = await attemptKey(request, env, scope), now = Date.now(), threshold = now - ATTEMPT_WINDOW_MS;
@@ -384,10 +411,17 @@ async function updateAccount(request, env, session) {
     await confirmAccountPassword(request, env, session, body.currentPassword);
   }
   const saved = await env.DB.prepare(`UPDATE OR IGNORE project_accounts SET username=?,email=?,background=?,font=?
-    WHERE project=? AND password_hash IS ? AND username=? COLLATE BINARY AND email=? RETURNING username,email,background,font`)
+    WHERE project=? AND password_hash IS ? AND username=? COLLATE BINARY AND email=? RETURNING project,username,email,background,font`)
     .bind(username, email, body.background, body.font, account.project, account.password_hash, account.username, account.email).first();
   if (!saved) throw new ApiError(409, 'Benutzername vergeben oder Konto inzwischen geändert. Bitte erneut öffnen.');
-  return json({ account: publicAccount(saved) });
+  return json({ account: await publicAccount(env, saved) });
+}
+
+async function deriveNewCredential(env, project, password) {
+  const namespace = env.PASSWORD_VERIFIER;
+  const encoded = await namespace.get(namespace.idFromName('project:' + project)).hash(password);
+  parsePasswordHash(encoded);
+  return encoded;
 }
 
 async function changeAccountPassword(request, env, session) {
@@ -396,14 +430,107 @@ async function changeAccountPassword(request, env, session) {
     throw new ApiError(400, 'Bitte ein anderes Passwort mit mindestens 15 Zeichen wählen.');
   }
   await confirmAccountPassword(request, env, session, body.currentPassword);
-  const { project, password_hash } = session.account, namespace = env.PASSWORD_VERIFIER;
-  const encoded = await namespace.get(namespace.idFromName('project:' + project)).hash(body.newPassword);
-  parsePasswordHash(encoded);
+  const { project, password_hash } = session.account;
+  const encoded = await deriveNewCredential(env, project, body.newPassword);
   const saved = await env.DB.prepare('UPDATE project_accounts SET password_hash=? WHERE project=? AND password_hash IS ? RETURNING project')
     .bind(encoded, project, password_hash).first();
   if (!saved) throw new ApiError(409, 'Passwort inzwischen geändert. Bitte erneut anmelden.');
   // The changed credential version invalidates all existing sessions on their next request.
   return json({ authenticated: false, project }, 200, { 'Set-Cookie': sessionCookie(project, '', 0) });
+}
+
+function deliverRecoveryMail(env, from, to, subject, text, idempotencyKey) {
+  return env.STOCK_REQUEST_EMAIL.send({ from, to, subject, text, idempotencyKey });
+}
+
+async function issueRecoveryLink(env, from, account, purpose) {
+  const { project, email, password_hash } = account;
+  const token = bytesToHex(crypto.getRandomValues(new Uint8Array(32)));
+  const hash = await digest(token), now = Date.now(), until = now + RECOVERY_MS;
+  const coalesceTime = now - RECOVERY_MAIL_INTERVAL_MS;
+  const verify = purpose === 'verify';
+  const version = verify ? null : await digest(await accountCredential(env, account));
+  const statement = verify
+    ? env.DB.prepare(`INSERT INTO project_recovery(project,verify_hash,verify_until,verify_sent)
+        SELECT project,?,?,? FROM project_accounts WHERE project=? AND email=? AND password_hash IS ?
+        ON CONFLICT(project) DO UPDATE SET verify_hash=excluded.verify_hash,verify_until=excluded.verify_until,verify_sent=excluded.verify_sent
+        WHERE verified_email IS NOT ? AND COALESCE(verify_sent,0)<=? RETURNING project`)
+        .bind(hash, until, now, project, email, password_hash, email, coalesceTime)
+    : env.DB.prepare(`UPDATE project_recovery SET reset_hash=?,reset_until=?,reset_sent=?,reset_version=?
+        WHERE project=? AND verified_email=? AND COALESCE(reset_sent,0)<=? AND (reset_hash IS NULL OR reset_until<=?)
+        AND EXISTS(SELECT 1 FROM project_accounts WHERE project=? AND email=? AND password_hash IS ?) RETURNING project`)
+        .bind(hash, until, now, version, project, email, coalesceTime, now, project, email, password_hash);
+  if (!await statement.first()) return;
+  const action = verify ? 'E-Mail bestätigen' : 'Passwort zurücksetzen';
+  const link = RECOVERY_ORIGIN + '/#' + purpose + '=' + token;
+  try {
+    await deliverRecoveryMail(env, from, email, 'Treehouse Capital · ' + action,
+      action + ':\n' + link + '\n\nDer Link ist 30 Minuten gültig und kann einmal verwendet werden.', 'account-' + purpose + '-' + hash);
+  } catch {
+    // Keep retries fenced to this request. A newer challenge must survive a delayed failure.
+    const clear = verify
+      ? 'UPDATE project_recovery SET verify_hash=NULL,verify_sent=NULL WHERE project=? AND verify_hash=?'
+      : 'UPDATE project_recovery SET reset_hash=NULL,reset_sent=NULL WHERE project=? AND reset_hash=?';
+    await env.DB.prepare(clear).bind(project, hash).run();
+    throw new ApiError(503, 'E-Mail konnte gerade nicht versendet werden.');
+  }
+}
+
+async function requestEmailVerification(request, env, session) {
+  const sender = await recoverySender(env);
+  if (!sender) throw new ApiError(503, 'E-Mail-Versand ist noch nicht eingerichtet.');
+  if (!session.account.email) throw new ApiError(400, 'Bitte zuerst eine E-Mail-Adresse speichern.');
+  await countAttempt(request, env, session.account.project, 'verify-request');
+  await issueRecoveryLink(env, sender, session.account, 'verify');
+  return json({ accepted: true }, 202);
+}
+
+async function sendPasswordReset(request, env, context, username) {
+  await countAttempt(request, env, 'floyd', 'reset-request');
+  const sender = await recoverySender(env);
+  if (!sender) throw new ApiError(503, 'E-Mail-Versand ist noch nicht eingerichtet.');
+  const task = (async () => {
+    const account = await env.DB.prepare(`SELECT a.* FROM project_accounts a JOIN project_recovery r
+      ON a.project=r.project AND a.email=r.verified_email WHERE a.username=?`).bind(cleanUsername(username)).first();
+    if (account) await issueRecoveryLink(env, sender, account, 'reset');
+  })().catch(() => { console.warn('Account recovery email unavailable'); });
+  if (context?.waitUntil) context.waitUntil(task);
+  else await task;
+  return json({ accepted: true }, 202);
+}
+
+async function completeRecovery(request, env, context, action, body) {
+  await countAttempt(request, env, 'floyd', 'recovery-complete');
+  const invalid = () => new ApiError(400, 'Dieser Link ist ungültig oder abgelaufen.');
+  if (typeof body.token !== 'string' || !/^[a-f0-9]{64}$/.test(body.token)) throw invalid();
+  const hash = await digest(body.token);
+  if (action === 'verify-email') {
+    const saved = await env.DB.prepare(`UPDATE project_recovery SET
+      verified_email=(SELECT email FROM project_accounts WHERE project=project_recovery.project),verify_hash=NULL
+      WHERE verify_hash=? AND verify_until>? RETURNING project`).bind(hash, Date.now()).first();
+    if (!saved) throw invalid();
+    return json({ verified: true });
+  }
+  if (!validPassword(body.newPassword) || body.newPassword.length < 15) {
+    throw new ApiError(400, 'Bitte ein Passwort mit mindestens 15 Zeichen wählen.');
+  }
+  const account = await env.DB.prepare(`SELECT a.*,r.reset_version FROM project_accounts a JOIN project_recovery r
+    ON a.project=r.project AND a.email=r.verified_email WHERE r.reset_hash=? AND r.reset_until>?`).bind(hash, Date.now()).first();
+  if (!account || account.reset_version !== await digest(await accountCredential(env, account))) throw invalid();
+  const encoded = await deriveNewCredential(env, account.project, body.newPassword);
+  // The password update and trigger that consumes the token are one SQLite operation.
+  const saved = await env.DB.prepare(`UPDATE project_accounts SET password_hash=? WHERE project=? AND password_hash IS ? AND email=?
+    AND EXISTS(SELECT 1 FROM project_recovery WHERE project=? AND reset_hash=? AND reset_until>?) RETURNING project`)
+    .bind(encoded, account.project, account.password_hash, account.email, account.project, hash, Date.now()).first();
+  if (!saved) throw invalid();
+  const notice = (async () => {
+    const sender = await recoverySender(env);
+    if (sender) await deliverRecoveryMail(env, sender, account.email, 'Treehouse Capital · Passwort geändert',
+      'Dein Passwort wurde zurückgesetzt. Falls du das nicht warst, melde dich beim Betreiber von Treehouse Capital.', 'account-reset-confirmed-' + hash);
+  })().catch(() => { console.warn('Account recovery notification unavailable'); });
+  if (context?.waitUntil) context.waitUntil(notice);
+  else await notice;
+  return json({ reset: true }, 200, { 'Set-Cookie': sessionCookie(account.project, '', 0) });
 }
 
 async function stateResponse(env, project) {
@@ -412,8 +539,35 @@ async function stateResponse(env, project) {
   return json({ project, revision: row.revision, settings: JSON.parse(row.settings) }, 200, { ETag: '"' + row.revision + '"' });
 }
 
+async function handleProjectPurchases(request, db, project, ticker) {
+  if (request.method === 'GET') {
+    const { results } = await db.prepare('SELECT ticker,revision,history FROM project_purchases WHERE project=?').bind(project).all();
+    return json({ histories: Object.fromEntries(results.map(row=>[row.ticker,{ revision:row.revision,...JSON.parse(row.history) }])) });
+  }
+  const header = request.headers.get('If-Match') ?? '';
+  const revision = Number(header);
+  if (!/^\d+$/.test(header) || !Number.isSafeInteger(revision)) throw new ApiError(428, 'Bitte Kaufhistorie neu laden.');
+  const history = await readJson(request, MAX_SETTINGS_BODY_BYTES);
+  if (!plainObject(history) || typeof history.buys !== 'string' || !plainObject(history.ratings)) inputError();
+  let trades;
+  try { trades = purchaseTools.reviewTrades(history.buys, { rows: [] }); }
+  catch (_) { inputError(); }
+  if (trades.length > 10000) inputError();
+  const tradeIds = new Set(trades.map(trade=>trade.storageId));
+  const ratings = Object.fromEntries(Object.entries(history.ratings).filter(([id, rating])=>
+    tradeIds.has(id) && plainObject(rating) && purchaseTools.ratedKeys.includes(rating.key) &&
+    typeof rating.comment === 'string' && rating.comment.length <= 1000
+  ).map(([id,{ key, comment }])=>[id,{ key, comment }]));
+  const payload = JSON.stringify({ buys:history.buys, ratings });
+  const result = revision === 0
+    ? await db.prepare('INSERT OR IGNORE INTO project_purchases(project,ticker,revision,history) VALUES(?,?,1,?)').bind(project,ticker,payload).run()
+    : await db.prepare('UPDATE project_purchases SET history=?,revision=revision+1 WHERE project=? AND ticker=? AND revision=?').bind(payload,project,ticker,revision).run();
+  if (!result.meta.changes) throw new ApiError(409, 'Kaufhistorie wurde inzwischen geändert.');
+  return json({ revision:revision+1, ...JSON.parse(payload) });
+}
+
 /** Return null for routes outside this API so the caller can serve assets. */
-export async function handleProjectApi(request, env) {
+export async function handleProjectApi(request, env, context) {
   const pathname = new URL(request.url).pathname;
   if (pathname !== '/api/projects' && !pathname.startsWith('/api/projects/')) return null;
   try {
@@ -435,7 +589,28 @@ export async function handleProjectApi(request, env) {
       await ensureSchema(env.DB);
       return await login(request, env);
     }
-    const route = /^\/api\/projects\/(floyd|ts)\/(login|session|state|logout|account|password)$/.exec(pathname);
+    const recoveryRoute = /^\/api\/projects\/(request-reset|reset-password|verify-email)$/.exec(pathname);
+    if (recoveryRoute) {
+      if (request.method !== 'POST') throw new ApiError(405, 'Diese Methode ist nicht erlaubt.', { Allow: 'POST' });
+      assertSameOrigin(request);
+      await ensureSchema(env.DB);
+      const body = await readJson(request);
+      if (!plainObject(body)) inputError();
+      return recoveryRoute[1] === 'request-reset'
+        ? await sendPasswordReset(request, env, context, body.username)
+        : await completeRecovery(request, env, context, recoveryRoute[1], body);
+    }
+    const purchasesRoute = /^\/api\/projects\/(floyd|ts)\/purchases(?:\/([A-Z0-9][A-Z0-9.^=-]{0,29}))?$/.exec(pathname);
+    if (purchasesRoute) {
+      const [, project, ticker] = purchasesRoute;
+      const allowed = ticker ? 'PUT' : 'GET';
+      if (request.method !== allowed) throw new ApiError(405, 'Diese Methode ist nicht erlaubt.', { Allow: allowed });
+      if (ticker) assertSameOrigin(request);
+      await ensureSchema(env.DB);
+      await requireSession(request, env, project);
+      return await handleProjectPurchases(request, env.DB, project, ticker);
+    }
+    const route = /^\/api\/projects\/(floyd|ts)\/(login|session|state|logout|account|password|verify-email)$/.exec(pathname);
     if (!route || !PRIVATE_PROJECTS.has(route[1])) throw new ApiError(404, 'Projekt nicht gefunden.');
     const [, project, action] = route;
     const allowed = ['state', 'account'].includes(action) ? ['GET', 'PUT'] : action === 'session' ? ['GET'] : ['POST'];
@@ -444,7 +619,8 @@ export async function handleProjectApi(request, env) {
     await ensureSchema(env.DB);
     if (action === 'login') return await login(request, env, project);
     const session = await requireSession(request, env, project);
-    if (action === 'account') return request.method === 'GET' ? json({ account: publicAccount(session.account) }) : await updateAccount(request, env, session);
+    if (action === 'account') return request.method === 'GET' ? json({ account: await publicAccount(env, session.account) }) : await updateAccount(request, env, session);
+    if (action === 'verify-email') return await requestEmailVerification(request, env, session);
     if (action === 'password') return await changeAccountPassword(request, env, session);
     if (action === 'session') return json({ authenticated: true, project, expiresAt: session.expiresAt });
     if (action === 'logout') {

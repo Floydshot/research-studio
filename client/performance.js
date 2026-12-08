@@ -1,0 +1,821 @@
+'use strict';
+
+(() => {
+  const marketCache = new Map();
+  const amount = new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+  const signedAmount = new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0,signDisplay:'exceptZero'});
+  const execution = new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
+  const percent = new Intl.NumberFormat('de-DE',{style:'percent',maximumFractionDigits:2,signDisplay:'exceptZero'});
+  const share = new Intl.NumberFormat('de-DE',{style:'percent',maximumFractionDigits:1});
+  const quantity = new Intl.NumberFormat('de-DE',{maximumFractionDigits:6});
+  const decimal = new Intl.NumberFormat('de-DE',{maximumFractionDigits:1});
+  const multiple=value=>Number.isFinite(value) ? decimal.format(value)+'×' : '—';
+  const moodTitles={'extreme fear':'Extreme Fear',fear:'Fear',neutral:'Neutral',greed:'Greed','extreme greed':'Extreme Greed'};
+  const sentiment=day=>Number.isFinite(day?.fear)
+    ? [moodTitles[day.mood],decimal.format(day.fear)].filter(Boolean).join(' · ') : '—';
+  const layers={
+    reference:{label:'Hist. KGV',axis:'reference',format:multiple},
+    fair:{label:'Fair Value',axis:'y',format:execution.format},
+    fear:{label:'Fear & Greed',axis:'fear',format:value=>decimal.format(value)+' / 100'}
+  };
+  const enabledLayers=new Set();
+  const calendar = new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeZone:'UTC'});
+  const compact = new Intl.DateTimeFormat('de-DE',{day:'numeric',month:'short',timeZone:'UTC'});
+  const months = new Intl.DateTimeFormat('de-DE',{month:'short',year:'2-digit',timeZone:'UTC'});
+  const money = value => Number.isFinite(value) ? amount.format(Math.abs(value)<.5 ? 0 : value) : '—';
+  const signedMoney = value => Number.isFinite(value) ? signedAmount.format(Math.abs(value)<.5 ? 0 : value) : '—';
+  const dateText = day => calendar.format(new Date(day+'T00:00:00Z'));
+  const $ = id => document.getElementById(id);
+  const el = (tag,className,text) => {
+    const node = document.createElement(tag);
+    if(className) node.className = className;
+    if(text != null) node.textContent = text;
+    return node;
+  };
+  const button = (text,className) => {
+    const node = el('button',className,text);
+    node.type = 'button';
+    return node;
+  };
+  const readStored = key => {
+    try { return localStorage.getItem(key); } catch { return null; }
+  };
+
+  function marketFor(stock, model) {
+    if (window.PurchaseHistoryMarkets?.[stock.ticker] !== stock.currency) return Promise.resolve(null);
+    if (!marketCache.has(stock.ticker)) {
+      const promise=fetch('/purchase-history/'+encodeURIComponent(stock.ticker.toLowerCase())+'.html')
+        .then(response => {
+          if (!response.ok) throw new Error('Kurshistorie nicht erreichbar');
+          return response.text();
+        })
+        .then(html => {
+          const doc=new DOMParser().parseFromString(html,'text/html');
+          const market=JSON.parse(doc.getElementById('market-data')?.textContent || 'null');
+          if (market?.ticker!==stock.ticker) throw new Error('Kurshistorie passt nicht zum Wertpapier');
+          return model.normalizeMarket(market);
+        }).catch(()=>{
+          marketCache.delete(stock.ticker);
+          return null;
+        });
+      marketCache.set(stock.ticker,promise);
+    }
+    return marketCache.get(stock.ticker);
+  }
+
+  const privateProject = project => project === 'floyd' || project === 'ts';
+  const emptyHistory = () => ({revision:0,buys:'',ratings:{}});
+  function localHistory(project,ticker) {
+    const read = key => readStored(purchases.purchaseStorageKey(project,ticker,key));
+    let ratings;
+    try { ratings = JSON.parse(read('ratings') || '{}'); } catch { ratings = {}; }
+    return {revision:0,buys:read('buys') || '',ratings:ratings || {}};
+  }
+
+  async function purchaseRequest(project,ticker='',options={}) {
+    return fetch('/api/projects/'+project+'/purchases'+(ticker?'/'+encodeURIComponent(ticker):''),{
+      cache:'no-store', mode:'same-origin', credentials:'same-origin', redirect:'error', ...options
+    });
+  }
+
+  async function fetchHistories(project) {
+    const response=await purchaseRequest(project);
+    if(!response.ok) throw new Error('Die Kaufhistorie konnte nicht geladen werden.');
+    return (await response.json()).histories;
+  }
+
+  async function writeHistory(project,ticker,history,change) {
+    for(let attempt=0;attempt<3;attempt++) {
+      const next=change(history);
+      if(!next) return history;
+      const response=await purchaseRequest(project,ticker,{
+        method:'PUT', headers:{'Content-Type':'application/json','If-Match':String(history.revision)}, body:JSON.stringify(next)
+      });
+      if(response.ok) return response.json();
+      if(response.status!==409) break;
+      history=(await fetchHistories(project))[ticker] ?? emptyHistory();
+    }
+    throw new Error('Die Kaufhistorie konnte nicht gespeichert werden. Bitte erneut versuchen.');
+  }
+
+  const purchaseDecimal=new Intl.NumberFormat('de-DE',{useGrouping:false,maximumSignificantDigits:21});
+  function appendPurchases(saved, additions) {
+    const rows=additions.map(({price,shares,amount,date})=>[purchaseDecimal.format(price),purchaseDecimal.format(shares),purchaseDecimal.format(amount),date].join(';'));
+    return [saved.trim(),...rows].filter(Boolean).join('\n');
+  }
+
+  async function loadPurchaseHistories(project) {
+    const histories=await fetchHistories(project);
+    const prefix='purchase-history:'+project+':';
+    let tickers=[];
+    try {
+      tickers=Object.keys(localStorage).filter(key=>key.startsWith(prefix) && key.endsWith(':buys'))
+        .map(key=>key.slice(prefix.length,-5)).filter(ticker=>/^[A-Z0-9][A-Z0-9.^=-]{0,29}$/.test(ticker));
+    } catch { /* The cloud copy remains available with browser storage disabled. */ }
+    const migrations=await Promise.allSettled(tickers.map(async ticker=>{
+      const marker=purchases.purchaseStorageKey(project,ticker,'cloud-migrated');
+      if(readStored(marker)==='1') return;
+      const legacy=localHistory(project,ticker);
+      if(!legacy.buys.trim()) return;
+      try {
+        histories[ticker]=await writeHistory(project,ticker,histories[ticker] ?? emptyHistory(),current=>{
+          if(!current.buys) return legacy;
+          const listed=purchases.reviewTrades(current.buys,{rows:[]});
+          const known=new Set(listed.map(trade=>trade.storageId));
+          const additions=purchases.reviewTrades(legacy.buys,{rows:[]}).filter(trade=>!known.has(trade.storageId));
+          const ratings={...current.ratings};
+          for(const trade of additions) {
+            const rating=legacy.ratings[trade.storageId];
+            if(rating) ratings[trade.storageId]=rating;
+          }
+          if(!additions.length && Object.keys(ratings).length===Object.keys(current.ratings).length) return null;
+          return {buys:appendPurchases(current.buys,additions),ratings};
+        });
+      } catch(error) {
+        histories[ticker] ??= legacy;
+        throw error;
+      }
+      try { localStorage.setItem(marker,'1'); } catch { /* Transaction merge is idempotent. */ }
+    }));
+    return {histories,failed:migrations.some(result=>result.status==='rejected')};
+  }
+
+  async function saveHistory(project,ticker,change) {
+    const current=privateProject(project) ? purchaseHistories[ticker] ?? emptyHistory() : localHistory(project,ticker);
+    if(privateProject(project)) return writeHistory(project,ticker,current,change);
+    const next=change(current);
+    if(next) {
+      localStorage.setItem(purchases.purchaseStorageKey(project,ticker,'buys'),next.buys);
+      localStorage.setItem(purchases.purchaseStorageKey(project,ticker,'ratings'),JSON.stringify(next.ratings));
+    }
+    return next ?? current;
+  }
+
+  function buildPosition(stock,market,project,model,purchases) {
+    const history=privateProject(project) && purchaseHistories
+      ? purchaseHistories[stock.ticker] ?? emptyHistory() : localHistory(project,stock.ticker);
+    let trades=[], damaged=false;
+    try { trades = purchases.reviewTrades(history.buys,market || {rows:[]},history.ratings); }
+    catch { damaged=true; }
+    const ledger=model.ledger(market,trades);
+    const quotes=market?.rows.map(row=>({date:row.date,value:row.close,spent:0})) || [];
+    return {stock,market,trades,ledger,quotes,damaged,cagr:model.purchaseCagr(trades,ledger?.at(-1))};
+  }
+
+  const model = window.TreehousePerformanceModel;
+  const purchases = window.TreehousePurchases;
+  let section, context, positions = [], selected = '', chart, request = 0, pending = false;
+  let range = 'max', cardRange = 'max', cardSort = 'positionValue', metric = 'gain', pinned = null;
+  let focusedBuy = null, availableBuys = [], entry = null, selectedReadout = null;
+  let purchaseHistories = null, purchaseSyncFailed = false;
+
+  function reset() {
+    request++;
+    context=null;
+    positions=[];
+    purchaseHistories=null;
+    purchaseSyncFailed=false;
+    selected='';
+    selectedReadout=null;
+    range=cardRange='max';
+    cardSort='positionValue';
+    metric='gain';
+    pinned=null;
+    enabledLayers.clear();
+    pending=false;
+    chart?.destroy();
+    chart=null;
+    if(!section) return;
+    for(const id of ['performance-cards','performance-purchases','performance-ratings']) $(id).replaceChildren();
+    $('performance-focus').replaceChildren();
+    delete $('performance-focus').dataset.ticker;
+    $('performance-focus').hidden=true;
+    $('performance-buy-dialog').close();
+    $('performance-entry-dialog').close();
+    $('performance-amount').textContent='—';
+    $('performance-percent').textContent='';
+  }
+
+  function options(target,entries,active,label,onChange) {
+    const buttons=entries.map(([value,name])=>{
+      const item=button(name,'metric-btn');
+      item.setAttribute('aria-pressed',String(value===active));
+      item.addEventListener('click',()=>{
+        if (value===active) return;
+        onChange(value);
+        [...target.children].find(node=>node.textContent===name)?.focus({preventScroll:true});
+      });
+      return item;
+    });
+    target.setAttribute('aria-label',label);
+    target.replaceChildren(...buttons);
+  }
+
+  function mount(root) {
+    section=root;
+    window.addEventListener('storage',event=>{
+      if(!root.hidden && context && !privateProject(context.project) && event.key?.startsWith('purchase-history:'+context.project+':')) {
+        positions=positions.map(item=>buildPosition(item.stock,item.market,context.project,model,purchases));
+        paint();
+      }
+    });
+    mountBuyDialog();
+    mountEntryDialog();
+    $('performance-layers').addEventListener('click',event=>{
+      const key=event.target.closest('button[data-layer]')?.dataset.layer;
+      if(!key) return;
+      if(enabledLayers.has(key)) enabledLayers.delete(key);
+      else enabledLayers.add(key);
+      paint();
+    });
+    const canvas=$('performance-chart');
+    canvas.addEventListener('pointerleave',()=>showPoint(pinned ?? chart?.data.datasets[0]?.data.at(-1)?.point));
+    canvas.addEventListener('keydown',event=>{
+      const points=chart?.data.datasets[0]?.data;
+      if(!points?.length || !['ArrowLeft','ArrowRight','Home','End','Escape'].includes(event.key)) return;
+      event.preventDefault();
+      const last=points.length-1;
+      const index=pinned ? points.findIndex(entry=>entry.point===pinned) : last;
+      const next=event.key==='Home'?0: ['End','Escape'].includes(event.key)?last:
+        Math.max(0,Math.min(last,index+(event.key==='ArrowLeft'?-1:1)));
+      pinned=event.key==='Escape'?null:points[next].point;
+      showPoint(pinned ?? points[last].point);
+    });
+    $('performance-add-purchase').addEventListener('click',event=>{
+      const item=positions.find(item=>item.stock.ticker===selected);
+      if(item) openEntry(item,event.currentTarget);
+    });
+  }
+
+  async function update(next) {
+    const change=!context || context.project!==next.project || context.depot!==next.depot;
+    if (change) {
+      $('performance-entry-dialog').close();
+      selected='';
+      $('performance-activity').open=false;
+    }
+    if(context?.project!==next.project) purchaseHistories=null;
+    context=next;
+    purchaseSyncFailed=false;
+    const generation=++request;
+    positions=next.stocks.map(stock=>buildPosition(stock,null,next.project,model,purchases));
+    pending=true;
+    paint();
+    try {
+      const [markets,sync]=await Promise.all([
+        Promise.all(next.stocks.map(stock=>marketFor(stock,model))),
+        privateProject(next.project) ? loadPurchaseHistories(next.project).catch(()=>({failed:true})) : null
+      ]);
+      if(generation!==request) return;
+      if(sync?.histories) {
+        for(const [ticker,local] of Object.entries(purchaseHistories ?? {})) {
+          if(local.revision>(sync.histories[ticker]?.revision ?? 0)) sync.histories[ticker]=local;
+        }
+        purchaseHistories=sync.histories;
+      }
+      purchaseSyncFailed=Boolean(sync?.failed);
+      positions=next.stocks.map((stock,index)=>buildPosition(
+        stock,model.withLatestQuote(markets[index],stock,next.quoteEUR(stock),next.fxRate),next.project,model,purchases
+      ));
+    } finally {
+      if(generation===request) { pending=false; paint(); }
+    }
+  }
+
+  function showPoint(point) {
+    const target=$('performance-amount');
+    const readout=selected ? selectedReadout : point;
+    const asValue=!selected && metric==='value';
+    target.textContent=readout ? asValue ? money(readout.value) : signedMoney(readout.gain) : '—';
+    const rate=readout?.returnRate;
+    $('performance-percent').textContent=rate==null ? '' : percent.format(rate);
+    $('performance-percent').dataset.sign=rate<0 ? 'negative' : rate>0 ? 'positive' : '';
+    target.title=readout ? (readout.perShare ? 'Je Aktie · ' : '')+dateText(readout.date) : '';
+  }
+
+  function extraLines(rows,current) {
+    const controls=$('performance-layers');
+    controls.hidden=!current || !rows.length;
+    if(controls.hidden) return [];
+    const dates=new Map(rows.map(point=>[point.date,point]));
+    const series=[];
+    for(const control of controls.querySelectorAll('button')) {
+      const key=control.dataset.layer, layer=layers[key];
+      const data=(current.market?.rows ?? []).filter(row=>dates.has(row.date)).map(row=>({
+        x:Date.parse(row.date),y:row[key] ?? null,point:dates.get(row.date),detail:row
+      }));
+      const available=data.some(row=>Number.isFinite(row.y));
+      control.disabled=!available;
+      control.title=available ? layer.label : 'Für diese Auswahl sind keine '+layer.label+'-Daten verfügbar.';
+      const active=available && enabledLayers.has(key);
+      control.setAttribute('aria-pressed',String(active));
+      if(active) series.push({
+        label:layer.label,layer:key,data,yAxisID:layer.axis,
+        borderColor:getComputedStyle(control).getPropertyValue('--layer-ink').trim(),
+        borderWidth:1.15,pointRadius:data.length===1 ? 2 : 0,pointHoverRadius:3,tension:0,spanGaps:false
+      });
+    }
+    return series;
+  }
+
+  function draw(rows,history,current) {
+    chart?.destroy();
+    chart=null;
+    pinned=null;
+    const canvas=$('performance-chart');
+    canvas.hidden=rows.length===0 || !window.Chart;
+    $('performance-chart-empty').hidden=rows.length>0 && Boolean(window.Chart);
+    $('performance-sync-status').hidden=!purchaseSyncFailed;
+    $('performance-chart-empty').textContent=pending ? 'Kurshistorien werden geladen …'
+      : !window.Chart ? 'Graph konnte nicht geladen werden.'
+      : selected ? 'Für diesen Zeitraum ist keine Kurshistorie verfügbar.'
+      : 'Für den Depotgraphen werden erfasste Käufe mit Kurshistorie benötigt.';
+    showPoint(rows.at(-1));
+    const overlays=extraLines(rows,current);
+    if(canvas.hidden) return;
+    const colors=getComputedStyle(document.documentElement);
+    const theme=name=>colors.getPropertyValue(name).trim();
+    const accent=theme('--accent-copy-blue');
+    const foreground=theme('--text');
+    const keys=Object.keys(purchases.ratings);
+    const indexed=new Map(rows.map(point=>[point.date,point]));
+    const asValue=Boolean(current) || metric==='value';
+    const lines=rows.map(point=>({x:Date.parse(point.date),y:asValue?point.value:point.gain,point}));
+    const buys=history.filter(trade=>trade.date>=rows[0].date && trade.date<=rows.at(-1).date)
+      .map(trade=>({trade,point:indexed.get(trade.date) ?? rows.find(point=>point.date>trade.date)}))
+      .filter(buy=>buy.point);
+    const maxAmount=buys.reduce((max,{trade})=>Math.max(max,trade.amount),0);
+    const dots=buys.map(({trade,point})=>{
+      const y=trade.chartPrice>0 ? trade.chartPrice : point.value;
+      return {x:Date.parse(trade.date),session:point.date,y,point,trade};
+    });
+    const dateStyle=rows.length>75 ? months : compact;
+    chart=new Chart(canvas,{type:'line',data:{datasets:[
+      {label:current?'Aktienkurs':asValue?'Portfoliowert':'Gesamtrendite',data:lines,borderColor:accent,borderWidth:2,
+        backgroundColor:ctx=>{
+          if(!ctx.chart.chartArea) return 'transparent';
+          const {top,bottom}=ctx.chart.chartArea;
+          const gradient=ctx.chart.ctx.createLinearGradient(0,top,0,bottom);
+          gradient.addColorStop(0,accent+'32');
+          gradient.addColorStop(1,accent+'02');
+          return gradient;
+        },
+        fill:'origin',pointRadius:lines.length===1 ? 3 : 0,pointHoverRadius:4,pointHitRadius:14},
+      {type:'scatter',label:'Käufe',data:dots,pointRadius:ctx=>4+4*Math.sqrt((ctx.raw?.trade.amount||0)/(maxAmount||1)),
+        pointHoverRadius:8,pointHitRadius:7,pointBackgroundColor:ctx=>purchases.ratings[keys.includes(ctx.raw?.trade.key)?ctx.raw.trade.key:'missing'].color,
+        pointBorderColor:foreground,pointBorderWidth:1,order:-1},
+      ...overlays
+    ]},options:{
+      responsive:true,maintainAspectRatio:false,animation:false,parsing:false,
+      layout:{padding:{right:8}},
+      interaction:{mode:'nearest',axis:'x',intersect:false},
+      onHover(_event,items,instance){
+        const hit=items[0];
+        if(hit) showPoint(instance.data.datasets[hit.datasetIndex].data[hit.index].point);
+      },
+      onClick(event,items,instance){
+        const markers=instance.getElementsAtEventForMode(event,'point',{intersect:true},false);
+        const marker=markers.find(hit=>hit.datasetIndex===1);
+        if(marker) {
+          const buy=dots[marker.index];
+          openBuy(buy.trade,dots.filter(dot=>dot.session===buy.session).map(dot=>dot.trade));
+          return;
+        }
+        const hit=items[0];
+        const point=hit && instance.data.datasets[hit.datasetIndex].data[hit.index].point;
+        pinned=pinned===point ? null : point;
+        showPoint(pinned ?? rows.at(-1));
+      },
+      scales:{
+        x:{type:'linear',min:lines.length>1 ? lines[0].x : undefined,max:lines.length>1 ? lines.at(-1).x : undefined,
+          afterBuildTicks(scale) {
+            if(lines.length<=2) scale.ticks=lines.map(point=>({value:point.x}));
+          },
+          ticks:{maxTicksLimit:7,color:foreground,callback:value=>dateStyle.format(value)},grid:{display:false}},
+        y:{border:{display:false},ticks:{maxTicksLimit:6,crossAlign:'far',color:foreground,callback:money},grid:{drawTicks:false,color:theme('--line-soft')}},
+        reference:{axis:'y',display:false,beginAtZero:true},
+        fear:{axis:'y',display:false,min:0,max:100}
+      },
+      plugins:{legend:{display:false},tooltip:{displayColors:false,mode:'nearest',axis:'x',intersect:false,
+        callbacks:{
+          title:items=>items[0] ? dateText(items[0].raw.trade?.date ?? items[0].raw.point.date) : '',
+          label:item=>{
+            const {raw,dataset}=item;
+            if(raw.trade) return 'Kauf '+execution.format(raw.trade.amount)+' · '+purchases.ratings[raw.trade.key].label;
+            if(!dataset.layer) return money(raw.y);
+            return dataset.label+' · '+(dataset.layer==='fear' ? sentiment(raw.detail) : layers[dataset.layer].format(raw.y));
+          }
+        }}}
+    }});
+  }
+
+  function positionMetrics(item,through) {
+    const returns=context.marketReturns(item.stock);
+    const valuationRows=item.ledger || item.quotes;
+    const aligned=through && valuationRows.at(-1)?.date>through ? valuationRows.filter(row=>row.date<=through) : valuationRows;
+    const latest=aligned.at(-1);
+    const rows=model.performanceWindow(item.ledger || cardRange!=='max' ? aligned : [],cardRange,!item.ledger);
+    const point=rows.at(-1);
+    const fallback=cardRange==='max' || point || returns?.source_status!=='live' || returns.currency!=='EUR'
+      ? null : returns.periods?.[cardRange];
+    const fallbackYears=fallback?.annualized ? (Date.parse(fallback.end)-Date.parse(fallback.start))/86400000/365.2425 : 1;
+    const eurReturn=Number.isFinite(fallback?.value) && fallbackYears>0 ? (1+fallback.value/100)**fallbackYears-1 : null;
+    const growth=point?.returnRate ?? eurReturn;
+    const fromTrades=item.trades.length>0 && Boolean(item.market || !pending);
+    const shares=fromTrades ? item.trades.reduce((sum,trade)=>sum+adjustedBuy(trade).shares,0)
+      : context.currentShares(item.stock);
+    const liveEuro=context.quoteEUR(item.stock)?.value;
+    const positionValue=item.ledger ? latest?.value : Number.isFinite(shares) ? shares*(latest?.value ?? liveEuro ?? NaN) : null;
+    const cagr=item.ledger && latest!==item.ledger.at(-1) ? model.purchaseCagr(item.trades,latest) : item.cagr;
+    return {item,point,fallback,growth,shares,fromTrades,positionValue,cagr,latest};
+  }
+
+  function positionCard({item,point,fallback,growth,shares,fromTrades,positionValue,cagr,latest}) {
+    const {ticker,name}=item.stock;
+    const card=el('article','stock-card performance-card position-card-layout');
+    card.dataset.ticker=ticker;
+    card.dataset.selected=String(ticker===selected);
+    const focusButton=button(null,'performance-position-trigger');
+    focusButton.append(context.cardHead(item.stock));
+    focusButton.setAttribute('aria-pressed',String(ticker===selected));
+    focusButton.setAttribute('aria-label',name+' im Performance-Graphen');
+    const holdings=el('span','performance-card-shares');
+    holdings.append(el('strong',null,Number.isFinite(shares) ? quantity.format(shares) : '—'),el('span',null,'Shares'));
+    holdings.title=fromTrades ? 'Stückzahl aus der erfassten Kaufhistorie, splitbereinigt.' : 'Stückzahl aus Outlook.';
+    const heading=el('div','performance-card-head');
+    heading.append(focusButton,holdings);
+    const stats=el('span','metrics performance-card-stats');
+    for (const [label,value,sign] of [
+      ['Gesamtwert',money(positionValue)],
+      [item.ledger?'Rendite':point?'Kursrendite EUR':fallback?'Marktrendite EUR':'Rendite',growth == null?'—':percent.format(growth),growth<0?'negative':growth>0?'positive':null],
+      ['Wertzuwachs',item.ledger?signedMoney(point?.gain):'—'],
+      ['CAGR',cagr===null?'—':percent.format(cagr)]
+    ]) {
+      const stat=el('span','metric-cell');
+      const caption=el('span','metric-label',label);
+      const number=el('span','metric-value',value);
+      if(sign) number.dataset.sign=sign;
+      if(label==='CAGR') {
+        stat.title='Jährliche geldgewichtete Rendite seit dem ersten erfassten Kauf (XIRR), bis zum letzten verfügbaren Schlusskurs.';
+      } else caption.title=label==='Gesamtwert' && latest ? 'EUR-Kursstand · '+dateText(latest.date) : label;
+      stat.append(caption,number);
+      stats.append(stat);
+    }
+    const footer=el('div','performance-card-footer');
+    const perfect=item.trades.filter(trade=>trade.key==='perfect').length;
+    const strike=el('span','performance-strike-rate');
+    strike.title=item.trades.length
+      ? perfect+' von '+item.trades.length+' erfassten Käufen als Perfect bewertet'
+      : 'Keine Käufe erfasst';
+    strike.append('Strike Rate ',el('strong',null,item.trades.length ? share.format(perfect/item.trades.length) : '—'));
+    const add=button('Käufe erfassen','performance-entry-trigger');
+    add.setAttribute('aria-label','Käufe erfassen · '+name);
+    add.setAttribute('aria-haspopup','dialog');
+    add.addEventListener('click',()=>openEntry(item,add));
+    footer.append(strike,add);
+    card.append(heading,stats,footer);
+    card.addEventListener('click',event=>{
+      if(event.target.closest('.performance-entry-trigger')) return;
+      selected=selected===ticker ? '' : ticker;
+      $('performance-activity').open=false;
+      paint();
+      $('performance-cards').querySelector('[data-ticker="'+CSS.escape(ticker)+'"] .performance-position-trigger')?.focus({preventScroll:true});
+    });
+    return card;
+  }
+
+  function openEntry(item,trigger) {
+    if(!context) return;
+    entry={item,trigger,project:context.project,depot:context.depot,bulk:false,draft:null};
+    const form=$('performance-entry-form');
+    form.reset();
+    $('performance-entry-title').textContent=item.stock.name+' · Käufe erfassen';
+    $('performance-entry-split').parentElement.hidden=!item.market?.splits?.length;
+    setEntryMode(false);
+    $('performance-entry-dialog').showModal();
+    $('performance-entry-date').focus();
+  }
+
+  function setEntryMode(bulk) {
+    entry.bulk=bulk;
+    $('performance-entry-single').hidden=bulk;
+    $('performance-entry-bulk').hidden=!bulk;
+    $('performance-entry-one').setAttribute('aria-pressed',String(!bulk));
+    $('performance-entry-many').setAttribute('aria-pressed',String(bulk));
+    clearEntryPreview();
+  }
+
+  function clearEntryPreview() {
+    if(!entry || entry.saving) return;
+    entry.draft=null;
+    $('performance-entry-preview').replaceChildren();
+    $('performance-entry-error').hidden=true;
+    const save=$('performance-entry-save');
+    save.disabled=false;
+    save.textContent=entry.bulk ? 'Vorschau' : 'Speichern';
+  }
+
+  function asExecution(trade) {
+    if(!$('performance-entry-split').checked) return trade;
+    const factor=(entry.item.market?.splits ?? []).reduce((product,split)=>
+      split.date>trade.date ? product*split.factor : product,1);
+    return {...trade,price:trade.price*factor,shares:trade.shares/factor};
+  }
+
+  function excludeImported(trades,saved) {
+    const key=trade=>[trade.date,Math.round(trade.shares*1e8),Math.round(trade.amount*100)].join(':');
+    const seen=new Map();
+    for(const trade of purchases.parseTrades(saved)) seen.set(key(trade),(seen.get(key(trade))??0)+1);
+    return trades.filter(trade=>{
+      const id=key(trade), count=seen.get(id)??0;
+      if(count) seen.set(id,count-1);
+      return !count;
+    });
+  }
+
+  function readEntryRows() {
+    if(entry.bulk) return purchases.parseImportRows($('performance-entry-text').value);
+    const date=purchases.parseDate($('performance-entry-date').value);
+    const shares=$('performance-entry-shares').valueAsNumber,price=$('performance-entry-price').valueAsNumber;
+    if(!date || !(shares>0 && price>0) || !Number.isFinite(shares*price))
+      throw new Error('Bitte Datum, Stückzahl und Kaufpreis pro Aktie prüfen.');
+    return [{date,shares,price,amount:shares*price}];
+  }
+
+  function previewEntry(rows,matched,saved) {
+    entry.draft={saved};
+    const root=$('performance-entry-preview');
+    const skipped=rows.length-matched.length;
+    const summary=matched.length+' neue Käufe'+(skipped ? ' · '+skipped+' bereits vorhanden' : '');
+    const listing=el('ul');
+    for(const trade of rows) listing.append(el('li',null,
+      [dateText(trade.date),quantity.format(trade.shares)+' Stück',execution.format(trade.price)+' je Aktie',execution.format(trade.amount)].join(' · ')
+    ));
+    root.replaceChildren(el('strong',null,summary),listing);
+    $('performance-entry-save').textContent='Käufe übernehmen';
+    $('performance-entry-save').disabled=!matched.length;
+  }
+
+  function mountEntryDialog() {
+    const dialog=$('performance-entry-dialog');
+    const form=$('performance-entry-form');
+    const save=$('performance-entry-save');
+    $('performance-entry-one').addEventListener('click',()=>{
+      setEntryMode(false);
+      $('performance-entry-date').focus();
+    });
+    $('performance-entry-many').addEventListener('click',()=>{
+      setEntryMode(true);
+      $('performance-entry-text').focus();
+    });
+    form.addEventListener('input',clearEntryPreview);
+    dialog.addEventListener('close',()=>{
+      const previous=entry;
+      entry=null;
+      save.disabled=false;
+      if(previous?.trigger.isConnected) previous.trigger.focus({preventScroll:true});
+      else if(previous && context?.project===previous.project && context.depot===previous.depot)
+        section.querySelector('[data-ticker="'+CSS.escape(previous.item.stock.ticker)+'"] .performance-entry-trigger')?.focus({preventScroll:true});
+    });
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();
+      if(save.disabled || !entry || entry.saving || entry.project!==context?.project || entry.depot!==context?.depot) return;
+      const editing=entry, {project,depot}=editing, ticker=editing.item.stock.ticker;
+      try {
+        if(privateProject(project) && (pending || purchaseSyncFailed || !purchaseHistories)) throw new Error('Bitte warte, bis die Kaufhistorie geladen ist.');
+        const saved=(privateProject(project) ? purchaseHistories[ticker] : localHistory(project,ticker))?.buys ?? '';
+        const rows=readEntryRows();
+        if(rows.length>1500) throw new Error('Bitte höchstens 1.500 Käufe auf einmal einfügen.');
+        const incoming=rows.map(asExecution);
+        const additions=entry.bulk ? excludeImported(incoming,saved) : incoming;
+        if(entry.bulk && (!entry.draft || entry.draft.saved!==saved)) {
+          previewEntry(rows,additions,saved);
+          return;
+        }
+        if(!additions.length) return;
+        editing.saving=true;
+        save.disabled=true;
+        const updated=await saveHistory(project,ticker,current=>{
+          const toAdd=editing.bulk ? excludeImported(incoming,current.buys) : additions;
+          if(!toAdd.length) return null;
+          const buys=appendPurchases(current.buys,toAdd);
+          purchases.parseTrades(buys);
+          return {...current,buys};
+        });
+        if(context?.project!==project || context?.depot!==depot) return;
+        if(privateProject(project) && purchaseHistories) purchaseHistories[ticker]=updated;
+        positions=positions.map(item=>item.stock.ticker===ticker
+          ? buildPosition(item.stock,item.market,context.project,model,purchases) : item);
+        paint();
+        if(entry===editing) dialog.close();
+      } catch(error) {
+        if(entry!==editing) return;
+        $('performance-entry-error').textContent=error.message || 'Die Käufe konnten nicht gespeichert werden.';
+        $('performance-entry-error').hidden=false;
+      } finally {
+        editing.saving=false;
+        if(entry===editing) save.disabled=false;
+      }
+    });
+  }
+
+  function adjustedBuy(trade) {
+    const price=trade.chartPrice>0 ? trade.chartPrice : trade.price;
+    return {price,shares:trade.shares*(trade.price/price)};
+  }
+
+  function showBuy(trade) {
+    focusedBuy=trade;
+    const {shares,price}=adjustedBuy(trade);
+    $('performance-buy-title').textContent=trade.stockName;
+    $('performance-buy-figures').replaceChildren(
+      el('span',null,dateText(trade.date)),
+      el('span',null,quantity.format(shares)+' Stück'),
+      el('span',null,execution.format(trade.amount))
+    );
+    const day=trade.day;
+    const compare=(actual,reference,format)=>{
+      if(!(actual>0 && reference>0)) return ['—',''];
+      const gap=actual/reference-1;
+      const direction=Math.abs(gap)<0.00005 ? 'Auf der Referenz' : percent.format(Math.abs(gap)).replace(/^\+/,'')+' '+(gap<0?'darunter':'darüber');
+      return [format(actual)+' vs. '+format(reference),direction];
+    };
+    const details=[
+      ['KGV beim Kauf / Hist. KGV',...compare(trade.pe,day?.reference,multiple)],
+      ['Kaufkurs / Fair Value',...compare(price,day?.fair,execution.format)],
+      ['Fear & Greed',sentiment(day),'']
+    ];
+    $('performance-buy-context').replaceChildren(...details.map(([label,value,difference])=>{
+      const row=el('div');
+      row.append(el('dt',null,label),el('dd',null,value));
+      if(difference) row.lastElementChild.append(el('small',null,difference));
+      if(day?.date && day.date!==trade.date) row.title='Letzte verfügbare Handelssitzung · '+dateText(day.date);
+      return row;
+    }));
+    const rating=$('performance-buy-rating');
+    rating.className='performance-rating '+trade.key;
+    rating.textContent=purchases.ratings[trade.key].label;
+    rating.title=trade.key!=='missing' ? '' : trade.day?.eps<=0 && trade.day?.eps!=null
+      ? 'Bei nicht positivem Gewinn ist kein sinnvoller KGV-Vergleich möglich.'
+      : 'Für dieses Kaufdatum fehlt eine belastbare historische KGV-Referenz.';
+    const comment=$('performance-buy-comment');
+    comment.hidden=!trade.manual;
+    comment.textContent=trade.manual?.comment ? 'Manuell geändert · '+trade.manual.comment : 'Manuell geändert';
+    $('performance-buy-rank').value=purchases.ratedKeys.includes(trade.key) ? trade.key : '';
+    $('performance-buy-note').value=trade.manual?.comment ?? '';
+    $('performance-buy-reset').hidden=!trade.manual;
+    $('performance-buy-error').hidden=true;
+    $('performance-buy-form').hidden=true;
+    $('performance-buy-edit').setAttribute('aria-expanded','false');
+  }
+
+  function openBuy(trade,group=[trade]) {
+    availableBuys=group;
+    $('performance-buy-picker').hidden=group.length<2;
+    const picker=$('performance-buy-select');
+    picker.replaceChildren(...group.map((buy,index)=>new Option(
+      dateText(buy.date)+' · '+quantity.format(adjustedBuy(buy).shares)+' Stück · '+execution.format(buy.amount),index
+    )));
+    picker.value=String(group.indexOf(trade));
+    showBuy(trade);
+    if(!$('performance-buy-dialog').open) $('performance-buy-dialog').showModal();
+  }
+
+  async function saveBuyRating(override) {
+    if(!focusedBuy || !context) return;
+    const {ticker,storageId,stockName}=focusedBuy;
+    const {project,depot}=context;
+    const form=$('performance-buy-form');
+    const buttons=[...form.querySelectorAll('button')];
+    if(buttons.some(button=>button.disabled)) return;
+    buttons.forEach(button=>{button.disabled=true;});
+    try {
+      if(privateProject(project) && (pending || purchaseSyncFailed || !purchaseHistories)) throw new Error('Kaufhistorie wird geladen.');
+      const updated=await saveHistory(project,ticker,current=>{
+        const ratings={...current.ratings};
+        if(override) ratings[storageId]=override;
+        else delete ratings[storageId];
+        return {...current,ratings};
+      });
+      if(context?.project!==project || context?.depot!==depot) return;
+      if(privateProject(project) && purchaseHistories) purchaseHistories[ticker]=updated;
+    } catch {
+      if(context?.project===project && context?.depot===depot) $('performance-buy-error').hidden=false;
+      return;
+    } finally { buttons.forEach(button=>{button.disabled=false;}); }
+    positions=positions.map(item=>item.stock.ticker===ticker
+      ? buildPosition(item.stock,item.market,context.project,model,purchases) : item);
+    const trades=positions.find(item=>item.stock.ticker===ticker).trades;
+    availableBuys=availableBuys.map(buy=>({...trades.find(item=>item.storageId===buy.storageId),ticker,stockName}));
+    const refreshed=availableBuys.find(buy=>buy.storageId===storageId && buy.date);
+    if(refreshed) showBuy(refreshed);
+    else $('performance-buy-dialog').close();
+    paint();
+    $('performance-buy-edit').focus();
+  }
+
+  function mountBuyDialog() {
+    const form=$('performance-buy-form');
+    const rank=$('performance-buy-rank');
+    rank.replaceChildren(new Option('Bewertung auswählen',''),...purchases.ratedKeys.map(key=>new Option(purchases.ratings[key].label,key)));
+    $('performance-buy-select').addEventListener('change',event=>showBuy(availableBuys[Number(event.target.value)]));
+    $('performance-buy-edit').addEventListener('click',event=>{
+      form.hidden=!form.hidden;
+      event.currentTarget.setAttribute('aria-expanded',String(!form.hidden));
+      if(!form.hidden) rank.focus();
+    });
+    $('performance-buy-reset').addEventListener('click',()=>saveBuyRating(null));
+    form.addEventListener('submit',event=>{
+      event.preventDefault();
+      if(purchases.ratedKeys.includes(rank.value)) saveBuyRating({key:rank.value,comment:$('performance-buy-note').value.trim()});
+    });
+  }
+
+  function renderPurchases(history) {
+    $('performance-purchases').replaceChildren(...history.map(trade=>{
+      const row=el('tr');
+      const {price,shares}=adjustedBuy(trade);
+      for(const value of [trade.stockName,dateText(trade.date),quantity.format(shares),execution.format(price),execution.format(trade.amount)]) {
+        row.append(el('td',null,value));
+      }
+      const cell=el('td');
+      const rating=button(purchases.ratings[trade.key].label,'performance-rating '+trade.key);
+      rating.setAttribute('aria-label','Bewertung bearbeiten · '+trade.stockName+' · '+dateText(trade.date));
+      rating.addEventListener('click',()=>openBuy(trade));
+      cell.append(rating);
+      if(trade.manual?.comment) cell.title=trade.manual.comment;
+      row.append(cell);
+      return row;
+    }));
+    $('performance-purchase-empty').hidden=history.length>0;
+    $('performance-purchase-table').hidden=!history.length;
+    $('performance-purchase-count').textContent=history.length ? String(history.length) : '';
+  }
+
+  function renderRatings(history) {
+    const {groups,total}=purchases.purchaseRanking(history);
+    const root=$('performance-ratings');
+    root.replaceChildren(...purchases.ratedKeys.map(key=>{
+      const group=groups[key];
+      const volume=total ? share.format(group.volume/total) : '—';
+      const count=group.count===1 ? '1 Kauf' : group.count+' Käufe';
+      const card=el('div','performance-score');
+      const ratio=el('strong',null,volume);
+      ratio.title='Anteil am erfassten Kaufvolumen'+(groups.missing.count
+        ? ' · '+groups.missing.count+' ohne Bewertung'
+        : '');
+      const amountLabel=el('span','performance-score-value');
+      amountLabel.append(el('small',null,'Total Value'),el('span',null,money(group.volume)));
+      card.append(el('span','performance-rating '+key,purchases.ratings[key].label),ratio,el('small',null,count),amountLabel);
+      return card;
+    }));
+  }
+
+  function paint() {
+    if(!context || section.hidden) return;
+    if(!positions.some(item=>item.stock.ticker===selected)) selected='';
+    const current=positions.find(item=>item.stock.ticker===selected);
+    const tracked=positions.filter(item=>item.ledger);
+    const portfolioLedger=model.combinedLedger(tracked.map(item=>item.ledger));
+    const ledger=current ? current.quotes : portfolioLedger;
+    $('performance-migration-note').hidden=pending || !privateProject(context.project) || positions.some(item=>item.trades.length);
+    const historical=(current ? [current] : positions).flatMap(item=>item.trades.map(trade=>({...trade,stockName:item.stock.name,ticker:item.stock.ticker})))
+      .sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+    const logo=$('performance-focus');
+    if(logo.dataset.ticker!==selected) {
+      logo.replaceChildren();
+      logo.dataset.ticker=selected;
+      if(current) {
+        const image=context.logo(current.stock);
+        image.setAttribute('role','img');
+        image.setAttribute('aria-label',current.stock.name);
+        image.title=current.stock.name;
+        logo.append(image);
+      }
+    }
+    logo.hidden=!current;
+    $('performance-add-purchase').hidden=!current;
+    options($('performance-periods'),model.periods,range,'Zeitraum Graph',value=>{range=value;paint();});
+    const metrics=$('performance-metrics');
+    metrics.hidden=Boolean(current);
+    if(!current) {
+      options(metrics,[['gain','Gesamtrendite'],['value','Portfoliowert']],metric,'Kennzahl Graph',value=>{metric=value;paint();});
+      metrics.children[0].title='Kursgewinn der erfassten Käufe in EUR. Gebühren im Kaufbetrag gehen ein. Cash, Verkäufe und Ausschüttungen werden separat beim Broker geführt.';
+      metrics.children[1].title='Wert der erfassten Wertpapiere in EUR zum letzten gemeinsamen Kursdatum.';
+    }
+    options($('performance-card-periods'),model.periods,cardRange,'Zeitraum Positionen',value=>{cardRange=value;paint();});
+    options($('performance-card-sort'),[['positionValue','Größe'],['growth','Rendite'],['cagr','CAGR']],cardSort,
+      'Positionen sortieren',value=>{cardSort=value;paint();});
+    const chartRows=model.performanceWindow(ledger,range,Boolean(current));
+    const closing=chartRows.at(-1);
+    selectedReadout = current?.ledger ? model.performanceWindow(current.ledger,range).at(-1)
+      : closing ? {...closing,perShare:true} : null;
+    draw(chartRows,current?historical:[],current);
+    const cards=positions.map(item=>positionMetrics(item,portfolioLedger.at(-1)?.date));
+    $('performance-cards').replaceChildren(...model.sortPositions(cards,cardSort).map(positionCard));
+    renderPurchases(historical);
+    renderRatings(historical);
+  }
+
+  window.TreehousePerformance=Object.freeze({mount,update,reset});
+})();

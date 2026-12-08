@@ -1,3 +1,4 @@
+import {fairValueRows} from '../purchase-timing/fair-value.mjs';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -6,7 +7,13 @@ for (const [path, type] of [
   ['/landing.html', 'text/html; charset=utf-8'],
   ['/client/appearance.js', 'text/javascript; charset=utf-8'],
   ['/client/project-account.js', 'text/javascript; charset=utf-8'],
-  ['/client/appearance.css', 'text/css; charset=utf-8']
+  ['/client/appearance.css', 'text/css; charset=utf-8'],
+  ['/client/purchase-trades.js', 'text/javascript; charset=utf-8'],
+  ['/client/eur-market.js', 'text/javascript; charset=utf-8'],
+  ['/client/fx-history.json', 'application/json; charset=utf-8'],
+  ['/client/performance-model.js', 'text/javascript; charset=utf-8'],
+  ['/client/performance.js', 'text/javascript; charset=utf-8'],
+  ['/client/performance.css', 'text/css; charset=utf-8']
 ]) {
   assets[path] = {type, body: await readFile(root + path, 'utf8')};
 }
@@ -19,21 +26,24 @@ for (const family of ['source-serif-4','source-sans-3','inter','instrument-serif
   }
 }
 for(const [path,type]of [['/index.html','text/html; charset=utf-8'],['/client/project-workspaces.js','text/javascript; charset=utf-8'],['/client/overview-model.js','text/javascript; charset=utf-8'],['/client/portfolio-composition.js','text/javascript; charset=utf-8'],['/client/security-countries.js','text/javascript; charset=utf-8'],['/client/scenario-card-display.js','text/javascript; charset=utf-8'],['/client/depot-actions.js','text/javascript; charset=utf-8'],['/client/custom-depots.js','text/javascript; charset=utf-8'],['/client/project-removal.js','text/javascript; charset=utf-8'],['/client/stock-requests.js','text/javascript; charset=utf-8'],['/vendor/chart.umd.min.js','text/javascript; charset=utf-8']])assets[path]={type,body:await readFile(root+path,'utf8')};
-const [chartTemplate, amdSnapshot, growthSnapshots, chartClient] = await Promise.all([
+const [chartTemplate, amdSnapshot, growthSnapshots, growthEarnings, chartClient] = await Promise.all([
   readFile(root + '/purchase-timing/index.html','utf8'),
   readFile(root + '/purchase-timing/amd-market.json','utf8'),
   readFile(root + '/purchase-timing/growth-market.json','utf8'),
+  readFile(root + '/purchase-timing/growth-earnings.json','utf8'),
   readFile(root + '/purchase-timing/history.js','utf8')
 ]);
 const amdMarket = JSON.parse(amdSnapshot);
 const growthMarkets = JSON.parse(growthSnapshots);
+const filedEarnings = JSON.parse(growthEarnings);
+const fxByDate = new Map(amdMarket.rows.map(row => [row.date,row.fx]));
 const sentiment = new Map(amdMarket.rows.filter(row => row.fear != null).map(row => [row.date,[row.fear,row.mood]]));
 const safeJSON = value => JSON.stringify(value).replaceAll('<','\\u003c');
 const chartShell = chartTemplate
   .replace('</head>', '<link rel="stylesheet" href="/client/appearance.css">\n<script src="/client/appearance.js"></script>\n</head>')
   .replace('<!-- BUY_DATA -->', '<script id="buy-data" type="application/json">""</script>')
   .replace('<!-- CHART_JS -->', '<script src="/vendor/chart.umd.min.js"></script>')
-  .replace('<!-- TIMING_JS -->', '<script src="/purchase-history/history.js"></script>');
+  .replace('<!-- TIMING_JS -->', '<script src="/client/purchase-trades.js"></script><script src="/purchase-history/history.js"></script>');
 assets['/purchase-history/history.js'] = {type:'text/javascript; charset=utf-8',body:chartClient};
 const chartCurrencies = {AMD:'USD'};
 function addPurchaseChart(market) {
@@ -53,8 +63,13 @@ for (const snapshot of growthMarkets) {
     throw new Error('Invalid public purchase chart snapshot: '+snapshot.ticker);
   }
   chartCurrencies[snapshot.ticker] = snapshot.currency;
-  const rows = snapshot.rows.map(([date,close]) => [date,close,...(sentiment.get(date)||[])]);
-  addPurchaseChart({...snapshot,rows});
+  const filing=filedEarnings[snapshot.ticker];
+  const rows=filing ? fairValueRows(snapshot,filing,fxByDate,sentiment)
+    : snapshot.rows.map(([date,close]) => [date,close,...(sentiment.get(date)||[])]);
+  const sources=[...snapshot.sources];
+  if(filing) sources.push(['SEC EDGAR · Verwässertes GAAP-EPS zum Meldedatum (Q4 ggf. aus Geschäftsjahr minus neun Monaten)',filing.source]);
+  for(const url of filing?.releases ?? []) sources.push(['Investor Relations · Quartalsergebnis',url]);
+  addPurchaseChart({...snapshot,rows,sources});
 }
 assets['/purchase-history/markets.js'] = {
   type:'text/javascript; charset=utf-8',
@@ -75,6 +90,12 @@ export default {
   try {
    if(url.pathname.startsWith('/api/'))return await handleProjectApi(request,withStockRequestMailer(env))||new Response('Nicht gefunden',{status:404});
    if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Methode nicht erlaubt',{status:405,headers:{Allow:'GET, HEAD'}});
+   if(url.pathname==='/client/fx-history-ecb.xml') {
+    const file=url.searchParams.has('full')?'eurofxref-hist.xml':'eurofxref-hist-90d.xml';
+    const upstream=await fetch('https://www.ecb.europa.eu/stats/eurofxref/'+file,{cf:{cacheTtl:3600}});
+    if(!upstream.ok)return new Response('EZB-Kursreihe gerade nicht erreichbar.',{status:503});
+    return new Response(request.method==='HEAD'?null:upstream.body,{headers:publicHeaders('application/xml; charset=utf-8','public, max-age=3600')});
+   }
    if(url.pathname==='/data.json'||url.pathname==='/refresh-status.json') {
     const source='https://floydshot.github.io/research-studio'+url.pathname;
     const upstream=await fetch(source,{headers:{Accept:'application/json'},cf:{cacheTtl:url.searchParams.has('_refresh')?0:60}});

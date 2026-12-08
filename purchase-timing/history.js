@@ -15,82 +15,8 @@ const showDate = day => day ? dayFormat.format(toTime(day)) : '—';
 const showMoney = value => value == null ? '—' : euro.format(value);
 const showPE = value => value == null ? '—' : decimal.format(value) + '×';
 const moodTitle = {'extreme fear':'Extreme Fear',fear:'Fear',neutral:'Neutral',greed:'Greed','extreme greed':'Extreme Greed'};
-const ratings = {
-  perfect: {label:'Perfect',rank:0,color:'#168060',fill:'#b9e5d4'},
-  good: {label:'Good',rank:1,color:'#9b740d',fill:'#fcf0c7'},
-  'not-cool': {label:'Not cool',rank:2,color:'#a93445',fill:'#f2bfc7'},
-  missing: {label:'Daten fehlen',rank:3,color:'#657080',fill:'#e5e9ef'},
-};
-const ratedKeys = ['perfect','good','not-cool'];
-
-function parseMoney(source) {
-  const clean = source.trim().replace(/[\s€]/g,'');
-  const normalized = clean.includes(',') ? clean.replaceAll('.','').replace(',','.')
-    : /^\d{1,3}(?:\.\d{3})+$/.test(clean) ? clean.replaceAll('.','') : clean;
-  return /^\d+(?:\.\d+)?$/.test(normalized) ? Number(normalized) : NaN;
-}
-
-function parseDate(source) {
-  const german = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(source);
-  const day = german ? german[3]+'-'+german[2].padStart(2,'0')+'-'+german[1].padStart(2,'0') : source;
-  const time = toTime(day);
-  return /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(time) && new Date(time).toISOString().slice(0,10) === day ? day : null;
-}
-
-function parseTrades(source) {
-  const tokens = source.trim().split(/[;\t\n\\]+/).map(token=>token.trim()).filter(Boolean);
-  if (!tokens.length) return [];
-  const headers = ['price','amount','value','date'];
-  if (tokens.slice(0,4).every((token,index)=>token.toLowerCase()===headers[index])
-      || /^preis$/i.test(tokens[0]) && /datum/i.test(tokens[3])) tokens.splice(0,4);
-  if (tokens.length%4) throw new Error('Jeder Kauf braucht Preis, Stückzahl, Betrag und Datum.');
-  const trades = [];
-  for (let i=0;i<tokens.length;i+=4) {
-    const [price,shares,amount] = tokens.slice(i,i+3).map(parseMoney);
-    const date = parseDate(tokens[i+3]);
-    if (date === null || ![price,shares,amount].every(value=>Number.isFinite(value)&&value>0)) {
-      throw new Error('Bitte Preis, Stückzahl, Kaufbetrag und Datum im Eintrag '+(i/4+1)+' prüfen.');
-    }
-    trades.push({id:i/4+1,date,price,shares,amount});
-  }
-  return trades.sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);
-}
-
-function splitAdjustedPurchasePrice(trade, market) {
-  if (!market.splits) return trade.price;
-  if (trade.date < market.from) return null;
-  return market.splits.reduce((price,split)=>split.date>trade.date ? price/split.factor : price,trade.price);
-}
-
-function assessTrade(trade, byDate, chartPrice=trade.price) {
-  const day = byDate.get(trade.date);
-  const purchasePE = day?.eps > 0 && day.fx > 0 ? chartPrice*day.fx/day.eps : NaN;
-  const pe = Number.isFinite(purchasePE) && purchasePE > 0 ? purchasePE : null;
-  const fair = day?.fair;
-  if (!(chartPrice>0) || !Number.isFinite(fair) || fair<=0) return {...trade,chartPrice,day,pe,gap:null,key:'missing'};
-  const gap = chartPrice/fair-1;
-  const key = chartPrice<fair ? 'perfect' : chartPrice===fair ? 'good' : 'not-cool';
-  return {...trade,chartPrice,day,pe,gap,key};
-}
-
-function purchasePerformance(trade, latest) {
-  const days=(toTime(latest.date)-toTime(trade.date))/UTC_DAY;
-  const price=trade.chartPrice===undefined ? trade.price : trade.chartPrice;
-  if (!Number.isFinite(days) || days<0 || !(latest.close>0) || !(price>0)) return {growth:null,cagr:null};
-  const multiple=latest.close/price;
-  return {growth:multiple-1,cagr:days>0 ? multiple**(365.2425/days)-1 : null};
-}
-
-function purchaseRanking(trades) {
-  const groups=Object.fromEntries(Object.keys(ratings).map(key=>[key,{count:0,volume:0}]));
-  let total=0;
-  for (const trade of trades) {
-    groups[trade.key].count++;
-    groups[trade.key].volume+=trade.amount;
-    total+=trade.amount;
-  }
-  return {groups,total};
-}
+const purchaseTools = typeof module!=='undefined' ? require('../client/purchase-trades.js') : window.TreehousePurchases;
+const {ratings,ratedKeys,parseMoney,parseDate,reviewTrades,purchasePerformance,purchaseRanking,purchaseStorageKey}=purchaseTools;
 
 function markerRadius(amount, largest) {
   return largest > 0 ? 20 * Math.sqrt(amount/largest) : 0;
@@ -113,7 +39,7 @@ function presetRange(preset, bounds) {
   return fitChartRange(start.getTime(),last,bounds);
 }
 
-if (typeof module!=='undefined') module.exports={parseTrades,assessTrade,markerRadius,fitChartRange,presetRange,purchasePerformance,purchaseRanking,splitAdjustedPurchasePrice};
+if (typeof module!=='undefined') module.exports={...purchaseTools,markerRadius,fitChartRange,presetRange};
 if (typeof document!=='undefined') init();
 
 async function init() {
@@ -168,7 +94,7 @@ async function init() {
     input=JSON.parse(get('buy-data').textContent);
     if (!market?.rows?.length) throw new Error('Für diese Aktie sind noch keine historischen Kursdaten verfügbar.');
     if (Array.isArray(market.rows[0])) {
-      market.rows=market.rows.map(([date,close,fear,mood])=>({date,close,fear,mood}));
+      market.rows=market.rows.map(([date,close,fear,mood,fx,eps,reference,fair,knownThrough,referenceCount,referenceStart])=>({date,close,fear,mood,fx,eps,reference,fair,knownThrough,referenceCount,referenceStart}));
     }
   } catch (error) {
     status(error.message);
@@ -179,18 +105,17 @@ async function init() {
     status('Für diese Aktie sind noch keine historischen Kursdaten verfügbar.');
     return;
   }
-  const storagePrefix=['purchase-history',chartOnly ? privateScope ? project : 'open' : 'standalone',ticker].join(':');
+  const storageScope=chartOnly ? privateScope ? project : 'open' : 'standalone';
   function readStored(key) {
-    try {return localStorage.getItem(storagePrefix+':'+key);} catch {return null;}
+    try {return localStorage.getItem(purchaseStorageKey(storageScope,ticker,key));} catch {return null;}
   }
   function writeStored(key,value) {
-    try {localStorage.setItem(storagePrefix+':'+key,value);} catch { /* The open chart still retains the edit. */ }
+    try {localStorage.setItem(purchaseStorageKey(storageScope,ticker,key),value);} catch { /* The open chart still retains the edit. */ }
   }
   try {overrides=JSON.parse(readStored('ratings')) || {};} catch { /* Ignore stale stored data. */ }
   if (typeof overrides!=='object' || Array.isArray(overrides)) overrides={};
   if (chartOnly) input=readStored('buys') ?? input;
 
-  const byDate = new Map(market.rows.map(row=>[row.date,row]));
   const hasPE = market.rows.some(row=>row.reference>0);
   const hasFair = market.rows.some(row=>row.fair>0);
   const exchange=market.exchange || (ticker==='AMD' ? 'Nasdaq' : '');
@@ -313,14 +238,15 @@ async function init() {
       }
     ]};
     Chart.defaults.font.family=chartStyles.fontFamily;
+    const axisFont = {weight:color('--data-number-weight') || 'normal'};
     const options={
       responsive:true,maintainAspectRatio:false,parsing:false,animation:false,
       layout:{padding:{top:15,right:6,left:4,bottom:3}},interaction:{mode:'nearest',intersect:true},
       scales:{
-        x:{type:'linear',min,max,grid:{display:false},border:{color:color('--line')},ticks:{color:color('--muted'),maxTicksLimit:8,callback:value=>(max-min<100*UTC_DAY ? dayAndMonth : shortDate).format(value)}},
-        price:{type:'linear',position:'left',display:price||fair||(layerOn('buys')&&trades.length>0),grid:{color:color('--line')},border:{color:color('--line')},ticks:{color:color('--muted'),maxTicksLimit:8,callback:value=>whole.format(value)+' €'}},
+        x:{type:'linear',min,max,grid:{display:false},border:{color:color('--line')},ticks:{color:color('--muted'),font:axisFont,maxTicksLimit:8,callback:value=>(max-min<100*UTC_DAY ? dayAndMonth : shortDate).format(value)}},
+        price:{type:'linear',position:'left',display:price||fair||(layerOn('buys')&&trades.length>0),grid:{color:color('--line')},border:{color:color('--line')},ticks:{color:color('--muted'),font:axisFont,maxTicksLimit:8,callback:value=>whole.format(value)+' €'}},
         valuation:{type:'linear',position:'right',display:pe,grid:{drawOnChartArea:false},border:{color:color('--line')},ticks:{color:color('--hist-pe') || '#c39057',maxTicksLimit:8,callback:value=>whole.format(value)+'×'}},
-        sentiment:{type:'linear',position:'right',min:0,max:100,display:fear,grid:{drawOnChartArea:false},border:{color:color('--line')},ticks:{color:color('--muted'),stepSize:25}}
+        sentiment:{type:'linear',position:'right',min:0,max:100,display:fear,grid:{drawOnChartArea:false},border:{color:color('--line')},ticks:{color:color('--muted'),font:axisFont,stepSize:25}}
       },
       plugins:{legend:{display:false},tooltip:{filter:item=>item.dataset.id==='buys',usePointStyle:true,callbacks:{
         title:items=>showDate(items[0]?.raw.date),
@@ -453,17 +379,7 @@ async function init() {
   }
 
   function loadTrades(text) {
-    const occurrences=new Map();
-    const next=parseTrades(text).map(trade=>{
-      const result=assessTrade(trade,byDate,splitAdjustedPurchasePrice(trade,market));
-      const identity=JSON.stringify([trade.date,trade.price,trade.shares,trade.amount]);
-      const occurrence=(occurrences.get(identity)||0)+1;
-      occurrences.set(identity,occurrence);
-      const storageId=identity+'#'+occurrence;
-      const override=overrides[storageId];
-      const manual=ratedKeys.includes(override?.key) && typeof override.comment==='string' ? override : null;
-      return {...result,storageId,automaticKey:result.key,manual,key:manual?.key??result.key};
-    });
+    const next=reviewTrades(text,market,overrides);
     get('load-error').hidden=true;
     input=text;trades=next;largest=Math.max(0,...trades.map(trade=>trade.amount));
     const total=trades.reduce((sum,trade)=>sum+trade.amount,0), shares=trades.reduce((sum,trade)=>sum+trade.shares,0);

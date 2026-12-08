@@ -61,6 +61,12 @@
 }
 
 :root[data-background="petrol"] {
+  --text: #fcfdff;
+  --muted: #fcfdff;
+  --faint: #edf2f0;
+  --chart-text: var(--text);
+  --chart-dim: var(--faint);
+  --data-number-weight: 600;
   --surface: #3e504e;
   --surface-2: #526461;
   --line: #73847f;
@@ -68,6 +74,7 @@
   --card-hover: #344542;
   --accent-blue: #d4967d;
   --accent-copy-blue: #edb9a2;
+  --depot-selected-ink: #f0c3ae;
   --chart-reference: #c2cac5;
   --chart-forward: #f0cbb6;
   --dividend-contribution-blue: #ddb07e;
@@ -76,8 +83,20 @@
   --buy-flag: #704737;
 }
 
-:root[data-background="petrol"] #studio-title {
-  color: #fcfdff;
+:root[data-background="petrol"] .returns-category {
+  color: var(--faint);
+}
+
+:root[data-background="petrol"] :is(
+  .returns-cell, .future-year-table tbody td, .overview-country-table tbody td,
+  .overview-sector-allocation, .fallback-table td
+) {
+  font-weight: var(--data-number-weight);
+}
+
+:root[data-background="petrol"] .future-svg-text {
+  fill: var(--text);
+  font-weight: var(--data-number-weight);
 }
 
 :root[data-background] {
@@ -118,7 +137,31 @@
 }
 
 .page-heading {
-  padding-block: 56px;
+  grid-template-areas: "title visual" "depots depots";
+  grid-template-rows: 144px auto;
+  align-items: center;
+  row-gap: 56px;
+  padding-block: 56px 0;
+}
+
+.page-heading > .page-title { grid-area: title; }
+.page-heading > .studio-visual { grid-area: visual; }
+.page-heading > :is(.tabs, .custom-depot-tabs) {
+  grid-area: depots;
+  min-width: 0;
+}
+
+main:has(> #app[hidden]) .page-heading > :is(.tabs, .custom-depot-tabs) { display: none; }
+
+@media (max-width: 850px) {
+  .page-heading {
+    grid-template-areas: "title" "depots" "visual";
+    grid-template-rows: auto;
+    row-gap: 0;
+  }
+
+  .page-heading > :is(.tabs, .custom-depot-tabs) { margin-top: 30px; }
+  .page-heading > .studio-visual { margin-bottom: 18px; }
 }
 
 :root[data-font="blackstone"] {
@@ -140,9 +183,9 @@
 }
 
 :root:is([data-font="blackstone"],[data-font="eulerpool"],[data-font="clove"]) :is(
-  #studio-title, .section-title, .overview-title,
+  #studio-title, .section-title,
   .details-heading h2, .future-positions-heading h2,
-  #future-title, #future-dividends-title, #future-year-title,
+  #future-title, #future-year-title,
   .heading h1, .panel-heading h2, .purchase-history-heading h2
 ) {
   font-family: var(--display-font);
@@ -244,13 +287,11 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
 
 @media (max-width: 700px) {
   #studio-title {
-    font-size: clamp(42px, 13.8vw, 54px);
+    font-size: clamp(38px, 12.5vw, 54px);
   }
 
-  .page-heading {
-    padding-block: 40px;
-    row-gap: 27px;
-  }
+  .page-heading { padding-top: 40px; }
+  .page-heading > .studio-visual { height: 118px; }
 
   .header-actions > .appearance-controls {
     grid-column: 1 / -1;
@@ -329,47 +370,18 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
 
 @media (max-width: 700px) {
   .future-year-table {
-    display: block;
-    width: 100%;
+    table-layout: fixed;
     min-width: 0;
+    font-size: clamp(8px, 2.45vw, 10px);
   }
-  .future-year-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .future-year-table tbody {
-    display: block;
-  }
-  .future-year-table tbody tr {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 12px;
-    padding: 11px 8px;
-    border-bottom: 1px solid var(--line-soft);
-  }
-  .future-year-table tbody th:first-child {
-    grid-column: 1 / -1;
-    color: var(--text);
-  }
-  .future-year-table tbody :is(th, td),
-  .future-year-table tbody td:first-child {
-    min-width: 0;
-    padding: 0;
-    border: 0;
-    text-align: left;
+  .future-year-table :is(th, td) {
+    padding: 6px 3px;
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  .future-year-table tbody td::before {
-    content: attr(data-label);
-    display: block;
-    margin-bottom: 2px;
-    color: var(--muted);
-    font-size: .9em;
+  .future-year-table :is(th, td):first-child {
+    width: 15%;
+    white-space: nowrap;
   }
   .overview-composition-table,
   .overview-composition-company {
@@ -382,4 +394,216 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
   :is(#future-chart-inner, #future-dividends-inner, #overview-chart-inner, #overview-dividends-inner) {
     min-width: 0 !important;
   }
+}
+
+/* Vertical spacing between distinct dashboard sections. */
+#app {
+  --section-gap: clamp(30px, 3.1vw, 46px);
+}
+
+#app :is(.summary, .overview-inputs, .overview-depots, .future-settings, .chart-panel) {
+  margin-bottom: var(--section-gap);
+}
+
+#app :is(.overview-inputs, .future-settings, .returns-panel, .overview-composition) {
+  margin-top: 0;
+}
+
+#app :is(.overview-holdings, #future-returns-slot:has(.returns-panel)) {
+  margin-top: var(--section-gap);
+}
+
+#app .future-catalog-search {
+  margin-top: 12px;
+}
+
+#app :is(.overview-depots, .overview-composition) {
+  row-gap: var(--section-gap);
+}
+
+#app .future-position-controls,
+#app .shopping-details-heading {
+  margin-bottom: 12px;
+}
+
+body[data-studio="research"] #cards:not(:empty) + #empty[hidden] + #research-returns-slot {
+  margin-top: var(--section-gap);
+}
+
+.page-heading .tabs {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.page-heading .tabs .tab {
+  min-height: 36px;
+  min-width: 110px;
+  max-width: 80vw;
+  flex-basis: auto;
+}
+
+@media (max-width: 700px) {
+  .page-heading .tabs .tab { min-width: 90px; }
+}
+
+.page-heading .tab[aria-selected="true"] {
+  color: var(--depot-selected-ink, var(--accent-copy-blue));
+}
+
+.page-heading .tab[aria-selected="true"]::after { content: none; }
+
+#cards .stock-card .spread:is(.discount, .premium) {
+  color: var(--text);
+}
+
+.future-year-details > .annual-values-toggle,
+.overview-breakdown-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 32px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.future-year-details > .annual-values-toggle {
+  width: 100%;
+  max-width: none;
+  list-style: none;
+}
+
+.annual-values-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.future-year-details[open] > .annual-values-toggle .project-menu-chevron,
+.overview-breakdown-toggle[data-countries="true"] .project-menu-chevron {
+  transform: rotate(180deg);
+}
+
+:is(.future-chart-panel, .overview-chart-panel) {
+  --chart-inset: 19px;
+}
+
+:is(.future-chart-panel, .overview-chart-panel) :is(.future-chart-wrap, .future-dividends-wrap, .overview-chart-wrap, .dashboard-section-title) {
+  margin-inline: var(--chart-inset);
+}
+
+:is(.future-chart-panel, .overview-chart-panel) :is(.future-chart-fallback, .future-year-details) {
+  padding-inline: var(--chart-inset);
+}
+
+.future-year-table :is(th, td):first-child {
+  padding-inline-start: 0;
+}
+
+.overview-chart-panel .future-year-details {
+  padding-top: 22px;
+}
+
+.overview-composition {
+  grid-template-areas: "growth dividends" "growth-ring dividends-ring";
+}
+
+.overview-composition-group[data-kind="growth"] { grid-area: growth; }
+.overview-composition-group[data-kind="dividends"] { grid-area: dividends; }
+.overview-sector-group[data-kind="growth"] { grid-area: growth-ring; }
+.overview-sector-group[data-kind="dividends"] { grid-area: dividends-ring; }
+
+.dashboard-section-title {
+  margin: 0;
+  color: var(--text);
+  font: 600 13px/1.5 var(--display-font, var(--font));
+  letter-spacing: normal;
+}
+
+.overview-sector-group {
+  --breakdown-width: 360px;
+}
+
+.overview-sector-group > .overview-sector-legend,
+.overview-sector-breakdown {
+  width: min(100%, var(--breakdown-width));
+  margin-inline: auto;
+}
+
+.overview-sector-group > .overview-sector-legend {
+  margin-top: 32px;
+}
+
+.overview-sector-breakdown .overview-breakdown-toggle {
+  margin-left: auto;
+  min-width: 32px;
+}
+
+.overview-sector-breakdown .overview-value-countries {
+  width: min(100%, 240px);
+  margin: 0 auto;
+}
+
+.overview-sector-group .overview-sector-legend {
+  gap: 8px 18px;
+}
+
+.overview-sector-group .overview-sector-legend li {
+  gap: 6px;
+  grid-template-columns: 10px auto auto;
+  justify-content: start;
+}
+
+@media (max-width: 700px) {
+  :is(.future-chart-panel, .overview-chart-panel) {
+    --chart-inset: 13px;
+  }
+
+  .overview-composition {
+    grid-template-areas: "growth" "growth-ring" "dividends" "dividends-ring";
+  }
+
+  .overview-sector-group > .overview-sector-legend,
+  .overview-sector-breakdown {
+    width: min(100%, 240px);
+  }
+}
+
+/* Shared dimensions for dashboard filters and selected buttons. */
+.studio-toggle svg { transform: rotate(-90deg); }
+
+#app .dashboard-toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+#app .dashboard-toggle-group > button,
+#app .dashboard-filter-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  box-shadow: none;
+  font: 500 11px/1.2 var(--font);
+  white-space: nowrap;
+}
+
+#app .dashboard-toggle-group > button:hover,
+#app .dashboard-toggle-group > button[aria-pressed="true"] {
+  background: var(--surface-2);
+  color: var(--accent-copy-blue);
 }

@@ -29,6 +29,9 @@
       if (fields.includes(name)) form.elements.namedItem(name).value = value;
     }
     form.elements.namedItem('currentPassword').value = '';
+    $('project-account-email-status').textContent = account.emailVerified ? 'E-Mail bestätigt' :
+      !account.recoveryAvailable ? 'E-Mail-Versand noch nicht eingerichtet' : account.email ? 'E-Mail noch nicht bestätigt' : '';
+    $('project-account-verify-actions').hidden = !account.recoveryAvailable || !account.email || account.emailVerified;
     if (account.background && account.font) applyAppearance(background, font);
   }
 
@@ -50,6 +53,8 @@
     if (dialog.open) dialog.close();
     $('project-account-details').reset();
     $('project-account-password').reset();
+    $('project-account-email-status').textContent = '';
+    $('project-account-verify-actions').hidden = true;
     availability(null);
     status('');
   }
@@ -67,6 +72,10 @@
   }
 
   async function load(context) {
+    if (context.loading) return;
+    context.loading = true;
+    context.ready = false;
+    availability(context);
     status('Kontodaten werden geladen …');
     try {
       const { account } = await request(context, 'account');
@@ -77,6 +86,7 @@
     } catch (error) {
       if (active === context) status(error.message);
     } finally {
+      context.loading = false;
       if (active === context) availability(context);
     }
   }
@@ -110,16 +120,36 @@
     }
   }
 
+  async function sendVerification() {
+    const context = active;
+    if (!context?.ready || context.busy) return;
+    context.busy = true;
+    availability(context);
+    status('Bestätigungslink wird angefordert …');
+    try {
+      await request(context, 'verify-email', 'POST', {});
+      if (active === context) status('Schau in deinem Postfach nach dem Bestätigungslink.');
+    } catch (error) {
+      if (active === context) status(error.message);
+    } finally {
+      if (active === context) {
+        context.busy = false;
+        availability(context);
+      }
+    }
+  }
+
   function init(onAppearance) {
     applyAppearance = onAppearance;
     const dialog = $('project-account-dialog');
     $('project-account-open').addEventListener('click', () => {
       if (!active) return;
       dialog.showModal();
-      if (!active.ready) load(active);
+      if (!active.busy) load(active);
     });
     $('project-account-details').addEventListener('submit', event => submit(event, false));
     $('project-account-password').addEventListener('submit', event => submit(event, true));
+    $('project-account-verify').addEventListener('click', sendVerification);
     $('project-account-logout').addEventListener('click', () => window.ProjectWorkspaces.logout());
     $('project-account-close').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => {

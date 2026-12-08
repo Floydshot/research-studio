@@ -156,15 +156,35 @@
     </nav>
   </footer>
   <dialog id="landing-login" class="landing-login" aria-labelledby="landing-login-title">
-    <form id="landing-login-form">
+    <form id="landing-login-form" method="post">
       <h2 id="landing-login-title">Welcome Sir</h2>
       <label for="landing-login-username">Benutzername</label>
       <input id="landing-login-username" name="username" autocomplete="username" autocapitalize="none" maxlength="32" required>
       <label for="landing-login-password">Passwort</label>
       <input id="landing-login-password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+      <button id="landing-password-forgot" type="button">Passwort vergessen?</button>
       <p id="landing-login-error" role="alert" hidden></p>
       <div class="landing-login-actions">
         <button id="landing-login-cancel" type="button">Abbrechen</button><button type="submit">Anmelden</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="landing-recovery" class="landing-login" aria-labelledby="landing-recovery-title">
+    <form id="landing-recovery-form" method="post">
+      <h2 id="landing-recovery-title"></h2>
+      <div id="landing-recovery-name" hidden>
+        <label for="landing-recovery-username">Benutzername</label>
+        <input id="landing-recovery-username" name="username" autocomplete="username" autocapitalize="none" maxlength="32">
+      </div>
+      <div id="landing-recovery-new" hidden>
+        <label for="landing-recovery-password">Neues Passwort</label>
+        <input id="landing-recovery-password" name="newPassword" type="password" autocomplete="new-password" minlength="15" maxlength="256">
+        <label for="landing-recovery-repeat">Neues Passwort wiederholen</label>
+        <input id="landing-recovery-repeat" name="repeat" type="password" autocomplete="new-password" minlength="15" maxlength="256">
+      </div>
+      <p id="landing-recovery-status" role="status"></p>
+      <div class="landing-login-actions">
+        <button id="landing-recovery-close" type="button">Schließen</button><button type="submit"></button>
       </div>
     </form>
   </dialog>
@@ -240,6 +260,85 @@
         }
       } finally { submit.disabled = false; }
     });
+
+    const recoveryDialog = document.getElementById('landing-recovery');
+    const recoveryForm = document.getElementById('landing-recovery-form');
+    const recoveryTitle = document.getElementById('landing-recovery-title');
+    const recoveryStatus = document.getElementById('landing-recovery-status');
+    const recoveryName = document.getElementById('landing-recovery-name');
+    const recoveryNew = document.getElementById('landing-recovery-new');
+    const recoverySubmit = recoveryForm.querySelector('[type="submit"]');
+    const {username, newPassword, repeat} = recoveryForm.elements;
+    const recoveryModes = {
+      forgot: {title:'Passwort vergessen', button:'Reset-Link anfordern', route:'request-reset', success:'Falls dein Konto eine bestätigte E-Mail-Adresse hat, erhältst du einen Link.'},
+      verify: {title:'E-Mail bestätigen', button:'E-Mail bestätigen', route:'verify-email', success:'Deine E-Mail-Adresse ist bestätigt.'},
+      reset: {title:'Passwort zurücksetzen', button:'Passwort speichern', route:'reset-password', success:'Dein Passwort wurde geändert. Du kannst dich erneut anmelden.'}
+    };
+    let recoveryMode, recoveryToken;
+
+    function openRecovery(mode, token = '', name = '') {
+      if (loginDialog.open) loginDialog.close();
+      recoveryForm.reset();
+      recoveryMode = recoveryModes[mode];
+      recoveryToken = token;
+      recoveryTitle.textContent = recoveryMode.title;
+      recoverySubmit.textContent = recoveryMode.button;
+      recoverySubmit.hidden = false;
+      recoveryStatus.textContent = '';
+      username.required = mode === 'forgot';
+      newPassword.required = repeat.required = mode === 'reset';
+      recoveryName.hidden = !username.required;
+      recoveryNew.hidden = !newPassword.required;
+      username.value = name;
+      recoveryDialog.showModal();
+    }
+
+    document.getElementById('landing-password-forgot').addEventListener('click', () =>
+      openRecovery('forgot', '', loginForm.elements.namedItem('username').value));
+    document.getElementById('landing-recovery-close').addEventListener('click', () => recoveryDialog.close());
+    recoveryDialog.addEventListener('cancel', event => { if (recoverySubmit.disabled) event.preventDefault(); });
+    recoveryDialog.addEventListener('close', () => {
+      recoveryForm.reset();
+      recoveryToken = '';
+      document.querySelector('.play').focus();
+    });
+    recoveryForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (recoverySubmit.disabled || recoverySubmit.hidden) return;
+      if (newPassword.required && newPassword.value !== repeat.value) {
+        recoveryStatus.textContent = 'Die Passwörter stimmen nicht überein.';
+        repeat.focus();
+        return;
+      }
+      const body = recoveryMode.route === 'request-reset' ? {username:username.value} :
+        {token:recoveryToken, ...(newPassword.required ? {newPassword:newPassword.value} : {})};
+      newPassword.value = repeat.value = '';
+      recoveryStatus.textContent = '';
+      recoverySubmit.disabled = true;
+      const close = document.getElementById('landing-recovery-close');
+      close.disabled = true;
+      try {
+        const response = await fetch('/api/projects/' + recoveryMode.route, {
+          method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Kontoaktion gerade nicht möglich.');
+        recoveryName.hidden = recoveryNew.hidden = recoverySubmit.hidden = true;
+        recoveryToken = '';
+        recoveryStatus.textContent = recoveryMode.success;
+        close.focus();
+      } catch (error) {
+        recoveryStatus.textContent = error.message;
+      } finally {
+        recoverySubmit.disabled = close.disabled = false;
+      }
+    });
+
+    const recoveryLink = /^#(verify|reset)=([a-f0-9]{64})$/.exec(location.hash);
+    if (recoveryLink || location.hash === '#forgot') {
+      history.replaceState(null, '', location.pathname + location.search);
+      openRecovery(recoveryLink?.[1] || 'forgot', recoveryLink?.[2]);
+    }
   </script>
 </body>
 </html>

@@ -38,17 +38,21 @@
     } catch (_) {}
   }
 
-  // Share one close control across the dashboard, landing page, and purchase charts.
-  function addDialogClose(dialog) {
+  function requestDialogClose(dialog) {
+    if (typeof dialog.requestClose === 'function') dialog.requestClose();
+    else if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close();
+  }
+
+  const nativeLightDismiss = 'closedBy' in HTMLDialogElement.prototype;
+
+  function configureDialog(dialog) {
+    if (nativeLightDismiss) dialog.setAttribute('closedby', 'any');
     if (dialog.querySelector(':scope > .popup-close, #purchase-history-close')) return;
     let button = dialog.querySelector('#project-account-close, #section-info-close');
     if (!button) {
       button = document.createElement('button');
       button.type = 'button';
-      button.addEventListener('click', () => {
-        if (typeof dialog.requestClose === 'function') dialog.requestClose();
-        else if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close();
-      });
+      button.addEventListener('click', () => requestDialogClose(dialog));
     }
     button.classList.add('popup-close');
     button.setAttribute('aria-label', 'Schließen');
@@ -57,13 +61,33 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('dialog').forEach(addDialogClose);
+    document.querySelectorAll('dialog').forEach(configureDialog);
     new MutationObserver(records => {
       for (const {target} of records) {
-        if (target instanceof HTMLDialogElement && target.open) addDialogClose(target);
+        if (target instanceof HTMLDialogElement && target.open) configureDialog(target);
       }
     }).observe(document.body, {subtree:true, attributes:true, attributeFilter:['open']});
   });
+
+  if (!nativeLightDismiss) {
+    let backdropPress = null;
+    function backdropDialog(event) {
+      const dialog = event.target;
+      if (!(dialog instanceof HTMLDialogElement) || !dialog.open) return null;
+      const {left, top, right, bottom} = dialog.getBoundingClientRect();
+      return event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom
+        ? dialog : null;
+    }
+    document.addEventListener('pointerdown', event => {
+      backdropPress = event.isPrimary && event.button === 0 ? backdropDialog(event) : null;
+    }, true);
+    document.addEventListener('pointercancel', () => { backdropPress = null; }, true);
+    document.addEventListener('click', event => {
+      const dialog = backdropPress;
+      backdropPress = null;
+      if (dialog && event.detail > 0 && backdropDialog(event) === dialog) requestDialogClose(dialog);
+    }, true);
+  }
 
   window.ResearchStudioAppearance = {apply, restore, save};
 })();

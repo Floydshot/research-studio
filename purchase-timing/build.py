@@ -97,7 +97,8 @@ def main():
         "MARKET_DATA": script_json("market-data", model),
         "BUY_DATA": script_json("buy-data", args.trades.read_text(encoding="utf-8") if args.trades else ""),
         "CHART_JS": "<script>" + (ROOT / "vendor/chart.umd.min.js").read_text(encoding="utf-8") + "</script>",
-        "TIMING_JS": "<script>" + (ROOT / "purchase-timing/history.js").read_text(encoding="utf-8") + "</script>",
+        "TIMING_JS": "<script>" + (ROOT / "client/purchase-trades.js").read_text(encoding="utf-8") + "</script>"
+                     + "<script>" + (ROOT / "purchase-timing/history.js").read_text(encoding="utf-8") + "</script>",
     }
     for key, content in bundle.items():
         template = template.replace(f"<!-- {key} -->", content)
