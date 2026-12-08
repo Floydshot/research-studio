@@ -608,6 +608,7 @@ body[data-studio="research"] #cards:not(:empty) + #empty[hidden] + #research-ret
   color: var(--accent-copy-blue);
 }
 .dividend-calendar {
+  --dividend-calendar-rule: rgb(255 255 255 / 45%);
   margin-top: var(--studio-section-gap, 32px);
   padding: clamp(14px, 2.2vw, 28px);
   background: var(--surface);
@@ -635,14 +636,18 @@ body[data-studio="research"] #cards:not(:empty) + #empty[hidden] + #research-ret
 }
 .dividend-calendar-quarter-head {
   padding-bottom: 10px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--dividend-calendar-rule);
   font-size: clamp(17px, 1.65vw, 22px);
 }
 .dividend-calendar-quarter-head h3 { font: inherit; font-weight: 650; }
 .dividend-calendar-month { margin-top: 18px; }
-.dividend-calendar-month-head { font-size: 13px; }
+.dividend-calendar-month-head {
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--dividend-calendar-rule);
+  font-size: 13px;
+}
 .dividend-calendar-month-head h4 { font-size: inherit; font-weight: 650; }
-.dividend-calendar-payments { padding: 0; margin: 6px 0 0; list-style: none; }
+.dividend-calendar-payments { padding: 0; margin: 0; list-style: none; }
 .dividend-calendar-payment {
   display: grid;
   grid-template-columns: 21px minmax(0, 1fr) auto auto;
@@ -650,6 +655,7 @@ body[data-studio="research"] #cards:not(:empty) + #empty[hidden] + #research-ret
   gap: 6px;
   min-height: 31px;
   padding-block: 3px;
+  border-bottom: 1px solid var(--dividend-calendar-rule);
   font-size: 12px;
   line-height: 1.25;
 }

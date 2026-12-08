@@ -3254,7 +3254,7 @@ const PortfolioInput = (() => {
       const header = el('header','dividend-calendar-header');
       header.append(el('h2','dashboard-section-title','Ausschüttungskalender netto'),
         el('strong','dividend-calendar-total',combined.error || calendar.unavailable.length && !calendar.total ? '—' : futureMoney(calendar.total,false)));
-      root.append(header,el('p','dividend-calendar-basis','Aktueller Bestand · Ausschüttungen der letzten 12 Monate nach Ex-Tag · vor Wiederanlage'));
+      root.append(header);
       if (combined.error) {
         root.append(el('p','dividend-calendar-basis',combined.error));
         return;
