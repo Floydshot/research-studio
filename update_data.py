@@ -39,7 +39,7 @@ from urllib.parse import quote, urljoin, urlparse
 from zoneinfo import ZoneInfo
 from refresh_repair import repair_incomplete_stocks
 from history_corrections import (
-    apply_history_corrections, repair_yahoo_previous_close, yahoo_previous_close_gap,
+    apply_history_corrections, repair_yahoo_dated_close, repair_yahoo_previous_close, yahoo_previous_close_gap,
 )
 from reserve_income_etfs import RESERVE_INCOME_ETF_REFERENCES
 
@@ -8027,6 +8027,20 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int,
                 isin="SG1L01001701" if ticker == "D05.SI" else None,
                 auto_adjust=False, retrieved_at=iso_now())
             correction_time = iso_now()
+
+            def yahoo_dated_history(start, end):
+                dated = yf.Ticker(ticker)
+                bars = dated.history(start=start, end=end, interval="1d", auto_adjust=False,
+                                     actions=True, keepna=True, timeout=8)
+                return bars, dated.get_history_metadata()
+
+            try:
+                long_history, dated_repairs = repair_yahoo_dated_close(
+                    long_history, ticker, history_metadata=metadata,
+                    retrieved_at=correction_time, fetch_day=yahoo_dated_history)
+                price_corrections.extend(dated_repairs)
+            except Exception as exc:
+                pipe.send(dict(warnings=[f"Yahoo-Tagesabruf: {type(exc).__name__}: {str(exc)[:160]}"]))
             if prior_quote and return_info.get("currency") == prior_quote["currency"] and yahoo_previous_close_gap(
                     long_history, ticker, history_metadata=metadata,
                     prior_quote=prior_quote, retrieved_at=correction_time):
@@ -8114,6 +8128,11 @@ def attach_history_corrections(series: dict[str, Any], corrections: list[dict[st
                     " DBS: fehlender Yahoo-Schlusskurs vom 23.11.2026 durch den belegten "
                     "SGX-Schlusskurs von 65,76 SGD ersetzt; fünf benachbarte Kurse bestätigen "
                     "die gleiche Aktienbasis. Quelle: " + correction["source_url"])
+            elif correction.get("verification") == "dated_daily_bar":
+                series["method"] += (
+                    f" Schlusskurs vom {correction['date']} durch den datierten Yahoo-Tagesabruf "
+                    "und das zeitgestempelte reguläre Kursfeld derselben Notierung bestätigt. Quelle: "
+                    + correction["source_url"])
             elif correction["provider"] == "Yahoo Finance":
                 series["method"] += (
                     f" Schlusskurs vom {correction['date']} über die Yahoo-Vortagesschlussfelder "
