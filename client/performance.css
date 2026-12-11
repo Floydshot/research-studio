@@ -474,6 +474,10 @@ button.performance-rating { border: 0; cursor: pointer; }
 
 @media (max-width: 700px) {
   #app { --position-card-height: 232px; --position-card-inset: 12px; }
+  #app #performance-metrics {
+    flex-direction: column;
+    align-items: stretch;
+  }
   .performance-readout { flex-wrap: wrap; column-gap: 7px; row-gap: 3px; }
   .shopping-card-head { gap: 4px; }
 }
