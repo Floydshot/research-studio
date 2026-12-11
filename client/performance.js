@@ -296,10 +296,17 @@
     }
   }
 
-  function showPoint(point) {
+  function showPoint(point, portfolioPoint=point) {
     const target=$('performance-amount');
     const readout=selected ? selectedReadout : point;
-    target.textContent=signedMoney(readout?.gain);
+    const gain=readout?.gain;
+    target.textContent=signedMoney(gain);
+    target.dataset.sign=!selected && Math.abs(gain)>=.5 ? (gain<0 ? 'negative' : 'positive') : '';
+    if(!selected) {
+      const portfolioValue=$('performance-total-value');
+      portfolioValue.textContent=money(portfolioPoint?.value);
+      portfolioValue.title=portfolioPoint ? 'Kursstand · '+dateText(portfolioPoint.date) : '';
+    }
     const rate=readout?.returnRate;
     $('performance-percent').textContent=rate==null ? '' : percent.format(rate);
     $('performance-percent').dataset.sign=rate<0 ? 'negative' : rate>0 ? 'positive' : '';
@@ -350,7 +357,7 @@
     ctx.restore();
   }
 
-  function draw(rows,history,current) {
+  function draw(rows,history,current,portfolioClose) {
     chart?.destroy();
     chart=null;
     pinned=null;
@@ -362,7 +369,8 @@
       : !window.Chart ? 'Graph konnte nicht geladen werden.'
       : selected ? 'Für diesen Zeitraum ist keine Kurshistorie verfügbar.'
       : 'Für den Depotgraphen werden erfasste Käufe mit Kurshistorie benötigt.';
-    showPoint(rows.at(-1));
+    const closing=rows.at(-1);
+    showPoint(closing, closing ?? portfolioClose);
     const overlays=extraLines(rows,current);
     if(canvas.hidden) return;
     const colors=getComputedStyle(document.documentElement);
@@ -405,23 +413,19 @@
       events:touchChart() ? ['click'] : ['mousemove','mouseout','click'],
       layout:{autoPadding:false,padding:{top:tickSize+6}},
       interaction:{mode:'nearest',axis:'x',intersect:false},
-      onHover(_event,items,instance){
+      onHover(event,items,instance){
+        if(touchChart() || event.native?.pointerType==='touch') return;
+        pinned=null;
         const hit=items[0];
         if(hit) showPoint(instance.data.datasets[hit.datasetIndex].data[hit.index].point);
       },
-      onClick(event,items,instance){
+      onClick(event,_items,instance){
         const markers=instance.getElementsAtEventForMode(event,'point',{intersect:true},false);
         const marker=markers.find(hit=>hit.datasetIndex===1);
         if(marker) {
           const buy=dots[marker.index];
           openBuy(buy.trade,dots.filter(dot=>dot.session===buy.session).map(dot=>dot.trade));
-          return;
         }
-        if(touchChart() || event.native?.pointerType==='touch') return;
-        const hit=items[0];
-        const point=hit && instance.data.datasets[hit.datasetIndex].data[hit.index].point;
-        pinned=pinned===point ? null : point;
-        showPoint(pinned ?? rows.at(-1));
       },
       scales:{
         x:{type:'linear',min:lines.length>1 ? lines[0].x : undefined,max:lines.length>1 ? lines.at(-1).x : undefined,
@@ -816,9 +820,6 @@
     const tracked=positions.filter(item=>item.ledger);
     const portfolioLedger=model.combinedLedger(tracked.map(item=>item.ledger));
     const portfolioClose=portfolioLedger.at(-1);
-    const portfolioValue=$('performance-total-value');
-    portfolioValue.textContent=money(portfolioClose?.value);
-    portfolioValue.title=portfolioClose ? 'Kursstand · '+dateText(portfolioClose.date) : '';
     $('performance-portfolio-value').hidden=Boolean(current) || !portfolioClose;
     const ledger=current ? current.quotes : portfolioLedger;
     $('performance-migration-note').hidden=pending || !privateProject(context.project) || positions.some(item=>item.trades.length);
@@ -846,7 +847,7 @@
     const closing=chartRows.at(-1);
     selectedReadout = current?.ledger ? model.performanceWindow(current.ledger,range).at(-1)
       : closing ? {...closing,perShare:true} : null;
-    draw(chartRows,current?historical:[],current);
+    draw(chartRows,current?historical:[],current,portfolioClose);
     const cards=positions.map(item=>positionMetrics(item,portfolioClose?.date));
     $('performance-cards').replaceChildren(...model.sortPositions(cards,cardSort).map(positionCard));
     renderPurchases(historical);

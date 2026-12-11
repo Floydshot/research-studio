@@ -58,7 +58,7 @@ body[data-studio="performance"] #summary { display: none; }
 #performance-total-value { font-weight: 600; }
 
 #performance-portfolio-value:not([hidden]) + .performance-figures {
-  --performance-return-size: clamp(18px, 2.4vw, 27px);
+  --performance-return-size: clamp(16px, 2vw, 23px);
 }
 
 .performance-figures {
@@ -96,9 +96,9 @@ body[data-studio="performance"] #summary { display: none; }
 }
 #performance-add-purchase { margin: 8px 0; }
 
-#performance-panel #performance-percent[data-sign="positive"],
+#performance-panel :is(#performance-amount, #performance-percent)[data-sign="positive"],
 .performance-card .metric-value[data-sign="positive"] { color: var(--performance-positive); }
-#performance-panel #performance-percent[data-sign="negative"],
+#performance-panel :is(#performance-amount, #performance-percent)[data-sign="negative"],
 .performance-card .metric-value[data-sign="negative"] { color: var(--performance-negative); }
 
 .performance-note {
