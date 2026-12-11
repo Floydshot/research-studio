@@ -444,7 +444,7 @@
           gradient.addColorStop(1,accent+'02');
           return gradient;
         },
-        fill:'origin',pointRadius:lines.length===1 ? 3 : 0,pointHoverRadius:4,pointHitRadius:14},
+        fill:'origin',pointRadius:lines.length===1 ? 3 : 0,pointHoverRadius:touchChart() ? 0 : 4,pointHitRadius:14},
       {type:'scatter',label:'Käufe',data:dots,pointRadius:ctx=>4+4*Math.sqrt((ctx.raw?.trade.amount||0)/(maxAmount||1)),
         pointHoverRadius:8,pointHitRadius:7,pointBackgroundColor:ctx=>purchases.ratings[keys.includes(ctx.raw?.trade.key)?ctx.raw.trade.key:'missing'].color,
         pointBorderColor:foreground,pointBorderWidth:1,order:-1},
@@ -475,7 +475,7 @@
         x:{type:'linear',min:bounds?.min ?? (lines.length>1 ? lines[0].x : undefined),max:bounds?.max ?? (lines.length>1 ? lines.at(-1).x : undefined),
           afterBuildTicks(scale) {
             if(bounds) {
-              const offsets=range==='1d' ? [0,.5,1] : [0,2/7,4/7,6/7,1];
+              const offsets=range==='1d' ? [0,.5,1] : [0,2/7,4/7,1];
               scale.ticks=offsets.map(fraction=>({value:Math.round(bounds.min+fraction*(bounds.max-bounds.min))}));
             } else if(lines.length<=2) scale.ticks=lines.map(point=>({value:point.x}));
           },
