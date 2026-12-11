@@ -835,6 +835,7 @@
     }
     logo.hidden=!current;
     $('performance-add-purchase').hidden=!current;
+    $('performance-chart-period').textContent=model.periods.find(([key])=>key===range)[1];
     options($('performance-periods'),model.periods,range,'Zeitraum Graph',value=>{range=value;paint();});
     const metrics=$('performance-metrics');
     metrics.hidden=Boolean(current);

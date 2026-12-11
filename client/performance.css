@@ -57,11 +57,19 @@ body[data-studio="performance"] #summary { display: none; }
 
 .performance-figures {
   display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
   align-items: baseline;
-  gap: 8px;
+  gap: 4px 8px;
   white-space: nowrap;
   font-family: "Source Sans 3", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
+}
+
+#performance-chart-period {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 400;
 }
 
 #performance-focus {
