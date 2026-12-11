@@ -113,6 +113,10 @@ body[data-studio="performance"] #summary { display: none; }
   margin: 12px 0 0;
 }
 
+#performance-chart {
+  touch-action: pan-y pinch-zoom;
+}
+
 #performance-chart:focus {
   outline: none;
 }
@@ -532,9 +536,6 @@ button.performance-rating { border: 0; cursor: pointer; }
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;
-  }
-  #performance-chart {
-    touch-action: pan-y pinch-zoom;
   }
 }
 
