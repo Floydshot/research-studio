@@ -33,6 +33,13 @@ body[data-studio="performance"] #summary { display: none; }
   gap: 12px 20px;
 }
 
+.performance-graph-filters {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  min-width: 0;
+}
+
 .performance-controls {
   display: flex;
   align-items: center;
@@ -511,6 +518,10 @@ button.performance-rating { border: 0; cursor: pointer; }
     overflow-wrap: normal;
   }
   .performance-readout { flex-wrap: wrap; column-gap: 7px; row-gap: 3px; }
+  #app #performance-metrics {
+    flex-direction: column;
+    align-items: stretch;
+  }
   .shopping-card-head { gap: 4px; }
 }
 
