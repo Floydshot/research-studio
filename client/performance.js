@@ -168,7 +168,7 @@
   const model = window.TreehousePerformanceModel;
   const purchases = window.TreehousePurchases;
   let section, context, positions = [], selected = '', chart, request = 0, pending = false;
-  let range = 'max', cardRange = 'max', cardSort = 'positionValue', metric = 'gain', pinned = null;
+  let range = 'max', cardRange = 'max', cardSort = 'positionValue', pinned = null;
   let focusedBuy = null, availableBuys = [], entry = null, selectedReadout = null;
   let purchaseHistories = null, purchaseSyncFailed = false;
 
@@ -182,7 +182,6 @@
     selectedReadout=null;
     range=cardRange='max';
     cardSort='positionValue';
-    metric='gain';
     pinned=null;
     enabledLayers.clear();
     pending=false;
@@ -195,6 +194,9 @@
     $('performance-focus').hidden=true;
     $('performance-buy-dialog').close();
     $('performance-entry-dialog').close();
+    $('performance-portfolio-value').hidden=true;
+    $('performance-total-value').textContent='—';
+    $('performance-total-value').removeAttribute('title');
     $('performance-amount').textContent='—';
     $('performance-percent').textContent='';
   }
@@ -297,7 +299,7 @@
   function showPoint(point) {
     const target=$('performance-amount');
     const readout=selected ? selectedReadout : point;
-    target.textContent=!selected && metric==='value' ? money(readout?.value) : signedMoney(readout?.gain);
+    target.textContent=signedMoney(readout?.gain);
     const rate=readout?.returnRate;
     $('performance-percent').textContent=rate==null ? '' : percent.format(rate);
     $('performance-percent').dataset.sign=rate<0 ? 'negative' : rate>0 ? 'positive' : '';
@@ -370,8 +372,7 @@
     const tickSize=mobileChart.matches ? 10 : 12;
     const keys=Object.keys(purchases.ratings);
     const indexed=new Map(rows.map(point=>[point.date,point]));
-    const asValue=Boolean(current) || metric==='value';
-    const lines=rows.map(point=>({x:Date.parse(point.date),y:asValue?point.value:point.gain,point}));
+    const lines=rows.map(point=>({x:Date.parse(point.date),y:current?point.value:point.gain,point}));
     const buys=history.filter(trade=>trade.date>=rows[0].date && trade.date<=rows.at(-1).date)
       .map(trade=>({trade,point:indexed.get(trade.date) ?? rows.find(point=>point.date>trade.date)}))
       .filter(buy=>buy.point);
@@ -382,7 +383,7 @@
     });
     const dateStyle=rows.length>75 ? months : compact;
     chart=new Chart(canvas,{type:'line',data:{datasets:[
-      {label:current?'Aktienkurs':asValue?'Portfoliowert':'Gesamtrendite',data:lines,borderColor:accent,borderWidth:2,
+      {label:current?'Aktienkurs':'Gesamtrendite',data:lines,borderColor:accent,borderWidth:2,
         backgroundColor:ctx=>{
           if(!ctx.chart.chartArea) return 'transparent';
           const {top,bottom}=ctx.chart.chartArea;
@@ -814,6 +815,11 @@
     const current=positions.find(item=>item.stock.ticker===selected);
     const tracked=positions.filter(item=>item.ledger);
     const portfolioLedger=model.combinedLedger(tracked.map(item=>item.ledger));
+    const portfolioClose=portfolioLedger.at(-1);
+    const portfolioValue=$('performance-total-value');
+    portfolioValue.textContent=money(portfolioClose?.value);
+    portfolioValue.title=portfolioClose ? 'Kursstand · '+dateText(portfolioClose.date) : '';
+    $('performance-portfolio-value').hidden=Boolean(current) || !portfolioClose;
     const ledger=current ? current.quotes : portfolioLedger;
     $('performance-migration-note').hidden=pending || !privateProject(context.project) || positions.some(item=>item.trades.length);
     const historical=(current ? [current] : positions).flatMap(item=>item.trades.map(trade=>({...trade,stockName:item.stock.name,ticker:item.stock.ticker})))
@@ -832,13 +838,6 @@
     }
     logo.hidden=!current;
     $('performance-add-purchase').hidden=!current;
-    const metrics=$('performance-metrics');
-    metrics.hidden=Boolean(current);
-    if(!current) {
-      options(metrics,[['gain','Gesamtrendite'],['value','Portfoliowert']],metric,'Kennzahl Graph',value=>{metric=value;paint();});
-      metrics.children[0].title='Kursgewinn der erfassten Käufe in EUR. Gebühren im Kaufbetrag gehen ein. Cash, Verkäufe und Ausschüttungen werden separat beim Broker geführt.';
-      metrics.children[1].title='Wert der erfassten Wertpapiere in EUR zum letzten gemeinsamen Kursdatum.';
-    }
     options($('performance-periods'),model.periods,range,'Zeitraum Graph',value=>{range=value;paint();});
     options($('performance-card-periods'),model.periods,cardRange,'Zeitraum Positionen',value=>{cardRange=value;paint();});
     options($('performance-card-sort'),[['positionValue','Größe'],['growth','Rendite'],['cagr','CAGR']],cardSort,
@@ -848,7 +847,7 @@
     selectedReadout = current?.ledger ? model.performanceWindow(current.ledger,range).at(-1)
       : closing ? {...closing,perShare:true} : null;
     draw(chartRows,current?historical:[],current);
-    const cards=positions.map(item=>positionMetrics(item,portfolioLedger.at(-1)?.date));
+    const cards=positions.map(item=>positionMetrics(item,portfolioClose?.date));
     $('performance-cards').replaceChildren(...model.sortPositions(cards,cardSort).map(positionCard));
     renderPurchases(historical);
     renderRatings(historical);
