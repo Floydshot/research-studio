@@ -40,12 +40,6 @@ body[data-studio="performance"] #summary { display: none; }
   min-width: 0;
 }
 
-.performance-graph-head .performance-controls {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-}
-
 .performance-readout {
   display: flex;
   flex-wrap: wrap;
@@ -64,12 +58,6 @@ body[data-studio="performance"] #summary { display: none; }
   white-space: nowrap;
   font-family: "Source Sans 3", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
-}
-
-#performance-chart-period {
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 400;
 }
 
 #performance-focus {
@@ -98,9 +86,9 @@ body[data-studio="performance"] #summary { display: none; }
 }
 #performance-add-purchase { margin: 8px 0; }
 
-#performance-panel :is(#performance-amount, #performance-percent)[data-sign="positive"],
+#performance-panel #performance-percent[data-sign="positive"],
 .performance-card .metric-value[data-sign="positive"] { color: var(--performance-positive); }
-#performance-panel :is(#performance-amount, #performance-percent)[data-sign="negative"],
+#performance-panel #performance-percent[data-sign="negative"],
 .performance-card .metric-value[data-sign="negative"] { color: var(--performance-negative); }
 
 .performance-note {
@@ -521,10 +509,6 @@ button.performance-rating { border: 0; cursor: pointer; }
     letter-spacing: -.025em;
     white-space: nowrap;
     overflow-wrap: normal;
-  }
-  #app #performance-metrics {
-    flex-direction: column;
-    align-items: stretch;
   }
   .performance-readout { flex-wrap: wrap; column-gap: 7px; row-gap: 3px; }
   .shopping-card-head { gap: 4px; }
