@@ -56,7 +56,7 @@ const fx = eurMarket.rates(null,confirmedFx);
 const mark = eurMarket.quote(freshQuote,fx);
 const updated=model.withLatestQuote(bundled,freshQuote,mark);
 assert.equal(bundled.rows.length,1);
-assert.deepEqual(updated.rows.at(-1),{date:'2026-12-04',close:mark.value,fx:1.08});
+assert.deepEqual(updated.rows.at(-1),{date:'2026-12-04',close:mark.value,fx:1.08,observedAt:Date.parse(freshQuote.as_of)});
 assert.ok(Math.abs(mark.value-240)<1e-10);
 const oneDay=model.performanceWindow(updated.rows.map(({date,close})=>({date,value:close,spent:0})),'1d',true);
 assert.ok(Math.abs(oneDay.at(-1).gain+10)<1e-10);
@@ -75,6 +75,31 @@ assert.equal(bridged.rows[1].date,'2026-12-04');
 assert.ok(Math.abs(bridged.rows[1].close-240)<1e-10);
 assert.equal(bridged.rows.at(-1).date,'2026-12-07');
 assert.equal(model.withLatestQuote(bundled,intradayStock,monday,()=>null).rows.length,2);
+
+const recentClose = (date, value) => [date,value,date+'T21:00:00Z'];
+const currentStock = {...freshQuote,ticker:'TEST',currency:'EUR',as_of:'2026-12-11T15:00:00Z',
+  price_returns:{source_status:'live',currency:'EUR',as_of:'2026-12-10',recent_closes:[
+    recentClose('2026-12-03',100), recentClose('2026-12-04',110), recentClose('2026-12-07',105),
+    recentClose('2026-12-08',108), recentClose('2026-12-09',112), recentClose('2026-12-10',120)
+  ]}};
+const recentMarket=model.withLatestQuote(bundled,currentStock,{date:'2026-12-11',value:125,fx:{rate:1}},()=>({rate:1}));
+const recentLedger=recentMarket.rows.map(row=>({date:row.date,value:row.close,observedAt:row.observedAt,spent:0}));
+const now=Date.parse('2026-12-11T15:15:00Z');
+const week=model.performanceWindow(recentLedger,'1w',true,now);
+assert.deepEqual(week.map(row=>row.date),['2026-12-04','2026-12-07','2026-12-08','2026-12-09','2026-12-10','2026-12-11']);
+assert.equal(week.at(-1).gain,15);
+assert.deepEqual(model.performanceBounds('1w',now),{min:Date.parse('2026-12-04'),max:Date.parse('2026-12-11')});
+const day=model.performanceWindow(recentLedger,'1d',true,now);
+assert.deepEqual(day.map(row=>row.date),['2026-12-10','2026-12-11']);
+assert.equal(day.at(-1).gain,5);
+assert.equal(day.at(-1).xTime,Date.parse(currentStock.as_of));
+const afterClose=Date.parse('2026-12-11T22:00:00Z');
+const afterCloseDay=model.performanceWindow(recentLedger,'1d',true,afterClose);
+assert.equal(afterCloseDay[0].xTime,model.performanceBounds('1d',afterClose).min);
+assert.equal(afterCloseDay[0].observedAt,Date.parse('2026-12-10T21:00:00Z'));
+assert.equal(afterCloseDay.at(-1).gain,5);
+assert.deepEqual(model.performanceWindow(recentLedger,'1d',true,Date.parse('2026-12-13T15:15:00Z')),[]);
+assert.equal(model.withLatestQuote(null,currentStock,{date:'2026-12-11',value:125,fx:{rate:1}},()=>({rate:1})).rows.length,7);
 
 const ecbHistory={currencies:['USD'],rows:[['2024-12-31',1.25],['2025-12-31',1.10],['2026-12-31',1]]};
 const historyFx=eurMarket.rates(ecbHistory);

@@ -24,10 +24,13 @@
   const touchChart = () => mobileChart.matches || touchInput.matches;
   const calendar = new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeZone:'UTC'});
   const compact = new Intl.DateTimeFormat('de-DE',{day:'numeric',month:'short',timeZone:'UTC'});
+  const intraday = new Intl.DateTimeFormat('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Berlin'});
   const months = new Intl.DateTimeFormat('de-DE',{month:'short',year:'2-digit',timeZone:'UTC'});
   const money = value => Number.isFinite(value) ? amount.format(Math.abs(value)<.5 ? 0 : value) : '—';
   const signedMoney = value => Number.isFinite(value) ? signedAmount.format(Math.abs(value)<.5 ? 0 : value) : '—';
   const dateText = day => calendar.format(new Date(day+'T00:00:00Z'));
+  const xTime = point => point.xTime ?? Date.parse(point.date);
+  const pointDate = point => range==='1d' && point.observedAt ? intraday.format(point.observedAt) : dateText(point.date);
   const $ = id => document.getElementById(id);
   const el = (tag,className,text) => {
     const node = document.createElement(tag);
@@ -161,7 +164,7 @@
     try { trades = purchases.reviewTrades(history.buys,market || {rows:[]},history.ratings); }
     catch { damaged=true; }
     const ledger=model.ledger(market,trades);
-    const quotes=market?.rows.map(row=>({date:row.date,value:row.close,spent:0})) || [];
+    const quotes=market?.rows.map(({date,close,observedAt})=>({date,value:close,spent:0,observedAt})) || [];
     return {stock,market,trades,ledger,quotes,damaged,cagr:model.purchaseCagr(trades,ledger?.at(-1))};
   }
 
@@ -259,11 +262,11 @@
       const {point}=chart.data.datasets[hit.datasetIndex].data[hit.index];
       suppressScrubClick=true;
       showPoint(point);
-      marker.style.setProperty('--scrub-x',chart.scales.x.getPixelForValue(Date.parse(point.date))+'px');
+      marker.style.setProperty('--scrub-x',chart.scales.x.getPixelForValue(xTime(point))+'px');
       marker.style.setProperty('--scrub-top',chart.chartArea.top+'px');
       marker.style.setProperty('--scrub-height',chart.chartArea.height+'px');
       markerDate.dateTime=point.date;
-      markerDate.textContent=dateText(point.date);
+      markerDate.textContent=pointDate(point);
       marker.hidden=false;
     });
     const finishScrub=event=>{
@@ -344,12 +347,12 @@
     if(!selected) {
       const portfolioValue=$('performance-total-value');
       portfolioValue.textContent=money(portfolioPoint?.value);
-      portfolioValue.title=portfolioPoint ? 'Kursstand · '+dateText(portfolioPoint.date) : '';
+      portfolioValue.title=portfolioPoint ? 'Kursstand · '+pointDate(portfolioPoint) : '';
     }
     const rate=readout?.returnRate;
     $('performance-percent').textContent=rate==null ? '' : percent.format(rate);
     $('performance-percent').dataset.sign=rate<0 ? 'negative' : rate>0 ? 'positive' : '';
-    target.title=readout ? (readout.perShare ? 'Je Aktie · ' : '')+dateText(readout.date) : '';
+    target.title=readout ? (readout.perShare ? 'Je Aktie · ' : '')+pointDate(readout) : '';
   }
 
   function extraLines(rows,current) {
@@ -361,7 +364,7 @@
     for(const control of controls.querySelectorAll('button')) {
       const key=control.dataset.layer, layer=layers[key];
       const data=(current.market?.rows ?? []).filter(row=>dates.has(row.date)).map(row=>({
-        x:Date.parse(row.date),y:row[key] ?? null,point:dates.get(row.date),detail:row
+        x:xTime(dates.get(row.date)),y:row[key] ?? null,point:dates.get(row.date),detail:row
       }));
       const available=data.some(row=>Number.isFinite(row.y));
       control.disabled=!available;
@@ -396,7 +399,7 @@
     ctx.restore();
   }
 
-  function draw(rows,history,current,portfolioClose) {
+  function draw(rows,history,current,portfolioClose,bounds) {
     chart?.destroy();
     chart=null;
     pinned=null;
@@ -407,6 +410,7 @@
     $('performance-sync-status').hidden=!purchaseSyncFailed;
     $('performance-chart-empty').textContent=pending ? 'Kurshistorien werden geladen …'
       : !window.Chart ? 'Graph konnte nicht geladen werden.'
+      : range==='1d' && (current?.quotes.length || portfolioClose) ? 'Für die letzten 24 Stunden fehlt ein vergleichbarer Kurs.'
       : selected ? 'Für diesen Zeitraum ist keine Kurshistorie verfügbar.'
       : 'Für den Depotgraphen werden erfasste Käufe mit Kurshistorie benötigt.';
     const closing=rows.at(-1);
@@ -420,16 +424,16 @@
     const tickSize=mobileChart.matches ? 10 : 12;
     const keys=Object.keys(purchases.ratings);
     const indexed=new Map(rows.map(point=>[point.date,point]));
-    const lines=rows.map(point=>({x:Date.parse(point.date),y:current?point.value:point.gain,point}));
+    const lines=rows.map(point=>({x:xTime(point),y:current?point.value:point.gain,point}));
     const buys=history.filter(trade=>trade.date>=rows[0].date && trade.date<=rows.at(-1).date)
       .map(trade=>({trade,point:indexed.get(trade.date) ?? rows.find(point=>point.date>trade.date)}))
       .filter(buy=>buy.point);
     const maxAmount=buys.reduce((max,{trade})=>Math.max(max,trade.amount),0);
     const dots=buys.map(({trade,point})=>{
       const y=trade.chartPrice>0 ? trade.chartPrice : point.value;
-      return {x:Date.parse(trade.date),session:point.date,y,point,trade};
+      return {x:range==='1d'?xTime(point):Date.parse(trade.date),session:point.date,y,point,trade};
     });
-    const dateStyle=rows.length>75 ? months : compact;
+    const dateStyle=range==='1d' ? intraday : rows.length>75 ? months : compact;
     chart=new Chart(canvas,{type:'line',data:{datasets:[
       {label:current?'Aktienkurs':'Gesamtrendite',data:lines,borderColor:accent,borderWidth:2,
         backgroundColor:ctx=>{
@@ -468,9 +472,12 @@
         }
       },
       scales:{
-        x:{type:'linear',min:lines.length>1 ? lines[0].x : undefined,max:lines.length>1 ? lines.at(-1).x : undefined,
+        x:{type:'linear',min:bounds?.min ?? (lines.length>1 ? lines[0].x : undefined),max:bounds?.max ?? (lines.length>1 ? lines.at(-1).x : undefined),
           afterBuildTicks(scale) {
-            if(lines.length<=2) scale.ticks=lines.map(point=>({value:point.x}));
+            if(bounds) {
+              const offsets=range==='1d' ? [0,.5,1] : [0,2/7,4/7,6/7,1];
+              scale.ticks=offsets.map(fraction=>({value:Math.round(bounds.min+fraction*(bounds.max-bounds.min))}));
+            } else if(lines.length<=2) scale.ticks=lines.map(point=>({value:point.x}));
           },
           ticks:{maxTicksLimit:7,align:'inner',font:{size:tickSize},
             color:foreground,callback:value=>dateStyle.format(value)},grid:{display:false}},
@@ -480,7 +487,7 @@
       },
       plugins:{legend:{display:false},tooltip:{enabled:!touchChart(),displayColors:false,mode:'nearest',axis:'x',intersect:false,
         callbacks:{
-          title:items=>items[0] ? dateText(items[0].raw.trade?.date ?? items[0].raw.point.date) : '',
+          title:items=>items[0] ? (items[0].raw.trade ? dateText(items[0].raw.trade.date) : pointDate(items[0].raw.point)) : '',
           label:item=>{
             const {raw,dataset}=item;
             if(raw.trade) return 'Kauf '+execution.format(raw.trade.amount)+' · '+purchases.ratings[raw.trade.key].label;
@@ -491,14 +498,14 @@
     }});
   }
 
-  function positionMetrics(item,through) {
+  function positionMetrics(item,through,now) {
     const returns=context.marketReturns(item.stock);
     const valuationRows=item.ledger || item.quotes;
     const aligned=through && valuationRows.at(-1)?.date>through ? valuationRows.filter(row=>row.date<=through) : valuationRows;
     const latest=aligned.at(-1);
-    const rows=model.performanceWindow(item.ledger || cardRange!=='max' ? aligned : [],cardRange,!item.ledger);
+    const rows=model.performanceWindow(item.ledger || cardRange!=='max' ? aligned : [],cardRange,!item.ledger,now);
     const point=rows.at(-1);
-    const fallback=cardRange==='max' || point || returns?.source_status!=='live' || returns.currency!=='EUR'
+    const fallback=cardRange==='max' || model.performanceBounds(cardRange,now) || point || returns?.source_status!=='live' || returns.currency!=='EUR'
       ? null : returns.periods?.[cardRange];
     const fallbackYears=fallback?.annualized ? (Date.parse(fallback.end)-Date.parse(fallback.start))/86400000/365.2425 : 1;
     const eurReturn=Number.isFinite(fallback?.value) && fallbackYears>0 ? (1+fallback.value/100)**fallbackYears-1 : null;
@@ -883,12 +890,13 @@
     options($('performance-card-periods'),model.periods,cardRange,'Zeitraum Positionen',value=>{cardRange=value;paint();});
     options($('performance-card-sort'),[['positionValue','Größe'],['growth','Rendite'],['cagr','CAGR']],cardSort,
       'Positionen sortieren',value=>{cardSort=value;paint();});
-    const chartRows=model.performanceWindow(ledger,range,Boolean(current));
+    const now=Date.now();
+    const chartRows=model.performanceWindow(ledger,range,Boolean(current),now);
     const closing=chartRows.at(-1);
-    selectedReadout = current?.ledger ? model.performanceWindow(current.ledger,range).at(-1)
+    selectedReadout = current?.ledger ? model.performanceWindow(current.ledger,range,false,now).at(-1)
       : closing ? {...closing,perShare:true} : null;
-    draw(chartRows,current?historical:[],current,portfolioClose);
-    const cards=positions.map(item=>positionMetrics(item,portfolioClose?.date));
+    draw(chartRows,current?historical:[],current,portfolioClose,model.performanceBounds(range,now));
+    const cards=positions.map(item=>positionMetrics(item,portfolioClose?.date,now));
     $('performance-cards').replaceChildren(...model.sortPositions(cards,cardSort).map(positionCard));
     renderPurchases(historical);
     renderRatings(historical);

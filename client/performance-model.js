@@ -4,6 +4,7 @@
   const dayMs = 86400000;
   const stamp = date => Date.parse(date + 'T00:00:00Z');
   const iso = time => new Date(time).toISOString().slice(0, 10);
+  const berlinDay = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'});
   const periods = [['1d','1T'],['1w','1W'],['1m','1M'],['3m','3M'],['6m','6M'],['ytd','YTD'],['1y','1J'],['3y','3J'],['5y','5J'],['max','MAX']];
 
   function periodStart(end, period) {
@@ -28,24 +29,47 @@
   }
 
   function withLatestQuote(market,stock,quote,fxRate) {
-    if (!market || stock.field_sources?.price!=='live' || !quote || !Number.isFinite(stamp(quote.date))) return market;
-    const last=market.rows.at(-1);
-    if (quote.date<last.date) return market;
-    const mark={date:quote.date,close:quote.value,fx:quote.fx.rate};
-    const rows=quote.date===last.date ? [...market.rows.slice(0,-1),{...last,...mark}] : [...market.rows];
-    if (quote.date>last.date) {
-      // A published one-session price return can bridge the previous close
-      // when the quote is intraday and the bundled chart ends a session earlier.
-      const returns=stock.price_returns, day=returns?.periods?.['1d'];
-      if (returns?.source_status==='live' && returns.currency===stock.currency &&
-          day?.annualized===false && day.start===last.date && day.end===returns.as_of && day.end>last.date && day.end<quote.date &&
-          Number.isFinite(day.value) && day.value>-100) {
-        const startFx=fxRate?.(stock.currency,last.date), endFx=fxRate?.(stock.currency,day.end);
-        if (startFx && endFx) rows.push({date:day.end,close:last.close*startFx.rate*(1+day.value/100)/endFx.rate,fx:endFx.rate});
+    const returns=stock.price_returns;
+    const byDate=new Map(market?.rows.map(row=>[row.date,row]));
+    const bundledEnd=market?.rows.at(-1)?.date;
+    let updated=false;
+    if (returns?.currency===stock.currency && ['live','previous'].includes(returns.source_status) && Array.isArray(returns.recent_closes)) {
+      for (const row of returns.recent_closes) {
+        if (!Array.isArray(row)) continue;
+        const [date,close,asOf]=row;
+        if (!Number.isFinite(stamp(date)) || date>returns.as_of || !(Number.isFinite(close) && close>0)) continue;
+        const fx=fxRate?.(stock.currency,date);
+        if (!Number.isFinite(fx?.rate) || fx.rate<=0) continue;
+        const existing=byDate.get(date), observedAt=Date.parse(asOf);
+        if (!existing && bundledEnd && date<bundledEnd) continue;
+        byDate.set(date,{...existing,date,close:existing && date<bundledEnd ? existing.close : close/fx.rate,
+          fx:existing && date<bundledEnd ? existing.fx ?? fx.rate : fx.rate,
+          ...(Number.isFinite(observedAt)?{observedAt}:{})});
+        updated=true;
       }
-      rows.push(mark);
     }
-    return {...market,through:quote.date,rows};
+    if (!byDate.size) return market;
+    const lastDate=[...byDate.keys()].sort().at(-1), last=byDate.get(lastDate);
+    if (stock.field_sources?.price==='live' && quote && Number.isFinite(stamp(quote.date)) && quote.date>=lastDate) {
+      const observedAt=Date.parse(stock.as_of);
+      if (quote.date!==lastDate || !last.observedAt || !Number.isFinite(observedAt) || observedAt>=last.observedAt) {
+        const mark={...byDate.get(quote.date),date:quote.date,close:quote.value,fx:quote.fx.rate,
+          ...(Number.isFinite(observedAt) && stock.as_of.slice(0,10)===quote.date?{observedAt}:{})};
+        // Earlier feeds can bridge a single missing close from their verified return.
+        const day=returns?.periods?.['1d'];
+        if (returns?.source_status==='live' && returns.currency===stock.currency &&
+            day?.annualized===false && day.start===lastDate && day.end===returns.as_of && day.end>lastDate && day.end<quote.date &&
+            Number.isFinite(day.value) && day.value>-100) {
+          const startFx=fxRate?.(stock.currency,lastDate), endFx=fxRate?.(stock.currency,day.end);
+          if (startFx && endFx) byDate.set(day.end,{date:day.end,close:last.close*startFx.rate*(1+day.value/100)/endFx.rate,fx:endFx.rate});
+        }
+        byDate.set(quote.date,mark);
+        updated=true;
+      }
+    }
+    if (!updated) return market;
+    const rows=[...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date));
+    return {...market,ticker:stock.ticker ?? market?.ticker,from:rows[0].date,through:rows.at(-1).date,rows};
   }
 
   function ledger(market,trades) {
@@ -59,7 +83,7 @@
         shares += trade.shares * trade.price / trade.chartPrice;
         spent += trade.amount;
       }
-      if (shares) rows.push({date:quote.date, value:shares * quote.close, spent});
+      if (shares) rows.push({date:quote.date, value:shares * quote.close, spent,...(quote.observedAt?{observedAt:quote.observedAt}:{})});
     }
     return rows.length ? rows : null;
   }
@@ -73,7 +97,7 @@
     const combined = [];
     for (const date of dates) {
       if (date > end) break;
-      let value = 0, spent = 0, stale = false;
+      let value = 0, spent = 0, observedAt = 0, stale = false;
       ledgers.forEach((rows,index)=>{
         while (rows[offsets[index]+1]?.date <= date) offsets[index]++;
         const last=rows[offsets[index]];
@@ -81,14 +105,37 @@
         if (stamp(date)-stamp(last.date)>7*dayMs) stale=true;
         value += last.value;
         spent += last.spent;
+        if (last.date===date && last.observedAt) observedAt=Math.max(observedAt,last.observedAt);
       });
-      if (!stale) combined.push({date,value,spent});
+      if (!stale) combined.push({date,value,spent,...(observedAt?{observedAt}:{})});
     }
     return combined;
   }
 
-  function performanceWindow(rows,period,priceOnly=false) {
+  function performanceBounds(period, now) {
+    if (period==='1d') return {min:now-dayMs,max:now};
+    if (period==='1w') {
+      const today=berlinDay.format(now);
+      return {min:stamp(periodStart(today,period)),max:stamp(today)};
+    }
+    return null;
+  }
+
+  function performanceWindow(rows,period,priceOnly=false,now) {
     if (!rows.length) return [];
+    const bounds=Number.isFinite(now) ? performanceBounds(period,now) : null;
+    if (bounds) {
+      const time=row=>period==='1d' ? row.observedAt : stamp(row.date);
+      const visible=rows.filter(row=>time(row)>=bounds.min && time(row)<=bounds.max && !(row.observedAt>now));
+      if (!visible.length) return [];
+      const previous=rows.findLast(row=>time(row)<bounds.min);
+      if (period==='1d' && !previous && visible.length<2) return [];
+      // When both yesterday's close and today's mark are inside 24h, use
+      // that observed close. Otherwise carry the last known opening mark.
+      const opening=time(visible[0])===bounds.min || (period==='1d' && visible.length>1) ? visible[0] : previous ?? visible[0];
+      const points=time(opening)<bounds.min ? [{...opening,xTime:bounds.min},...visible] : visible;
+      return windowReturns(points.map(row=>({...row,xTime:row.xTime ?? time(row)})),opening);
+    }
     let baseline;
     const end=rows.at(-1).date;
     if (period==='1d') {
@@ -102,10 +149,13 @@
         baseline=0;
       }
     }
-    const opening=rows[baseline];
-    const marketValue=opening?.value??(priceOnly?rows[0].value:0);
+    return windowReturns(rows.slice(Math.max(0,baseline)),rows[baseline] ?? (priceOnly?rows[0]:null));
+  }
+
+  function windowReturns(rows,opening) {
+    const marketValue=opening?.value ?? 0;
     const invested=opening?.spent??0;
-    return rows.slice(Math.max(0,baseline)).map(row=>{
+    return rows.map(row=>{
       const basis=marketValue+row.spent-invested;
       const gain=row.value-basis;
       return {...row,gain,returnRate:basis>0 ? gain/basis : null};
@@ -138,7 +188,7 @@
     return [...positions].sort((a,b)=>value(a)>value(b) ? -1 : value(a)<value(b) ? 1 : 0);
   }
 
-  const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,performanceWindow,purchaseCagr,sortPositions};
+  const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,performanceBounds,performanceWindow,purchaseCagr,sortPositions};
   if(typeof module!=='undefined') module.exports=model;
   else window.TreehousePerformanceModel=Object.freeze(model);
 })();

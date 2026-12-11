@@ -18,7 +18,7 @@ import argparse
 from collections import Counter
 from collections.abc import Mapping
 from copy import deepcopy
-from datetime import date, datetime, timezone
+from datetime import date, datetime, time as wall_time, timezone
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from io import BytesIO
@@ -7412,6 +7412,8 @@ def calculate_period_returns(history: Any, ticker: str, info: dict[str, Any] | N
                   as_of=end.date().isoformat(), retrieved_at=stamp, since=first.date().isoformat(),
                   source_url=f"https://finance.yahoo.com/quote/{quote(ticker, safe='')}/history/",
                   method=RETURN_METHOD, currency=(info or {}).get("currency"), periods={})
+    if price_only:
+        result["recent_closes"] = _recent_price_closes(close, bad_dates, info or {}, now)
     cash_dates = [index.date().isoformat() for index in cash[cash > 0].index]
     result["last_distribution_date"] = cash_dates[-1] if cash_dates else None
     result["cash_events_count"] = len(cash_dates)
@@ -7658,6 +7660,40 @@ def calculate_reserve_history_payload(history: Any, ticker: str, info: dict[str,
     except Exception as exc:
         payload["price_returns_error"] = f"Reserve-Kursrendite: {type(exc).__name__}: {str(exc)[:180]}"
     return payload
+
+
+def _recent_price_closes(close: Any, bad_dates: dict, info: dict, now: datetime) -> list:
+    """Keep actual daily closes from the same history used for price returns."""
+    zone_name = info.get("exchangeTimezoneName") or str(close.index.tz)
+    closes = {"America/New_York": (16, 0), "US/Eastern": (16, 0),
+              "America/Toronto": (16, 0), "Europe/Berlin": (17, 30),
+              "Europe/Paris": (17, 30), "Europe/Zurich": (17, 30),
+              "Europe/London": (16, 30), "Asia/Tokyo": (15, 30), "Asia/Singapore": (17, 0)}
+    try:
+        zone = ZoneInfo(zone_name)
+    except (TypeError, ValueError, KeyError):
+        zone = None
+    trading = info.get("currentTradingPeriod")
+    regular = trading.get("regular") if isinstance(trading, dict) else None
+    end = finite_number(regular.get("end")) if isinstance(regular, dict) else None
+    try:
+        confirmed_end = datetime.fromtimestamp(end, zone) if end and zone else None
+    except (OverflowError, OSError, ValueError):
+        confirmed_end = None
+    recent = []
+    for index, value in close.tail(64).items():
+        day = index.date()
+        if day in bad_dates:
+            continue
+        if confirmed_end and confirmed_end.date() == day:
+            observed = confirmed_end
+        elif zone and zone_name in closes:
+            observed = datetime.combine(day, wall_time(*closes[zone_name]), zone)
+        else:
+            observed = None
+        at = observed.astimezone(timezone.utc).isoformat(timespec="seconds") if observed and observed <= now else None
+        recent.append([day.isoformat(), float(value), at])
+    return recent
 
 
 def calculate_reserve_price_returns(history: Any, ticker: str, info: dict[str, Any] | None = None,

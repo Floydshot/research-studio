@@ -44,6 +44,22 @@ class ReturnsRejectionTests(unittest.TestCase):
         self.assertEqual(payload, before)
         self.assertNotIn("refresh_note", stock["returns"])
 
+    def test_price_feed_keeps_actual_completed_daily_closes(self):
+        sessions = pd.DataFrame(
+            {"Close": [100., 110., 105., 108., 112., 120., 125.]},
+            index=pd.to_datetime(["2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08",
+                                  "2026-12-09", "2026-12-10", "2026-12-11"]).tz_localize("America/New_York"),
+        )
+        stamp = "2026-12-11T16:00:00+01:00"
+        result = m.calculate_reserve_price_returns(sessions, "AMD",
+                                                    {"currency": "USD", "exchangeTimezoneName": "America/New_York"}, stamp)
+        self.assertEqual(result["recent_closes"][-2:], [
+            ["2026-12-09", 112., "2026-12-09T21:00:00+00:00"],
+            ["2026-12-10", 120., "2026-12-10T21:00:00+00:00"],
+        ])
+        self.assertEqual(len(result["recent_closes"]), 6)
+        self.assertEqual(m.valid_price_returns(result, "AMD", stamp), result)
+
     def test_rejected_first_response_never_creates_observed_returns(self):
         stock = {"ticker": "CS.PA"}
         m.apply_period_returns(stock, {}, {"returns": {}}, self.stamp)
