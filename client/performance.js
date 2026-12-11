@@ -299,6 +299,8 @@
     const readout=selected ? selectedReadout : point;
     const asValue=!selected && metric==='value';
     target.textContent=readout ? asValue ? money(readout.value) : signedMoney(readout.gain) : '—';
+    const gain=readout?.gain;
+    target.dataset.sign=!asValue && Math.abs(gain)>=.5 ? (gain<0 ? 'negative' : 'positive') : '';
     const rate=readout?.returnRate;
     $('performance-percent').textContent=rate==null ? '' : percent.format(rate);
     $('performance-percent').dataset.sign=rate<0 ? 'negative' : rate>0 ? 'positive' : '';
@@ -339,7 +341,7 @@
     ctx.strokeStyle = background;
     ctx.lineJoin = 'round';
     ctx.lineWidth = 3;
-    const x = chartArea.left + 7;
+    const x = chartArea.left;
     for (const tick of y.ticks) {
       const labelY = y.getPixelForValue(tick.value) - 3;
       const label = money(tick.value);

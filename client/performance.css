@@ -16,11 +16,14 @@ body[data-studio="performance"] #summary { display: none; }
 
 .performance-graph,
 .performance-block {
-  --performance-panel-padding: clamp(14px, 2.4vw, 29px);
   border-radius: 10px;
   background: var(--surface);
-  padding: var(--performance-panel-padding);
+  padding: clamp(14px, 2.4vw, 29px);
   min-width: 0;
+}
+
+.performance-graph {
+  padding-inline: calc(var(--position-card-inset) + 1px);
 }
 
 .performance-graph-head {
@@ -35,6 +38,12 @@ body[data-studio="performance"] #summary { display: none; }
   align-items: center;
   gap: 10px;
   min-width: 0;
+}
+
+.performance-graph-head .performance-controls {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
 }
 
 .performance-readout {
@@ -81,9 +90,9 @@ body[data-studio="performance"] #summary { display: none; }
 }
 #performance-add-purchase { margin: 8px 0; }
 
-#performance-panel #performance-percent[data-sign="positive"],
+#performance-panel :is(#performance-amount, #performance-percent)[data-sign="positive"],
 .performance-card .metric-value[data-sign="positive"] { color: var(--performance-positive); }
-#performance-panel #performance-percent[data-sign="negative"],
+#performance-panel :is(#performance-amount, #performance-percent)[data-sign="negative"],
 .performance-card .metric-value[data-sign="negative"] { color: var(--performance-negative); }
 
 .performance-note {
@@ -96,10 +105,6 @@ body[data-studio="performance"] #summary { display: none; }
   position: relative;
   height: clamp(230px, 33vw, 405px);
   margin: 12px 0 0;
-}
-
-.performance-plot:has(canvas:not([hidden])) {
-  margin-inline: calc(-1 * var(--performance-panel-padding));
 }
 
 #performance-chart:focus {
@@ -311,7 +316,9 @@ button.performance-rating { border: 0; cursor: pointer; }
 @media (max-width: 1080px) {
   .performance-graph-head { grid-template-columns: minmax(0, 1fr); }
   .performance-readout { min-height: 37px; }
-  .performance-controls {
+  .performance-heading .performance-controls,
+  #performance-periods {
+    max-width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: thin;
