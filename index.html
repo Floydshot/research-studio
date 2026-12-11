@@ -478,22 +478,29 @@
 <style id="overview-compact-layout">
   .overview-depots{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}
   .overview-depot-column{display:grid;gap:12px;min-width:0;align-content:start}
-  .overview-depot{padding:13px 16px;min-height:150px;container-type:inline-size}
-  .overview-depot-heading{min-height:22px;margin-bottom:10px;gap:8px}
-  .overview-depot-heading h3{font-size:12px;line-height:1.4}
+  .overview-depot{padding:var(--position-card-inset);min-height:150px;container-type:inline-size}
+  .overview-depot-heading{min-height:24px;margin-bottom:13px;gap:8px}
+  .overview-depot-heading h3{font-size:13px;line-height:1.4}
   .overview-depot-heading .overview-depot-edit{width:24px;height:24px;padding:4px}
-  .overview-depot-metrics{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.65fr) minmax(0,1fr) minmax(0,1.45fr);gap:10px;align-items:end;margin:0 0 12px}
-  .overview-depot dt{font-size:10px;line-height:1.4;min-height:28px;margin:0;color:var(--muted)}
-  .overview-depot dd{display:block;min-height:0;margin:3px 0 0;font-size:12px;font-weight:500;line-height:1.4}
+  .overview-depot-metrics{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.15fr);gap:4px 12px;margin:0 0 14px}
+  .overview-depot-metrics:has(>:nth-child(4)){grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1.4fr)}
+  .overview-depot-metrics>div{display:grid;grid-row:span 2;grid-template-rows:subgrid;min-width:0}
+  .overview-depot-metrics>div+div{padding-inline-start:12px;border-inline-start:1px solid var(--line-soft)}
+  .overview-depot-metrics dt{font-size:11px;line-height:1.4;min-height:0;margin:0;color:var(--muted)}
+  .overview-depot-metrics dd{display:block;min-height:0;margin:0;font-size:15px;font-weight:550;line-height:1.35;font-variant-numeric:tabular-nums}
   .overview-depot .future-depot-options{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:18px;row-gap:6px;min-height:24px;margin-top:auto}
   .overview-depot .future-check{font-size:10px;line-height:1.4;margin:0}
   .overview-depot .overview-error{font-size:10px;margin:7px 0 0}
-  @container(max-width:480px){.overview-depot-metrics{grid-template-columns:1fr 1fr 1.5fr;row-gap:10px}.overview-depot-metrics>div:first-child{grid-column:1/-1}.overview-depot-metrics>div:first-child dt{min-height:0}}
+  @container(max-width:420px){
+    .overview-depot-metrics{column-gap:8px}
+    .overview-depot-metrics>div+div{padding-inline-start:8px}
+    .overview-depot-metrics:has(>:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+    .overview-depot-metrics>div:nth-child(3):has(+div){padding-inline-start:0;border-inline-start:0;margin-top:8px}
+    .overview-depot-metrics>div:nth-child(4){margin-top:8px}
+  }
   @media(max-width:700px){
     .overview-depots{grid-template-columns:1fr}
-    .overview-depot{padding:12px 13px;min-height:185px}
-    .overview-depot dt{min-height:28px}
-    .overview-depot .future-depot-options{min-height:42px;column-gap:12px}
+    .overview-depot .future-depot-options{column-gap:12px}
   }
 </style>
 
@@ -545,10 +552,6 @@
   .overview-holdings-allocation:empty{display:none}
   .overview-holdings-details small{display:block;font-size:max(9px,.68em);font-weight:400;color:var(--muted)}
   @media(max-width:700px){.overview-holdings{padding:13px}.overview-holdings-viewport{margin-top:8px}.overview-holdings-xray-badge{gap:4px;padding:3px 6px;font-size:10px}}
-</style>
-
-<style id="overview-equal-metric-type">
-  .overview-depot dd{font-family:var(--font);font-size:12px;font-weight:500;font-style:normal;line-height:1.4;letter-spacing:normal;font-variant-numeric:tabular-nums}
 </style>
 
 <style id="outlook-readonly-cards">
