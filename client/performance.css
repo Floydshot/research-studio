@@ -16,9 +16,10 @@ body[data-studio="performance"] #summary { display: none; }
 
 .performance-graph,
 .performance-block {
+  --performance-panel-padding: clamp(14px, 2.4vw, 29px);
   border-radius: 10px;
   background: var(--surface);
-  padding: clamp(14px, 2.4vw, 29px);
+  padding: var(--performance-panel-padding);
   min-width: 0;
 }
 
@@ -95,6 +96,18 @@ body[data-studio="performance"] #summary { display: none; }
   position: relative;
   height: clamp(230px, 33vw, 405px);
   margin: 12px 0 0;
+}
+
+.performance-plot:has(canvas:not([hidden])) {
+  margin-inline: calc(-1 * var(--performance-panel-padding));
+}
+
+#performance-chart:focus {
+  outline: none;
+}
+
+#performance-chart:focus-visible {
+  box-shadow: inset 0 -2px var(--text);
 }
 
 #performance-layers {

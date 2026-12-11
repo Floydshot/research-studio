@@ -19,7 +19,9 @@
     fear:{label:'Fear & Greed',axis:'fear',format:value=>decimal.format(value)+' / 100'}
   };
   const enabledLayers=new Set();
-  const touchChart = matchMedia('(max-width: 700px), (hover: none)');
+  const mobileChart = matchMedia('(max-width: 700px)');
+  const touchInput = matchMedia('(hover: none)');
+  const touchChart = () => mobileChart.matches || touchInput.matches;
   const calendar = new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeZone:'UTC'});
   const compact = new Intl.DateTimeFormat('de-DE',{day:'numeric',month:'short',timeZone:'UTC'});
   const months = new Intl.DateTimeFormat('de-DE',{month:'short',year:'2-digit',timeZone:'UTC'});
@@ -230,12 +232,14 @@
       paint();
     });
     const canvas=$('performance-chart');
-    touchChart.addEventListener('change',()=>{if(!root.hidden && context) paint();});
+    const refreshChart = () => { if (!root.hidden && context) paint(); };
+    mobileChart.addEventListener('change',refreshChart);
+    touchInput.addEventListener('change',refreshChart);
     canvas.addEventListener('pointerdown',event=>{
-      if(touchChart.matches || event.pointerType==='touch') event.preventDefault();
+      if(touchChart() || event.pointerType==='touch') event.preventDefault();
     });
     root.querySelector('.performance-graph').addEventListener('contextmenu',event=>{
-      if(touchChart.matches && !event.target.closest('button,a,input,select,textarea')) event.preventDefault();
+      if(touchChart() && !event.target.closest('button,a,input,select,textarea')) event.preventDefault();
     });
     canvas.addEventListener('pointerleave',()=>showPoint(pinned ?? chart?.data.datasets[0]?.data.at(-1)?.point));
     canvas.addEventListener('keydown',event=>{
@@ -326,6 +330,25 @@
     return series;
   }
 
+  function drawInsidePriceTicks({ctx, chartArea, scales:{y}}, size, ink, background) {
+    ctx.save();
+    ctx.font = size + 'px ' + Chart.defaults.font.family;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = ink;
+    ctx.strokeStyle = background;
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3;
+    const x = chartArea.left + 7;
+    for (const tick of y.ticks) {
+      const labelY = y.getPixelForValue(tick.value) - 3;
+      const label = money(tick.value);
+      ctx.strokeText(label,x,labelY);
+      ctx.fillText(label,x,labelY);
+    }
+    ctx.restore();
+  }
+
   function draw(rows,history,current) {
     chart?.destroy();
     chart=null;
@@ -345,6 +368,7 @@
     const theme=name=>colors.getPropertyValue(name).trim();
     const accent=theme('--accent-copy-blue');
     const foreground=theme('--text');
+    const tickSize=mobileChart.matches ? 10 : 12;
     const keys=Object.keys(purchases.ratings);
     const indexed=new Map(rows.map(point=>[point.date,point]));
     const asValue=Boolean(current) || metric==='value';
@@ -373,10 +397,13 @@
         pointHoverRadius:8,pointHitRadius:7,pointBackgroundColor:ctx=>purchases.ratings[keys.includes(ctx.raw?.trade.key)?ctx.raw.trade.key:'missing'].color,
         pointBorderColor:foreground,pointBorderWidth:1,order:-1},
       ...overlays
-    ]},options:{
+    ]},plugins:[{
+      id:'inside-price-ticks',
+      afterDatasetsDraw:instance=>drawInsidePriceTicks(instance,tickSize,foreground,theme('--surface'))
+    }],options:{
       responsive:true,maintainAspectRatio:false,animation:false,parsing:false,
-      events:touchChart.matches ? ['click'] : ['mousemove','mouseout','click'],
-      layout:{padding:{right:8}},
+      events:touchChart() ? ['click'] : ['mousemove','mouseout','click'],
+      layout:{autoPadding:false,padding:{top:tickSize+6}},
       interaction:{mode:'nearest',axis:'x',intersect:false},
       onHover(_event,items,instance){
         const hit=items[0];
@@ -390,7 +417,7 @@
           openBuy(buy.trade,dots.filter(dot=>dot.session===buy.session).map(dot=>dot.trade));
           return;
         }
-        if(touchChart.matches || event.native?.pointerType==='touch') return;
+        if(touchChart() || event.native?.pointerType==='touch') return;
         const hit=items[0];
         const point=hit && instance.data.datasets[hit.datasetIndex].data[hit.index].point;
         pinned=pinned===point ? null : point;
@@ -401,12 +428,13 @@
           afterBuildTicks(scale) {
             if(lines.length<=2) scale.ticks=lines.map(point=>({value:point.x}));
           },
-          ticks:{maxTicksLimit:7,color:foreground,callback:value=>dateStyle.format(value)},grid:{display:false}},
-        y:{border:{display:false},ticks:{maxTicksLimit:6,crossAlign:'far',color:foreground,callback:money},grid:{drawTicks:false,color:theme('--line-soft')}},
+          ticks:{maxTicksLimit:7,align:'inner',font:{size:tickSize},
+            color:foreground,callback:value=>dateStyle.format(value)},grid:{display:false}},
+        y:{border:{display:false},ticks:{display:false,maxTicksLimit:6},grid:{drawTicks:false,color:theme('--line-soft')}},
         reference:{axis:'y',display:false,beginAtZero:true},
         fear:{axis:'y',display:false,min:0,max:100}
       },
-      plugins:{legend:{display:false},tooltip:{enabled:!touchChart.matches,displayColors:false,mode:'nearest',axis:'x',intersect:false,
+      plugins:{legend:{display:false},tooltip:{enabled:!touchChart(),displayColors:false,mode:'nearest',axis:'x',intersect:false,
         callbacks:{
           title:items=>items[0] ? dateText(items[0].raw.trade?.date ?? items[0].raw.point.date) : '',
           label:item=>{
