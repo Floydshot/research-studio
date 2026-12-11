@@ -482,19 +482,17 @@
   .overview-depot-heading{min-height:24px;margin-bottom:13px;gap:8px}
   .overview-depot-heading h3{font-size:13px;line-height:1.4}
   .overview-depot-heading .overview-depot-edit{width:24px;height:24px;padding:4px}
-  .overview-depot-metrics{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.15fr);gap:4px 12px;margin:0 0 14px}
-  .overview-depot-metrics:has(>:nth-child(4)){grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1.4fr)}
+  .overview-depot-metrics{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1.4fr);gap:4px 12px;margin:0 0 14px}
   .overview-depot-metrics>div{display:grid;grid-row:span 2;grid-template-rows:subgrid;min-width:0}
   .overview-depot-metrics>div+div{padding-inline-start:12px;border-inline-start:1px solid var(--line-soft)}
-  .overview-depot-metrics dt{font-size:11px;line-height:1.4;min-height:0;margin:0;color:var(--muted)}
-  .overview-depot-metrics dd{display:block;min-height:0;margin:0;font-size:15px;font-weight:550;line-height:1.35;font-variant-numeric:tabular-nums}
+  .overview-depot-metrics dt{font-size:12px;line-height:1.4;min-height:0;margin:0;color:var(--muted)}
+  .overview-depot-metrics dd{display:block;min-height:0;margin:0;font-size:calc(14px * var(--position-card-metric-scale, 1));font-weight:550;line-height:1.35;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-wrap:normal}
   .overview-depot .future-depot-options{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:18px;row-gap:6px;min-height:24px;margin-top:auto}
   .overview-depot .future-check{font-size:10px;line-height:1.4;margin:0}
   .overview-depot .overview-error{font-size:10px;margin:7px 0 0}
   @container(max-width:420px){
-    .overview-depot-metrics{column-gap:8px}
+    .overview-depot-metrics{column-gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
     .overview-depot-metrics>div+div{padding-inline-start:8px}
-    .overview-depot-metrics:has(>:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
     .overview-depot-metrics>div:nth-child(3):has(+div){padding-inline-start:0;border-inline-start:0;margin-top:8px}
     .overview-depot-metrics>div:nth-child(4){margin-top:8px}
   }
@@ -567,10 +565,10 @@
   .future-card .future-card-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
   .future-card .future-card-stat{grid-template-rows:12px minmax(var(--metric-value-row),auto)}
   .future-card-stat>.metric-value{white-space:normal;overflow-wrap:anywhere}
-  .future-card-ytd.is-positive>.metric-value{color:#6bdfb4}
-  .future-card-ytd.is-negative>.metric-value{color:#f3949c}
-  html[data-theme="light"] .future-card-ytd.is-positive>.metric-value{color:#146541}
-  html[data-theme="light"] .future-card-ytd.is-negative>.metric-value{color:#b83243}
+  :is(.future-card-ytd,.overview-depot-ytd).is-positive>:is(.metric-value,dd){color:#6bdfb4}
+  :is(.future-card-ytd,.overview-depot-ytd).is-negative>:is(.metric-value,dd){color:#f3949c}
+  html[data-theme="light"] :is(.future-card-ytd,.overview-depot-ytd).is-positive>:is(.metric-value,dd){color:#146541}
+  html[data-theme="light"] :is(.future-card-ytd,.overview-depot-ytd).is-negative>:is(.metric-value,dd){color:#b83243}
   .future-card-footer{margin-top:auto;padding-top:8px}
   .future-card-growth{width:fit-content;margin-inline-start:auto;text-align:right}
   .future-card-footer .future-card-rate{justify-content:flex-end;padding:0}
@@ -810,6 +808,7 @@
               </div>
               <div class="performance-plot">
                 <canvas id="performance-chart" role="img" tabindex="0" aria-label="Historische Wertentwicklung in Euro. Mit Pfeiltasten durch die Zeit navigieren."></canvas>
+                <div id="performance-scrub-marker" aria-hidden="true" hidden><time></time></div>
                 <p id="performance-chart-empty" role="status" hidden></p>
               </div>
               <p id="performance-sync-status" role="status" hidden>Die Kaufhistorie konnte nicht vollständig synchronisiert werden.</p>
@@ -1674,19 +1673,18 @@
     });
     shoppingGridObserver.observe($('cards'));
 
-    const positionCardGrids = ['cards', 'performance-cards', 'future-cards'].map($);
-    const mobilePositionCards = matchMedia('(max-width: 700px)');
+    const positionCardGrids = ['cards', 'performance-cards', 'future-cards', 'overview-depots'].map($);
     let positionCardSizingFrame = 0;
     function queuePositionCardSizing() {
-      if (!mobilePositionCards.matches || positionCardSizingFrame) return;
+      if (positionCardSizingFrame) return;
       positionCardSizingFrame = requestAnimationFrame(() => {
         positionCardSizingFrame = 0;
-        const grid = positionCardGrids.find(element => element.clientWidth > 0);
-        if (!grid || !mobilePositionCards.matches) return;
+        const grid = positionCardGrids.find(element => element.childElementCount && element.clientWidth > 0);
+        if (!grid) return;
         grid.style.removeProperty('--position-card-metric-scale');
         const range = document.createRange();
         let scale = 1;
-        for (const value of grid.querySelectorAll('.position-card-layout:not(.editing) > .metrics .metric-value')) {
+        for (const value of grid.querySelectorAll('.position-card-layout:not(.editing) > .metrics .metric-value, .overview-depot-metrics dd')) {
           if (!value.clientWidth) continue;
           range.selectNodeContents(value);
           const textWidth = range.getBoundingClientRect().width;
@@ -1708,7 +1706,6 @@
       positionCardResize.observe(grid);
       positionCardUpdates.observe(grid, {childList: true});
     }
-    mobilePositionCards.addEventListener('change', queuePositionCardSizing);
     document.fonts.ready.then(queuePositionCardSizing);
 
     function renderCards() {
@@ -3529,6 +3526,17 @@ const PortfolioInput = (() => {
         if(entry.dividends)metrics.push(['Monatliche Ausschüttung netto',current.error?'—':futureMoney(current.annualNet/12,false)]);
         for(const [label,value]of metrics){
           const item=el('div');item.append(el('dt','',label),el('dd','',value));details.append(item);
+        }
+        if(!entry.dividends) {
+          const ytd=window.compositionPeriodReturn(current,stock=>stock ? returnNumber(stock,'ytd') : null);
+          const item=el('div','overview-depot-ytd');
+          item.title='Rendite des aktuellen Bestands seit Jahresbeginn in EUR.';
+          if(ytd!==null && current.positions.every(({stock})=>returnStatus(stock)==='live')) {
+            item.classList.toggle('is-positive',ytd>0);
+            item.classList.toggle('is-negative',ytd<0);
+          }
+          item.append(el('dt','','Year to Date'),el('dd','',signedPercent(ytd)));
+          details.append(item);
         }
         card.append(details);
         const options=el('div','future-depot-options');

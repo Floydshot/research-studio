@@ -234,14 +234,18 @@
       paint();
     });
     const canvas=$('performance-chart');
+    const marker=$('performance-scrub-marker');
+    const markerDate=marker.querySelector('time');
     const refreshChart = () => { if (!root.hidden && context) paint(); };
     mobileChart.addEventListener('change',refreshChart);
     touchInput.addEventListener('change',refreshChart);
     let scrub=null;
+    let suppressScrubClick=false;
     canvas.addEventListener('pointerdown',event=>{
+      suppressScrubClick=false;
       if(!touchChart() && event.pointerType!=='touch') return;
       event.preventDefault();
-      if(!event.isPrimary || selected || !chart) return;
+      if(!event.isPrimary || !chart) return;
       scrub={id:event.pointerId,startX:event.clientX,chart,active:false};
       canvas.setPointerCapture(event.pointerId);
     });
@@ -251,17 +255,30 @@
       scrub.active=true;
       pinned=null;
       const hit=chart.getElementsAtEventForMode(event,'nearest',{axis:'x',intersect:false},false)[0];
-      if(hit) showPoint(chart.data.datasets[0].data[hit.index].point);
+      if(!hit) return;
+      const {point}=chart.data.datasets[hit.datasetIndex].data[hit.index];
+      suppressScrubClick=true;
+      showPoint(point);
+      marker.style.setProperty('--scrub-x',chart.scales.x.getPixelForValue(Date.parse(point.date))+'px');
+      marker.style.setProperty('--scrub-top',chart.chartArea.top+'px');
+      marker.style.setProperty('--scrub-height',chart.chartArea.height+'px');
+      markerDate.dateTime=point.date;
+      markerDate.textContent=dateText(point.date);
+      marker.hidden=false;
     });
     const finishScrub=event=>{
       if(scrub?.id!==event.pointerId) return;
       const restore=scrub.active && scrub.chart===chart;
       scrub=null;
+      marker.hidden=true;
       if(restore) showPoint(chart.data.datasets[0].data.at(-1)?.point);
     };
     for(const type of ['pointerup','pointercancel','lostpointercapture']) {
       canvas.addEventListener(type,finishScrub);
     }
+    canvas.addEventListener('click',event=>{
+      if(suppressScrubClick) event.stopImmediatePropagation();
+    },true);
     root.querySelector('.performance-graph').addEventListener('contextmenu',event=>{
       if(touchChart() && !event.target.closest('button,a,input,select,textarea')) event.preventDefault();
     });
@@ -383,6 +400,7 @@
     chart?.destroy();
     chart=null;
     pinned=null;
+    $('performance-scrub-marker').hidden=true;
     const canvas=$('performance-chart');
     canvas.hidden=rows.length===0 || !window.Chart;
     $('performance-chart-empty').hidden=rows.length>0 && Boolean(window.Chart);

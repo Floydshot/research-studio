@@ -106,6 +106,18 @@ function compositionLabel(value) {
   return typeof value === 'string' ? value.normalize('NFKC').trim() : '';
 }
 
+function compositionPeriodReturn(group, returnPctForStock) {
+  if (group.error || group.empty) return null;
+  let openingValue = 0;
+  for (const {stock,value} of group.positions) {
+    const change = returnPctForStock(stock);
+    if (!Number.isFinite(change) || change <= -100) return null;
+    openingValue += value / (1 + change / 100);
+  }
+  return openingValue > 0 && Number.isFinite(openingValue)
+    ? (group.totalValue / openingValue - 1) * 100 : null;
+}
+
 /* Shared breakdown of today's already-converted EUR holdings and net payouts.
  * No prices, forecast values, taxes or company allocations are recomputed. */
 function compositionBreakdown(group, labelForPosition, preferredOrder=[]) {
@@ -186,8 +198,9 @@ function aggregateCompositionCountries(group, countryResolver) {
 }
 if (typeof window !== 'undefined') {
   window.aggregateComposition=aggregateComposition;
+  window.compositionPeriodReturn=compositionPeriodReturn;
   window.aggregateCompositionSectors=aggregateCompositionSectors;
   window.aggregateCompositionCountries=aggregateCompositionCountries;
   window.compositionSectorName=compositionSectorName;
 }
-if (typeof module !== 'undefined') module.exports={aggregateComposition,aggregateCompositionSectors,aggregateCompositionCountries,compositionSectorName};
+if (typeof module !== 'undefined') module.exports={aggregateComposition,compositionPeriodReturn,aggregateCompositionSectors,aggregateCompositionCountries,compositionSectorName};

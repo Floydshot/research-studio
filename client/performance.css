@@ -125,6 +125,36 @@ body[data-studio="performance"] #summary { display: none; }
   box-shadow: inset 0 -2px var(--text);
 }
 
+#performance-scrub-marker {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#performance-scrub-marker::before {
+  content: "";
+  position: absolute;
+  top: var(--scrub-top);
+  left: var(--scrub-x);
+  height: var(--scrub-height);
+  border-left: 1px solid var(--accent-copy-blue);
+}
+
+#performance-scrub-marker time {
+  --scrub-label-width: 100px;
+  position: absolute;
+  top: 0;
+  left: clamp(0px, calc(var(--scrub-x) - var(--scrub-label-width) / 2), calc(100% - var(--scrub-label-width)));
+  width: var(--scrub-label-width);
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--text);
+  text-align: center;
+  font-size: 10px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
 #performance-layers {
   display: flex;
   flex-wrap: wrap;
@@ -182,11 +212,6 @@ body[data-studio="performance"] #summary { display: none; }
 .performance-card {
   min-width: 0;
   text-align: left;
-}
-
-.performance-card .metric-value {
-  white-space: normal;
-  overflow-wrap: anywhere;
 }
 
 .performance-score small {
@@ -359,6 +384,19 @@ button.performance-rating { border: 0; cursor: pointer; }
   padding-block: 10px;
 }
 
+.position-card-layout:not(.editing) .stock-title { font-size: 13px; }
+.position-card-layout:not(.editing) .metric-label { font-size: 10px; }
+.position-card-layout:not(.editing) > .metrics .metric-cell {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 15px 24px auto;
+}
+.position-card-layout:not(.editing) .metric-cell > .metric-value {
+  font-size: calc(16px * var(--position-card-metric-scale, 1));
+  letter-spacing: -.025em;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
 #cards > .position-card-layout {
   min-height: max(var(--position-card-height), var(--shopping-card-height, 0px));
 }
@@ -506,8 +544,7 @@ button.performance-rating { border: 0; cursor: pointer; }
     gap: 8px 5px;
   }
   .position-card-layout:not(.editing) > .metrics .metric-cell {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 12px 27px 12px;
+    grid-template-rows: 15px 24px 12px;
   }
   .position-card-layout .future-card-position {
     grid-column: 1 / -1;
@@ -518,12 +555,7 @@ button.performance-rating { border: 0; cursor: pointer; }
   .position-card-layout .metrics :is(.metric-cell:nth-child(2n):not(.future-card-ytd), .future-card-position) > :is(.metric-label, .metric-value) {
     border-right: 0;
   }
-  .position-card-layout:not(.editing) .metric-cell > .metric-value {
-    font-size: calc(18px * var(--position-card-metric-scale, 1));
-    letter-spacing: -.025em;
-    white-space: nowrap;
-    overflow-wrap: normal;
-  }
+  .position-card-layout:not(.editing) .stock-title { font-size: 12px; }
   .shopping-card-head { gap: 4px; }
 }
 

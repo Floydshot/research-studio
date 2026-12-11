@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const {aggregateComposition,aggregateCompositionSectors,aggregateCompositionCountries,compositionSectorName} = require('../client/portfolio-composition.js');
+const {aggregateComposition,compositionPeriodReturn,aggregateCompositionSectors,aggregateCompositionCountries,compositionSectorName} = require('../client/portfolio-composition.js');
 let checks=0;
 const equal=(actual,expected,message)=>{assert.deepEqual(actual,expected,message);checks++;};
 const near=(actual,expected,message)=>{assert.ok(Number.isFinite(actual)&&Math.abs(actual-expected)<1e-8*Math.max(1,Math.abs(expected)),`${message}: ${actual} / ${expected}`);checks++;};
@@ -13,6 +13,9 @@ const row=(ticker,name,weight,dividendYieldPct=0,extra={})=>({id:ticker,included
 const depot=(id,dividends,initial,rows,extra={})=>({id,name:id,dividends,includeInOverview:true,result:{initial},rows,...extra});
 const growthA=depot('tech',false,100000,[row('A','Alpha',60),row('B','Beta',40)]);
 const growthB=depot('custom-growth',false,300000,[row('A','Alpha',25),row('C','Gamma',75)]);
+const growthPeriod=aggregateComposition([growthA]).growth;
+near(compositionPeriodReturn(growthPeriod,stock=>stock.ticker==='A'?50:-20), (100000/90000-1)*100,'YTD compares current and opening values of the same holdings');
+equal(compositionPeriodReturn(growthPeriod,stock=>stock.ticker==='A'?50:null),null,'Missing return data cannot produce a partial portfolio YTD');
 const dividendsA=depot('value',true,200000,[row('ALV.DE','Allianz',3,6),row('D05.SI','DBS',1,4)]);
 const dividendsB=depot('custom-dividends',true,100000,[row('ALV.DE','Allianz',25,5),row('O','Realty Income',75,6)]);
 const entries=[growthA,growthB,dividendsA,dividendsB],before=clone(entries);
