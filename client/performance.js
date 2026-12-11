@@ -19,6 +19,7 @@
     fear:{label:'Fear & Greed',axis:'fear',format:value=>decimal.format(value)+' / 100'}
   };
   const enabledLayers=new Set();
+  const touchChart = matchMedia('(max-width: 700px), (hover: none)');
   const calendar = new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeZone:'UTC'});
   const compact = new Intl.DateTimeFormat('de-DE',{day:'numeric',month:'short',timeZone:'UTC'});
   const months = new Intl.DateTimeFormat('de-DE',{month:'short',year:'2-digit',timeZone:'UTC'});
@@ -229,6 +230,13 @@
       paint();
     });
     const canvas=$('performance-chart');
+    touchChart.addEventListener('change',()=>{if(!root.hidden && context) paint();});
+    canvas.addEventListener('pointerdown',event=>{
+      if(touchChart.matches || event.pointerType==='touch') event.preventDefault();
+    });
+    root.querySelector('.performance-graph').addEventListener('contextmenu',event=>{
+      if(touchChart.matches && !event.target.closest('button,a,input,select,textarea')) event.preventDefault();
+    });
     canvas.addEventListener('pointerleave',()=>showPoint(pinned ?? chart?.data.datasets[0]?.data.at(-1)?.point));
     canvas.addEventListener('keydown',event=>{
       const points=chart?.data.datasets[0]?.data;
@@ -367,6 +375,7 @@
       ...overlays
     ]},options:{
       responsive:true,maintainAspectRatio:false,animation:false,parsing:false,
+      events:touchChart.matches ? ['click'] : ['mousemove','mouseout','click'],
       layout:{padding:{right:8}},
       interaction:{mode:'nearest',axis:'x',intersect:false},
       onHover(_event,items,instance){
@@ -381,6 +390,7 @@
           openBuy(buy.trade,dots.filter(dot=>dot.session===buy.session).map(dot=>dot.trade));
           return;
         }
+        if(touchChart.matches || event.native?.pointerType==='touch') return;
         const hit=items[0];
         const point=hit && instance.data.datasets[hit.datasetIndex].data[hit.index].point;
         pinned=pinned===point ? null : point;
@@ -396,7 +406,7 @@
         reference:{axis:'y',display:false,beginAtZero:true},
         fear:{axis:'y',display:false,min:0,max:100}
       },
-      plugins:{legend:{display:false},tooltip:{displayColors:false,mode:'nearest',axis:'x',intersect:false,
+      plugins:{legend:{display:false},tooltip:{enabled:!touchChart.matches,displayColors:false,mode:'nearest',axis:'x',intersect:false,
         callbacks:{
           title:items=>items[0] ? dateText(items[0].raw.trade?.date ?? items[0].raw.point.date) : '',
           label:item=>{
@@ -434,7 +444,7 @@
     const {ticker,name}=item.stock;
     const card=el('article','stock-card performance-card position-card-layout');
     card.dataset.ticker=ticker;
-    card.dataset.selected=String(ticker===selected);
+    card.classList.toggle('selected',ticker===selected);
     const focusButton=button(null,'performance-position-trigger');
     focusButton.append(context.cardHead(item.stock));
     focusButton.setAttribute('aria-pressed',String(ticker===selected));
@@ -479,7 +489,7 @@
       selected=selected===ticker ? '' : ticker;
       $('performance-activity').open=false;
       paint();
-      $('performance-cards').querySelector('[data-ticker="'+CSS.escape(ticker)+'"] .performance-position-trigger')?.focus({preventScroll:true});
+      if(event.detail===0) $('performance-cards').querySelector('[data-ticker="'+CSS.escape(ticker)+'"] .performance-position-trigger')?.focus({preventScroll:true});
     });
     return card;
   }

@@ -116,12 +116,6 @@
   --fg-inactive: var(--surface-2);
 }
 
-:root:is([data-background="taupe"],[data-background="petrol"]) .stock-card.selected {
-  background: var(--surface-2);
-  border-color: var(--accent-blue);
-  box-shadow: none;
-}
-
 :root:is([data-background="taupe"],[data-background="petrol"]) :is(.cluster, .metric-btn)[aria-pressed="true"] {
   background: color-mix(in srgb, var(--accent-blue) 19%, var(--surface-2));
 }
@@ -131,9 +125,20 @@
 }
 
 @media (hover: hover) {
-  :root[data-background] :is(.stock-card, .future-card:not(.editing, .excluded, .problem), .overview-depot):hover {
+  :root[data-background] .overview-depot:hover {
     background: var(--card-hover);
   }
+}
+
+@media (min-width: 701px) and (hover: hover) {
+  :root[data-background] .position-card-layout:not(.selected, .editing, .excluded, .problem):hover {
+    background: var(--card-hover);
+  }
+}
+
+.position-card-layout.selected {
+  background: var(--surface-2);
+  border-color: var(--accent-blue);
 }
 
 .page-heading {
@@ -326,11 +331,7 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
   --notice-warning: #edb8a4;
 }
 
-:root:is([data-background="taupe"],[data-background="petrol"]) .stock-card:active {
-  background: var(--card-hover);
-}
-
-:root:is([data-background="taupe"],[data-background="petrol"]) :is(.stock-card.selected, .fallback-table tr.selected) {
+:root:is([data-background="taupe"],[data-background="petrol"]) .fallback-table tr.selected {
   background: var(--surface-2);
   border-color: var(--accent-blue);
   box-shadow: none;

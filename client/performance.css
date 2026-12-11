@@ -156,12 +156,6 @@ body[data-studio="performance"] #summary { display: none; }
   text-align: left;
 }
 
-.performance-card[data-selected="true"] {
-  outline: 1px solid var(--accent-copy-blue);
-  outline-offset: -1px;
-  background: var(--surface-2);
-}
-
 .performance-card .metric-value {
   white-space: normal;
   overflow-wrap: anywhere;
@@ -473,13 +467,54 @@ button.performance-rating { border: 0; cursor: pointer; }
 #performance-entry-form .performance-buy-actions { justify-content: flex-end; }
 
 @media (max-width: 700px) {
-  #app { --position-card-height: 232px; --position-card-inset: 12px; }
+  #app { --position-card-height: 236px; --position-card-inset: 12px; }
+  .cards > .position-card-layout:not(.editing) {
+    grid-template-rows: 36px minmax(min-content, 1fr) minmax(44px, auto);
+  }
+  .position-card-layout:not(.editing) > .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 5px;
+  }
+  .position-card-layout:not(.editing) > .metrics .metric-cell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 12px 27px 12px;
+  }
+  .position-card-layout .future-card-position {
+    grid-column: 1 / -1;
+  }
+  .position-card-layout .metrics .metric-cell:not(:last-child) > :is(.metric-label, .metric-value) {
+    border-right: 1px solid var(--line-soft);
+  }
+  .position-card-layout .metrics :is(.metric-cell:nth-child(2n):not(.future-card-ytd), .future-card-position) > :is(.metric-label, .metric-value) {
+    border-right: 0;
+  }
+  .position-card-layout:not(.editing) .metric-cell > .metric-value {
+    font-size: calc(18px * var(--position-card-metric-scale, 1));
+    letter-spacing: -.025em;
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
   #app #performance-metrics {
     flex-direction: column;
     align-items: stretch;
   }
   .performance-readout { flex-wrap: wrap; column-gap: 7px; row-gap: 3px; }
   .shopping-card-head { gap: 4px; }
+}
+
+@media (max-width: 700px), (hover: none) {
+  .position-card-layout,
+  .performance-graph {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .performance-graph {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  #performance-chart {
+    touch-action: pan-y pinch-zoom;
+  }
 }
 
 @media (max-width: 400px) {
