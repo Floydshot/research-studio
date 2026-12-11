@@ -413,8 +413,25 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
   margin-top: var(--section-gap);
 }
 
-#app .future-catalog-search {
-  margin-top: 12px;
+.cards.outlook-position-grid {
+  grid-auto-rows: auto;
+  row-gap: 12px;
+}
+
+.outlook-position-grid > .future-cards {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.outlook-position-grid > .future-catalog-search {
+  grid-column: 1 / 3;
+  min-width: 0;
+}
+
+@media (max-width: 700px) {
+  .outlook-position-grid > .future-catalog-search {
+    grid-column: 1 / -1;
+  }
 }
 
 #app :is(.overview-depots, .overview-composition) {

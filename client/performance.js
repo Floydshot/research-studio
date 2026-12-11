@@ -468,8 +468,8 @@
       ? perfect+' von '+item.trades.length+' erfassten Käufen als Perfect bewertet'
       : 'Keine Käufe erfasst';
     strike.append('Strike Rate ',el('strong',null,item.trades.length ? share.format(perfect/item.trades.length) : '—'));
-    const add=button('Käufe erfassen','performance-entry-trigger');
-    add.setAttribute('aria-label','Käufe erfassen · '+name);
+    const add=button('add shares','performance-entry-trigger');
+    add.setAttribute('aria-label','add shares · '+name);
     add.setAttribute('aria-haspopup','dialog');
     add.addEventListener('click',()=>openEntry(item,add));
     footer.append(strike,add);

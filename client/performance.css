@@ -364,8 +364,6 @@ button.performance-rating { border: 0; cursor: pointer; }
   min-width: 0;
 }
 
-.shopping-card-quote .shopping-recommendation { padding-block: 2px; }
-
 .shopping-card-quote .stock-price {
   display: block;
   font-size: 11px;
@@ -478,7 +476,6 @@ button.performance-rating { border: 0; cursor: pointer; }
   #app { --position-card-height: 232px; --position-card-inset: 12px; }
   .performance-readout { flex-wrap: wrap; column-gap: 7px; row-gap: 3px; }
   .shopping-card-head { gap: 4px; }
-  .shopping-card-quote .shopping-recommendation { padding-inline: 3px; }
 }
 
 @media (max-width: 400px) {
