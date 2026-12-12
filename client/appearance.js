@@ -1,6 +1,6 @@
 (() => {
   const backgrounds = {
-    taupe: '#453e3c',
+    taupe: '#B86B5A',
     light: '#ffffff',
     petrol: '#495a58'
   };
