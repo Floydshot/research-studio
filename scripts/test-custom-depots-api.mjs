@@ -359,6 +359,9 @@ try {
   const accountSave = await call('floyd', 'account', 'PUT', { ...draftAccount, currentPassword: 'local-test-only-floyd' }, fHeaders);
   eq(await accountSave.json(), { account: { ...draftAccount, emailVerified: false, recoveryAvailable: false } },
     'public account data excludes password hashes');
+  eq((await call('floyd', 'account', 'PUT', { ...draftAccount, background: 'purple' }, fHeaders)).status, 200);
+  eq((await (await call('floyd', 'account', 'GET', undefined, fHeaders)).json()).account.background, 'purple',
+    'Purple persists as an appearance-only change');
   eq((await call('', 'login', 'POST', { username:'Floyd', password:'local-test-only-floyd' })).status, 401, 'old login name no longer works');
   eq((await call('ts', 'login', 'POST', { username:'Floyd-2', password:'local-test-only-floyd' })).status, 401, 'fixed route cannot grant another project');
   eq((await call('floyd', 'login', 'POST', { password:'local-test-only-floyd' })).status, 400, 'no password-only endpoint');

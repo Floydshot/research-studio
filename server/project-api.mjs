@@ -404,7 +404,7 @@ async function updateAccount(request, env, session) {
   const username = cleanUsername(body.username);
   const email = typeof body.email === 'string' ? body.email.trim() : null;
   if (!username || email === null || email.length > 254 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ||
-      !['light', 'taupe', 'petrol'].includes(body.background) || !['blackstone', 'eulerpool', 'clove'].includes(body.font)) {
+      !['light', 'taupe', 'petrol', 'purple'].includes(body.background) || !['blackstone', 'eulerpool', 'clove'].includes(body.font)) {
     throw new ApiError(400, 'Bitte Benutzernamen, E-Mail und Darstellung prüfen.');
   }
   if (username !== account.username || email !== account.email) {

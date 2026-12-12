@@ -1,8 +1,9 @@
 (() => {
   const backgrounds = {
-    taupe: '#CB6D51',
-    light: '#ffffff',
-    petrol: '#495a58'
+    taupe: '#453e3c',
+    light: '#E3DCD9',
+    petrol: '#495a58',
+    purple: '#A791A6'
   };
   const fonts = ['blackstone', 'eulerpool', 'clove'];
   const backgroundKey = 'floyd-projects-background-v2';
@@ -11,7 +12,7 @@
   function apply(background, font) {
     const root = document.documentElement;
     background = Object.hasOwn(backgrounds, background) ? background : 'petrol';
-    const theme = background === 'light' ? 'light' : 'dark';
+    const theme = background === 'light' || background === 'purple' ? 'light' : 'dark';
     root.dataset.background = background;
     root.dataset.font = fonts.includes(font) ? font : 'clove';
     root.dataset.theme = theme;
