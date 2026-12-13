@@ -6647,6 +6647,115 @@ RESERVE_REFERENCES.extend([{'name': 'Capital Southwest',
            'homepage': 'https://trinitycapital.com/',
            'mime_type': 'image/svg+xml'},
   'research_verified_at': '2026-12-13'}])
+RESERVE_REFERENCES.append(dict({'name': 'iShares STOXX Europe Select Dividend 30',
+ 'ticker': 'EXSH.DE',
+ 'isin': 'DE0002635299',
+ 'wkn': '263529',
+ 'aliases': ['EXSH', '263529', 'DE0002635299', 'Europe Select Dividend 30'],
+ 'exchange': 'Xetra',
+ 'asset_type': 'etf',
+ 'instrument_subtype': 'equity_income_ucits',
+ 'cluster': 'Income-ETFs',
+ 'country': 'Deutschland',
+ 'domicile': 'Germany',
+ 'quote_currency': 'EUR',
+ 'financial_currency': 'EUR',
+ 'fund_currency': 'EUR',
+ 'share_class_currency': 'EUR',
+ 'inception_date': '2005-05-03',
+ 'share_basis': 'Ein Anteil der ausschüttenden EUR-Anteilsklasse DE0002635299 an Xetra.',
+ 'identity_sources': ['https://www.ishares.com/de/privatanleger/de/produkte/251971/ishares-stoxx-europe-select-dividend-30-ucits-etf-de-exsh',
+                      'https://live.deutsche-boerse.com/etf/ishares-stoxx-europe-select-dividend-30-ucits-etf-de?mic=XETR'],
+ 'primary_valuation': 'fund_holdings_pe_and_technicals',
+ 'distribution_policy': 'distributing',
+ 'distribution_policy_source_url': 'https://www.ishares.com/de/privatanleger/de/produkte/251971/ishares-stoxx-europe-select-dividend-30-ucits-etf-de-exsh',
+ 'etf_profile': {'annual_expense_ratio_pct': 0.31,
+                 'distribution_frequency': 'up to quarterly',
+                 'distribution_currency': 'EUR',
+                 'distribution_source_url': 'https://www.ishares.com/de/privatanleger/de/produkte/251971/ishares-stoxx-europe-select-dividend-30-ucits-etf-de-exsh',
+                 'benchmark': 'STOXX Europe Select Dividend 30'},
+ 'hist_pe': 11.87,
+ 'hist_ps': None,
+ 'hist_div': 5.858164132409766,
+ 'field_metadata': {'hist_pe': {'provider': 'BlackRock iShares',
+                                'label': 'Fonds-P/E · 3 Stichtage',
+                                'source_label': 'BlackRock · Fondsbestände',
+                                'source_url': 'https://www.ishares.com/gls-download/literature/fact-sheet/exsh-ishares-stoxx-europe-select-dividend-30-ucits-etf-de-fund-fact-sheet-en-de.pdf?siteEntryPassthrough=true&switchLocale=y#page=1',
+                                'source_urls': ['https://www.blackrock.com/americas-offshore/literature/fact-sheet/exsh-ishares-stoxx-europe-select-dividend-30-ucits-etf-%28de%29-fund-fact-sheet-en-lm.pdf#page=1',
+                                                'https://www.blackrock.com/de/professionelle-anleger/literature/fact-sheet/exsh-ishares-stoxx-europe-select-dividend-30-ucits-etf-de-fund-fact-sheet-en-de.pdf?siteEntryPassthrough=true&switchLocale=y#page=1',
+                                                'https://www.ishares.com/gls-download/literature/fact-sheet/exsh-ishares-stoxx-europe-select-dividend-30-ucits-etf-de-fund-fact-sheet-en-de.pdf?siteEntryPassthrough=true&switchLocale=y#page=1'],
+                                'observations': [{'as_of': '2025-06-05',
+                                                  'pe': 9.9,
+                                                  'source_url': 'https://www.blackrock.com/americas-offshore/literature/fact-sheet/exsh-ishares-stoxx-europe-select-dividend-30-ucits-etf-%28de%29-fund-fact-sheet-en-lm.pdf#page=1'},
+                                                 {'as_of': '2026-07-03',
+                                                  'pe': 12.05,
+                                                  'source_url': 'https://www.blackrock.com/de/professionelle-anleger/literature/fact-sheet/exsh-ishares-stoxx-europe-select-dividend-30-ucits-etf-de-fund-fact-sheet-en-de.pdf?siteEntryPassthrough=true&switchLocale=y#page=1'},
+                                                 {'as_of': '2026-11-06',
+                                                  'pe': 11.87,
+                                                  'source_url': 'https://www.ishares.com/gls-download/literature/fact-sheet/exsh-ishares-stoxx-europe-select-dividend-30-ucits-etf-de-fund-fact-sheet-en-de.pdf?siteEntryPassthrough=true&switchLocale=y#page=1'}],
+                                'period': '05.06.2025–06.11.2026',
+                                'sample_count': 3,
+                                'verified_at': '2026-12-13',
+                                'comparable_to_current': False,
+                                'method': 'Median von drei veröffentlichten Fondsbestands-KGVs auf derselben '
+                                          'Anteilsklasse. Kurze, unregelmäßige Stichtagsreihe; kein '
+                                          'Fünfjahresmedian. Vergleichbar mit datierten BlackRock-Angaben, ohne '
+                                          'Abgleich mit dem laufenden Yahoo-Multiple.'},
+                    'hist_div': {'provider': 'Yahoo Finance',
+                                 'label': 'Median · Geschäftsjahresende',
+                                 'source_url': 'https://finance.yahoo.com/quote/EXSH.DE/history/',
+                                 'currency': 'EUR',
+                                 'observations': [{'price_date': '2021-12-30',
+                                                   'close': 19.252001,
+                                                   'dividends_per_share': 0.722809,
+                                                   'dividend_yield': 3.7544616790742946,
+                                                   'currency': 'EUR'},
+                                                  {'price_date': '2022-12-30',
+                                                   'close': 16.209999,
+                                                   'dividends_per_share': 0.982636,
+                                                   'dividend_yield': 6.061912773714545,
+                                                   'currency': 'EUR'},
+                                                  {'price_date': '2023-12-29',
+                                                   'close': 16.812,
+                                                   'dividends_per_share': 1.074728,
+                                                   'dividend_yield': 6.3926243159647855,
+                                                   'currency': 'EUR'},
+                                                  {'price_date': '2024-12-30',
+                                                   'close': 16.780001,
+                                                   'dividends_per_share': 0.983,
+                                                   'dividend_yield': 5.858164132409766,
+                                                   'currency': 'EUR'},
+                                                  {'price_date': '2025-12-30',
+                                                   'close': 22.93,
+                                                   'dividends_per_share': 1.18006,
+                                                   'dividend_yield': 5.14635848233755,
+                                                   'currency': 'EUR'}],
+                                 'method': 'Median der 365-Tage-Barausschüttungen nach Ex-Tag geteilt durch den '
+                                           'letzten Schlusskurs am jeweiligen Geschäftsjahresende. Enthält '
+                                           'gemeldete Sonder-Barausschüttungen.'},
+                    'current_pe': {'provider': 'Yahoo Finance',
+                                   'source_url': 'https://finance.yahoo.com/quote/EXSH.DE/',
+                                   'method': 'Kursanbieter-Multiple. BlackRock weist das Fondsbestands-KGV '
+                                             'separat und mit eigenem Datum aus.'}},
+ 'issuer_snapshot': {'as_of': '2026-12-04',
+                     'verified_at': '2026-12-13',
+                     'source_urls': ['https://www.ishares.com/gls-download/literature/fact-sheet/exsh-ishares-stoxx-europe-select-dividend-30-ucits-etf-de-fund-fact-sheet-en-ch-institutional.pdf#page=1'],
+                     'metrics': {'holdings_pe': 11.74, 'holdings_pb': 1.05}},
+ 'buy_trigger': 'Xetra-Schlusskurs ≤ SMA 200 und Ausschüttungsrendite der letzten zwölf Monate ≥ 5 %',
+ 'buy_trigger_type': 'proposal_not_backtested',
+ 'buy_trigger_rationale': 'Eigene Einstiegsschwellen für einen Rücksetzer und laufenden Cashflow. Die '
+                          'konzentrierte Ausschüttungsstrategie begründet den Renditepuffer. Kein Rücktest, keine '
+                          'Ausschüttungszusage.',
+ 'buy_trigger_sources': [{'url': 'https://www.ishares.com/de/privatanleger/de/produkte/251971/ishares-stoxx-europe-select-dividend-30-ucits-etf-de-exsh',
+                          'label': 'Fondsprofil und Ausschüttungen'},
+                         {'url': 'https://live.deutsche-boerse.com/etf/ishares-stoxx-europe-select-dividend-30-ucits-etf-de?mic=XETR',
+                          'label': 'Xetra-Kurs'}],
+ 'buy_trigger_evaluation_policy': 'Nur auf frischer EUR-Xetra-Kursbasis und vollständiger Ausschüttungshistorie. '
+                                  'Kein automatisches Signal.',
+ 'tranche_policy': 'individual_only',
+ 'active_in_portfolios': False,
+ 'research_verified_at': '2026-12-13'},
+    logo=next(ref["logo"] for ref in RESERVE_REFERENCES if ref["ticker"] == QDVE_TICKER)))
 RESERVE_TICKERS = frozenset(reference['ticker'] for reference in RESERVE_REFERENCES)
 
 
@@ -8385,9 +8494,43 @@ def prepare_accumulating_return_history(history: Any, ticker: str) -> tuple[Any,
     return frame.drop(index=omit), metadata
 
 
+EXSH_HOLIDAYS = {
+    "2015-12-25": "https://www.cashmarket.deutsche-boerse.com/resource/blob/252786/26a3eefdbb8b939be91ec1d3d1986347/data/trading-calendar-2015.pdf#page=1",
+    "2017-06-05": "https://www.cashmarket.deutsche-boerse.com/resource/blob/336572/247517da046f56e5b4dae39723f29b00/data/trading-calendar-2017.pdf#page=1",
+}
+EXSH_XETRA_HISTORY = "https://live.deutsche-boerse.com/etf/ishares-stoxx-europe-select-dividend-30-ucits-etf-de?mic=XETR"
+
+
+def repair_exsh_exchange_history(history: Any) -> tuple[Any, list[dict[str, Any]]]:
+    """Repair the three known EXSH rows using Xetra's calendar and raw quotes."""
+    frame = history.copy()
+    notes = []
+    for index in frame.index:
+        day = index.date().isoformat()
+        if day not in EXSH_HOLIDAYS and day != "2025-10-24":
+            continue
+        row = frame.loc[index]
+        if any(finite_number(row.get(key)) is not None for key in ("Open", "High", "Low", "Close", "Adj Close")):
+            continue
+        if any(finite_number(row.get(key)) not in (0, None) for key in ("Volume", "Dividends", "Capital Gains", "Stock Splits")):
+            continue
+        if day in EXSH_HOLIDAYS:
+            frame = frame.drop(index=index)
+            notes.append(dict(date=day, type="exchange_closed", source_url=EXSH_HOLIDAYS[day]))
+        else:
+            frame.loc[index, ["Open", "High", "Low", "Close", "Volume"]] = [21.185, 21.195, 21.04, 21.175, 28791]
+            notes.append(dict(date=day, type="verified_xetra_close", close=21.175, currency="EUR", source_url=EXSH_XETRA_HISTORY,
+                              verified_at="2026-12-13", share_basis="DE0002635299 · Xetra, EUR",
+                              method="Unbereinigter Xetra-Schlusskurs laut offizieller Tabelle; Schlusskurse 23., 27. und 28.10. mit Yahoo abgeglichen."))
+    return frame, notes
+
+
 def calculate_reserve_history_payload(history: Any, ticker: str, info: dict[str, Any], stamp: str) -> dict[str, Any]:
     """Return isolated price, cash-DPS and total-return histories for reserves."""
     validate_etf_quote_currency(ticker, info.get("currency"))
+    exchange_notes = []
+    if ticker == "EXSH.DE":
+        history, exchange_notes = repair_exsh_exchange_history(history)
     cash_history, total_history, actions = prepare_reserve_history(history, ticker)
     total_history, omissions = prepare_accumulating_return_history(total_history, ticker)
     price_history, _ = prepare_accumulating_return_history(cash_history, ticker)
@@ -8430,6 +8573,10 @@ def calculate_reserve_history_payload(history: Any, ticker: str, info: dict[str,
         payload["price_returns"] = price
     except Exception as exc:
         payload["price_returns_error"] = f"Reserve-Kursrendite: {type(exc).__name__}: {str(exc)[:180]}"
+    if exchange_notes:
+        for field in ("returns", "price_returns", "dividend_growth"):
+            if field in payload:
+                payload[field]["exchange_history_verification"] = exchange_notes
     return payload
 
 
