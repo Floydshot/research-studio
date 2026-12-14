@@ -127,7 +127,16 @@ const afterCloseDay=model.performanceWindow(recentLedger,'1d',true,afterClose);
 assert.equal(afterCloseDay[0].xTime,model.performanceBounds('1d',afterClose).min);
 assert.equal(afterCloseDay[0].observedAt,Date.parse('2026-12-10T21:00:00Z'));
 assert.equal(afterCloseDay.at(-1).gain,5);
-assert.deepEqual(model.performanceWindow(recentLedger,'1d',true,Date.parse('2026-12-13T15:15:00Z')),[]);
+for (const date of ['2026-12-12T08:00:00Z','2026-12-13T15:15:00Z','2026-12-14T07:50:00Z']) {
+  const at=Date.parse(date);
+  const latest=model.performanceWindow(recentLedger,'1d',true,at);
+  assert.deepEqual(latest.map(row=>row.date),['2026-12-10','2026-12-11']);
+  assert.equal(latest.at(-1).gain,5);
+  assert.deepEqual(model.performanceBounds('1d',at,latest),{
+    min:Date.parse('2026-12-10T21:00:00Z'),max:Date.parse('2026-12-11T15:00:00Z')
+  });
+}
+assert.deepEqual(model.performanceWindow(recentLedger.slice(-1),'1d',true,Date.parse('2026-12-14T07:50:00Z')),[]);
 assert.equal(model.withLatestQuote(null,currentStock,{date:'2026-12-11',value:125,fx:{rate:1}},()=>({rate:1})).rows.length,7);
 
 const ecbHistory={currencies:['USD'],rows:[['2024-12-31',1.25],['2025-12-31',1.10],['2026-12-31',1]]};

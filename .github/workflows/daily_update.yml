@@ -5,7 +5,7 @@ on:
   schedule:
     # Fallback only: refresh_due.py handles Berlin DST and prevents early or
     # duplicate data fetches. Delayed schedules can still recover later today.
-    - cron: '30 5,6 * * *'
+    - cron: '30 5,6 * * 1-5'
   workflow_dispatch:
     inputs:
       scheduler_day:

@@ -87,6 +87,10 @@ for (const [date, due] of [
 ]) {
   const at = Date.parse(`${date}T${due}:00Z`), window = berlinRefreshWindow(at);
   eq(window.day, date); eq(window.dueAt, at); eq(window.inWindow, true);
+  if (date !== '2026-11-24') {
+    eq((await runRefreshScheduler({}, {}, {now:()=>at})).outcome,'weekend','weekend does not touch storage or credentials');
+    eq((await runRefreshScheduler({}, {}, {now:()=>at+105*minute})).outcome,'weekend','weekend skips the catch-up too');
+  }
   eq(berlinRefreshWindow(at - 1).inWindow, false, 'never early');
   eq(berlinRefreshWindow(at + 55 * minute + 59_999).inWindow, true, '08:25 check accepted');
   eq(berlinRefreshWindow(at + 56 * minute).inWindow, false, 'no late uncontrolled dispatch');

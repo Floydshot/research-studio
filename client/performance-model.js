@@ -112,8 +112,10 @@
     return combined;
   }
 
-  function performanceBounds(period, now) {
-    if (period==='1d') return {min:now-dayMs,max:now};
+  function performanceBounds(period, now, rows=[]) {
+    if (period==='1d') return rows[0]?.lastTradingDay
+      ? {min:rows[0].xTime,max:rows.at(-1).xTime}
+      : {min:now-dayMs,max:now};
     if (period==='1w') {
       const today=berlinDay.format(now);
       return {min:stamp(periodStart(today,period)),max:stamp(today)};
@@ -127,9 +129,14 @@
     if (bounds) {
       const time=row=>period==='1d' ? row.observedAt : stamp(row.date);
       const visible=rows.filter(row=>time(row)>=bounds.min && time(row)<=bounds.max && !(row.observedAt>now));
-      if (!visible.length) return [];
       const previous=rows.findLast(row=>time(row)<bounds.min);
-      if (period==='1d' && !previous && visible.length<2) return [];
+      if (period==='1d' && (visible.length<2 &&
+          (!previous || !visible.length || visible[0].date<berlinDay.format(now)))) {
+        const last=rows.filter(row=>Number.isFinite(row.observedAt) && row.observedAt<=now).slice(-2);
+        if (last.length<2 || last[0].observedAt>=last[1].observedAt) return [];
+        return windowReturns(last.map(row=>({...row,xTime:row.observedAt,lastTradingDay:true})),last[0]);
+      }
+      if (!visible.length) return [];
       // When both yesterday's close and today's mark are inside 24h, use
       // that observed close. Otherwise carry the last known opening mark.
       const opening=time(visible[0])===bounds.min || (period==='1d' && visible.length>1) ? visible[0] : previous ?? visible[0];

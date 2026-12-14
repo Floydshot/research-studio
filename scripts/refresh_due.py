@@ -101,6 +101,8 @@ def decide_refresh(event_name: str, payload: Any, *, scheduler_day: str = "",
             raise ValueError("Invalid scheduler day") from error
         if requested_day != today:
             return RefreshDecision(False, "different_berlin_day", day)
+    if today.weekday() >= 5:
+        return RefreshDecision(False, "weekend", day)
     due = datetime.combine(today, time(7, 30), BERLIN)
     if now < due:
         return RefreshDecision(False, "before_0730_berlin", day)

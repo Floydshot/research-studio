@@ -13,6 +13,8 @@ Run `npm run build`, then deploy the built Worker using Wrangler. Bind the proje
 
 Provision secrets through a protected JSON file or stdin to Wrangler. Do not pass the password hashes through Dotenv or shell interpolation: they contain literal dollar signs. Keep secrets outside this checkout and delete temporary deployment files after provisioning. Normal code deployments preserve existing secrets. Changing a profile password hash invalidates that profile's older sessions.
 
+Account recovery uses the Worker secret `RESEND_API_KEY` and an `ACCOUNT_MAIL_FROM` sender on a domain verified in Resend. The API key must be permitted to send from that domain. Keep link tracking disabled for recovery emails. Each private user saves and verifies their own address in **Mein Konto**. The production recovery links point to the Cloudflare Worker landing page and expire after 30 minutes. The mail feature stays unavailable until a sender and transport are configured.
+
 ## Private state
 
 Each private workspace has independent Tech/Value scenario inputs and one shared Outlook horizon for Tech, Value and Overview. The horizon is mirrored into the existing depot and Overview settings when changed; older saved settings use the first valid Overview, Tech or Value horizon in that order. Authentication is enforced on the server for every read and write. Session cookies are HttpOnly, Secure, SameSite=Strict and scoped to the selected profile API path. Login attempts are limited to five per fifteen minutes per profile and pseudonymized source IP. Responses containing private settings are not cached.
@@ -41,7 +43,7 @@ Custom depot checks: `node scripts/test-custom-depots-api.mjs`, `node scripts/te
 
 ## Market updates
 
-The primary market-data trigger is the Cloudflare Worker's scheduled handler in `server/refresh-scheduler.mjs`. Its UTC polling window covers both European seasons; a `Europe/Berlin` check starts the daily refresh at 07:30 local time and watches it until 08:25. The handler dispatches `.github/workflows/daily_update.yml`, where Python still performs the complete Yahoo/CNN/ECB update and Pages publication. Runner and provider latency affect completion time; the trigger time is not a guarantee that the dataset is finished at exactly 07:30.
+The primary market-data trigger is the Cloudflare Worker's scheduled handler in `server/refresh-scheduler.mjs`. Its UTC polling window covers both European seasons; a `Europe/Berlin` check starts the refresh at 07:30 local time Monday through Friday and watches it until 08:25. The handler dispatches `.github/workflows/daily_update.yml`, where Python still performs the complete Yahoo/CNN/ECB update and Pages publication. Runner and provider latency affect completion time; the trigger time is not a guarantee that the dataset is finished at exactly 07:30.
 
 Activation requires the encrypted Worker secret `GITHUB_REFRESH_TOKEN`: a fine-grained GitHub token limited to `Floydshot/research-studio` with Actions write access. It does not need Contents write access. Provision the secret without printing it, adding it to source, or passing it in command-line arguments; preserve the existing login and mail secrets. Without this credential the scheduled handler fails closed while normal dashboard/API requests continue to work. Configuring this additional access requires the owner's explicit approval.
 

@@ -50,7 +50,7 @@ class RefreshDueTests(unittest.TestCase):
         self.assertFalse(self.decision("2026-07-01T05:29:59Z").refresh)
         self.assertTrue(self.decision("2026-07-01T05:30:00Z").refresh)
 
-    def test_dst_transition_dates(self):
+    def test_dst_transition_weekend_is_skipped(self):
         for before, due in [
             ("2026-03-28T06:29:59Z", "2026-03-28T06:30:00Z"),
             ("2026-03-29T05:29:59Z", "2026-03-29T05:30:00Z"),
@@ -59,7 +59,13 @@ class RefreshDueTests(unittest.TestCase):
         ]:
             with self.subTest(due=due):
                 self.assertFalse(self.decision(before).refresh)
-                self.assertTrue(self.decision(due).refresh)
+                self.assertEqual(self.decision(due).reason, "weekend")
+                now = utc(due)
+                self.assertFalse(GUARD.decide_refresh(
+                    "workflow_dispatch", None, now=now,
+                    scheduler_day=now.astimezone(GUARD.BERLIN).date().isoformat(),
+                    request_id="weekend-test").refresh)
+                self.assertTrue(GUARD.decide_refresh("workflow_dispatch", None, now=now).refresh)
 
     def test_delayed_fallback_recovers_same_day(self):
         self.assertTrue(self.decision("2026-11-23T15:00:00Z").refresh)

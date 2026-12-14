@@ -449,7 +449,7 @@
     $('performance-sync-status').hidden=!purchaseSyncFailed;
     $('performance-chart-empty').textContent=pending ? 'Kurshistorien werden geladen …'
       : !window.Chart ? 'Graph konnte nicht geladen werden.'
-      : range==='1d' && (current?.quotes.length || portfolioClose) ? 'Für die letzten 24 Stunden fehlt ein vergleichbarer Kurs.'
+      : range==='1d' && (current?.quotes.length || portfolioClose) ? 'Für 1T fehlen zwei vergleichbare Kursstände.'
       : selected ? 'Für diesen Zeitraum ist keine Kurshistorie verfügbar.'
       : 'Für den Depotgraphen werden erfasste Käufe mit Kurshistorie benötigt.';
     const closing=rows.at(-1);
@@ -515,7 +515,7 @@
         x:{type:'linear',min:bounds?.min ?? (lines.length>1 ? lines[0].x : undefined),max:bounds?.max ?? (lines.length>1 ? lines.at(-1).x : undefined),
           afterBuildTicks(scale) {
             if(bounds) {
-              const offsets=range==='1d' ? [0,.5,1] : [0,2/7,4/7,1];
+              const offsets=rows[0].lastTradingDay ? [0,1] : range==='1d' ? [0,.5,1] : [0,2/7,4/7,1];
               scale.ticks=offsets.map(fraction=>({value:Math.round(bounds.min+fraction*(bounds.max-bounds.min))}));
             } else if(lines.length<=2) scale.ticks=lines.map(point=>({value:point.x}));
           },
@@ -1012,7 +1012,7 @@
     const closing=chartRows.at(-1);
     selectedReadout = current?.ledger ? model.performanceWindow(current.ledger,range,false,now).at(-1)
       : closing ? {...closing,perShare:true} : null;
-    draw(chartRows,current?historical:[],current,portfolioClose,model.performanceBounds(range,now));
+    draw(chartRows,current?historical:[],current,portfolioClose,model.performanceBounds(range,now,chartRows));
     const cards=positions.map(item=>positionMetrics(item,portfolioClose?.date,now));
     $('performance-cards').replaceChildren(...model.sortPositions(cards,cardSort).map(positionCard));
     renderPurchases(historical);

@@ -4,7 +4,7 @@
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
   "triggers": {
-    "crons": ["*/5 5-7 * * *", "15-40/5 8 * * *"]
+    "crons": ["*/5 5-7 * * MON-FRI", "15-40/5 8 * * MON-FRI"]
   },
   "observability": {
     "enabled": true

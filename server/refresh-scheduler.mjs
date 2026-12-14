@@ -35,7 +35,8 @@ export function berlinRefreshWindow(timestamp) {
   const windowEndsAt = dueAt + 56 * MINUTE;
   const catchupAt = dueAt + 105 * MINUTE;
   const catchup = timestamp >= catchupAt && timestamp < catchupAt + 26 * MINUTE;
-  return { day, dueAt, windowEndsAt, catchupAt, catchup, inWindow: catchup || (timestamp >= dueAt && timestamp < windowEndsAt) };
+  const weekend = [0, 6].includes(new Date(base).getUTCDay());
+  return { day, dueAt, windowEndsAt, catchupAt, catchup, weekend, inWindow: catchup || (timestamp >= dueAt && timestamp < windowEndsAt) };
 }
 
 function batchTimes(batch, window, now) {
@@ -178,6 +179,7 @@ function result(window, outcome, extra = {}) { return { day: window.day, due_at:
  */
 export async function runRefreshScheduler(controller, env, dependencies = {}) {
   const now = (dependencies.now || Date.now)(), window = berlinRefreshWindow(now);
+  if (window.weekend) return result(window, 'weekend');
   if (!window.inWindow) return result(window, 'outside_window');
   if (Number.isFinite(controller?.scheduledTime) && berlinRefreshWindow(controller.scheduledTime).day !== window.day) return result(window, 'old_scheduled_event');
   const token = await tokenFrom(env), db = env.DB, fetchFn = dependencies.fetchFn || globalThis.fetch;
