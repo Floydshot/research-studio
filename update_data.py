@@ -7603,7 +7603,7 @@ JEEP_XETRA_OVERLAP = {
 
 def jeep_sma200(history: Any, metadata: Any) -> float | None:
     """Extend the Xetra raw-close series solely for the SMA 200."""
-    if (not isinstance(metadata, dict)
+    if (not isinstance(metadata, Mapping)
             or metadata.get("symbol") != "JEEP.DE"
             or metadata.get("currency") != "EUR"
             or metadata.get("fullExchangeName") != "XETRA"):
@@ -9550,6 +9550,10 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
                     source_url=f"https://finance.yahoo.com/quote/{quote(stock['ticker'], safe='')}/history/",
                     price_corrections=deepcopy(technicals["price_corrections"]))
     if technicals.get("sma200_exchange_source") and stock["field_sources"].get("sma200") == "live":
+        stock.setdefault("etf_profile", {})["price_history_note"] = (
+            "Der SMA 200 nutzt zusätzlich offizielle Xetra-Schlusskurse ab 19.02.2026. "
+            "Die Yahoo-Reihe für Renditen beginnt am 18.06.2026."
+        )
         stock.setdefault("field_metadata", {})["sma200"] = dict(
             label="SMA 200 aus Xetra-Schlusskursen und Yahoo-Tageskursen",
             currency="EUR", share_basis="IE00064TWYK9 · Xetra, EUR",
