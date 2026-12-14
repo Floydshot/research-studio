@@ -922,26 +922,20 @@
           : !current.trades.length ? 'Noch keine Käufe erfasst.' : 'Keine gemeinsame Kurshistorie für diese Käufe.'));
         return card;
       }
-      const {first,end,covered,years,stockCagr,etfCagr}=comparison;
-      const gap=end.stock-end.etf;
+      const {covered,years,stockCagr,etfCagr}=comparison;
       const cagrGap=stockCagr===null || etfCagr===null ? null : stockCagr-etfCagr;
-      const gapValue=difference(gap,signedMoney);
-      gapValue.className='performance-benchmark-gap';
-      card.append(gapValue,el('small',null,'Aktie gegenüber ETF'));
       const figures=el('dl','performance-benchmark-figures');
       for (const [title,value] of [
-        ['Aktien-Endwert',money(end.stock)],
-        ['ETF-Endwert',money(end.etf)],
         ['CAGR Aktie',rate(stockCagr)],
         ['CAGR ETF',rate(etfCagr)],
         ['CAGR-Differenz',difference(cagrGap,signedPoints)]
       ]) {
+        const metric=el('div');
         const detail=el('dd');
         detail.append(value);
-        figures.append(el('dt',null,title),detail);
+        metric.append(el('dt',null,title),detail);
+        figures.append(metric);
       }
-      const dates=el('small',null,dateText(first)+' – '+dateText(end.date));
-      if (covered<current.trades.length) dates.append(' · '+covered+'/'+current.trades.length+' Käufe');
       const details=el('details','performance-benchmark-years');
       details.dataset.key=current.stock.ticker+':'+key;
       details.open=open.has(details.dataset.key);
@@ -964,8 +958,12 @@
         body.append(tr);
       }
       table.append(head,body);
-      details.append(el('summary',null,'Jahresvergleich'),table);
-      card.append(figures,dates,details);
+      details.append(el('summary',null,'Jahresvergleich'));
+      if (covered<current.trades.length) {
+        details.append(el('small',null,covered+' von '+current.trades.length+' Käufen berücksichtigt'));
+      }
+      details.append(table);
+      card.append(figures,details);
       return card;
     }));
   }

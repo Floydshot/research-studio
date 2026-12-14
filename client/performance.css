@@ -359,7 +359,7 @@ button.performance-rating { border: 0; cursor: pointer; }
   grid-template-columns: repeat(3,minmax(0,1fr));
   align-items: start;
 }
-.performance-benchmark-card { gap: 7px; padding: 14px; }
+.performance-benchmark-card { gap: 6px; }
 .performance-benchmark-name {
   width: fit-content;
   color: var(--text);
@@ -367,20 +367,27 @@ button.performance-rating { border: 0; cursor: pointer; }
   text-decoration-color: var(--line);
   text-underline-offset: .2em;
 }
-.performance-benchmark-gap { font-size: 18px; font-weight: 650; }
 .performance-benchmark-card [data-sign="positive"] { color: var(--performance-positive); }
 .performance-benchmark-card [data-sign="negative"] { color: var(--performance-negative); }
 .performance-benchmark-figures {
-  margin: 3px 0;
+  margin: 0;
   display: grid;
-  grid-template-columns: minmax(0,1fr) auto;
-  gap: 4px 8px;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 8px;
+}
+.performance-benchmark-figures dt { color: var(--muted); font-size: 11px; }
+.performance-benchmark-figures dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.performance-benchmark-years summary {
+  width: fit-content;
+  margin-inline-start: auto;
+  cursor: pointer;
   font-size: 12px;
 }
-.performance-benchmark-figures dt { color: var(--muted); }
-.performance-benchmark-figures dd { margin: 0; text-align: right; }
-.performance-benchmark-years { padding-top: 6px; border-top: 1px solid var(--line-soft); }
-.performance-benchmark-years summary { cursor: pointer; font-size: 12px; }
 .performance-benchmark-years table {
   width: 100%;
   margin-top: 6px;
