@@ -31,6 +31,8 @@ on:
       - issuer_net.py
       - requirements.txt
       - scripts/refresh_due.py
+      - scripts/refresh-benchmarks.py
+      - purchase-timing/benchmarks.json
       - .github/workflows/daily_update.yml
 
 permissions:
@@ -89,12 +91,16 @@ jobs:
         continue-on-error: true
         run: python update_data.py
 
-      - name: Commit updated dataset
+      - name: Refresh Performance benchmarks
+        if: steps.refresh-plan.outputs.refresh == 'true'
+        run: python scripts/refresh-benchmarks.py
+
+      - name: Commit updated dataset and benchmarks
         if: steps.refresh-plan.outputs.refresh == 'true'
         shell: bash
         run: |
           set -euo pipefail
-          git add -- data.json
+          git add -- data.json purchase-timing/benchmarks.json
           if git diff --cached --quiet; then
             echo 'No data changes to commit.'
             exit 0
@@ -118,6 +124,7 @@ jobs:
           mkdir -p _site
           cp -- public-redirect.html _site/index.html
           cp -- data.json _site/
+          cp -- purchase-timing/benchmarks.json _site/performance-benchmarks.json
           python3 - <<'PY'
           import json
           from pathlib import Path

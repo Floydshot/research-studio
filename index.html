@@ -818,6 +818,9 @@
                 <button type="button" data-layer="reference" aria-pressed="false">Hist. KGV</button>
                 <button type="button" data-layer="fair" aria-pressed="false">Fair Value</button>
                 <button type="button" data-layer="fear" aria-pressed="false">Fear &amp; Greed</button>
+                <button type="button" data-layer="world" aria-pressed="false">MSCI World</button>
+                <button type="button" data-layer="sp500" aria-pressed="false">S&amp;P 500</button>
+                <button type="button" data-layer="nasdaq" aria-pressed="false">Nasdaq 100</button>
               </div>
             </section>
             <section class="performance-positions" aria-label="Positionen">
@@ -841,6 +844,10 @@
               </div>
             </details>
             <section id="performance-ratings" class="performance-score-grid" aria-label="Kaufbewertungen"></section>
+            <section id="performance-benchmarks" aria-label="ETF-Vergleich" hidden>
+              <div id="performance-benchmark-cards" class="performance-score-grid"></div>
+              <p class="performance-note">Gleiche Kaufbeträge zum nächsten verfügbaren Xetra-Schlusskurs der thesaurierenden EUR-ETFs. Ohne persönlichen Steuerabzug, zusätzliche Gebühren oder Aktiendividenden.</p>
+            </section>
             <dialog id="performance-entry-dialog" aria-labelledby="performance-entry-title">
               <h2 id="performance-entry-title"></h2>
               <form id="performance-entry-form" novalidate>

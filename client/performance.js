@@ -13,11 +13,18 @@
   const moodTitles={'extreme fear':'Extreme Fear',fear:'Fear',neutral:'Neutral',greed:'Greed','extreme greed':'Extreme Greed'};
   const sentiment=day=>Number.isFinite(day?.fear)
     ? [moodTitles[day.mood],decimal.format(day.fear)].filter(Boolean).join(' · ') : '—';
+  const benchmarks={
+    world:{label:'MSCI World',ticker:'EUNL.DE',source:'https://www.ishares.com/de/privatanleger/de/produkte/251882/ishares-msci-world-ucits-etf-acc-fund'},
+    sp500:{label:'S&P 500',ticker:'SXR8.DE',source:'https://www.ishares.com/de/privatanleger/de/produkte/253743/ishares-core-s-p-500-ucits-etf-sxr8'},
+    nasdaq:{label:'Nasdaq 100',ticker:'SXRV.DE',source:'https://www.ishares.com/de/privatanleger/de/produkte/253741/ishares-nasdaq-100-ucits-etf-sxrv'}
+  };
   const layers={
     reference:{label:'Hist. KGV',axis:'reference',format:multiple},
     fair:{label:'Fair Value',axis:'y',format:execution.format},
-    fear:{label:'Fear & Greed',axis:'fear',format:value=>decimal.format(value)+' / 100'}
+    fear:{label:'Fear & Greed',axis:'fear',format:value=>decimal.format(value)+' / 100'},
+    ...benchmarks
   };
+  let benchmarkSeries={}, benchmarkRequest;
   const enabledLayers=new Set();
   const mobileChart = matchMedia('(max-width: 700px)');
   const touchInput = matchMedia('(hover: none)');
@@ -67,6 +74,27 @@
       marketCache.set(stock.ticker,promise);
     }
     return marketCache.get(stock.ticker);
+  }
+
+  function loadBenchmarks() {
+    if (benchmarkRequest) return;
+    benchmarkRequest=fetch('/performance-benchmarks.json')
+      .then(response=>{
+        if (!response.ok) throw new Error('Benchmark-Kurse nicht erreichbar');
+        return response.json();
+      })
+      .then(data=>{
+        if (data.version!==1) throw new Error('Unbekanntes Format für Benchmark-Kurse');
+        benchmarkSeries=Object.fromEntries(Object.entries(benchmarks).flatMap(([key,{ticker}])=>{
+          const item=data.series?.[key], rows=item?.rows;
+          if (item?.ticker!==ticker || item.currency!=='EUR' || !Array.isArray(rows) || !rows.length ||
+              !rows.every(([date,price],i)=>/^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(price) &&
+                price>0 && (!i || date>rows[i-1][0]))) return [];
+          return [[key,rows]];
+        }));
+        paint();
+      })
+      .catch(()=>{benchmarkRequest=null;paint();});
   }
 
   const privateProject = project => project === 'floyd' || project === 'ts';
@@ -191,7 +219,8 @@
     chart?.destroy();
     chart=null;
     if(!section) return;
-    for(const id of ['performance-cards','performance-purchases','performance-ratings']) $(id).replaceChildren();
+    for(const id of ['performance-cards','performance-purchases','performance-ratings','performance-benchmark-cards']) $(id).replaceChildren();
+    $('performance-benchmarks').hidden=true;
     $('performance-focus').replaceChildren();
     delete $('performance-focus').dataset.ticker;
     $('performance-focus').hidden=true;
@@ -312,6 +341,7 @@
     }
     if(context?.project!==next.project) purchaseHistories=null;
     context=next;
+    loadBenchmarks();
     purchaseSyncFailed=false;
     const generation=++request;
     positions=next.stocks.map(stock=>buildPosition(stock,null,next.project,model,purchases));
@@ -363,18 +393,23 @@
     const series=[];
     for(const control of controls.querySelectorAll('button')) {
       const key=control.dataset.layer, layer=layers[key];
-      const data=(current.market?.rows ?? []).filter(row=>dates.has(row.date)).map(row=>({
+      const isBenchmark=Object.hasOwn(benchmarks,key);
+      const data=isBenchmark
+        ? model.benchmarkLine(rows,range==='1d' ? [] : benchmarkSeries[key] ?? [])
+        : (current.market?.rows ?? []).filter(row=>dates.has(row.date)).map(row=>({
         x:xTime(dates.get(row.date)),y:row[key] ?? null,point:dates.get(row.date),detail:row
       }));
-      const available=data.some(row=>Number.isFinite(row.y));
+      const available=isBenchmark ? data.length>=2 : data.some(row=>Number.isFinite(row.y));
       control.disabled=!available;
-      control.title=available ? layer.label : 'Für diese Auswahl sind keine '+layer.label+'-Daten verfügbar.';
+      control.title=available ? (isBenchmark ? layer.label+' · auf gemeinsamen Startkurs skaliert' : layer.label)
+        : 'Für diese Auswahl sind keine '+layer.label+'-Daten verfügbar.';
       const active=available && enabledLayers.has(key);
       control.setAttribute('aria-pressed',String(active));
       if(active) series.push({
-        label:layer.label,layer:key,data,yAxisID:layer.axis,
+        label:layer.label,layer:key,data,yAxisID:layer.axis ?? 'y',
         borderColor:getComputedStyle(control).getPropertyValue('--layer-ink').trim(),
-        borderWidth:1.15,pointRadius:data.length===1 ? 2 : 0,pointHoverRadius:3,tension:0,spanGaps:false
+        borderWidth:1.15,borderDash:isBenchmark ? [5,3] : [],pointRadius:data.length===1 ? 2 : 0,
+        pointHoverRadius:3,tension:0,spanGaps:false
       });
     }
     return series;
@@ -492,6 +527,7 @@
             const {raw,dataset}=item;
             if(raw.trade) return 'Kauf '+execution.format(raw.trade.amount)+' · '+purchases.ratings[raw.trade.key].label;
             if(!dataset.layer) return money(raw.y);
+            if(Object.hasOwn(benchmarks,dataset.layer)) return dataset.label+' · '+percent.format(raw.rate);
             return dataset.label+' · '+(dataset.layer==='fear' ? sentiment(raw.detail) : layers[dataset.layer].format(raw.y));
           }
         }}}
@@ -860,6 +896,80 @@
     }));
   }
 
+  function renderBenchmarks(current) {
+    const section=$('performance-benchmarks'), root=$('performance-benchmark-cards');
+    section.hidden=!current;
+    if (!current) {root.replaceChildren();return;}
+    const open=new Set([...root.querySelectorAll('details[open]')].map(node=>node.dataset.key));
+    const rate=value=>Number.isFinite(value) ? percent.format(value) : '—';
+    const difference=(value,format)=>{
+      const node=el('span',null,format(value));
+      if (value) node.dataset.sign=value>0 ? 'positive' : 'negative';
+      return node;
+    };
+    const signedPoints=value=>Number.isFinite(value) ? (value>0 ? '+' : '')+decimal.format(value*100)+' Pp.' : '—';
+    root.replaceChildren(...Object.entries(benchmarks).map(([key,{label,ticker,source}])=>{
+      const card=el('article','performance-score performance-benchmark-card');
+      const name=el('a','performance-benchmark-name',label);
+      name.href=source;
+      name.target='_blank';
+      name.rel='noopener noreferrer';
+      name.title=ticker+' · Xetra, EUR';
+      card.append(name);
+      const comparison=model.benchmarkComparison(current.ledger,current.trades,benchmarkSeries[key]);
+      if (!comparison) {
+        card.append(el('small',null,pending ? 'Daten werden geladen …'
+          : !current.trades.length ? 'Noch keine Käufe erfasst.' : 'Keine gemeinsame Kurshistorie für diese Käufe.'));
+        return card;
+      }
+      const {first,end,covered,years,stockCagr,etfCagr}=comparison;
+      const gap=end.stock-end.etf;
+      const cagrGap=stockCagr===null || etfCagr===null ? null : stockCagr-etfCagr;
+      const gapValue=difference(gap,signedMoney);
+      gapValue.className='performance-benchmark-gap';
+      card.append(gapValue,el('small',null,'Aktie gegenüber ETF'));
+      const figures=el('dl','performance-benchmark-figures');
+      for (const [title,value] of [
+        ['Aktien-Endwert',money(end.stock)],
+        ['ETF-Endwert',money(end.etf)],
+        ['CAGR Aktie',rate(stockCagr)],
+        ['CAGR ETF',rate(etfCagr)],
+        ['CAGR-Differenz',difference(cagrGap,signedPoints)]
+      ]) {
+        const detail=el('dd');
+        detail.append(value);
+        figures.append(el('dt',null,title),detail);
+      }
+      const dates=el('small',null,dateText(first)+' – '+dateText(end.date));
+      if (covered<current.trades.length) dates.append(' · '+covered+'/'+current.trades.length+' Käufe');
+      const details=el('details','performance-benchmark-years');
+      details.dataset.key=current.stock.ticker+':'+key;
+      details.open=open.has(details.dataset.key);
+      const table=el('table');
+      const headers=el('tr');
+      for (const title of ['Jahr','Aktie','ETF','Δ']) {
+        const header=el('th',null,title);
+        header.scope='col';
+        headers.append(header);
+      }
+      const head=el('thead'), body=el('tbody');
+      head.append(headers);
+      for (const row of years) {
+        const tr=el('tr');
+        const heading=el('th',null,row.year);
+        heading.scope='row';
+        const delta=el('td');
+        delta.append(difference(row.stock===null || row.etf===null ? null : row.stock-row.etf,signedPoints));
+        tr.append(heading,el('td',null,rate(row.stock)),el('td',null,rate(row.etf)),delta);
+        body.append(tr);
+      }
+      table.append(head,body);
+      details.append(el('summary',null,'Jahresvergleich'),table);
+      card.append(figures,dates,details);
+      return card;
+    }));
+  }
+
   function paint() {
     if(!context || section.hidden) return;
     if(!positions.some(item=>item.stock.ticker===selected)) selected='';
@@ -900,6 +1010,7 @@
     $('performance-cards').replaceChildren(...model.sortPositions(cards,cardSort).map(positionCard));
     renderPurchases(historical);
     renderRatings(historical);
+    renderBenchmarks(current);
   }
 
   window.TreehousePerformance=Object.freeze({mount,update,reset});

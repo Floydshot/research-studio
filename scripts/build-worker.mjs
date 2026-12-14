@@ -47,6 +47,11 @@ const chartShell = chartTemplate
   .replace('<!-- TIMING_JS -->', '<script src="/client/purchase-trades.js"></script><script src="/purchase-history/history.js"></script>');
 assets['/purchase-history/history.js'] = {type:'text/javascript; charset=utf-8',body:chartClient};
 const chartCurrencies = {AMD:'USD'};
+const benchmarksPath='/performance-benchmarks.json';
+assets[benchmarksPath]={
+  type:'application/json; charset=utf-8',
+  body:await readFile(root+'/purchase-timing/benchmarks.json','utf8')
+};
 function addPurchaseChart(market) {
   assets['/purchase-history/'+market.ticker.toLowerCase()+'.html'] = {
     type:'text/html; charset=utf-8',
@@ -102,6 +107,14 @@ export default {
     const upstream=await fetch(source,{headers:{Accept:'application/json'},cf:{cacheTtl:url.searchParams.has('_refresh')?0:60}});
     if(!upstream.ok)return new Response('Marktdaten sind gerade nicht erreichbar.',{status:503,headers:publicHeaders('text/plain; charset=utf-8','no-store')});
     return new Response(request.method==='HEAD'?null:upstream.body,{headers:publicHeaders('application/json; charset=utf-8',url.searchParams.has('_refresh')?'no-store':'public, max-age=60')});
+   }
+   if(url.pathname==='/performance-benchmarks.json') {
+    try {
+     const upstream=await fetch('https://floydshot.github.io/research-studio'+url.pathname,{headers:{Accept:'application/json'},cf:{cacheTtl:300}});
+     if(upstream.ok)return new Response(request.method==='HEAD'?null:upstream.body,{headers:publicHeaders('application/json; charset=utf-8','public, max-age=300')});
+    } catch (_) {
+     // Keep the dated release snapshot available during a Pages outage.
+    }
    }
    const key=url.pathname==='/'?'/landing.html':url.pathname,asset=PUBLIC_ASSETS[key];
    if(!asset)return new Response('Nicht gefunden',{status:404,headers:publicHeaders('text/plain; charset=utf-8')});

@@ -183,12 +183,66 @@
     return Number.isFinite(rate) && rate>-1 ? rate : null;
   }
 
+  // Both portfolios receive the same dated EUR cash flows. On a non-trading
+  // day the ETF order executes at the next recorded Xetra close.
+  function benchmarkComparison(stockLedger,trades,quotes) {
+    if (!stockLedger?.length || !trades.length || !quotes?.length || trades[0].date<quotes[0][0]) return null;
+    const stockValues=new Map(stockLedger.map(row=>[row.date,row]));
+    let offset=0, units=0, invested=0;
+    const common=[];
+    for (const [date,close] of quotes) {
+      if (date>stockLedger.at(-1).date) break;
+      while (trades[offset]?.date<=date) {
+        const trade=trades[offset++];
+        if (!(trade.amount>0) || stamp(date)-stamp(trade.date)>7*dayMs) return null;
+        units+=trade.amount/close;
+        invested+=trade.amount;
+      }
+      const actual=stockValues.get(date);
+      if (actual && invested>0 && Math.abs(actual.spent-invested)<.01) {
+        common.push({date,stock:actual.value,etf:units*close,spent:invested});
+      }
+    }
+    const end=common.at(-1);
+    if (!end || stamp(stockLedger.at(-1).date)-stamp(end.date)>7*dayMs) return null;
+    const cash=trades.slice(0,offset).filter(trade=>trade.date<=end.date);
+    const endOfYears=common.filter((row,index)=>row.date.slice(0,4)!==common[index+1]?.date.slice(0,4));
+    const years=endOfYears.map((close,index)=>{
+      const opening=endOfYears[index-1], start=opening?.date ?? cash[0].date;
+      const flows=cash.filter(trade=>!opening || trade.date>start);
+      const yearsElapsed=(stamp(close.date)-stamp(start))/(365*dayMs);
+      const periodRate=key=>{
+        const deposits=opening ? [{date:start,amount:opening[key]},...flows] : flows;
+        const rate=purchaseCagr(deposits,{date:close.date,value:close[key]});
+        return rate===null ? null : Math.expm1(Math.log1p(rate)*yearsElapsed);
+      };
+      return {year:close.date.slice(0,4),stock:periodRate('stock'),etf:periodRate('etf')};
+    });
+    return {
+      first:cash[0].date,end,covered:cash.length,years,
+      stockCagr:purchaseCagr(cash,{date:end.date,value:end.stock}),
+      etfCagr:purchaseCagr(cash,{date:end.date,value:end.etf})
+    };
+  }
+
+  function benchmarkLine(rows,quotes) {
+    const closes=new Map(quotes);
+    const start=rows.find(point=>closes.has(point.date));
+    if (!start) return [];
+    const base=closes.get(start.date);
+    return rows.filter(point=>point.date>=start.date && closes.has(point.date)).map(point=>{
+      const factor=closes.get(point.date)/base;
+      return {x:point.xTime ?? stamp(point.date),y:start.value*factor,point,rate:factor-1};
+    });
+  }
+
   function sortPositions(positions,key) {
     const value=position=>Number.isFinite(position[key]) ? position[key] : -Infinity;
     return [...positions].sort((a,b)=>value(a)>value(b) ? -1 : value(a)<value(b) ? 1 : 0);
   }
 
-  const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,performanceBounds,performanceWindow,purchaseCagr,sortPositions};
+  const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,performanceBounds,performanceWindow,
+    purchaseCagr,benchmarkComparison,benchmarkLine,sortPositions};
   if(typeof module!=='undefined') module.exports=model;
   else window.TreehousePerformanceModel=Object.freeze(model);
 })();

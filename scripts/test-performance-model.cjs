@@ -36,6 +36,35 @@ assert.ok(Math.abs(model.purchaseCagr(datedBuys,{...closing,value:300}))<1e-12);
 assert.equal(model.purchaseCagr(datedBuys,{date:'2022-01-01',value:100}),null);
 assert.equal(model.purchaseCagr(datedBuys,null),null);
 
+const benchmarkBuys=[
+  {date:'2023-01-02',amount:100},
+  {date:'2023-12-30',amount:50},
+  {date:'2024-12-31',amount:40}
+];
+const benchmarkQuotes=[
+  ['2023-01-02',10],['2023-12-29',11],['2024-01-02',12],['2024-12-30',15]
+];
+const benchmarkStock=[
+  {date:'2023-01-02',value:100,spent:100},
+  {date:'2023-12-29',value:120,spent:100},
+  {date:'2024-01-02',value:170,spent:150},
+  {date:'2024-12-30',value:250,spent:150},
+  {date:'2024-12-31',value:290,spent:190}
+];
+const benchmark=model.benchmarkComparison(benchmarkStock,benchmarkBuys,benchmarkQuotes);
+assert.equal(benchmark.end.date,'2024-12-30');
+assert.equal(benchmark.end.stock,250);
+assert.equal(benchmark.end.spent,150);
+assert.ok(Math.abs(benchmark.end.etf-212.5)<1e-12);
+assert.equal(benchmark.covered,2);
+assert.equal(benchmark.years.length,2);
+assert.ok(Math.abs(benchmark.years[0].stock-.2)<1e-12);
+assert.ok(Math.abs(benchmark.years[0].etf-.1)<1e-12);
+assert.ok(benchmark.stockCagr>benchmark.etfCagr);
+assert.equal(model.benchmarkComparison(benchmarkStock,benchmarkBuys,benchmarkQuotes.slice(1)),null);
+assert.equal(model.benchmarkComparison(benchmarkStock,benchmarkBuys,benchmarkQuotes.slice(0,3)),null);
+assert.deepEqual(model.benchmarkLine(benchmarkStock,benchmarkQuotes).map(point=>Math.round(point.y)),[100,110,120,150]);
+
 const prose='Am 28.05.2024 8 Stück zu 64,38 €';
 const markdown='| price | amount | value | date | profit | growth |\n| --- | --- | --- | --- | --- | --- |\n| 64,38 € | 8 | 515,04 € | 28.05.2024 | 20 € | 10% |';
 const expected=[{date:'2024-05-28',shares:8,price:64.38,amount:515.04}];
