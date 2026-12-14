@@ -347,6 +347,7 @@ button.performance-rating { border: 0; cursor: pointer; }
   display: grid;
   gap: 5px;
   min-width: 0;
+  min-block-size: 132px;
   padding: 10px;
   border-radius: 7px;
   background: var(--surface);
@@ -355,11 +356,12 @@ button.performance-rating { border: 0; cursor: pointer; }
 .performance-score-value { margin-top: 4px; font-size: 11px; }
 
 #performance-benchmarks { margin-top: -6px; min-width: 0; }
-#performance-benchmark-cards {
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  align-items: start;
+#performance-benchmark-cards { align-items: start; }
+.performance-benchmark-card {
+  container-type: inline-size;
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: auto 1fr auto;
 }
-.performance-benchmark-card { gap: 6px; }
 .performance-benchmark-name {
   width: fit-content;
   color: var(--text);
@@ -373,6 +375,7 @@ button.performance-rating { border: 0; cursor: pointer; }
   margin: 0;
   display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr));
+  align-content: center;
   gap: 8px;
 }
 .performance-benchmark-figures dt { color: var(--muted); font-size: 11px; }
@@ -390,18 +393,25 @@ button.performance-rating { border: 0; cursor: pointer; }
 }
 .performance-benchmark-years table {
   width: 100%;
+  table-layout: fixed;
   margin-top: 6px;
   border-collapse: collapse;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
-.performance-benchmark-years :is(th,td) { padding: 4px 0 4px 4px; text-align: right; }
+.performance-benchmark-years :is(th,td) { padding: 4px 0 4px 4px; text-align: right; overflow-wrap: anywhere; }
 .performance-benchmark-years th:first-child { padding-left: 0; text-align: left; }
 .performance-benchmark-years tbody tr { border-top: 1px solid var(--line-soft); }
-#performance-benchmarks > .performance-note { margin: 8px 0 0; }
-
-@media (max-width: 700px) {
-  #performance-benchmark-cards { grid-template-columns: minmax(0,1fr); }
+@container (max-width: 205px) {
+  .performance-benchmark-figures { grid-template-columns: minmax(0,1fr); gap: 1px; }
+  .performance-benchmark-figures > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px;
+  }
+  .performance-benchmark-figures dt { font-size: 10px; }
+  .performance-benchmark-figures dd { margin: 0; font-size: 11px; }
 }
 
 @media (max-width: 1080px) {
