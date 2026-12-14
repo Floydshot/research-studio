@@ -7576,6 +7576,55 @@ def wilder_rsi(close: Any, period: int = 14) -> float | None:
     return finite_number(100 - 100 / (1 + avg_gain / avg_loss))
 
 
+JEEP_XETRA_HISTORY = (
+    "https://live.deutsche-boerse.com/etf/"
+    "jpm-europe-equity-premium-income-active-ucits-etf-eur-dist?mic=XETR"
+)
+# Unadjusted Xetra EUR closes for IE00064TWYK9 up to the start of Yahoo's series.
+JEEP_XETRA_PREFIX = """
+02-19 25.555 02-20 25.75 02-23 25.465 02-24 25.63 02-25 25.71 02-26 25.73 02-27 25.715
+03-02 25.48 03-03 24.745 03-04 25.045 03-05 24.735 03-06 24.495 03-09 24.375 03-10 24.81
+03-11 24.64 03-12 24.49 03-13 24.475 03-16 24.54 03-17 24.725 03-18 24.535 03-19 23.91
+03-20 23.71 03-23 23.79 03-24 23.765 03-25 24.07 03-26 23.825 03-27 23.615 03-30 23.875 03-31 24.035
+04-01 24.455 04-02 24.49 04-07 24.315 04-08 24.935 04-09 24.705 04-10 24.805 04-13 24.78
+04-14 24.925 04-15 24.88 04-16 24.90 04-17 25.035 04-20 25.07 04-21 24.885 04-22 24.80
+04-23 24.84 04-24 24.745 04-27 24.765 04-28 24.675 04-29 24.495 04-30 24.805
+05-04 24.70 05-05 24.765 05-06 25.145 05-07 25.02 05-08 24.94 05-11 24.965
+05-12 24.78 05-13 24.94 05-14 25.13 05-15 24.805 05-18 25.04 05-19 25.035 05-20 25.355
+05-21 25.03 05-22 25.175 05-25 25.53 05-26 25.345 05-27 25.315 05-28 25.18 05-29 25.27
+06-01 25.085 06-02 25.225 06-03 25.135 06-04 25.215 06-05 25.245 06-08 25.21 06-09 25.125
+06-10 25.125 06-11 25.035 06-12 25.34 06-15 25.41 06-16 25.44 06-17 25.51
+"""
+JEEP_XETRA_OVERLAP = {
+    "2026-06-18": 25.445, "2026-06-19": 25.445, "2026-06-22": 25.575,
+    "2026-06-23": 25.610, "2026-06-24": 25.525,
+}
+
+
+def jeep_sma200(history: Any, metadata: Any) -> float | None:
+    """Extend the Xetra raw-close series solely for the SMA 200."""
+    if (not isinstance(metadata, dict)
+            or metadata.get("symbol") != "JEEP.DE"
+            or metadata.get("currency") != "EUR"
+            or metadata.get("fullExchangeName") != "XETRA"):
+        return None
+    closes = {}
+    for index, value in history["Close"].sort_index().items():
+        close = finite_number(value)
+        if close is not None and close > 0:
+            day = index.date().isoformat()
+            if day in closes:
+                return None
+            closes[day] = close
+    if tuple(closes)[:len(JEEP_XETRA_OVERLAP)] != tuple(JEEP_XETRA_OVERLAP):
+        return None
+    if any(abs(closes[day] - expected) > 0.0002 for day, expected in JEEP_XETRA_OVERLAP.items()):
+        return None
+    prefix = [float(value) for value in JEEP_XETRA_PREFIX.split()[1::2]]
+    prices = prefix + list(closes.values())
+    return sum(prices[-200:]) / 200 if len(prices) >= 200 else None
+
+
 def calculate_technicals(history: Any) -> tuple[dict[str, Any], list[str]]:
     import pandas as pd
     if history is None or history.empty or "Close" not in history:
@@ -8900,6 +8949,7 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int,
                         is_etf = ticker in ETF_TICKERS
                         history = security.history(period="1y", interval="1d", auto_adjust=False, actions=is_etf, keepna=is_etf or ticker == "D05.SI", timeout=12)
                         history_currency = info.get("currency")
+                        history_metadata = None
                         if ETF_REFERENCES.get(ticker, {}).get("quote_currency"):
                             history_metadata = security.get_history_metadata()
                             metadata_currency = history_metadata.get("currency") if isinstance(history_metadata, dict) else None
@@ -8914,6 +8964,12 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int,
                             isin="SG1L01001701" if ticker == "D05.SI" else None,
                             auto_adjust=False, retrieved_at=iso_now())
                         technicals, notes = calculate_technicals(history)
+                        if ticker == "JEEP.DE" and technicals["sma200"] is None:
+                            supplemented_sma = jeep_sma200(history, history_metadata)
+                            if supplemented_sma is not None:
+                                technicals["sma200"] = supplemented_sma
+                                technicals["sma200_exchange_source"] = JEEP_XETRA_HISTORY
+                                notes = [note for note in notes if not note.startswith("SMA 200 ")]
                         if price_corrections:
                             technicals["price_corrections"] = price_corrections
                         if is_etf:
@@ -9493,9 +9549,18 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
                     retrieved_at=payload.get("history_retrieved_at"),
                     source_url=f"https://finance.yahoo.com/quote/{quote(stock['ticker'], safe='')}/history/",
                     price_corrections=deepcopy(technicals["price_corrections"]))
+    if technicals.get("sma200_exchange_source") and stock["field_sources"].get("sma200") == "live":
+        stock.setdefault("field_metadata", {})["sma200"] = dict(
+            label="SMA 200 aus Xetra-Schlusskursen und Yahoo-Tageskursen",
+            currency="EUR", share_basis="IE00064TWYK9 · Xetra, EUR",
+            history_as_of=technicals.get("history_as_of"),
+            retrieved_at=payload.get("history_retrieved_at"),
+            source_url=technicals["sma200_exchange_source"],
+            method="Unbereinigte Xetra-Schlusskurse vom 19.02. bis 17.06.2026; erste fünf Yahoo-Schlusskurse gegen Xetra geprüft.")
     for field in ("sma200", "rsi14"):
         prior_metadata = previous.get("field_metadata", {}).get(field, {})
-        if stock["field_sources"].get(field) == "previous" and prior_metadata.get("price_corrections"):
+        if stock["field_sources"].get(field) == "previous" and (
+                prior_metadata.get("price_corrections") or prior_metadata.get("source_url") == JEEP_XETRA_HISTORY):
             stock.setdefault("field_metadata", {})[field] = deepcopy(prior_metadata)
     if portfolio_id == 'classic':
         apply_classic_annual_roe(stock, previous)
