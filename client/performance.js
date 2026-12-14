@@ -200,6 +200,7 @@
   const purchases = window.TreehousePurchases;
   let section, context, positions = [], selected = '', chart, request = 0, pending = false;
   let range = 'max', cardRange = 'max', cardSort = 'positionValue', pinned = null;
+  let graphMetric = 'gain';
   let focusedBuy = null, availableBuys = [], entry = null, selectedReadout = null;
   let purchaseHistories = null, purchaseSyncFailed = false;
 
@@ -212,6 +213,7 @@
     selected='';
     selectedReadout=null;
     range=cardRange='max';
+    graphMetric='gain';
     cardSort='positionValue';
     pinned=null;
     enabledLayers.clear();
@@ -440,6 +442,8 @@
     pinned=null;
     $('performance-scrub-marker').hidden=true;
     const canvas=$('performance-chart');
+    const graphLabel=current ? 'Aktienkurs' : graphMetric==='value' ? 'Portfoliowert' : 'Rendite';
+    canvas.setAttribute('aria-label',graphLabel+' in Euro. Mit Pfeiltasten durch die Zeit navigieren.');
     canvas.hidden=rows.length===0 || !window.Chart;
     $('performance-chart-empty').hidden=rows.length>0 && Boolean(window.Chart);
     $('performance-sync-status').hidden=!purchaseSyncFailed;
@@ -459,7 +463,8 @@
     const tickSize=mobileChart.matches ? 10 : 12;
     const keys=Object.keys(purchases.ratings);
     const indexed=new Map(rows.map(point=>[point.date,point]));
-    const lines=rows.map(point=>({x:xTime(point),y:current?point.value:point.gain,point}));
+    const seriesKey=current ? 'value' : graphMetric;
+    const lines=rows.map(point=>({x:xTime(point),y:point[seriesKey],point}));
     const buys=history.filter(trade=>trade.date>=rows[0].date && trade.date<=rows.at(-1).date)
       .map(trade=>({trade,point:indexed.get(trade.date) ?? rows.find(point=>point.date>trade.date)}))
       .filter(buy=>buy.point);
@@ -470,7 +475,7 @@
     });
     const dateStyle=range==='1d' ? intraday : rows.length>75 ? months : compact;
     chart=new Chart(canvas,{type:'line',data:{datasets:[
-      {label:current?'Aktienkurs':'Gesamtrendite',data:lines,borderColor:accent,borderWidth:2,
+      {label:graphLabel,data:lines,borderColor:accent,borderWidth:2,
         backgroundColor:ctx=>{
           if(!ctx.chart.chartArea) return 'transparent';
           const {top,bottom}=ctx.chart.chartArea;
@@ -994,6 +999,10 @@
     }
     logo.hidden=!current;
     $('performance-add-purchase').hidden=!current;
+    const metrics=$('performance-graph-metric');
+    metrics.hidden=Boolean(current);
+    if (!current) options(metrics,[['value','Portfoliowert'],['gain','Rendite']],graphMetric,
+      'Kennzahl Graph',value=>{graphMetric=value;paint();});
     options($('performance-periods'),model.periods,range,'Zeitraum Graph',value=>{range=value;paint();});
     options($('performance-card-periods'),model.periods,cardRange,'Zeitraum Positionen',value=>{cardRange=value;paint();});
     options($('performance-card-sort'),[['positionValue','Größe'],['growth','Rendite'],['cagr','CAGR']],cardSort,

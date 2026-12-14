@@ -33,6 +33,13 @@ body[data-studio="performance"] #summary { display: none; }
   gap: 12px 20px;
 }
 
+.performance-graph-controls {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  min-width: 0;
+}
+
 .performance-controls {
   display: flex;
   align-items: center;
