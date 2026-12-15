@@ -3118,16 +3118,20 @@ const PortfolioInput = (() => {
       );
       card.append(display);
       if (futureUsesDividends()) {
-        const metrics = el('div','metrics future-card-metrics');
         const dividendLabel = stock.asset_type === 'etf' ? 'Ausschüttungsrendite · brutto' : 'Dividendenrendite · brutto';
         const dividendHint = row.annualDividend !== null ? 'Ausschüttungen je Aktie nach Ex-Tag in den letzten 12 Monaten ÷ aktueller Kurs. ' + euroAmount(row.annualDividend,stock.currency,stock.as_of?.slice(0,10)) + ' je Aktie (EUR-Gegenwert). ' + (row.growth?.source_url || '') : provenance(stock,row.yieldField);
-        const confirmed = row.growth?.status==='confirmed',noDividend = row.growth?.status==='no_dividend';
-        const displayGrowth = futureNumber(row.growth?.rate_pct) ?? futureNumber(row.growth?.projection_rate_pct);
-        const growthValue = noDividend ? 'Keine Dividende' : displayGrowth===null ? '—' : (confirmed?'':'≈ ')+futurePercent(displayGrowth);
-        metrics.append(futureCardStat(dividendLabel,futurePercent(row.dividendYieldPct),'future-card-dividend',dividendHint),
-          futureCardStat(confirmed?'Dividendenwachstum · 10J':'Dividendenwachstum',growthValue,'future-card-dividend-growth',futureGrowthProvenance(row.growth)));
-        metrics.hidden = !editing;
-        card.append(metrics);
+        if (!editing) {
+          display.classList.add('has-dividend-yield');
+          display.append(futureCardStat('Div.-Rendite',futurePercent(row.dividendYieldPct),'future-card-dividend',dividendLabel+'. '+dividendHint));
+        } else {
+          const metrics = el('div','metrics future-card-metrics');
+          const confirmed = row.growth?.status==='confirmed',noDividend = row.growth?.status==='no_dividend';
+          const displayGrowth = futureNumber(row.growth?.rate_pct) ?? futureNumber(row.growth?.projection_rate_pct);
+          const growthValue = noDividend ? 'Keine Dividende' : displayGrowth===null ? '—' : (confirmed?'':'≈ ')+futurePercent(displayGrowth);
+          metrics.append(futureCardStat(dividendLabel,futurePercent(row.dividendYieldPct),'future-card-dividend',dividendHint),
+            futureCardStat(confirmed?'Dividendenwachstum · 10J':'Dividendenwachstum',growthValue,'future-card-dividend-growth',futureGrowthProvenance(row.growth)));
+          card.append(metrics);
+        }
       }
       const fields = el('div','future-card-fields future-allocation-fields'), sharesMode = settings.allocationMode === 'shares';
       const quantityLabel = el('label','',sharesMode ? 'Anzahl Shares' : 'Allocation'), quantityWrap = el('span','future-small-input'), quantity = el('input'); quantity.id='future-quantity-'+stock.ticker; quantity.type = 'number'; quantity.min = '0'; quantity.max = sharesMode ? '1000000000' : '100'; quantity.step = sharesMode ? 'any' : '0.1'; quantity.setAttribute('aria-label',stock.name + (sharesMode ? ' Anzahl Shares' : ' Gewichtung in Prozent')); quantityWrap.append(quantity,el('span','',sharesMode ? 'Shares' : '%')); quantityLabel.append(quantityWrap);

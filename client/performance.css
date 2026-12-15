@@ -607,6 +607,23 @@ button.performance-rating { border: 0; cursor: pointer; }
 #performance-entry-error { color: var(--performance-negative); font-size: 12px; margin: 0; }
 #performance-entry-form .performance-buy-actions { justify-content: flex-end; }
 
+.future-card > .future-card-display.has-dividend-yield {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@container (max-width: 280px) {
+  .future-card > .future-card-display.has-dividend-yield {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 5px;
+  }
+  .future-card-display.has-dividend-yield > .future-card-position {
+    grid-column: auto;
+  }
+  .future-card > .future-card-display.has-dividend-yield > .metric-cell:nth-child(2n) > :is(.metric-label, .metric-value) {
+    border-right: 0;
+  }
+}
+
 @media (max-width: 700px) {
   #app { --position-card-height: 236px; --position-card-inset: 12px; }
   .cards > .position-card-layout:not(.editing) {
