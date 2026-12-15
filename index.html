@@ -1541,7 +1541,7 @@
     }
     function stocks() {
       const query = state.search.trim().toLocaleLowerCase('de-DE');
-      const result = portfolio().stocks.filter(stock => (state.cluster === 'Alle' || stock.cluster === state.cluster) && (!query || (String(stock.name) + ' ' + String(stock.ticker)).toLocaleLowerCase('de-DE').includes(query)));
+      const result = futureScenarioStocks().filter(stock => (state.cluster === 'Alle' || stock.cluster === state.cluster) && (!query || (String(stock.name) + ' ' + String(stock.ticker)).toLocaleLowerCase('de-DE').includes(query)));
       return result.sort((a, b) => {
         const av = historicalPESpread(a), bv = historicalPESpread(b);
         if (av === bv) return String(a.name).localeCompare(String(b.name), 'de');
@@ -1552,7 +1552,7 @@
     }
     function renderFilters() {
       if(!projectDepotIds().length)return;
-      const filterStocks=state.view==='future'?futureScenarioStocks():portfolio().stocks;
+      const filterStocks=futureScenarioStocks();
       const available = new Set(filterStocks.map(stock => stock.cluster));
       const ordered = [...new Set([...(portfolio().cluster_order || []), ...available])].filter(name => available.has(name));
       const clusters = ['Alle', ...ordered];
@@ -1631,7 +1631,7 @@
       const eligible = data.filter(comparableHistoricalPE);
       const below = eligible.filter(stock => stock.current_pe < stock.hist_pe).length;
       const buys = data.filter(stock => trancheKey(stock) === 'buy').length;
-      const values = [ ['Werte im Vergleich', data.length, '/ ' + portfolio().stocks.length, state.cluster === 'Alle' ? 'Gesamtes Portfolio' : state.cluster], ['Tranche 1 · Forward-Regel', buys, 'Aktien', !futureUsesDividends() ? 'Forward P/E < 24,0×' : 'Forward P/E ≤ 11,3×'], ['Median Forward P/E', median === null ? '—' : fmt(median) + '×', '', forward.length + ' verfügbare Schätzungen'], ['KGV unter hist. Referenz', below, '/ ' + eligible.length, 'Belegte Referenz oder Vorgabe (5J/10J)'] ];
+      const values = [ ['Werte im Vergleich', data.length, '/ ' + futureScenarioStocks().length, state.cluster === 'Alle' ? 'Gesamtes Portfolio' : state.cluster], ['Tranche 1 · Forward-Regel', buys, 'Aktien', !futureUsesDividends() ? 'Forward P/E < 24,0×' : 'Forward P/E ≤ 11,3×'], ['Median Forward P/E', median === null ? '—' : fmt(median) + '×', '', forward.length + ' verfügbare Schätzungen'], ['KGV unter hist. Referenz', below, '/ ' + eligible.length, 'Belegte Referenz oder Vorgabe (5J/10J)'] ];
       if (individualOnlyPortfolio()) {
         const yields = data.map(stock => number(metricValue(stock, 'div_yield'))).filter(value => value !== null && value >= 0).sort((a,b) => a-b);
         const medianYield = yields.length ? (yields[Math.floor((yields.length-1)/2)] + yields[Math.ceil((yields.length-1)/2)]) / 2 : null;
@@ -1823,7 +1823,7 @@
     function sortedReturns() {
       const sort = returnsSort[state.portfolio] ||= {key:'category',direction:1};
       if (sort.key === 'category') {
-        const all = state.view==='future'?futureScenarioStocks():portfolio().stocks;
+        const all = futureScenarioStocks();
         const categories = [...new Set([...(portfolio().cluster_order || []), ...all.map(stock => stock.cluster)])];
         const categoryOrder = new Map(categories.map((name, index) => [name, index]));
         const stockOrder = new Map(all.map((stock, index) => [stock.ticker, index]));
@@ -2072,7 +2072,7 @@
         euroHistories = new WeakMap();
         const changed = previous !== JSON.stringify(validated);
         state.data = validated;state.refreshFailed=false;
-        if (state.cluster !== 'Alle' && !(state.view==='future'?futureScenarioStocks():portfolio().stocks).some(stock => stock.cluster === state.cluster)) state.cluster = 'Alle';
+        if (state.cluster !== 'Alle' && !futureScenarioStocks().some(stock => stock.cluster === state.cluster)) state.cluster = 'Alle';
         $('loading').hidden = true; $('app').hidden = !state.projectReady; status(); if(state.projectReady){if(!state.overview)renderFilters();render();} renderFearGreed();
         notice = notify ? refreshNotice(changed) : null;
       } catch (error) {
@@ -2097,7 +2097,7 @@
       history.replaceState(history.state,'',url);
       syncStudioView();
       if(state.data&&projectDepotIds().length){
-        const available=view==='future'?futureScenarioStocks():portfolio().stocks;
+        const available=futureScenarioStocks();
         if(state.cluster!=='Alle'&&!available.some(stock=>stock.cluster===state.cluster)) state.cluster='Alle';
         if(view!=='performance') renderFilters();
       }
