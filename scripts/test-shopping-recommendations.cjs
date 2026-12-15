@@ -71,8 +71,10 @@ let fixturePolicy=null;
 // field-source, freshness, mode and tranche functions below.
 function portfolio(){return {tranche_policy:fixturePolicy};}
 function futureUsesDividends(){return state.portfolio==='value';}
+function peText(value){return value.toFixed(2)+'×';}
+function percent(value){return value.toFixed(2)+'%';}
 ${['number', 'positive', 'cnnTime'].map(constant).join('\n')}
-${['individualOnlyPortfolio', 'isETF', 'source', 'mode', 'dailyRefreshDue', 'batchCurrent', 'shoppingStockFresh', 'trancheKey', 'shoppingRecommendation'].map(declaration).join('\n')}
+${['individualOnlyPortfolio', 'isETF', 'source', 'mode', 'dailyRefreshDue', 'batchCurrent', 'shoppingStockFresh', 'trancheKey', 'shoppingHistoricalRecommendation', 'shoppingRecommendation'].map(declaration).join('\n')}
 `, context);
 let checks = 0;
 function eq(actual, expected, message) { assert.deepEqual(actual, expected, message); checks++; }
@@ -168,9 +170,29 @@ for (const candidate of [stock({ tranche_key: 'individual' }), stock({ tranche_p
   eq(value.color, 'slate');
 }
 eq(expectKey(stock(), 'individual', 'individual-only portfolio remains neutral', { policy: 'individual_only' }).color, 'slate');
-const etf = expectKey(stock({ asset_type: 'etf', ticker: 'JEPQ' }), 'etf', 'ETF is evaluated separately');
-eq(etf.color, 'slate');
-eq(etf.label, 'ETF separat bewerten');
+const etf = stock({ asset_type: 'etf', ticker: 'JEPQ', shopping_etf_valuation: {
+  ticker:'JEPQ', currency:'USD', metric:'distribution_yield', retrieved_at:retrieved,
+  current:{as_of:'2026-11-25',value:10}, observations:[
+    {as_of:'2025-12-31',value:8},{as_of:'2026-03-31',value:10},{as_of:'2026-06-30',value:9}] } });
+expectKey(etf, 'buy', 'distribution yield above the own historical median qualifies');
+expectKey({...etf,shopping_etf_valuation:{...etf.shopping_etf_valuation,current:{as_of:'2026-11-25',value:9}}}, 'watch', 'on the median is neutral');
+expectKey({...etf,shopping_etf_valuation:null}, 'unavailable','missing history cannot trigger an ETF purchase');
+expectKey({...etf,currency:'EUR'}, 'unavailable', 'mismatched quote currency is unavailable');
+expectKey(etf, 'unavailable','a failed refresh blocks ETF advice',{refreshFailed:true});
+const fund = stock({asset_type:'etf',ticker:'QDVE.DE',isin:'IE00B3WJKG14',current_pe:22,
+  shopping_etf_valuation:{ticker:'QDVE.DE',isin:'IE00B3WJKG14',metric:'fund_pe',retrieved_at:retrieved,
+    current:{as_of:'2026-11-25',value:22},observations:[
+      {as_of:'2026-10-30',value:24},{as_of:'2026-11-06',value:26},{as_of:'2026-11-13',value:25}]}});
+expectKey(fund,'buy','issuer holdings P/E below its historical median qualifies');
+expectKey({...fund,isin:'OTHER'},'unavailable','different share class cannot inherit an ETF signal');
+const insurer=stock({ticker:'NN.AS',isin:'NL0010773842',price:40,currency:'EUR',hist_pe:10,
+  field_metadata:{hist_pe:{currency:'EUR',comparable_to_current:true}},
+  tranche_policy:'individual_only',shopping_company_rule:{metric:'pe',isin:'NL0010773842',currency:'EUR',
+    period_end:'2026-06-30',expires:'2027-03-01',per_share:6,solvency:224,minimum_solvency:200}});
+expectKey(insurer,'buy','the individual valuation and solvency conditions are both met');
+expectKey({...insurer,price:70},'watch','a valuation above the company threshold cannot trigger buying');
+expectKey({...insurer,shopping_company_rule:{...insurer.shopping_company_rule,expires:'2026-11-26'}},
+  'unavailable','expired issuer disclosure cannot create a purchase signal');
 // A freshly evidenced GAAP loss makes corporate P/E economically inapplicable;
 // it is not a missing data point and must never inherit a forward-only buy.
 const noMeaningfulPE = stock({ ticker: 'NET', current_pe: null, tranche_key: 'buy' });

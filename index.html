@@ -1562,12 +1562,57 @@
       for (const group of state.data.portfolios) { const count = $('count-' + group.id), name = $('tab-' + group.id)?.querySelector('.portfolio-name'); if (count) count.textContent = group.stocks.length; if (name) name.textContent = basePortfolio(group.id)?.name||group.name; }
     }
     function trancheKey(stock) { if (individualOnlyPortfolio()) return 'individual'; if (isETF(stock)) return 'unavailable'; if (['buy', 'dip', 'watch', 'unavailable', 'individual'].includes(stock.tranche_key)) return stock.tranche_key; const f = positive(stock.forward_pe); if (f === null) return 'unavailable'; return !futureUsesDividends() ? f < 24 ? 'buy' : f <= 29 ? 'dip' : 'watch' : f <= 11.3 ? 'buy' : f <= 13 ? 'dip' : 'watch'; }
+    function shoppingHistoricalRecommendation(stock,result) {
+      const etf=isETF(stock),basis=etf?'Historische ETF-Bewertung':'Persönlicher Indikator';
+      const unavailable=reason=>result('unavailable',basis,reason);
+      const batch=state.data?.refresh_batch, now=Date.now();
+      const recent=(value,days=4)=>{const time=Date.parse(value);return Number.isFinite(time)&&time<=now+300000&&now-time<=days*86400000;};
+      const currentBatch=value=>{const time=cnnTime(value);return time>=Date.parse(batch?.started_at)&&time<=Date.parse(batch?.completed_at);};
+      const freshQuote=()=>['price','currency'].every(field=>stock.field_sources?.[field]==='live'&&currentBatch(stock.field_updated_at?.[field]))&&recent(stock.as_of);
+      const valuation=stock.shopping_etf_valuation;
+      if(etf&&(!Array.isArray(valuation?.observations)||valuation.observations.length<3))
+        return unavailable('Historische Vergleichsdaten fehlen oder sind noch zu kurz.');
+      if(state.refreshFailed||!batchCurrent(batch)||!['live','partial'].includes(mode()))
+        return unavailable('Der aktuelle Datenstand ist für die Regel nicht bestätigt.');
+      if(etf){
+        const fundPE=valuation.metric==='fund_pe', current=valuation.current;
+        if(!current||valuation.ticker!==stock.ticker||!recent(current.as_of,fundPE?7:4)||!currentBatch(valuation.retrieved_at)||positive(current.value)===null)
+          return unavailable('Die aktuelle Fondsbewertung ist nicht bestätigt.');
+        if(fundPE?(valuation.isin!==stock.isin||stock.field_sources?.current_pe!=='live'||stock.current_pe!==current.value):
+          (valuation.metric!=='distribution_yield'||valuation.currency!==stock.currency||!freshQuote()))
+          return unavailable('Die Bewertungsdaten sind nicht auf derselben Fondsbasis bestätigt.');
+        const points=valuation.observations.filter(item=>item?.as_of<current.as_of&&positive(item.value)!==null);
+        const values=[...new Map(points.map(item=>[item.as_of,item.value])).values()].sort((a,b)=>a-b);
+        if(values.length<3)return unavailable('Für den historischen Median fehlen vergleichbare Stichtage.');
+        const median=(values[Math.floor((values.length-1)/2)]+values[Math.floor(values.length/2)])/2;
+        const passed=fundPE?current.value<median:current.value>median;
+        const format=fundPE?value=>peText(value):value=>percent(value);
+        return result(passed?'buy':'watch',basis,'Aktuell '+format(current.value)+' · historischer Median '+format(median)+' · '+values.length+' Stichtage ('+points[0].as_of+' bis '+points.at(-1).as_of+')');
+      }
+      const rule=stock.shopping_company_rule,price=positive(stock.price), denominator=positive(rule.per_share);
+      if(rule.isin!==stock.isin||rule.currency!==stock.currency||!(Date.parse(rule.period_end)<=now&&now<Date.parse(rule.expires))||!freshQuote()||price===null||denominator===null)
+        return unavailable('Kurs oder Berichtsdaten für die persönliche Regel sind nicht bestätigt.');
+      const actual=price/denominator;
+      if(rule.metric==='pe'){
+        const reference=positive(stock.hist_pe), meta=stock.field_metadata?.hist_pe;
+        if(reference===null||meta?.comparable_to_current!==true||meta.currency!==rule.currency||positive(rule.solvency)===null||positive(rule.minimum_solvency)===null)
+          return unavailable('Historisches KGV oder Kapitalquote fehlt auf vergleichbarer Basis.');
+        return result(actual<=reference&&rule.solvency>=rule.minimum_solvency?'buy':'watch',basis,
+          'KGV '+peText(actual)+' vs. '+peText(reference)+' · Solvency II '+percent(rule.solvency));
+      }
+      const ceiling=positive(rule.maximum_multiple),income=positive(rule.income_per_share), payout=positive(rule.regular_distribution),minimum=positive(rule.minimum_coverage);
+      if(rule.metric!=='nav'||[ceiling,income,payout,minimum].includes(null))return unavailable('NAV oder Deckung der regulären Ausschüttung ist nicht bestätigt.');
+      const coverage=income/payout;
+      return result(actual<=ceiling&&coverage>=minimum?'buy':'watch',basis,
+        'Kurs/NAV '+peText(actual)+' vs. '+peText(ceiling)+' · Ausschüttungsdeckung '+peText(coverage));
+    }
     function shoppingRecommendation(stock) {
       const result = (key, basis, reason='') => ({key,basis,reason,
         label:{buy:'Kaufenswert',dip:'Bei Rücksetzer nachkaufen',watch:'Hold',unavailable:'Daten prüfen',individual:'Individuell prüfen',etf:'ETF separat bewerten'}[key],
         color:{buy:'emerald',dip:'sky',watch:'amber',unavailable:'orange',individual:'slate',etf:'slate'}[key]});
-      if(isETF(stock))return result('etf','ETF-Einordnung');
-      if(individualOnlyPortfolio()||stock.tranche_policy==='individual_only'||stock.tranche_key==='individual')return result('individual','Individueller Vorschlag');
+      if(isETF(stock)||stock.shopping_company_rule)return shoppingHistoricalRecommendation(stock,result);
+      if(individualOnlyPortfolio()||stock.tranche_policy==='individual_only'||stock.tranche_key==='individual')
+        return result('individual','Individueller Vorschlag',stock.buy_trigger||'');
       const personal=Object.prototype.hasOwnProperty.call(stock,'buy_indicator'),basis=personal?'Persönlicher Indikator':'Forward-P/E-Regel';
       const unavailable=()=>result('unavailable',basis,'Für die Einstufung fehlen aktuelle, vollständige Eingangsdaten.');
       if(state.refreshFailed||!shoppingStockFresh(stock)||!['live','partial'].includes(mode()))return unavailable();
@@ -1607,10 +1652,10 @@
       const chevron=el('span','shopping-indicator-chevron');chevron.setAttribute('aria-hidden','true');summary.append(chevron);details.append(summary);
       const copy=el('div','shopping-indicator-copy');
       copy.append(el('span','trigger-label',isETF(stock)?'ETF-Einordnung':'Persönlicher Nachkauf-Indikator'),el('p','trigger-text',stock.buy_trigger||'Keine bestätigte individuelle Regel verfügbar.'));
-      copy.append(el('p','shopping-indicator-note',recommendation.basis==='Forward-P/E-Regel'?'Einstufung nach Forward-P/E-Regel; persönlicher Indikator als eigener, nicht rückgetesteter Vorschlag.':isETF(stock)?'Für diesen ETF wird kein automatisches Kaufsignal berechnet.':'Eigener Vorschlag, nicht rückgetestet.'));
-      if(recommendation.reason)copy.append(el('p','shopping-indicator-note',recommendation.reason));
+      copy.append(el('p','shopping-indicator-note',recommendation.basis==='Forward-P/E-Regel'?'Einstufung nach Forward-P/E-Regel; persönlicher Indikator als eigener, nicht rückgetesteter Vorschlag.':isETF(stock)?stock.shopping_etf_valuation?.method||'Auswertung erst mit bestätigter Bewertungshistorie.':'Eigener Vorschlag, nicht rückgetestet.'));
+      if(recommendation.reason&&recommendation.reason!==stock.buy_trigger)copy.append(el('p','shopping-indicator-note',recommendation.reason));
       const urls=new Map();
-      for(const item of [...(Array.isArray(stock.buy_trigger_sources)?stock.buy_trigger_sources:[]),...(Array.isArray(stock.buy_indicator?.sources)?stock.buy_indicator.sources:[])]){
+      for(const item of [{url:stock.shopping_etf_valuation?.source_url||stock.shopping_company_rule?.source_url,label:'Bewertungsquelle'},...(Array.isArray(stock.buy_trigger_sources)?stock.buy_trigger_sources:[]),...(Array.isArray(stock.buy_indicator?.sources)?stock.buy_indicator.sources:[])]){
         const url=httpsSource(typeof item==='string'?item:item?.url);if(url&&!urls.has(url))urls.set(url,typeof item==='object'&&typeof item.label==='string'?item.label:'Unternehmensquelle');
       }
       if(urls.size){const links=el('p','shopping-indicator-sources');for(const[url,label]of urls){const link=el('a','',label+' ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';links.append(link);}copy.append(links);}

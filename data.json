@@ -25125,7 +25125,7 @@
           "hist_pe": null,
           "hist_ps": null,
           "hist_div": null,
-          "buy_trigger": "ETF separat bewerten; kein automatisches Kaufsignal.",
+          "buy_trigger": "12M-Ausschüttungsrendite über ihrem eigenen historischen Quartalsend-Median.",
           "distribution_yield_label": "Ausschüttungsrendite (12M)",
           "distribution_yield_method": "Ausschüttungen je Anteil der letzten 12 Monate nach Ex-Tag / aktueller Kurs × 100; keine Gesamtrendite.",
           "current_pe": 25.632423,
@@ -26202,6 +26202,122 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "shopping_etf_valuation": {
+            "metric": "distribution_yield",
+            "ticker": "JEPQ",
+            "currency": "USD",
+            "current": {
+              "as_of": "2026-12-14",
+              "value": 13.4674766,
+              "close": 52.2400016784668,
+              "distributions": 7.03541,
+              "event_count": 12
+            },
+            "observations": [
+              {
+                "as_of": "2023-06-30",
+                "value": 11.67045715,
+                "close": 48.369998931884766,
+                "distributions": 5.645,
+                "event_count": 12
+              },
+              {
+                "as_of": "2023-09-29",
+                "value": 11.79629227,
+                "close": 46.93000030517578,
+                "distributions": 5.536,
+                "event_count": 12
+              },
+              {
+                "as_of": "2023-12-29",
+                "value": 10.01802517,
+                "close": 49.93000030517578,
+                "distributions": 5.002,
+                "event_count": 12
+              },
+              {
+                "as_of": "2024-03-28",
+                "value": 8.94174014,
+                "close": 54.2400016784668,
+                "distributions": 4.85,
+                "event_count": 12
+              },
+              {
+                "as_of": "2024-06-28",
+                "value": 8.76216216,
+                "close": 55.5,
+                "distributions": 4.863,
+                "event_count": 12
+              },
+              {
+                "as_of": "2024-09-30",
+                "value": 9.25541593,
+                "close": 54.93000030517578,
+                "distributions": 5.084,
+                "event_count": 12
+              },
+              {
+                "as_of": "2024-12-31",
+                "value": 9.65590617,
+                "close": 56.380001068115234,
+                "distributions": 5.444,
+                "event_count": 12
+              },
+              {
+                "as_of": "2025-03-31",
+                "value": 10.91927411,
+                "close": 51.779998779296875,
+                "distributions": 5.654,
+                "event_count": 12
+              },
+              {
+                "as_of": "2025-06-30",
+                "value": 11.22426439,
+                "close": 54.400001525878906,
+                "distributions": 6.106,
+                "event_count": 12
+              },
+              {
+                "as_of": "2025-09-30",
+                "value": 10.57197488,
+                "close": 57.52000045776367,
+                "distributions": 6.081,
+                "event_count": 12
+              },
+              {
+                "as_of": "2025-12-31",
+                "value": 10.53527204,
+                "close": 58.119998931884766,
+                "distributions": 6.1231,
+                "event_count": 12
+              },
+              {
+                "as_of": "2026-03-31",
+                "value": 11.10558348,
+                "close": 55.52000045776367,
+                "distributions": 6.16582,
+                "event_count": 12
+              },
+              {
+                "as_of": "2026-06-30",
+                "value": 9.95738707,
+                "close": 61.459999084472656,
+                "distributions": 6.11981,
+                "event_count": 12
+              },
+              {
+                "as_of": "2026-09-30",
+                "value": 11.04131601,
+                "close": 61.2599983215332,
+                "distributions": 6.76391,
+                "event_count": 12
+              }
+            ],
+            "retrieved_at": "2026-12-15T12:05:03+01:00",
+            "history_checked_at": "2026-12-15T21:28:08+00:00",
+            "source_url": "https://finance.yahoo.com/quote/JEPQ/history/",
+            "method": "Brutto-Barausschüttungen der letzten zwölf Monate je Anteil / Schlusskurs derselben Notierung. Referenz: Quartalsendwerte der letzten fünf Jahre."
           }
         }
       ]
@@ -48952,7 +49068,21 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
-        }
+        },
+        "shopping_company_rule": {
+          "isin": "US56035L1044",
+          "currency": "USD",
+          "expires": "2027-02-12",
+          "period_end": "2026-09-30",
+          "metric": "nav",
+          "per_share": 34.22,
+          "maximum_multiple": 1.5,
+          "income_per_share": 0.96,
+          "regular_distribution": 0.795,
+          "minimum_coverage": 1.1,
+          "source_url": "https://www.mainstcapital.com/investors/sec-filings/all-sec-filings/content/0001396440-26-000161/q32026maininvestorlender.htm"
+        },
+        "buy_trigger_evaluation_policy": "Die Regel wird mit aktuellen Kursen und den letzten geprüften Emittentenzahlen derselben Aktienbasis ausgewertet."
       },
       {
         "name": "Ares Capital",
@@ -50515,7 +50645,21 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
-        }
+        },
+        "shopping_company_rule": {
+          "isin": "US04010L1035",
+          "currency": "USD",
+          "expires": "2027-02-12",
+          "period_end": "2026-09-30",
+          "metric": "nav",
+          "per_share": 19.31,
+          "maximum_multiple": 1.0,
+          "income_per_share": 0.46,
+          "regular_distribution": 0.48,
+          "minimum_coverage": 1.05,
+          "source_url": "https://arcc.ares.com/news/ares-capital-corporation-announces-september-30-2026-financial-results-and-declares-fourth-quarter-2026-dividend/0bf958ac-18eb-4a60-9868-fa8914e548a8"
+        },
+        "buy_trigger_evaluation_policy": "Die Regel wird mit aktuellen Kursen und den letzten geprüften Emittentenzahlen derselben Aktienbasis ausgewertet."
       },
       {
         "name": "Realty Income Corporation",
@@ -53956,7 +54100,7 @@
         "hist_pe": null,
         "hist_ps": null,
         "hist_div": null,
-        "buy_trigger": "Tages-SMA 200 ± 3% und RSI (14) ≤ 45; gestaffelt in drei Tranchen.",
+        "buy_trigger": "Fonds-KGV unter dem Median der historischen iShares-Stichtage.",
         "buy_trigger_rationale": "Eigener, nicht rückgetesteter Vorschlag: wegen der Konzentration auf US-Technologie einen technischen Rücksetzer für einen gestaffelten Einstieg nutzen. Die Schwellen sind keine historische Bewertungsreferenz oder automatische Kaufempfehlung.",
         "reference_set": "fund-universe-2026",
         "tranche_policy": "individual_only",
@@ -54804,6 +54948,37 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "shopping_etf_valuation": {
+          "metric": "fund_pe",
+          "ticker": "QDVE.DE",
+          "isin": "IE00B3WJKG14",
+          "currency": "USD",
+          "current": {
+            "as_of": "2026-12-11",
+            "value": 28.45388,
+            "source_url": "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf"
+          },
+          "observations": [
+            {
+              "as_of": "2026-11-18",
+              "value": 32.27,
+              "source_url": "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf"
+            },
+            {
+              "as_of": "2026-11-27",
+              "value": 30.24433,
+              "source_url": "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf"
+            },
+            {
+              "as_of": "2026-12-03",
+              "value": 31.47,
+              "source_url": "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf?switchLocale=y"
+            }
+          ],
+          "retrieved_at": "2026-12-15T11:05:14+00:00",
+          "source_url": "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+          "method": "Median der Emittenten-Fonds-KGVs, letzter verfügbarer Stichtag pro Woche. Vergleich erst ab drei abgeschlossenen Wochen."
         }
       },
       {
@@ -54905,7 +55080,7 @@
           "history_note": "Zwischen Februar und November 2026 zehn bestätigte Zahlungen zu je 0,0353 USD. Die Historie umfasst noch keine zwölf Monate. Ausschüttungen können aus Fondskapital stammen.",
           "price_history_note": "Yahoo Xetra hat am 06.03.2026 keinen vollständigen Tageskurs. Xetra weist den Mai-Ex-Tag am 14.05. aus. Längere Renditefenster benötigen eine entsprechend geprüfte Historie."
         },
-        "buy_trigger": "Kurs mindestens 8 % unter dem bisherigen Xetra-Schlusshoch und auf oder unter dem Tages-SMA 200.",
+        "buy_trigger": "12M-Ausschüttungsrendite über ihrem eigenen historischen Quartalsend-Median.",
         "buy_trigger_rationale": "Vorgeschlagene Schwelle für einen deutlichen Rücksetzer des jungen Qualitätsdividenden-ETF. Eine vergleichbare Fondshistorie für Bewertungsmultiplikatoren fehlt.",
         "current_pe": null,
         "forward_pe": null,
@@ -55640,7 +55815,7 @@
           "history_note": "BlackRock kündigte die Umstellung von quartalsweisen auf monatliche Ausschüttungen ab September 2026 an. Einzelzahlungen über den Wechsel hinweg nicht als Wachstumsrate vergleichen.",
           "price_history_note": "Yahoo Xetra hat am 06.03.2026 keinen vollständigen Tageskurs. Historische Renditefenster über diesen Tag sind bis zur Quellenprüfung eingeschränkt."
         },
-        "buy_trigger": "Ausschüttungsbereinigter Xetra-Kurs unter seinem Tages-SMA 200 und RSI (14) höchstens 45.",
+        "buy_trigger": "12M-Ausschüttungsrendite über ihrem eigenen historischen Quartalsend-Median.",
         "buy_trigger_rationale": "Vorgeschlagene Rücksetzerregel für das Aktien- und Optionsportfolio. Eine ausschüttungsbereinigte Reihe reduziert den Einfluss einzelner Ex-Tage auf die Kursindikatoren.",
         "current_pe": null,
         "forward_pe": null,
@@ -56429,6 +56604,73 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "shopping_etf_valuation": {
+          "metric": "distribution_yield",
+          "ticker": "WINC.DE",
+          "currency": "EUR",
+          "current": {
+            "as_of": "2026-12-14",
+            "value": 10.82788476,
+            "close": 5.017000198364258,
+            "distributions": 0.543235,
+            "event_count": 6
+          },
+          "observations": [
+            {
+              "as_of": "2025-03-31",
+              "value": 7.89908547,
+              "close": 4.647500038146973,
+              "distributions": 0.36711,
+              "event_count": 4
+            },
+            {
+              "as_of": "2025-06-30",
+              "value": 9.4412213,
+              "close": 4.585000038146973,
+              "distributions": 0.43288,
+              "event_count": 4
+            },
+            {
+              "as_of": "2025-09-30",
+              "value": 9.9609938,
+              "close": 4.748000144958496,
+              "distributions": 0.472948,
+              "event_count": 4
+            },
+            {
+              "as_of": "2025-12-30",
+              "value": 9.85212025,
+              "close": 4.846499919891357,
+              "distributions": 0.477483,
+              "event_count": 4
+            },
+            {
+              "as_of": "2026-03-31",
+              "value": 9.6796011,
+              "close": 4.713500022888184,
+              "distributions": 0.456248,
+              "event_count": 4
+            },
+            {
+              "as_of": "2026-06-30",
+              "value": 9.49275557,
+              "close": 5.14900016784668,
+              "distributions": 0.488782,
+              "event_count": 4
+            },
+            {
+              "as_of": "2026-09-30",
+              "value": 11.01384831,
+              "close": 5.163000106811523,
+              "distributions": 0.568645,
+              "event_count": 5
+            }
+          ],
+          "retrieved_at": "2026-12-15T12:05:14+01:00",
+          "history_checked_at": "2026-12-15T21:28:08+00:00",
+          "source_url": "https://finance.yahoo.com/quote/WINC.DE/history/",
+          "method": "Brutto-Barausschüttungen der letzten zwölf Monate je Anteil / Schlusskurs derselben Notierung. Referenz: Quartalsendwerte der letzten fünf Jahre."
         }
       },
       {
@@ -56540,7 +56782,7 @@
           "history_note": "Bestätigte November-Ausschüttung 0,1808 EUR je Anteil (Ex-Tag 12.11.2026). Noch keine vollständige Xetra-12-Monats-Historie und keine langfristige Ausschüttungswachstumsrate.",
           "price_history_note": "Der SMA 200 nutzt zusätzlich offizielle Xetra-Schlusskurse ab 19.02.2026. Die Yahoo-Reihe für Renditen beginnt am 18.06.2026."
         },
-        "buy_trigger": "Ausschüttungsbereinigter EUR-Kurs auf oder unter dem 100-Tage-SMA und RSI (14) ≤ 45. Xetra-Kurs höchstens 0,5 % über dem NAV desselben Handelstags.",
+        "buy_trigger": "12M-Ausschüttungsrendite über ihrem eigenen historischen Quartalsend-Median.",
         "buy_trigger_rationale": "Vorgeschlagene Schwellen für Rücksetzer und schwächeres Momentum bei der jungen europäischen Optionsstrategie. Der gleichdatierte NAV begrenzt den Aufpreis gegenüber dem Fondsvermögen je Anteil.",
         "current_pe": null,
         "forward_pe": null,
@@ -57264,7 +57506,7 @@
           },
           "history_note": "VanEck und Euronext belegen Ausschüttungen in EUR. Die Emittentenrendite verwendet den NAV und gehört getrennt von einer Ausschüttungsrendite auf Xetra-Kursbasis ausgewiesen."
         },
-        "buy_trigger": "12-Monats-Ausschüttungsrendite über ihrem Fünfjahresmedian bei mindestens stabiler Ausschüttung je Anteil.",
+        "buy_trigger": "12M-Ausschüttungsrendite über ihrem eigenen historischen Quartalsend-Median.",
         "buy_trigger_rationale": "Vorgeschlagener Vergleich mit der eigenen Ausschüttungshistorie. Für den Median sind belegte EUR-Ausschüttungen und Xetra-Schlusskurse auf derselben Anteilbasis nötig.",
         "current_pe": 12.813052,
         "forward_pe": null,
@@ -58173,6 +58415,164 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "shopping_etf_valuation": {
+          "metric": "distribution_yield",
+          "ticker": "VDIV.DE",
+          "currency": "EUR",
+          "current": {
+            "as_of": "2026-12-14",
+            "value": 3.23396576,
+            "close": 55.349998474121094,
+            "distributions": 1.79,
+            "event_count": 4
+          },
+          "observations": [
+            {
+              "as_of": "2021-12-30",
+              "value": 3.96838189,
+              "close": 30.9950008392334,
+              "distributions": 1.23,
+              "event_count": 4
+            },
+            {
+              "as_of": "2022-03-31",
+              "value": 3.29945503,
+              "close": 33.94499969482422,
+              "distributions": 1.12,
+              "event_count": 4
+            },
+            {
+              "as_of": "2022-06-30",
+              "value": 5.16069212,
+              "close": 32.36000061035156,
+              "distributions": 1.67,
+              "event_count": 4
+            },
+            {
+              "as_of": "2022-09-30",
+              "value": 5.34742243,
+              "close": 31.229999542236328,
+              "distributions": 1.67,
+              "event_count": 4
+            },
+            {
+              "as_of": "2022-12-30",
+              "value": 4.56073649,
+              "close": 34.20500183105469,
+              "distributions": 1.56,
+              "event_count": 4
+            },
+            {
+              "as_of": "2023-03-31",
+              "value": 4.72992701,
+              "close": 34.25,
+              "distributions": 1.62,
+              "event_count": 4
+            },
+            {
+              "as_of": "2023-06-30",
+              "value": 4.81715403,
+              "close": 34.04499816894531,
+              "distributions": 1.64,
+              "event_count": 4
+            },
+            {
+              "as_of": "2023-09-29",
+              "value": 4.97397313,
+              "close": 34.58000183105469,
+              "distributions": 1.72,
+              "event_count": 4
+            },
+            {
+              "as_of": "2023-12-29",
+              "value": 4.97237559,
+              "close": 36.20000076293945,
+              "distributions": 1.8,
+              "event_count": 4
+            },
+            {
+              "as_of": "2024-03-28",
+              "value": 4.63490432,
+              "close": 38.619998931884766,
+              "distributions": 1.79,
+              "event_count": 4
+            },
+            {
+              "as_of": "2024-06-28",
+              "value": 4.51068322,
+              "close": 37.90999984741211,
+              "distributions": 1.71,
+              "event_count": 4
+            },
+            {
+              "as_of": "2024-09-30",
+              "value": 4.09349329,
+              "close": 39.57500076293945,
+              "distributions": 1.62,
+              "event_count": 4
+            },
+            {
+              "as_of": "2024-12-30",
+              "value": 4.18900391,
+              "close": 40.10499954223633,
+              "distributions": 1.68,
+              "event_count": 4
+            },
+            {
+              "as_of": "2025-03-31",
+              "value": 3.9283254,
+              "close": 43.529998779296875,
+              "distributions": 1.71,
+              "event_count": 4
+            },
+            {
+              "as_of": "2025-06-30",
+              "value": 4.13990019,
+              "close": 42.029998779296875,
+              "distributions": 1.74,
+              "event_count": 4
+            },
+            {
+              "as_of": "2025-09-30",
+              "value": 4.05665722,
+              "close": 44.125,
+              "distributions": 1.79,
+              "event_count": 4
+            },
+            {
+              "as_of": "2025-12-30",
+              "value": 3.58146787,
+              "close": 48.025001525878906,
+              "distributions": 1.72,
+              "event_count": 4
+            },
+            {
+              "as_of": "2026-03-31",
+              "value": 3.32251296,
+              "close": 52.369998931884766,
+              "distributions": 1.74,
+              "event_count": 4
+            },
+            {
+              "as_of": "2026-06-30",
+              "value": 3.17796621,
+              "close": 51.91999816894531,
+              "distributions": 1.65,
+              "event_count": 4
+            },
+            {
+              "as_of": "2026-09-30",
+              "value": 3.11635629,
+              "close": 54.22999954223633,
+              "distributions": 1.69,
+              "event_count": 4
+            }
+          ],
+          "retrieved_at": "2026-12-15T12:05:15+01:00",
+          "history_checked_at": "2026-12-15T21:28:08+00:00",
+          "source_url": "https://finance.yahoo.com/quote/VDIV.DE/history/",
+          "method": "Brutto-Barausschüttungen der letzten zwölf Monate je Anteil / Schlusskurs derselben Notierung. Referenz: Quartalsendwerte der letzten fünf Jahre."
         }
       },
       {
@@ -62341,7 +62741,7 @@
         "buy_trigger": "Kurs/NAV ≤ 1,20× und reguläre Quartalsdividende durch Nachsteuer-NII gedeckt",
         "buy_trigger_type": "proposal_not_backtested",
         "buy_trigger_rationale": "Eigener, nicht rückgetesteter Vorschlag. Begrenzt den möglichen NAV-Aufschlag und verlangt Deckung aus dem laufenden Kreditgeschäft. Die zusätzliche Quartalsdividende zählt nicht als regulärer Ertrag.",
-        "buy_trigger_evaluation_policy": "Keine automatische Kaufempfehlung. Nur datierte NAV- und NII-Zahlen derselben Aktienbasis; Zusatzdividenden separat prüfen.",
+        "buy_trigger_evaluation_policy": "Die Regel wird mit aktuellen Kursen und den letzten geprüften Emittentenzahlen derselben Aktienbasis ausgewertet.",
         "buy_trigger_sources": [
           {
             "url": "https://ir.capitalsouthwest.com/node/16886/html",
@@ -63400,6 +63800,19 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "shopping_company_rule": {
+          "isin": "US1405011073",
+          "currency": "USD",
+          "expires": "2027-02-12",
+          "period_end": "2026-09-30",
+          "metric": "nav",
+          "per_share": 16.64,
+          "maximum_multiple": 1.2,
+          "income_per_share": 0.56,
+          "regular_distribution": 0.58,
+          "minimum_coverage": 1,
+          "source_url": "https://ir.capitalsouthwest.com/node/16886/html"
         }
       },
       {
@@ -63608,7 +64021,7 @@
         "buy_trigger": "Kurs/NAV ≤ historischer Median und reguläre Quartalsdividende durch NII gedeckt",
         "buy_trigger_type": "proposal_not_backtested",
         "buy_trigger_rationale": "Eigener, nicht rückgetesteter Vorschlag. Bei Venture Debt und Equipment Finance soll ein günstigerer NAV-Einstieg mit Deckung der Monatsdividenden aus laufendem Ertrag zusammenfallen.",
-        "buy_trigger_evaluation_policy": "Keine automatische Kaufempfehlung. Nur datierte NAV- und NII-Zahlen derselben Aktienbasis; Zusatzdividenden separat prüfen.",
+        "buy_trigger_evaluation_policy": "Die Regel wird mit aktuellen Kursen und den letzten geprüften Emittentenzahlen derselben Aktienbasis ausgewertet.",
         "buy_trigger_sources": [
           {
             "url": "https://www.sec.gov/Archives/edgar/data/1786108/000119312526446245/trin-20260930.htm",
@@ -64518,6 +64931,19 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "shopping_company_rule": {
+          "isin": "US8964423086",
+          "currency": "USD",
+          "expires": "2027-02-12",
+          "period_end": "2026-09-30",
+          "metric": "nav",
+          "per_share": 13.61,
+          "maximum_multiple": 1.0838951310861424,
+          "income_per_share": 0.52,
+          "regular_distribution": 0.51,
+          "minimum_coverage": 1,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1786108/000119312526446245/trin-20260930.htm"
         }
       },
       {
@@ -64679,7 +65105,7 @@
             "holdings_pb": 1.05
           }
         },
-        "buy_trigger": "Xetra-Schlusskurs ≤ SMA 200 und Ausschüttungsrendite der letzten zwölf Monate ≥ 5 %",
+        "buy_trigger": "12M-Ausschüttungsrendite über ihrem eigenen historischen Quartalsend-Median.",
         "buy_trigger_type": "proposal_not_backtested",
         "buy_trigger_rationale": "Eigene Einstiegsschwellen für einen Rücksetzer und laufenden Cashflow. Die konzentrierte Ausschüttungsstrategie begründet den Renditepuffer. Kein Rücktest, keine Ausschüttungszusage.",
         "buy_trigger_sources": [
@@ -65730,6 +66156,164 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "shopping_etf_valuation": {
+          "metric": "distribution_yield",
+          "ticker": "EXSH.DE",
+          "currency": "EUR",
+          "current": {
+            "as_of": "2026-12-14",
+            "value": 5.32000008,
+            "close": 25.649999618530273,
+            "distributions": 1.36458,
+            "event_count": 4
+          },
+          "observations": [
+            {
+              "as_of": "2021-12-30",
+              "value": 3.75446172,
+              "close": 19.25200080871582,
+              "distributions": 0.722809,
+              "event_count": 4
+            },
+            {
+              "as_of": "2022-03-31",
+              "value": 3.82791382,
+              "close": 18.309999465942383,
+              "distributions": 0.700891,
+              "event_count": 4
+            },
+            {
+              "as_of": "2022-06-30",
+              "value": 4.45826828,
+              "close": 16.121999740600586,
+              "distributions": 0.718762,
+              "event_count": 4
+            },
+            {
+              "as_of": "2022-09-30",
+              "value": 7.21502922,
+              "close": 14.73799991607666,
+              "distributions": 1.063351,
+              "event_count": 4
+            },
+            {
+              "as_of": "2022-12-30",
+              "value": 6.06191274,
+              "close": 16.209999084472656,
+              "distributions": 0.982636,
+              "event_count": 4
+            },
+            {
+              "as_of": "2023-03-31",
+              "value": 5.91137282,
+              "close": 16.302000045776367,
+              "distributions": 0.963672,
+              "event_count": 4
+            },
+            {
+              "as_of": "2023-06-30",
+              "value": 5.62652887,
+              "close": 16.416000366210938,
+              "distributions": 0.923651,
+              "event_count": 4
+            },
+            {
+              "as_of": "2023-09-29",
+              "value": 5.69114892,
+              "close": 15.96399974822998,
+              "distributions": 0.908535,
+              "event_count": 4
+            },
+            {
+              "as_of": "2023-12-29",
+              "value": 6.39262421,
+              "close": 16.812000274658203,
+              "distributions": 1.074728,
+              "event_count": 4
+            },
+            {
+              "as_of": "2024-03-28",
+              "value": 6.93840375,
+              "close": 16.763999938964844,
+              "distributions": 1.163154,
+              "event_count": 4
+            },
+            {
+              "as_of": "2024-06-28",
+              "value": 6.80370957,
+              "close": 17.224000930786133,
+              "distributions": 1.171871,
+              "event_count": 4
+            },
+            {
+              "as_of": "2024-09-30",
+              "value": 6.41586233,
+              "close": 17.197999954223633,
+              "distributions": 1.1034,
+              "event_count": 4
+            },
+            {
+              "as_of": "2024-12-30",
+              "value": 5.85816424,
+              "close": 16.780000686645508,
+              "distributions": 0.983,
+              "event_count": 4
+            },
+            {
+              "as_of": "2025-03-31",
+              "value": 5.17274414,
+              "close": 19.284000396728516,
+              "distributions": 0.997512,
+              "event_count": 4
+            },
+            {
+              "as_of": "2025-06-30",
+              "value": 4.92720576,
+              "close": 20.719999313354492,
+              "distributions": 1.020917,
+              "event_count": 4
+            },
+            {
+              "as_of": "2025-09-30",
+              "value": 5.18033925,
+              "close": 21.229999542236328,
+              "distributions": 1.099786,
+              "event_count": 4
+            },
+            {
+              "as_of": "2025-12-30",
+              "value": 5.14635841,
+              "close": 22.93000030517578,
+              "distributions": 1.18006,
+              "event_count": 4
+            },
+            {
+              "as_of": "2026-03-31",
+              "value": 4.87083647,
+              "close": 23.43000030517578,
+              "distributions": 1.141237,
+              "event_count": 4
+            },
+            {
+              "as_of": "2026-06-30",
+              "value": 4.53513201,
+              "close": 25.55500030517578,
+              "distributions": 1.158953,
+              "event_count": 4
+            },
+            {
+              "as_of": "2026-09-30",
+              "value": 4.80891205,
+              "close": 26.514999389648438,
+              "distributions": 1.275083,
+              "event_count": 4
+            }
+          ],
+          "retrieved_at": "2026-12-15T12:05:18+01:00",
+          "history_checked_at": "2026-12-15T21:28:08+00:00",
+          "source_url": "https://finance.yahoo.com/quote/EXSH.DE/history/",
+          "method": "Brutto-Barausschüttungen der letzten zwölf Monate je Anteil / Schlusskurs derselben Notierung. Referenz: Quartalsendwerte der letzten fünf Jahre."
         }
       },
       {
@@ -65910,7 +66494,7 @@
         "buy_trigger": "KGV ≤ historischer Median und Solvency-II-Quote ≥ 200 %",
         "buy_trigger_type": "proposal_not_backtested",
         "buy_trigger_rationale": "Eigener, nicht rückgetesteter Vorschlag. Der vorgeschlagene Kapitalpuffer schützt Spielraum für die progressive Ausschüttung bei zins- und marktabhängigen Lebensversicherungsverpflichtungen.",
-        "buy_trigger_evaluation_policy": "Nur bei frischen, vollständigen und vergleichbaren Kurs-, Ergebnis- und Kapitaldaten; keine automatische Kaufempfehlung.",
+        "buy_trigger_evaluation_policy": "Die Regel wird mit aktuellen Kursen und den letzten geprüften Emittentenzahlen derselben Aktienbasis ausgewertet.",
         "buy_trigger_sources": [
           {
             "url": "https://www.nn-group.com/site/binaries/content/assets/nn-group/general-meetings/annual-general-meetings/2026/nn-group-annual-report-2025.pdf#page=163",
@@ -66793,6 +67377,17 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "shopping_company_rule": {
+          "isin": "NL0010773842",
+          "currency": "EUR",
+          "expires": "2027-03-01",
+          "period_end": "2026-06-30",
+          "metric": "pe",
+          "per_share": 6.779999999999999,
+          "solvency": 224,
+          "minimum_solvency": 200,
+          "source_url": "https://www.nn-group.com/investors/financial-results"
         }
       },
       {
@@ -66957,7 +67552,7 @@
         "buy_trigger": "KGV ≤ historischer Median und Solvency-II-Quote ≥ 190 %",
         "buy_trigger_type": "proposal_not_backtested",
         "buy_trigger_rationale": "Eigener, nicht rückgetesteter Vorschlag. Ein Bewertungsabschlag erhält zusätzlich einen Kapitaltest. 190 % liegen über dem unteren Ende des vom Unternehmen genannten operativen Korridors von 175 %.",
-        "buy_trigger_evaluation_policy": "Nur bei frischen, vollständigen und vergleichbaren Kurs-, Ergebnis- und Kapitaldaten; keine automatische Kaufempfehlung.",
+        "buy_trigger_evaluation_policy": "Die Regel wird mit aktuellen Kursen und den letzten geprüften Emittentenzahlen derselben Aktienbasis ausgewertet.",
         "buy_trigger_sources": [
           {
             "url": "https://www.asrnl.com/-/media/files/asrnederland-nl/investor-relations/jaarverslagen/2025/2025-annual-report-asr.pdf#page=314",
@@ -67808,6 +68403,17 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "shopping_company_rule": {
+          "isin": "NL0011872643",
+          "currency": "EUR",
+          "expires": "2027-03-01",
+          "period_end": "2026-06-30",
+          "metric": "pe",
+          "per_share": 5.14,
+          "solvency": 222,
+          "minimum_solvency": 190,
+          "source_url": "https://downloads.asr.nl/files/2026-hy-interim-report-asr.pdf#page=36"
         }
       }
     ],

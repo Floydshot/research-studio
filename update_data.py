@@ -42,6 +42,7 @@ from history_corrections import (
     apply_history_corrections, repair_yahoo_dated_close, repair_yahoo_previous_close, yahoo_previous_close_gap,
 )
 from reserve_income_etfs import RESERVE_INCOME_ETF_REFERENCES
+from shopping_valuation import (DISTRIBUTION_FREQUENCY, apply_shopping_valuation, historical_distribution_valuation)
 
 
 BERLIN = ZoneInfo("Europe/Berlin")
@@ -7336,6 +7337,7 @@ def build_seed_data(now: datetime | None = None) -> dict[str, Any]:
                                      source_url=TOKIO_HIST_DIV_SOURCE,
                                      method="Arithmetisches Mittel der Jahresendrenditen FY2021–FY2025: DPS [85, 100, 123, 172, 218] / Jahresendkurse [2376, 2547, 4703, 5736, 7308] × 100 (einheitliche Aktienbasis); gedruckte Seite 74.")}
             initialize_etf_seed(stock, stamp)
+            apply_shopping_valuation(stock)
             add_derived(stock, portfolio["id"])
             group["stocks"].append(stock)
         result["portfolios"].append(group)
@@ -7348,6 +7350,7 @@ def build_seed_data(now: datetime | None = None) -> dict[str, Any]:
                      field_updated_at={field: None for field in (*NUMERIC_FIELDS, "currency")},
                      warnings=[INITIAL_WARNING])
         initialize_etf_seed(stock, stamp)
+        apply_shopping_valuation(stock)
         add_derived(stock, 'universe')
         reserve_stocks.append(stock)
     result["security_universe"] = dict(
@@ -8858,6 +8861,8 @@ def calculate_reserve_history_payload(history: Any, ticker: str, info: dict[str,
             growth["warning"] += " Realty Income: Orion-Sachdividende 2021 ist aus der Cash-DPS-Reihe ausgeschlossen; die synthetische Provider-Splitrückrechnung wurde rückgängig gemacht."
             growth["share_basis"] = "Tatsächliche O-Common-Share-Basis; Orion-Sachdividende und synthetischer 1,032-Faktor sind keine O-Aktienvermehrung"
         payload["dividend_growth"] = growth
+        if ticker in DISTRIBUTION_FREQUENCY:
+            payload["shopping_etf_valuation"] = historical_distribution_valuation(cash_history, growth, info)
     except Exception as exc:
         payload["dividend_growth_error"] = f"Reserve-Dividendenhistorie: {type(exc).__name__}: {str(exc)[:180]}"
     try:
@@ -9353,7 +9358,11 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int,
                 try:
                     issuer_cash = fetch_jepq_return_cash() if ticker == "JEPQ" else None
                     try:
-                        pipe.send(dict(dividend_growth=calculate_dividend_growth(long_history, ticker, return_info, iso_now(), issuer_cash)))
+                        growth = calculate_dividend_growth(long_history, ticker, return_info, iso_now(), issuer_cash)
+                        pipe.send(dict(dividend_growth=growth))
+                        if ticker in DISTRIBUTION_FREQUENCY:
+                            valuation = historical_distribution_valuation(long_history, growth, return_info)
+                            pipe.send(dict(shopping_etf_valuation=valuation))
                     except Exception as exc:
                         pipe.send(dict(dividend_growth_error=f"Dividendenwachstum: {type(exc).__name__}: {str(exc)[:180]}"))
                     returns = calculate_period_returns(long_history, ticker, return_info, iso_now(), issuer_cash)
@@ -9890,6 +9899,7 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
                                      and valid_period_returns(stock.get("returns"), stock["ticker"], iso_now()) is not None
                                      and valid_price_returns(stock.get("price_returns"), stock["ticker"], iso_now()) is not None)
         stock["simulation_readiness_note"] = "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal."
+    apply_shopping_valuation(stock, previous, payload)
     add_derived(stock, portfolio_id)
     return stock
 

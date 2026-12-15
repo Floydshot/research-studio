@@ -100,7 +100,7 @@ class QdveCatalogTests(unittest.TestCase):
         self.assertIn("2021", str(self.seed["field_metadata"]["hist_pe"]["source_checks"]))
         self.assertIsNone(self.seed["hist_pe"])
         self.assertIsNone(self.seed["hist_ps"])
-        self.assertIn("drei Tranchen", self.seed["buy_trigger"])
+        self.assertIn("Median der historischen iShares-Stichtage", self.seed["buy_trigger"])
 
     def test_verified_accumulation_has_zero_cash_without_fake_growth(self):
         growth = self.good["dividend_growth"]
