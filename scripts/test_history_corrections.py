@@ -417,6 +417,12 @@ class YahooPreviousCloseTests(unittest.TestCase):
         published["security_universe"] = {"stocks": [{**stock, "price": 466.00}]}
         self.assertEqual(m.previous_yahoo_close_quotes(published), {})
 
+    def test_extract_closing_quote_even_when_the_early_history_was_complete(self):
+        _, params = self.evidence()
+        published = self.published_batch(params)
+        published["portfolios"][0]["stocks"][0]["refresh"]["missing_fields"] = []
+        self.assertEqual(m.previous_yahoo_close_quotes(published), {"ALV.DE": params["prior_quote"]})
+
     def fetch_with_evidence(self, frame, params, *, currency=None):
         calls, messages = [], []
         ticker = params["ticker"]
@@ -520,6 +526,28 @@ class YahooDatedCloseTests(unittest.TestCase):
         self.assertIsNotNone(m.valid_period_returns(returns, self.ticker, self.stamp))
         self.assertIn("datierten Yahoo-Tagesabruf", returns["method"])
 
+    def test_repairs_a_nasdaq_close_before_todays_empty_bar(self):
+        self.ticker = "GOOGL"
+        self.long.index = self.long.index.tz_localize(None).tz_localize("America/New_York")
+        self.long.loc[pd.Timestamp("2026-12-08", tz="America/New_York")] = [float("nan"), 0.0, 0.0]
+        self.dated.index = self.dated.index.tz_localize(None).tz_localize("America/New_York")
+        self.meta.update(symbol=self.ticker, exchangeName="NMS", fullExchangeName="NasdaqGS",
+                         exchangeTimezoneName="America/New_York", currency="USD",
+                         regularMarketTime=datetime.fromisoformat("2026-12-07T16:00:01-05:00"))
+        fetch = unittest.mock.Mock(return_value=(self.dated, self.meta))
+        result, corrections = self.repair(fetch)
+        fetch.assert_called_once_with(*self.span)
+        self.assertEqual(result["Close"].iloc[-2], self.dated["Close"].iloc[0])
+        self.assertTrue(pd.isna(result["Close"].iloc[-1]))
+        self.assertEqual(corrections[0]["exchange_code"], "NMS")
+        time_before_close = {**self.meta, "regularMarketTime": "2026-12-07T15:59:59-05:00"}
+        fetch.reset_mock()
+        untouched, rejected = c.repair_yahoo_dated_close(
+            self.long, self.ticker, history_metadata=time_before_close, retrieved_at=self.stamp, fetch_day=fetch)
+        self.assertIs(untouched, self.long)
+        self.assertFalse(rejected)
+        fetch.assert_not_called()
+
     def test_rejects_mismatched_listings_dates_quotes_or_corporate_actions(self):
         for frame, metadata in (
             (self.dated, {**self.meta, "currency": "USD"}),
@@ -541,6 +569,27 @@ class YahooDatedCloseTests(unittest.TestCase):
         self.stamp = "2026-12-07T16:00:00+01:00"
         self.assertEqual(self.repair(fetch)[1], [])
         fetch.assert_not_called()
+
+
+class OfficialXetraCloseTests(unittest.TestCase):
+    def test_only_repairs_the_matching_raw_history_without_a_cash_event(self):
+        frame = pd.DataFrame(
+            {"Close": [5.046, 5.024, 5.017, float("nan")], "Dividends": 0.0, "Stock Splits": 0.0},
+            index=pd.to_datetime(["2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15"]).tz_localize("Europe/Berlin"),
+        )
+        metadata = dict(symbol="WINC.DE", exchangeName="GER", fullExchangeName="XETRA",
+                        exchangeTimezoneName="Europe/Berlin", currency="EUR", dataGranularity="1d",
+                        instrumentType="ETF")
+        repair = lambda history, meta: c.repair_verified_xetra_close(
+            history, "WINC.DE", history_metadata=meta, retrieved_at="2026-12-16T08:35:00+01:00")
+        fixed, records = repair(frame, metadata)
+        self.assertEqual(fixed["Close"].iloc[-1], 4.9325)
+        self.assertEqual(records[0]["isin"], "IE000KJPDY61")
+        self.assertEqual(records[0]["provider"], "Deutsche Börse Xetra")
+        self.assertTrue(pd.isna(frame["Close"].iloc[-1]))
+        self.assertEqual(repair(frame.assign(Dividends=1), metadata)[1], [])
+        self.assertEqual(repair(frame.assign(Close=frame["Close"] * 2), metadata)[1], [])
+        self.assertEqual(repair(frame, {**metadata, "currency": "USD"})[1], [])
 
 
 if __name__ == "__main__":

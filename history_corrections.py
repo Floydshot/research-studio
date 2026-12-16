@@ -35,7 +35,16 @@ YAHOO_EXCHANGES = {
     "DE": ("GER", "XETRA", "Europe/Berlin", "EUR"),
     "PA": ("PAR", "Paris", "Europe/Paris", "EUR"),
     "SW": ("EBS", "Swiss", "Europe/Zurich", "CHF"),
+    "AS": ("AMS", "Amsterdam", "Europe/Amsterdam", "EUR"),
+    "MI": ("MIL", "Milan", "Europe/Rome", "EUR"),
+    "HE": ("HEL", "Helsinki", "Europe/Helsinki", "EUR"),
 }
+YAHOO_US_EXCHANGES = {
+    "NMS": ("NMS", "NasdaqGS", "America/New_York", "USD"),
+    "NGM": ("NGM", "NasdaqGM", "America/New_York", "USD"),
+    "NYQ": ("NYQ", "NYSE", "America/New_York", "USD"),
+}
+
 
 
 def _finite_number(value: Any) -> float | None:
@@ -145,6 +154,14 @@ def _yahoo_listing_matches(metadata: Any, ticker: str, exchange: tuple[str, str,
     )
 
 
+def _yahoo_close_window(exchange: tuple[str, str, str, str]) -> tuple[time, time]:
+    if exchange[2] == "America/New_York":
+        return time(16), time(16, 5)
+    if exchange[0] == "HEL":
+        return time(18, 25), time(18, 45)
+    return time(17, 30), time(18)
+
+
 def _today_regular_session(metadata: Mapping, zone: ZoneInfo, now: datetime) -> tuple[datetime, datetime, datetime] | None:
     trading = metadata.get("currentTradingPeriod")
     regular = trading.get("regular") if isinstance(trading, Mapping) else None
@@ -171,7 +188,7 @@ def _yahoo_previous_close_candidate(history: pd.DataFrame, ticker: str, *,
                                     retrieved_at: str) -> tuple[Any, date, datetime, datetime, float] | None:
     import pandas as pd
 
-    match = re.fullmatch(r"[A-Z0-9-]+\.(DE|PA|SW)", ticker) if isinstance(ticker, str) else None
+    match = re.fullmatch(r"[A-Z0-9-]+\.(DE|PA|SW|AS|MI|HE)", ticker) if isinstance(ticker, str) else None
     if match is None or not isinstance(prior_quote, Mapping):
         return None
     exchange = YAHOO_EXCHANGES[match.group(1)]
@@ -200,7 +217,8 @@ def _yahoo_previous_close_candidate(history: pd.DataFrame, ticker: str, *,
     start, end, _ = session
     quote_local = quote_at.astimezone(zone)
     close_date = quote_local.date()
-    if not (timedelta(days=1) <= today - close_date <= timedelta(days=4) and time(17, 30) <= quote_local.time() <= time(18)):
+    close_start, close_end = _yahoo_close_window(exchange)
+    if not (timedelta(days=1) <= today - close_date <= timedelta(days=4) and close_start <= quote_local.time() <= close_end):
         return None
     if (not isinstance(history, pd.DataFrame) or len(history) < 3 or
             not isinstance(history.index, pd.DatetimeIndex) or history.index.hasnans or
@@ -280,10 +298,12 @@ def repair_yahoo_previous_close(history: pd.DataFrame, ticker: str, *,
 
 def repair_yahoo_dated_close(history: pd.DataFrame, ticker: str, *, history_metadata: Mapping,
                              retrieved_at: str, fetch_day: Any) -> tuple[pd.DataFrame, list[dict[str, Any]]]:
-    """Cross-check a missing European close against Yahoo's explicitly dated daily bar."""
+    """Cross-check one missing completed close against Yahoo's dated daily bar."""
     import pandas as pd
 
-    exchange = YAHOO_EXCHANGES.get(ticker.rsplit(".", 1)[-1])
+    suffix = ticker.rsplit(".", 1)[-1]
+    exchange = (YAHOO_EXCHANGES.get(suffix) if suffix != ticker else
+                YAHOO_US_EXCHANGES.get(history_metadata.get("exchangeName")))
     if not exchange or not _yahoo_listing_matches(history_metadata, ticker, exchange):
         return history, []
     if (history_metadata.get("dataGranularity") != "1d" or
@@ -298,12 +318,14 @@ def repair_yahoo_dated_close(history: pd.DataFrame, ticker: str, *, history_meta
         return history, []
     zone = ZoneInfo(exchange[-2])
     local_now, observation = now.astimezone(zone), observation.astimezone(zone)
-    missing = history.index[-1]
-    session = (missing.tz_convert(zone) if missing.tzinfo else missing).date()
-    if (not pd.isna(history["Close"].iloc[-1]) or
+    local_dates = history.index.tz_convert(zone).date if history.index.tz is not None else history.index.date
+    target = -2 if local_dates[-1] == local_now.date() else -1
+    missing, session = history.index[target], local_dates[target]
+    close_start, close_end = _yahoo_close_window(exchange)
+    if (not pd.isna(history["Close"].iloc[target]) or
             not (0 < (local_now.date() - session).days <= 4) or
-            observation.date() != session or not time(17, 30) <= observation.time() <= time(18) or
-            (_finite_number(history["Close"].iloc[-2]) or 0) <= 0):
+            observation.date() != session or not close_start <= observation.time() <= close_end or
+            (_finite_number(history["Close"].iloc[target - 1]) or 0) <= 0):
         return history, []
     next_day = session + timedelta(days=1)
     dated, metadata = fetch_day(session.isoformat(), next_day.isoformat())
@@ -324,7 +346,8 @@ def repair_yahoo_dated_close(history: pd.DataFrame, ticker: str, *, history_meta
         if field == "Capital Gains" and field not in history and field not in dated:
             continue
         if field not in history or field not in dated or any(
-                _finite_number(frame[field].iloc[-1]) != 0.0 for frame in (history, dated)):
+                _finite_number(frame[field].iloc[position]) != 0.0
+                for frame, position in ((history, target), (dated, -1))):
             return history, []
     corrected = history.copy(deep=True)
     corrected.loc[missing, "Close"] = value
@@ -340,4 +363,55 @@ def repair_yahoo_dated_close(history: pd.DataFrame, ticker: str, *, history_meta
         source_as_of=session.isoformat(), quote_as_of=observation.isoformat(), applied_at=retrieved_at,
         price_basis="Same Yahoo listing and currency; raw daily Close without dividend adjustment",
         reason="Explicitly dated daily close agrees with Yahoo’s date-stamped regular-market quote.",
+    )]
+
+# Deutsche Börse's dated Xetra close and three overlapping raw Yahoo closes.
+# Only this one session is eligible; adjusted closes and cash stay untouched.
+_XETRA_HISTORY = "https://live.deutsche-boerse.com/en/etf/{}/price-history/historical-prices-and-volumes?currency=EUR"
+_XETRA_CLOSES = {
+    "WINC.DE": ("IE000KJPDY61", "ishares-world-equity-high-income-ucits-etf-usd-dist", 4.9325, (5.046, 5.024, 5.017)),
+    "EXSH.DE": ("DE0002635299", "ishares-stoxx-europe-select-dividend-30-ucits-etf-de", 25.38, (25.935, 25.58, 25.65)),
+    "EUNL.DE": ("IE00B4L5Y983", "ishares-core-msci-world-ucits-etf", 124.33, (126.945, 126.635, 126.275)),
+    "SXR8.DE": ("IE00B5BMR087", "ishares-core-s-p-500-ucits-etf-usd-acc", 699.46, (713.34, 713.62, 711.34)),
+    "SXRV.DE": ("IE00B53SZB19", "ishares-nasdaq-100-ucits-etf-usd-acc", 1391.80, (1403.20, 1410.40, 1412.40)),
+}
+
+
+def repair_verified_xetra_close(history: pd.DataFrame, ticker: str, *, history_metadata: Mapping,
+                                retrieved_at: str) -> tuple[pd.DataFrame, list[dict[str, Any]]]:
+    import pandas as pd
+
+    if (ticker not in _XETRA_CLOSES or not _yahoo_listing_matches(history_metadata, ticker, YAHOO_EXCHANGES["DE"])
+            or history_metadata.get("instrumentType") != "ETF" or history_metadata.get("dataGranularity") != "1d"
+            or not isinstance(history.index, pd.DatetimeIndex) or history.index.hasnans
+            or history.index.has_duplicates or not history.columns.is_unique
+            or not {"Close", "Dividends", "Stock Splits"} <= set(history.columns)):
+        return history, []
+    retrieved = _aware_timestamp(retrieved_at)
+    if retrieved is None or retrieved.astimezone(BERLIN).date() < date(2026, 12, 16):
+        return history, []
+    isin, slug, value, prior_closes = _XETRA_CLOSES[ticker]
+    local_index = history.index.tz_convert(BERLIN) if history.index.tz is not None else history.index
+    sessions = dict(zip(local_index.strftime("%Y-%m-%d"), history.index))
+    target = sessions.get("2026-12-15")
+    if target is None or not pd.isna(history.loc[target, "Close"]):
+        return history, []
+    reference_dates = ("2026-12-10", "2026-12-11", "2026-12-14")
+    for day, close in zip(reference_dates, prior_closes):
+        observed = _finite_number(history.loc[sessions[day], "Close"]) if day in sessions else None
+        if observed is None or not math.isclose(observed, close, rel_tol=1e-7, abs_tol=.00005):
+            return history, []
+    actions = ("Dividends", "Stock Splits", "Capital Gains")
+    if any(_finite_number(history.loc[target, field]) != 0.0 for field in actions if field in history):
+        return history, []
+    corrected = history.copy(deep=True)
+    corrected.loc[target, "Close"] = value
+    return corrected, [dict(
+        version=1, type="observed_close_replacement", provider="Deutsche Börse Xetra",
+        ticker=ticker, isin=isin, currency="EUR", date="2026-12-15", field="Close", original=None,
+        value=value, source_url=_XETRA_HISTORY.format(slug), source_as_of="2026-12-15",
+        applied_at=retrieved_at, evidence_retrieved_on="2026-12-16", verification="official_xetra_close",
+        overlap_checks=[dict(date=day, close=close) for day, close in zip(reference_dates, prior_closes)],
+        price_basis="Official raw Xetra EUR Close; three preceding same-listing Yahoo closes agree",
+        reason="Dated Deutsche Börse closing price fills only the blank Yahoo Xetra session.",
     )]

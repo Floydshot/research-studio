@@ -39,7 +39,7 @@ from urllib.parse import quote, urljoin, urlparse
 from zoneinfo import ZoneInfo
 from refresh_repair import repair_incomplete_stocks
 from history_corrections import (
-    apply_history_corrections, repair_yahoo_dated_close, repair_yahoo_previous_close, yahoo_previous_close_gap,
+    apply_history_corrections, repair_yahoo_dated_close, repair_verified_xetra_close, repair_yahoo_previous_close, yahoo_previous_close_gap,
 )
 from reserve_income_etfs import RESERVE_INCOME_ETF_REFERENCES
 from shopping_valuation import (DISTRIBUTION_FREQUENCY, apply_shopping_valuation, historical_distribution_valuation)
@@ -9309,6 +9309,9 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int,
                 isin="SG1L01001701" if ticker == "D05.SI" else None,
                 auto_adjust=False, retrieved_at=iso_now())
             correction_time = iso_now()
+            long_history, exchange_repairs = repair_verified_xetra_close(
+                long_history, ticker, history_metadata=metadata, retrieved_at=correction_time)
+            price_corrections.extend(exchange_repairs)
 
             def yahoo_dated_history(start, end):
                 dated = yf.Ticker(ticker)
@@ -9414,6 +9417,10 @@ def attach_history_corrections(series: dict[str, Any], corrections: list[dict[st
                     " DBS: fehlender Yahoo-Schlusskurs vom 23.11.2026 durch den belegten "
                     "SGX-Schlusskurs von 65,76 SGD ersetzt; fünf benachbarte Kurse bestätigen "
                     "die gleiche Aktienbasis. Quelle: " + correction["source_url"])
+            elif correction.get("verification") == "official_xetra_close":
+                series["method"] += (
+                    f" Schlusskurs vom {correction['date']} anhand der offiziellen Xetra-Kurshistorie bestätigt. Quelle: "
+                    + correction["source_url"])
             elif correction.get("verification") == "dated_daily_bar":
                 series["method"] += (
                     f" Schlusskurs vom {correction['date']} durch den datierten Yahoo-Tagesabruf "
@@ -10156,7 +10163,7 @@ def previous_yahoo_close_quotes(previous: dict[str, Any]) -> dict[str, dict[str,
             sources = stock.get("field_sources") or {}
             missing = set(refresh.get("missing_fields") or ())
             if (not ticker or refresh.get("batch_id") != batch.get("id")
-                    or not missing or not missing <= {"returns", "price_returns"}
+                    or not missing <= {"returns", "price_returns"}
                     or sources.get("price") != "live" or sources.get("currency") != "live"
                     or stock.get("currency") not in {"EUR", "CHF"}):
                 continue

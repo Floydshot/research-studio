@@ -4,10 +4,14 @@ from datetime import datetime
 import json
 from pathlib import Path
 from statistics import median
+import sys
 import tempfile
 from zoneinfo import ZoneInfo
 
 import yfinance as yf
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from history_corrections import repair_verified_xetra_close
 
 
 BENCHMARKS = (
@@ -21,12 +25,14 @@ BERLIN = ZoneInfo("Europe/Berlin")
 
 def closes(ticker, today, previous):
     etf = yf.Ticker(ticker)
-    history = etf.history(period="10y", interval="1d", auto_adjust=False, actions=True, timeout=16)
+    history = etf.history(period="10y", interval="1d", auto_adjust=False, actions=True, keepna=True, timeout=16)
     metadata = etf.get_history_metadata()
     if [metadata.get(k) for k in ("symbol", "currency", "exchangeName")] != [ticker, "EUR", "GER"]:
         raise ValueError(f"{ticker}: erwartete Xetra-EUR-Notierung fehlt")
     if history["Dividends"].fillna(0).ne(0).any():
         raise ValueError(f"{ticker}: unerwartete Barausschüttung bei thesaurierender Anteilsklasse")
+    history, corrections = repair_verified_xetra_close(
+        history, ticker, history_metadata=metadata, retrieved_at=datetime.now(BERLIN).isoformat())
     prices = history["Close"].dropna()
     rows = [[index.date().isoformat(), round(float(price), 6)] for index, price in prices.items()
             if index.date() < today and 0 < price < float("inf")]
@@ -45,7 +51,7 @@ def closes(ticker, today, previous):
         if abs(factor - 1) < 0.0005:
             factor = 1
         rows = [[date, round(price * factor, 6)] for date, price in previous if date < rows[0][0]] + rows
-    return rows
+    return rows, corrections
 
 
 def main():
@@ -57,10 +63,10 @@ def main():
                  for key, ticker in BENCHMARKS}
         for key, ticker in BENCHMARKS:
             try:
-                rows = tasks[key].result()
+                rows, corrections = tasks[key].result()
                 prior = before["series"].get(key)
                 series[key] = prior if prior and rows == prior["rows"] else {
-                    "ticker": ticker, "currency": "EUR", "retrievedAt": now.isoformat(timespec="seconds"), "rows": rows,
+                    "ticker": ticker, "currency": "EUR", "retrievedAt": now.isoformat(timespec="seconds"), "rows": rows, **({"price_corrections": corrections} if corrections else {}),
                 }
             except Exception as exc:
                 if key not in before["series"]:
