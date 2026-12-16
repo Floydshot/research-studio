@@ -387,23 +387,26 @@
     target.title=readout ? (readout.perShare ? 'Je Aktie · ' : '')+pointDate(readout) : '';
   }
 
-  function extraLines(rows,current) {
+  function extraLines(rows,current,portfolioTrades) {
     const controls=$('performance-layers');
-    controls.hidden=!current || !rows.length;
+    controls.hidden=!rows.length;
     if(controls.hidden) return [];
     const dates=new Map(rows.map(point=>[point.date,point]));
     const series=[];
     for(const control of controls.querySelectorAll('button')) {
       const key=control.dataset.layer, layer=layers[key];
       const isBenchmark=Object.hasOwn(benchmarks,key);
+      control.hidden=!isBenchmark && !current;
+      if (control.hidden) continue;
       const data=isBenchmark
-        ? model.benchmarkLine(rows,range==='1d' ? [] : benchmarkSeries[key] ?? [])
+        ? current ? model.benchmarkLine(rows,range==='1d' ? [] : benchmarkSeries[key] ?? [])
+          : model.benchmarkPortfolioLine(rows,portfolioTrades,benchmarkSeries[key],range,graphMetric)
         : (current.market?.rows ?? []).filter(row=>dates.has(row.date)).map(row=>({
         x:xTime(dates.get(row.date)),y:row[key] ?? null,point:dates.get(row.date),detail:row
       }));
       const available=isBenchmark ? data.length>=2 : data.some(row=>Number.isFinite(row.y));
       control.disabled=!available;
-      control.title=available ? (isBenchmark ? layer.label+' · auf gemeinsamen Startkurs skaliert' : layer.label)
+      control.title=available ? (isBenchmark ? layer.label+(current ? ' · auf gemeinsamen Startkurs skaliert' : ' · gleiche erfasste Käufe in EUR') : layer.label)
         : 'Für diese Auswahl sind keine '+layer.label+'-Daten verfügbar.';
       const active=available && enabledLayers.has(key);
       control.setAttribute('aria-pressed',String(active));
@@ -436,7 +439,7 @@
     ctx.restore();
   }
 
-  function draw(rows,history,current,portfolioClose,bounds) {
+  function draw(rows,history,current,portfolioClose,bounds,portfolioTrades) {
     chart?.destroy();
     chart=null;
     pinned=null;
@@ -454,7 +457,7 @@
       : 'Für den Depotgraphen werden erfasste Käufe mit Kurshistorie benötigt.';
     const closing=rows.at(-1);
     showPoint(closing, closing ?? portfolioClose);
-    const overlays=extraLines(rows,current);
+    const overlays=extraLines(rows,current,portfolioTrades);
     if(canvas.hidden) return;
     const colors=getComputedStyle(document.documentElement);
     const theme=name=>colors.getPropertyValue(name).trim();
@@ -532,7 +535,7 @@
             const {raw,dataset}=item;
             if(raw.trade) return 'Kauf '+execution.format(raw.trade.amount)+' · '+purchases.ratings[raw.trade.key].label;
             if(!dataset.layer) return money(raw.y);
-            if(Object.hasOwn(benchmarks,dataset.layer)) return dataset.label+' · '+percent.format(raw.rate);
+            if(Object.hasOwn(benchmarks,dataset.layer)) return dataset.label+' · '+(current ? '' : money(raw.y)+' · ')+percent.format(raw.rate);
             return dataset.label+' · '+(dataset.layer==='fear' ? sentiment(raw.detail) : layers[dataset.layer].format(raw.y));
           }
         }}}
@@ -1012,7 +1015,8 @@
     const closing=chartRows.at(-1);
     selectedReadout = current?.ledger ? model.performanceWindow(current.ledger,range,false,now).at(-1)
       : closing ? {...closing,perShare:true} : null;
-    draw(chartRows,current?historical:[],current,portfolioClose,model.performanceBounds(range,now,chartRows));
+    const portfolioTrades=current ? [] : tracked.flatMap(item=>item.trades).sort((a,b)=>a.date.localeCompare(b.date));
+    draw(chartRows,current?historical:[],current,portfolioClose,model.performanceBounds(range,now,chartRows),portfolioTrades);
     const cards=positions.map(item=>positionMetrics(item,portfolioClose?.date,now));
     $('performance-cards').replaceChildren(...model.sortPositions(cards,cardSort).map(positionCard));
     renderPurchases(historical);

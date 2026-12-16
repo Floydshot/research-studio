@@ -192,27 +192,34 @@
 
   // Both portfolios receive the same dated EUR cash flows. On a non-trading
   // day the ETF order executes at the next recorded Xetra close.
-  function benchmarkComparison(stockLedger,trades,quotes) {
-    if (!stockLedger?.length || !trades.length || !quotes?.length || trades[0].date<quotes[0][0]) return null;
-    const stockValues=new Map(stockLedger.map(row=>[row.date,row]));
-    let offset=0, units=0, invested=0;
-    const common=[];
+  function benchmarkLedger(trades,quotes,through) {
+    if (!trades.length || !quotes?.length || trades[0].date<quotes[0][0]) return [];
+    let offset=0, units=0, spent=0;
+    const rows=[];
     for (const [date,close] of quotes) {
-      if (date>stockLedger.at(-1).date) break;
+      if (date>through) break;
       while (trades[offset]?.date<=date) {
         const trade=trades[offset++];
-        if (!(trade.amount>0) || stamp(date)-stamp(trade.date)>7*dayMs) return null;
+        if (!(trade.amount>0) || stamp(date)-stamp(trade.date)>7*dayMs) return [];
         units+=trade.amount/close;
-        invested+=trade.amount;
+        spent+=trade.amount;
       }
-      const actual=stockValues.get(date);
-      if (actual && invested>0 && Math.abs(actual.spent-invested)<.01) {
-        common.push({date,stock:actual.value,etf:units*close,spent:invested});
-      }
+      if (spent>0) rows.push({date,value:units*close,spent});
     }
+    return rows;
+  }
+
+  function benchmarkComparison(stockLedger,trades,quotes) {
+    if (!stockLedger?.length) return null;
+    const stockValues=new Map(stockLedger.map(row=>[row.date,row]));
+    const common=benchmarkLedger(trades,quotes,stockLedger.at(-1).date).flatMap(row=>{
+      const actual=stockValues.get(row.date);
+      return actual && Math.abs(actual.spent-row.spent)<.01
+        ? [{date:row.date,stock:actual.value,etf:row.value,spent:row.spent}] : [];
+    });
     const end=common.at(-1);
     if (!end || stamp(stockLedger.at(-1).date)-stamp(end.date)>7*dayMs) return null;
-    const cash=trades.slice(0,offset).filter(trade=>trade.date<=end.date);
+    const cash=trades.filter(trade=>trade.date<=end.date);
     const endOfYears=common.filter((row,index)=>row.date.slice(0,4)!==common[index+1]?.date.slice(0,4));
     const years=endOfYears.map((close,index)=>{
       const opening=endOfYears[index-1], start=opening?.date ?? cash[0].date;
@@ -243,13 +250,26 @@
     });
   }
 
+  function benchmarkPortfolioLine(rows,trades,quotes,period,metric) {
+    if (!rows.length) return [];
+    const valuations=new Map(benchmarkLedger(trades,quotes,rows.at(-1).date).map(row=>[row.date,row]));
+    const matched=rows.flatMap(point=>{
+      const row=valuations.get(point.date);
+      return row && Math.abs(row.spent-point.spent)<.01 ? [{...row,point}] : [];
+    });
+    if (matched.length<2) return [];
+    return windowReturns(matched,period==='max' ? null : matched[0]).map(row=>({
+      x:row.point.xTime ?? stamp(row.date), y:row[metric], point:row.point, rate:row.returnRate
+    }));
+  }
+
   function sortPositions(positions,key) {
     const value=position=>Number.isFinite(position[key]) ? position[key] : -Infinity;
     return [...positions].sort((a,b)=>value(a)>value(b) ? -1 : value(a)<value(b) ? 1 : 0);
   }
 
   const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,performanceBounds,performanceWindow,
-    purchaseCagr,benchmarkComparison,benchmarkLine,sortPositions};
+    purchaseCagr,benchmarkComparison,benchmarkLine,benchmarkPortfolioLine,sortPositions};
   if(typeof module!=='undefined') module.exports=model;
   else window.TreehousePerformanceModel=Object.freeze(model);
 })();

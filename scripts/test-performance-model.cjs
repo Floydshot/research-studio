@@ -65,6 +65,13 @@ assert.equal(model.benchmarkComparison(benchmarkStock,benchmarkBuys,benchmarkQuo
 assert.equal(model.benchmarkComparison(benchmarkStock,benchmarkBuys,benchmarkQuotes.slice(0,3)),null);
 assert.deepEqual(model.benchmarkLine(benchmarkStock,benchmarkQuotes).map(point=>Math.round(point.y)),[100,110,120,150]);
 
+const portfolioBenchmark=(rows,period,metric)=>model.benchmarkPortfolioLine(
+  rows,benchmarkBuys,benchmarkQuotes,period,metric).map(point=>Math.round(point.y*100)/100);
+assert.deepEqual(portfolioBenchmark(benchmarkStock,'max','value'),[100,110,170,212.5]);
+assert.deepEqual(portfolioBenchmark(benchmarkStock,'max','gain'),[0,10,20,62.5]);
+assert.deepEqual(portfolioBenchmark(benchmarkStock.slice(1),'3y','gain'),[0,10,52.5]);
+assert.deepEqual(portfolioBenchmark(benchmarkStock.slice(3),'1d','value'),[]);
+
 const prose='Am 28.05.2024 8 Stück zu 64,38 €';
 const markdown='| price | amount | value | date | profit | growth |\n| --- | --- | --- | --- | --- | --- |\n| 64,38 € | 8 | 515,04 € | 28.05.2024 | 20 € | 10% |';
 const expected=[{date:'2024-05-28',shares:8,price:64.38,amount:515.04}];

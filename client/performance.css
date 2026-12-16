@@ -34,11 +34,17 @@ body[data-studio="performance"] #summary { display: none; }
 }
 
 .performance-graph-controls {
-  display: grid;
-  justify-items: end;
-  gap: 4px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
   min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
 }
+
+.performance-graph-controls > .dashboard-toggle-group { flex: none; }
 
 .performance-controls {
   display: flex;
@@ -425,7 +431,7 @@ button.performance-rating { border: 0; cursor: pointer; }
   .performance-graph-head { grid-template-columns: minmax(0, 1fr); }
   .performance-readout { min-height: 37px; }
   .performance-heading .performance-controls,
-  #performance-periods {
+  .performance-graph-controls {
     max-width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
