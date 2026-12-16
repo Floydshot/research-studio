@@ -34,17 +34,11 @@ body[data-studio="performance"] #summary { display: none; }
 }
 
 .performance-graph-controls {
-  display: flex;
-  align-items: center;
-  gap: 16px;
+  display: grid;
+  justify-items: end;
+  gap: 4px;
   min-width: 0;
-  max-width: 100%;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
 }
-
-.performance-graph-controls > .dashboard-toggle-group { flex: none; }
 
 .performance-controls {
   display: flex;
@@ -189,13 +183,13 @@ body[data-studio="performance"] #summary { display: none; }
 #performance-layers [data-layer="fear"] { --layer-ink: #efb4e1; }
 #performance-layers [data-layer="world"] { --layer-ink: #9bd9f4; }
 #performance-layers [data-layer="sp500"] { --layer-ink: #f4da91; }
-#performance-layers [data-layer="nasdaq"] { --layer-ink: #f4b4a1; }
+#performance-layers [data-layer="nasdaq"] { --layer-ink: #c69bf5; }
 [data-theme="light"] #performance-layers [data-layer="reference"] { --layer-ink: #5655a2; }
 [data-theme="light"] #performance-layers [data-layer="fair"] { --layer-ink: #196b57; }
 [data-theme="light"] #performance-layers [data-layer="fear"] { --layer-ink: #873773; }
 [data-theme="light"] #performance-layers [data-layer="world"] { --layer-ink: #146f93; }
 [data-theme="light"] #performance-layers [data-layer="sp500"] { --layer-ink: #896418; }
-[data-theme="light"] #performance-layers [data-layer="nasdaq"] { --layer-ink: #9d4536; }
+[data-theme="light"] #performance-layers [data-layer="nasdaq"] { --layer-ink: #6f38a5; }
 #performance-layers [aria-pressed="true"] {
   border-color: var(--layer-ink);
   color: var(--layer-ink);
@@ -431,7 +425,7 @@ button.performance-rating { border: 0; cursor: pointer; }
   .performance-graph-head { grid-template-columns: minmax(0, 1fr); }
   .performance-readout { min-height: 37px; }
   .performance-heading .performance-controls,
-  .performance-graph-controls {
+  #performance-periods {
     max-width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
