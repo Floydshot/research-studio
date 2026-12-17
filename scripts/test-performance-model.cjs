@@ -128,31 +128,44 @@ assert.deepEqual(model.performanceBounds('1w',now),{min:Date.parse('2026-12-04')
 const day=model.performanceWindow(recentLedger,'1d',true,now);
 assert.deepEqual(day.map(row=>row.date),['2026-12-10','2026-12-11']);
 assert.equal(day.at(-1).gain,5);
-assert.equal(day.at(-1).xTime,Date.parse(currentStock.as_of));
+assert.equal(day.at(-1).xTime,Date.parse('2026-12-11'));
+assert.deepEqual(model.performanceBounds('1d',now,day),{
+  min:Date.parse('2026-12-10'),max:Date.parse('2026-12-11')
+});
+const multipleMarks=[...recentLedger,{
+  ...recentLedger.at(-1),value:128,observedAt:Date.parse('2026-12-11T21:00:00Z')
+}];
 const afterClose=Date.parse('2026-12-11T22:00:00Z');
-const afterCloseDay=model.performanceWindow(recentLedger,'1d',true,afterClose);
-assert.equal(afterCloseDay[0].xTime,model.performanceBounds('1d',afterClose).min);
-assert.equal(afterCloseDay[0].observedAt,Date.parse('2026-12-10T21:00:00Z'));
-assert.equal(afterCloseDay.at(-1).gain,5);
+const afterCloseDay=model.performanceWindow(multipleMarks,'1d',true,afterClose);
+assert.equal(afterCloseDay.length,2);
+assert.equal(afterCloseDay.at(-1).gain,8);
 for (const date of ['2026-12-12T08:00:00Z','2026-12-13T15:15:00Z','2026-12-14T07:50:00Z']) {
   const at=Date.parse(date);
-  const latest=model.performanceWindow(recentLedger,'1d',true,at);
-  assert.deepEqual(latest.map(row=>row.date),['2026-12-10','2026-12-11']);
-  assert.equal(latest.at(-1).gain,5);
+  const latest=model.performanceWindow(multipleMarks,'1d',true,at);
+  assert.deepEqual(latest.map(row=>row.displayDate ?? row.date),['2026-12-11',date.slice(0,10)]);
+  assert.equal(latest.at(-1).gain,0);
+  assert.equal(latest.at(-1).value,128);
   assert.deepEqual(model.performanceBounds('1d',at,latest),{
-    min:Date.parse('2026-12-10T21:00:00Z'),max:Date.parse('2026-12-11T15:00:00Z')
+    min:Date.parse('2026-12-11'),max:Date.parse(date.slice(0,10))
   });
 }
-assert.deepEqual(model.performanceWindow(recentLedger.slice(-1),'1d',true,Date.parse('2026-12-14T07:50:00Z')),[]);
+const mondayMorning=Date.parse('2026-12-14T07:50:00Z');
+const todayQuote={date:'2026-12-14',value:55,spent:0,observedAt:mondayMorning-1000,retrievedAt:mondayMorning};
+const mixed=model.combinedDailyWindow([multipleMarks,[{date:'2026-12-11',value:50,spent:0},todayQuote]],mondayMorning);
+assert.deepEqual(mixed.map(row=>row.date),['2026-12-11','2026-12-14']);
+assert.deepEqual(mixed.map(row=>row.value),[178,183]);
+assert.equal(mixed.at(-1).gain,5);
+assert.equal(mixed.at(-1).retrievedAt,mondayMorning);
+assert.deepEqual(model.performanceWindow([todayQuote],'1d',true,mondayMorning),[]);
 const nextMorning=Date.parse('2026-12-12T08:00:00Z');
-for (const period of ['1d','1w','ytd','max']) {
+for (const period of ['1w','ytd','max']) {
   const tradingRows=model.performanceWindow(recentLedger,period,false,nextMorning);
   const throughToday=model.extendChartToToday(tradingRows,period,nextMorning);
   const latest=throughToday.at(-1), previous=tradingRows.at(-1);
   assert.equal(throughToday.length,tradingRows.length+1,period);
   assert.equal(latest.displayDate,'2026-12-12',period);
   assert.equal(latest.date,'2026-12-11',period);
-  assert.equal(latest.xTime,period==='1d' ? nextMorning : Date.parse('2026-12-12'),period);
+  assert.equal(latest.xTime,Date.parse('2026-12-12'),period);
   assert.equal(latest.observedAt,previous.observedAt,period);
   assert.equal(latest.value,previous.value,period);
   assert.equal(latest.gain,previous.gain,period);

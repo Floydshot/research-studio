@@ -193,7 +193,7 @@
     try { trades = purchases.reviewTrades(history.buys,market || {rows:[]},history.ratings); }
     catch { damaged=true; }
     const ledger=model.ledger(market,trades);
-    const quotes=market?.rows.map(({date,close,observedAt})=>({date,value:close,spent:0,observedAt})) || [];
+    const quotes=market?.rows.map(({date,close,observedAt,retrievedAt})=>({date,value:close,spent:0,observedAt,retrievedAt})) || [];
     return {stock,market,trades,ledger,quotes,damaged,cagr:model.purchaseCagr(trades,ledger?.at(-1))};
   }
 
@@ -459,7 +459,8 @@
       : 'Für den Depotgraphen werden erfasste Käufe mit Kurshistorie benötigt.';
     const closing=rows.at(-1);
     showPoint(closing, closing ?? portfolioClose);
-    const overlays=extraLines(rows,current,portfolioTrades);
+    const marketRows=rows.filter(point=>!point.displayDate);
+    const overlays=extraLines(marketRows,current,portfolioTrades);
     if(canvas.hidden) return;
     const colors=getComputedStyle(document.documentElement);
     const theme=name=>colors.getPropertyValue(name).trim();
@@ -467,21 +468,21 @@
     const foreground=theme('--text');
     const tickSize=mobileChart.matches ? 10 : 12;
     const keys=Object.keys(purchases.ratings);
-    const indexed=new Map(rows.map(point=>[point.date,point]));
+    const indexed=new Map(marketRows.map(point=>[point.date,point]));
     const seriesKey=current ? 'value' : graphMetric;
     const chartPoints=model.extendChartToToday(rows,range,now);
     const bounds=model.performanceBounds(range,now,chartPoints);
     const lines=chartPoints.map(point=>({x:xTime(point),y:point[seriesKey],point}));
     const carry=chartPoints.at(-1).displayDate ? lines.at(-1) : null;
     const buys=history.filter(trade=>trade.date>=rows[0].date && trade.date<=rows.at(-1).date)
-      .map(trade=>({trade,point:indexed.get(trade.date) ?? rows.find(point=>point.date>trade.date)}))
+      .map(trade=>({trade,point:indexed.get(trade.date) ?? marketRows.find(point=>point.date>trade.date)}))
       .filter(buy=>buy.point);
     const maxAmount=buys.reduce((max,{trade})=>Math.max(max,trade.amount),0);
     const dots=buys.map(({trade,point})=>{
       const y=trade.chartPrice>0 ? trade.chartPrice : point.value;
       return {x:range==='1d'?xTime(point):Date.parse(trade.date),session:point.date,y,point,trade};
     });
-    const dateStyle=range==='1d' ? intraday : rows.length>75 ? months : compact;
+    const dateStyle=range!=='1d' && rows.length>75 ? months : compact;
     chart=new Chart(canvas,{type:'line',data:{datasets:[
       {label:graphLabel,data:lines,borderColor:accent,borderWidth:2,
         backgroundColor:ctx=>{
@@ -523,7 +524,7 @@
         x:{type:'linear',min:bounds?.min ?? (lines.length>1 ? lines[0].x : undefined),max:bounds?.max ?? (lines.length>1 ? lines.at(-1).x : undefined),
           afterBuildTicks(scale) {
             if(bounds) {
-              const offsets=rows[0].lastTradingDay ? [0,1] : range==='1d' ? [0,.5,1] : [0,2/7,4/7,1];
+              const offsets=range==='1d' ? [0,1] : [0,2/7,4/7,1];
               scale.ticks=offsets.map(fraction=>({value:Math.round(bounds.min+fraction*(bounds.max-bounds.min))}));
             } else if(lines.length<=2) scale.ticks=lines.map(point=>({value:point.x}));
             else if(carry) scale.ticks.splice(-1,1,{value:carry.x});
@@ -540,7 +541,11 @@
           label:item=>{
             const {raw,dataset}=item;
             if(raw.trade) return 'Kauf '+execution.format(raw.trade.amount)+' · '+purchases.ratings[raw.trade.key].label;
-            if(!dataset.layer) return raw.point.displayDate ? money(raw.y)+' · Kursstand '+quoteDate(raw.point) : money(raw.y);
+            if(!dataset.layer) {
+              const quote=raw.point.displayDate ? ' · Kursstand '+quoteDate(raw.point) : '';
+              const retrieval=range==='1d' && raw.point.retrievedAt ? ' · Abruf '+intraday.format(raw.point.retrievedAt) : '';
+              return money(raw.y)+quote+retrieval;
+            }
             if(Object.hasOwn(benchmarks,dataset.layer)) return dataset.label+' · '+(current ? '' : money(raw.y)+' · ')+percent.format(raw.rate);
             return dataset.label+' · '+(dataset.layer==='fear' ? sentiment(raw.detail) : layers[dataset.layer].format(raw.y));
           }
@@ -551,11 +556,11 @@
   function positionMetrics(item,through,now) {
     const returns=context.marketReturns(item.stock);
     const valuationRows=item.ledger || item.quotes;
-    const aligned=through && valuationRows.at(-1)?.date>through ? valuationRows.filter(row=>row.date<=through) : valuationRows;
+    const aligned=cardRange!=='1d' && through && valuationRows.at(-1)?.date>through ? valuationRows.filter(row=>row.date<=through) : valuationRows;
     const latest=aligned.at(-1);
     const rows=model.performanceWindow(item.ledger || cardRange!=='max' ? aligned : [],cardRange,!item.ledger,now);
     const point=rows.at(-1);
-    const fallback=cardRange==='max' || model.performanceBounds(cardRange,now) || point || returns?.source_status!=='live' || returns.currency!=='EUR'
+    const fallback=['max','1d','1w'].includes(cardRange) || point || returns?.source_status!=='live' || returns.currency!=='EUR'
       ? null : returns.periods?.[cardRange];
     const fallbackYears=fallback?.annualized ? (Date.parse(fallback.end)-Date.parse(fallback.start))/86400000/365.2425 : 1;
     const eurReturn=Number.isFinite(fallback?.value) && fallbackYears>0 ? (1+fallback.value/100)**fallbackYears-1 : null;
@@ -1017,7 +1022,8 @@
     options($('performance-card-sort'),[['positionValue','Größe'],['growth','Rendite'],['cagr','CAGR']],cardSort,
       'Positionen sortieren',value=>{cardSort=value;paint();});
     const now=Date.now();
-    const chartRows=model.performanceWindow(ledger,range,Boolean(current),now);
+    const chartRows=range==='1d' && !current ? model.combinedDailyWindow(tracked.map(item=>item.ledger),now)
+      : model.performanceWindow(ledger,range,Boolean(current),now);
     const closing=chartRows.at(-1);
     selectedReadout = current?.ledger ? model.performanceWindow(current.ledger,range,false,now).at(-1)
       : closing ? {...closing,perShare:true} : null;

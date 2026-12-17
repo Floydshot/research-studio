@@ -51,10 +51,11 @@
     if (!byDate.size) return market;
     const lastDate=[...byDate.keys()].sort().at(-1), last=byDate.get(lastDate);
     if (stock.field_sources?.price==='live' && quote && Number.isFinite(stamp(quote.date)) && quote.date>=lastDate) {
-      const observedAt=Date.parse(stock.as_of);
+      const observedAt=Date.parse(stock.as_of), retrievedAt=Date.parse(stock.field_updated_at?.price);
       if (quote.date!==lastDate || !last.observedAt || !Number.isFinite(observedAt) || observedAt>=last.observedAt) {
         const mark={...byDate.get(quote.date),date:quote.date,close:quote.value,fx:quote.fx.rate,
-          ...(Number.isFinite(observedAt) && stock.as_of.slice(0,10)===quote.date?{observedAt}:{})};
+          ...(Number.isFinite(observedAt) && stock.as_of.slice(0,10)===quote.date?{observedAt}:{}),
+          ...(Number.isFinite(retrievedAt)?{retrievedAt}:{})};
         // Earlier feeds can bridge a single missing close from their verified return.
         const day=returns?.periods?.['1d'];
         if (returns?.source_status==='live' && returns.currency===stock.currency &&
@@ -83,7 +84,8 @@
         shares += trade.shares * trade.price / trade.chartPrice;
         spent += trade.amount;
       }
-      if (shares) rows.push({date:quote.date, value:shares * quote.close, spent,...(quote.observedAt?{observedAt:quote.observedAt}:{})});
+      if (shares) rows.push({date:quote.date, value:shares * quote.close, spent,
+        ...(quote.observedAt?{observedAt:quote.observedAt}:{}),...(quote.retrievedAt?{retrievedAt:quote.retrievedAt}:{})});
     }
     return rows.length ? rows : null;
   }
@@ -113,9 +115,7 @@
   }
 
   function performanceBounds(period, now, rows=[]) {
-    if (period==='1d') return rows[0]?.lastTradingDay
-      ? {min:rows[0].xTime,max:rows.at(-1).xTime}
-      : {min:now-dayMs,max:now};
+    if (period==='1d' && rows.length===2) return {min:rows[0].xTime,max:rows[1].xTime};
     if (period==='1w') {
       const today=berlinDay.format(now);
       return {min:stamp(periodStart(today,period)),max:stamp(today)};
@@ -123,23 +123,49 @@
     return null;
   }
 
+  function dailyMarks(rows,today,now) {
+    const available=rows.filter(row=>row.date<=today && !(row.observedAt>now || row.retrievedAt>now));
+    return [available.findLast(row=>row.date<today),available.at(-1)];
+  }
+
+  function dailyWindow(previous,latest,today) {
+    if(!previous || !latest) return [];
+    return windowReturns([
+      {...previous,xTime:stamp(previous.date)},
+      {...latest,xTime:stamp(today),...(latest.date<today ? {displayDate:today} : {})}
+    ],previous);
+  }
+
+  function combinedDailyWindow(ledgers,now) {
+    const today=berlinDay.format(now);
+    const marks=ledgers.map(rows=>dailyMarks(rows,today,now));
+    const sum=index=>marks.reduce((total,pair)=>{
+      const row=pair[index];
+      if(!row) return total;
+      return {
+        date:row.date>total.date ? row.date : total.date,
+        value:total.value+row.value,spent:total.spent+row.spent,
+        observedAt:Math.max(total.observedAt,row.observedAt ?? 0),
+        retrievedAt:Math.max(total.retrievedAt,row.retrievedAt ?? 0)
+      };
+    },{date:'',value:0,spent:0,observedAt:0,retrievedAt:0});
+    const previous=sum(0), latest=sum(1);
+    return previous.date ? dailyWindow(previous,latest,today) : [];
+  }
+
   function performanceWindow(rows,period,priceOnly=false,now) {
     if (!rows.length) return [];
+    if (period==='1d' && Number.isFinite(now)) {
+      const today=berlinDay.format(now);
+      return dailyWindow(...dailyMarks(rows,today,now),today);
+    }
     const bounds=Number.isFinite(now) ? performanceBounds(period,now) : null;
     if (bounds) {
-      const time=row=>period==='1d' ? row.observedAt : stamp(row.date);
+      const time=row=>stamp(row.date);
       const visible=rows.filter(row=>time(row)>=bounds.min && time(row)<=bounds.max && !(row.observedAt>now));
       const previous=rows.findLast(row=>time(row)<bounds.min);
-      if (period==='1d' && (visible.length<2 &&
-          (!previous || !visible.length || visible[0].date<berlinDay.format(now)))) {
-        const last=rows.filter(row=>Number.isFinite(row.observedAt) && row.observedAt<=now).slice(-2);
-        if (last.length<2 || last[0].observedAt>=last[1].observedAt) return [];
-        return windowReturns(last.map(row=>({...row,xTime:row.observedAt,lastTradingDay:true})),last[0]);
-      }
       if (!visible.length) return [];
-      // When both yesterday's close and today's mark are inside 24h, use
-      // that observed close. Otherwise carry the last known opening mark.
-      const opening=time(visible[0])===bounds.min || (period==='1d' && visible.length>1) ? visible[0] : previous ?? visible[0];
+      const opening=time(visible[0])===bounds.min ? visible[0] : previous ?? visible[0];
       const points=time(opening)<bounds.min ? [{...opening,xTime:bounds.min},...visible] : visible;
       return windowReturns(points.map(row=>({...row,xTime:row.xTime ?? time(row)})),opening);
     }
@@ -161,8 +187,8 @@
 
   function extendChartToToday(rows,period,now) {
     const last=rows.at(-1), today=berlinDay.format(now);
-    if(!last || last.date>=today) return rows;
-    return [...rows,{...last,displayDate:today,xTime:period==='1d' ? now : stamp(today)}];
+    if(period==='1d' || !last || last.date>=today) return rows;
+    return [...rows,{...last,displayDate:today,xTime:stamp(today)}];
   }
 
   function windowReturns(rows,opening) {
@@ -274,7 +300,7 @@
     return [...positions].sort((a,b)=>value(a)>value(b) ? -1 : value(a)<value(b) ? 1 : 0);
   }
 
-  const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,performanceBounds,performanceWindow,extendChartToToday,
+  const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,combinedDailyWindow,performanceBounds,performanceWindow,extendChartToToday,
     purchaseCagr,benchmarkComparison,benchmarkLine,benchmarkPortfolioLine,sortPositions};
   if(typeof module!=='undefined') module.exports=model;
   else window.TreehousePerformanceModel=Object.freeze(model);
