@@ -159,6 +159,12 @@
     return windowReturns(rows.slice(Math.max(0,baseline)),rows[baseline] ?? (priceOnly?rows[0]:null));
   }
 
+  function extendChartToToday(rows,period,now) {
+    const last=rows.at(-1), today=berlinDay.format(now);
+    if(!last || last.date>=today) return rows;
+    return [...rows,{...last,displayDate:today,xTime:period==='1d' ? now : stamp(today)}];
+  }
+
   function windowReturns(rows,opening) {
     const marketValue=opening?.value ?? 0;
     const invested=opening?.spent??0;
@@ -268,7 +274,7 @@
     return [...positions].sort((a,b)=>value(a)>value(b) ? -1 : value(a)<value(b) ? 1 : 0);
   }
 
-  const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,performanceBounds,performanceWindow,
+  const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,performanceBounds,performanceWindow,extendChartToToday,
     purchaseCagr,benchmarkComparison,benchmarkLine,benchmarkPortfolioLine,sortPositions};
   if(typeof module!=='undefined') module.exports=model;
   else window.TreehousePerformanceModel=Object.freeze(model);

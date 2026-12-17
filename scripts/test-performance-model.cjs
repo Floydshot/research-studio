@@ -144,6 +144,24 @@ for (const date of ['2026-12-12T08:00:00Z','2026-12-13T15:15:00Z','2026-12-14T07
   });
 }
 assert.deepEqual(model.performanceWindow(recentLedger.slice(-1),'1d',true,Date.parse('2026-12-14T07:50:00Z')),[]);
+const nextMorning=Date.parse('2026-12-12T08:00:00Z');
+for (const period of ['1d','1w','ytd','max']) {
+  const tradingRows=model.performanceWindow(recentLedger,period,false,nextMorning);
+  const throughToday=model.extendChartToToday(tradingRows,period,nextMorning);
+  const latest=throughToday.at(-1), previous=tradingRows.at(-1);
+  assert.equal(throughToday.length,tradingRows.length+1,period);
+  assert.equal(latest.displayDate,'2026-12-12',period);
+  assert.equal(latest.date,'2026-12-11',period);
+  assert.equal(latest.xTime,period==='1d' ? nextMorning : Date.parse('2026-12-12'),period);
+  assert.equal(latest.observedAt,previous.observedAt,period);
+  assert.equal(latest.value,previous.value,period);
+  assert.equal(latest.gain,previous.gain,period);
+  assert.equal(latest.returnRate,previous.returnRate,period);
+  assert.equal(previous.displayDate,undefined,period);
+}
+assert.equal(model.extendChartToToday(week,'1w',now),week);
+assert.equal(model.extendChartToToday(recentLedger,'max',Date.parse('2026-12-11T23:15:00Z')).at(-1).displayDate,'2026-12-12');
+assert.deepEqual(model.extendChartToToday([],'max',nextMorning),[]);
 assert.equal(model.withLatestQuote(null,currentStock,{date:'2026-12-11',value:125,fx:{rate:1}},()=>({rate:1})).rows.length,7);
 
 const ecbHistory={currencies:['USD'],rows:[['2024-12-31',1.25],['2025-12-31',1.10],['2026-12-31',1]]};

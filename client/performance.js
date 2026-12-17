@@ -37,7 +37,8 @@
   const signedMoney = value => Number.isFinite(value) ? signedAmount.format(Math.abs(value)<.5 ? 0 : value) : '—';
   const dateText = day => calendar.format(new Date(day+'T00:00:00Z'));
   const xTime = point => point.xTime ?? Date.parse(point.date);
-  const pointDate = point => range==='1d' && point.observedAt ? intraday.format(point.observedAt) : dateText(point.date);
+  const quoteDate = point => range==='1d' && point.observedAt ? intraday.format(point.observedAt) : dateText(point.date);
+  const pointDate = point => point.displayDate ? dateText(point.displayDate) : quoteDate(point);
   const $ = id => document.getElementById(id);
   const el = (tag,className,text) => {
     const node = document.createElement(tag);
@@ -296,8 +297,9 @@
       marker.style.setProperty('--scrub-x',chart.scales.x.getPixelForValue(xTime(point))+'px');
       marker.style.setProperty('--scrub-top',chart.chartArea.top+'px');
       marker.style.setProperty('--scrub-height',chart.chartArea.height+'px');
-      markerDate.dateTime=point.date;
+      markerDate.dateTime=point.displayDate ?? point.date;
       markerDate.textContent=pointDate(point);
+      markerDate.title=point.displayDate ? 'Kursstand · '+quoteDate(point) : '';
       marker.hidden=false;
     });
     const finishScrub=event=>{
@@ -379,7 +381,7 @@
     if(!selected) {
       const portfolioValue=$('performance-total-value');
       portfolioValue.textContent=money(portfolioPoint?.value);
-      portfolioValue.title=portfolioPoint ? 'Kursstand · '+pointDate(portfolioPoint) : '';
+      portfolioValue.title=portfolioPoint ? 'Kursstand · '+quoteDate(portfolioPoint) : '';
     }
     const rate=readout?.returnRate;
     $('performance-percent').textContent=rate==null ? '' : percent.format(rate);
@@ -439,7 +441,7 @@
     ctx.restore();
   }
 
-  function draw(rows,history,current,portfolioClose,bounds,portfolioTrades) {
+  function draw(rows,history,current,portfolioClose,now,portfolioTrades) {
     chart?.destroy();
     chart=null;
     pinned=null;
@@ -467,7 +469,10 @@
     const keys=Object.keys(purchases.ratings);
     const indexed=new Map(rows.map(point=>[point.date,point]));
     const seriesKey=current ? 'value' : graphMetric;
-    const lines=rows.map(point=>({x:xTime(point),y:point[seriesKey],point}));
+    const chartPoints=model.extendChartToToday(rows,range,now);
+    const bounds=model.performanceBounds(range,now,chartPoints);
+    const lines=chartPoints.map(point=>({x:xTime(point),y:point[seriesKey],point}));
+    const carry=chartPoints.at(-1).displayDate ? lines.at(-1) : null;
     const buys=history.filter(trade=>trade.date>=rows[0].date && trade.date<=rows.at(-1).date)
       .map(trade=>({trade,point:indexed.get(trade.date) ?? rows.find(point=>point.date>trade.date)}))
       .filter(buy=>buy.point);
@@ -521,9 +526,10 @@
               const offsets=rows[0].lastTradingDay ? [0,1] : range==='1d' ? [0,.5,1] : [0,2/7,4/7,1];
               scale.ticks=offsets.map(fraction=>({value:Math.round(bounds.min+fraction*(bounds.max-bounds.min))}));
             } else if(lines.length<=2) scale.ticks=lines.map(point=>({value:point.x}));
+            else if(carry) scale.ticks.splice(-1,1,{value:carry.x});
           },
           ticks:{maxTicksLimit:7,align:'inner',font:{size:tickSize},
-            color:foreground,callback:value=>dateStyle.format(value)},grid:{display:false}},
+            color:foreground,callback:value=>carry?.x===value && range!=='1d' ? compact.format(value) : dateStyle.format(value)},grid:{display:false}},
         y:{border:{display:false},ticks:{display:false,maxTicksLimit:6},grid:{drawTicks:false,color:theme('--line-soft')}},
         reference:{axis:'y',display:false,beginAtZero:true},
         fear:{axis:'y',display:false,min:0,max:100}
@@ -534,7 +540,7 @@
           label:item=>{
             const {raw,dataset}=item;
             if(raw.trade) return 'Kauf '+execution.format(raw.trade.amount)+' · '+purchases.ratings[raw.trade.key].label;
-            if(!dataset.layer) return money(raw.y);
+            if(!dataset.layer) return raw.point.displayDate ? money(raw.y)+' · Kursstand '+quoteDate(raw.point) : money(raw.y);
             if(Object.hasOwn(benchmarks,dataset.layer)) return dataset.label+' · '+(current ? '' : money(raw.y)+' · ')+percent.format(raw.rate);
             return dataset.label+' · '+(dataset.layer==='fear' ? sentiment(raw.detail) : layers[dataset.layer].format(raw.y));
           }
@@ -1016,7 +1022,7 @@
     selectedReadout = current?.ledger ? model.performanceWindow(current.ledger,range,false,now).at(-1)
       : closing ? {...closing,perShare:true} : null;
     const portfolioTrades=current ? [] : tracked.flatMap(item=>item.trades).sort((a,b)=>a.date.localeCompare(b.date));
-    draw(chartRows,current?historical:[],current,portfolioClose,model.performanceBounds(range,now,chartRows),portfolioTrades);
+    draw(chartRows,current?historical:[],current,portfolioClose,now,portfolioTrades);
     const cards=positions.map(item=>positionMetrics(item,portfolioClose?.date,now));
     $('performance-cards').replaceChildren(...model.sortPositions(cards,cardSort).map(positionCard));
     renderPurchases(historical);
