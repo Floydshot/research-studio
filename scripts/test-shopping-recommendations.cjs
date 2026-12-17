@@ -195,7 +195,7 @@ expectKey({...insurer,shopping_company_rule:{...insurer.shopping_company_rule,ex
   'unavailable','expired issuer disclosure cannot create a purchase signal');
 // A freshly evidenced GAAP loss makes corporate P/E economically inapplicable;
 // it is not a missing data point and must never inherit a forward-only buy.
-const noMeaningfulPE = stock({ ticker: 'NET', current_pe: null, tranche_key: 'buy' });
+const noMeaningfulPE = stock({ ticker: 'OTHER', current_pe: null, tranche_key: 'buy' });
 noMeaningfulPE.field_sources.current_pe = 'not_applicable';
 const loss = expectKey(noMeaningfulPE, 'individual', 'fresh not-applicable P/E remains an individual assessment');
 eq(loss.color, 'slate');
@@ -206,6 +206,19 @@ unavailable(noMeaningfulPE, 'inapplicable P/E does not bypass a failed reload', 
 const partialLoss = structuredClone(noMeaningfulPE); partialLoss.refresh.status = 'partial';
 partialLoss.refresh.missing_fields = ['forward_pe'];
 unavailable(partialLoss, 'inapplicable P/E does not hide other unconfirmed inputs');
+
+const cloudflare = { ...noMeaningfulPE, ticker: 'NET', ps_ratio: 20,
+  field_sources: {...noMeaningfulPE.field_sources, ps_ratio: 'live'},
+  field_updated_at: {...noMeaningfulPE.field_updated_at, ps_ratio: retrieved} };
+expectKey(cloudflare, 'buy', 'Cloudflare qualifies at 20× sales with no meaningful earnings multiple');
+expectKey({...cloudflare, ps_ratio: 25}, 'dip', 'the 25× threshold is inclusive');
+expectKey({...cloudflare, ps_ratio: 25.01}, 'watch', 'the generic buy tranche cannot override the Cloudflare rule');
+unavailable({...cloudflare, ps_ratio: null}, 'missing sales multiple cannot produce a signal');
+unavailable({...cloudflare, currency: 'EUR'}, 'different currency cannot produce a signal');
+unavailable({...cloudflare, field_updated_at: {...cloudflare.field_updated_at, ps_ratio: quote}},
+  'an older sales multiple cannot produce a signal');
+unavailable(cloudflare, 'Cloudflare also requires a current daily batch', {data: oldData});
+unavailable(cloudflare, 'Cloudflare also requires a successful reload', {refreshFailed: true});
 
 const eligible = expectKey(screenedStock(), 'buy', 'all confirmed personal conditions can trigger a buy despite cached generic watch');
 eq(eligible.basis, 'Persönlicher Indikator');

@@ -1574,6 +1574,14 @@
         return unavailable('Historische Vergleichsdaten fehlen oder sind noch zu kurz.');
       if(state.refreshFailed||!batchCurrent(batch)||!['live','partial'].includes(mode()))
         return unavailable('Der aktuelle Datenstand ist für die Regel nicht bestätigt.');
+      if(stock.ticker==='NET'&&!etf){
+        const ps=positive(stock.ps_ratio);
+        if(!shoppingStockFresh(stock)||stock.currency!=='USD'||positive(stock.price)===null||!freshQuote()||
+          ps===null||stock.field_sources?.ps_ratio!=='live'||!currentBatch(stock.field_updated_at?.ps_ratio))
+          return unavailable('Für Cloudflare fehlen ein aktueller US-Kurs oder ein bestätigtes KUV.');
+        return result(ps<=20?'buy':ps<=25?'dip':'watch',basis,
+          'KUV der letzten 12 Monate '+peText(ps)+' · kaufenswert bis 20×, bei Rücksetzer bis 25×.');
+      }
       if(etf){
         const fundPE=valuation.metric==='fund_pe', current=valuation.current;
         if(!current||valuation.ticker!==stock.ticker||!recent(current.as_of,fundPE?7:4)||!currentBatch(valuation.retrieved_at)||positive(current.value)===null)
@@ -1610,7 +1618,7 @@
       const result = (key, basis, reason='') => ({key,basis,reason,
         label:{buy:'Kaufenswert',dip:'Bei Rücksetzer nachkaufen',watch:'Hold',unavailable:'Daten prüfen',individual:'Individuell prüfen',etf:'ETF separat bewerten'}[key],
         color:{buy:'emerald',dip:'sky',watch:'amber',unavailable:'orange',individual:'slate',etf:'slate'}[key]});
-      if(isETF(stock)||stock.shopping_company_rule)return shoppingHistoricalRecommendation(stock,result);
+      if(isETF(stock)||stock.shopping_company_rule||stock.ticker==='NET')return shoppingHistoricalRecommendation(stock,result);
       if(individualOnlyPortfolio()||stock.tranche_policy==='individual_only'||stock.tranche_key==='individual')
         return result('individual','Individueller Vorschlag',stock.buy_trigger||'');
       const personal=Object.prototype.hasOwnProperty.call(stock,'buy_indicator'),basis=personal?'Persönlicher Indikator':'Forward-P/E-Regel';
