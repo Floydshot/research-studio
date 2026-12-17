@@ -10062,6 +10062,36 @@ def finalize_refresh_batch(result: dict[str, Any], started_at: str,
             ecb=dict(status=fx_status, as_of=fx.get("as_of"), retrieved_at=fx.get("updated_at"))))
 
 
+def capture_performance_refreshes(result: dict[str, Any], previous: dict[str, Any]) -> None:
+    """Keep the last published market snapshot per Berlin day."""
+    snapshots = {item["date"]: item for item in previous.get("performance_refreshes", [])}
+    for data in (previous, result):
+        batch = data.get("refresh_batch") or {}
+        started = _batch_instant(batch.get("started_at"))
+        completed = _batch_instant(batch.get("completed_at"))
+        if started is None or completed is None or batch.get("status") not in {"live", "partial"}:
+            continue
+        day = completed.astimezone(BERLIN).date().isoformat()
+        if day in snapshots and _batch_instant(snapshots[day]["retrieved_at"]) > completed:
+            continue
+        quotes = {}
+        groups = [*data.get("portfolios", []), data.get("security_universe") or {}]
+        for group in groups:
+            for stock in group.get("stocks", []):
+                price = finite_number(stock.get("price"))
+                observed = _batch_instant(stock.get("as_of"))
+                retrieved = _batch_instant((stock.get("field_updated_at") or {}).get("price"))
+                if ((stock.get("field_sources") or {}).get("price") == "live"
+                        and price is not None and price > 0 and stock.get("currency")
+                        and observed and observed <= completed and retrieved and started <= retrieved <= completed):
+                    quotes[stock["ticker"]] = [price, stock["currency"], stock["as_of"]]
+        if quotes:
+            fx = data.get("fx_rates") or {}
+            snapshots[day] = dict(date=day, retrieved_at=batch["completed_at"], quotes=quotes,
+                                  fx_as_of=fx.get("as_of"), fx_rates=fx.get("rates") or {})
+    result["performance_refreshes"] = [snapshots[day] for day in sorted(snapshots)[-8:]]
+
+
 def build_live_data(previous: dict[str, Any] | None = None,
                     fetcher: Callable[[str], dict[str, Any]] = fetch_ticker,
                     now: datetime | None = None,
@@ -10136,6 +10166,7 @@ def build_live_data(previous: dict[str, Any] | None = None,
     finalize_refresh_batch(result, result["last_attempted_at"])
     if result["data_mode"] != "stale":
         result["data_mode"] = result["refresh_batch"]["status"]
+    capture_performance_refreshes(result, previous)
     return result
 
 

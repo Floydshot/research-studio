@@ -38,7 +38,7 @@
   const dateText = day => calendar.format(new Date(day+'T00:00:00Z'));
   const xTime = point => point.xTime ?? Date.parse(point.date);
   const quoteDate = point => range==='1d' && point.observedAt ? intraday.format(point.observedAt) : dateText(point.date);
-  const pointDate = point => point.displayDate ? dateText(point.displayDate) : quoteDate(point);
+  const pointDate = point => point.displayDate || point.refreshMark ? dateText(point.displayDate ?? point.date) : quoteDate(point);
   const $ = id => document.getElementById(id);
   const el = (tag,className,text) => {
     const node = document.createElement(tag);
@@ -542,8 +542,8 @@
             const {raw,dataset}=item;
             if(raw.trade) return 'Kauf '+execution.format(raw.trade.amount)+' · '+purchases.ratings[raw.trade.key].label;
             if(!dataset.layer) {
-              const quote=raw.point.displayDate ? ' · Kursstand '+quoteDate(raw.point) : '';
-              const retrieval=range==='1d' && raw.point.retrievedAt ? ' · Abruf '+intraday.format(raw.point.retrievedAt) : '';
+              const quote=raw.point.displayDate || (current && raw.point.refreshMark) ? ' · Kursstand '+quoteDate(raw.point) : '';
+              const retrieval=range==='1d' && raw.point.retrievedAt ? ' · Refresh '+intraday.format(raw.point.retrievedAt) : '';
               return money(raw.y)+quote+retrieval;
             }
             if(Object.hasOwn(benchmarks,dataset.layer)) return dataset.label+' · '+(current ? '' : money(raw.y)+' · ')+percent.format(raw.rate);
@@ -558,7 +558,9 @@
     const valuationRows=item.ledger || item.quotes;
     const aligned=cardRange!=='1d' && through && valuationRows.at(-1)?.date>through ? valuationRows.filter(row=>row.date<=through) : valuationRows;
     const latest=aligned.at(-1);
-    const rows=model.performanceWindow(item.ledger || cardRange!=='max' ? aligned : [],cardRange,!item.ledger,now);
+    const refreshed=cardRange==='1d' ? model.refreshWindow(context.refreshes,[item],context.fxRate,now,!item.ledger) : [];
+    const rows=refreshed.length ? refreshed
+      : model.performanceWindow(item.ledger || cardRange!=='max' ? aligned : [],cardRange,!item.ledger,now);
     const point=rows.at(-1);
     const fallback=['max','1d','1w'].includes(cardRange) || point || returns?.source_status!=='live' || returns.currency!=='EUR'
       ? null : returns.periods?.[cardRange];
@@ -1022,10 +1024,14 @@
     options($('performance-card-sort'),[['positionValue','Größe'],['growth','Rendite'],['cagr','CAGR']],cardSort,
       'Positionen sortieren',value=>{cardSort=value;paint();});
     const now=Date.now();
-    const chartRows=range==='1d' && !current ? model.combinedDailyWindow(tracked.map(item=>item.ledger),now)
-      : model.performanceWindow(ledger,range,Boolean(current),now);
+    const refreshed=range==='1d' ? model.refreshWindow(context.refreshes,current ? [current] : tracked,context.fxRate,now,Boolean(current)) : [];
+    const chartRows=refreshed.length ? refreshed : range==='1d' && !current
+      ? model.combinedDailyWindow(tracked.map(item=>item.ledger),now) : model.performanceWindow(ledger,range,Boolean(current),now);
     const closing=chartRows.at(-1);
-    selectedReadout = current?.ledger ? model.performanceWindow(current.ledger,range,false,now).at(-1)
+    const matchingRefreshes=refreshed.length ? context.refreshes.filter(snapshot=>chartRows.some(row=>row.date===snapshot.date)) : [];
+    selectedReadout = current?.ledger ? (refreshed.length
+      ? model.refreshWindow(matchingRefreshes,[current],context.fxRate,now).at(-1)
+      : model.performanceWindow(current.ledger,range,false,now).at(-1))
       : closing ? {...closing,perShare:true} : null;
     const portfolioTrades=current ? [] : tracked.flatMap(item=>item.trades).sort((a,b)=>a.date.localeCompare(b.date));
     draw(chartRows,current?historical:[],current,portfolioClose,now,portfolioTrades);

@@ -1013,8 +1013,8 @@
   <script src="purchase-history/markets.js"></script>
   <script src="client/purchase-trades.js"></script>
   <script src="client/eur-market.js"></script>
-  <script src="client/performance-model.js?v=20261217-daily"></script>
-  <script src="client/performance.js?v=20261217-daily"></script>
+  <script src="client/performance-model.js?v=20261217-refresh"></script>
+  <script src="client/performance.js?v=20261217-refresh"></script>
   <script>
   'use strict';
   (() => {
@@ -2004,7 +2004,7 @@
         project,depot,stocks:futureScenarioStocks(settings,depot),cardHead:stock=>stockCardHead(stock,'span'),
         logo:stock=>companyLogo(stock.ticker,'stock-symbol'),
         currentShares:stock=>futureNumber(settings.shares?.[stock.ticker]),
-        quoteEUR, fxRate:eurRates, marketReturns:stock=>eurHistory(stock,'price_returns')
+        quoteEUR, fxRate:eurRates, refreshes:state.data.performance_refreshes, marketReturns:stock=>eurHistory(stock,'price_returns')
       });
     }
     function render() {

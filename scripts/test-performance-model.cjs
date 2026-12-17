@@ -157,6 +157,22 @@ assert.deepEqual(mixed.map(row=>row.value),[178,183]);
 assert.equal(mixed.at(-1).gain,5);
 assert.equal(mixed.at(-1).retrievedAt,mondayMorning);
 assert.deepEqual(model.performanceWindow([todayQuote],'1d',true,mondayMorning),[]);
+const run=(date,price,observed)=>({date,retrieved_at:date+'T07:45:00Z',quotes:{TEST:[price,'EUR',observed]}});
+const runs=[
+  run('2026-12-15',95,'2026-12-14T21:00:00Z'),
+  run('2026-12-16',100,'2026-12-16T05:30:00Z'),
+  run('2026-12-17',105,'2026-12-16T21:00:00Z')
+];
+const session=Date.parse('2026-12-17T09:00:00Z');
+const position={stock:{ticker:'TEST',currency:'EUR'}};
+const latestRun=model.refreshWindow(runs,[position],()=>null,session,true);
+assert.deepEqual(latestRun.map(row=>[row.date,row.value,row.gain]),[['2026-12-16',100,0],['2026-12-17',105,5]]);
+assert.equal(latestRun[1].observedAt,Date.parse('2026-12-16T21:00:00Z'));
+const repeated=[...runs,run('2026-12-18',105,'2026-12-16T21:00:00Z')];
+assert.deepEqual(model.refreshWindow(repeated,[position],()=>null,Date.parse('2026-12-18T09:00:00Z'),true)
+  .map(row=>row.date),['2026-12-16','2026-12-18']);
+const held={...position,ledger:[{date:'2026-12-16',value:210,spent:80}],market:{rows:[{date:'2026-12-16',close:105}]}};
+assert.deepEqual(model.refreshWindow(runs,[held],()=>null,session).map(row=>row.value),[200,210]);
 const nextMorning=Date.parse('2026-12-12T08:00:00Z');
 for (const period of ['1w','ytd','max']) {
   const tradingRows=model.performanceWindow(recentLedger,period,false,nextMorning);

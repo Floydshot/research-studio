@@ -153,6 +153,34 @@
     return previous.date ? dailyWindow(previous,latest,today) : [];
   }
 
+  function refreshWindow(snapshots,positions,fxRate,now,priceOnly=false) {
+    if(!positions.length || !snapshots?.length) return [];
+    const points=snapshots.filter(snapshot=>Date.parse(snapshot.retrieved_at)<=now).map(snapshot=>{
+      let value=0,spent=0,observedAt=0;
+      for(const {stock,market,ledger} of positions){
+        const [price,currency,asOf]=snapshot.quotes[stock.ticker] ?? [];
+        const date=asOf?.slice(0,10);
+        const rate=currency==='EUR' ? 1 : snapshot.fx_as_of===date
+          ? snapshot.fx_rates[currency] : fxRate(currency,date)?.rate;
+        if(currency!==stock.currency || !(price>0 && rate>0)) return null;
+        observedAt=Math.max(observedAt,Date.parse(asOf));
+        if(priceOnly){value+=price/rate;continue;}
+        const holding=ledger.findLast(row=>row.date<=date);
+        if(!holding) continue;
+        const quote=market.rows.findLast(row=>row.date===holding.date);
+        if(!(quote?.close>0)) return null;
+        value+=holding.value/quote.close*price/rate;
+        spent+=holding.spent;
+      }
+      return {date:snapshot.date,value,spent,observedAt,retrievedAt:Date.parse(snapshot.retrieved_at),refreshMark:true};
+    });
+    const latest=points.pop();
+    if(!latest) return [];
+    const prior=points.findLast(point=>point && Math.abs((latest.value-point.value)-(latest.spent-point.spent))>1e-8)
+      ?? points.findLast(Boolean);
+    return dailyWindow(prior,latest,latest.date);
+  }
+
   function performanceWindow(rows,period,priceOnly=false,now) {
     if (!rows.length) return [];
     if (period==='1d' && Number.isFinite(now)) {
@@ -300,7 +328,7 @@
     return [...positions].sort((a,b)=>value(a)>value(b) ? -1 : value(a)<value(b) ? 1 : 0);
   }
 
-  const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,combinedDailyWindow,performanceBounds,performanceWindow,extendChartToToday,
+  const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,combinedDailyWindow,refreshWindow,performanceBounds,performanceWindow,extendChartToToday,
     purchaseCagr,benchmarkComparison,benchmarkLine,benchmarkPortfolioLine,sortPositions};
   if(typeof module!=='undefined') module.exports=model;
   else window.TreehousePerformanceModel=Object.freeze(model);
