@@ -8,7 +8,6 @@ const HOUR = 60 * MINUTE;
 const UUID = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
 const TICKER = /^[A-Z0-9][A-Z0-9.=-]{0,23}$/;
 const schemaPromises = new WeakMap();
-const clock = new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Berlin', hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
 const parse = text => JSON.parse(new TextDecoder().decode(decode(text)));
 const decode = text => Uint8Array.from(atob(text.replace(/-/g,'+').replace(/_/g,'/')), ch=>ch.charCodeAt(0));
 const json = (body,status=200) => Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
@@ -24,11 +23,14 @@ async function upstream(url, options = {}) {
 export async function initializeStockResearch(db) {
   if (!schemaPromises.has(db)) {
     const running=db.prepare(`CREATE TABLE IF NOT EXISTS stock_research_jobs (
-      request_id TEXT PRIMARY KEY REFERENCES stock_requests(id),
-      stage TEXT NOT NULL DEFAULT 'queued' CHECK(stage IN ('queued','working','retry','needs_research','prepared','live','in_catalog')),
-      attempts INTEGER NOT NULL DEFAULT 0, eligible_at INTEGER NOT NULL DEFAULT 0,
-      run_id TEXT, ticker TEXT, detail TEXT, updated_at INTEGER NOT NULL
-    )`).run().catch(error=>{schemaPromises.delete(db); throw error;});
+        request_id TEXT PRIMARY KEY REFERENCES stock_requests(id),
+        stage TEXT NOT NULL DEFAULT 'queued' CHECK(stage IN ('queued','working','retry','needs_research','prepared','live','in_catalog')),
+        attempts INTEGER NOT NULL DEFAULT 0, eligible_at INTEGER NOT NULL DEFAULT 0,
+        run_id TEXT, ticker TEXT, detail TEXT, updated_at INTEGER NOT NULL
+      )`).run().then(()=>db.batch([
+      db.prepare('CREATE INDEX IF NOT EXISTS stock_research_due ON stock_research_jobs(stage,eligible_at)'),
+      db.prepare('CREATE TABLE IF NOT EXISTS stock_research_dispatch (id INTEGER PRIMARY KEY CHECK(id=1), lease_until INTEGER NOT NULL)')
+    ])).catch(error=>{schemaPromises.delete(db); throw error;});
     schemaPromises.set(db,running);
   }
   await schemaPromises.get(db);
@@ -41,24 +43,38 @@ export async function queueStockResearch(db,id,now=Date.now()) {
   return added.meta.changes>0;
 }
 
-export async function dispatchStockResearch(env) {
+export async function dispatchStockResearch(env,now=Date.now()) {
   const token=env.SECRET_GITHUB_REFRESH_TOKEN === undefined ? env.GITHUB_REFRESH_TOKEN : await env.SECRET_GITHUB_REFRESH_TOKEN?.get?.();
   if (typeof token!=='string' || token.length<20) return false;
-  const res=await upstream(`https://api.github.com/repos/${REPO}/actions/workflows/daily_update.yml/dispatches`,{
-    method:'POST',
-    headers:{Accept:'application/vnd.github+json','Content-Type':'application/json',Authorization:`Bearer ${token}`,'User-Agent':'Research-Studio-Stock-Requests'},
-    body:JSON.stringify({ref:'main',inputs:{stock_research:true}})
-  });
-  return res.ok;
+  const db=env.DB;
+  await initializeStockResearch(db);
+  const lease=await db.prepare(`INSERT INTO stock_research_dispatch(id,lease_until)
+    SELECT 1,? WHERE EXISTS (
+      SELECT 1 FROM stock_research_jobs
+      WHERE stage IN ('queued','retry','working','prepared','needs_research') AND eligible_at<=?
+    )
+    ON CONFLICT(id) DO UPDATE SET lease_until=excluded.lease_until
+    WHERE stock_research_dispatch.lease_until<=? RETURNING lease_until`).bind(now+20*MINUTE,now,now).first();
+  if (!lease) return false;
+  try {
+    const res=await upstream(`https://api.github.com/repos/${REPO}/actions/workflows/daily_update.yml/dispatches`,{
+      method:'POST',
+      headers:{Accept:'application/vnd.github+json','Content-Type':'application/json',Authorization:`Bearer ${token}`,'User-Agent':'Research-Studio-Stock-Requests'},
+      body:JSON.stringify({ref:'main',inputs:{stock_research:true}})
+    });
+    if (res.ok) return true;
+    console.warn('stock-research-dispatch HTTP',res.status);
+    await db.prepare('DELETE FROM stock_research_dispatch WHERE id=1 AND lease_until=?').bind(lease.lease_until).run();
+  } catch (error) {
+    // The request may have been accepted before the timeout. Keep its short lease.
+    console.warn('stock-research-dispatch uncertain',error.name);
+  }
+  return false;
 }
 
-export async function retryStockResearch(controller,env) {
-  const now=controller.scheduledTime;
-  if (clock.format(now)!=='08:20') return;
-  await initializeStockResearch(env.DB);
-  const next=await env.DB.prepare(`SELECT request_id FROM stock_research_jobs
-    WHERE stage IN ('queued','retry','working','prepared','needs_research') AND eligible_at<=? LIMIT 1`).bind(now).first();
-  if (next && !await dispatchStockResearch(env)) console.warn('stock-research-dispatch unavailable');
+export async function retryStockResearch(controller,env,now=Date.now()) {
+  if (!Number.isFinite(controller.scheduledTime) || now-controller.scheduledTime>=10*MINUTE) return false;
+  return dispatchStockResearch(env,now);
 }
 
 async function githubRun(request,now=Date.now()) {
@@ -115,9 +131,10 @@ export async function handleStockResearch(request,env) {
     for (const row of results) {
       const updated=await db.prepare(`UPDATE stock_research_jobs SET stage='working',run_id=?,
         attempts=attempts+1,eligible_at=?,updated_at=? WHERE request_id=? AND eligible_at<=? RETURNING attempts`)
-        .bind(run,now+HOUR,now,row.id,now).first();
+        .bind(run,now+45*MINUTE,now,row.id,now).first();
       if (updated) claimed.push({...row,attempts:updated.attempts});
     }
+    await db.prepare('DELETE FROM stock_research_dispatch WHERE id=1').run();
     return json(claimed);
   }
   if (request.method!=='POST') return json({error:'Method not allowed'},405);
@@ -130,10 +147,25 @@ export async function handleStockResearch(request,env) {
       (row.ticker!==null && !TICKER.test(row.ticker)) || typeof row.detail!=='string' || row.detail.length>1800)) return json({error:'Invalid updates'},400);
   if (!updates.length) return json({updated:0});
   const results=await db.batch(updates.map(row=>db.prepare(`UPDATE stock_research_jobs SET stage=?,ticker=?,detail=?,
-    eligible_at=?,updated_at=? WHERE request_id=? AND run_id=? AND stage IN ('working','prepared')
+    eligible_at=?+CASE ?
+      WHEN 'prepared' THEN 600000
+      WHEN 'retry' THEN CASE WHEN attempts<=1 THEN 600000 WHEN attempts=2 THEN 1800000 ELSE 5400000 END
+      WHEN 'needs_research' THEN 43200000 ELSE 0 END,
+    updated_at=? WHERE request_id=? AND run_id=? AND stage IN ('working','prepared')
     AND (stage<>'prepared' OR ?='live')`)
-    .bind(row.stage,row.ticker,row.detail,now+({prepared:2,needs_research:48}[row.stage] ?? 6)*HOUR,now,row.id,run,row.stage)));
-  const live=updates.filter((row,index)=>row.stage==='live' && row.ticker && results[index].meta.changes===1);
+    .bind(row.stage,row.ticker,row.detail,now,row.stage,now,row.id,run,row.stage)));
+  const verified=updates.filter((row,index)=>['live','in_catalog'].includes(row.stage) &&
+    row.ticker && results[index].meta.changes===1);
+  if (verified.length) await db.batch(verified.map(row=>db.prepare(`UPDATE stock_requests AS request
+    SET duplicate_of=(SELECT original.id FROM stock_requests original
+      JOIN stock_research_jobs j ON j.request_id=original.id
+      WHERE original.project=request.project AND original.duplicate_of IS NULL
+        AND j.ticker=? AND j.stage IN ('live','in_catalog')
+        AND original.created_at>=request.created_at-86400000
+        AND (original.created_at,original.id)<(request.created_at,request.id)
+      ORDER BY original.created_at,original.id LIMIT 1)
+    WHERE id=? AND duplicate_of IS NULL`).bind(row.ticker,row.id)));
+  const live=verified.filter(row=>row.stage==='live');
   if (live.length) await mailResult(env,run,live).catch(error=>console.warn('stock-research-mail', error.name));
   return json({updated:results.reduce((total,row)=>total+row.meta.changes,0)});
 }
@@ -142,8 +174,9 @@ async function mailResult(env,run,rows) {
   const get=async name=>env['SECRET_'+name]===undefined ? env[name] : await env['SECRET_'+name]?.get?.();
   const [from,to]=await Promise.all([get('STOCK_REQUEST_FROM'),get('STOCK_REQUEST_TO')]);
   if (typeof from!=='string'||typeof to!=='string'||!env.STOCK_REQUEST_EMAIL?.send) return;
-  const tickers=rows.map(row=>row.ticker).join(', ');
+  const summaries=[...new Map(rows.map(row=>[row.ticker,row.detail])).entries()]
+    .map(([ticker,detail])=>`${ticker} · ${detail}`).join('\n');
   await env.STOCK_REQUEST_EMAIL.send({from,to,subject:'Research Studio · Neue Titel live',
-    text:`Die folgenden Titel sind vollständig recherchiert und im Katalog live: ${tickers}.`,
+    text:`Die folgenden Titel sind vollständig recherchiert und im Katalog live:\n\n${summaries}`,
     idempotencyKey:'stock-research-live-'+run});
 }

@@ -620,8 +620,8 @@ export async function handleProjectApi(request, env, context) {
     const stockRequestRoute = /^\/api\/projects\/(open|floyd|ts)\/stock-requests$/.exec(pathname);
     if (stockRequestRoute) {
       const project = stockRequestRoute[1];
-      if (request.method !== 'POST') throw new ApiError(405, 'Diese Methode ist nicht erlaubt.', { Allow: 'POST' });
-      assertSameOrigin(request);
+      if (request.method==='POST') assertSameOrigin(request);
+      else if (request.method!=='GET'||project==='open') throw new ApiError(405, 'Diese Methode ist nicht erlaubt.', { Allow: project==='open'?'POST':'GET, POST' });
       if (project !== 'open') { await ensureSchema(env.DB); await requireSession(request, env, project); }
       return await handleStockRequests(request, env, { project, context });
     }

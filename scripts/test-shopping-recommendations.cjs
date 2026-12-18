@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const rateResearchedStock = require('../client/research-buy-rating.js');
 
 // Exercise the actual browser recommendation code against a fixed market-data
 // snapshot. No network access, browser state or saved private portfolios.
@@ -62,7 +63,8 @@ class FixtureDate extends Date {
   constructor(...args) { super(...(args.length ? args : [now])); }
   static now() { return now; }
 }
-const context = vm.createContext({ Date: FixtureDate, console });
+const context = vm.createContext({ Date: FixtureDate, console,
+  researchBuyRating: (candidate, marketBatch) => rateResearchedStock(candidate, marketBatch, now) });
 vm.runInContext(`
 const state={data:null,refreshFailed:false,portfolio:'tech'};
 let fixturePolicy=null;
@@ -316,3 +318,21 @@ eq(Array.from(vm.runInContext('renderedOrder', sorting)), recommendationOrder, '
 eq(JSON.stringify(sorting.fixtureVisible), JSON.stringify(mixed), 'switching sort modes preserves source order and records');
 
 console.log('PASS', checks, 'actual shopping recommendation and card ordering checks: existing policy, current batch, per-field provenance, personal screen integrity, neutral cases and selectable P/E sorting');
+
+const newSecurity=stock({
+  ticker:'RESEARCHED', hist_pe:30, hist_ps:5, ps_ratio:4,
+  research_rule:{currency:'USD',maximum_pe:25,maximum_forward_pe:30,maximum_ps:5},
+  field_metadata:{
+    hist_pe:{currency:'USD',share_basis:'US common',comparable_to_current:true,sample_count:4},
+    hist_ps:{currency:'USD',share_basis:'US common',sample_count:5}
+  }
+});
+newSecurity.field_sources.ps_ratio='live';
+newSecurity.field_updated_at.ps_ratio=retrieved;
+expectKey(newSecurity,'buy','A verified research rule rates a newly admitted stock');
+expectKey(newSecurity,'buy','A researched rating applies across depots',{policy:'individual_only'});
+expectKey({...newSecurity,ps_ratio:5.5},'watch','The company’s own KUV cap can block a signal');
+expectKey({...newSecurity,field_sources:{...newSecurity.field_sources,ps_ratio:'previous'}},
+  'unavailable','An unverified KUV cannot be used for a rating');
+expectKey({...newSecurity,field_metadata:{...newSecurity.field_metadata,hist_ps:{currency:'USD',share_basis:'ADS',sample_count:5}}},
+  'unavailable','A different share basis cannot support a signal');

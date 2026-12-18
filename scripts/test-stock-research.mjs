@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
-import {queueStockResearch,handleStockResearch,retryStockResearch} from '../server/stock-research.mjs';
+import {queueStockResearch,handleStockResearch,retryStockResearch,dispatchStockResearch} from '../server/stock-research.mjs';
 
+import {handleStockRequests} from '../server/stock-requests.mjs';
 const database=new DatabaseSync(':memory:');
-database.exec('CREATE TABLE stock_requests (id TEXT PRIMARY KEY,project TEXT,name TEXT,ticker TEXT,created_at INTEGER,duplicate_of TEXT)');
+database.exec('CREATE TABLE stock_requests (id TEXT PRIMARY KEY,project TEXT,name TEXT,ticker TEXT,normalized_name TEXT,created_at INTEGER,duplicate_of TEXT)');
 const db={
   prepare(sql){
     const statement=database.prepare(sql);
@@ -18,9 +19,9 @@ const db={
   async batch(statements){return await Promise.all(statements.map(statement=>statement.run()));}
 };
 const id='d91c87bf-4aed-449b-b6be-1f91cd6e4b7f', openId='3fa84f2f-5e21-450d-864c-e685e8cd3cce';
-const insert=database.prepare('INSERT INTO stock_requests VALUES(?,?,?,?,?,NULL)');
-insert.run(id,'ts','Synthetic test name','TEST',1);
-insert.run(openId,'open','Public submission','TEST',2);
+const insert=database.prepare('INSERT INTO stock_requests VALUES(?,?,?,?,?, ?,NULL)');
+insert.run(id,'ts','Synthetic test name','TEST','synthetic test name',1);
+insert.run(openId,'open','Public submission','TEST','public submission',2);
 assert.equal(await queueStockResearch(db,id,0),true);
 assert.equal(await queueStockResearch(db,id,0),false);
 assert.equal(await queueStockResearch(db,openId,0),false);
@@ -38,10 +39,17 @@ globalThis.fetch=async (url,options)=>{
   dispatches++;
   return new Response(null,{status:204});
 };
-await retryStockResearch({scheduledTime:Date.parse('2026-12-18T07:20:00Z')},env);
-assert.equal(dispatches,1);
-await retryStockResearch({scheduledTime:Date.parse('2026-12-18T07:25:00Z')},env);
-assert.equal(dispatches,1);
+const slot=Date.now();
+await Promise.all([
+  retryStockResearch({scheduledTime:slot},env,slot),
+  dispatchStockResearch(env,slot),
+  retryStockResearch({scheduledTime:slot},env,slot)
+]);
+assert.equal(dispatches,1,'Concurrent cron and submission events share one dispatch lease');
+await retryStockResearch({scheduledTime:slot-600000},env,slot);
+assert.equal(dispatches,1,'A delayed tick does not dispatch');
+await retryStockResearch({scheduledTime:slot+600000},env,slot+600000);
+assert.equal(dispatches,1,'While GitHub takes the job, retries do not duplicate the run');
 const now=Math.floor(Date.now()/1000), encode=value=>Buffer.from(JSON.stringify(value)).toString('base64url');
 async function token(change={}){
   const claims={iss:'https://token.actions.githubusercontent.com',aud:'research-studio-stock-requests',repository:'Floydshot/research-studio',
@@ -68,4 +76,21 @@ assert.deepEqual(await (await call(jwt,undefined,'?prepared=1')).json(),[{id,tic
 assert.deepEqual(await (await call(jwt,[{id,stage:'live',ticker:'TEST',detail:'Live fixture'}])).json(),{updated:1});
 assert.deepEqual(await (await call(jwt,[{id,stage:'live',ticker:'TEST',detail:'Live fixture'}])).json(),{updated:0});
 assert.equal(mails.length,1);
-console.log('PASS stock research: TS admission, private OIDC queue, morning retry, run ownership and one publication notice');
+assert.match(mails[0].text,/TEST · Live fixture/);
+assert.equal(await dispatchStockResearch(env),false,'Completed work does not start another run');
+const retryId='b74a8861-3a4e-45b7-8ee1-26f262e64111';
+insert.run(retryId,'floyd','Another test name','OTHER','another test name',3);
+await queueStockResearch(db,retryId,0);
+await call();
+const before=Date.now();
+assert.equal((await (await call(jwt,[{id:retryId,stage:'retry',ticker:'OTHER',detail:'Source unavailable'}])).json()).updated,1);
+const record=database.prepare('SELECT eligible_at FROM stock_research_jobs WHERE request_id=?').get(retryId);
+assert.ok(record.eligible_at>=before+600000 && record.eligible_at<=Date.now()+600000);
+assert.equal(await dispatchStockResearch(env,record.eligible_at-1),false);
+assert.equal(await retryStockResearch({scheduledTime:record.eligible_at},env,record.eligible_at),true);
+assert.equal(dispatches,2,'A due retry uses an intraday tick');
+const req=new Request('https://example.test/api/projects/ts/stock-requests');
+const history=await (await handleStockRequests(req,env,{project:'ts'})).json();
+assert.deepEqual(history.requests.map(row=>[row.ticker,row.stage]),[['TEST','live']]);
+assert.equal((await handleStockRequests(req,env,{project:'open'})).status,405);
+console.log('PASS stock research: session-scoped status, dispatch lease, intraday retry, run ownership and one rating notification');

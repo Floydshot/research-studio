@@ -25,13 +25,56 @@
     $('stock-request-submit').textContent = busy ? 'Wird gesendet …' : 'Senden';
     $('stock-request-cancel').disabled = busy; $('stock-request-cancel').textContent = sent ? 'Schließen' : 'Abbrechen';
   }
+  const stages = {
+    received: 'Anfrage eingegangen', queued: 'In der Warteschlange', working: 'Wird recherchiert',
+    retry: 'Weitere Prüfung läuft', needs_research: 'Weitere Quellen nötig', prepared: 'Veröffentlichung läuft',
+    live: 'Live', in_catalog: 'Im Katalog'
+  };
+  async function loadResearch(job) {
+    if (!isCurrent(job) || job.context.projectId === 'open' || !$('stock-request-dialog').open) return;
+    clearTimeout(job.statusTimer);
+    job.statusController?.abort();
+    const controller = new AbortController();
+    job.statusController = controller;
+    try {
+      const result = await fetch('/api/projects/' + job.context.projectId + '/stock-requests', {
+        credentials: 'same-origin', headers: {Accept: 'application/json'}, signal: controller.signal
+      });
+      if (!result.ok || !isCurrent(job)) return;
+      const {requests} = await result.json();
+      if (!isCurrent(job) || controller.signal.aborted || !Array.isArray(requests)) return;
+      const list = $('stock-request-history-list');
+      list.replaceChildren(...requests.filter(row => stages[row.stage]).map(row => {
+        const item = document.createElement('li');
+        const name = document.createElement('strong');
+        name.textContent = row.name;
+        const line = document.createElement('span');
+        line.textContent = [stages[row.stage], row.ticker, row.detail].filter(Boolean).join(' · ');
+        item.append(name,line);
+        return item;
+      }));
+      $('stock-request-history').hidden = !list.childElementCount;
+      if (requests.some(row => !['live','in_catalog'].includes(row.stage))) {
+        job.statusTimer = setTimeout(() => loadResearch(job), 30000);
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError' && isCurrent(job)) {
+        job.statusTimer = setTimeout(() => loadResearch(job), 30000);
+      }
+    }
+  }
   function reset() {
     ++generation;
     if (pending?.controller) pending.controller.abort();
+    pending?.statusController?.abort();
+    clearTimeout(pending?.statusTimer);
     pending = null; status = 'idle';
     if (!$('stock-request-dialog')) return;
     $('stock-request-name').value = ''; $('stock-request-name').removeAttribute('aria-invalid');
     message(); controls();
+    $('stock-request-history').hidden = true;
+    $('stock-request-history').open = false;
+    $('stock-request-history-list').replaceChildren();
     if ($('stock-request-dialog').open) $('stock-request-dialog').close();
   }
   function cancel() {
@@ -65,7 +108,13 @@
         status = 'error'; message(errorCopy(data, response.status === 401 ? 'Bitte erneut anmelden.' : 'Senden gerade nicht möglich. Bitte erneut versuchen.'), 'error'); return;
       }
       const receipt = typeof data?.requestId === 'string' && data.requestId === job.requestId && /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(data.requestId);
-      if (data?.status === 'sent' && receipt) {
+      if (receipt && job.context.projectId !== 'open' && ['sent', 'pending'].includes(data?.status)) {
+        status = 'sent';
+        message(data.duplicate ? 'Diese Aktie wurde bereits angefragt.' : 'Anfrage gespeichert.', 'success');
+        controls(false, true); $('stock-request-cancel').focus();
+        $('stock-request-history').open = true;
+        await loadResearch(job);
+      } else if (data?.status === 'sent' && receipt) {
         status = 'sent'; message(data.duplicate === true ? 'Diese Aktie wurde bereits angefragt.' : 'Anfrage per E-Mail gesendet.', 'success'); controls(false, true); $('stock-request-cancel').focus();
       } else if (data?.status === 'pending' && receipt) {
         status = 'pending'; message('Anfrage gespeichert. E-Mail-Versand steht noch aus.', 'pending');
@@ -84,6 +133,7 @@
     const style = document.createElement('style'); style.id = 'stock-request-style';
     style.textContent = '.stock-request-dialog{box-sizing:border-box;width:min(380px,calc(100vw - 32px));max-width:100%;padding:22px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text)}.stock-request-dialog::backdrop{background:#0007}.stock-request-dialog h2{margin:0 0 18px;font-family:var(--font);font-size:18px;font-weight:600;letter-spacing:-.25px}.stock-request-label{display:flex;flex-direction:column;gap:6px;font-size:11px;color:var(--muted)}.stock-request-label input{width:100%;min-width:0;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font-size:12px}.stock-request-label input[aria-invalid=true]{border-color:#d3636d;box-shadow:0 0 0 1px #d3636d}.stock-request-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}.stock-request-actions button{min-height:33px;padding:5px 13px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--text);font-size:12px;font-weight:400}.stock-request-actions #stock-request-submit{background:var(--text);color:var(--bg);border-color:transparent}.stock-request-message{margin:12px 0 0;font-size:11px;line-height:1.5;color:var(--muted)}.stock-request-message.error{color:#d3636d}html[data-theme=light] .stock-request-message.error{color:#b83243}@media(max-width:700px){.stock-request-dialog{padding:18px}}';
     style.textContent += '.future-request-button{border:0;font-size:11px;font-weight:400}.stock-request-dialog{font-family:var(--font)}.stock-request-label input{box-sizing:border-box}';
+    style.textContent += '.stock-request-history{padding-top:12px;margin-top:12px;border-top:1px solid var(--line);font-size:12px}.stock-request-history summary{cursor:pointer}.stock-request-history ul{max-height:180px;overflow:auto;list-style:none;padding:0;margin:6px 0 0}.stock-request-history li{padding:7px 0;overflow-wrap:anywhere}.stock-request-history li span{display:block;color:var(--muted);font-size:11px}';
     document.head.append(style);
     const dialog = document.createElement('dialog'); dialog.id = 'stock-request-dialog'; dialog.className = 'stock-request-dialog'; dialog.setAttribute('aria-labelledby', 'stock-request-title'); dialog.setAttribute('aria-describedby', 'stock-request-message');
     const form = document.createElement('form'); form.noValidate = true; form.addEventListener('submit', submit);
@@ -94,7 +144,12 @@
     const actions = document.createElement('div'); actions.className = 'stock-request-actions';
     const back = document.createElement('button'); back.id = 'stock-request-cancel'; back.type = 'button'; back.textContent = 'Abbrechen'; back.addEventListener('click', cancel);
     const send = document.createElement('button'); send.id = 'stock-request-submit'; send.type = 'submit'; send.textContent = 'Senden';
-    actions.append(back, send); form.append(title, label, copy, actions); dialog.append(form); document.body.append(dialog);
+    const history = document.createElement('details');
+    history.id = 'stock-request-history'; history.className = 'stock-request-history'; history.hidden = true;
+    const historyTitle = document.createElement('summary'); historyTitle.textContent = 'Letzte Anfragen';
+    const historyList = document.createElement('ul'); historyList.id = 'stock-request-history-list';
+    history.append(historyTitle, historyList);
+    actions.append(back, send); form.append(title, label, copy, history, actions); dialog.append(form); document.body.append(dialog);
     dialog.addEventListener('cancel', event => { event.preventDefault(); cancel(); });
     dialog.addEventListener('close', () => { if (!dialog.open && pending) cancel(); });
   }
@@ -102,7 +157,11 @@
     if (!enabled || !initialized || typeof name !== 'string') return false;
     const current = context(); if (!current) return false;
     reset(); pending = { context: current, trigger, token: generation, requestName: null, requestId: null, controller: null }; status = 'editing';
-    $('stock-request-name').value = name.trim().slice(0, 160); $('stock-request-dialog').showModal(); $('stock-request-name').focus(); $('stock-request-name').select(); return true;
+    $('stock-request-name').value = name.trim().slice(0, 160);
+    $('stock-request-dialog').showModal();
+    $('stock-request-name').focus(); $('stock-request-name').select();
+    loadResearch(pending);
+    return true;
   }
   function init(options) {
     if (initialized) return api;

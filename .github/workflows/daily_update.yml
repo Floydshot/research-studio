@@ -46,6 +46,8 @@ on:
       - scripts/refresh_due.py
       - scripts/refresh_intraday.py
       - scripts/research_stock_requests.py
+      - scripts/issuer_stock_reports.py
+      - client/research-buy-rating.js
       - stock_research_metrics.py
       - stock_research_catalog.json
       - scripts/refresh-benchmarks.py

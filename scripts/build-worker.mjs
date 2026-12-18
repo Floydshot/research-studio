@@ -15,6 +15,7 @@ for (const [path, type, file=path] of [
   ['/client/dividend-calendar.js', 'text/javascript; charset=utf-8'],
   ['/client/purchase-trades.js', 'text/javascript; charset=utf-8'],
   ['/client/eur-market.js', 'text/javascript; charset=utf-8'],
+  ['/client/research-buy-rating.js', 'text/javascript; charset=utf-8'],
   ['/client/fx-history.json', 'application/json; charset=utf-8'],
   ['/client/performance-model.js', 'text/javascript; charset=utf-8'],
   ['/client/performance.js', 'text/javascript; charset=utf-8'],
@@ -97,13 +98,13 @@ async function stockMailConfigured(env){const get=async name=>{try{const regiona
 function publicHeaders(type,cache='no-cache',embeddable=false) {return {'Content-Type':type,'Cache-Control':cache,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; font-src 'self'; frame-ancestors "+(embeddable?"'self'":"'none'")+"; base-uri 'none'; form-action 'self'"};}
 export default {
  async scheduled(controller,env,context) {
+  context.waitUntil(retryStockResearch(controller,env).catch(error=>console.error('stock-research-cron',error.name)));
   if(controller.cron===INTRADAY_CRON){
    const outcome=await runIntradayScheduler(controller,env);
    console.log('intraday-refresh-scheduler',JSON.stringify(outcome));
    if(outcome.outcome==='dispatch_rejected')throw new Error('GitHub rejected the scheduled quote refresh');
    return;
   }
-  context.waitUntil(retryStockResearch(controller,env).catch(error=>console.error('stock-research-cron',error.name)));
   const outcome=await runRefreshScheduler(controller,env);
   console.log('market-refresh-scheduler',JSON.stringify(outcome));
   if(outcome.outcome==='attempts_exhausted')throw new Error('Daily market refresh was not published after three attempts');

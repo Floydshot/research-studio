@@ -12,7 +12,7 @@
  * acceptance, not inbox delivery. Never retry an uncertain send automatically.
  */
 
-import {queueStockResearch, dispatchStockResearch} from './stock-research.mjs';
+import {queueStockResearch, dispatchStockResearch, initializeStockResearch} from './stock-research.mjs';
 
 const MAX_BODY_BYTES = 2048;
 const MAX_PER_IP_DAY = 5;
@@ -84,7 +84,7 @@ async function ensureSchema(db) {
   if (!schemaPromises.has(db)) {
     const promise = db.batch([
       db.prepare("CREATE TABLE IF NOT EXISTS stock_requests (id TEXT PRIMARY KEY, project TEXT NOT NULL CHECK(project IN ('open','floyd','ts')), name TEXT NOT NULL, normalized_name TEXT NOT NULL, ticker TEXT, ip_hash TEXT NOT NULL, created_at INTEGER NOT NULL, admission_token TEXT NOT NULL UNIQUE, duplicate_of TEXT REFERENCES stock_requests(id), status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','sending','sent')), email_attempted_at INTEGER, email_sent_at INTEGER, last_error TEXT)"),
-      db.prepare('CREATE INDEX IF NOT EXISTS stock_requests_name_time ON stock_requests(normalized_name,created_at)'),
+      db.prepare('CREATE INDEX IF NOT EXISTS stock_requests_project_name_time ON stock_requests(project,normalized_name,created_at)'),
       db.prepare("CREATE TABLE IF NOT EXISTS stock_request_daily_limits (kind TEXT NOT NULL CHECK(kind IN ('ip','global')), limit_key TEXT NOT NULL, day TEXT NOT NULL, requests INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(kind,limit_key,day))")
     ]).catch(error => { schemaPromises.delete(db); throw error; });
     schemaPromises.set(db, promise);
@@ -107,7 +107,7 @@ function sameRequest(row, project, input) {
 
 async function resultForRow(db, row, input, isNew) {
   const target = row.duplicate_of
-    ? await db.prepare('SELECT status FROM stock_requests WHERE id=?').bind(row.duplicate_of).first()
+    ? await db.prepare('SELECT status FROM stock_requests WHERE id=? AND project=?').bind(row.duplicate_of,row.project).first()
     : row;
   return response({ requestId: input.requestId, status: target?.status === 'sent' ? 'sent' : 'pending', duplicate: !!row.duplicate_of || !isNew }, isNew ? 201 : 200);
 }
@@ -142,16 +142,39 @@ async function sendOnce(db, env, row) {
 }
 
 /** Private-route authentication is performed by project-api before this call. */
+async function projectResearch(db,project) {
+  await ensureSchema(db);
+  await initializeStockResearch(db);
+  const {results}=await db.prepare(`SELECT r.name,r.created_at AS createdAt,
+    COALESCE(j.stage,'received') AS stage,j.ticker,j.detail,j.eligible_at AS nextAt
+    FROM stock_requests r
+    LEFT JOIN stock_requests original ON original.id=r.duplicate_of AND original.project=r.project
+    LEFT JOIN stock_research_jobs j ON j.request_id=COALESCE(original.id,r.id)
+    WHERE r.project=? AND original.id IS NULL
+    ORDER BY r.created_at DESC LIMIT 8`).bind(project).all();
+  return response({requests:results});
+}
+
+async function startResearch(env,row,context) {
+  if (row.project==='open' || row.duplicate_of || !context?.waitUntil) return;
+  const queued=await queueStockResearch(env.DB,row.id).catch(error=>{
+    console.error('stock-research-queue',error.name);return false;
+  });
+  if (queued) context.waitUntil(dispatchStockResearch(env).catch(()=>false));
+}
+
 export async function handleStockRequests(request, env, { project, context }) {
   try {
     if (!Object.prototype.hasOwnProperty.call(PROJECTS, project)) throw new RequestError(404, 'Projekt nicht gefunden.');
-    if (request.method !== 'POST') throw new RequestError(405, 'Diese Methode ist nicht erlaubt.', { Allow: 'POST' });
+    if (request.method==='GET' && project!=='open') return await projectResearch(env.DB,project);
+    if (request.method !== 'POST') throw new RequestError(405, 'Diese Methode ist nicht erlaubt.', { Allow: project==='open'?'POST':'GET, POST' });
     if (request.headers.get('Origin') !== new URL(request.url).origin || request.headers.get('Sec-Fetch-Site') === 'cross-site') throw new RequestError(403, 'Diese Anfrage ist nicht erlaubt.');
     const input = await readBody(request);
     await ensureSchema(env.DB);
     let row = await env.DB.prepare('SELECT * FROM stock_requests WHERE id=?').bind(input.requestId).first();
     if (row) {
       if (!sameRequest(row, project, input)) throw new RequestError(409, 'Bitte eine neue Anfrage öffnen.');
+      await startResearch(env,row,context);
       // Recover only a crash before the first dispatch claim. Once an attempt
       // was recorded, every uncertain/error result remains non-retryable here.
       if (!row.duplicate_of && row.status === 'pending' && row.email_attempted_at === null) {
@@ -167,7 +190,7 @@ export async function handleStockRequests(request, env, { project, context }) {
     const statements = [
       env.DB.prepare("INSERT OR IGNORE INTO stock_request_daily_limits(kind,limit_key,day,requests) VALUES('ip',?,?,0)").bind(hashedIp, day),
       env.DB.prepare("INSERT OR IGNORE INTO stock_request_daily_limits(kind,limit_key,day,requests) VALUES('global','all',?,0)").bind(day),
-      env.DB.prepare("INSERT INTO stock_requests(id,project,name,normalized_name,ticker,ip_hash,created_at,admission_token,duplicate_of) SELECT ?,?,?,?,?,?,?,?,(SELECT id FROM stock_requests WHERE normalized_name=? AND created_at>? AND duplicate_of IS NULL ORDER BY created_at DESC LIMIT 1) WHERE (SELECT requests FROM stock_request_daily_limits WHERE kind='ip' AND limit_key=? AND day=?)<? AND (SELECT requests FROM stock_request_daily_limits WHERE kind='global' AND limit_key='all' AND day=?)<? ON CONFLICT(id) DO NOTHING").bind(input.requestId, project, input.name, input.normalizedName, input.ticker, hashedIp, now, admission, input.normalizedName, now - DAY_MS, hashedIp, day, MAX_PER_IP_DAY, day, MAX_GLOBAL_DAY),
+      env.DB.prepare("INSERT INTO stock_requests(id,project,name,normalized_name,ticker,ip_hash,created_at,admission_token,duplicate_of) SELECT ?,?,?,?,?,?,?,?,(SELECT id FROM stock_requests WHERE project=? AND normalized_name=? AND created_at>? AND duplicate_of IS NULL ORDER BY created_at DESC LIMIT 1) WHERE (SELECT requests FROM stock_request_daily_limits WHERE kind='ip' AND limit_key=? AND day=?)<? AND (SELECT requests FROM stock_request_daily_limits WHERE kind='global' AND limit_key='all' AND day=?)<? ON CONFLICT(id) DO NOTHING").bind(input.requestId, project, input.name, input.normalizedName, input.ticker, hashedIp, now, admission, project, input.normalizedName, now - DAY_MS, hashedIp, day, MAX_PER_IP_DAY, day, MAX_GLOBAL_DAY),
       env.DB.prepare("UPDATE stock_request_daily_limits SET requests=requests+1 WHERE kind='ip' AND limit_key=? AND day=? AND EXISTS(SELECT 1 FROM stock_requests WHERE admission_token=?)").bind(hashedIp, day, admission),
       env.DB.prepare("UPDATE stock_request_daily_limits SET requests=requests+1 WHERE kind='global' AND limit_key='all' AND day=? AND EXISTS(SELECT 1 FROM stock_requests WHERE admission_token=?)").bind(day, admission)
     ];
@@ -177,12 +200,7 @@ export async function handleStockRequests(request, env, { project, context }) {
     if (!sameRequest(row, project, input)) throw new RequestError(409, 'Bitte eine neue Anfrage öffnen.');
     const isNew = row.admission_token === admission;
     if (isNew && !row.duplicate_of) {
-      if (project!=='open' && context?.waitUntil) {
-        const queued=await queueStockResearch(env.DB,row.id).catch(error=>{
-          console.error('stock-research-queue',error.name);return false;
-        });
-        if (queued) context.waitUntil(dispatchStockResearch(env).catch(()=>false));
-      }
+      await startResearch(env,row,context);
       await sendOnce(env.DB, env, row);
       row = await env.DB.prepare('SELECT * FROM stock_requests WHERE id=?').bind(input.requestId).first();
     }
