@@ -3100,6 +3100,8 @@ const PortfolioInput = (() => {
           const next = Math.max(-99,Math.min(1000,previous+direction));
           if(next===previous)return;
           const hadFocus = document.activeElement===button;
+          if(document.activeElement!==returnInput)commitActiveFutureInput();
+          if(!isCurrent())return;
           returnInput.value = String(Number(next.toPrecision(14)));
           commitRate();
           if(hadFocus)$(button.id)?.focus({preventScroll:true});
