@@ -7,7 +7,7 @@
 
 @font-face {
   font-family: "Google Sans";
-  src: url("../vendor/fonts/google-sans.woff2") format("woff2");
+  src: url("../vendor/fonts/google-sans.woff2?v=grade") format("woff2");
   font-weight: 400 700;
   font-display: swap;
 }
