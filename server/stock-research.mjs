@@ -14,6 +14,13 @@ const decode = text => Uint8Array.from(atob(text.replace(/-/g,'+').replace(/_/g,
 const json = (body,status=200) => Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 let keys, validUntil = 0;
 
+async function upstream(url, options = {}) {
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),6000);
+  try {return await fetch(url,{...options,redirect:'error',signal:controller.signal});}
+  finally {clearTimeout(timer);}
+}
+
 export async function initializeStockResearch(db) {
   if (!schemaPromises.has(db)) {
     const running=db.prepare(`CREATE TABLE IF NOT EXISTS stock_research_jobs (
@@ -37,8 +44,8 @@ export async function queueStockResearch(db,id,now=Date.now()) {
 export async function dispatchStockResearch(env) {
   const token=env.SECRET_GITHUB_REFRESH_TOKEN === undefined ? env.GITHUB_REFRESH_TOKEN : await env.SECRET_GITHUB_REFRESH_TOKEN?.get?.();
   if (typeof token!=='string' || token.length<20) return false;
-  const res=await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/daily_update.yml/dispatches`,{
-    method:'POST',redirect:'error',signal:AbortSignal.timeout(6000),
+  const res=await upstream(`https://api.github.com/repos/${REPO}/actions/workflows/daily_update.yml/dispatches`,{
+    method:'POST',
     headers:{Accept:'application/vnd.github+json','Content-Type':'application/json',Authorization:`Bearer ${token}`,'User-Agent':'Research-Studio-Stock-Requests'},
     body:JSON.stringify({ref:'main',inputs:{stock_research:true}})
   });
@@ -72,23 +79,25 @@ async function githubRun(request,now=Date.now()) {
     return null;
   }
   if (!keys || now>validUntil || !keys.some(key=>key.kid===jwt.kid)) {
-    const response=await fetch(`${ISSUER}/.well-known/jwks`,{redirect:'error',signal:AbortSignal.timeout(6000),
+    const response=await upstream(`${ISSUER}/.well-known/jwks`,{
       headers:{Accept:'application/json','User-Agent':'Research-Studio-OIDC'}});
     if (!response.ok) {console.warn('stock-research-oidc jwks HTTP',response.status);return null;}
-    keys=(await response.json()).keys;
+    const published=(await response.json()).keys;
+    if (!Array.isArray(published)) {console.warn('stock-research-oidc invalid jwks response');return null;}
+    keys=published;
     validUntil=now+HOUR;
   }
   const jwk=keys.find(key=>key.kid===jwt.kid && key.kty==='RSA');
   if (!jwk) {console.warn('stock-research-oidc signing key not found');return null;}
   const algorithm={name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'};
-  const key=await crypto.subtle.importKey('jwk',jwk,algorithm,false,['verify']);
+  const key=await crypto.subtle.importKey('jwk',{kty:jwk.kty,n:jwk.n,e:jwk.e},algorithm,false,['verify']);
   const verified=await crypto.subtle.verify(algorithm,key,decode(signature),new TextEncoder().encode(`${header}.${body}`));
   if (!verified) console.warn('stock-research-oidc signature did not verify');
   return verified ? String(claims.run_id) : null;
 }
 
 export async function handleStockResearch(request,env) {
-  const run=await githubRun(request).catch(error=>{console.warn('stock-research-oidc verification error',error.name);return null;});
+  const run=await githubRun(request).catch(error=>{console.warn('stock-research-oidc verification error',error.name, String(error.message).slice(0,160));return null;});
   if (!run) return json({error:'Unauthorized'},401);
   const db=env.DB, now=Date.now();
   await initializeStockResearch(db);
