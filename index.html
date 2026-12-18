@@ -376,13 +376,14 @@
   .future-card .future-card-forecast{display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-width:0}
   .future-card-forecast .metric-label{white-space:normal}
   .future-card-forecast .future-card-return{display:flex;align-items:center;gap:4px;line-height:1}
-  .future-card-forecast .future-return-unit{display:inline-flex;align-items:baseline;color:var(--text);font-size:14px;font-weight:550;white-space:nowrap}
-  .future-card-return-input{width:5ch;field-sizing:content;min-width:1ch;max-width:7ch;padding:0;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;font-variant-numeric:tabular-nums;appearance:textfield}
+  .future-card-forecast .future-return-unit{display:inline-flex;align-items:baseline;color:var(--text);font-size:14px;font-weight:550;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .future-return-number{position:relative;display:inline-block;min-inline-size:1ch;max-inline-size:7ch}
+  .future-return-size{visibility:hidden}
+  .future-card-return-input{position:absolute;inset:0;box-sizing:border-box;width:100%;height:100%;min-width:0;padding:0;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;font-variant-numeric:inherit;appearance:textfield}
   .future-card-return-input::-webkit-inner-spin-button,.future-card-return-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-  .future-return-suffix{margin-left:1px}
   .future-forecast-stepper{display:grid;grid-template-rows:repeat(2,12px);flex:none}
   .future-forecast-step,.future-card-return-reset{display:grid;place-items:center;width:22px;padding:0;border:0;background:transparent;color:var(--muted)}
-  .future-forecast-step::before{content:"";width:5px;height:5px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg) translate(-1px,-1px)}
+  .future-forecast-step::before{content:"";width:4px;height:4px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg) translate(-1px,-1px)}
   .future-forecast-step.step-up::before{transform:rotate(225deg) translate(-1px,-1px)}
   .future-forecast-step:hover,.future-card-return-reset:hover{background:var(--surface-2);color:var(--text)}
   .future-card-return-reset{height:22px;font-size:14px}
@@ -391,7 +392,6 @@
   @container (max-width:175px){
     .future-card-forecast .future-card-return{gap:2px}
     .future-forecast-step,.future-card-return-reset{width:16px}
-    .future-card-return-input{max-width:4.5ch}
     .future-card-footer .future-card-add{padding-inline:6px}
   }
   .future-card .future-allocation-fields{grid-template-columns:minmax(0,1fr)}
@@ -3085,11 +3085,18 @@ const PortfolioInput = (() => {
       identity.addEventListener('pointerdown',event=>event.preventDefault());identity.addEventListener('click',flip);
       const rate = el('div','future-card-rate future-card-forecast'), basis = el('div','future-card-return'), returnUnit = el('span','future-return-unit'), returnInput = el('input','future-card-return-input');
       returnInput.id = 'future-return-' + stock.ticker; returnInput.type = 'number'; returnInput.min = '-99'; returnInput.max = '1000'; returnInput.step = 'any'; returnInput.inputMode = 'decimal'; returnInput.setAttribute('aria-label',stock.name+(row.priceBased?' jährliche Kursrendite in Prozent':' jährliche Renditebasis in Prozent')); returnInput.value = futureNumber(row.totalReturnPct) === null ? '' : String(row.customReturn ? row.totalReturnPct : Math.round(row.totalReturnPct*100)/100);
+      const returnNumberField = el('span','future-return-number');
+      const returnSize = el('span','future-return-size',returnInput.value || '0');
+      returnSize.setAttribute('aria-hidden','true');
+      returnNumberField.append(returnSize, returnInput);
       const initialReturnInput=returnInput.value;let returnCommitted=false,returnEdited=false;
-      returnInput.addEventListener('input',()=>{returnEdited=true;});
+      returnInput.addEventListener('input',()=>{
+        returnEdited=true;
+        returnSize.textContent=returnInput.value || '0';
+      });
       const commitRate=()=>{if(!isCurrent())return false;if(returnCommitted||!returnEdited&&returnInput.value===initialReturnInput)return false;returnCommitted=true;const value=returnInput.value.trim()===''?null:returnInput.valueAsNumber;settings.returnOverrides||={};settings.returnOverrides[stock.ticker]=futureNumber(value)!==null&&value>=-99&&value<=1000?value:null;saveFutureSettings();renderFutureStudio();return true;};
       returnInput.addEventListener('change',commitRate);returnInput.addEventListener('blur',commitRate);returnInput.addEventListener('keydown',event=>{if(event.key==='Enter'&&isCurrent()){event.preventDefault();event.stopPropagation();commitRate();$('future-return-'+stock.ticker)?.focus({preventScroll:true});}});
-      if(row.estimated&&!row.customReturn){const estimate=el('span','future-return-estimate','≈');estimate.setAttribute('aria-hidden','true');returnUnit.append(estimate);}returnUnit.append(returnInput,el('span','future-return-suffix','%')); basis.append(returnUnit);
+      if(row.estimated&&!row.customReturn){const estimate=el('span','future-return-estimate','≈');estimate.setAttribute('aria-hidden','true');returnUnit.append(estimate);}returnUnit.append(returnNumberField,el('span','future-return-suffix','%')); basis.append(returnUnit);
       const growthLabel = 'Annual Growth Forecast';
       const caption = el('label','metric-label',growthLabel);
       caption.htmlFor = returnInput.id;
