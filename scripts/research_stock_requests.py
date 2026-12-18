@@ -1,6 +1,7 @@
 """Hosted stock admission. Only verified US common-stock references are emitted."""
 
 import argparse
+import base64
 from datetime import date, datetime, timedelta, timezone
 import json
 import math
@@ -9,7 +10,8 @@ from pathlib import Path
 import re
 import sys
 from statistics import median, quantiles
-from urllib.parse import urlencode
+from urllib.error import HTTPError
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,7 +42,9 @@ def get_json(url, *, token=None, body=None):
 
 
 def oidc():
-    target = os.environ['ACTIONS_ID_TOKEN_REQUEST_URL'] + '&' + urlencode({'audience': 'research-studio-stock-requests'})
+    endpoint = urlsplit(os.environ['ACTIONS_ID_TOKEN_REQUEST_URL'])
+    query = [(key,value) for key,value in parse_qsl(endpoint.query) if key!='audience']
+    target = urlunsplit(endpoint._replace(query=urlencode([*query,('audience','research-studio-stock-requests')])))
     return get_json(target, token=os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN'])['value']
 
 
@@ -202,7 +206,25 @@ def write_json(path, payload):
 
 def run():
     token=oidc()
-    jobs=get_json(API,token=token)
+    try:
+        jobs=get_json(API,token=token)
+    except HTTPError as error:
+        if error.code==401:
+            def decode(part):
+                return json.loads(base64.urlsafe_b64decode(part+'='*(-len(part)%4)))
+            header,body,_=token.split('.')
+            claims,header=decode(body),decode(header)
+            audience=claims.get('aud')
+            if not isinstance(audience,list):
+                audience=[audience]
+            now=datetime.now(timezone.utc).timestamp()
+            check=dict(algorithm=header.get('alg')=='RS256',issuer=claims.get('iss')=='https://token.actions.githubusercontent.com',
+                       audience='research-studio-stock-requests' in audience,repo=claims.get('repository')=='Floydshot/research-studio',
+                       repo_id=str(claims.get('repository_id'))=='1429576660',ref=claims.get('ref')=='refs/heads/main',
+                       workflow=(claims.get('workflow_ref') or claims.get('job_workflow_ref'))=='Floydshot/research-studio/.github/workflows/daily_update.yml@refs/heads/main',
+                       dispatch=claims.get('event_name')=='workflow_dispatch',clock=claims.get('nbf',now)<=now+30<claims.get('exp',0))
+            print('Cloudflare intake OIDC checks: '+json.dumps(check))
+        raise
     if not jobs:
         print('Cloudflare intake authenticated; no due requests.')
         return False

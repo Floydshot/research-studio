@@ -61,9 +61,11 @@ async function githubRun(request,now=Date.now()) {
   if (parts.length!==3) return null;
   const [header,body,signature]=parts, claims=parse(body), jwt=parse(header);
   const sec=now/1000;
-  if (jwt.alg!=='RS256' || typeof jwt.kid!=='string' || claims.iss!==ISSUER || claims.aud!==AUDIENCE ||
-      claims.repository!==REPO || claims.repository_id!=='1429576660' || claims.ref!=='refs/heads/main' ||
-      claims.workflow_ref!==WORKFLOW || claims.event_name!=='workflow_dispatch' || claims.runner_environment!=='github-hosted' ||
+  const audiences=Array.isArray(claims.aud)?claims.aud:[claims.aud];
+  const workflow=claims.workflow_ref ?? claims.job_workflow_ref;
+  if (jwt.alg!=='RS256' || typeof jwt.kid!=='string' || claims.iss!==ISSUER || !audiences.includes(AUDIENCE) ||
+      claims.repository!==REPO || String(claims.repository_id)!=='1429576660' || claims.ref!=='refs/heads/main' ||
+      workflow!==WORKFLOW || claims.event_name!=='workflow_dispatch' ||
       !/^\d+$/.test(claims.run_id) || !Number.isFinite(claims.exp) || !Number.isFinite(claims.nbf) ||
       claims.exp<=sec || claims.nbf>sec+30) return null;
   if (!keys || now>validUntil || !keys.some(key=>key.kid===jwt.kid)) {
