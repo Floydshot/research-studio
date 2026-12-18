@@ -31,6 +31,7 @@ const mails=[];
 const env={DB:db,GITHUB_REFRESH_TOKEN:'test-token-not-a-real-secret',STOCK_REQUEST_FROM:'sender@example.test',STOCK_REQUEST_TO:'recipient@example.test',STOCK_REQUEST_EMAIL:{async send(mail){mails.push(mail);}}};
 let dispatches=0;
 globalThis.fetch=async (url,options)=>{
+  assert.equal(options.redirect,'manual');
   if(url.endsWith('/.well-known/jwks')) return Response.json({keys:[jwk]});
   assert.match(url,/\/repos\/Floydshot\/research-studio\/actions\/workflows\/daily_update.yml\/dispatches$/);
   assert.deepEqual(JSON.parse(options.body),{ref:'main',inputs:{stock_research:true}});

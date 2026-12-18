@@ -17,7 +17,7 @@ let keys, validUntil = 0;
 async function upstream(url, options = {}) {
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),6000);
-  try {return await fetch(url,{...options,redirect:'error',signal:controller.signal});}
+  try {return await fetch(url,{...options,redirect:'manual',signal:controller.signal});}
   finally {clearTimeout(timer);}
 }
 
