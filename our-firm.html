@@ -63,12 +63,12 @@
     header a { display: block; width: fit-content; }
     main { display: grid; place-items: center; min-height: 0; min-width: 0; container-type: size; }
     .showcase {
-      --frame-ratio: 2.05;
-      --quote-space: clamp(103px, 18cqh, 156px);
+      --frame-ratio: 2.11;
+      --quote-space: clamp(98px, 17.4cqh, 151px);
       display: grid;
       justify-items: center;
       gap: clamp(8px, 1.7cqh, 18px);
-      width: min(100%, 90vw, 1500px, calc((100cqh - var(--quote-space)) * var(--frame-ratio)));
+      width: min(100%, 91vw, 1540px, calc((100cqh - var(--quote-space)) * var(--frame-ratio)));
       margin: 0;
     }
     .film {
@@ -81,45 +81,50 @@
       height: auto;
       aspect-ratio: var(--frame-ratio);
       object-fit: cover;
+      filter: brightness(var(--film-brightness, 1));
       mask-image: radial-gradient(ellipse farthest-side, #000 42%, rgb(0 0 0 / .78) 68%, transparent);
     }
     .film-matte { display: none; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .film.has-matte .film-matte { display: block; }
     .film.has-matte video { opacity: .001; }
-    figcaption { width: 100%; text-align: center; }
+    figcaption { width: 89%; text-align: center; }
     blockquote {
       margin: 0;
-      font: var(--brand-display-weight) clamp(1.2rem, min(4.3vw, 7.5cqh), 3.75rem)/1.12 var(--brand-display-font);
+      color: #e1e9e3;
+      font: 440 clamp(1.2rem, min(4vw, 7.2cqh), 3.5rem)/1.14 var(--brand-display-font);
       letter-spacing: var(--brand-display-tracking);
       text-wrap: pretty;
     }
     .quote-end { white-space: nowrap; }
     .attribution {
       margin-inline-start: .45em;
-      color: rgb(252 253 255 / .84);
-      font: 400 .43em/1 system-ui, sans-serif;
+      color: #c9d8d0;
+      font: 620 .43em/1 var(--brand-display-font);
       letter-spacing: .05em;
     }
-    button {
+    .sound-toggle {
       position: absolute;
-      inset: auto 12px 12px auto;
-      min-height: 36px;
-      padding: 5px 12px;
+      inset: auto 5px 5px auto;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
       border: 0;
-      border-radius: 20px;
-      background: #212d2b;
-      color: var(--paper);
-      font: inherit;
-      font-size: .8125rem;
+      border-radius: 50%;
+      background: transparent;
+      color: #e1e9e3;
       cursor: pointer;
     }
+    .sound-toggle[hidden], .sound-toggle[aria-pressed="false"] .mute-slash { display: none; }
+    .sound-toggle[aria-pressed="true"] .sound-waves { display: none; }
+    .sound-toggle svg { width: 16px; height: 16px; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .55)); }
+    .sound-toggle:hover, .sound-toggle:focus-visible { color: var(--paper); }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-    @media (hover: hover) {
-      .film:not(:hover) button[data-sound="on"]:not(:focus-visible) { opacity: 0; }
-    }
     @media (max-width: 700px) {
-      main { margin-inline: -8px; }
+      main { margin-inline: -10px; }
       .showcase { --frame-ratio: 1.778; width: min(100%, calc((100cqh - var(--quote-space)) * var(--frame-ratio))); }
+      figcaption { width: 93%; }
       blockquote { font-size: clamp(1.25rem, 5.4vw, 2.1rem); text-wrap: balance; }
     }
     @media (max-height: 500px) {
@@ -141,7 +146,13 @@
       <div class="film">
         <video src="/media/our-firm.mp4" width="1280" height="720" aria-label="Our firm" playsinline></video>
         <canvas class="film-matte" aria-hidden="true"></canvas>
-        <button type="button" id="sound" hidden>Play with sound</button>
+        <button type="button" id="sound" class="sound-toggle" aria-label="Mute sound" aria-pressed="false" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H3v6h3l5 4z"/>
+            <path class="sound-waves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>
+            <path class="mute-slash" d="m3 3 18 18"/>
+          </svg>
+        </button>
       </div>
       <figcaption>
         <blockquote>“Improve what you can today. Give good work time to <span class="quote-end">compound.” <span class="attribution">— Kaizen</span></span></blockquote>
@@ -164,14 +175,19 @@
     let lastTime = -1;
 
     function paintFilm() {
-      if (!drawMatte || film.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
-      filmFrame.classList.add('has-matte');
-      try {
-        if (drawMatte()) return;
-      } catch {
-        // The native video remains available if a browser cannot upload the frame.
+      if (film.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+      const ending = Number.isFinite(film.duration) ? Math.max(0, (film.currentTime - film.duration + 1.8) / 1.8) : 0;
+      if (drawMatte) {
+        filmFrame.classList.add('has-matte');
+        try {
+          if (drawMatte(ending)) return;
+        } catch {
+          // The native video remains available if a browser cannot upload the frame.
+          drawMatte = null;
+        }
+        filmFrame.classList.remove('has-matte');
       }
-      filmFrame.classList.remove('has-matte');
+      film.style.setProperty('--film-brightness', String(1 - .09 * ending));
     }
 
     function paintLight(blend = 1) {
@@ -215,10 +231,9 @@
     new ResizeObserver(paintFilm).observe(filmFrame);
 
     function updateSoundButton() {
-      const audible = !film.paused && !film.muted;
       sound.hidden = false;
-      sound.dataset.sound = audible ? 'on' : 'off';
-      sound.textContent = audible ? 'Mute' : 'Play with sound';
+      sound.setAttribute('aria-pressed', String(film.muted));
+      sound.title = film.muted ? 'Unmute' : 'Mute';
     }
 
     async function startWithSound() {
@@ -233,18 +248,16 @@
     }
 
     sound.addEventListener('click', () => {
-      if (film.paused || film.muted) {
+      if (film.paused && !film.ended) {
         startWithSound();
       } else {
-        film.muted = true;
+        film.muted = !film.muted;
         updateSoundButton();
       }
     });
     film.addEventListener('ended', () => {
       paintFilm();
       paintLight();
-      if (film.muted) updateSoundButton();
-      else sound.hidden = true;
     });
     startWithSound();
   </script>
