@@ -365,16 +365,22 @@ def repair_yahoo_dated_close(history: pd.DataFrame, ticker: str, *, history_meta
         reason="Explicitly dated daily close agrees with Yahoo’s date-stamped regular-market quote.",
     )]
 
-# Deutsche Börse's dated Xetra close and three overlapping raw Yahoo closes.
-# Only this one session is eligible; adjusted closes and cash stay untouched.
+# Deutsche Börse raw Xetra closes and three preceding same-basis observations.
 _XETRA_HISTORY = "https://live.deutsche-boerse.com/en/etf/{}/price-history/historical-prices-and-volumes?currency=EUR"
 _XETRA_CLOSES = {
-    "WINC.DE": ("IE000KJPDY61", "ishares-world-equity-high-income-ucits-etf-usd-dist", 4.9325, (5.046, 5.024, 5.017)),
-    "EXSH.DE": ("DE0002635299", "ishares-stoxx-europe-select-dividend-30-ucits-etf-de", 25.38, (25.935, 25.58, 25.65)),
-    "EUNL.DE": ("IE00B4L5Y983", "ishares-core-msci-world-ucits-etf", 124.33, (126.945, 126.635, 126.275)),
-    "SXR8.DE": ("IE00B5BMR087", "ishares-core-s-p-500-ucits-etf-usd-acc", 699.46, (713.34, 713.62, 711.34)),
-    "SXRV.DE": ("IE00B53SZB19", "ishares-nasdaq-100-ucits-etf-usd-acc", 1391.80, (1403.20, 1410.40, 1412.40)),
+    "WINC.DE": ("IE000KJPDY61", "ishares-world-equity-high-income-ucits-etf-usd-dist", {15: (4.9325, (5.046, 5.024, 5.017))}),
+    "EXSH.DE": ("DE0002635299", "ishares-stoxx-europe-select-dividend-30-ucits-etf-de", {15: (25.38, (25.935, 25.58, 25.65))}),
+    "EUNL.DE": ("IE00B4L5Y983", "ishares-core-msci-world-ucits-etf", {
+        15: (124.33, (126.945, 126.635, 126.275)), 16: (124.045, (126.635, 126.275, 124.33)),
+        17: (127.705, (126.275, 124.33, 124.045))}),
+    "SXR8.DE": ("IE00B5BMR087", "ishares-core-s-p-500-ucits-etf-usd-acc", {
+        15: (699.46, (713.34, 713.62, 711.34)), 16: (699.12, (713.62, 711.34, 699.46)),
+        17: (722.78, (711.34, 699.46, 699.12))}),
+    "SXRV.DE": ("IE00B53SZB19", "ishares-nasdaq-100-ucits-etf-usd-acc", {
+        15: (1391.80, (1403.20, 1410.40, 1412.40)), 16: (1393.00, (1410.40, 1412.40, 1391.80)),
+        17: (1461.20, (1412.40, 1391.80, 1393.00))}),
 }
+_XETRA_REFERENCE_DAYS = {15: (10, 11, 14), 16: (11, 14, 15), 17: (14, 15, 16)}
 
 
 def repair_verified_xetra_close(history: pd.DataFrame, ticker: str, *, history_metadata: Mapping,
@@ -388,30 +394,38 @@ def repair_verified_xetra_close(history: pd.DataFrame, ticker: str, *, history_m
             or not {"Close", "Dividends", "Stock Splits"} <= set(history.columns)):
         return history, []
     retrieved = _aware_timestamp(retrieved_at)
-    if retrieved is None or retrieved.astimezone(BERLIN).date() < date(2026, 12, 16):
+    if retrieved is None:
         return history, []
-    isin, slug, value, prior_closes = _XETRA_CLOSES[ticker]
+    isin, slug, observations = _XETRA_CLOSES[ticker]
     local_index = history.index.tz_convert(BERLIN) if history.index.tz is not None else history.index
     sessions = dict(zip(local_index.strftime("%Y-%m-%d"), history.index))
-    target = sessions.get("2026-12-15")
-    if target is None or not pd.isna(history.loc[target, "Close"]):
-        return history, []
-    reference_dates = ("2026-12-10", "2026-12-11", "2026-12-14")
-    for day, close in zip(reference_dates, prior_closes):
-        observed = _finite_number(history.loc[sessions[day], "Close"]) if day in sessions else None
-        if observed is None or not math.isclose(observed, close, rel_tol=1e-7, abs_tol=.00005):
-            return history, []
-    actions = ("Dividends", "Stock Splits", "Capital Gains")
-    if any(_finite_number(history.loc[target, field]) != 0.0 for field in actions if field in history):
-        return history, []
-    corrected = history.copy(deep=True)
-    corrected.loc[target, "Close"] = value
-    return corrected, [dict(
-        version=1, type="observed_close_replacement", provider="Deutsche Börse Xetra",
-        ticker=ticker, isin=isin, currency="EUR", date="2026-12-15", field="Close", original=None,
-        value=value, source_url=_XETRA_HISTORY.format(slug), source_as_of="2026-12-15",
-        applied_at=retrieved_at, evidence_retrieved_on="2026-12-16", verification="official_xetra_close",
-        overlap_checks=[dict(date=day, close=close) for day, close in zip(reference_dates, prior_closes)],
-        price_basis="Official raw Xetra EUR Close; three preceding same-listing Yahoo closes agree",
-        reason="Dated Deutsche Börse closing price fills only the blank Yahoo Xetra session.",
-    )]
+    corrected, records = history, []
+    for day, (value, prior_closes) in observations.items():
+        session = date(2026, 12, day)
+        evidence_date = session + timedelta(days=1)
+        if retrieved.astimezone(BERLIN).date() < evidence_date:
+            continue
+        target = sessions.get(session.isoformat())
+        if target is None or not pd.isna(corrected.loc[target, "Close"]):
+            continue
+        overlap = dict(zip((date(2026, 12, prior).isoformat() for prior in _XETRA_REFERENCE_DAYS[day]), prior_closes))
+        if not all(prior in sessions and math.isclose(_finite_number(corrected.loc[sessions[prior], "Close"]) or 0,
+                                                      close, rel_tol=1e-7, abs_tol=.00005)
+                   for prior, close in overlap.items()):
+            continue
+        actions = ("Dividends", "Stock Splits", "Capital Gains")
+        if any(_finite_number(corrected.loc[target, field]) != 0.0 for field in actions if field in corrected):
+            continue
+        if not records:
+            corrected = history.copy(deep=True)
+        corrected.loc[target, "Close"] = value
+        records.append(dict(
+            version=1, type="observed_close_replacement", provider="Deutsche Börse Xetra",
+            ticker=ticker, isin=isin, currency="EUR", date=session.isoformat(), field="Close", original=None,
+            value=value, source_url=_XETRA_HISTORY.format(slug), source_as_of=session.isoformat(),
+            applied_at=retrieved_at, evidence_retrieved_on=evidence_date.isoformat(), verification="official_xetra_close",
+            overlap_checks=[dict(date=prior, close=close) for prior, close in overlap.items()],
+            price_basis="Official raw Xetra EUR Close; three preceding same-listing prices agree",
+            reason="Dated Deutsche Börse closing price fills only the blank Yahoo Xetra session.",
+        ))
+    return corrected, records

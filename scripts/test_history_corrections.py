@@ -592,5 +592,25 @@ class OfficialXetraCloseTests(unittest.TestCase):
         self.assertEqual(repair(frame, {**metadata, "currency": "USD"})[1], [])
 
 
+    def test_repairs_consecutive_benchmark_gaps_only_after_the_official_close(self):
+        frame = pd.DataFrame(
+            {"Close": [126.945, 126.635, 126.275, float("nan"), float("nan"), float("nan")],
+             "Dividends": 0.0, "Stock Splits": 0.0},
+            index=pd.to_datetime(["2026-12-10", "2026-12-11", "2026-12-14",
+                                  "2026-12-15", "2026-12-16", "2026-12-17"]).tz_localize("Europe/Berlin"),
+        )
+        metadata = dict(symbol="EUNL.DE", exchangeName="GER", fullExchangeName="XETRA",
+                        exchangeTimezoneName="Europe/Berlin", currency="EUR", dataGranularity="1d",
+                        instrumentType="ETF")
+        early, _ = c.repair_verified_xetra_close(
+            frame, "EUNL.DE", history_metadata=metadata, retrieved_at="2026-12-17T08:35:00+01:00")
+        self.assertTrue(pd.isna(early["Close"].iloc[-1]))
+        fixed, records = c.repair_verified_xetra_close(
+            frame, "EUNL.DE", history_metadata=metadata, retrieved_at="2026-12-18T08:35:00+01:00")
+        self.assertEqual(list(fixed["Close"].iloc[-3:]), [124.33, 124.045, 127.705])
+        self.assertEqual(records[-1]["source_as_of"], "2026-12-17")
+        self.assertEqual(records[-1]["isin"], "IE00B4L5Y983")
+
+
 if __name__ == "__main__":
     unittest.main()
