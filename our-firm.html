@@ -8,21 +8,87 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='51' text-anchor='middle' font-size='52'%3E%F0%9F%8C%B3%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="/client/brand.css">
   <style>
-    html { color-scheme: dark; background: var(--treehouse); color: var(--paper); }
+    @font-face {
+      font-family: "Source Serif 4";
+      src: url("/vendor/fonts/source-serif-4.woff2") format("woff2");
+      font-weight: 200 900;
+      font-display: swap;
+    }
+    html {
+      color-scheme: dark;
+      background: var(--treehouse);
+      color: var(--paper);
+      overflow: hidden;
+    }
     body {
+      --edge: clamp(16px, 3.5vh, 42px);
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: clamp(12px, 2vh, 28px);
+      box-sizing: border-box;
+      height: 100vh;
+      height: 100dvh;
       margin: 0;
-      padding: max(var(--vertical), env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
-               var(--vertical) max(var(--gutter), env(safe-area-inset-left));
+      padding: max(var(--edge), env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
+               max(var(--edge), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
       font: 400 1rem/1.4 system-ui, sans-serif;
     }
-    header a { display: inline-block; }
-    main { padding: clamp(24px, 4vh, 60px) 0 clamp(40px, 8vh, 100px); }
+    .ambient {
+      position: fixed;
+      inset: -16%;
+      width: 132%;
+      height: 132%;
+      object-fit: cover;
+      filter: blur(clamp(40px, 7vw, 110px)) saturate(.85);
+      opacity: 0;
+      z-index: -2;
+      pointer-events: none;
+      transition: opacity 850ms ease-out;
+    }
+    .ambient.is-ready { opacity: .76; }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 39%, transparent 12%, rgb(10 17 16 / .30) 100%),
+        linear-gradient(180deg, rgb(10 17 16 / .45), rgb(10 17 16 / .23) 40%, rgb(10 17 16 / .68));
+    }
+    header a { display: block; width: fit-content; }
+    main { display: grid; place-items: center; min-height: 0; min-width: 0; container-type: size; }
+    .showcase {
+      --quote-space: clamp(124px, 21cqh, 184px);
+      display: grid;
+      justify-items: center;
+      gap: clamp(17px, 4cqh, 38px);
+      width: 100%;
+      margin: 0;
+    }
     .film {
       position: relative;
-      width: min(100%, 75vw, 1280px, 125svh);
-      margin: 0 auto;
+      width: min(100%, 75vw, 1280px, calc((100cqh - var(--quote-space)) * 16 / 9));
+      border-radius: 14px;
+      background: rgb(10 17 16 / .55);
+      box-shadow: 0 0 0 1px rgb(255 255 255 / .15), 0 26px 72px rgb(0 0 0 / .32);
     }
-    video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 14px; }
+    video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: inherit; }
+    figcaption { max-width: min(94%, 54rem); text-align: center; }
+    blockquote {
+      margin: 0;
+      font: 400 clamp(1.05rem, min(3.2vw, 5cqh), 2.5rem)/1.22 "Source Serif 4", Georgia, serif;
+      text-wrap: balance;
+    }
+    .attribution {
+      display: block;
+      margin-top: clamp(6px, 1.5cqh, 13px);
+      color: rgb(252 253 255 / .84);
+      font-size: .75rem;
+      letter-spacing: .12em;
+    }
     button {
       position: absolute;
       inset: auto 12px 12px auto;
@@ -41,24 +107,75 @@
       .film:not(:hover) button[data-sound="on"]:not(:focus-visible) { opacity: 0; }
     }
     @media (max-width: 700px) {
-      .film { width: 100%; }
-      video { border-radius: 10px; }
+      .film { width: min(100%, calc((100cqh - var(--quote-space)) * 16 / 9)); border-radius: 10px; }
+    }
+    @media (max-height: 500px) {
+      body { --edge: 12px; }
+      .tree { width: 38px; }
+      .showcase { --quote-space: 85px; gap: clamp(8px, 3cqh, 16px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ambient { transition: none; }
     }
   </style>
 </head>
 <body>
+  <canvas class="ambient" width="64" height="36" aria-hidden="true"></canvas>
   <header>
     <a href="/" aria-label="Treehouse Capital home"><img class="tree" src="/client/tree.svg" width="96" height="88" alt=""></a>
   </header>
   <main>
-    <div class="film">
-      <video src="/media/our-firm.mp4" width="1280" height="720" aria-label="Our firm" playsinline></video>
-      <button type="button" id="sound" hidden>Play with sound</button>
-    </div>
+    <figure class="showcase">
+      <div class="film">
+        <video src="/media/our-firm.mp4" width="1280" height="720" aria-label="Our firm" playsinline></video>
+        <button type="button" id="sound" hidden>Play with sound</button>
+      </div>
+      <figcaption>
+        <blockquote>“Improve what you can today. Give good work time to compound.”</blockquote>
+        <span class="attribution">— Kaizen</span>
+      </figcaption>
+    </figure>
   </main>
   <script>
     const film = document.querySelector('video');
     const sound = document.getElementById('sound');
+    const ambient = document.querySelector('.ambient');
+    const light = ambient.getContext('2d', {alpha: false});
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const hasVideoFrames = typeof film.requestVideoFrameCallback === 'function';
+    let pendingFrame = null;
+    let lastTime = -1;
+
+    function paintLight(blend = 1) {
+      if (!light || film.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+      light.globalAlpha = blend;
+      light.drawImage(film, 0, 0, ambient.width, ambient.height);
+      ambient.classList.add('is-ready');
+      lastTime = film.currentTime;
+    }
+
+    function followFilm() {
+      if (!light || reducedMotion.matches || pendingFrame !== null || film.paused || film.ended) return;
+      const onFrame = () => {
+        pendingFrame = null;
+        if (film.currentTime - lastTime >= 1 / 28) paintLight(.25);
+        followFilm();
+      };
+      pendingFrame = hasVideoFrames ? film.requestVideoFrameCallback(onFrame) : requestAnimationFrame(onFrame);
+    }
+
+    film.addEventListener('loadeddata', () => paintLight());
+    film.addEventListener('playing', () => {
+      paintLight();
+      followFilm();
+    });
+    film.addEventListener('pause', () => {
+      if (pendingFrame === null) return;
+      if (hasVideoFrames) film.cancelVideoFrameCallback(pendingFrame);
+      else cancelAnimationFrame(pendingFrame);
+      pendingFrame = null;
+    });
+    reducedMotion.addEventListener('change', followFilm);
 
     function updateSoundButton() {
       const audible = !film.paused && !film.muted;
@@ -87,6 +204,7 @@
       }
     });
     film.addEventListener('ended', () => {
+      paintLight();
       if (film.muted) updateSoundButton();
       else sound.hidden = true;
     });
