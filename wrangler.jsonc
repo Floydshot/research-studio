@@ -3,6 +3,11 @@
   "main": "dist/worker.mjs",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/media/our-firm.mp4"]
+  },
   "triggers": {
     "crons": ["*/5 5-7 * * MON-FRI", "15-40/5 8 * * MON-FRI"]
   },

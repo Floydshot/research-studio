@@ -52,8 +52,11 @@
       text-wrap: pretty;
     }
 
-    footer { display: flex; justify-content: flex-end; align-self: end; }
-    .play {
+    footer { display: flex; justify-content: flex-end; align-self: end; gap: clamp(16px, 2.4vw, 36px); }
+    .footer-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
       min-width: 48px;
       min-height: 48px;
       padding: 0;
@@ -61,11 +64,11 @@
       background: transparent;
       color: inherit;
       font: inherit;
-      font-size: 1.375rem;
-      text-align: right;
+      font-size: 1.125rem;
+      text-decoration: none;
       cursor: pointer;
     }
-    .play:hover, footer:has(.projects:popover-open) .play { color: var(--accent); }
+    .footer-link:hover, footer:has(.projects:popover-open) .play { color: var(--accent); }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
     .projects {
@@ -146,7 +149,8 @@
     <p class="intro" lang="en">Treehouse Capital is an investment management firm that employs mathematical and statistical methods in the design and execution of its investment programs.</p>
   </main>
   <footer>
-    <button class="play" type="button" popovertarget="landing-projects">members</button>
+    <a class="footer-link" href="/our-firm">our firm</a>
+    <button class="footer-link play" type="button" popovertarget="landing-projects">members</button>
     <nav id="landing-projects" class="projects" popover="auto" aria-label="Projekt auswählen">
       <button class="popup-close" type="button" aria-label="Schließen" popovertarget="landing-projects" popovertargetaction="hide">×</button>
       <ul>
