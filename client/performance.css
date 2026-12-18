@@ -657,7 +657,13 @@ button.performance-rating { border: 0; cursor: pointer; }
     align-items: center;
     gap: 3px 6px;
   }
-  .shopping-card-quote .shopping-recommendation { grid-column: 1; justify-self: start; text-align: left; }
+  .shopping-card-quote .shopping-recommendation {
+    grid-column: 1;
+    justify-self: start;
+    text-align: left;
+    position: relative;
+    inset-block-start: 3px;
+  }
   .shopping-card-quote .stock-price { grid-column: 2; grid-row: 1; }
   .shopping-card-quote .stock-stale-status {
     position: static;
