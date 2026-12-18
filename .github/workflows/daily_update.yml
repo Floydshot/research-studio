@@ -1,5 +1,5 @@
 name: Update stocks and deploy dashboard
-run-name: ${{ inputs.scheduler_day != '' && inputs.request_id != '' && format('refresh-{0}-{1}', inputs.scheduler_day, inputs.request_id) || ((inputs.quotes_only == true || (github.event_name == 'schedule' && github.event.schedule != '30 5,6 * * 1-5')) && 'Research Studio intraday quotes') || format('Research Studio {0}', github.event_name) }}
+run-name: ${{ inputs.scheduler_day != '' && inputs.request_id != '' && format('refresh-{0}-{1}', inputs.scheduler_day, inputs.request_id) || (inputs.stock_research == true && 'Research Studio stock research') || ((inputs.quotes_only == true || (github.event_name == 'schedule' && github.event.schedule != '30 5,6 * * 1-5')) && 'Research Studio intraday quotes') || format('Research Studio {0}', github.event_name) }}
 
 on:
   schedule:
@@ -14,6 +14,10 @@ on:
       timezone: Europe/Berlin
   workflow_dispatch:
     inputs:
+      stock_research:
+        description: Process new stock requests from Cloudflare
+        type: boolean
+        default: false
       quotes_only:
         description: Fetch regular-session quotes only
         type: boolean
@@ -43,6 +47,9 @@ on:
       - requirements.txt
       - scripts/refresh_due.py
       - scripts/refresh_intraday.py
+      - scripts/research_stock_requests.py
+      - stock_research_metrics.py
+      - stock_research_catalog.json
       - scripts/refresh-benchmarks.py
       - purchase-timing/benchmarks.json
       - .github/workflows/daily_update.yml
@@ -61,12 +68,14 @@ jobs:
   update-and-stage:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     env:
+      STOCK_RESEARCH: ${{ inputs.stock_research == true }}
       QUOTES_ONLY: ${{ inputs.quotes_only == true || (github.event_name == 'schedule' && github.event.schedule != '30 5,6 * * 1-5') }}
     outputs:
       artifact_name: ${{ steps.pages-name.outputs.artifact_name }}
       publish: ${{ steps.quotes.outputs.publish }}
+      research_report: ${{ steps.research.outputs.publish }}
       market_data_outcome: ${{ steps.market-data.outcome }}
     steps:
       - name: Check out main
@@ -77,7 +86,7 @@ jobs:
 
       - name: Decide whether market data is due
         id: refresh-plan
-        if: env.QUOTES_ONLY != 'true'
+        if: env.QUOTES_ONLY != 'true' && env.STOCK_RESEARCH != 'true'
         env:
           EVENT_NAME: ${{ github.event_name }}
           SCHEDULER_DAY: ${{ inputs.scheduler_day }}
@@ -85,15 +94,32 @@ jobs:
         run: python3 scripts/refresh_due.py --data data.json --event-name "$EVENT_NAME" --scheduler-day "$SCHEDULER_DAY" --request-id "$REQUEST_ID"
 
       - name: Set up Python 3.11
-        if: steps.refresh-plan.outputs.refresh == 'true' || env.QUOTES_ONLY == 'true'
+        if: steps.refresh-plan.outputs.refresh == 'true' || env.QUOTES_ONLY == 'true' || env.STOCK_RESEARCH == 'true'
         uses: actions/setup-python@v7
         with:
           python-version: '3.11'
           cache: pip
 
       - name: Install dependencies
-        if: steps.refresh-plan.outputs.refresh == 'true' || env.QUOTES_ONLY == 'true'
+        if: steps.refresh-plan.outputs.refresh == 'true' || env.QUOTES_ONLY == 'true' || env.STOCK_RESEARCH == 'true'
         run: python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Validate and research queued securities
+        id: research
+        if: env.STOCK_RESEARCH == 'true'
+        run: python scripts/research_stock_requests.py
+
+      - name: Commit verified additions
+        if: steps.research.outputs.publish == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -- stock_research_catalog.json data.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: publish verified stock requests'
+          git push origin HEAD:main
 
       - name: Verify refresh logic
         if: steps.refresh-plan.outputs.refresh == 'true'
@@ -131,9 +157,11 @@ jobs:
       # A GITHUB_TOKEN commit does not trigger a branch-based Pages build.
       # Deploy the updated files explicitly in this same workflow instead.
       - name: Configure GitHub Pages
+        if: env.STOCK_RESEARCH != 'true' || steps.research.outputs.publish == 'true'
         uses: actions/configure-pages@v5
 
       - name: Stage public redirect and market data
+        if: env.STOCK_RESEARCH != 'true' || steps.research.outputs.publish == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -158,6 +186,7 @@ jobs:
 
       - name: Apply intraday quotes or carry forward the latest public snapshot
         id: quotes
+        if: env.STOCK_RESEARCH != 'true' || steps.research.outputs.publish == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -201,6 +230,14 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           artifact_name: ${{ needs.update-and-stage.outputs.artifact_name }}
+
+      - name: Check stock research publication
+        if: needs.update-and-stage.outputs.research_report == 'true'
+        uses: actions/checkout@v7
+
+      - name: Confirm stock responses in the live catalog
+        if: needs.update-and-stage.outputs.research_report == 'true'
+        run: python3 scripts/research_stock_requests.py --confirm
 
       - name: Report incomplete refresh
         if: needs.update-and-stage.outputs.market_data_outcome == 'failure'

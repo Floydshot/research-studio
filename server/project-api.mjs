@@ -1,6 +1,7 @@
 import purchaseTools from '../client/purchase-trades.js';
 import normalizeScenario from '../client/scenario-validation.js';
 import { handleStockRequests } from './stock-requests.mjs';
+import { handleStockResearch } from './stock-research.mjs';
 import { readResendKey } from './stock-request-mail.mjs';
 
 /**
@@ -610,13 +611,14 @@ export async function handleProjectApi(request, env, context) {
       if (request.method !== 'GET') throw new ApiError(405, 'Diese Methode ist nicht erlaubt.', { Allow: 'GET' });
       return json({ projects: PROJECT_CATALOG });
     }
+    if (pathname === '/api/projects/stock-research') return await handleStockResearch(request, env);
     const stockRequestRoute = /^\/api\/projects\/(open|floyd|ts)\/stock-requests$/.exec(pathname);
     if (stockRequestRoute) {
       const project = stockRequestRoute[1];
       if (request.method !== 'POST') throw new ApiError(405, 'Diese Methode ist nicht erlaubt.', { Allow: 'POST' });
       assertSameOrigin(request);
       if (project !== 'open') { await ensureSchema(env.DB); await requireSession(request, env, project); }
-      return await handleStockRequests(request, env, { project });
+      return await handleStockRequests(request, env, { project, context });
     }
     if (pathname === '/api/projects/login') {
       if (request.method !== 'POST') throw new ApiError(405, 'Diese Methode ist nicht erlaubt.', { Allow: 'POST' });

@@ -12,6 +12,8 @@
  * acceptance, not inbox delivery. Never retry an uncertain send automatically.
  */
 
+import {queueStockResearch, dispatchStockResearch} from './stock-research.mjs';
+
 const MAX_BODY_BYTES = 2048;
 const MAX_PER_IP_DAY = 5;
 const MAX_GLOBAL_DAY = 30;
@@ -140,7 +142,7 @@ async function sendOnce(db, env, row) {
 }
 
 /** Private-route authentication is performed by project-api before this call. */
-export async function handleStockRequests(request, env, { project }) {
+export async function handleStockRequests(request, env, { project, context }) {
   try {
     if (!Object.prototype.hasOwnProperty.call(PROJECTS, project)) throw new RequestError(404, 'Projekt nicht gefunden.');
     if (request.method !== 'POST') throw new RequestError(405, 'Diese Methode ist nicht erlaubt.', { Allow: 'POST' });
@@ -175,6 +177,12 @@ export async function handleStockRequests(request, env, { project }) {
     if (!sameRequest(row, project, input)) throw new RequestError(409, 'Bitte eine neue Anfrage öffnen.');
     const isNew = row.admission_token === admission;
     if (isNew && !row.duplicate_of) {
+      if (project!=='open' && context?.waitUntil) {
+        const queued=await queueStockResearch(env.DB,row.id).catch(error=>{
+          console.error('stock-research-queue',error.name);return false;
+        });
+        if (queued) context.waitUntil(dispatchStockResearch(env).catch(()=>false));
+      }
       await sendOnce(env.DB, env, row);
       row = await env.DB.prepare('SELECT * FROM stock_requests WHERE id=?').bind(input.requestId).first();
     }

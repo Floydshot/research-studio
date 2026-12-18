@@ -1627,6 +1627,13 @@
       if(!recent(stock.as_of)||typeof stock.currency!=='string'||!stock.currency.trim()||
         !['current_pe','forward_pe','price','currency'].every(fresh)||
         ['current_pe','forward_pe','price'].some(field=>positive(stock[field])===null))return unavailable();
+      if(stock.research_rule){
+        const rule=stock.research_rule, ceiling=positive(rule.maximum_pe), forward=positive(rule.maximum_forward_pe);
+        const reference=stock.field_metadata?.hist_pe;
+        if(rule.currency!==stock.currency||reference?.currency!==stock.currency||reference?.comparable_to_current!==true||
+          !(reference.sample_count>=3)||ceiling===null||forward===null||forward!==stock.hist_pe||ceiling>forward)return unavailable();
+        return result(stock.current_pe<=ceiling&&stock.forward_pe<=forward?'buy':'watch','Persönlicher Indikator');
+      }
       if(personal){
         const indicator=stock.buy_indicator,keys=['current_pe','forward_pe','sma200','rsi14'];
         if(!['TSM','GS','JPM','MS','AFL'].includes(stock.ticker)||!indicator||indicator.version!==1||!['eligible','watch'].includes(indicator.status)||

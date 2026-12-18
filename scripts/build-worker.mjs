@@ -85,7 +85,7 @@ assets['/purchase-history/markets.js'] = {
   type:'text/javascript; charset=utf-8',
   body:'window.PurchaseHistoryMarkets = Object.freeze('+safeJSON(chartCurrencies)+');'
 };
-const api="import {handleProjectApi} from '../server/project-api.mjs';\nimport {withStockRequestMailer} from '../server/stock-request-mail.mjs';\nimport {runRefreshScheduler} from '../server/refresh-scheduler.mjs';\nexport {ProjectPasswordVerifier} from '../server/password-verifier.mjs';\n";
+const api="import {handleProjectApi} from '../server/project-api.mjs';\nimport {withStockRequestMailer} from '../server/stock-request-mail.mjs';\nimport {runRefreshScheduler} from '../server/refresh-scheduler.mjs';\nimport {retryStockResearch} from '../server/stock-research.mjs';\nexport {ProjectPasswordVerifier} from '../server/password-verifier.mjs';\n";
 const firmVideoPaths=['/media/our-firm.mp4','/media/our-firm-portrait.mp4','/media/our-firm-mobile-wide.mp4'];
 const firmVideoSizes=Object.fromEntries(await Promise.all(firmVideoPaths.map(async path=>[
   path,(await stat(root+'public'+path)).size
@@ -96,15 +96,16 @@ const code=api+"\nimport {serveFirmVideo} from '../server/firm-video.mjs';\n"
 async function stockMailConfigured(env){const get=async name=>{try{const regional=env['SECRET_'+name],value=regional!==undefined?regional&&typeof regional.get==='function'?await regional.get():null:env[name];return typeof value==='string'&&value.trim()?value:null;}catch(_){return null;}};const[from,to]=await Promise.all([get('STOCK_REQUEST_FROM'),get('STOCK_REQUEST_TO')]);if(!from||from.length>320||/[\r\n]/.test(from)||!to||!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(to))return false;if(typeof env.STOCK_REQUEST_EMAIL?.send==='function')return true;const key=await get('RESEND_API_KEY');return !!key&&key.trim().length>=20&&!/[\r\n]/.test(key);}
 function publicHeaders(type,cache='no-cache',embeddable=false) {return {'Content-Type':type,'Cache-Control':cache,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; font-src 'self'; frame-ancestors "+(embeddable?"'self'":"'none'")+"; base-uri 'none'; form-action 'self'"};}
 export default {
- async scheduled(controller,env) {
+ async scheduled(controller,env,context) {
+  context.waitUntil(retryStockResearch(controller,env).catch(error=>console.error('stock-research-cron',error.name)));
   const outcome=await runRefreshScheduler(controller,env);
   console.log('market-refresh-scheduler',JSON.stringify(outcome));
   if(outcome.outcome==='attempts_exhausted')throw new Error('Daily market refresh was not published after three attempts');
  },
- async fetch(request,env) {
+ async fetch(request,env,context) {
   const url=new URL(request.url);
   try {
-   if(url.pathname.startsWith('/api/'))return await handleProjectApi(request,withStockRequestMailer(env))||new Response('Nicht gefunden',{status:404});
+   if(url.pathname.startsWith('/api/'))return await handleProjectApi(request,withStockRequestMailer(env),context)||new Response('Nicht gefunden',{status:404});
    if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Methode nicht erlaubt',{status:405,headers:{Allow:'GET, HEAD'}});
    if(Object.hasOwn(FIRM_VIDEO_SIZES,url.pathname))return await serveFirmVideo(request,env.ASSETS,FIRM_VIDEO_SIZES[url.pathname]);
    if(url.pathname==='/client/fx-history-ecb.xml') {

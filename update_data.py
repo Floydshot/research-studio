@@ -38,6 +38,7 @@ from urllib.request import Request, urlopen
 from urllib.parse import quote, urljoin, urlparse
 from zoneinfo import ZoneInfo
 from refresh_repair import repair_incomplete_stocks
+from stock_research_metrics import recover_from_sec
 from history_corrections import (
     apply_history_corrections, repair_yahoo_dated_close, repair_verified_xetra_close, repair_yahoo_previous_close, yahoo_previous_close_gap,
 )
@@ -7024,7 +7025,17 @@ RESERVE_REFERENCES.extend([{'name': 'NN Group',
            'mime_type': 'image/png',
            'data_uri': 'data:image/png;base64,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'},
   'research_verified_at': '2026-12-15'}])
+_RESEARCH_CATALOG = Path(__file__).resolve().with_name('stock_research_catalog.json')
+if _RESEARCH_CATALOG.is_file():
+    _known = {stock['ticker'] for portfolio in PORTFOLIOS for stock in portfolio['stocks']}
+    _known.update(stock['ticker'] for stock in RESERVE_REFERENCES)
+    for _reference in json.loads(_RESEARCH_CATALOG.read_text(encoding='utf-8')):
+        if _reference['ticker'] not in _known:
+            RESERVE_REFERENCES.append(_reference)
+            _known.add(_reference['ticker'])
+
 RESERVE_TICKERS = frozenset(reference['ticker'] for reference in RESERVE_REFERENCES)
+RESEARCH_FILERS = {ref['ticker']:ref['sec_cik'] for ref in RESERVE_REFERENCES if ref.get('research_rule') and type(ref.get('sec_cik')) is int}
 
 
 def apply_classic_annual_roe(stock: dict[str, Any], previous: dict[str, Any]) -> None:
@@ -9467,6 +9478,11 @@ def fetch_ticker(ticker: str, timeout: float = 45.0, attempts: int = 2, *,
             worker.kill()
             worker.join(timeout=1)
         parent_pipe.close()
+    if ticker in RESEARCH_FILERS and result.get('info'):
+        try:
+            result['research_metrics'] = recover_from_sec(RESEARCH_FILERS[ticker],result['info'])
+        except (OSError,ValueError,TypeError,KeyError) as error:
+            result['warnings'].append(f'SEC-Rekonstruktion: {type(error).__name__}')
     return result
 
 
@@ -9823,6 +9839,13 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
     else:
         stock["as_of"] = None
     apply_researched_metrics(stock, previous, payload, iso_now())
+    if stock.get('research_rule') and stock.get('currency')=='USD':
+        for field, measured in (payload.get('research_metrics') or {}).items():
+            if field in ('current_pe','roe') and stock['field_sources'][field]!='live' and finite_number(measured.get('value')) is not None:
+                stock[field]=round(measured['value'],6)
+                stock['field_sources'][field]='live'
+                stock['field_updated_at'][field]=measured['retrieved_at']
+                stock.setdefault('field_metadata',{})[field]=measured
     if technicals.get("price_corrections"):
         for field in ("sma200", "rsi14"):
             if stock["field_sources"].get(field) == "live":
@@ -9949,6 +9972,8 @@ def required_refresh_fields(stock: dict[str, Any], portfolio_id: str) -> list[st
     else:
         fields = ["current_pe", "forward_pe", "price", "sma200", "rsi14", "currency",
                   *(["ps_ratio"] if portfolio_id == "tech" else ["div_yield", "roe"])]
+    if stock.get("research_rule"):
+        fields.append("ps_ratio")
     static = static_refresh_fields(stock, portfolio_id)
     return [*[field for field in fields if field not in static], "returns", "dividend_growth", *(["price_returns"] if portfolio_id == "universe" else [])]
 
