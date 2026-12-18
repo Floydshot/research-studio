@@ -18,16 +18,16 @@ const fragmentSource = `
   void main() {
     vec3 pixel = texture2D(frame, (uv - 0.5) * crop + 0.5).rgb;
     vec2 sides = abs(uv * 2.0 - 1.0);
-    float edge = smoothstep(0.39, 1.09, length(sides * vec2(0.94, 0.83)));
-    float boundary = 1.0 - smoothstep(0.79, 1.0, max(sides.x, sides.y));
+    float edge = smoothstep(0.57, 1.14, length(sides * vec2(0.94, 0.83)));
+    float boundary = 1.0 - smoothstep(0.80, 1.0, max(sides.x, sides.y));
     float light = dot(pixel, vec3(0.2126, 0.7152, 0.0722));
     // Let the light, warm paper recede faster than the saturated leaves and water.
     float paper = smoothstep(0.40, 0.72, light)
       * smoothstep(0.01, 0.135, pixel.r - pixel.b)
       * smoothstep(-0.02, 0.07, pixel.r - pixel.g);
-    float alpha = boundary * (1.0 - 0.76 * edge) * (1.0 - paper * (0.25 + 0.56 * edge));
-    vec3 green = vec3(0.286, 0.353, 0.345) * (0.72 + 0.52 * light);
-    vec3 colour = mix(pixel, green, 0.04 + 0.32 * edge + 0.31 * paper);
+    float alpha = boundary * (1.0 - 0.53 * edge) * (1.0 - paper * (0.07 + 0.59 * edge));
+    vec3 paperTone = mix(vec3(0.70, 0.66, 0.59), vec3(0.93, 0.88, 0.79), (uv.x + uv.y) * 0.5);
+    vec3 colour = mix(pixel, paperTone, 0.33 * edge * paper);
     colour *= 1.0 - 0.16 * smoothstep(0.0, 1.0, ending) * smoothstep(0.44, 0.80, light);
     gl_FragColor = vec4(colour, alpha);
   }
