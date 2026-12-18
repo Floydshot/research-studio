@@ -6,7 +6,7 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/media/our-firm.mp4"]
+    "run_worker_first": ["/media/our-firm.mp4", "/media/our-firm-portrait.mp4", "/media/our-firm-mobile-wide.mp4"]
   },
   "triggers": {
     "crons": ["*/5 5-7 * * MON-FRI", "15-40/5 8 * * MON-FRI"]

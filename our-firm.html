@@ -148,7 +148,7 @@
   <main>
     <figure class="showcase">
       <div class="film">
-        <video src="/media/our-firm.mp4?v=slower-opening" width="1280" height="720" data-hold-after="12.5" aria-label="Our firm" playsinline></video>
+        <video poster="/media/our-firm-poster.jpg" width="1280" height="720" data-hold-after="12.5" aria-label="Our firm" preload="metadata" playsinline></video>
         <canvas class="film-matte" aria-hidden="true"></canvas>
         <button type="button" id="sound" class="sound-toggle" aria-label="Mute sound" aria-pressed="false" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -163,22 +163,27 @@
       </figcaption>
     </figure>
   </main>
-  <script type="module">
-    import {createFilmMatte} from '/client/firm-matte.js?v=portrait-crop';
-
+  <script>
     const film = document.querySelector('video');
     const filmFrame = film.parentElement;
     const matte = document.querySelector('.film-matte');
-    let drawMatte = createFilmMatte(matte, film);
     const sound = document.getElementById('sound');
     const ambient = document.querySelector('.ambient');
     const light = ambient.getContext('2d', {alpha: false});
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const portrait = matchMedia('(max-width: 700px) and (orientation: portrait)');
+    const compact = matchMedia('(max-width: 700px), (max-width: 1000px) and (pointer: coarse)');
+    const desktopSource = '/media/our-firm.mp4?v=slower-opening';
     const hasVideoFrames = typeof film.requestVideoFrameCallback === 'function';
     const holdAfter = Number(film.dataset.holdAfter);
     let pendingFrame = null;
     let lastTime = -1;
     let pictureHeld = false;
+    let activeSource = '';
+    let sourceVersion = 0;
+    let playAttempt = 0;
+    let drawMatte = null;
+    let matteRequested = false;
 
     function paintFilm() {
       if (film.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
@@ -190,7 +195,7 @@
       const focus = .5 - .17 * cropProgress * cropProgress * (3 - 2 * cropProgress);
       filmFrame.style.setProperty('--unfold', String(unfold));
       film.style.objectPosition = `${focus * 100}% center`;
-      if (drawMatte) {
+      if (activeSource === desktopSource && drawMatte) {
         filmFrame.classList.add('has-matte');
         try {
           if (drawMatte(ending, focus)) return;
@@ -237,6 +242,7 @@
       paintLight();
     });
     film.addEventListener('playing', () => {
+      updateSoundButton();
       refreshPicture();
     });
     film.addEventListener('seeked', () => {
@@ -244,6 +250,7 @@
       refreshPicture();
     });
     film.addEventListener('pause', () => {
+      updateSoundButton();
       if (pendingFrame === null) return;
       if (hasVideoFrames) film.cancelVideoFrameCallback(pendingFrame);
       else cancelAnimationFrame(pendingFrame);
@@ -258,30 +265,74 @@
     function updateSoundButton() {
       sound.hidden = false;
       sound.setAttribute('aria-pressed', String(film.muted));
-      sound.title = film.muted ? 'Unmute' : 'Mute';
+      const needsPlay = film.paused && !film.ended;
+      sound.setAttribute('aria-label', needsPlay ? 'Play video with sound' : 'Mute sound');
+      sound.title = needsPlay ? 'Play with sound' : film.muted ? 'Unmute' : 'Mute';
     }
 
-    async function startWithSound() {
-      film.muted = false;
+    async function startFilm(muted = false) {
+      const attempt = ++playAttempt;
+      film.muted = muted;
+      updateSoundButton();
       try {
         await film.play();
-      } catch {
-        film.muted = true;
-        try { await film.play(); } catch { /* Playback is available through the sound button. */ }
+      } catch (error) {
+        if (attempt !== playAttempt) return;
+        if (!muted && error.name === 'NotAllowedError') {
+          film.muted = true;
+          try { await film.play(); } catch { /* A tap on the speaker can start playback. */ }
+        }
       }
-      updateSoundButton();
+      if (attempt === playAttempt) updateSoundButton();
+    }
+
+    function selectFilm() {
+      const source = portrait.matches ? '/media/our-firm-portrait.mp4' :
+        compact.matches ? '/media/our-firm-mobile-wide.mp4' : desktopSource;
+      if (source === activeSource) return;
+      const firstLoad = !activeSource;
+      const position = film.currentTime;
+      const resume = !film.paused && !film.ended;
+      const muted = film.muted;
+      const version = ++sourceVersion;
+      playAttempt++;
+      activeSource = source;
+      pictureHeld = false;
+      filmFrame.classList.remove('has-matte');
+
+      if (!firstLoad) {
+        film.addEventListener('loadedmetadata', () => {
+          if (version !== sourceVersion) return;
+          if (position > 0) film.currentTime = Math.min(position, film.duration);
+          if (resume) startFilm(muted);
+        }, {once: true});
+      }
+      film.src = source;
+      if (firstLoad) startFilm();
+
+      if (source === desktopSource && !matteRequested) {
+        matteRequested = true;
+        import('/client/firm-matte.js?v=portrait-crop').then(({createFilmMatte}) => {
+          drawMatte = createFilmMatte(matte, film);
+          paintFilm();
+        }).catch(() => { /* Keep the native player if the visual effect cannot load. */ });
+      }
     }
 
     sound.addEventListener('click', () => {
       if (film.paused && !film.ended) {
-        startWithSound();
+        if (film.error) film.load();
+        startFilm();
       } else {
         film.muted = !film.muted;
         updateSoundButton();
       }
     });
     film.addEventListener('ended', refreshPicture);
-    startWithSound();
+    film.addEventListener('error', updateSoundButton);
+    portrait.addEventListener('change', selectFilm);
+    compact.addEventListener('change', selectFilm);
+    selectFilm();
   </script>
 </body>
 </html>

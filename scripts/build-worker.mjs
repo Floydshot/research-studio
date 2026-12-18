@@ -86,10 +86,12 @@ assets['/purchase-history/markets.js'] = {
   body:'window.PurchaseHistoryMarkets = Object.freeze('+safeJSON(chartCurrencies)+');'
 };
 const api="import {handleProjectApi} from '../server/project-api.mjs';\nimport {withStockRequestMailer} from '../server/stock-request-mail.mjs';\nimport {runRefreshScheduler} from '../server/refresh-scheduler.mjs';\nexport {ProjectPasswordVerifier} from '../server/password-verifier.mjs';\n";
-const firmVideoPath='/media/our-firm.mp4';
-const firmVideoBytes=(await stat(root+'public'+firmVideoPath)).size;
+const firmVideoPaths=['/media/our-firm.mp4','/media/our-firm-portrait.mp4','/media/our-firm-mobile-wide.mp4'];
+const firmVideoSizes=Object.fromEntries(await Promise.all(firmVideoPaths.map(async path=>[
+  path,(await stat(root+'public'+path)).size
+])));
 const code=api+"\nimport {serveFirmVideo} from '../server/firm-video.mjs';\n"
-  +'const FIRM_VIDEO_PATH='+JSON.stringify(firmVideoPath)+';\nconst FIRM_VIDEO_BYTES='+firmVideoBytes+';\n'
+  +'const FIRM_VIDEO_SIZES='+JSON.stringify(firmVideoSizes)+';\n'
   +'const PUBLIC_ASSETS='+JSON.stringify(assets)+';\n'+String.raw`
 async function stockMailConfigured(env){const get=async name=>{try{const regional=env['SECRET_'+name],value=regional!==undefined?regional&&typeof regional.get==='function'?await regional.get():null:env[name];return typeof value==='string'&&value.trim()?value:null;}catch(_){return null;}};const[from,to]=await Promise.all([get('STOCK_REQUEST_FROM'),get('STOCK_REQUEST_TO')]);if(!from||from.length>320||/[\r\n]/.test(from)||!to||!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(to))return false;if(typeof env.STOCK_REQUEST_EMAIL?.send==='function')return true;const key=await get('RESEND_API_KEY');return !!key&&key.trim().length>=20&&!/[\r\n]/.test(key);}
 function publicHeaders(type,cache='no-cache',embeddable=false) {return {'Content-Type':type,'Cache-Control':cache,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; font-src 'self'; frame-ancestors "+(embeddable?"'self'":"'none'")+"; base-uri 'none'; form-action 'self'"};}
@@ -104,7 +106,7 @@ export default {
   try {
    if(url.pathname.startsWith('/api/'))return await handleProjectApi(request,withStockRequestMailer(env))||new Response('Nicht gefunden',{status:404});
    if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Methode nicht erlaubt',{status:405,headers:{Allow:'GET, HEAD'}});
-   if(url.pathname===FIRM_VIDEO_PATH)return await serveFirmVideo(request,env.ASSETS,FIRM_VIDEO_BYTES);
+   if(Object.hasOwn(FIRM_VIDEO_SIZES,url.pathname))return await serveFirmVideo(request,env.ASSETS,FIRM_VIDEO_SIZES[url.pathname]);
    if(url.pathname==='/client/fx-history-ecb.xml') {
     const file=url.searchParams.has('full')?'eurofxref-hist.xml':'eurofxref-hist-90d.xml';
     const upstream=await fetch('https://www.ecb.europa.eu/stats/eurofxref/'+file,{cf:{cacheTtl:3600}});
