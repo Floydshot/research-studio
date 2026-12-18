@@ -21,18 +21,18 @@
       overflow: hidden;
     }
     body {
-      --edge: clamp(16px, 3.5vh, 42px);
+      --bottom-edge: clamp(12px, 2.4vh, 32px);
       position: relative;
       isolation: isolate;
       display: grid;
       grid-template-rows: auto minmax(0, 1fr);
-      gap: clamp(12px, 2vh, 28px);
+      gap: clamp(8px, 1.4vh, 16px);
       box-sizing: border-box;
       height: 100vh;
       height: 100dvh;
       margin: 0;
-      padding: max(var(--edge), env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
-               max(var(--edge), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+      padding: max(var(--vertical), env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
+               max(var(--bottom-edge), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
       font: 400 1rem/1.4 system-ui, sans-serif;
     }
     .ambient {
@@ -61,33 +61,42 @@
     header a { display: block; width: fit-content; }
     main { display: grid; place-items: center; min-height: 0; min-width: 0; container-type: size; }
     .showcase {
-      --quote-space: clamp(124px, 21cqh, 184px);
+      --frame-ratio: 2.05;
+      --quote-space: clamp(103px, 18cqh, 156px);
       display: grid;
       justify-items: center;
-      gap: clamp(17px, 4cqh, 38px);
-      width: 100%;
+      gap: clamp(8px, 1.7cqh, 18px);
+      width: min(100%, 90vw, 1500px, calc((100cqh - var(--quote-space)) * var(--frame-ratio)));
       margin: 0;
     }
     .film {
       position: relative;
-      width: min(100%, 75vw, 1280px, calc((100cqh - var(--quote-space)) * 16 / 9));
-      border-radius: 14px;
-      background: rgb(10 17 16 / .55);
-      box-shadow: 0 0 0 1px rgb(255 255 255 / .15), 0 26px 72px rgb(0 0 0 / .32);
+      width: 100%;
+      border-radius: 12px;
     }
-    video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: inherit; }
-    figcaption { max-width: min(94%, 54rem); text-align: center; }
+    video {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: var(--frame-ratio);
+      object-fit: cover;
+      border-radius: inherit;
+      mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent),
+                  linear-gradient(180deg, transparent, #000 3%, #000 96%, transparent);
+      mask-composite: intersect;
+    }
+    figcaption { width: 100%; text-align: center; }
     blockquote {
       margin: 0;
-      font: 400 clamp(1.05rem, min(3.2vw, 5cqh), 2.5rem)/1.22 "Source Serif 4", Georgia, serif;
-      text-wrap: balance;
+      font: 400 clamp(1.2rem, min(4.3vw, 7.5cqh), 3.75rem)/1.12 "Source Serif 4", Georgia, serif;
+      text-wrap: pretty;
     }
+    .quote-end { white-space: nowrap; }
     .attribution {
-      display: block;
-      margin-top: clamp(6px, 1.5cqh, 13px);
+      margin-inline-start: .45em;
       color: rgb(252 253 255 / .84);
-      font-size: .75rem;
-      letter-spacing: .12em;
+      font: 400 .43em/1 system-ui, sans-serif;
+      letter-spacing: .05em;
     }
     button {
       position: absolute;
@@ -107,12 +116,14 @@
       .film:not(:hover) button[data-sound="on"]:not(:focus-visible) { opacity: 0; }
     }
     @media (max-width: 700px) {
-      .film { width: min(100%, calc((100cqh - var(--quote-space)) * 16 / 9)); border-radius: 10px; }
+      main { margin-inline: -8px; }
+      .showcase { --frame-ratio: 1.778; width: min(100%, calc((100cqh - var(--quote-space)) * var(--frame-ratio))); }
+      .film { border-radius: 10px; }
+      blockquote { font-size: clamp(1.25rem, 5.4vw, 2.1rem); text-wrap: balance; }
     }
     @media (max-height: 500px) {
-      body { --edge: 12px; }
-      .tree { width: 38px; }
-      .showcase { --quote-space: 85px; gap: clamp(8px, 3cqh, 16px); }
+      .showcase { --frame-ratio: 2.05; --quote-space: 79px; }
+      blockquote { font-size: clamp(1rem, 7.5cqh, 2rem); }
     }
     @media (prefers-reduced-motion: reduce) {
       .ambient { transition: none; }
@@ -131,8 +142,7 @@
         <button type="button" id="sound" hidden>Play with sound</button>
       </div>
       <figcaption>
-        <blockquote>“Improve what you can today. Give good work time to compound.”</blockquote>
-        <span class="attribution">— Kaizen</span>
+        <blockquote>“Improve what you can today. Give good work time to <span class="quote-end">compound.” <span class="attribution">— Kaizen</span></span></blockquote>
       </figcaption>
     </figure>
   </main>
