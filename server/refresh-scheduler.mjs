@@ -14,6 +14,17 @@ const PAGES = 'https://floydshot.github.io/research-studio';
 const RAW_DATA = `https://raw.githubusercontent.com/${REPOSITORY}/main/data.json`;
 const API = `https://api.github.com/repos/${REPOSITORY}/actions/workflows/${WORKFLOW}`;
 const schemaPromises = new WeakMap();
+export const INTRADAY_CRON = '*/10 0-21 * * MON-FRI';
+const intradaySchemaPromises = new WeakMap();
+const tradingWindows = [
+  ['Europe/Berlin','09:00','17:45'],
+  ['America/New_York','09:30','16:15'],
+  ['Asia/Tokyo','09:00','15:45'],
+  ['Asia/Singapore','09:00','17:15']
+].map(([timeZone,start,end]) => ({start,end,formatter:new Intl.DateTimeFormat('en-GB', {
+  timeZone,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+})}));
+
 const publicFeedOptions = { headers: { Accept: 'application/json', 'Cache-Control': 'no-cache', 'User-Agent': 'Research-Studio-Refresh-Scheduler' }, cache: 'no-store', cf: { cacheTtl: 0 } };
 const berlinFormatter = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit',
@@ -288,4 +299,37 @@ export async function runRefreshScheduler(controller, env, dependencies = {}) {
   } finally {
     await db.prepare('UPDATE refresh_scheduler_days SET lease_token=NULL,lease_until=0 WHERE day=? AND lease_token=?').bind(window.day, lease).run();
   }
+}
+
+function inTradingWindow(timestamp) {
+  return tradingWindows.some(({start,end,formatter}) => {
+    const parts = Object.fromEntries(formatter.formatToParts(timestamp).map(({type,value})=>[type,value]));
+    const local=`${parts.hour}:${parts.minute}`;
+    return parts.weekday!=='Sat' && parts.weekday!=='Sun' && local>=start && local<=end;
+  });
+}
+
+/** Dispatch at most one quote-only run per ten-minute Cloudflare Cron slot. */
+export async function runIntradayScheduler(controller, env, dependencies = {}) {
+  const slot = controller.scheduledTime, now = (dependencies.now || Date.now)();
+  if (!Number.isFinite(slot) || now-slot>=10*MINUTE || slot>now+CLOCK_SKEW_MS) return {outcome:'old_scheduled_event'};
+  if (!inTradingWindow(slot)) return {outcome:'market_closed'};
+  const db = env.DB, token = await tokenFrom(env), fetchFn = dependencies.fetchFn || globalThis.fetch;
+  if (!intradaySchemaPromises.has(db)) {
+    const schema = db.prepare(`CREATE TABLE IF NOT EXISTS intraday_scheduler (
+      id INTEGER PRIMARY KEY CHECK(id=1), last_slot INTEGER NOT NULL
+    )`).run().catch(error=>{intradaySchemaPromises.delete(db);throw error;});
+    intradaySchemaPromises.set(db,schema);
+  }
+  await intradaySchemaPromises.get(db);
+  const claim = await db.prepare(`INSERT INTO intraday_scheduler(id,last_slot) VALUES(1,?)
+    ON CONFLICT(id) DO UPDATE SET last_slot=excluded.last_slot WHERE last_slot<excluded.last_slot
+    RETURNING last_slot`).bind(slot).first();
+  if (!claim) return {outcome:'slot_already_claimed'};
+  const response = await requestJson(fetchFn,`${API}/dispatches`,{
+    method:'POST',redirect:'manual',headers:{...githubHeaders(token),'Content-Type':'application/json'},
+    body:JSON.stringify({ref:'main',inputs:{quotes_only:true,quote_slot:new Date(slot).toISOString()}})
+  },32_000);
+  return {outcome:[200,204].includes(response.status)?'dispatched':'dispatch_rejected',
+    slot:new Date(slot).toISOString(),http_status:response.status,run_id:safeRunId(response.data?.workflow_run_id)};
 }

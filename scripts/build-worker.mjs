@@ -85,7 +85,7 @@ assets['/purchase-history/markets.js'] = {
   type:'text/javascript; charset=utf-8',
   body:'window.PurchaseHistoryMarkets = Object.freeze('+safeJSON(chartCurrencies)+');'
 };
-const api="import {handleProjectApi} from '../server/project-api.mjs';\nimport {withStockRequestMailer} from '../server/stock-request-mail.mjs';\nimport {runRefreshScheduler} from '../server/refresh-scheduler.mjs';\nimport {retryStockResearch} from '../server/stock-research.mjs';\nexport {ProjectPasswordVerifier} from '../server/password-verifier.mjs';\n";
+const api="import {handleProjectApi} from '../server/project-api.mjs';\nimport {withStockRequestMailer} from '../server/stock-request-mail.mjs';\nimport {INTRADAY_CRON,runIntradayScheduler,runRefreshScheduler} from '../server/refresh-scheduler.mjs';\nimport {retryStockResearch} from '../server/stock-research.mjs';\nexport {ProjectPasswordVerifier} from '../server/password-verifier.mjs';\n";
 const firmVideoPaths=['/media/our-firm.mp4','/media/our-firm-portrait.mp4','/media/our-firm-mobile-wide.mp4'];
 const firmVideoSizes=Object.fromEntries(await Promise.all(firmVideoPaths.map(async path=>[
   path,(await stat(root+'public'+path)).size
@@ -97,6 +97,12 @@ async function stockMailConfigured(env){const get=async name=>{try{const regiona
 function publicHeaders(type,cache='no-cache',embeddable=false) {return {'Content-Type':type,'Cache-Control':cache,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; font-src 'self'; frame-ancestors "+(embeddable?"'self'":"'none'")+"; base-uri 'none'; form-action 'self'"};}
 export default {
  async scheduled(controller,env,context) {
+  if(controller.cron===INTRADAY_CRON){
+   const outcome=await runIntradayScheduler(controller,env);
+   console.log('intraday-refresh-scheduler',JSON.stringify(outcome));
+   if(outcome.outcome==='dispatch_rejected')throw new Error('GitHub rejected the scheduled quote refresh');
+   return;
+  }
   context.waitUntil(retryStockResearch(controller,env).catch(error=>console.error('stock-research-cron',error.name)));
   const outcome=await runRefreshScheduler(controller,env);
   console.log('market-refresh-scheduler',JSON.stringify(outcome));

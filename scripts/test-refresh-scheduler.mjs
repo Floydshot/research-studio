@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { berlinRefreshWindow, refreshBatchIsCurrent, runRefreshScheduler } from '../server/refresh-scheduler.mjs';
+import { berlinRefreshWindow, refreshBatchIsCurrent, runRefreshScheduler, runIntradayScheduler } from '../server/refresh-scheduler.mjs';
 
 let checks = 0;
 const eq = (actual, expected, note) => { assert.deepEqual(actual, expected, note); checks++; };
@@ -395,3 +395,27 @@ f = fixture({ feedStatus: 503 });
 eq((await f.run()).outcome, 'dispatched', 'one bounded refresh can repair an unreachable feed');
 
 console.log(`PASS ${checks} scheduler checks: DST, full-provider freshness, real SQLite leases, retries, ambiguous dispatches, no private state or credentials used.`);
+
+// Cloudflare quote-only schedule opens with the listing clock and claims each slot once.
+{
+  const f=fixture(), env={DB:f.db,GITHUB_REFRESH_TOKEN:TOKEN};
+  const at=(iso,delay=0)=>{
+    const slot=Date.parse(iso);f.clock.value=slot+delay;
+    return runIntradayScheduler({scheduledTime:slot},env,f.dependencies);
+  };
+  eq((await at('2026-12-18T14:50:00Z')).outcome,'dispatched','intraday quote dispatch during regular trading');
+  eq(f.state.posts[0].inputs,{quotes_only:true,quote_slot:'2026-12-18T14:50:00.000Z'});
+  eq((await at('2026-12-18T14:50:00Z')).outcome,'slot_already_claimed');
+  eq((await at('2026-12-18T15:00:00Z',10*minute)).outcome,'old_scheduled_event');
+  eq((await at('2026-12-18T15:00:00Z')).outcome,'dispatched');
+  eq((await at('2026-12-18T21:40:00Z')).outcome,'market_closed');
+  eq((await at('2026-12-19T15:00:00Z')).outcome,'market_closed');
+  eq((await at('2026-12-21T00:00:00Z')).outcome,'dispatched','Tokyo Monday session begins at midnight UTC');
+  eq((await at('2027-03-15T13:40:00Z')).outcome,'dispatched','New York daylight saving is independent of Berlin');
+  f.state.dispatchStatus=429;
+  eq((await at('2027-03-15T13:50:00Z')).outcome,'dispatch_rejected');
+  f.state.dispatchStatus=204;
+  eq((await at('2027-03-15T14:00:00Z')).outcome,'dispatched','next slot recovers from rejected dispatch');
+  eq(f.state.posts.length,6,'duplicate, late, and closed slots produce no dispatch');
+  console.log('PASS Cloudflare intraday cadence, exchange clocks, duplicate and rejected slots.');
+}

@@ -1,17 +1,11 @@
 name: Update stocks and deploy dashboard
-run-name: ${{ inputs.scheduler_day != '' && inputs.request_id != '' && format('refresh-{0}-{1}', inputs.scheduler_day, inputs.request_id) || (inputs.stock_research == true && 'Research Studio stock research') || ((inputs.quotes_only == true || (github.event_name == 'schedule' && github.event.schedule != '30 5,6 * * 1-5')) && 'Research Studio intraday quotes') || format('Research Studio {0}', github.event_name) }}
+run-name: ${{ inputs.scheduler_day != '' && inputs.request_id != '' && format('refresh-{0}-{1}', inputs.scheduler_day, inputs.request_id) || (inputs.stock_research == true && 'Research Studio stock research') || (inputs.quotes_only == true && format('Research Studio intraday quotes{0}', inputs.quote_slot != '' && format(' · {0}', inputs.quote_slot) || '')) || format('Research Studio {0}', github.event_name) }}
 
 on:
   schedule:
     # Fallback only: refresh_due.py handles Berlin DST and prevents early or
     # duplicate data fetches. Delayed schedules can still recover later today.
     - cron: '30 5,6 * * 1-5'
-    # Cover the regular Asia, European and US sessions. The quote job
-    # checks each listing's local clock and exchange-provided regular session.
-    - cron: '*/10 1-21 * * 1-5'
-      timezone: Europe/Berlin
-    - cron: '0,10 22 * * 1-5'
-      timezone: Europe/Berlin
   workflow_dispatch:
     inputs:
       stock_research:
@@ -22,6 +16,10 @@ on:
         description: Fetch regular-session quotes only
         type: boolean
         default: false
+      quote_slot:
+        description: Cloudflare quote scheduler UTC slot for monitoring
+        type: string
+        default: ''
       scheduler_day:
         description: 'External scheduler Berlin date (YYYY-MM-DD); leave both inputs blank for a forced manual refresh'
         required: false
@@ -71,7 +69,7 @@ jobs:
     timeout-minutes: 30
     env:
       STOCK_RESEARCH: ${{ inputs.stock_research == true }}
-      QUOTES_ONLY: ${{ inputs.quotes_only == true || (github.event_name == 'schedule' && github.event.schedule != '30 5,6 * * 1-5') }}
+      QUOTES_ONLY: ${{ inputs.quotes_only == true }}
     outputs:
       artifact_name: ${{ steps.pages-name.outputs.artifact_name }}
       publish: ${{ steps.quotes.outputs.publish }}
