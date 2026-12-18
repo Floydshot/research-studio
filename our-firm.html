@@ -97,11 +97,10 @@
     blockquote {
       margin: 0;
       color: var(--paper-ink);
-      font: var(--brand-display-weight) clamp(1.15rem, min(3.8vw, 6.85cqh), 3.3125rem)/1.14 var(--brand-display-font);
+      font: var(--brand-display-weight) clamp(1.05rem, min(3.55vw, 6.45cqh), 3.1rem)/1.14 var(--brand-display-font);
       letter-spacing: var(--brand-display-tracking);
-      text-wrap: pretty;
     }
-    .quote-end { white-space: nowrap; }
+    .quote-line { display: block; white-space: nowrap; }
     .attribution {
       margin-inline-start: .45em;
       font-size: .43em;
@@ -129,11 +128,11 @@
       main { margin-inline: -13px; }
       .showcase { --frame-ratio: 1.778; width: min(100%, calc((100cqh - var(--quote-space)) * var(--frame-ratio))); }
       figcaption { width: 93%; }
-      blockquote { font-size: clamp(1.1875rem, 5.15vw, 2rem); text-wrap: balance; }
+      blockquote { font-size: clamp(.8rem, 4.4vw, 1.9rem); }
     }
     @media (max-height: 500px) {
       .showcase { --frame-ratio: 2.05; --quote-space: 75px; }
-      blockquote { font-size: clamp(.95rem, 7.1cqh, 1.9rem); }
+      blockquote { font-size: clamp(.8rem, 6.65cqh, 1.8rem); }
     }
     @media (prefers-reduced-motion: reduce) {
       .ambient { transition: none; }
@@ -149,7 +148,7 @@
   <main>
     <figure class="showcase">
       <div class="film">
-        <video src="/media/our-firm.mp4?v=extended-score" width="1280" height="720" data-hold-after="11.25" aria-label="Our firm" playsinline></video>
+        <video src="/media/our-firm.mp4?v=slower-opening" width="1280" height="720" data-hold-after="12.5" aria-label="Our firm" playsinline></video>
         <canvas class="film-matte" aria-hidden="true"></canvas>
         <button type="button" id="sound" class="sound-toggle" aria-label="Mute sound" aria-pressed="false" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -160,7 +159,10 @@
         </button>
       </div>
       <figcaption>
-        <blockquote>“Improve what you can today. Give good work time to <span class="quote-end">compound.” <span class="attribution">— Kaizen</span></span></blockquote>
+        <blockquote>
+          <span class="quote-line">“Improve what you can today.</span>
+          <span class="quote-line">Give good work time to compound.” <span class="attribution">— Kaizen</span></span>
+        </blockquote>
       </figcaption>
     </figure>
   </main>
