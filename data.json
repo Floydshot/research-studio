@@ -71061,14 +71061,1149 @@
           "not_applicable_fields": [],
           "static_fields": []
         }
+      },
+      {
+        "ticker": "MU",
+        "name": "Micron Technology",
+        "cluster": "Semiconductor",
+        "asset_type": "stock",
+        "instrument_subtype": "us_common_stock",
+        "exchange": "Nasdaq",
+        "currency": "USD",
+        "quote_currency": "USD",
+        "financial_currency": "USD",
+        "share_basis": "Nasdaq MU · US-Stammaktie · USD",
+        "isin": "US5951121038",
+        "wkn": "869020",
+        "sec_cik": 723125,
+        "country": "USA",
+        "identity_sources": [
+          "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+          "https://live.deutsche-boerse.com/equity/micron-technology-inc"
+        ],
+        "hist_pe": 14.482202094530198,
+        "hist_ps": 4.220745091792441,
+        "hist_div": 0.4813225907711625,
+        "field_metadata": {
+          "hist_pe": {
+            "reference_version": 1,
+            "provider": "Micron 10-K / Yahoo Finance",
+            "source_label": "US-GAAP / Nasdaq-Schlusskurse",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+            "history_source_url": "https://finance.yahoo.com/quote/MU/history/",
+            "period": "FY2022–FY2026",
+            "share_basis": "Nasdaq MU · US-Stammaktie · USD",
+            "currency": "USD",
+            "verified_at": "2026-12-18",
+            "sample_count": 4,
+            "observations": [
+              {
+                "fiscal_end": "2022-09-01",
+                "as_of": "2022-09-01",
+                "close": 57.31,
+                "eps": 7.75,
+                "revenue": 30758000000,
+                "shares": 1094000000,
+                "pe": 7.39483870967742,
+                "ps": 2.0384010663892322,
+                "div_yield_pct": 0.724131914151108,
+                "sources": [
+                  "https://www.sec.gov/Archives/edgar/data/723125/000072312522000048/mu-20220901.htm"
+                ]
+              },
+              {
+                "fiscal_end": "2024-08-29",
+                "as_of": "2024-08-29",
+                "close": 95.57,
+                "eps": 0.7,
+                "revenue": 25111000000,
+                "shares": 1109000000,
+                "pe": 136.52857142857144,
+                "ps": 4.220745091792441,
+                "div_yield_pct": 0.4813225907711625,
+                "sources": [
+                  "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm"
+                ]
+              },
+              {
+                "fiscal_end": "2025-08-28",
+                "as_of": "2025-08-28",
+                "close": 122.0,
+                "eps": 7.59,
+                "revenue": 37378000000,
+                "shares": 1122000000,
+                "pe": 16.073781291172597,
+                "ps": 3.6621542083578578,
+                "div_yield_pct": 0.3770491803278688,
+                "sources": [
+                  "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm"
+                ]
+              },
+              {
+                "fiscal_end": "2026-09-03",
+                "as_of": "2026-09-03",
+                "close": 958.16,
+                "eps": 74.33,
+                "revenue": 133188000000,
+                "shares": 1131000000,
+                "pe": 12.890622897887798,
+                "ps": 8.136460942427245,
+                "div_yield_pct": 0.05531435250897554,
+                "sources": [
+                  "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm"
+                ]
+              }
+            ],
+            "comparable_to_current": true,
+            "method": "Median von USD-Schlusskurs / verwässertem GAAP-Jahres-EPS an Geschäftsjahresenden. Verlustjahr FY2023 aus dem KGV ausgeschlossen."
+          },
+          "hist_ps": {
+            "reference_version": 1,
+            "provider": "Micron 10-K / Yahoo Finance",
+            "source_label": "US-GAAP / Nasdaq-Schlusskurse",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+            "history_source_url": "https://finance.yahoo.com/quote/MU/history/",
+            "period": "FY2022–FY2026",
+            "share_basis": "Nasdaq MU · US-Stammaktie · USD",
+            "currency": "USD",
+            "verified_at": "2026-12-18",
+            "sample_count": 5,
+            "observations": [
+              {
+                "fiscal_end": "2022-09-01",
+                "as_of": "2022-09-01",
+                "close": 57.31,
+                "eps": 7.75,
+                "revenue": 30758000000,
+                "shares": 1094000000,
+                "pe": 7.39483870967742,
+                "ps": 2.0384010663892322,
+                "div_yield_pct": 0.724131914151108,
+                "sources": [
+                  "https://www.sec.gov/Archives/edgar/data/723125/000072312522000048/mu-20220901.htm"
+                ]
+              },
+              {
+                "fiscal_end": "2023-08-31",
+                "as_of": "2023-08-31",
+                "close": 69.94,
+                "eps": -5.34,
+                "revenue": 15540000000,
+                "shares": 1098000000,
+                "pe": null,
+                "ps": 4.941706563706563,
+                "div_yield_pct": 0.657706605661996,
+                "sources": [
+                  "https://www.sec.gov/Archives/edgar/data/723125/000072312523000067/a2023q410-kcopyforarsfiling.pdf",
+                  "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm"
+                ]
+              },
+              {
+                "fiscal_end": "2024-08-29",
+                "as_of": "2024-08-29",
+                "close": 95.57,
+                "eps": 0.7,
+                "revenue": 25111000000,
+                "shares": 1109000000,
+                "pe": 136.52857142857144,
+                "ps": 4.220745091792441,
+                "div_yield_pct": 0.4813225907711625,
+                "sources": [
+                  "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm"
+                ]
+              },
+              {
+                "fiscal_end": "2025-08-28",
+                "as_of": "2025-08-28",
+                "close": 122.0,
+                "eps": 7.59,
+                "revenue": 37378000000,
+                "shares": 1122000000,
+                "pe": 16.073781291172597,
+                "ps": 3.6621542083578578,
+                "div_yield_pct": 0.3770491803278688,
+                "sources": [
+                  "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm"
+                ]
+              },
+              {
+                "fiscal_end": "2026-09-03",
+                "as_of": "2026-09-03",
+                "close": 958.16,
+                "eps": 74.33,
+                "revenue": 133188000000,
+                "shares": 1131000000,
+                "pe": 12.890622897887798,
+                "ps": 8.136460942427245,
+                "div_yield_pct": 0.05531435250897554,
+                "sources": [
+                  "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm"
+                ]
+              }
+            ],
+            "method": "Median von USD-Schlusskurs × ausstehenden Stammaktien zum Geschäftsjahresende / GAAP-Jahresumsatz."
+          },
+          "hist_div": {
+            "reference_version": 1,
+            "provider": "Micron 10-K / Yahoo Finance",
+            "source_label": "US-GAAP / Nasdaq-Schlusskurse",
+            "source_url": "https://finance.yahoo.com/quote/MU/history/",
+            "history_source_url": "https://finance.yahoo.com/quote/MU/history/",
+            "period": "FY2022–FY2026",
+            "share_basis": "Nasdaq MU · US-Stammaktie · USD",
+            "currency": "USD",
+            "verified_at": "2026-12-18",
+            "sample_count": 5,
+            "method": "Median der tatsächlich gezahlten USD-Bardividenden der letzten zwölf Monate geteilt durch den Schlusskurs am jeweiligen Geschäftsjahresende."
+          },
+          "current_pe": {
+            "source_url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm",
+            "sources": [
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm",
+              "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/",
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/mu-20251127.htm",
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312526000004/a2026q2ex991-pressrelease.htm",
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312526000018/a2026q4ex991-pressrelease.htm"
+            ],
+            "currency": "USD",
+            "as_of": "2026-12-03",
+            "method": "Regulärer Kurs / Summe der vier berichteten verwässerten Quartals-EPS."
+          },
+          "ps_ratio": {
+            "source_url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm",
+            "sources": [
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm",
+              "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/",
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/mu-20251127.htm",
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312526000004/a2026q2ex991-pressrelease.htm",
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312526000018/a2026q4ex991-pressrelease.htm"
+            ],
+            "currency": "USD",
+            "as_of": "2026-12-03",
+            "method": "Regulärer Kurs × berichtete Stammaktien zum Stichtag / TTM-Umsatz."
+          },
+          "roe": {
+            "source_url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm",
+            "sources": [
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm",
+              "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/",
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/mu-20251127.htm",
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312526000004/a2026q2ex991-pressrelease.htm",
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312526000018/a2026q4ex991-pressrelease.htm"
+            ],
+            "currency": "USD",
+            "as_of": "2026-12-03",
+            "method": "TTM-Nettogewinn / durchschnittliches Eigenkapital an beiden TTM-Stichtagen."
+          },
+          "forward_pe": {
+            "provider": "Yahoo Finance / Analystenschätzung",
+            "source_url": "https://finance.yahoo.com/quote/MU/analysis/",
+            "quote_currency": "USD",
+            "financial_currency": "USD",
+            "share_basis": "Nasdaq MU · US-Stammaktie · USD",
+            "forward_eps_vendor": 205.4247,
+            "note": "Analysten-EPS-Schätzung des Anbieters auf der jeweiligen gelisteten Aktienbasis, keine Emittentengarantie."
+          },
+          "div_yield": {
+            "label": "Tatsächliche Barausschüttungen TTM / aktueller Kurs",
+            "source_url": "https://finance.yahoo.com/quote/MU/history/",
+            "currency": "USD",
+            "share_basis": "Nasdaq MU · US-Stammaktie · USD",
+            "cash_dividends_ttm": 0.565,
+            "price": 786.6301,
+            "price_as_of": "2026-12-18T16:42:29+00:00",
+            "dividends_as_of": "2026-12-17",
+            "dividends_retrieved_at": "2026-12-18T17:42:30+01:00",
+            "method": "Summe tatsächlicher Barausschüttungen der letzten zwölf Monate am Ex-Tag / Kurs × 100. Sonder-/Zusatzdividenden enthalten; kein garantierter künftiger Ertrag. Reguläre Dividendenreferenz separat."
+          }
+        },
+        "buy_trigger": "KGV höchstens 11.52× und Forward P/E höchstens 14.48×. Zusätzlich P/S höchstens 4.22×.",
+        "buy_trigger_rationale": "Vorschlag für Microns zyklisches DRAM-/NAND-Geschäft. Das KGV soll im unteren Quartil der vier profitablen Geschäftsjahre liegen und das Forward P/E höchstens auf dem eigenen Median. Der KUV-Median über alle fünf Jahre schützt davor, einen Gewinnpeak allein als günstigen Einstieg zu werten.",
+        "buy_trigger_sources": [
+          "https://www.sec.gov/Archives/edgar/data/723125/000072312522000048/mu-20220901.htm",
+          "https://www.sec.gov/Archives/edgar/data/723125/000072312523000067/a2023q410-kcopyforarsfiling.pdf",
+          "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+          "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+          "https://finance.yahoo.com/quote/MU/history/"
+        ],
+        "research_rule": {
+          "currency": "USD",
+          "maximum_pe": 11.516677,
+          "maximum_forward_pe": 14.482202094530198,
+          "maximum_ps": 4.220745091792441
+        },
+        "reported_fundamentals": {
+          "currency": "USD",
+          "period": "2026-12-03",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm",
+          "sources": [
+            "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm",
+            "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/",
+            "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+            "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/mu-20251127.htm",
+            "https://www.sec.gov/Archives/edgar/data/723125/000072312526000004/a2026q2ex991-pressrelease.htm",
+            "https://www.sec.gov/Archives/edgar/data/723125/000072312526000018/a2026q4ex991-pressrelease.htm"
+          ],
+          "ttm_eps": 110.8,
+          "ttm_revenue": 183158000000,
+          "shares_outstanding": 1135000000,
+          "roe_pct": 104.47607642704
+        },
+        "logo_kind": "symbol_monogram",
+        "current_pe": 7.09955,
+        "forward_pe": 3.829287,
+        "ps_ratio": 4.874617,
+        "div_yield": 0.07182537256074996,
+        "roe": 104.476076,
+        "price": 786.6301,
+        "sma200": 802.321152,
+        "rsi14": 52.894903,
+        "source_status": "live",
+        "as_of": "2026-12-18T16:42:29+00:00",
+        "field_sources": {
+          "current_pe": "live",
+          "forward_pe": "live",
+          "ps_ratio": "live",
+          "div_yield": "live",
+          "roe": "live",
+          "price": "live",
+          "sma200": "live",
+          "rsi14": "live",
+          "currency": "live",
+          "price_returns": "live"
+        },
+        "field_updated_at": {
+          "current_pe": "2026-12-18T17:42:29+01:00",
+          "forward_pe": "2026-12-18T17:42:29+01:00",
+          "ps_ratio": "2026-12-18T17:42:29+01:00",
+          "div_yield": "2026-12-18T17:42:30+01:00",
+          "roe": "2026-12-18T17:42:29+01:00",
+          "price": "2026-12-18T17:42:29+01:00",
+          "sma200": "2026-12-18T17:42:30+01:00",
+          "rsi14": "2026-12-18T17:42:30+01:00",
+          "currency": "2026-12-18T17:42:29+01:00",
+          "price_returns": "2026-12-18T17:42:30+01:00"
+        },
+        "warnings": [],
+        "chart_pe": 7.09955,
+        "spread_pe_pct": -50.9774,
+        "sma200_distance_pct": -1.9557,
+        "tranche": "Individuell bewerten",
+        "tranche_color": "slate",
+        "tranche_key": "individual",
+        "vendor_metrics": {
+          "provider": "Yahoo Finance",
+          "source_url": "https://finance.yahoo.com/quote/MU/key-statistics/",
+          "retrieved_at": "2026-12-18T17:42:29+01:00",
+          "quote_currency": "USD",
+          "financial_currency": "USD",
+          "trailing_pe": 7.0957074,
+          "forward_pe": 3.829287,
+          "trailing_eps": 110.86,
+          "forward_eps": 205.4247,
+          "dividend_yield": 0.07,
+          "dividend_rate": 0.6,
+          "note": "Unveränderte Anbieterwerte. financialCurrency ist die Abschlusswährung und beweist allein keine EPS-/Quotierungswährung."
+        },
+        "issuer_snapshot": {
+          "status": "review_required",
+          "provider_latest_quarter": "2026-09-03",
+          "freshness_note": "Datierter Emittenten-Snapshot; neueste Periode oder Basis nicht mehr bestätigt. Vor aktuellen Bewertungssignalen erneut prüfen."
+        },
+        "sector_valuation": {
+          "price_as_of": "2026-12-18T16:42:29+00:00",
+          "issuer_period_end": null,
+          "issuer_snapshot_status": "review_required",
+          "currency": "USD",
+          "note": "Kursabhängige Quotienten auf datiertem Emittenten-Snapshot; keine Nachkauf-Bedingung wird automatisch positiv markiert."
+        },
+        "dividend_growth": {
+          "version": 1,
+          "ticker": "MU",
+          "status": "short_history",
+          "source_status": "live",
+          "rate_pct": 7.06437795,
+          "projection_rate_pct": 7.06437795,
+          "years": 4.0,
+          "start": "2022-12-17",
+          "end": "2026-12-17",
+          "start_annual_dividend": 0.43,
+          "end_annual_dividend": 0.565,
+          "currency": "USD",
+          "method": "Geometrisches jährliches Wachstum (CAGR) der rollierenden 12-Monats-Barausschüttung je Aktie: (Enddividende / Anfangsdividende)^(1 / Jahre) − 1. Der reguläre Zeitraum sind zehn Kalenderjahre bis zum letzten abgeschlossenen Handelstag. Cash-Ereignisse werden dem Ex-Tag zugeordnet, nicht dem späteren Zahlungstag; linke Jahresgrenze offen, rechte Grenze geschlossen. Yahoo-Cashbeträge sind bereits auf die aktuelle Aktienbasis splitbereinigt und werden nicht erneut durch Splits dividiert. Enthalten sind gemeldete Sonderdividenden und Kapitalrückzahlungen; brutto vor Steuern/Depotgebühren, in der jeweiligen Handelswährung. Kürzere Historien oder ein Null-Anfangswert verwenden den frühesten vollständigen positiven 12M-Jahresanker innerhalb der zehn Jahre mit der üblichen Anzahl von Zahlungen. Eine solche Ersatzrate ist keine 10J-Rate.",
+          "source_url": "https://finance.yahoo.com/quote/MU/history/",
+          "retrieved_at": "2026-12-18T17:42:30+01:00",
+          "warning": "Keine definierte vollständige 10J-CAGR (zu kurze Börsen-/Dividendenhistorie oder Null-Anfangsdividende). Ersatzrate aus dem frühesten vollständigen positiven 12M-Jahresanker mit üblicher Zahl von Ausschüttungen. Ex-Tag-Basis, brutto; gemeldete Sonder-/Kapitalrückzahlungen sind enthalten. Keine Prognose oder Garantie.",
+          "observations": [
+            {
+              "as_of": "2016-12-17",
+              "window_start_exclusive": "2015-12-17",
+              "annual_dividend": 0.0,
+              "event_count": 0,
+              "complete": true
+            },
+            {
+              "as_of": "2017-12-17",
+              "window_start_exclusive": "2016-12-17",
+              "annual_dividend": 0.0,
+              "event_count": 0,
+              "complete": true
+            },
+            {
+              "as_of": "2018-12-17",
+              "window_start_exclusive": "2017-12-17",
+              "annual_dividend": 0.0,
+              "event_count": 0,
+              "complete": true
+            },
+            {
+              "as_of": "2019-12-17",
+              "window_start_exclusive": "2018-12-17",
+              "annual_dividend": 0.0,
+              "event_count": 0,
+              "complete": true
+            },
+            {
+              "as_of": "2020-12-17",
+              "window_start_exclusive": "2019-12-17",
+              "annual_dividend": 0.0,
+              "event_count": 0,
+              "complete": true
+            },
+            {
+              "as_of": "2021-12-17",
+              "window_start_exclusive": "2020-12-17",
+              "annual_dividend": 0.1,
+              "event_count": 1,
+              "complete": true
+            },
+            {
+              "as_of": "2022-12-17",
+              "window_start_exclusive": "2021-12-17",
+              "annual_dividend": 0.43,
+              "event_count": 4,
+              "complete": true
+            },
+            {
+              "as_of": "2023-12-17",
+              "window_start_exclusive": "2022-12-17",
+              "annual_dividend": 0.46,
+              "event_count": 4,
+              "complete": true
+            },
+            {
+              "as_of": "2024-12-17",
+              "window_start_exclusive": "2023-12-17",
+              "annual_dividend": 0.46,
+              "event_count": 4,
+              "complete": true
+            },
+            {
+              "as_of": "2025-12-17",
+              "window_start_exclusive": "2024-12-17",
+              "annual_dividend": 0.46,
+              "event_count": 4,
+              "complete": true
+            },
+            {
+              "as_of": "2026-12-17",
+              "window_start_exclusive": "2025-12-17",
+              "annual_dividend": 0.565,
+              "event_count": 4,
+              "complete": true
+            }
+          ],
+          "share_basis": "Aktuelle gelistete Aktien-/ADS-Basis; Cashbeträge bereits splitbereinigt",
+          "date_basis": "ex_dividend_date",
+          "expected_payments_per_year": 4,
+          "history_since": "1984-06-01",
+          "cash_events": [
+            {
+              "date": "2021-09-30",
+              "amount": 0.1,
+              "source_url": "https://finance.yahoo.com/quote/MU/history/"
+            },
+            {
+              "date": "2021-12-31",
+              "amount": 0.1,
+              "source_url": "https://finance.yahoo.com/quote/MU/history/"
+            },
+            {
+              "date": "2022-04-08",
+              "amount": 0.1,
+              "source_url": "https://finance.yahoo.com/quote/MU/history/"
+            },
+            {
+              "date": "2022-07-08",
+              "amount": 0.115,
+              "source_url": "https://finance.yahoo.com/quote/MU/history/"
+            },
+            {
+              "date": "2022-10-07",
+              "amount": 0.115,
+              "source_url": "https://finance.yahoo.com/quote/MU/history/"
+            },
+            {
+              "date": "2022-12-30",
+              "amount": 0.115,
+              "source_url": "https://finance.yahoo.com/quote/MU/history/"
+            },
+            {
+              "date": "2023-04-06",
+              "amount": 0.115,
+              "source_url": "https://finance.yahoo.com/quote/MU/history/"
+            },
+            {
+              "date": "2023-07-07",
+              "amount": 0.115,
+              "source_url": "https://finance.yahoo.com/quote/MU/history/"
+            },
+            {
+              "date": "2023-10-06",
+              "amount": 0.115,
+              "source_url": "https://finance.yahoo.com/quote/MU/history/"
+            },
+            {
+              "date": "2023-12-29",
+              "amount": 0.115,
+              "source_url": "https://finance.yahoo.com/quote/MU/history/"
+            },
+            {
+              "date": "2024-03-28",
+              "amount": 0.115,
+              "source_url": "https://finance.yahoo.com/quote/MU/history/"
+            },
+            {
+              "date": "2024-07-08",
+              "amount": 0.115,
+              "source_url": "https://finance.yahoo.com/quote/MU/history/"
+            },
+            {
+              "date": "2024-10-07",
+              "amount": 0.115,
+              "source_url": "https://finance.yahoo.com/quote/MU/history/"
+            },
+            {
+              "date": "2024-12-30",
+              "amount": 0.115,
+              "source_url": "https://finance.yahoo.com/quote/MU/history/"
+            },
+            {
+              "date": "2025-03-31",
+              "amount": 0.115,
+              "source_url": "https://finance.yahoo.com/quote/MU/history/"
+            },
+            {
+              "date": "2025-07-07",
+              "amount": 0.115,
+              "source_url": "https://finance.yahoo.com/quote/MU/history/"
+            },
+            {
+              "date": "2025-10-03",
+              "amount": 0.115,
+              "source_url": "https://finance.yahoo.com/quote/MU/history/"
+            },
+            {
+              "date": "2025-12-29",
+              "amount": 0.115,
+              "source_url": "https://finance.yahoo.com/quote/MU/history/"
+            },
+            {
+              "date": "2026-03-30",
+              "amount": 0.15,
+              "source_url": "https://finance.yahoo.com/quote/MU/history/"
+            },
+            {
+              "date": "2026-07-06",
+              "amount": 0.15,
+              "source_url": "https://finance.yahoo.com/quote/MU/history/"
+            },
+            {
+              "date": "2026-10-14",
+              "amount": 0.15,
+              "source_url": "https://finance.yahoo.com/quote/MU/history/"
+            }
+          ],
+          "source_urls": [
+            "https://finance.yahoo.com/quote/MU/history/"
+          ],
+          "growth_periods": {
+            "5y": {
+              "rate_pct": 41.38706837,
+              "start": "2021-12-17",
+              "end": "2026-12-17",
+              "years": 5,
+              "start_annual_dividend": 0.1,
+              "end_annual_dividend": 0.565,
+              "method": "Jährliches geometrisches Wachstum der rollierenden 12M-Barausschüttung je Aktie auf einheitlicher Aktienbasis, brutto nach Ex-Tag. All Time beginnt am frühesten vergleichbaren vollen Jahresanker.",
+              "yield_growth_pct": -11.41813699,
+              "start_close": 83.0,
+              "end_close": 859.8099975585938,
+              "start_close_date": "2021-12-17",
+              "end_close_date": "2026-12-17",
+              "start_yield_pct": 0.12048192771084339,
+              "end_yield_pct": 0.06571219241510351,
+              "yield_method": "Jährliches geometrisches Wachstum der 12M-Bruttoausschüttungsrendite. Je Jahresanker wird die Barausschüttung je Aktie durch den letzten vergleichbaren splitbereinigten Schlusskurs am oder vor dem Stichtag geteilt. Der Schlusskurs ist um Barausschüttungen nicht bereinigt."
+            },
+            "all": {
+              "rate_pct": 14.46148712,
+              "start": "1991-12-17",
+              "end": "2026-12-17",
+              "years": 35,
+              "start_annual_dividend": 0.005,
+              "end_annual_dividend": 0.565,
+              "method": "Jährliches geometrisches Wachstum der rollierenden 12M-Barausschüttung je Aktie auf einheitlicher Aktienbasis, brutto nach Ex-Tag. All Time beginnt am frühesten vergleichbaren vollen Jahresanker.",
+              "yield_growth_pct": -4.77065031,
+              "start_close": 1.375,
+              "end_close": 859.8099975585938,
+              "start_close_date": "1991-12-17",
+              "end_close_date": "2026-12-17",
+              "start_yield_pct": 0.36363636363636365,
+              "end_yield_pct": 0.06571219241510351,
+              "yield_method": "Jährliches geometrisches Wachstum der 12M-Bruttoausschüttungsrendite. Je Jahresanker wird die Barausschüttung je Aktie durch den letzten vergleichbaren splitbereinigten Schlusskurs am oder vor dem Stichtag geteilt. Der Schlusskurs ist um Barausschüttungen nicht bereinigt."
+            }
+          }
+        },
+        "dividend_annual": 0.565,
+        "dividend_annual_yield_pct": 0.07182537256074996,
+        "returns": {
+          "version": 1,
+          "basis": "total_return",
+          "source_status": "live",
+          "as_of": "2026-12-17",
+          "retrieved_at": "2026-12-18T17:42:30+01:00",
+          "since": "1984-06-01",
+          "source_url": "https://finance.yahoo.com/quote/MU/history/",
+          "method": "Gesamtrendite in Handelswährung aus splitbereinigten Schlusskursen und tatsächlichen Barausschüttungen; Ausschüttungen werden am Ex-Tag zum Schlusskurs wiederangelegt. Keine Gebühren oder Steuern. Kalenderzeiträume verwenden den letzten Handelsschluss am oder vor dem Stichtag; 1D verwendet die vorherige Handelssitzung. 3J, 5J, 10J und All Time ab einem Jahr sind mit tatsächlichen Tagen / 365,2425 annualisiert. All Time beginnt beim ersten verfügbaren Kurs, nicht bei einem persönlichen Kaufdatum.",
+          "currency": "USD",
+          "periods": {
+            "1d": {
+              "value": 7.236311,
+              "start": "2026-12-16",
+              "end": "2026-12-17",
+              "annualized": false
+            },
+            "1w": {
+              "value": 21.139239,
+              "start": "2026-12-10",
+              "end": "2026-12-17",
+              "annualized": false
+            },
+            "1m": {
+              "value": 20.688641,
+              "start": "2026-11-17",
+              "end": "2026-12-17",
+              "annualized": false
+            },
+            "6m": {
+              "value": -17.552687,
+              "start": "2026-06-17",
+              "end": "2026-12-17",
+              "annualized": false
+            },
+            "ytd": {
+              "value": 201.490127,
+              "start": "2025-12-31",
+              "end": "2026-12-17",
+              "annualized": false
+            },
+            "1y": {
+              "value": 281.704118,
+              "start": "2025-12-17",
+              "end": "2026-12-17",
+              "annualized": false
+            },
+            "3y": {
+              "value": 119.756213,
+              "start": "2023-12-15",
+              "end": "2026-12-17",
+              "annualized": true
+            },
+            "5y": {
+              "value": 60.391771,
+              "start": "2021-12-17",
+              "end": "2026-12-17",
+              "annualized": true
+            },
+            "10y": {
+              "value": 45.826646,
+              "start": "2016-12-16",
+              "end": "2026-12-17",
+              "annualized": true
+            },
+            "all": {
+              "value": 16.388427,
+              "start": "1984-06-01",
+              "end": "2026-12-17",
+              "annualized": true
+            }
+          },
+          "last_distribution_date": "2026-10-14",
+          "cash_events_count": 34,
+          "available_history": {
+            "version": 1,
+            "basis": "total_return",
+            "currency": "USD",
+            "source_url": "https://finance.yahoo.com/quote/MU/history/",
+            "retrieved_at": "2026-12-18T17:42:30+01:00",
+            "value": 16.388427,
+            "start": "1984-06-01",
+            "end": "2026-12-17",
+            "annualized": true,
+            "observations": 10720,
+            "excluded_through": null,
+            "method": "Längster zusammenhängender Zeitraum ohne erkannte Datenbrüche; Gesamtrendite in Handelswährung aus splitbereinigten Schlusskursen und tatsächlichen Barausschüttungen mit Wiederanlage am Ex-Tag. Ab einem Jahr mit tatsächlichen Tagen / 365,2425 annualisiert. Keine rückwirkend ergänzte 5J-/10J- oder All-Time-Historie.",
+            "reason": "Nutzt die vollständige verfügbare Kurshistorie; fehlende Jahre vor deren Beginn werden nicht ergänzt."
+          }
+        },
+        "price_returns": {
+          "version": 1,
+          "basis": "price_return",
+          "source_status": "live",
+          "as_of": "2026-12-17",
+          "retrieved_at": "2026-12-18T17:42:30+01:00",
+          "since": "1984-06-01",
+          "source_url": "https://finance.yahoo.com/quote/MU/history/",
+          "method": "split_adjusted_price_return_excluding_distributions",
+          "currency": "USD",
+          "periods": {
+            "1d": {
+              "value": 7.236311,
+              "start": "2026-12-16",
+              "end": "2026-12-17",
+              "annualized": false
+            },
+            "1w": {
+              "value": 21.139239,
+              "start": "2026-12-10",
+              "end": "2026-12-17",
+              "annualized": false
+            },
+            "1m": {
+              "value": 20.688641,
+              "start": "2026-11-17",
+              "end": "2026-12-17",
+              "annualized": false
+            },
+            "6m": {
+              "value": -17.578768,
+              "start": "2026-06-17",
+              "end": "2026-12-17",
+              "annualized": false
+            },
+            "ytd": {
+              "value": 201.254331,
+              "start": "2025-12-31",
+              "end": "2026-12-17",
+              "annualized": false
+            },
+            "1y": {
+              "value": 281.256643,
+              "start": "2025-12-17",
+              "end": "2026-12-17",
+              "annualized": false
+            },
+            "3y": {
+              "value": 119.045993,
+              "start": "2023-12-15",
+              "end": "2026-12-17",
+              "annualized": true
+            },
+            "5y": {
+              "value": 59.620443,
+              "start": "2021-12-17",
+              "end": "2026-12-17",
+              "annualized": true
+            },
+            "10y": {
+              "value": 45.455201,
+              "start": "2016-12-16",
+              "end": "2026-12-17",
+              "annualized": true
+            },
+            "all": {
+              "value": 16.264559,
+              "start": "1984-06-01",
+              "end": "2026-12-17",
+              "annualized": true
+            }
+          },
+          "recent_closes": [
+            [
+              "2026-09-18",
+              1015.7999877929688,
+              "2026-09-18T20:00:00+00:00"
+            ],
+            [
+              "2026-09-21",
+              1043.9599609375,
+              "2026-09-21T20:00:00+00:00"
+            ],
+            [
+              "2026-09-22",
+              1096.1600341796875,
+              "2026-09-22T20:00:00+00:00"
+            ],
+            [
+              "2026-09-23",
+              1071.8800048828125,
+              "2026-09-23T20:00:00+00:00"
+            ],
+            [
+              "2026-09-24",
+              1080.530029296875,
+              "2026-09-24T20:00:00+00:00"
+            ],
+            [
+              "2026-09-25",
+              1082.280029296875,
+              "2026-09-25T20:00:00+00:00"
+            ],
+            [
+              "2026-09-28",
+              1053.97998046875,
+              "2026-09-28T20:00:00+00:00"
+            ],
+            [
+              "2026-09-29",
+              1065.0799560546875,
+              "2026-09-29T20:00:00+00:00"
+            ],
+            [
+              "2026-09-30",
+              1065.1099853515625,
+              "2026-09-30T20:00:00+00:00"
+            ],
+            [
+              "2026-10-01",
+              1097.3900146484375,
+              "2026-10-01T20:00:00+00:00"
+            ],
+            [
+              "2026-10-02",
+              1074.8900146484375,
+              "2026-10-02T20:00:00+00:00"
+            ],
+            [
+              "2026-10-05",
+              1063.9599609375,
+              "2026-10-05T20:00:00+00:00"
+            ],
+            [
+              "2026-10-06",
+              1045.56005859375,
+              "2026-10-06T20:00:00+00:00"
+            ],
+            [
+              "2026-10-07",
+              1088.0,
+              "2026-10-07T20:00:00+00:00"
+            ],
+            [
+              "2026-10-08",
+              1035.8399658203125,
+              "2026-10-08T20:00:00+00:00"
+            ],
+            [
+              "2026-10-09",
+              1029.0,
+              "2026-10-09T20:00:00+00:00"
+            ],
+            [
+              "2026-10-12",
+              989.0399780273438,
+              "2026-10-12T20:00:00+00:00"
+            ],
+            [
+              "2026-10-13",
+              953.1900024414062,
+              "2026-10-13T20:00:00+00:00"
+            ],
+            [
+              "2026-10-14",
+              914.1300048828125,
+              "2026-10-14T20:00:00+00:00"
+            ],
+            [
+              "2026-10-15",
+              931.239990234375,
+              "2026-10-15T20:00:00+00:00"
+            ],
+            [
+              "2026-10-16",
+              878.8400268554688,
+              "2026-10-16T20:00:00+00:00"
+            ],
+            [
+              "2026-10-19",
+              904.9000244140625,
+              "2026-10-19T20:00:00+00:00"
+            ],
+            [
+              "2026-10-20",
+              896.0700073242188,
+              "2026-10-20T20:00:00+00:00"
+            ],
+            [
+              "2026-10-21",
+              913.6699829101562,
+              "2026-10-21T20:00:00+00:00"
+            ],
+            [
+              "2026-10-22",
+              856.489990234375,
+              "2026-10-22T20:00:00+00:00"
+            ],
+            [
+              "2026-10-23",
+              877.5499877929688,
+              "2026-10-23T20:00:00+00:00"
+            ],
+            [
+              "2026-10-26",
+              903.7000122070312,
+              "2026-10-26T20:00:00+00:00"
+            ],
+            [
+              "2026-10-27",
+              928.760009765625,
+              "2026-10-27T20:00:00+00:00"
+            ],
+            [
+              "2026-10-28",
+              983.22998046875,
+              "2026-10-28T20:00:00+00:00"
+            ],
+            [
+              "2026-10-29",
+              934.27001953125,
+              "2026-10-29T20:00:00+00:00"
+            ],
+            [
+              "2026-10-30",
+              884.739990234375,
+              "2026-10-30T20:00:00+00:00"
+            ],
+            [
+              "2026-11-02",
+              833.5900268554688,
+              "2026-11-02T21:00:00+00:00"
+            ],
+            [
+              "2026-11-03",
+              855.0999755859375,
+              "2026-11-03T21:00:00+00:00"
+            ],
+            [
+              "2026-11-04",
+              795.22998046875,
+              "2026-11-04T21:00:00+00:00"
+            ],
+            [
+              "2026-11-05",
+              656.3900146484375,
+              "2026-11-05T21:00:00+00:00"
+            ],
+            [
+              "2026-11-06",
+              690.0,
+              "2026-11-06T21:00:00+00:00"
+            ],
+            [
+              "2026-11-09",
+              733.1500244140625,
+              "2026-11-09T21:00:00+00:00"
+            ],
+            [
+              "2026-11-10",
+              725.1099853515625,
+              "2026-11-10T21:00:00+00:00"
+            ],
+            [
+              "2026-11-11",
+              811.2999877929688,
+              "2026-11-11T21:00:00+00:00"
+            ],
+            [
+              "2026-11-12",
+              798.4400024414062,
+              "2026-11-12T21:00:00+00:00"
+            ],
+            [
+              "2026-11-13",
+              778.3099975585938,
+              "2026-11-13T21:00:00+00:00"
+            ],
+            [
+              "2026-11-16",
+              719.02001953125,
+              "2026-11-16T21:00:00+00:00"
+            ],
+            [
+              "2026-11-17",
+              712.4199829101562,
+              "2026-11-17T21:00:00+00:00"
+            ],
+            [
+              "2026-11-18",
+              705.27001953125,
+              "2026-11-18T21:00:00+00:00"
+            ],
+            [
+              "2026-11-19",
+              690.4400024414062,
+              "2026-11-19T21:00:00+00:00"
+            ],
+            [
+              "2026-11-20",
+              594.510009765625,
+              "2026-11-20T21:00:00+00:00"
+            ],
+            [
+              "2026-11-23",
+              707.7000122070312,
+              "2026-11-23T21:00:00+00:00"
+            ],
+            [
+              "2026-11-24",
+              629.7899780273438,
+              "2026-11-24T21:00:00+00:00"
+            ],
+            [
+              "2026-11-25",
+              601.25,
+              "2026-11-25T21:00:00+00:00"
+            ],
+            [
+              "2026-11-27",
+              646.9500122070312,
+              "2026-11-27T21:00:00+00:00"
+            ],
+            [
+              "2026-11-30",
+              690.4600219726562,
+              "2026-11-30T21:00:00+00:00"
+            ],
+            [
+              "2026-12-01",
+              731.5800170898438,
+              "2026-12-01T21:00:00+00:00"
+            ],
+            [
+              "2026-12-02",
+              719.510009765625,
+              "2026-12-02T21:00:00+00:00"
+            ],
+            [
+              "2026-12-03",
+              761.0999755859375,
+              "2026-12-03T21:00:00+00:00"
+            ],
+            [
+              "2026-12-04",
+              727.0800170898438,
+              "2026-12-04T21:00:00+00:00"
+            ],
+            [
+              "2026-12-07",
+              678.1199951171875,
+              "2026-12-07T21:00:00+00:00"
+            ],
+            [
+              "2026-12-08",
+              665.1500244140625,
+              "2026-12-08T21:00:00+00:00"
+            ],
+            [
+              "2026-12-09",
+              739.0800170898438,
+              "2026-12-09T21:00:00+00:00"
+            ],
+            [
+              "2026-12-10",
+              709.77001953125,
+              "2026-12-10T21:00:00+00:00"
+            ],
+            [
+              "2026-12-11",
+              756.75,
+              "2026-12-11T21:00:00+00:00"
+            ],
+            [
+              "2026-12-14",
+              739.6500244140625,
+              "2026-12-14T21:00:00+00:00"
+            ],
+            [
+              "2026-12-15",
+              743.260009765625,
+              "2026-12-15T21:00:00+00:00"
+            ],
+            [
+              "2026-12-16",
+              801.7899780273438,
+              "2026-12-16T21:00:00+00:00"
+            ],
+            [
+              "2026-12-17",
+              859.8099975585938,
+              "2026-12-17T21:00:00+00:00"
+            ]
+          ],
+          "last_distribution_date": null,
+          "cash_events_count": 0,
+          "available_history": {
+            "version": 1,
+            "basis": "price_return",
+            "currency": "USD",
+            "source_url": "https://finance.yahoo.com/quote/MU/history/",
+            "retrieved_at": "2026-12-18T17:42:30+01:00",
+            "value": 16.264559,
+            "start": "1984-06-01",
+            "end": "2026-12-17",
+            "annualized": true,
+            "observations": 10720,
+            "excluded_through": null,
+            "method": "split_adjusted_price_return_excluding_distributions",
+            "reason": "Kursentwicklung ohne Dividenden oder Ausschüttungen im längsten verfügbaren Zeitraum ohne erkannten Datenbruch; fehlende Jahre werden nicht ergänzt."
+          },
+          "type": "price_return"
+        },
+        "simulation_ready": true,
+        "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
+        "refresh": {
+          "version": 1,
+          "batch_id": "2026-12-18T07:45:59+01:00",
+          "status": "live",
+          "required_fields": [
+            "current_pe",
+            "forward_pe",
+            "price",
+            "sma200",
+            "rsi14",
+            "currency",
+            "div_yield",
+            "roe",
+            "ps_ratio",
+            "returns",
+            "dividend_growth",
+            "price_returns"
+          ],
+          "missing_fields": [],
+          "not_applicable_fields": [],
+          "static_fields": []
+        }
       }
     ],
-    "expected_stock_count": 19,
+    "expected_stock_count": 20,
     "updated_at": "2026-12-18T07:45:59+01:00",
     "last_attempted_at": "2026-12-18T07:45:59+01:00",
     "data_mode": "partial",
     "status_counts": {
-      "live": 17,
+      "live": 18,
       "partial": 2
     }
   },
@@ -71102,16 +72237,16 @@
     "version": 1,
     "id": "2026-12-18T07:45:59+01:00",
     "started_at": "2026-12-18T07:45:59+01:00",
-    "completed_at": "2026-12-18T07:46:27+01:00",
+    "completed_at": "2026-12-18T17:42:30+01:00",
     "status": "live",
     "stock_counts": {
-      "live": 68
+      "live": 69
     },
     "providers": {
       "yahoo": {
         "status": "live",
-        "stock_count": 68,
-        "complete_stock_count": 68
+        "stock_count": 69,
+        "complete_stock_count": 69
       },
       "cnn": {
         "status": "live",

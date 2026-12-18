@@ -60,16 +60,21 @@ def index_rows(payload):
     return [dict(zip(payload['fields'], row)) for row in payload['data']]
 
 
+def listing_matches(job, listing):
+    ticker = name_key(listing['ticker'])
+    name = name_key(listing['name'])
+    requested = name_key(job['name'])
+    hint = str(job.get('ticker') or '').strip().upper().replace('.', '-')
+    return (not hint or hint == listing['ticker']) and requested in {
+        ticker, name, f'{ticker} {name}', f'{name} {ticker}'
+    }
+
+
 def verified_listing(job, index):
-    symbol = str(job.get('ticker') or job['name']).strip().upper().replace('.', '-')
-    name = name_key(job['name'])
-    matches = [row for row in index if (row['ticker']==symbol if job.get('ticker') else
-               row['ticker']==symbol or name_key(row['name'])==name)]
+    matches = [row for row in index if listing_matches(job, row)]
     if len(matches) != 1:
         return None
     listing = matches[0]
-    if job.get('ticker') and name not in {name_key(listing['name']), name_key(listing['ticker'])}:
-        return None
     if not COMMON.fullmatch(listing['ticker']) or listing['exchange'] not in {'Nasdaq','NYSE'}:
         return None
     # Multiple listed US classes under a single filer need class-level EPS and sales validation.
@@ -239,9 +244,9 @@ def run():
     for job in jobs:
         hint=(job.get('resolved_ticker') or job.get('ticker') or '').upper()
         name=name_key(job['name'])
-        existing=next((stock['ticker'] for stock in by_ticker.values()
-                       if (hint and stock['ticker']==hint and name in {name_key(stock['name']),name_key(hint)}) or
-                       (not hint and name in {name_key(stock['name']),name_key(stock['ticker']),name_key(stock.get('isin','')),name_key(stock.get('wkn',''))})),None)
+        matches=[stock['ticker'] for stock in by_ticker.values() if listing_matches(job, stock) or
+                 (not hint and name in {name_key(stock.get('isin','')),name_key(stock.get('wkn',''))})]
+        existing=matches[0] if len(matches)==1 else None
         if existing and existing in live:
             updates.append(state(job,'live' if job['stage']=='prepared' else 'in_catalog',ticker=existing,detail='Im ausgelieferten Katalog geprüft.'))
             continue
@@ -258,6 +263,10 @@ def run():
                 prepared.append((job,ticker,ref))
         except EvidenceMissing as error:
             updates.append(state(job,'retry' if job['attempts']<3 else 'needs_research',detail=str(error)))
+        except HTTPError as error:
+            provider=urlsplit(error.url).hostname or 'Datenquelle'
+            updates.append(state(job,'retry' if job['attempts']<3 else 'needs_research',
+                                 detail=f'{provider} lieferte HTTP {error.code}. Kein Eintrag veröffentlicht.'))
         except (OSError,ValueError,TypeError,KeyError) as error:
             updates.append(state(job,'retry' if job['attempts']<3 else 'needs_research',
                                  detail=f'SEC/Yahoo-Abruf prüfen ({type(error).__name__}). Kein Eintrag veröffentlicht.'))

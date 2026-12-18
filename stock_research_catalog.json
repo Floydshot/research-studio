@@ -1,1 +1,231 @@
-[]
+[
+  {
+    "ticker": "MU",
+    "name": "Micron Technology",
+    "cluster": "Semiconductor",
+    "asset_type": "stock",
+    "instrument_subtype": "us_common_stock",
+    "exchange": "Nasdaq",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "share_basis": "Nasdaq MU · US-Stammaktie · USD",
+    "isin": "US5951121038",
+    "wkn": "869020",
+    "sec_cik": 723125,
+    "country": "USA",
+    "identity_sources": [
+      "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+      "https://live.deutsche-boerse.com/equity/micron-technology-inc"
+    ],
+    "hist_pe": 14.482202094530198,
+    "hist_ps": 4.220745091792441,
+    "hist_div": 0.4813225907711625,
+    "field_metadata": {
+      "hist_pe": {
+        "reference_version": 1,
+        "provider": "Micron 10-K / Yahoo Finance",
+        "source_label": "US-GAAP / Nasdaq-Schlusskurse",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+        "history_source_url": "https://finance.yahoo.com/quote/MU/history/",
+        "period": "FY2022–FY2026",
+        "share_basis": "Nasdaq MU · US-Stammaktie · USD",
+        "currency": "USD",
+        "verified_at": "2026-12-18",
+        "sample_count": 4,
+        "observations": [
+          {
+            "fiscal_end": "2022-09-01",
+            "as_of": "2022-09-01",
+            "close": 57.31,
+            "eps": 7.75,
+            "revenue": 30758000000,
+            "shares": 1094000000,
+            "pe": 7.39483870967742,
+            "ps": 2.0384010663892322,
+            "div_yield_pct": 0.724131914151108,
+            "sources": [
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312522000048/mu-20220901.htm"
+            ]
+          },
+          {
+            "fiscal_end": "2024-08-29",
+            "as_of": "2024-08-29",
+            "close": 95.57,
+            "eps": 0.7,
+            "revenue": 25111000000,
+            "shares": 1109000000,
+            "pe": 136.52857142857144,
+            "ps": 4.220745091792441,
+            "div_yield_pct": 0.4813225907711625,
+            "sources": [
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm"
+            ]
+          },
+          {
+            "fiscal_end": "2025-08-28",
+            "as_of": "2025-08-28",
+            "close": 122.0,
+            "eps": 7.59,
+            "revenue": 37378000000,
+            "shares": 1122000000,
+            "pe": 16.073781291172597,
+            "ps": 3.6621542083578578,
+            "div_yield_pct": 0.3770491803278688,
+            "sources": [
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm"
+            ]
+          },
+          {
+            "fiscal_end": "2026-09-03",
+            "as_of": "2026-09-03",
+            "close": 958.16,
+            "eps": 74.33,
+            "revenue": 133188000000,
+            "shares": 1131000000,
+            "pe": 12.890622897887798,
+            "ps": 8.136460942427245,
+            "div_yield_pct": 0.05531435250897554,
+            "sources": [
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm"
+            ]
+          }
+        ],
+        "comparable_to_current": true,
+        "method": "Median von USD-Schlusskurs / verwässertem GAAP-Jahres-EPS an Geschäftsjahresenden. Verlustjahr FY2023 aus dem KGV ausgeschlossen."
+      },
+      "hist_ps": {
+        "reference_version": 1,
+        "provider": "Micron 10-K / Yahoo Finance",
+        "source_label": "US-GAAP / Nasdaq-Schlusskurse",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+        "history_source_url": "https://finance.yahoo.com/quote/MU/history/",
+        "period": "FY2022–FY2026",
+        "share_basis": "Nasdaq MU · US-Stammaktie · USD",
+        "currency": "USD",
+        "verified_at": "2026-12-18",
+        "sample_count": 5,
+        "observations": [
+          {
+            "fiscal_end": "2022-09-01",
+            "as_of": "2022-09-01",
+            "close": 57.31,
+            "eps": 7.75,
+            "revenue": 30758000000,
+            "shares": 1094000000,
+            "pe": 7.39483870967742,
+            "ps": 2.0384010663892322,
+            "div_yield_pct": 0.724131914151108,
+            "sources": [
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312522000048/mu-20220901.htm"
+            ]
+          },
+          {
+            "fiscal_end": "2023-08-31",
+            "as_of": "2023-08-31",
+            "close": 69.94,
+            "eps": -5.34,
+            "revenue": 15540000000,
+            "shares": 1098000000,
+            "pe": null,
+            "ps": 4.941706563706563,
+            "div_yield_pct": 0.657706605661996,
+            "sources": [
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312523000067/a2023q410-kcopyforarsfiling.pdf",
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm"
+            ]
+          },
+          {
+            "fiscal_end": "2024-08-29",
+            "as_of": "2024-08-29",
+            "close": 95.57,
+            "eps": 0.7,
+            "revenue": 25111000000,
+            "shares": 1109000000,
+            "pe": 136.52857142857144,
+            "ps": 4.220745091792441,
+            "div_yield_pct": 0.4813225907711625,
+            "sources": [
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm"
+            ]
+          },
+          {
+            "fiscal_end": "2025-08-28",
+            "as_of": "2025-08-28",
+            "close": 122.0,
+            "eps": 7.59,
+            "revenue": 37378000000,
+            "shares": 1122000000,
+            "pe": 16.073781291172597,
+            "ps": 3.6621542083578578,
+            "div_yield_pct": 0.3770491803278688,
+            "sources": [
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm"
+            ]
+          },
+          {
+            "fiscal_end": "2026-09-03",
+            "as_of": "2026-09-03",
+            "close": 958.16,
+            "eps": 74.33,
+            "revenue": 133188000000,
+            "shares": 1131000000,
+            "pe": 12.890622897887798,
+            "ps": 8.136460942427245,
+            "div_yield_pct": 0.05531435250897554,
+            "sources": [
+              "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm"
+            ]
+          }
+        ],
+        "method": "Median von USD-Schlusskurs × ausstehenden Stammaktien zum Geschäftsjahresende / GAAP-Jahresumsatz."
+      },
+      "hist_div": {
+        "reference_version": 1,
+        "provider": "Micron 10-K / Yahoo Finance",
+        "source_label": "US-GAAP / Nasdaq-Schlusskurse",
+        "source_url": "https://finance.yahoo.com/quote/MU/history/",
+        "history_source_url": "https://finance.yahoo.com/quote/MU/history/",
+        "period": "FY2022–FY2026",
+        "share_basis": "Nasdaq MU · US-Stammaktie · USD",
+        "currency": "USD",
+        "verified_at": "2026-12-18",
+        "sample_count": 5,
+        "method": "Median der tatsächlich gezahlten USD-Bardividenden der letzten zwölf Monate geteilt durch den Schlusskurs am jeweiligen Geschäftsjahresende."
+      }
+    },
+    "buy_trigger": "KGV höchstens 11.52× und Forward P/E höchstens 14.48×. Zusätzlich P/S höchstens 4.22×.",
+    "buy_trigger_rationale": "Vorschlag für Microns zyklisches DRAM-/NAND-Geschäft. Das KGV soll im unteren Quartil der vier profitablen Geschäftsjahre liegen und das Forward P/E höchstens auf dem eigenen Median. Der KUV-Median über alle fünf Jahre schützt davor, einen Gewinnpeak allein als günstigen Einstieg zu werten.",
+    "buy_trigger_sources": [
+      "https://www.sec.gov/Archives/edgar/data/723125/000072312522000048/mu-20220901.htm",
+      "https://www.sec.gov/Archives/edgar/data/723125/000072312523000067/a2023q410-kcopyforarsfiling.pdf",
+      "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+      "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+      "https://finance.yahoo.com/quote/MU/history/"
+    ],
+    "research_rule": {
+      "currency": "USD",
+      "maximum_pe": 11.516677,
+      "maximum_forward_pe": 14.482202094530198,
+      "maximum_ps": 4.220745091792441
+    },
+    "reported_fundamentals": {
+      "currency": "USD",
+      "period": "2026-12-03",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm",
+        "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/",
+        "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+        "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/mu-20251127.htm",
+        "https://www.sec.gov/Archives/edgar/data/723125/000072312526000004/a2026q2ex991-pressrelease.htm",
+        "https://www.sec.gov/Archives/edgar/data/723125/000072312526000018/a2026q4ex991-pressrelease.htm"
+      ],
+      "ttm_eps": 110.8,
+      "ttm_revenue": 183158000000,
+      "shares_outstanding": 1135000000,
+      "roe_pct": 104.47607642704
+    },
+    "logo_kind": "symbol_monogram"
+  }
+]

@@ -1631,7 +1631,12 @@
         const reference=stock.field_metadata?.hist_pe;
         if(rule.currency!==stock.currency||reference?.currency!==stock.currency||reference?.comparable_to_current!==true||
           !(reference.sample_count>=3)||ceiling===null||forward===null||forward!==stock.hist_pe||ceiling>forward)return unavailable();
-        return result(stock.current_pe<=ceiling&&stock.forward_pe<=forward?'buy':'watch','Persönlicher Indikator');
+        const salesCeiling=positive(rule.maximum_ps), salesReference=stock.field_metadata?.hist_ps;
+        if(rule.maximum_ps!=null&&(!fresh('ps_ratio')||positive(stock.ps_ratio)===null||
+          salesCeiling===null||salesCeiling!==stock.hist_ps||salesReference?.currency!==stock.currency||
+          salesReference?.share_basis!==reference.share_basis||!(salesReference.sample_count>=3)))return unavailable();
+        return result(stock.current_pe<=ceiling&&stock.forward_pe<=forward&&
+          (salesCeiling===null||stock.ps_ratio<=salesCeiling)?'buy':'watch','Persönlicher Indikator');
       }
       if(personal){
         const indicator=stock.buy_indicator,keys=['current_pe','forward_pe','sma200','rsi14'];

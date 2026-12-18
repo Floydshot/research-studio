@@ -9770,6 +9770,24 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
                   roe=finite_number(roe * 100) if roe is not None else None, price=price,
                   sma200=finite_number(technicals.get("sma200")), rsi14=finite_number(technicals.get("rsi14")),
                   currency=info.get("currency") if isinstance(info.get("currency"), str) and info["currency"].strip() else None)
+    reported = seed.get("reported_fundamentals")
+    if reported and quote_price and info.get("symbol") == seed["ticker"] and (
+            info.get("currency") == info.get("financialCurrency") == reported["currency"]):
+        period = date.fromisoformat(reported["period"])
+        checked = _batch_instant(stamp)
+        provider_quarter = finite_number(info.get("mostRecentQuarter"))
+        provider_period = datetime.fromtimestamp(provider_quarter, timezone.utc).date() if provider_quarter else None
+        if checked and 0 <= (checked.date() - period).days <= 150 and (not provider_period or provider_period <= period):
+            values.update(current_pe=quote_price / reported["ttm_eps"],
+                          ps_ratio=quote_price * reported["shares_outstanding"] / reported["ttm_revenue"],
+                          roe=reported["roe_pct"])
+            for field, method in (
+                ("current_pe", "Regulärer Kurs / Summe der vier berichteten verwässerten Quartals-EPS."),
+                ("ps_ratio", "Regulärer Kurs × berichtete Stammaktien zum Stichtag / TTM-Umsatz."),
+                ("roe", "TTM-Nettogewinn / durchschnittliches Eigenkapital an beiden TTM-Stichtagen.")):
+                stock.setdefault("field_metadata", {})[field] = dict(
+                    source_url=reported["source_url"], sources=reported["sources"],
+                    currency=reported["currency"], as_of=reported["period"], method=method)
     currency_from_history = bool(expected_currency and values["currency"] is None and technicals.get("history_currency") == expected_currency)
     if currency_from_history:
         values["currency"] = expected_currency
