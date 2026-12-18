@@ -66,23 +66,29 @@ async function githubRun(request,now=Date.now()) {
   if (jwt.alg!=='RS256' || typeof jwt.kid!=='string' || claims.iss!==ISSUER || !audiences.includes(AUDIENCE) ||
       claims.repository!==REPO || String(claims.repository_id)!=='1429576660' || claims.ref!=='refs/heads/main' ||
       workflow!==WORKFLOW || claims.event_name!=='workflow_dispatch' ||
-      !/^\d+$/.test(claims.run_id) || !Number.isFinite(claims.exp) || !Number.isFinite(claims.nbf) ||
-      claims.exp<=sec || claims.nbf>sec+30) return null;
+      !/^\d+$/.test(String(claims.run_id)) || !Number.isFinite(claims.exp) ||
+      claims.exp<=sec || claims.exp>sec+600 || (claims.nbf!=null && (!Number.isFinite(claims.nbf) || claims.nbf>sec+30))) {
+    console.warn('stock-research-oidc claim policy');
+    return null;
+  }
   if (!keys || now>validUntil || !keys.some(key=>key.kid===jwt.kid)) {
-    const response=await fetch(`${ISSUER}/.well-known/jwks`,{redirect:'error',signal:AbortSignal.timeout(6000)});
-    if (!response.ok) return null;
+    const response=await fetch(`${ISSUER}/.well-known/jwks`,{redirect:'error',signal:AbortSignal.timeout(6000),
+      headers:{Accept:'application/json','User-Agent':'Research-Studio-OIDC'}});
+    if (!response.ok) {console.warn('stock-research-oidc jwks HTTP',response.status);return null;}
     keys=(await response.json()).keys;
     validUntil=now+HOUR;
   }
   const jwk=keys.find(key=>key.kid===jwt.kid && key.kty==='RSA');
-  if (!jwk) return null;
+  if (!jwk) {console.warn('stock-research-oidc signing key not found');return null;}
   const algorithm={name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'};
   const key=await crypto.subtle.importKey('jwk',jwk,algorithm,false,['verify']);
-  return await crypto.subtle.verify(algorithm,key,decode(signature),new TextEncoder().encode(`${header}.${body}`)) ? claims.run_id : null;
+  const verified=await crypto.subtle.verify(algorithm,key,decode(signature),new TextEncoder().encode(`${header}.${body}`));
+  if (!verified) console.warn('stock-research-oidc signature did not verify');
+  return verified ? String(claims.run_id) : null;
 }
 
 export async function handleStockResearch(request,env) {
-  const run=await githubRun(request).catch(()=>null);
+  const run=await githubRun(request).catch(error=>{console.warn('stock-research-oidc verification error',error.name);return null;});
   if (!run) return json({error:'Unauthorized'},401);
   const db=env.DB, now=Date.now();
   await initializeStockResearch(db);

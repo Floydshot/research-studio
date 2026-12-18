@@ -222,7 +222,8 @@ def run():
                        audience='research-studio-stock-requests' in audience,repo=claims.get('repository')=='Floydshot/research-studio',
                        repo_id=str(claims.get('repository_id'))=='1429576660',ref=claims.get('ref')=='refs/heads/main',
                        workflow=(claims.get('workflow_ref') or claims.get('job_workflow_ref'))=='Floydshot/research-studio/.github/workflows/daily_update.yml@refs/heads/main',
-                       dispatch=claims.get('event_name')=='workflow_dispatch',clock=claims.get('nbf',now)<=now+30<claims.get('exp',0))
+                       dispatch=claims.get('event_name')=='workflow_dispatch',run=str(claims.get('run_id')).isdigit(),
+                       clock=claims.get('nbf',now)<=now+30<claims.get('exp',0))
             print('Cloudflare intake OIDC checks: '+json.dumps(check))
         raise
     if not jobs:
