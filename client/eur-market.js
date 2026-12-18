@@ -34,6 +34,12 @@
   }
 
   function quote(stock, lookup) {
+    const intraday=stock.intraday_quote;
+    if (intraday?.currency===stock.currency && positive(intraday.price) &&
+        Date.parse(intraday.as_of)<=Date.now() && Date.parse(intraday.retrieved_at)<=Date.now()) {
+      const day=intraday.as_of.slice(0,10), fx=lookup(stock.currency,day);
+      if (fx) return {date:day,value:intraday.price/fx.rate,fx,intraday};
+    }
     const day=stock.as_of?.slice(0,10);
     const fx=lookup(stock.currency,day);
     return positive(stock.price) && fx ? {date:day,value:stock.price/fx.rate,fx} : null;

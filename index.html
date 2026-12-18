@@ -1013,8 +1013,8 @@
   <script src="client/stock-requests.js"></script>
   <script src="purchase-history/markets.js"></script>
   <script src="client/purchase-trades.js?v=20261218-holdings"></script>
-  <script src="client/eur-market.js"></script>
-  <script src="client/performance-model.js?v=20261217-refresh"></script>
+  <script src="client/eur-market.js?v=intraday"></script>
+  <script src="client/performance-model.js?v=intraday"></script>
   <script src="client/performance.js?v=20261218-layout"></script>
   <script>
   'use strict';
@@ -1512,9 +1512,10 @@
       $('status-dot').className = 'status-dot' + (fresh ? ' live' : '');
       const details = state.refreshFailed?'Der letzte Seitenabruf ist fehlgeschlagen; vorhandene Daten bleiben sichtbar.':fresh?'Alle Quellen wurden im gemeinsamen Tageslauf bestätigt.':batchCurrent(batch)?'Einzelne Daten fehlen oder stammen aus einem früheren Abruf.':'Der gemeinsame Tageslauf steht noch aus.';
       $('status-text').title = details;
-      const updated = dateText(stamp) || state.data.last_updated;
+      const quoteStamp = state.data.intraday_updated_at;
+      const updated = dateText(quoteStamp || stamp) || state.data.last_updated;
       $('timestamp').textContent = 'Updated - ' + (updated ? updated.replace(/,\s*(?=\d{1,2}:\d{2})/, ' - ') : '—');
-      $('timestamp').title = batch?'Gemeinsamer Datenlauf abgeschlossen: '+(dateText(stamp)||'unbekannt'):'Letzter veröffentlichter Marktdatenstand';
+      $('timestamp').title = [quoteStamp && ('Kursupdate: '+dateText(quoteStamp)), batch && ('Vollständiger Datenabruf: '+dateText(stamp))].filter(Boolean).join(' · ') || 'Letzter veröffentlichter Marktdatenstand';
       const notice = $('data-notice'); notice.replaceChildren();
       if (current === 'live' || current === 'partial') { notice.hidden = true; return; }
       const warnings = Array.isArray(state.data.warnings) ? state.data.warnings.filter(item => typeof item === 'string') : [];
@@ -2841,7 +2842,8 @@ const PortfolioInput = (() => {
     }
     function quoteEURProvenance(stock,quote) {
       if(!quote) return 'Kein bestätigter EUR-Kurs verfügbar.';
-      return [provenance(stock,'price'),quote.fx.as_of ? 'EUR-Wechselkurs: '+quote.fx.as_of : ''].filter(Boolean).join(' · ');
+      const priceSource = quote.intraday ? 'Börsenkurs: '+dateText(quote.intraday.as_of) : provenance(stock,'price');
+      return [priceSource,quote.fx.as_of ? 'EUR-Wechselkurs: '+quote.fx.as_of : ''].filter(Boolean).join(' · ');
     }
     function futureGrowthText(meta) {
       if (!meta) return 'Dividendenhistorie nicht verfügbar';

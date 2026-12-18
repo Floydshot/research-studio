@@ -50,11 +50,12 @@
     }
     if (!byDate.size) return market;
     const lastDate=[...byDate.keys()].sort().at(-1), last=byDate.get(lastDate);
-    if (stock.field_sources?.price==='live' && quote && Number.isFinite(stamp(quote.date)) && quote.date>=lastDate) {
-      const observedAt=Date.parse(stock.as_of), retrievedAt=Date.parse(stock.field_updated_at?.price);
+    if ((quote?.intraday || stock.field_sources?.price==='live') && quote && Number.isFinite(stamp(quote.date)) && quote.date>=lastDate) {
+      const asOf=quote.intraday?.as_of || stock.as_of;
+      const observedAt=Date.parse(asOf), retrievedAt=Date.parse(quote.intraday?.retrieved_at || stock.field_updated_at?.price);
       if (quote.date!==lastDate || !last.observedAt || !Number.isFinite(observedAt) || observedAt>=last.observedAt) {
         const mark={...byDate.get(quote.date),date:quote.date,close:quote.value,fx:quote.fx.rate,
-          ...(Number.isFinite(observedAt) && stock.as_of.slice(0,10)===quote.date?{observedAt}:{}),
+          ...(Number.isFinite(observedAt) && asOf.slice(0,10)===quote.date?{observedAt}:{}),
           ...(Number.isFinite(retrievedAt)?{retrievedAt}:{})};
         // Earlier feeds can bridge a single missing close from their verified return.
         const day=returns?.periods?.['1d'];
