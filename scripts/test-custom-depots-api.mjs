@@ -152,7 +152,12 @@ class LocalD1 {
 class Statement {
   constructor(db, sql, parameters) { Object.assign(this, { db, sql, parameters }); }
   bind(...parameters) { return new Statement(this.db, this.sql, parameters); }
-  execute() { return { success: true, results: this.db.sqlite.prepare(this.sql).all(...this.parameters).map(row => ({ ...row })) }; }
+  execute() {
+    const results=this.db.sqlite.prepare(this.sql).all(...this.parameters).map(row=>({...row}));
+    const {changes}=this.db.sqlite.prepare('SELECT changes() AS changes').get();
+    return {success:true,results,meta:{changes}};
+  }
+  async all() { return this.execute(); }
   async first(column) { const row = this.execute().results[0] || null; return column && row ? row[column] : row; }
   async run() { return this.execute(); }
 }
@@ -187,6 +192,20 @@ try {
   eq(state.settings.customDepots[0].settings.includeInOverview, false, 'custom disabled flag preserved');
   const reread = await (await call('floyd', 'state', 'GET', undefined, { Cookie: floydCookie })).json();
   eq(reread, state, 'separate device read returns complete custom depots');
+  const purchasePath='purchases/MSFT?depot='+depotId(1);
+  const purchaseHeaders={Cookie:floydCookie,'If-Match':'0'};
+  const buy=await call('floyd',purchasePath,'PUT',{buys:'50;10;500;2026-12-17',ratings:{},depotRevision:state.revision},purchaseHeaders);
+  eq(buy.status,200,'a purchase and its shares are saved together');
+  const receipt=await buy.json();
+  eq(receipt.state.settings.customDepots[0].settings.shares.MSFT,22.5);
+  eq(receipt.state.settings.tech.shares.MSFT,21,'the same ticker in a different depot is untouched');
+  eq(await (await call('floyd','state','GET',undefined,{Cookie:floydCookie})).json(),receipt.state);
+  eq((await call('floyd',purchasePath,'PUT',{buys:'50;10;500;2026-12-17',ratings:{},depotRevision:state.revision},purchaseHeaders)).status,409);
+  eq(await (await call('floyd','purchases','GET',undefined,{Cookie:floydCookie})).json(),{histories:{}},'legacy Tech history remains separate');
+  eq(Object.keys((await (await call('floyd','purchases?depot='+depotId(1),'GET',undefined,{Cookie:floydCookie})).json()).histories),['MSFT']);
+  eq((await call('ts',purchasePath,'PUT',{buys:'50;10;500;2026-12-17',ratings:{},depotRevision:0},purchaseHeaders)).status,401);
+  response=await save('floyd',floydCookie,receipt.state.revision,original);
+  state=await response.json();
   eq((await call('ts', 'state', 'GET', undefined, { Cookie: floydCookie })).status, 401, 'Floyd session cannot read TS');
   eq((await save('ts', floydCookie, tsInitial.revision, original)).status, 401, 'Floyd session cannot write TS');
   eq(await (await call('ts', 'state', 'GET', undefined, { Cookie: tsCookie })).json(), tsInitial, 'TS settings are unchanged');

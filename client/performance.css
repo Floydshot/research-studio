@@ -488,6 +488,8 @@ button.performance-rating { border: 0; cursor: pointer; }
 }
 
 .shopping-card-head .stock-head { flex: 1; }
+.shopping-held-shares { color: var(--muted); font-size: 9px; white-space: nowrap; }
+.cards > .future-card.position-card-layout.editing { padding: var(--position-card-inset); }
 
 .shopping-card-quote {
   position: relative;

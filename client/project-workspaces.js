@@ -231,6 +231,20 @@
     if (phase === 'conflict') throw workspaceError('conflict');
     await drain();
   }
+  async function purchaseState(id) {
+    if(project!==id || !unlocked) throw workspaceError('unauthorized');
+    const token=epoch;
+    await flush();
+    if(!isCurrent(token,id) || !unlocked) throw workspaceError('unauthorized');
+    const expected=revision;
+    return {revision:expected, accept(data) {
+      if(!isCurrent(token,id) || !unlocked || revision!==expected || !validState(data,id) || data.revision!==expected+1) return false;
+      revision=data.revision;
+      savedJson=JSON.stringify(copySettings(data.settings));
+      setPhase('saved');
+      return true;
+    }};
+  }
   async function reloadState() {
     if (!isPrivate() || !unlocked) return;
     const id = project, token = ++epoch;
@@ -286,7 +300,7 @@
     else await config.onActivate('open', null);
     return api;
   }
-  const api = Object.freeze({ init, save, flush, select, logout,
+  const api = Object.freeze({ init, save, flush, purchaseState, select, logout,
     get id() { return project; }, get private() { return isPrivate(); },
     get unlocked() { return unlocked; }, get status() { return phase; }
   });

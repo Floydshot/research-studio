@@ -556,7 +556,7 @@
   .future-positions-heading{flex-wrap:wrap;gap:10px 16px;align-items:center}
   .future-position-controls>.future-top-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;min-width:0;max-width:100%;margin-left:auto}
   .future-card{display:flex;flex-direction:column;min-height:180px;container-type:inline-size}
-  .future-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .future-card-heading{display:grid;grid-template-columns:minmax(0,1fr) 24px;align-items:start;gap:8px;align-self:stretch;width:100%;min-width:0}
   .future-card-toggle{flex:1;min-width:0;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
   .future-card-edit{display:grid;place-items:center;flex:none;width:24px;height:24px;padding:0;border:0;background:transparent;color:var(--muted)}
   .future-card-edit svg{justify-self:end}
@@ -626,7 +626,7 @@
     @media(max-width:700px) { .plain-dropdown select { font-size:16px; } }
   </style>
   <link rel="stylesheet" href="client/appearance.css">
-  <link rel="stylesheet" href="client/performance.css">
+  <link rel="stylesheet" href="client/performance.css?v=20261218-holdings">
 </head>
 <body>
   <div class="shell">
@@ -999,7 +999,7 @@
 
   <style>.metrics-glossary{display:grid;gap:10px;margin:0}.metrics-glossary dt{font-weight:600;color:var(--text)}.metrics-glossary dd{margin:1px 0 0;line-height:1.5}</style>
   <div id="refresh-toast" class="refresh-toast" role="status" aria-live="polite" aria-atomic="true" data-tone="success" hidden><span id="toast-icon" class="toast-icon" aria-hidden="true">✓</span><div><strong id="toast-title" class="toast-title"></strong><p id="toast-message" class="toast-message"></p></div><button type="button" id="toast-close" class="toast-close" aria-label="Meldung schließen">×</button></div>
-  <script src="client/project-workspaces.js"></script>
+  <script src="client/project-workspaces.js?v=20261218-holdings"></script>
   <script src="client/project-account.js"></script>
   <script src="client/overview-model.js"></script>
   <script src="client/dividend-calendar.js"></script>
@@ -1011,10 +1011,10 @@
   <script src="client/project-removal.js"></script>
   <script src="client/stock-requests.js"></script>
   <script src="purchase-history/markets.js"></script>
-  <script src="client/purchase-trades.js"></script>
+  <script src="client/purchase-trades.js?v=20261218-holdings"></script>
   <script src="client/eur-market.js"></script>
   <script src="client/performance-model.js?v=20261217-refresh"></script>
-  <script src="client/performance.js?v=20261217-refresh"></script>
+  <script src="client/performance.js?v=20261218-holdings"></script>
   <script>
   'use strict';
   (() => {
@@ -1328,14 +1328,14 @@
       }
       return logo;
     }
-    function stockCardHead(stock,titleTag='h3') {
+    function stockCardHead(stock,titleTag='h3',logo=companyLogo(stock.ticker,'stock-symbol')) {
       const head=el('span','stock-head'), names=el('span','stock-names');
       const label=stock.cluster==='Semiconducter'?'Semiconductor':stock.cluster;
       const name=el(titleTag,'stock-title',stock.name), sector=el('span','stock-category',label);
       name.title=[stock.name,stock.wkn && 'WKN '+stock.wkn,stock.isin && 'ISIN '+stock.isin].filter(Boolean).join(' · ');
       sector.title=label;
       names.append(name,sector);
-      head.append(companyLogo(stock.ticker,'stock-symbol'),names);
+      head.append(logo,names);
       return head;
     }
     function projectDepotIds() { const custom=futureStudio.customDepots||[],dividends=new Map([['tech',false],['value',true],...custom.map(item=>[item.id,item.dividends===true])]);return [...['tech','value'].filter(id=>futureStudio.depotMeta?.[id]?.deleted!==true),...custom.map(item=>item.id)].sort((a,b)=>Number(dividends.get(a))-Number(dividends.get(b))); }
@@ -1788,6 +1788,8 @@
         const badge=el('span','tranche shopping-recommendation '+recommendation.color,recommendation.label);
         badge.title=recommendation.basis+(recommendation.reason ? ' · '+recommendation.reason : '');
         quote.append(badge,price);
+        const held=futureNumber(futureSettings().shares[stock.ticker]);
+        if(held>0)quote.append(el('span','shopping-held-shares',shareUnits.format(held)+' Shares'));
         if(!shoppingStockFresh(stock)) quote.append(el('span','source-status stock-stale-status','not up to date'));
         head.append(stockCardHead(stock),quote);
         card.append(head);
@@ -2001,9 +2003,18 @@
       const project=window.ProjectWorkspaces?.id||'open', depot=state.portfolio;
       const settings=futureSettings(depot);
       window.TreehousePerformance?.update({
-        project,depot,stocks:futureScenarioStocks(settings,depot),cardHead:stock=>stockCardHead(stock,'span'),
+        project,depot,stocks:futureScenarioStocks(settings,depot),cardHead:(stock,logo)=>stockCardHead(stock,'span',logo),
         logo:stock=>companyLogo(stock.ticker,'stock-symbol'),
         currentShares:stock=>futureNumber(settings.shares?.[stock.ticker]),
+        applyPurchase(ticker,saved,added,initial) {
+          if(saved){
+            const scenario=saved[depot] ?? saved.customDepots?.find(item=>item.id===depot)?.settings;
+            for(const field of ['shares','excluded','removed'])settings[field]=scenario[field] ?? {};
+          }else{
+            window.TreehousePurchases.addHoldingShares(settings,ticker,added,initial);
+            saveFutureSettings();
+          }
+        },
         quoteEUR, fxRate:eurRates, refreshes:state.data.performance_refreshes, marketReturns:stock=>eurHistory(stock,'price_returns')
       });
     }
@@ -3075,21 +3086,23 @@ const PortfolioInput = (() => {
       if (hint) stat.title = hint;
       return stat;
     }
-    function futureCard(row, settings, weightTotal) {
+    const shareUnits=new Intl.NumberFormat('de-DE',{maximumFractionDigits:1});
+    function futureCard(row, settings, weightTotal, logo) {
       const projectId=window.ProjectWorkspaces?.id,portfolioId=state.portfolio,key=futureCardKey(row.stock.ticker,portfolioId),isCurrent=()=>state.projectReady&&state.view==='future'&&!state.overview&&state.portfolio===portfolioId&&window.ProjectWorkspaces?.id===projectId&&futureStudio.settings[portfolioId]===settings;
       const editing=futureStudio.editingCards[key]===true||(row.selected&&row.problemField==='quantity')||(row.included&&row.problemField==='return');
       const stock = row.stock, card = el('article','future-card position-card-layout' + (row.included ? '' : ' excluded') + (row.included && row.problem ? ' problem' : '')); card.dataset.futureTicker = stock.ticker;card.classList.toggle('editing',editing);
       const values = window.scenarioCardDisplay(row,settings,weightTotal);
-      const shares = values.shares === null ? '—' : new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}).format(values.shares);
+      const displayedShares=futureNumber(settings.shares[stock.ticker]) ?? values.shares;
+      const shares = displayedShares === null ? '—' : shareUnits.format(displayedShares);
       const positionValue = values.valueEUR === null ? '—' : new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(values.valueEUR);
-      const position = futureCardStat(shares+' Shares',positionValue,'future-card-position',values.derivedShares ? 'Stückzahl aus aktueller Gewichtung, Depotwert und Kurs berechnet.' : '');
+      const position = futureCardStat(shares+' Shares',positionValue,'future-card-position',settings.allocationMode==='weights' && displayedShares!==values.shares ? 'Gespeicherte Stückzahl · Wert aus dem Gewichtungsszenario.' : values.derivedShares ? 'Stückzahl aus aktueller Gewichtung, Depotwert und Kurs berechnet.' : '');
       const identity=el('button','future-card-toggle');
       identity.id='future-include-'+stock.ticker;
       identity.type='button';
       identity.setAttribute('aria-pressed',String(row.included));
       identity.setAttribute('aria-label',stock.name+' in Projektion');
       identity.title=row.included?'Aus Projektion ausschließen':'In Projektion einschließen';
-      identity.append(stockCardHead(stock,'span'));
+      identity.append(stockCardHead(stock,'span',logo));
       const heading=el('div','future-card-heading'),edit=el('button','future-card-edit');edit.id='future-edit-'+stock.ticker;edit.type='button';edit.setAttribute('aria-label',stock.name+(editing?' Bearbeitung beenden':' bearbeiten'));edit.setAttribute('aria-pressed',String(editing));edit.title=editing?'Bearbeitung beenden':'Bearbeiten';edit.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></svg>';
       const openEditor=()=>{if(!isCurrent())return;futureStudio.editingCards[key]=true;commitActiveFutureInput();if(!isCurrent())return;renderFutureStudio();$('future-quantity-'+stock.ticker)?.focus({preventScroll:true});};
       edit.addEventListener('pointerdown',event=>event.preventDefault());edit.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(!isCurrent())return;if(!editing){openEditor();return;}futureStudio.editingCards[key]=false;commitActiveFutureInput();if(!isCurrent())return;if(card.isConnected)renderFutureStudio();$('future-edit-'+stock.ticker)?.focus({preventScroll:true});});
@@ -3424,7 +3437,10 @@ const PortfolioInput = (() => {
       const error=$('future-error');error.hidden=!result.error;error.classList.toggle('field-error',inputIssues.length>0);error.replaceChildren();if(result.error){error.append(el('strong','',result.error));if(!inputIssues.length&&problems.length){error.append(el('p','','Prüfe die Datenhinweise, wähle eine andere Renditebasis oder schließe die betroffenen Positionen aus.'));const list=el('ul');problems.forEach(row=>list.append(el('li','',row.stock.name+': '+row.problem)));error.append(list);}}
       $('future-chart-caption').textContent=result.error?'Das Szenario wird mit vollständigen Annahmen berechnet.':!futureUsesDividends()?'Wertentwicklung auf Basis der gewählten Gesamtrendite, vor Steuern.':settings.reinvest?'Reinvestierte Netto-Dividenden sind im Depotwert enthalten. Summe der Netto-Reinvestitionen: '+futureMoney(result.final.dividendsNetCumulative)+'.':'Depotwert + unverzinstes Cash = '+futureMoney(result.final.wealth)+' Gesamtvermögen. Ausgezahlte Netto-Dividenden gesamt: '+futureMoney(result.final.cash)+'.';
       futureChart(result,settings);futureDividendChart(result,settings);futureYearTable(result,settings,retirement);
-      const cards=$('future-cards');cards.replaceChildren();const total=included.reduce((sum,row)=>sum+(futureNumber(row.weight)!==null&&row.weight>0?row.weight:0),0);for(const row of rows)cards.append(futureCard(row,settings,total));$('future-no-cards').hidden=!!rows.length;$('future-no-cards').textContent=basePortfolio()?.custom?'Füge Aktien über die Suche oder „Portfolio input“ hinzu.':'Keine Positionen im aktuellen Filter.';
+      const cards=$('future-cards'),logos=new Map([...cards.children].map(card=>[card.dataset.futureTicker,card.querySelector('.company-logo')]));
+      const total=included.reduce((sum,row)=>sum+(futureNumber(row.weight)!==null&&row.weight>0?row.weight:0),0);
+      cards.replaceChildren(...rows.map(row=>futureCard(row,settings,total,logos.get(row.stock.ticker)||undefined)));
+      $('future-no-cards').hidden=!!rows.length;$('future-no-cards').textContent=basePortfolio()?.custom?'Füge Aktien über die Suche oder „Portfolio input“ hinzu.':'Keine Positionen im aktuellen Filter.';
       syncFutureInputErrors(inputIssues);
       $('future-selection-copy').textContent='Kachel anklicken: grau = ausgeschlossen. '+included.length+' von '+rows.length+' sichtbaren Positionen enthalten. '+(settings.allocationMode==='shares'?(retirement?'Shares bestimmen die Verteilung der Sparrate.':'Startwert und Gewichte folgen deinen Shares.'):'Gewichte gelten für diese Auswahl.');
       futureMethod(rows,settings);renderFutureCatalogSearch();renderReturns();

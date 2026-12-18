@@ -7,7 +7,7 @@
   const execution = new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
   const percent = new Intl.NumberFormat('de-DE',{style:'percent',maximumFractionDigits:2,signDisplay:'exceptZero'});
   const share = new Intl.NumberFormat('de-DE',{style:'percent',maximumFractionDigits:1});
-  const quantity = new Intl.NumberFormat('de-DE',{maximumFractionDigits:6});
+  const quantity = new Intl.NumberFormat('de-DE',{maximumFractionDigits:1});
   const decimal = new Intl.NumberFormat('de-DE',{maximumFractionDigits:1});
   const multiple=value=>Number.isFinite(value) ? decimal.format(value)+'×' : '—';
   const moodTitles={'extreme fear':'Extreme Fear',fear:'Fear',neutral:'Neutral',greed:'Greed','extreme greed':'Extreme Greed'};
@@ -93,42 +93,42 @@
                 price>0 && (!i || date>rows[i-1][0]))) return [];
           return [[key,rows]];
         }));
-        paint();
+        paint(false);
       })
-      .catch(()=>{benchmarkRequest=null;paint();});
+      .catch(()=>{benchmarkRequest=null;paint(false);});
   }
 
   const privateProject = project => project === 'floyd' || project === 'ts';
   const emptyHistory = () => ({revision:0,buys:'',ratings:{}});
-  function localHistory(project,ticker) {
-    const read = key => readStored(purchases.purchaseStorageKey(project,ticker,key));
+  function localHistory(project,ticker,depot) {
+    const read = key => readStored(purchases.purchaseStorageKey(project,ticker,key,depot));
     let ratings;
     try { ratings = JSON.parse(read('ratings') || '{}'); } catch { ratings = {}; }
     return {revision:0,buys:read('buys') || '',ratings:ratings || {}};
   }
 
-  async function purchaseRequest(project,ticker='',options={}) {
-    return fetch('/api/projects/'+project+'/purchases'+(ticker?'/'+encodeURIComponent(ticker):''),{
+  async function purchaseRequest(project,depot,ticker='',options={}) {
+    return fetch('/api/projects/'+project+'/purchases'+(ticker?'/'+encodeURIComponent(ticker):'')+'?depot='+encodeURIComponent(depot),{
       cache:'no-store', mode:'same-origin', credentials:'same-origin', redirect:'error', ...options
     });
   }
 
-  async function fetchHistories(project) {
-    const response=await purchaseRequest(project);
+  async function fetchHistories(project,depot) {
+    const response=await purchaseRequest(project,depot);
     if(!response.ok) throw new Error('Die Kaufhistorie konnte nicht geladen werden.');
     return (await response.json()).histories;
   }
 
-  async function writeHistory(project,ticker,history,change) {
+  async function writeHistory(project,depot,ticker,history,change,workspace) {
     for(let attempt=0;attempt<3;attempt++) {
       const next=change(history);
       if(!next) return history;
-      const response=await purchaseRequest(project,ticker,{
-        method:'PUT', headers:{'Content-Type':'application/json','If-Match':String(history.revision)}, body:JSON.stringify(next)
+      const response=await purchaseRequest(project,depot,ticker,{
+        method:'PUT', headers:{'Content-Type':'application/json','If-Match':String(history.revision)}, body:JSON.stringify(workspace ? {...next,depotRevision:workspace.revision} : next)
       });
       if(response.ok) return response.json();
-      if(response.status!==409) break;
-      history=(await fetchHistories(project))[ticker] ?? emptyHistory();
+      if(response.status!==409 || workspace) break;
+      history=(await fetchHistories(project,depot))[ticker] ?? emptyHistory();
     }
     throw new Error('Die Kaufhistorie konnte nicht gespeichert werden. Bitte erneut versuchen.');
   }
@@ -139,21 +139,21 @@
     return [saved.trim(),...rows].filter(Boolean).join('\n');
   }
 
-  async function loadPurchaseHistories(project) {
-    const histories=await fetchHistories(project);
-    const prefix='purchase-history:'+project+':';
+  async function loadPurchaseHistories(project,depot) {
+    const histories=await fetchHistories(project,depot);
+    const prefix='purchase-history:'+project+':'+(depot==='tech'?'':depot+':');
     let tickers=[];
     try {
       tickers=Object.keys(localStorage).filter(key=>key.startsWith(prefix) && key.endsWith(':buys'))
         .map(key=>key.slice(prefix.length,-5)).filter(ticker=>/^[A-Z0-9][A-Z0-9.^=-]{0,29}$/.test(ticker));
     } catch { /* The cloud copy remains available with browser storage disabled. */ }
     const migrations=await Promise.allSettled(tickers.map(async ticker=>{
-      const marker=purchases.purchaseStorageKey(project,ticker,'cloud-migrated');
+      const marker=purchases.purchaseStorageKey(project,ticker,'cloud-migrated',depot);
       if(readStored(marker)==='1') return;
-      const legacy=localHistory(project,ticker);
+      const legacy=localHistory(project,ticker,depot);
       if(!legacy.buys.trim()) return;
       try {
-        histories[ticker]=await writeHistory(project,ticker,histories[ticker] ?? emptyHistory(),current=>{
+        histories[ticker]=await writeHistory(project,depot,ticker,histories[ticker] ?? emptyHistory(),current=>{
           if(!current.buys) return legacy;
           const listed=purchases.reviewTrades(current.buys,{rows:[]});
           const known=new Set(listed.map(trade=>trade.storageId));
@@ -175,20 +175,20 @@
     return {histories,failed:migrations.some(result=>result.status==='rejected')};
   }
 
-  async function saveHistory(project,ticker,change) {
-    const current=privateProject(project) ? purchaseHistories[ticker] ?? emptyHistory() : localHistory(project,ticker);
-    if(privateProject(project)) return writeHistory(project,ticker,current,change);
+  async function saveHistory(project,depot,ticker,change,workspace) {
+    const current=privateProject(project) ? purchaseHistories[ticker] ?? emptyHistory() : localHistory(project,ticker,depot);
+    if(privateProject(project)) return writeHistory(project,depot,ticker,current,change,workspace);
     const next=change(current);
     if(next) {
-      localStorage.setItem(purchases.purchaseStorageKey(project,ticker,'buys'),next.buys);
-      localStorage.setItem(purchases.purchaseStorageKey(project,ticker,'ratings'),JSON.stringify(next.ratings));
+      localStorage.setItem(purchases.purchaseStorageKey(project,ticker,'buys',depot),next.buys);
+      localStorage.setItem(purchases.purchaseStorageKey(project,ticker,'ratings',depot),JSON.stringify(next.ratings));
     }
     return next ?? current;
   }
 
-  function buildPosition(stock,market,project,model,purchases) {
+  function buildPosition(stock,market,project,depot,model,purchases) {
     const history=privateProject(project) && purchaseHistories
-      ? purchaseHistories[stock.ticker] ?? emptyHistory() : localHistory(project,stock.ticker);
+      ? purchaseHistories[stock.ticker] ?? emptyHistory() : localHistory(project,stock.ticker,depot);
     let trades=[], damaged=false;
     try { trades = purchases.reviewTrades(history.buys,market || {rows:[]},history.ratings); }
     catch { damaged=true; }
@@ -255,7 +255,7 @@
     section=root;
     window.addEventListener('storage',event=>{
       if(!root.hidden && context && !privateProject(context.project) && event.key?.startsWith('purchase-history:'+context.project+':')) {
-        positions=positions.map(item=>buildPosition(item.stock,item.market,context.project,model,purchases));
+        positions=positions.map(item=>buildPosition(item.stock,item.market,context.project,context.depot,model,purchases));
         paint();
       }
     });
@@ -266,12 +266,12 @@
       if(!key) return;
       if(enabledLayers.has(key)) enabledLayers.delete(key);
       else enabledLayers.add(key);
-      paint();
+      paint(false);
     });
     const canvas=$('performance-chart');
     const marker=$('performance-scrub-marker');
     const markerDate=marker.querySelector('time');
-    const refreshChart = () => { if (!root.hidden && context) paint(); };
+    const refreshChart = () => { if (!root.hidden && context) paint(false); };
     mobileChart.addEventListener('change',refreshChart);
     touchInput.addEventListener('change',refreshChart);
     let scrub=null;
@@ -343,18 +343,18 @@
       selected='';
       $('performance-activity').open=false;
     }
-    if(context?.project!==next.project) purchaseHistories=null;
+    if(change) purchaseHistories=null;
     context=next;
     loadBenchmarks();
     purchaseSyncFailed=false;
     const generation=++request;
-    positions=next.stocks.map(stock=>buildPosition(stock,null,next.project,model,purchases));
+    positions=next.stocks.map(stock=>buildPosition(stock,null,next.project,next.depot,model,purchases));
     pending=true;
     paint();
     try {
       const [markets,sync]=await Promise.all([
         Promise.all(next.stocks.map(stock=>marketFor(stock,model))),
-        privateProject(next.project) ? loadPurchaseHistories(next.project).catch(()=>({failed:true})) : null
+        privateProject(next.project) ? loadPurchaseHistories(next.project,next.depot).catch(()=>({failed:true})) : null
       ]);
       if(generation!==request) return;
       if(sync?.histories) {
@@ -365,7 +365,7 @@
       }
       purchaseSyncFailed=Boolean(sync?.failed);
       positions=next.stocks.map((stock,index)=>buildPosition(
-        stock,model.withLatestQuote(markets[index],stock,next.quoteEUR(stock),next.fxRate),next.project,model,purchases
+        stock,model.withLatestQuote(markets[index],stock,next.quoteEUR(stock),next.fxRate),next.project,next.depot,model,purchases
       ));
     } finally {
       if(generation===request) { pending=false; paint(); }
@@ -568,21 +568,22 @@
     const eurReturn=Number.isFinite(fallback?.value) && fallbackYears>0 ? (1+fallback.value/100)**fallbackYears-1 : null;
     const growth=point?.returnRate ?? eurReturn;
     const fromTrades=item.trades.length>0 && Boolean(item.market || !pending);
-    const shares=fromTrades ? item.trades.reduce((sum,trade)=>sum+adjustedBuy(trade).shares,0)
-      : context.currentShares(item.stock);
+    const storedShares=context.currentShares(item.stock);
+    const shares=storedShares ?? (fromTrades ? item.trades.reduce((sum,trade)=>sum+adjustedBuy(trade).shares,0) : null);
     const liveEuro=context.quoteEUR(item.stock)?.value;
-    const positionValue=item.ledger ? latest?.value : Number.isFinite(shares) ? shares*(latest?.value ?? liveEuro ?? NaN) : null;
+    const positionValue=storedShares!==null ? storedShares*(liveEuro ?? item.quotes.at(-1)?.value ?? NaN)
+      : item.ledger ? latest?.value : Number.isFinite(shares) ? shares*(latest?.value ?? liveEuro ?? NaN) : null;
     const cagr=item.ledger && latest!==item.ledger.at(-1) ? model.purchaseCagr(item.trades,latest) : item.cagr;
-    return {item,point,fallback,growth,shares,fromTrades,positionValue,cagr,latest};
+    return {item,point,fallback,growth,shares,fromTrades:storedShares===null && fromTrades,positionValue,cagr,latest};
   }
 
-  function positionCard({item,point,fallback,growth,shares,fromTrades,positionValue,cagr,latest}) {
+  function positionCard({item,point,fallback,growth,shares,fromTrades,positionValue,cagr,latest},logo) {
     const {ticker,name}=item.stock;
     const card=el('article','stock-card performance-card position-card-layout');
     card.dataset.ticker=ticker;
     card.classList.toggle('selected',ticker===selected);
     const focusButton=button(null,'performance-position-trigger');
-    focusButton.append(context.cardHead(item.stock));
+    focusButton.append(context.cardHead(item.stock,logo));
     focusButton.setAttribute('aria-pressed',String(ticker===selected));
     focusButton.setAttribute('aria-label',name+' im Performance-Graphen');
     const holdings=el('span','performance-card-shares');
@@ -624,8 +625,7 @@
       if(event.target.closest('.performance-entry-trigger')) return;
       selected=selected===ticker ? '' : ticker;
       $('performance-activity').open=false;
-      paint();
-      if(event.detail===0) $('performance-cards').querySelector('[data-ticker="'+CSS.escape(ticker)+'"] .performance-position-trigger')?.focus({preventScroll:true});
+      paint(false);
     });
     return card;
   }
@@ -729,7 +729,7 @@
       const editing=entry, {project,depot}=editing, ticker=editing.item.stock.ticker;
       try {
         if(privateProject(project) && (pending || purchaseSyncFailed || !purchaseHistories)) throw new Error('Bitte warte, bis die Kaufhistorie geladen ist.');
-        const saved=(privateProject(project) ? purchaseHistories[ticker] : localHistory(project,ticker))?.buys ?? '';
+        const saved=(privateProject(project) ? purchaseHistories[ticker] : localHistory(project,ticker,depot))?.buys ?? '';
         const rows=readEntryRows();
         if(rows.length>1500) throw new Error('Bitte höchstens 1.500 Käufe auf einmal einfügen.');
         const incoming=rows.map(asExecution);
@@ -741,17 +741,26 @@
         if(!additions.length) return;
         editing.saving=true;
         save.disabled=true;
-        const updated=await saveHistory(project,ticker,current=>{
+        const workspace=privateProject(project) ? await window.ProjectWorkspaces.purchaseState(project) : null;
+        const updated=await saveHistory(project,depot,ticker,current=>{
           const toAdd=editing.bulk ? excludeImported(incoming,current.buys) : additions;
           if(!toAdd.length) return null;
           const buys=appendPurchases(current.buys,toAdd);
           purchases.parseTrades(buys);
           return {...current,buys};
-        });
+        },workspace);
         if(context?.project!==project || context?.depot!==depot) return;
-        if(privateProject(project) && purchaseHistories) purchaseHistories[ticker]=updated;
+        if(workspace && updated.state) {
+          if(!workspace.accept(updated.state)) throw new Error('Depot wurde inzwischen geändert. Bitte neu laden.');
+          context.applyPurchase(ticker,updated.state.settings);
+        } else if(!workspace) {
+          context.applyPurchase(ticker,null,additions.reduce((sum,trade)=>sum+trade.shares,0),
+            purchases.parseTrades(saved).reduce((sum,trade)=>sum+trade.shares,0));
+        }
+        if(privateProject(project) && purchaseHistories)
+          purchaseHistories[ticker]={buys:updated.buys,ratings:updated.ratings,revision:updated.revision};
         positions=positions.map(item=>item.stock.ticker===ticker
-          ? buildPosition(item.stock,item.market,context.project,model,purchases) : item);
+          ? buildPosition(item.stock,item.market,context.project,context.depot,model,purchases) : item);
         paint();
         if(entry===editing) dialog.close();
       } catch(error) {
@@ -837,7 +846,7 @@
     buttons.forEach(button=>{button.disabled=true;});
     try {
       if(privateProject(project) && (pending || purchaseSyncFailed || !purchaseHistories)) throw new Error('Kaufhistorie wird geladen.');
-      const updated=await saveHistory(project,ticker,current=>{
+      const updated=await saveHistory(project,depot,ticker,current=>{
         const ratings={...current.ratings};
         if(override) ratings[storageId]=override;
         else delete ratings[storageId];
@@ -850,7 +859,7 @@
       return;
     } finally { buttons.forEach(button=>{button.disabled=false;}); }
     positions=positions.map(item=>item.stock.ticker===ticker
-      ? buildPosition(item.stock,item.market,context.project,model,purchases) : item);
+      ? buildPosition(item.stock,item.market,context.project,context.depot,model,purchases) : item);
     const trades=positions.find(item=>item.stock.ticker===ticker).trades;
     availableBuys=availableBuys.map(buy=>({...trades.find(item=>item.storageId===buy.storageId),ticker,stockName}));
     const refreshed=availableBuys.find(buy=>buy.storageId===storageId && buy.date);
@@ -989,7 +998,7 @@
     }));
   }
 
-  function paint() {
+  function paint(rebuildCards=true) {
     if(!context || section.hidden) return;
     if(!positions.some(item=>item.stock.ticker===selected)) selected='';
     const current=positions.find(item=>item.stock.ticker===selected);
@@ -1035,8 +1044,16 @@
       : closing ? {...closing,perShare:true} : null;
     const portfolioTrades=current ? [] : tracked.flatMap(item=>item.trades).sort((a,b)=>a.date.localeCompare(b.date));
     draw(chartRows,current?historical:[],current,portfolioClose,now,portfolioTrades);
-    const cards=positions.map(item=>positionMetrics(item,portfolioClose?.date,now));
-    $('performance-cards').replaceChildren(...model.sortPositions(cards,cardSort).map(positionCard));
+    const grid=$('performance-cards');
+    if(rebuildCards){
+      const logos=new Map([...grid.children].map(card=>[card.dataset.ticker,card.querySelector('.company-logo')]));
+      const cards=positions.map(item=>positionMetrics(item,portfolioClose?.date,now));
+      grid.replaceChildren(...model.sortPositions(cards,cardSort).map(card=>positionCard(card,logos.get(card.item.stock.ticker)||undefined)));
+    } else for(const card of grid.children){
+      const active=card.dataset.ticker===selected;
+      card.classList.toggle('selected',active);
+      card.querySelector('.performance-position-trigger').setAttribute('aria-pressed',String(active));
+    }
     renderPurchases(historical);
     renderRatings(historical);
     renderBenchmarks(current);

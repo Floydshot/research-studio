@@ -162,12 +162,22 @@ function reviewTrades(text, market, overrides={}) {
       return {...result,storageId,automaticKey:result.key,manual,key:manual?.key??result.key};
     });
 }
-function purchaseStorageKey(project,ticker,key) {
-  return ['purchase-history',project,ticker,key].join(':');
+function purchaseStorageKey(project,ticker,key,depot='tech') {
+  return ['purchase-history',project,...(depot==='tech'?[]:[depot]),ticker,key].join(':');
+}
+
+function addHoldingShares(settings,ticker,added,initial=0) {
+  settings.shares ||= {};
+  const shares=(settings.shares[ticker] ?? initial)+added;
+  if(!Number.isFinite(shares) || shares<=0 || shares>1e9) throw new RangeError('Bitte Anzahl Shares anpassen.');
+  settings.shares[ticker]=shares;
+  delete settings.excluded?.[ticker];
+  delete settings.removed?.[ticker];
+  return shares;
 }
 
 const api={ratings,ratedKeys,parseMoney,parseDate,parseTrades,parseImportRows,assessTrade,purchasePerformance,
-  purchaseRanking,splitAdjustedPurchasePrice,reviewTrades,purchaseStorageKey};
+  purchaseRanking,splitAdjustedPurchasePrice,reviewTrades,purchaseStorageKey,addHoldingShares};
 if(typeof module!=='undefined') module.exports=api;
 else window.TreehousePurchases=Object.freeze(api);
 })();

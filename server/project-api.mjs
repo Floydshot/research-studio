@@ -539,10 +539,12 @@ async function stateResponse(env, project) {
   return json({ project, revision: row.revision, settings: JSON.parse(row.settings) }, 200, { ETag: '"' + row.revision + '"' });
 }
 
-async function handleProjectPurchases(request, db, project, ticker) {
+async function handleProjectPurchases(request, db, project, ticker, depot) {
+  const prefix=depot==='tech' ? '' : depot+':';
   if (request.method === 'GET') {
     const { results } = await db.prepare('SELECT ticker,revision,history FROM project_purchases WHERE project=?').bind(project).all();
-    return json({ histories: Object.fromEntries(results.map(row=>[row.ticker,{ revision:row.revision,...JSON.parse(row.history) }])) });
+    const scoped=results.filter(row=>prefix ? row.ticker.startsWith(prefix) : !row.ticker.includes(':'));
+    return json({ histories: Object.fromEntries(scoped.map(row=>[row.ticker.slice(prefix.length),{ revision:row.revision,...JSON.parse(row.history) }])) });
   }
   const header = request.headers.get('If-Match') ?? '';
   const revision = Number(header);
@@ -559,9 +561,42 @@ async function handleProjectPurchases(request, db, project, ticker) {
     typeof rating.comment === 'string' && rating.comment.length <= 1000
   ).map(([id,{ key, comment }])=>[id,{ key, comment }]));
   const payload = JSON.stringify({ buys:history.buys, ratings });
+  const key=prefix+ticker;
+  if (history.depotRevision !== undefined) {
+    if (!Number.isSafeInteger(history.depotRevision) || history.depotRevision<0) inputError();
+    const state=await db.prepare('SELECT revision,settings FROM project_states WHERE project=?').bind(project).first();
+    if(state?.revision!==history.depotRevision) throw new ApiError(409,'Depot wurde inzwischen geändert. Bitte neu laden.');
+    const previous=await db.prepare('SELECT revision,history FROM project_purchases WHERE project=? AND ticker=?').bind(project,key).first();
+    if((previous?.revision ?? 0)!==revision) throw new ApiError(409,'Kaufhistorie wurde inzwischen geändert.');
+    const saved=(previous ? JSON.parse(previous.history).buys : '').trim();
+    if(saved && !history.buys.startsWith(saved+'\n')) inputError();
+    const additions=purchaseTools.parseTrades(history.buys.slice(saved ? saved.length+1 : 0));
+    if(!additions.length) inputError();
+    const settings=JSON.parse(state.settings);
+    const scenario=depot==='tech'||depot==='value'
+      ? settings.depotMeta?.[depot]?.deleted ? null : settings[depot]
+      : settings.customDepots?.find(item=>item.id===depot)?.settings;
+    if(!scenario) throw new ApiError(404,'Depot nicht gefunden.');
+    try {
+      const initial=purchaseTools.parseTrades(saved).reduce((sum,trade)=>sum+trade.shares,0);
+      purchaseTools.addHoldingShares(scenario,ticker,additions.reduce((sum,trade)=>sum+trade.shares,0),initial);
+      sanitizeScenario(scenario);
+    } catch { inputError(); }
+    // Both statements run in the same D1 transaction. The state CAS guards
+    // the purchase write, and the state changes only after that write succeeds.
+    const purchase=revision===0
+      ? db.prepare('INSERT OR IGNORE INTO project_purchases(project,ticker,revision,history) SELECT ?,?,1,? FROM project_states WHERE project=? AND revision=?')
+        .bind(project,key,payload,project,state.revision)
+      : db.prepare('UPDATE project_purchases SET history=?,revision=revision+1 WHERE project=? AND ticker=? AND revision=? AND EXISTS(SELECT 1 FROM project_states WHERE project=? AND revision=?)')
+        .bind(payload,project,key,revision,project,state.revision);
+    const [written,holding]=await db.batch([purchase,db.prepare('UPDATE project_states SET settings=?,revision=revision+1,updated_at=? WHERE project=? AND revision=? AND changes()=1')
+      .bind(JSON.stringify(settings),Date.now(),project,state.revision)]);
+    if(!written.meta.changes || !holding.meta.changes) throw new ApiError(409,'Depot wurde inzwischen geändert. Bitte neu laden.');
+    return json({ revision:revision+1,...JSON.parse(payload),state:{project,settings,revision:state.revision+1} });
+  }
   const result = revision === 0
-    ? await db.prepare('INSERT OR IGNORE INTO project_purchases(project,ticker,revision,history) VALUES(?,?,1,?)').bind(project,ticker,payload).run()
-    : await db.prepare('UPDATE project_purchases SET history=?,revision=revision+1 WHERE project=? AND ticker=? AND revision=?').bind(payload,project,ticker,revision).run();
+    ? await db.prepare('INSERT OR IGNORE INTO project_purchases(project,ticker,revision,history) VALUES(?,?,1,?)').bind(project,key,payload).run()
+    : await db.prepare('UPDATE project_purchases SET history=?,revision=revision+1 WHERE project=? AND ticker=? AND revision=?').bind(payload,project,key,revision).run();
   if (!result.meta.changes) throw new ApiError(409, 'Kaufhistorie wurde inzwischen geändert.');
   return json({ revision:revision+1, ...JSON.parse(payload) });
 }
@@ -603,12 +638,14 @@ export async function handleProjectApi(request, env, context) {
     const purchasesRoute = /^\/api\/projects\/(floyd|ts)\/purchases(?:\/([A-Z0-9][A-Z0-9.^=-]{0,29}))?$/.exec(pathname);
     if (purchasesRoute) {
       const [, project, ticker] = purchasesRoute;
+      const depot=new URL(request.url).searchParams.get('depot') ?? 'tech';
+      if(depot!=='tech' && depot!=='value' && !CUSTOM_DEPOT_ID.test(depot)) inputError();
       const allowed = ticker ? 'PUT' : 'GET';
       if (request.method !== allowed) throw new ApiError(405, 'Diese Methode ist nicht erlaubt.', { Allow: allowed });
       if (ticker) assertSameOrigin(request);
       await ensureSchema(env.DB);
       await requireSession(request, env, project);
-      return await handleProjectPurchases(request, env.DB, project, ticker);
+      return await handleProjectPurchases(request, env.DB, project, ticker,depot);
     }
     const route = /^\/api\/projects\/(floyd|ts)\/(login|session|state|logout|account|password|verify-email)$/.exec(pathname);
     if (!route || !PRIVATE_PROJECTS.has(route[1])) throw new ApiError(404, 'Projekt nicht gefunden.');
