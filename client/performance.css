@@ -638,7 +638,7 @@ button.performance-rating { border: 0; cursor: pointer; }
 
 @media (max-width: 700px) {
   #app {
-    --position-card-height: 236px;
+    --position-card-height: 212px;
     --position-card-inset: 12px;
     --position-card-value-size: 14px;
     --overview-depot-value-size: 13px;
@@ -647,8 +647,8 @@ button.performance-rating { border: 0; cursor: pointer; }
   .position-card-layout .performance-card-shares strong { font-size: 11px; }
   #cards > .position-card-layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "head" "metrics" "quote" "details";
-    grid-template-rows: auto minmax(min-content, 1fr) auto auto;
+    grid-template-areas: "head" "quote" "metrics" "details";
+    grid-template-rows: auto auto minmax(min-content, 1fr) auto;
   }
   .shopping-card-quote {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -666,7 +666,11 @@ button.performance-rating { border: 0; cursor: pointer; }
   .position-card-layout:not(.editing) > .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 5px;
+    padding-block: 6px;
   }
+  .overview-depot { min-height: 136px; }
+  .overview-depot-heading { margin-bottom: 9px; }
+  .overview-depot-metrics { margin-bottom: 10px; }
   .position-card-layout:not(.editing) > .metrics .metric-cell {
     grid-template-rows: 14px 21px auto;
   }
