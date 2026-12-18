@@ -397,7 +397,7 @@
   .stock-card .valuation-row{display:flex;flex:1;flex-wrap:wrap;align-items:baseline;min-width:0;min-height:0;gap:3px 8px;margin:0;font:inherit}
   .stock-card .stock-stale-status{color:#d3636d}
   html[data-theme="light"] .stock-card .stock-stale-status{color:#b83243}
-  .stock-card .shopping-recommendation{max-width:100%;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stock-card .shopping-recommendation{max-width:100%;font-size:11px;line-height:1.2}
   .stock-card .shopping-recommendation.orange{color:#f0b58a}
   html[data-theme="light"] .stock-card .shopping-recommendation.orange{color:#955019}
   .shopping-indicator-toggle{display:flex;align-items:flex-end;gap:6px;min-height:22px;list-style:none;cursor:pointer;border-radius:3px}
@@ -411,7 +411,7 @@
   .shopping-indicator-copy .trigger-text{min-height:0;margin:0;overflow-wrap:anywhere}
   .shopping-indicator-note{margin:7px 0 0;color:var(--faint);font-size:9px;line-height:1.6;overflow-wrap:anywhere}
   .shopping-indicator-sources{display:flex;flex-wrap:wrap;gap:4px 10px;margin:6px 0 0;font-size:9px}
-  @media(max-width:700px){.stock-card-footer,.stock-card .shopping-recommendation{font-size:8px}}
+  @media(max-width:700px){.stock-card-footer{font-size:8px}}
 </style>
 <style id="uniform-position-cards">
   .cards{grid-auto-rows:1fr;align-items:stretch}
@@ -570,8 +570,8 @@
   html[data-theme="light"] :is(.future-card-ytd,.overview-depot-ytd).is-positive>:is(.metric-value,dd){color:#146541}
   html[data-theme="light"] :is(.future-card-ytd,.overview-depot-ytd).is-negative>:is(.metric-value,dd){color:#b83243}
   .future-card-footer{margin-top:auto;padding-top:8px}
-  .future-card-growth{width:fit-content;margin-inline-start:auto;text-align:right}
-  .future-card-footer .future-card-rate{justify-content:flex-end;padding:0}
+  .future-card-growth{width:fit-content;text-align:left}
+  .future-card-footer .future-card-rate{justify-content:flex-start;padding:0}
   .future-card-footer .future-card-return{flex:0 1 auto}
   @container (max-width:205px){
     .future-card-display{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -626,7 +626,7 @@
     @media(max-width:700px) { .plain-dropdown select { font-size:16px; } }
   </style>
   <link rel="stylesheet" href="client/appearance.css">
-  <link rel="stylesheet" href="client/performance.css?v=20261218-holdings">
+  <link rel="stylesheet" href="client/performance.css?v=20261218-layout">
 </head>
 <body>
   <div class="shell">
@@ -1014,7 +1014,7 @@
   <script src="client/purchase-trades.js?v=20261218-holdings"></script>
   <script src="client/eur-market.js"></script>
   <script src="client/performance-model.js?v=20261217-refresh"></script>
-  <script src="client/performance.js?v=20261218-holdings"></script>
+  <script src="client/performance.js?v=20261218-layout"></script>
   <script>
   'use strict';
   (() => {
@@ -1788,11 +1788,9 @@
         const badge=el('span','tranche shopping-recommendation '+recommendation.color,recommendation.label);
         badge.title=recommendation.basis+(recommendation.reason ? ' · '+recommendation.reason : '');
         quote.append(badge,price);
-        const held=futureNumber(futureSettings().shares[stock.ticker]);
-        if(held>0)quote.append(el('span','shopping-held-shares',shareUnits.format(held)+' Shares'));
         if(!shoppingStockFresh(stock)) quote.append(el('span','source-status stock-stale-status','not up to date'));
-        head.append(stockCardHead(stock),quote);
-        card.append(head);
+        head.append(stockCardHead(stock));
+        card.append(head,quote);
         const metrics = el('div', 'metrics');
         let valuation;
         if (etf) {
@@ -1998,12 +1996,11 @@
       syncReturnsPanel();
       syncProjectPanels();
     }
-    function renderPerformance() {
-      if(!state.data||!state.projectReady) return;
+    function performanceContext(stocks) {
       const project=window.ProjectWorkspaces?.id||'open', depot=state.portfolio;
       const settings=futureSettings(depot);
-      window.TreehousePerformance?.update({
-        project,depot,stocks:futureScenarioStocks(settings,depot),cardHead:(stock,logo)=>stockCardHead(stock,'span',logo),
+      return {
+        project,depot,stocks:stocks ?? futureScenarioStocks(settings,depot),cardHead:(stock,logo)=>stockCardHead(stock,'span',logo),
         logo:stock=>companyLogo(stock.ticker,'stock-symbol'),
         currentShares:stock=>futureNumber(settings.shares?.[stock.ticker]),
         applyPurchase(ticker,saved,added,initial) {
@@ -2014,9 +2011,13 @@
             window.TreehousePurchases.addHoldingShares(settings,ticker,added,initial);
             saveFutureSettings();
           }
+          if(state.view==='future')renderFutureStudio();
         },
         quoteEUR, fxRate:eurRates, refreshes:state.data.performance_refreshes, marketReturns:stock=>eurHistory(stock,'price_returns')
-      });
+      };
+    }
+    function renderPerformance() {
+      if(state.data&&state.projectReady)window.TreehousePerformance?.update(performanceContext());
     }
     function render() {
       if (!state.data || !state.projectReady) return;
@@ -3165,7 +3166,20 @@ const PortfolioInput = (() => {
       const growthFooter = el('div','future-card-footer');
       const growthReadout = futureCardStat(growthLabel,growth,'future-card-growth',rate.title);
       growthReadout.hidden = editing; rate.hidden = !editing;
-      growthFooter.append(rate,growthReadout); card.append(growthFooter);
+      const addShares=el('button','performance-entry-trigger future-card-add','add shares');
+      addShares.type='button';addShares.setAttribute('aria-label','add shares · '+stock.name);addShares.setAttribute('aria-haspopup','dialog');
+      addShares.addEventListener('pointerdown',event=>event.preventDefault());
+      addShares.addEventListener('click',async event=>{
+        event.stopPropagation();
+        if(!isCurrent())return;
+        commitActiveFutureInput();
+        const trigger=document.querySelector('[data-future-ticker="'+CSS.escape(stock.ticker)+'"] .future-card-add');
+        if(!trigger||trigger.disabled||!isCurrent())return;
+        trigger.disabled=true;
+        try{await window.TreehousePerformance?.openPurchase(performanceContext([stock]),stock.ticker,trigger);}
+        finally{trigger.disabled=false;}
+      });
+      growthFooter.append(rate,growthReadout,addShares); card.append(growthFooter);
       const status = el('div','future-card-status'); status.addEventListener('click',event=>event.stopPropagation());
       if (row.problem && !['quantity','return'].includes(row.problemField) && (row.included || row.quantity > 0)) { const warning = el('p','future-card-warning',row.problem); warning.title = row.problem; warning.tabIndex = 0; status.append(warning); }
       if (!row.included) { const footer=el('div','future-card-removal'),remove=el('button','future-card-remove','Entfernen');remove.type='button';remove.setAttribute('aria-label',stock.name+' entfernen');remove.addEventListener('pointerdown',event=>event.preventDefault());remove.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(!isCurrent())return;commitActiveFutureInput();if(isCurrent()&&!futureStockAssumptions(stock,settings,portfolioId).included)window.ProjectRemoval?.open(stock.ticker,remove);});footer.addEventListener('click',event=>event.stopPropagation());footer.append(remove);status.append(footer); }

@@ -36,7 +36,7 @@ body[data-studio="performance"] #summary { display: none; }
 .performance-graph-controls {
   display: grid;
   justify-items: end;
-  gap: 4px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -65,7 +65,7 @@ body[data-studio="performance"] #summary { display: none; }
 #performance-total-value { font-weight: 600; }
 
 #performance-portfolio-value:not([hidden]) + .performance-figures {
-  --performance-return-size: clamp(16px, 2vw, 23px);
+  --performance-return-size: clamp(13px, 1.65vw, 19px);
 }
 
 .performance-figures {
@@ -445,7 +445,7 @@ button.performance-rating { border: 0; cursor: pointer; }
 .cards > .position-card-layout:not(.editing) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(36px, auto) minmax(min-content, 1fr) minmax(36px, auto);
+  grid-template-rows: auto minmax(min-content, 1fr) auto;
   gap: 0;
   padding: var(--position-card-inset);
   min-height: var(--position-card-height);
@@ -454,7 +454,7 @@ button.performance-rating { border: 0; cursor: pointer; }
 .cards > .position-card-layout:not(.editing) > .metrics {
   align-self: center;
   margin: 0;
-  padding-block: 10px;
+  padding-block: 7px;
 }
 
 .position-card-layout:not(.editing) .stock-title { font-size: 13px; }
@@ -472,7 +472,15 @@ button.performance-rating { border: 0; cursor: pointer; }
 
 #cards > .position-card-layout {
   min-height: max(var(--position-card-height), var(--shopping-card-height, 0px));
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-areas: "head quote" "metrics metrics" "details details";
+  column-gap: 8px;
 }
+
+#cards > .position-card-layout > .shopping-card-head { grid-area: head; }
+#cards > .position-card-layout > .shopping-card-quote { grid-area: quote; }
+#cards > .position-card-layout > .metrics { grid-area: metrics; }
+#cards > .position-card-layout > .stock-card-footer { grid-area: details; }
 
 .position-card-layout > :is(.shopping-card-head, .future-card-heading, .performance-card-head) {
   align-self: start;
@@ -488,17 +496,17 @@ button.performance-rating { border: 0; cursor: pointer; }
 }
 
 .shopping-card-head .stock-head { flex: 1; }
-.shopping-held-shares { color: var(--muted); font-size: 9px; white-space: nowrap; }
 .cards > .future-card.position-card-layout.editing { padding: var(--position-card-inset); }
 
 .shopping-card-quote {
   position: relative;
   display: grid;
-  grid-template-rows: 19px 13px;
+  grid-template-rows: minmax(19px, auto) 13px;
   justify-items: end;
   align-items: end;
-  max-width: 56%;
   min-width: 0;
+  align-self: start;
+  text-align: right;
 }
 
 .shopping-card-quote .stock-price {
@@ -518,6 +526,13 @@ button.performance-rating { border: 0; cursor: pointer; }
   margin: 0;
   padding-top: 0;
 }
+.future-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.future-card-add { flex: none; white-space: nowrap; }
 .position-card-layout:not(.editing) .future-card-growth {
   grid-template-rows: auto auto;
 }
@@ -606,7 +621,8 @@ button.performance-rating { border: 0; cursor: pointer; }
 #performance-entry-preview:empty { display: none; }
 #performance-entry-preview { font-size: 12px; }
 #performance-entry-preview ul { max-height: 160px; overflow: auto; margin: 6px 0 0; padding-inline-start: 18px; }
-#performance-entry-error { color: var(--performance-negative); font-size: 12px; margin: 0; }
+#performance-entry-error { color: #f0a3ab; font-size: 12px; margin: 0; }
+[data-theme="light"] #performance-entry-error { color: #a42e40; }
 #performance-entry-form .performance-buy-actions { justify-content: flex-end; }
 
 .future-card > .future-card-display.has-dividend-yield {
@@ -628,15 +644,29 @@ button.performance-rating { border: 0; cursor: pointer; }
 
 @media (max-width: 700px) {
   #app { --position-card-height: 236px; --position-card-inset: 12px; }
-  .cards > .position-card-layout:not(.editing) {
-    grid-template-rows: 36px minmax(min-content, 1fr) minmax(44px, auto);
+  #cards > .position-card-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "head" "metrics" "quote" "details";
+    grid-template-rows: auto minmax(min-content, 1fr) auto auto;
+  }
+  .shopping-card-quote {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    justify-items: end;
+    align-items: center;
+    gap: 3px 6px;
+  }
+  .shopping-card-quote .shopping-recommendation { justify-self: start; text-align: left; }
+  .shopping-card-quote .stock-stale-status {
+    position: static;
+    grid-column: 1 / -1;
   }
   .position-card-layout:not(.editing) > .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 5px;
+    gap: 5px;
   }
   .position-card-layout:not(.editing) > .metrics .metric-cell {
-    grid-template-rows: 15px 24px 12px;
+    grid-template-rows: 14px 21px auto;
   }
   .position-card-layout .future-card-position {
     grid-column: 1 / -1;

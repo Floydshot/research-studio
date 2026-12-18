@@ -253,6 +253,7 @@
 
   function mount(root) {
     section=root;
+    document.body.append($('performance-entry-dialog'));
     window.addEventListener('storage',event=>{
       if(!root.hidden && context && !privateProject(context.project) && event.key?.startsWith('purchase-history:'+context.project+':')) {
         positions=positions.map(item=>buildPosition(item.stock,item.market,context.project,context.depot,model,purchases));
@@ -482,6 +483,15 @@
       const y=trade.chartPrice>0 ? trade.chartPrice : point.value;
       return {x:range==='1d'?xTime(point):Date.parse(trade.date),session:point.date,y,point,trade};
     });
+    const annualRange=['1y','3y','5y','max'].includes(range);
+    const yearTicks=[];
+    if(annualRange) {
+      const min=lines[0].x,max=lines.at(-1).x;
+      for(let year=new Date(min).getUTCFullYear();year<=new Date(max).getUTCFullYear();year++){
+        const value=Date.UTC(year,0,1);
+        if(value>=min&&value<=max)yearTicks.push({value});
+      }
+    }
     const dateStyle=range!=='1d' && rows.length>75 ? months : compact;
     chart=new Chart(canvas,{type:'line',data:{datasets:[
       {label:graphLabel,data:lines,borderColor:accent,borderWidth:2,
@@ -494,9 +504,9 @@
           return gradient;
         },
         fill:'origin',pointRadius:lines.length===1 ? 3 : 0,pointHoverRadius:touchChart() ? 0 : 4,pointHitRadius:14},
-      {type:'scatter',label:'Käufe',data:dots,pointRadius:ctx=>4+4*Math.sqrt((ctx.raw?.trade.amount||0)/(maxAmount||1)),
-        pointHoverRadius:8,pointHitRadius:7,pointBackgroundColor:ctx=>purchases.ratings[keys.includes(ctx.raw?.trade.key)?ctx.raw.trade.key:'missing'].color,
-        pointBorderColor:foreground,pointBorderWidth:1,order:-1},
+      {type:'scatter',label:'Käufe',data:dots,pointRadius:ctx=>3+3.5*Math.sqrt((ctx.raw?.trade.amount||0)/(maxAmount||1)),
+        pointHoverRadius:6.5,pointHitRadius:8,pointBackgroundColor:ctx=>purchases.ratings[keys.includes(ctx.raw?.trade.key)?ctx.raw.trade.key:'missing'].color,
+        pointBorderColor:'#fff',pointBorderWidth:1,pointHoverBorderWidth:1,order:-1},
       ...overlays
     ]},plugins:[{
       id:'inside-price-ticks',
@@ -523,14 +533,15 @@
       scales:{
         x:{type:'linear',min:bounds?.min ?? (lines.length>1 ? lines[0].x : undefined),max:bounds?.max ?? (lines.length>1 ? lines.at(-1).x : undefined),
           afterBuildTicks(scale) {
-            if(bounds) {
+            if(yearTicks.length) scale.ticks=yearTicks;
+            else if(bounds) {
               const offsets=range==='1d' ? [0,1] : [0,2/7,4/7,1];
               scale.ticks=offsets.map(fraction=>({value:Math.round(bounds.min+fraction*(bounds.max-bounds.min))}));
             } else if(lines.length<=2) scale.ticks=lines.map(point=>({value:point.x}));
             else if(carry) scale.ticks.splice(-1,1,{value:carry.x});
           },
-          ticks:{maxTicksLimit:7,align:'inner',font:{size:tickSize},
-            color:foreground,callback:value=>carry?.x===value && range!=='1d' ? compact.format(value) : dateStyle.format(value)},grid:{display:false}},
+          ticks:{maxTicksLimit:Math.max(7,yearTicks.length),autoSkip:!yearTicks.length,align:'inner',font:{size:tickSize},
+            color:foreground,callback:value=>yearTicks.length ? months.format(value) : carry?.x===value && range!=='1d' ? compact.format(value) : dateStyle.format(value)},grid:{display:false}},
         y:{border:{display:false},ticks:{display:false,maxTicksLimit:6},grid:{drawTicks:false,color:theme('--line-soft')}},
         reference:{axis:'y',display:false,beginAtZero:true},
         fear:{axis:'y',display:false,min:0,max:100}
@@ -642,6 +653,13 @@
     $('performance-entry-date').focus();
   }
 
+  async function openPurchase(next,ticker,trigger) {
+    await update(next);
+    if(context!==next || !trigger.getClientRects().length) return;
+    const item=positions.find(position=>position.stock.ticker===ticker);
+    if(item)openEntry(item,trigger);
+  }
+
   function setEntryMode(bulk) {
     entry.bulk=bulk;
     $('performance-entry-single').hidden=bulk;
@@ -720,8 +738,11 @@
       entry=null;
       save.disabled=false;
       if(previous?.trigger.isConnected) previous.trigger.focus({preventScroll:true});
-      else if(previous && context?.project===previous.project && context.depot===previous.depot)
-        section.querySelector('[data-ticker="'+CSS.escape(previous.item.stock.ticker)+'"] .performance-entry-trigger')?.focus({preventScroll:true});
+      else if(previous && context?.project===previous.project && context.depot===previous.depot) {
+        const ticker=CSS.escape(previous.item.stock.ticker);
+        document.querySelector(section.hidden ? '[data-future-ticker="'+ticker+'"] .future-card-add'
+          : '#performance-cards [data-ticker="'+ticker+'"] .performance-entry-trigger')?.focus({preventScroll:true});
+      }
     });
     form.addEventListener('submit',async event=>{
       event.preventDefault();
@@ -1059,5 +1080,5 @@
     renderBenchmarks(current);
   }
 
-  window.TreehousePerformance=Object.freeze({mount,update,reset});
+  window.TreehousePerformance=Object.freeze({mount,update,reset,openPurchase});
 })();
