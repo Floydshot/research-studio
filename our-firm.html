@@ -149,7 +149,7 @@
   <main>
     <figure class="showcase">
       <div class="film">
-        <video src="/media/our-firm.mp4" width="1280" height="720" aria-label="Our firm" playsinline></video>
+        <video src="/media/our-firm.mp4?v=extended-score" width="1280" height="720" data-hold-after="11.25" aria-label="Our firm" playsinline></video>
         <canvas class="film-matte" aria-hidden="true"></canvas>
         <button type="button" id="sound" class="sound-toggle" aria-label="Mute sound" aria-pressed="false" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -176,12 +176,14 @@
     const light = ambient.getContext('2d', {alpha: false});
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const hasVideoFrames = typeof film.requestVideoFrameCallback === 'function';
+    const holdAfter = Number(film.dataset.holdAfter);
     let pendingFrame = null;
     let lastTime = -1;
+    let pictureHeld = false;
 
     function paintFilm() {
       if (film.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
-      const ending = Number.isFinite(film.duration) ? Math.max(0, (film.currentTime - film.duration + 1.8) / 1.8) : 0;
+      const ending = Math.max(0, Math.min(1, (film.currentTime - holdAfter + 1.8) / 1.8));
       const progress = Math.min(1, film.currentTime / 3.4);
       const unfold = .95 + .058 * progress * progress * (3 - 2 * progress);
       filmFrame.style.setProperty('--unfold', String(unfold));
@@ -207,14 +209,24 @@
     }
 
     function followFilm() {
-      if (pendingFrame !== null || film.paused || film.ended) return;
+      if (pendingFrame !== null || pictureHeld || film.paused || film.ended) return;
       const onFrame = () => {
         pendingFrame = null;
-        paintFilm();
-        if (!reducedMotion.matches && film.currentTime - lastTime >= 1 / 28) paintLight(.25);
-        followFilm();
+        refreshPicture();
       };
       pendingFrame = hasVideoFrames ? film.requestVideoFrameCallback(onFrame) : requestAnimationFrame(onFrame);
+    }
+
+    function refreshPicture() {
+      if (pictureHeld) return;
+      paintFilm();
+      if (film.currentTime >= holdAfter || film.ended) {
+        paintLight();
+        pictureHeld = true;
+      } else {
+        if (!reducedMotion.matches && film.currentTime - lastTime >= 1 / 28) paintLight(.25);
+        followFilm();
+      }
     }
 
     film.addEventListener('loadeddata', () => {
@@ -222,9 +234,11 @@
       paintLight();
     });
     film.addEventListener('playing', () => {
-      paintFilm();
-      paintLight();
-      followFilm();
+      refreshPicture();
+    });
+    film.addEventListener('seeked', () => {
+      if (film.currentTime < holdAfter) pictureHeld = false;
+      refreshPicture();
     });
     film.addEventListener('pause', () => {
       if (pendingFrame === null) return;
@@ -263,10 +277,7 @@
         updateSoundButton();
       }
     });
-    film.addEventListener('ended', () => {
-      paintFilm();
-      paintLight();
-    });
+    film.addEventListener('ended', refreshPicture);
     startWithSound();
   </script>
 </body>
