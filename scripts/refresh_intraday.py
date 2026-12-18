@@ -4,6 +4,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, time, timezone
 import json
+import math
 from pathlib import Path
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
@@ -34,14 +35,20 @@ def market_due(currency, now):
     return local.weekday() < 5 and start <= local.time() <= end
 
 
+def provider_epoch(value):
+    if isinstance(value, datetime) and value.tzinfo is not None:
+        value = value.timestamp()
+    return value if type(value) in (float, int) and math.isfinite(value) else None
+
+
 def confirmed_quote(meta, ticker, currency, now):
     if (meta.get('symbol'), meta.get('currency')) != (ticker, currency):
         return None
     price = meta.get('regularMarketPrice')
-    epoch = meta.get('regularMarketTime')
+    epoch = provider_epoch(meta.get('regularMarketTime'))
     session = (meta.get('currentTradingPeriod') or {}).get('regular') or {}
-    start, end = session.get('start'), session.get('end')
-    if not all(type(value) in (float, int) for value in (price, epoch, start, end)):
+    start, end = provider_epoch(session.get('start')), provider_epoch(session.get('end'))
+    if type(price) not in (float, int) or None in (epoch, start, end):
         return None
     # Use the listing's regular session and the provider's observation time.
     # The margin after the close allows for providers with delayed quotes.
@@ -156,6 +163,8 @@ def main():
         fetched = {ticker: mark for ticker, mark in zip(eligible, marks) if mark}
     else:
         fetched = {}
+    if args.fetch:
+        print(f'Reguläre Börsensitzung: {len(fetched)} von {len(eligible)} abgerufenen Kursen bestätigt.')
     changed = merge_quotes(base, published, fetched, datetime.now(timezone.utc))
     if changed or not args.fetch:
         args.data.write_text(json.dumps(base, ensure_ascii=False, allow_nan=False) + '\n', encoding='utf-8')

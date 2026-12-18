@@ -32,6 +32,9 @@ class IntradayRefreshTest(unittest.TestCase):
                 'regularMarketTime': instant('14:10:00').timestamp(),
                 'currentTradingPeriod': {'regular': {'start': instant('08:00:00').timestamp(), 'end': instant('16:30:00').timestamp()}}}
         self.assertEqual(confirmed_quote(meta, 'SAP.DE', 'EUR', now)['price'], 110)
+        formatted = dict(meta, regularMarketTime=instant('14:10:00'),
+                         currentTradingPeriod={'regular': {'start': instant('08:00:00'), 'end': instant('16:30:00')}})
+        self.assertEqual(confirmed_quote(formatted, 'SAP.DE', 'EUR', now)['price'], 110)
         self.assertIsNone(confirmed_quote(meta, 'SAP.DE', 'JPY', now))
         self.assertIsNone(confirmed_quote(meta, 'OTHER.DE', 'EUR', now))
         self.assertIsNone(confirmed_quote(dict(meta, regularMarketTime=instant('07:00:00').timestamp()), 'SAP.DE', 'EUR', now))
