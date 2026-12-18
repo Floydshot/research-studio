@@ -12,11 +12,12 @@ const fragmentSource = `
   precision mediump float;
   uniform sampler2D frame;
   uniform vec2 crop;
+  uniform float focusX;
   uniform float ending;
   varying vec2 uv;
 
   void main() {
-    vec3 pixel = texture2D(frame, (uv - 0.5) * crop + 0.5).rgb;
+    vec3 pixel = texture2D(frame, uv * crop + (1.0 - crop) * vec2(focusX, 0.5)).rgb;
     vec2 sides = abs(uv * 2.0 - 1.0);
     float edge = smoothstep(0.57, 1.14, length(sides * vec2(0.94, 0.83)));
     float boundary = 1.0 - smoothstep(0.80, 1.0, max(sides.x, sides.y));
@@ -60,6 +61,7 @@ export function createFilmMatte(canvas, film) {
   gl.vertexAttribPointer(point, 2, gl.FLOAT, false, 0, 0);
 
   const crop = gl.getUniformLocation(program, 'crop');
+  const focusX = gl.getUniformLocation(program, 'focusX');
   const ending = gl.getUniformLocation(program, 'ending');
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -67,7 +69,7 @@ export function createFilmMatte(canvas, film) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
 
-  return (finalProgress) => {
+  return (finalProgress, horizontalFocus = .5) => {
     if (gl.isContextLost() || !film.videoWidth || !canvas.clientWidth) return false;
     const scale = Math.min(1, film.videoWidth / canvas.clientWidth);
     const width = Math.max(1, Math.round(canvas.clientWidth * scale));
@@ -79,6 +81,7 @@ export function createFilmMatte(canvas, film) {
     }
     const relativeRatio = (width / height) / (film.videoWidth / film.videoHeight);
     gl.uniform2f(crop, Math.min(1, relativeRatio), Math.min(1, 1 / relativeRatio));
+    gl.uniform1f(focusX, horizontalFocus);
     gl.uniform1f(ending, finalProgress);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, film);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

@@ -126,9 +126,13 @@
       figcaption { width: 93%; }
       blockquote { font-size: clamp(.76rem, 4.12vw, 1.76rem); }
     }
-    @media (max-height: 500px) {
+    @media (max-height: 500px) and (orientation: landscape) {
       .showcase { --frame-ratio: 2.05; --quote-space: 75px; }
       blockquote { font-size: clamp(.76rem, 6.15cqh, 1.68rem); }
+    }
+    @media (max-width: 700px) and (orientation: portrait) {
+      .showcase { --frame-ratio: .75; width: 100%; }
+      .film { width: min(100%, calc((100cqh - var(--quote-space)) * var(--frame-ratio))); }
     }
     @media (prefers-reduced-motion: reduce) {
       .ambient { transition: none; }
@@ -160,7 +164,7 @@
     </figure>
   </main>
   <script type="module">
-    import {createFilmMatte} from '/client/firm-matte.js';
+    import {createFilmMatte} from '/client/firm-matte.js?v=portrait-crop';
 
     const film = document.querySelector('video');
     const filmFrame = film.parentElement;
@@ -181,11 +185,15 @@
       const ending = Math.max(0, Math.min(1, (film.currentTime - holdAfter + 1.8) / 1.8));
       const progress = Math.min(1, film.currentTime / 3.4);
       const unfold = .95 + .058 * progress * progress * (3 - 2 * progress);
+      // The treehouse moves left in the closing shot. Track it in the narrow crop.
+      const cropProgress = Math.max(0, Math.min(1, (film.currentTime - 5.8) / 5.8));
+      const focus = .5 - .17 * cropProgress * cropProgress * (3 - 2 * cropProgress);
       filmFrame.style.setProperty('--unfold', String(unfold));
+      film.style.objectPosition = `${focus * 100}% center`;
       if (drawMatte) {
         filmFrame.classList.add('has-matte');
         try {
-          if (drawMatte(ending)) return;
+          if (drawMatte(ending, focus)) return;
         } catch {
           // The native video remains available if a browser cannot upload the frame.
           drawMatte = null;
@@ -213,7 +221,7 @@
     }
 
     function refreshPicture() {
-      if (pictureHeld) return;
+      if (pictureHeld || film.seeking || film.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
       paintFilm();
       if (film.currentTime >= holdAfter || film.ended) {
         paintLight();
