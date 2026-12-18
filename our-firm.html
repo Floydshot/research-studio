@@ -119,8 +119,7 @@
     .sound-toggle:hover, .sound-toggle:focus-visible { color: #111711; }
     :focus-visible { outline: 2px solid var(--paper-ink); outline-offset: 4px; }
     @media (max-width: 700px) {
-      main { margin-inline: -13px; }
-      .showcase { --frame-ratio: 1.778; width: min(100%, calc((100cqh - var(--quote-space)) * var(--frame-ratio))); }
+      .showcase { --frame-ratio: 1.778; }
       figcaption { width: 93%; }
       blockquote { font-size: clamp(.76rem, 4.12vw, 1.76rem); }
     }
@@ -128,9 +127,18 @@
       .showcase { --frame-ratio: 2.05; --quote-space: 75px; }
       blockquote { font-size: clamp(.76rem, 6.15cqh, 1.68rem); }
     }
+    @media (max-width: 700px), (max-width: 1000px) and (pointer: coarse) {
+      main {
+        margin-inline: calc(-1 * max(var(--gutter), env(safe-area-inset-left)))
+                       calc(-1 * max(var(--gutter), env(safe-area-inset-right)));
+      }
+      .showcase { --quote-space: clamp(52px, 9cqh, 72px); width: 100%; }
+      .film { transform: none; }
+      video { max-height: calc(100cqh - var(--quote-space)); mask-image: none; }
+      .sound-toggle { inset-inline-end: max(5px, env(safe-area-inset-right)); }
+    }
     @media (max-width: 700px) and (orientation: portrait) {
-      .showcase { --frame-ratio: .75; width: 100%; }
-      .film { width: min(100%, calc((100cqh - var(--quote-space)) * var(--frame-ratio))); }
+      .showcase { --frame-ratio: .75; }
     }
     @media (prefers-reduced-motion: reduce) {
       .ambient { transition: none; }
