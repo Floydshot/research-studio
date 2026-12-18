@@ -9,14 +9,10 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='51' text-anchor='middle' font-size='52'%3E%F0%9F%8C%B3%3C/text%3E%3C/svg%3E">
   <link rel="preload" href="./vendor/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./client/appearance.css">
+  <link rel="stylesheet" href="/client/brand.css">
   <script defer src="./client/appearance.js"></script>
   <style>
     :root {
-      --paper: #fcfdff;
-      --treehouse: #495a58;
-      --accent: #efb69b;
-      --gutter: clamp(24px, 5vw, 100px);
-      --vertical: clamp(22px, 5vh, 58px);
       --right: max(var(--gutter), env(safe-area-inset-right));
       --bottom: max(var(--vertical), env(safe-area-inset-bottom));
       color-scheme: dark;
@@ -37,7 +33,6 @@
     }
 
     header { align-self: start; }
-    .tree { display: block; width: clamp(54px, 5vw, 78px); height: auto; color: var(--paper); }
     main { min-width: 0; position: relative; top: clamp(-16px, -1.2vh, -8px); }
     h1 {
       margin: 0;
@@ -116,33 +111,7 @@
 </head>
 <body>
   <header>
-    <svg class="tree" viewBox="0 0 96 88" aria-hidden="true">
-      <defs>
-        <path id="tree-leaves" d="M0 10 2 7 0 6 5 5 4 2 9 3 12 0 15 3 19 1 19 4 24 5 22 7 27 9 22 10 24 13 18 12 16 15 12 12 8 15 7 12 2 13 4 10Z"/>
-      </defs>
-      <g fill="currentColor">
-        <use href="#tree-leaves" transform="translate(36 2) scale(.92)"/>
-        <use href="#tree-leaves" transform="translate(22 11) rotate(-13) scale(.83)"/>
-        <use href="#tree-leaves" transform="translate(53 6) rotate(12) scale(.92)"/>
-        <use href="#tree-leaves" transform="translate(12 22) rotate(-14) scale(.9)"/>
-        <use href="#tree-leaves" transform="translate(31 18) rotate(6) scale(.84)"/>
-        <use href="#tree-leaves" transform="translate(49 21) rotate(-8) scale(.85)"/>
-        <use href="#tree-leaves" transform="translate(67 17) rotate(15) scale(.88)"/>
-        <use href="#tree-leaves" transform="translate(4 35) rotate(-12)"/>
-        <use href="#tree-leaves" transform="translate(22 34) scale(.83)"/>
-        <use href="#tree-leaves" transform="translate(53 35) rotate(6) scale(.87)"/>
-        <use href="#tree-leaves" transform="translate(70 32) rotate(10) scale(.9)"/>
-        <use href="#tree-leaves" transform="translate(2 51) rotate(-10) scale(1.05)"/>
-        <use href="#tree-leaves" transform="translate(25 49) rotate(5) scale(.67)"/>
-        <use href="#tree-leaves" transform="translate(58 48) rotate(-7) scale(.76)"/>
-        <use href="#tree-leaves" transform="translate(72 47) rotate(10) scale(.84)"/>
-        <path d="M35 85C45 81 42 73 44 64c1-8 3-16 1-25 6 7 5 14 5 24-1 11 0 17 10 22-6 0-10-1-14-4-3 3-7 4-11 4Z"/>
-      </g>
-      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-        <path stroke-width="2.1" d="M47 64C38 53 24 55 12 53m35 4c-9-12-19-13-31-19m30 11C40 36 29 33 23 23m24 22c1-13-10-21-9-33m10 33c3-10 9-20 11-31m-9 38c10-15 21-15 28-26M49 61c9-12 19-14 33-11"/>
-        <path stroke-width="1" d="M26 54c-5 0-11 6-15 10m12-11c-2-3-7-6-10-8m19 1c-4-9-7-11-15-14m14 7c-5-1-11 0-16 2m22-7c-4-9-4-12-3-18m9 12c-1-7 4-14 6-20m2 32c5-7 11-7 16-11m-9 11c7-2 12 0 18 1m-15 10c6-1 10-1 16 6m-2-7c5-5 10-7 16-7M25 86c8-1 13-1 20-6m4 0c6 4 15 5 23 5"/>
-      </g>
-    </svg>
+    <img class="tree" src="/client/tree.svg" width="96" height="88" alt="">
   </header>
   <main>
     <h1>Treehouse <span>Capital</span></h1>

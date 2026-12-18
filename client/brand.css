@@ -1,0 +1,9 @@
+:root {
+  --paper: #fcfdff;
+  --treehouse: #495a58;
+  --accent: #efb69b;
+  --gutter: clamp(24px, 5vw, 100px);
+  --vertical: clamp(22px, 5vh, 58px);
+}
+
+.tree { display: block; width: clamp(54px, 5vw, 78px); height: auto; }

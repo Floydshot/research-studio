@@ -3,18 +3,94 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#495a58">
   <title>Treehouse Capital</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='51' text-anchor='middle' font-size='52'%3E%F0%9F%8C%B3%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/client/brand.css">
   <style>
-    html { color-scheme: dark; background: #000; }
-    body { margin: 0; }
-    video { display: block; width: 100%; height: 100vh; height: 100dvh; object-fit: contain; }
+    html { color-scheme: dark; background: var(--treehouse); color: var(--paper); }
+    body {
+      margin: 0;
+      padding: max(var(--vertical), env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
+               var(--vertical) max(var(--gutter), env(safe-area-inset-left));
+      font: 400 1rem/1.4 system-ui, sans-serif;
+    }
+    header a { display: inline-block; }
+    main { padding: clamp(24px, 4vh, 60px) 0 clamp(40px, 8vh, 100px); }
+    .film {
+      position: relative;
+      width: min(100%, 75vw, 1280px, 125svh);
+      margin: 0 auto;
+    }
+    video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 14px; }
+    button {
+      position: absolute;
+      inset: auto 12px 12px auto;
+      min-height: 36px;
+      padding: 5px 12px;
+      border: 0;
+      border-radius: 20px;
+      background: #212d2b;
+      color: var(--paper);
+      font: inherit;
+      font-size: .8125rem;
+      cursor: pointer;
+    }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    @media (hover: hover) {
+      .film:not(:hover) button[data-sound="on"]:not(:focus-visible) { opacity: 0; }
+    }
+    @media (max-width: 700px) {
+      .film { width: 100%; }
+      video { border-radius: 10px; }
+    }
   </style>
 </head>
 <body>
+  <header>
+    <a href="/" aria-label="Treehouse Capital home"><img class="tree" src="/client/tree.svg" width="96" height="88" alt=""></a>
+  </header>
   <main>
-    <video src="/media/our-firm.mp4" aria-label="Our firm" autoplay muted playsinline controls></video>
+    <div class="film">
+      <video src="/media/our-firm.mp4" width="1280" height="720" aria-label="Our firm" playsinline></video>
+      <button type="button" id="sound" hidden>Play with sound</button>
+    </div>
   </main>
+  <script>
+    const film = document.querySelector('video');
+    const sound = document.getElementById('sound');
+
+    function updateSoundButton() {
+      const audible = !film.paused && !film.muted;
+      sound.hidden = false;
+      sound.dataset.sound = audible ? 'on' : 'off';
+      sound.textContent = audible ? 'Mute' : 'Play with sound';
+    }
+
+    async function startWithSound() {
+      film.muted = false;
+      try {
+        await film.play();
+      } catch {
+        film.muted = true;
+        try { await film.play(); } catch { /* Playback is available through the sound button. */ }
+      }
+      updateSoundButton();
+    }
+
+    sound.addEventListener('click', () => {
+      if (film.paused || film.muted) {
+        startWithSound();
+      } else {
+        film.muted = true;
+        updateSoundButton();
+      }
+    });
+    film.addEventListener('ended', () => {
+      if (film.muted) updateSoundButton();
+      else sound.hidden = true;
+    });
+    startWithSound();
+  </script>
 </body>
 </html>
