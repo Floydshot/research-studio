@@ -3,11 +3,10 @@
   "last_updated": "18.12.2026, 07:45 CET",
   "updated_at": "2026-12-18T07:45:59+01:00",
   "last_attempted_at": "2026-12-18T07:45:59+01:00",
-  "data_mode": "partial",
+  "data_mode": "live",
   "expected_stock_count": 49,
   "warnings": [
-    "Historische Multiples, Dividendenreferenzen und Nachkauf-Indikatoren sind vorgegebene, nicht unabhängig geprüfte Referenzwerte, sofern nicht separat belegt; der 5J/10J-Zeitraum ist nicht je Aktie belegt. Tranchen folgen nur den Forward-KGV-Schwellen.",
-    "Der Abruf ist teilweise erfolgreich; Fallbacks und fehlende Felder sind je Aktie ausgewiesen."
+    "Historische Multiples, Dividendenreferenzen und Nachkauf-Indikatoren sind vorgegebene, nicht unabhängig geprüfte Referenzwerte, sofern nicht separat belegt; der 5J/10J-Zeitraum ist nicht je Aktie belegt. Tranchen folgen nur den Forward-KGV-Schwellen."
   ],
   "portfolios": [
     {
@@ -57489,7 +57488,7 @@
         "refresh": {
           "version": 1,
           "batch_id": "2026-12-18T07:45:59+01:00",
-          "status": "partial",
+          "status": "live",
           "required_fields": [
             "price",
             "sma200",
@@ -57500,12 +57499,18 @@
             "dividend_growth",
             "price_returns"
           ],
-          "missing_fields": [
+          "missing_fields": [],
+          "not_applicable_fields": [
             "distribution_yield_ttm",
             "dividend_growth"
           ],
-          "not_applicable_fields": [],
-          "static_fields": []
+          "static_fields": [],
+          "distribution_period_unavailable": {
+            "inception_date": "2026-01-15",
+            "first_full_year": "2027-01-15",
+            "source_url": "https://www.cashmarket.deutsche-boerse.com/cash-en/Stay-Informed/newsroom/Xetra-Frankfurt-Newsboard/XETR-NEW-INSTRUMENT-AVAILABLE-15.01.2026-IE0005AJA0P1-4899454",
+            "reason": "Die Anteilsklasse hat seit Auflegung noch kein volles Ausschüttungsjahr."
+          }
         }
       },
       {
@@ -59271,7 +59276,7 @@
         "refresh": {
           "version": 1,
           "batch_id": "2026-12-18T07:45:59+01:00",
-          "status": "partial",
+          "status": "live",
           "required_fields": [
             "price",
             "sma200",
@@ -59282,12 +59287,18 @@
             "dividend_growth",
             "price_returns"
           ],
-          "missing_fields": [
+          "missing_fields": [],
+          "not_applicable_fields": [
             "distribution_yield_ttm",
             "dividend_growth"
           ],
-          "not_applicable_fields": [],
-          "static_fields": []
+          "static_fields": [],
+          "distribution_period_unavailable": {
+            "inception_date": "2026-02-12",
+            "first_full_year": "2027-02-12",
+            "source_url": "https://am.jpmorgan.com/de/de/asset-management/per/products/jpm-europe-equity-premium-income-active-ucits-etf-eur-dist-ie00064twyk9",
+            "reason": "Die Anteilsklasse hat seit Auflegung noch kein volles Ausschüttungsjahr."
+          }
         }
       },
       {
@@ -71066,22 +71077,7 @@
     "rounds": 2,
     "attempts": 4,
     "recovered_tickers": [],
-    "unresolved": [
-      {
-        "ticker": "LDGL.DE",
-        "fields": [
-          "distribution_yield_ttm",
-          "dividend_growth"
-        ]
-      },
-      {
-        "ticker": "JEEP.DE",
-        "fields": [
-          "distribution_yield_ttm",
-          "dividend_growth"
-        ]
-      }
-    ]
+    "unresolved": []
   },
   "status_counts": {
     "live": 48,
@@ -71107,16 +71103,15 @@
     "id": "2026-12-18T07:45:59+01:00",
     "started_at": "2026-12-18T07:45:59+01:00",
     "completed_at": "2026-12-18T07:46:27+01:00",
-    "status": "partial",
+    "status": "live",
     "stock_counts": {
-      "live": 66,
-      "partial": 2
+      "live": 68
     },
     "providers": {
       "yahoo": {
-        "status": "partial",
+        "status": "live",
         "stock_count": 68,
-        "complete_stock_count": 66
+        "complete_stock_count": 68
       },
       "cnn": {
         "status": "live",

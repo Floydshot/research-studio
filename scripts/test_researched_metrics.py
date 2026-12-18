@@ -1,6 +1,6 @@
 """Regression checks for issuer ROE, economic P/E N/A and daily freshness."""
 from copy import deepcopy
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 import sys
 from pathlib import Path
 import unittest
@@ -13,6 +13,20 @@ START = '2026-11-23T11:00:00+01:00'
 FETCH = '2026-11-23T11:00:15+01:00'
 END = '2026-11-23T11:01:00+01:00'
 QUARTER = int(datetime(2026, 9, 30, tzinfo=timezone.utc).timestamp())
+
+
+
+class FirstDistributionYearTests(unittest.TestCase):
+    def test_only_the_proven_share_class_before_its_first_anniversary_is_exempt(self):
+        for ticker in ('LDGL.DE', 'JEEP.DE'):
+            ref = m.ETF_REFERENCES[ticker]
+            row = dict(ticker=ticker, asset_type='etf', isin=ref['isin'],
+                       inception_date=ref['inception_date'])
+            self.assertTrue(m.unavailable_before_first_distribution_year(row, date(2026, 12, 18)))
+            first_year = date.fromisoformat(ref['inception_date']).replace(year=2027)
+            self.assertIsNone(m.unavailable_before_first_distribution_year(row, first_year))
+            self.assertIsNone(m.unavailable_before_first_distribution_year(
+                {**row, 'isin': 'wrong'}, date(2026, 12, 18)))
 
 
 def issuer(ticker):

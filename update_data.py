@@ -9992,6 +9992,22 @@ def recent_return_price_gap(value: Any) -> bool:
     return False
 
 
+def unavailable_before_first_distribution_year(stock: dict[str, Any], session: date) -> dict[str, Any] | None:
+    """There cannot be twelve months of actual payouts before the first anniversary."""
+    if stock.get("asset_type") != "etf" or stock.get("ticker") not in {"LDGL.DE", "JEEP.DE"}:
+        return None
+    ref = ETF_REFERENCES.get(stock["ticker"], {})
+    if not ref or stock.get("isin") != ref["isin"] or stock.get("inception_date") != ref["inception_date"]:
+        return None
+    start = date.fromisoformat(ref["inception_date"])
+    anniversary = start.replace(year=start.year + 1)
+    if not start <= session < anniversary:
+        return None
+    return dict(inception_date=start.isoformat(), first_full_year=anniversary.isoformat(),
+                source_url=ref["identity_sources"][1 if stock["ticker"] == "LDGL.DE" else 0],
+                reason="Die Anteilsklasse hat seit Auflegung noch kein volles Ausschüttungsjahr.")
+
+
 def finalize_refresh_batch(result: dict[str, Any], started_at: str,
                            completed_at: str | None = None) -> None:
     """Assess one published snapshot; never overwrite any source's timestamps.
@@ -10014,8 +10030,14 @@ def finalize_refresh_batch(result: dict[str, Any], started_at: str,
     for group in groups:
         for stock in group.get("stocks", []):
             required = required_refresh_fields(stock, group["id"])
+            unavailable_period = unavailable_before_first_distribution_year(stock, completed.astimezone(BERLIN).date())
+            not_applicable = ["current_pe"] if confirmed_nonpositive_pe(stock, completed_at) else []
+            if unavailable_period:
+                not_applicable.extend(["distribution_yield_ttm", "dividend_growth"])
             missing, any_fresh = [], False
             for field in required:
+                if unavailable_period and field in {"distribution_yield_ttm", "dividend_growth"}:
+                    continue
                 if field in {"returns", "dividend_growth", "price_returns"}:
                     item = stock.get(field) or {}
                     fresh = item.get("source_status") == "live" and retrieved_in_batch(item.get("retrieved_at"))
@@ -10036,8 +10058,10 @@ def finalize_refresh_batch(result: dict[str, Any], started_at: str,
             status = "live" if not missing else "partial" if any_fresh else "stale" if stock.get("source_status") != "initial" else "initial"
             stock["refresh"] = dict(version=1, batch_id=started_at, status=status,
                                     required_fields=required, missing_fields=missing,
-                                    not_applicable_fields=["current_pe"] if confirmed_nonpositive_pe(stock, completed_at) else [],
+                                    not_applicable_fields=not_applicable,
                                     static_fields=static_refresh_fields(stock, group["id"]))
+            if unavailable_period:
+                stock["refresh"]["distribution_period_unavailable"] = unavailable_period
             counts[status] += 1
 
     cnn, fx = result.get("fear_and_greed") or {}, result.get("fx_rates") or {}
