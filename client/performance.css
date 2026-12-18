@@ -510,6 +510,7 @@ button.performance-rating { border: 0; cursor: pointer; }
 }
 
 .shopping-card-quote .stock-price {
+  grid-row: 2;
   display: block;
   font-size: 11px;
   line-height: 13px;
@@ -533,13 +534,6 @@ button.performance-rating { border: 0; cursor: pointer; }
   gap: 6px;
 }
 .future-card-add { flex: none; white-space: nowrap; }
-.position-card-layout:not(.editing) .future-card-growth {
-  grid-template-rows: auto auto;
-}
-.position-card-layout:not(.editing) .future-card-growth .metric-value {
-  line-height: 1.15;
-}
-
 .performance-card-head {
   display: flex;
   align-items: flex-start;
@@ -656,7 +650,8 @@ button.performance-rating { border: 0; cursor: pointer; }
     align-items: center;
     gap: 3px 6px;
   }
-  .shopping-card-quote .shopping-recommendation { justify-self: start; text-align: left; }
+  .shopping-card-quote .shopping-recommendation { grid-column: 1; justify-self: start; text-align: left; }
+  .shopping-card-quote .stock-price { grid-column: 2; grid-row: 1; }
   .shopping-card-quote .stock-stale-status {
     position: static;
     grid-column: 1 / -1;

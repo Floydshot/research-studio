@@ -32,12 +32,11 @@ class Node {
   addEventListener() {}
   querySelector() {return this.note ||= new Node();}
 }
-const textOf = node => typeof node === 'string' ? node : String(node.textContent ?? node.text ?? '') + node.children.map(textOf).join(' ');
 const findClass = (node, name) => node.className?.split(' ').includes(name) ? node : node.children.map(child => typeof child === 'object' ? findClass(child,name) : null).find(Boolean);
 const nodes = new Map();
 const $ = id => {if(!nodes.has(id))nodes.set(id,new Node()); return nodes.get(id);};
 const context = vm.createContext({
-  state:{data,visible:[qdve],cardSort:'recommendation',metric:'secondary'}, window:{}, URL,
+  state:{data,visible:[qdve],cardSort:'recommendation'}, window:{}, URL,
   $, el:(...args)=>new Node(...args), companyLogo:()=>new Node(),
   shoppingCardStocks:()=>context.state.visible,
   shoppingRecommendation:()=>({key:'etf',color:'slate',label:'ETF separat bewerten',basis:'ETF-Einordnung'}),
@@ -45,15 +44,14 @@ const context = vm.createContext({
   shoppingIndicatorDetails:()=>new Node(), peText:String, percent:String,
   number:value=>typeof value === 'number' ? value : null, moneyAmount:String,
   positive:value=>typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null,
-  chartPalette:()=>({}), chartSeries:()=>[], individualOnlyPortfolio:()=>false,
-  futureUsesDividends:()=>true, renderFallback:()=>{},
+  euroAmount:String, quoteEUR:stock=>({value:stock.price}), quoteEURProvenance:()=>'', sizeShoppingCards:()=>{},
   document:{createTextNode:value=>String(value)}
 });
 const inputStart = html.indexOf('const PortfolioInput = (() => {');
 const inputEnd = html.indexOf('\n    const futureStudio = ', inputStart);
 assert.ok(inputStart >= 0 && inputEnd > inputStart);
 vm.runInContext(html.slice(inputStart,inputEnd) + '\nglobalThis.PortfolioInput = PortfolioInput;', context);
-for(const name of ['futureCatalog','futureCatalogNormalize','futureCatalogMatches','isETF','stockCardHead','stockCardCluster','renderCards','setChartFont','renderChart'])vm.runInContext(declaration(name),context);
+for(const name of ['futureCatalog','futureCatalogNormalize','futureCatalogMatches','isETF','stockCardHead','renderCards'])vm.runInContext(declaration(name),context);
 for(const name of ['source','httpsSource','issuerMetric','fieldSourceText','dateText','provenance','returnDate'])vm.runInContext(declaration(name),context);
 vm.runInContext(html.match(/^    const sourceText = [^\n]+/m)[0],context);
 const matches = query => context.futureCatalogMatches(query).map(stock=>stock.ticker);
@@ -75,15 +73,11 @@ equal(JSON.stringify(data),before,'Search/import do not add the reserve ETF to p
 context.renderCards();
 let card=$('cards').children[0];
 equal(findClass(card,'stock-title').text,qdve.name,'ETF card uses its actual name');
-equal(findClass(card,'stock-ticker').text,'QDVE.DE · ETF','ETF card does not assume an Income strategy or US domicile');
-context.renderChart();
-ok(!textOf($('research-content').note).includes('JEPQ'),'An unrelated ETF does not receive JEPQ chart notes');
-ok(!$('chart-subtitle').textContent.includes('JEPQ'),'An unrelated ETF does not receive a JEPQ chart subtitle');
-context.state.visible=[jepq]; context.renderCards(); context.renderChart();
+equal(findClass(card,'stock-category').text,qdve.cluster,'ETF card uses the recorded category');
+ok(!findClass(card,'shopping-recommendation'),'An ETF without an assessment has no recommendation badge');
+context.state.visible=[jepq]; context.renderCards();
 card=$('cards').children[0];
 equal(findClass(card,'stock-title').text,jepq.name,'Existing JEPQ still uses its issuer name');
-ok(textOf($('research-content').note).includes('JEPQ'),'JEPQ retains its specific chart note');
-ok($('chart-subtitle').textContent.includes('JEPQ'),'JEPQ retains its specific chart subtitle');
 const country=countryInfo({ticker:'QDVE.DE',currency:'EUR',country:'Germany'});
 equal(country.country_code,'IE','Fund domicile is Ireland rather than inferred from the .DE listing');
 equal(country.country,'Irland','Ireland has the German display name');
@@ -120,4 +114,4 @@ for(const [field,value] of [['validation_version',2],['fact_type','company_eps']
 equal(context.issuerMetric({...fundPE,isin:'OTHER'},'current_pe'),null,'Metadata cannot be reused for another share class');
 equal(context.issuerMetric({...fundPE,current_pe:0},'current_pe'),null,'A nonpositive fund P/E does not pass issuer validation');
 equal(context.issuerMetric(fundPE,'forward_pe'),null,'Trailing fund P/E metadata does not create a company earnings forecast');
-console.log('PASS '+checks+' ETF catalog checks: actual WKN/ISIN/ticker search and imports, generic cards, conditional JEPQ copy and Irish fund domicile.');
+console.log('PASS '+checks+' ETF catalog checks: actual WKN/ISIN/ticker search and imports, generic cards, unassessed badges and Irish fund domicile.');

@@ -106,17 +106,17 @@ const buy = expectKey(stock(), 'buy', 'fresh existing buy tranche is restored');
 eq(buy.label, 'Kaufenswert');
 eq(buy.color, 'emerald');
 eq(buy.basis, 'Forward-P/E-Regel', 'generic and personal rules stay distinct');
-const dip = expectKey(stock({ forward_pe: 27, tranche_key: 'dip' }), 'dip', 'fresh existing dip tranche is restored');
-eq(dip.label, 'Bei Rücksetzer nachkaufen');
-eq(dip.color, 'sky');
+const formerDip = expectKey(stock({ forward_pe: 27, tranche_key: 'dip' }), 'watch', 'older dip recommendations now display Hold');
+eq(formerDip.label, 'Hold');
+eq(formerDip.color, 'amber');
 const watch = expectKey(stock({ forward_pe: 35, tranche_key: 'watch' }), 'watch', 'fresh watch tranche is restored');
 eq(watch.label, 'Hold');
 eq(watch.color, 'amber');
 // Compatibility: older feeds without a derived tranche still use the existing
 // Tech/Value policy rather than losing a valid classification.
 for (const [portfolio, multiple, expected] of [
-  ['tech', 23, 'buy'], ['tech', 24, 'dip'], ['tech', 29, 'dip'], ['tech', 29.1, 'watch'],
-  ['value', 11.3, 'buy'], ['value', 11.31, 'dip'], ['value', 13, 'dip'], ['value', 13.01, 'watch']
+  ['tech', 23, 'buy'], ['tech', 24, 'watch'], ['tech', 29, 'watch'], ['tech', 29.1, 'watch'],
+  ['value', 11.3, 'buy'], ['value', 11.31, 'watch'], ['value', 13, 'watch'], ['value', 13.01, 'watch']
 ]) {
   const candidate = stock({ forward_pe: multiple }); delete candidate.tranche_key;
   expectKey(candidate, expected, portfolio + ' existing policy boundary ' + multiple, { portfolio });
@@ -211,7 +211,7 @@ const cloudflare = { ...noMeaningfulPE, ticker: 'NET', ps_ratio: 20,
   field_sources: {...noMeaningfulPE.field_sources, ps_ratio: 'live'},
   field_updated_at: {...noMeaningfulPE.field_updated_at, ps_ratio: retrieved} };
 expectKey(cloudflare, 'buy', 'Cloudflare qualifies at 20× sales with no meaningful earnings multiple');
-expectKey({...cloudflare, ps_ratio: 25}, 'dip', 'the 25× threshold is inclusive');
+expectKey({...cloudflare, ps_ratio: 25}, 'watch', 'the former Cloudflare dip band now displays Hold');
 expectKey({...cloudflare, ps_ratio: 25.01}, 'watch', 'the generic buy tranche cannot override the Cloudflare rule');
 unavailable({...cloudflare, ps_ratio: null}, 'missing sales multiple cannot produce a signal');
 unavailable({...cloudflare, currency: 'EUR'}, 'different currency cannot produce a signal');
@@ -298,19 +298,18 @@ ${sortListener}
 eq(vm.runInContext('state.cardSort', sorting), 'recommendation', 'actual application default is recommendation ordering');
 const mixed = [
   ['WATCH_A','watch',-95], ['BUY_WIDE','buy',10], ['UNAVAILABLE','unavailable',-99],
-  ['ETF','etf',null], ['INDIVIDUAL','individual',-98], ['DIP_MISSING','dip',null],
-  ['BUY_DISCOUNT','buy',-25], ['DIP_DISCOUNT','dip',-80], ['WATCH_B','watch',-50]
+  ['ETF','etf',null], ['INDIVIDUAL','individual',-98], ['HOLD_MISSING','watch',null],
+  ['BUY_DISCOUNT','buy',-25], ['HOLD_DISCOUNT','watch',-80], ['WATCH_B','watch',-50]
 ].map(([ticker,fixtureKey,fixtureSpread])=>({ticker,name:ticker,fixtureKey,fixtureSpread}));
 sorting.fixtureVisible = structuredClone(mixed);
 vm.runInContext('state.visible=fixtureVisible', sorting);
 const order = () => Array.from(vm.runInContext('shoppingCardStocks().map(stock=>stock.ticker)', sorting));
-const recommendationOrder = ['BUY_DISCOUNT','BUY_WIDE','DIP_DISCOUNT','DIP_MISSING','WATCH_A','WATCH_B','INDIVIDUAL','ETF','UNAVAILABLE'];
-eq(order(), recommendationOrder, 'buy precedes dip and Hold/watch, followed by neutral/special categories');
+const recommendationOrder = ['BUY_DISCOUNT','BUY_WIDE','WATCH_A','HOLD_DISCOUNT','WATCH_B','HOLD_MISSING','INDIVIDUAL','ETF','UNAVAILABLE'];
+eq(order(), recommendationOrder, 'buy precedes Hold, with the largest historical discount first within each group');
 eq(JSON.stringify(sorting.fixtureVisible), JSON.stringify(mixed), 'sorting does not mutate the underlying stock order or records');
-eq(order().indexOf('DIP_MISSING') < order().indexOf('WATCH_A'), true, 'a missing spread cannot demote a dip below Hold');
 controls.get('shopping-sort-pe').click();
 eq(vm.runInContext('state.cardSort', sorting), 'historical', 'actual P/E control remains selectable');
-eq(Array.from(vm.runInContext('renderedOrder', sorting)), ['UNAVAILABLE','INDIVIDUAL','WATCH_A','DIP_DISCOUNT','WATCH_B','BUY_DISCOUNT','BUY_WIDE','DIP_MISSING','ETF'], 'P/E mode orders all cards by historical discount instead of recommendation priority');
+eq(Array.from(vm.runInContext('renderedOrder', sorting)), ['UNAVAILABLE','INDIVIDUAL','WATCH_A','HOLD_DISCOUNT','WATCH_B','BUY_DISCOUNT','BUY_WIDE','ETF','HOLD_MISSING'], 'P/E mode orders all cards by historical discount instead of recommendation priority');
 controls.get('shopping-sort-recommendation').click();
 eq(vm.runInContext('state.cardSort', sorting), 'recommendation', 'actual recommendation control can be selected again');
 eq(Array.from(vm.runInContext('renderedOrder', sorting)), recommendationOrder, 'switching back restores recommendation priority');
