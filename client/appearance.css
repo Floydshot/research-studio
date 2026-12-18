@@ -6,16 +6,9 @@
 }
 
 @font-face {
-  font-family: "Source Sans 3";
-  src: url("../vendor/fonts/source-sans-3.woff2") format("woff2");
-  font-weight: 200 900;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Studio Inter";
-  src: url("../vendor/fonts/inter.woff2") format("woff2");
-  font-weight: 100 900;
+  font-family: "Google Sans";
+  src: url("../vendor/fonts/google-sans.woff2") format("woff2");
+  font-weight: 400 700;
   font-display: swap;
 }
 
@@ -169,16 +162,10 @@ main:has(> #app[hidden]) .page-heading > :is(.tabs, .custom-depot-tabs) { displa
   .page-heading > .studio-visual { margin-bottom: 18px; }
 }
 
-:root[data-font="blackstone"] {
-  --font: "Source Sans 3", system-ui, sans-serif;
+:root[data-font="treehouse"] {
+  --font: "Google Sans", system-ui, sans-serif;
   --display-font: "Source Serif 4", Georgia, serif;
   --display-weight: 300;
-}
-
-:root[data-font="eulerpool"] {
-  --font: "Studio Inter", system-ui, sans-serif;
-  --display-font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --display-weight: 600;
 }
 
 :root[data-font="clove"] {
@@ -187,7 +174,7 @@ main:has(> #app[hidden]) .page-heading > :is(.tabs, .custom-depot-tabs) { displa
   --display-weight: 400;
 }
 
-:root:is([data-font="blackstone"],[data-font="eulerpool"],[data-font="clove"]) :is(
+:root:is([data-font="treehouse"],[data-font="clove"]) :is(
   #studio-title, .section-title,
   .details-heading h2, .future-positions-heading h2,
   #future-title, #future-year-title,

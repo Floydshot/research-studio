@@ -22,7 +22,7 @@ for (const [path, type, file=path] of [
 ]) {
   assets[path] = {type, body: await readFile(root + file, 'utf8')};
 }
-for (const family of ['source-serif-4','source-sans-3','inter','instrument-serif','cousine']) {
+for (const family of ['source-serif-4','google-sans','instrument-serif','cousine']) {
   const license = '/vendor/fonts/' + family + '.OFL.txt';
   assets[license] = {type:'text/plain; charset=utf-8',body:await readFile(root + license,'utf8')};
   for (const weight of family === 'cousine' ? ['', '-bold'] : ['']) {

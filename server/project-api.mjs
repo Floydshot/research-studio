@@ -348,12 +348,16 @@ async function recoverySender(env) {
   }
 }
 
+function normalizeAccountFont(font) {
+  return font === 'blackstone' || font === 'eulerpool' ? 'treehouse' : font;
+}
+
 async function publicAccount(env, { project, username, email, background, font }) {
   const [sender, recovery] = await Promise.all([
     recoverySender(env),
     env.DB.prepare('SELECT verified_email FROM project_recovery WHERE project=?').bind(project).first()
   ]);
-  return { username, email, background, font, emailVerified: Boolean(email && recovery?.verified_email === email), recoveryAvailable: Boolean(sender) };
+  return { username, email, background, font: normalizeAccountFont(font), emailVerified: Boolean(email && recovery?.verified_email === email), recoveryAvailable: Boolean(sender) };
 }
 
 async function countAttempt(request, env, project, scope) {
@@ -403,9 +407,10 @@ async function updateAccount(request, env, session) {
   const { account } = session, body = await readJson(request);
   if (!plainObject(body)) inputError();
   const username = cleanUsername(body.username);
+  const font = normalizeAccountFont(body.font);
   const email = typeof body.email === 'string' ? body.email.trim() : null;
   if (!username || email === null || email.length > 254 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ||
-      !['light', 'taupe', 'petrol', 'purple'].includes(body.background) || !['blackstone', 'eulerpool', 'clove'].includes(body.font)) {
+      !['light', 'taupe', 'petrol', 'purple'].includes(body.background) || !['treehouse', 'clove'].includes(font)) {
     throw new ApiError(400, 'Bitte Benutzernamen, E-Mail und Darstellung prüfen.');
   }
   if (username !== account.username || email !== account.email) {
@@ -413,7 +418,7 @@ async function updateAccount(request, env, session) {
   }
   const saved = await env.DB.prepare(`UPDATE OR IGNORE project_accounts SET username=?,email=?,background=?,font=?
     WHERE project=? AND password_hash IS ? AND username=? COLLATE BINARY AND email=? RETURNING project,username,email,background,font`)
-    .bind(username, email, body.background, body.font, account.project, account.password_hash, account.username, account.email).first();
+    .bind(username, email, body.background, font, account.project, account.password_hash, account.username, account.email).first();
   if (!saved) throw new ApiError(409, 'Benutzername vergeben oder Konto inzwischen geändert. Bitte erneut öffnen.');
   return json({ account: await publicAccount(env, saved) });
 }

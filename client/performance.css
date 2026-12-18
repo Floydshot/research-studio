@@ -53,7 +53,7 @@ body[data-studio="performance"] #summary { display: none; }
   gap: 3px;
   min-width: 0;
   min-height: 44px;
-  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-family: "Google Sans", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 

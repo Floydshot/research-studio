@@ -9,7 +9,7 @@
   <meta name="description" content="Open Project — shopping. Aktienportfolios mit Bewertungen, Renditen und Zukunftsszenarien.">
   <title>Treehouse Capital</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='51' text-anchor='middle' font-size='52'%3E%F0%9F%8C%B3%3C/text%3E%3C/svg%3E">
-  <script src="client/appearance.js"></script>
+  <script src="client/appearance.js?v=treehouse-font"></script>
   <script>window.ResearchStudioAppearance?.restore();</script>
   <script defer src="vendor/chart.umd.min.js" onerror="window.chartLoadFailed=true"></script>
   <style>
@@ -627,8 +627,8 @@
     .plain-dropdown .project-menu-chevron { position:absolute; inset-inline-end:0; top:50%; translate:0 -50%; pointer-events:none; }
     @media(max-width:700px) { .plain-dropdown select { font-size:16px; } }
   </style>
-  <link rel="stylesheet" href="client/appearance.css">
-  <link rel="stylesheet" href="client/performance.css?v=20261218-forecast">
+  <link rel="stylesheet" href="client/appearance.css?v=treehouse-font">
+  <link rel="stylesheet" href="client/performance.css?v=treehouse-font">
 </head>
 <body>
   <div class="shell">
@@ -692,8 +692,7 @@
               <span id="appearance-font-value" aria-hidden="true">Clove</span>
               <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
               <select id="appearance-font">
-                <option value="blackstone">Blackstone</option>
-                <option value="eulerpool">Eulerpool</option>
+                <option value="treehouse">Treehouse</option>
                 <option value="clove" selected>Clove</option>
               </select>
             </span>
@@ -945,7 +944,7 @@
         </div>
         <div><label for="project-account-font">Font</label>
           <span class="plain-dropdown">
-            <select id="project-account-font" name="font"><option value="blackstone">Blackstone</option><option value="eulerpool">Eulerpool</option><option value="clove">Clove</option></select>
+            <select id="project-account-font" name="font"><option value="treehouse">Treehouse</option><option value="clove">Clove</option></select>
             <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
           </span>
         </div>

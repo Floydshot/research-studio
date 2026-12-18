@@ -5,7 +5,7 @@
     petrol: '#495a58',
     purple: '#A791A6'
   };
-  const fonts = ['blackstone', 'eulerpool', 'clove'];
+  const fonts = ['treehouse', 'clove'];
   const backgroundKey = 'floyd-projects-background-v2';
   const fontKey = 'floyd-projects-font-v2';
 
@@ -14,6 +14,7 @@
     background = Object.hasOwn(backgrounds, background) ? background : 'petrol';
     const theme = background === 'light' || background === 'purple' ? 'light' : 'dark';
     root.dataset.background = background;
+    if (font === 'blackstone' || font === 'eulerpool') font = 'treehouse';
     root.dataset.font = fonts.includes(font) ? font : 'clove';
     root.dataset.theme = theme;
     root.style.setProperty('--design-background', backgrounds[background]);
