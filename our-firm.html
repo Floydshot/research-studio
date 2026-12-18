@@ -97,14 +97,11 @@
     blockquote {
       margin: 0;
       color: var(--paper-ink);
-      font: var(--brand-display-weight) clamp(1.05rem, min(3.55vw, 6.45cqh), 3.1rem)/1.14 var(--brand-display-font);
+      font: var(--brand-display-weight) clamp(1rem, min(3.28vw, 5.95cqh), 2.85rem)/1.14 var(--brand-display-font);
       letter-spacing: var(--brand-display-tracking);
+      text-wrap: pretty;
     }
-    .quote-line { display: block; white-space: nowrap; }
-    .attribution {
-      margin-inline-start: .45em;
-      font-size: .43em;
-    }
+    .attribution { white-space: nowrap; }
     .sound-toggle {
       position: absolute;
       inset: auto 5px 5px auto;
@@ -128,11 +125,11 @@
       main { margin-inline: -13px; }
       .showcase { --frame-ratio: 1.778; width: min(100%, calc((100cqh - var(--quote-space)) * var(--frame-ratio))); }
       figcaption { width: 93%; }
-      blockquote { font-size: clamp(.8rem, 4.4vw, 1.9rem); }
+      blockquote { font-size: clamp(.76rem, 4.12vw, 1.76rem); }
     }
     @media (max-height: 500px) {
       .showcase { --frame-ratio: 2.05; --quote-space: 75px; }
-      blockquote { font-size: clamp(.8rem, 6.65cqh, 1.8rem); }
+      blockquote { font-size: clamp(.76rem, 6.15cqh, 1.68rem); }
     }
     @media (prefers-reduced-motion: reduce) {
       .ambient { transition: none; }
@@ -159,10 +156,7 @@
         </button>
       </div>
       <figcaption>
-        <blockquote>
-          <span class="quote-line">“Improve what you can today.</span>
-          <span class="quote-line">Give good work time to compound.” <span class="attribution">— Kaizen</span></span>
-        </blockquote>
+        <blockquote>“Improve what you can today. Give good work time to compound.” <span class="attribution">— Kaizen</span></blockquote>
       </figcaption>
     </figure>
   </main>
