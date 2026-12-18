@@ -66,14 +66,14 @@
     }
     header a { display: block; width: fit-content; }
     header img { filter: brightness(.24); }
-    main { display: grid; place-items: center; min-height: 0; min-width: 0; container-type: size; }
+    main { display: grid; place-items: center; min-height: 0; min-width: 0; margin-inline: clamp(-18px, -1vw, -10px); container-type: size; }
     .showcase {
       --frame-ratio: 2.11;
-      --quote-space: clamp(98px, 17.4cqh, 151px);
+      --quote-space: clamp(92px, 16.3cqh, 144px);
       display: grid;
       justify-items: center;
       gap: clamp(8px, 1.7cqh, 18px);
-      width: min(100%, 91vw, 1540px, calc((100cqh - var(--quote-space)) * var(--frame-ratio)));
+      width: min(100%, 93vw, 1580px, calc((100cqh - var(--quote-space)) * var(--frame-ratio)));
       margin: 0;
     }
     .film {
@@ -97,16 +97,14 @@
     blockquote {
       margin: 0;
       color: var(--paper-ink);
-      font: var(--brand-display-weight) clamp(1.2rem, min(4vw, 7.2cqh), 3.5rem)/1.14 var(--brand-display-font);
+      font: var(--brand-display-weight) clamp(1.15rem, min(3.8vw, 6.85cqh), 3.3125rem)/1.14 var(--brand-display-font);
       letter-spacing: var(--brand-display-tracking);
       text-wrap: pretty;
     }
     .quote-end { white-space: nowrap; }
     .attribution {
       margin-inline-start: .45em;
-      color: inherit;
-      font: 520 .43em/1 var(--brand-display-font);
-      letter-spacing: .05em;
+      font-size: .43em;
     }
     .sound-toggle {
       position: absolute;
@@ -128,14 +126,14 @@
     .sound-toggle:hover, .sound-toggle:focus-visible { color: #111711; }
     :focus-visible { outline: 2px solid var(--paper-ink); outline-offset: 4px; }
     @media (max-width: 700px) {
-      main { margin-inline: -10px; }
+      main { margin-inline: -13px; }
       .showcase { --frame-ratio: 1.778; width: min(100%, calc((100cqh - var(--quote-space)) * var(--frame-ratio))); }
       figcaption { width: 93%; }
-      blockquote { font-size: clamp(1.25rem, 5.4vw, 2.1rem); text-wrap: balance; }
+      blockquote { font-size: clamp(1.1875rem, 5.15vw, 2rem); text-wrap: balance; }
     }
     @media (max-height: 500px) {
-      .showcase { --frame-ratio: 2.05; --quote-space: 79px; }
-      blockquote { font-size: clamp(1rem, 7.5cqh, 2rem); }
+      .showcase { --frame-ratio: 2.05; --quote-space: 75px; }
+      blockquote { font-size: clamp(.95rem, 7.1cqh, 1.9rem); }
     }
     @media (prefers-reduced-motion: reduce) {
       .ambient { transition: none; }
