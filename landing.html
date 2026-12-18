@@ -103,6 +103,10 @@
     .landing-login button { padding:8px 12px; font:inherit; color:inherit; cursor:pointer; }
     #landing-login-error { color:var(--accent); }
 
+    @media (max-width: 700px), (max-width: 1000px) and (pointer: coarse) {
+      .firm-link { display: none; }
+    }
+
     @media (max-width: 600px) {
       h1 { font-size: clamp(2.32rem, 10vw, 3.72rem); }
       h1 span { display: block; }
@@ -118,7 +122,7 @@
     <p class="intro" lang="en">Treehouse Capital is an investment management firm that employs mathematical and statistical methods in the design and execution of its investment programs.</p>
   </main>
   <footer>
-    <a class="footer-link" href="/our-firm">Our Firm</a>
+    <a class="footer-link firm-link" href="/our-firm">Our Firm</a>
     <button class="footer-link play" type="button" popovertarget="landing-projects">Members</button>
     <nav id="landing-projects" class="projects" popover="auto" aria-label="Projekt auswählen">
       <button class="popup-close" type="button" aria-label="Schließen" popovertarget="landing-projects" popovertargetaction="hide">×</button>
