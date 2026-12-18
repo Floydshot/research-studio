@@ -6,6 +6,7 @@
   const signedAmount = new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0,signDisplay:'exceptZero'});
   const execution = new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
   const percent = new Intl.NumberFormat('de-DE',{style:'percent',maximumFractionDigits:2,signDisplay:'exceptZero'});
+  const growthPercent = new Intl.NumberFormat('de-DE',{style:'percent',maximumFractionDigits:2});
   const share = new Intl.NumberFormat('de-DE',{style:'percent',maximumFractionDigits:1});
   const quantity = new Intl.NumberFormat('de-DE',{maximumFractionDigits:1});
   const decimal = new Intl.NumberFormat('de-DE',{maximumFractionDigits:1});
@@ -449,6 +450,7 @@
     $('performance-scrub-marker').hidden=true;
     const canvas=$('performance-chart');
     const graphLabel=current ? 'Aktienkurs' : graphMetric==='value' ? 'Portfoliowert' : 'Rendite';
+    const portfolioLabel={floyd:'Floyd',ts:'TS'}[context.project] ?? 'Depot';
     canvas.setAttribute('aria-label',graphLabel+' in Euro. Mit Pfeiltasten durch die Zeit navigieren.');
     canvas.hidden=rows.length===0 || !window.Chart;
     $('performance-chart-empty').hidden=rows.length>0 && Boolean(window.Chart);
@@ -547,17 +549,25 @@
         fear:{axis:'y',display:false,min:0,max:100}
       },
       plugins:{legend:{display:false},tooltip:{enabled:!touchChart(),displayColors:false,mode:'nearest',axis:'x',intersect:false,
+        filter:item=>Boolean(current) || item.datasetIndex===0,
         callbacks:{
           title:items=>items[0] ? (items[0].raw.trade ? dateText(items[0].raw.trade.date) : pointDate(items[0].raw.point)) : '',
           label:item=>{
             const {raw,dataset}=item;
             if(raw.trade) return 'Kauf '+execution.format(raw.trade.amount)+' · '+purchases.ratings[raw.trade.key].label;
+            if(!current) {
+              const format=(label,rate)=>`${label} · ${Number.isFinite(rate) ? growthPercent.format(rate) : '—'}`;
+              return [format(portfolioLabel,raw.point.returnRate),...overlays.map(overlay=>{
+                const mark=overlay.data.findLast(point=>point.x<=raw.x && raw.x-point.x<=7*86400000);
+                return format(overlay.label,mark?.rate);
+              })];
+            }
             if(!dataset.layer) {
               const quote=raw.point.displayDate || (current && raw.point.refreshMark) ? ' · Kursstand '+quoteDate(raw.point) : '';
               const retrieval=range==='1d' && raw.point.retrievedAt ? ' · Refresh '+intraday.format(raw.point.retrievedAt) : '';
               return money(raw.y)+quote+retrieval;
             }
-            if(Object.hasOwn(benchmarks,dataset.layer)) return dataset.label+' · '+(current ? '' : money(raw.y)+' · ')+percent.format(raw.rate);
+            if(Object.hasOwn(benchmarks,dataset.layer)) return dataset.label+' · '+percent.format(raw.rate);
             return dataset.label+' · '+(dataset.layer==='fear' ? sentiment(raw.detail) : layers[dataset.layer].format(raw.y));
           }
         }}}
