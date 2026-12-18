@@ -663,10 +663,10 @@ button.performance-rating { border: 0; cursor: pointer; }
     position: static;
     grid-column: 1 / -1;
   }
-  .position-card-layout:not(.editing) > .metrics {
+  .cards > .position-card-layout:not(.editing) > .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 5px;
-    padding-block: 6px;
+    padding-block: 5px;
   }
   .overview-depot { min-height: 136px; }
   .overview-depot-heading { margin-bottom: 9px; }
