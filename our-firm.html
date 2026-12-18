@@ -297,6 +297,7 @@
         compact.matches ? '/media/our-firm-mobile-wide.mp4' : desktopSource;
       if (source === activeSource) return;
       const firstLoad = !activeSource;
+      const mobileAutoplay = firstLoad && source !== desktopSource;
       const position = film.currentTime;
       const resume = !film.paused && !film.ended;
       const muted = film.muted;
@@ -313,8 +314,11 @@
           if (resume) startFilm(muted);
         }, {once: true});
       }
+      film.autoplay = mobileAutoplay;
+      film.defaultMuted = mobileAutoplay || (!firstLoad && muted);
+      if (mobileAutoplay) film.muted = true;
       film.src = source;
-      if (firstLoad) startFilm();
+      if (firstLoad) startFilm(mobileAutoplay);
 
       if (source === desktopSource && !matteRequested) {
         matteRequested = true;
