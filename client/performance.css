@@ -464,7 +464,7 @@ button.performance-rating { border: 0; cursor: pointer; }
   grid-template-rows: 15px 24px auto;
 }
 .position-card-layout:not(.editing) .metric-cell > .metric-value {
-  font-size: calc(16px * var(--position-card-metric-scale, 1));
+  font-size: calc(var(--position-card-value-size, 16px) * var(--position-card-metric-scale, 1));
   letter-spacing: -.025em;
   white-space: nowrap;
   overflow-wrap: normal;
@@ -637,7 +637,14 @@ button.performance-rating { border: 0; cursor: pointer; }
 }
 
 @media (max-width: 700px) {
-  #app { --position-card-height: 236px; --position-card-inset: 12px; }
+  #app {
+    --position-card-height: 236px;
+    --position-card-inset: 12px;
+    --position-card-value-size: 14px;
+    --overview-depot-value-size: 13px;
+  }
+  .position-card-layout .future-card-forecast .future-return-unit { font-size: 13px; }
+  .position-card-layout .performance-card-shares strong { font-size: 11px; }
   #cards > .position-card-layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "head" "metrics" "quote" "details";

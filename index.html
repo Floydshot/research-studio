@@ -493,7 +493,7 @@
   .overview-depot-metrics>div{display:grid;grid-row:span 2;grid-template-rows:subgrid;min-width:0}
   .overview-depot-metrics>div+div{padding-inline-start:12px;border-inline-start:1px solid var(--line-soft)}
   .overview-depot-metrics dt{font-size:12px;line-height:1.4;min-height:0;margin:0;color:var(--muted)}
-  .overview-depot-metrics dd{display:block;min-height:0;margin:0;font-size:calc(14px * var(--position-card-metric-scale, 1));font-weight:550;line-height:1.35;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-wrap:normal}
+  .overview-depot-metrics dd{display:block;min-height:0;margin:0;font-size:calc(var(--overview-depot-value-size, 14px) * var(--position-card-metric-scale, 1));font-weight:550;line-height:1.35;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-wrap:normal}
   .overview-depot .future-depot-options{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:18px;row-gap:6px;min-height:24px;margin-top:auto}
   .overview-depot .future-check{font-size:10px;line-height:1.4;margin:0}
   .overview-depot .overview-error{font-size:10px;margin:7px 0 0}
@@ -628,7 +628,7 @@
     @media(max-width:700px) { .plain-dropdown select { font-size:16px; } }
   </style>
   <link rel="stylesheet" href="client/appearance.css?v=google-sans-grade">
-  <link rel="stylesheet" href="client/performance.css?v=treehouse-font">
+  <link rel="stylesheet" href="client/performance.css?v=compact-mobile-values">
 </head>
 <body>
   <div class="shell">
