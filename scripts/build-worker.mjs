@@ -7,6 +7,7 @@ for (const [path, type, file=path] of [
   ['/landing.html', 'text/html; charset=utf-8'],
   ['/our-firm', 'text/html; charset=utf-8', '/our-firm.html'],
   ['/client/brand.css', 'text/css; charset=utf-8'],
+  ['/client/firm-matte.js', 'text/javascript; charset=utf-8'],
   ['/client/tree.svg', 'image/svg+xml'],
   ['/client/appearance.js', 'text/javascript; charset=utf-8'],
   ['/client/project-account.js', 'text/javascript; charset=utf-8'],

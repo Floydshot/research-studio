@@ -33,6 +33,7 @@
       margin: 0;
       padding: max(var(--vertical), env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
                max(var(--bottom-edge), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+      background: var(--treehouse);
       font: 400 1rem/1.4 system-ui, sans-serif;
     }
     .ambient {
@@ -41,13 +42,14 @@
       width: 132%;
       height: 132%;
       object-fit: cover;
-      filter: blur(clamp(40px, 7vw, 110px)) saturate(.85);
+      filter: blur(clamp(40px, 7vw, 110px)) grayscale(1);
+      mix-blend-mode: soft-light;
       opacity: 0;
       z-index: -2;
       pointer-events: none;
       transition: opacity 850ms ease-out;
     }
-    .ambient.is-ready { opacity: .76; }
+    .ambient.is-ready { opacity: .54; }
     body::before {
       content: "";
       position: fixed;
@@ -55,8 +57,8 @@
       z-index: -1;
       pointer-events: none;
       background:
-        radial-gradient(ellipse at 50% 39%, transparent 12%, rgb(10 17 16 / .30) 100%),
-        linear-gradient(180deg, rgb(10 17 16 / .45), rgb(10 17 16 / .23) 40%, rgb(10 17 16 / .68));
+        radial-gradient(ellipse at 50% 40%, transparent 22%, rgb(16 32 28 / .23) 100%),
+        linear-gradient(180deg, transparent 56%, rgb(16 32 28 / .42));
     }
     header a { display: block; width: fit-content; }
     main { display: grid; place-items: center; min-height: 0; min-width: 0; container-type: size; }
@@ -72,7 +74,6 @@
     .film {
       position: relative;
       width: 100%;
-      border-radius: 12px;
     }
     video {
       display: block;
@@ -80,15 +81,16 @@
       height: auto;
       aspect-ratio: var(--frame-ratio);
       object-fit: cover;
-      border-radius: inherit;
-      mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent),
-                  linear-gradient(180deg, transparent, #000 3%, #000 96%, transparent);
-      mask-composite: intersect;
+      mask-image: radial-gradient(ellipse farthest-side, #000 42%, rgb(0 0 0 / .78) 68%, transparent);
     }
+    .film-matte { display: none; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .film.has-matte .film-matte { display: block; }
+    .film.has-matte video { opacity: .001; }
     figcaption { width: 100%; text-align: center; }
     blockquote {
       margin: 0;
-      font: 400 clamp(1.2rem, min(4.3vw, 7.5cqh), 3.75rem)/1.12 "Source Serif 4", Georgia, serif;
+      font: var(--brand-display-weight) clamp(1.2rem, min(4.3vw, 7.5cqh), 3.75rem)/1.12 var(--brand-display-font);
+      letter-spacing: var(--brand-display-tracking);
       text-wrap: pretty;
     }
     .quote-end { white-space: nowrap; }
@@ -118,7 +120,6 @@
     @media (max-width: 700px) {
       main { margin-inline: -8px; }
       .showcase { --frame-ratio: 1.778; width: min(100%, calc((100cqh - var(--quote-space)) * var(--frame-ratio))); }
-      .film { border-radius: 10px; }
       blockquote { font-size: clamp(1.25rem, 5.4vw, 2.1rem); text-wrap: balance; }
     }
     @media (max-height: 500px) {
@@ -139,6 +140,7 @@
     <figure class="showcase">
       <div class="film">
         <video src="/media/our-firm.mp4" width="1280" height="720" aria-label="Our firm" playsinline></video>
+        <canvas class="film-matte" aria-hidden="true"></canvas>
         <button type="button" id="sound" hidden>Play with sound</button>
       </div>
       <figcaption>
@@ -146,8 +148,13 @@
       </figcaption>
     </figure>
   </main>
-  <script>
+  <script type="module">
+    import {createFilmMatte} from '/client/firm-matte.js';
+
     const film = document.querySelector('video');
+    const filmFrame = film.parentElement;
+    const matte = document.querySelector('.film-matte');
+    let drawMatte = createFilmMatte(matte, film);
     const sound = document.getElementById('sound');
     const ambient = document.querySelector('.ambient');
     const light = ambient.getContext('2d', {alpha: false});
@@ -155,6 +162,17 @@
     const hasVideoFrames = typeof film.requestVideoFrameCallback === 'function';
     let pendingFrame = null;
     let lastTime = -1;
+
+    function paintFilm() {
+      if (!drawMatte || film.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+      filmFrame.classList.add('has-matte');
+      try {
+        if (drawMatte()) return;
+      } catch {
+        // The native video remains available if a browser cannot upload the frame.
+      }
+      filmFrame.classList.remove('has-matte');
+    }
 
     function paintLight(blend = 1) {
       if (!light || film.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
@@ -165,17 +183,22 @@
     }
 
     function followFilm() {
-      if (!light || reducedMotion.matches || pendingFrame !== null || film.paused || film.ended) return;
+      if (pendingFrame !== null || film.paused || film.ended) return;
       const onFrame = () => {
         pendingFrame = null;
-        if (film.currentTime - lastTime >= 1 / 28) paintLight(.25);
+        paintFilm();
+        if (!reducedMotion.matches && film.currentTime - lastTime >= 1 / 28) paintLight(.25);
         followFilm();
       };
       pendingFrame = hasVideoFrames ? film.requestVideoFrameCallback(onFrame) : requestAnimationFrame(onFrame);
     }
 
-    film.addEventListener('loadeddata', () => paintLight());
+    film.addEventListener('loadeddata', () => {
+      paintFilm();
+      paintLight();
+    });
     film.addEventListener('playing', () => {
+      paintFilm();
       paintLight();
       followFilm();
     });
@@ -185,7 +208,11 @@
       else cancelAnimationFrame(pendingFrame);
       pendingFrame = null;
     });
-    reducedMotion.addEventListener('change', followFilm);
+    matte.addEventListener('webglcontextlost', () => {
+      drawMatte = null;
+      filmFrame.classList.remove('has-matte');
+    });
+    new ResizeObserver(paintFilm).observe(filmFrame);
 
     function updateSoundButton() {
       const audible = !film.paused && !film.muted;
@@ -214,6 +241,7 @@
       }
     });
     film.addEventListener('ended', () => {
+      paintFilm();
       paintLight();
       if (film.muted) updateSoundButton();
       else sound.hidden = true;
