@@ -309,7 +309,7 @@
   </style>
 
   <style>
-    .future-catalog-search>input{width:100%;height:38px;padding:0 12px;background:var(--surface);border:1px solid transparent;border-radius:7px;color:var(--text);font-size:12px}.future-catalog-search>input::placeholder{color:var(--muted)}.future-catalog-search>ul{list-style:none;padding:5px;margin:6px 0 0;background:var(--surface);border-radius:8px}.future-catalog-option{display:flex;align-items:center;gap:10px;width:100%;padding:9px;border:0;background:transparent;color:var(--text);text-align:left}.future-catalog-option:hover,.future-catalog-option:focus-visible{background:var(--surface-2)}.future-catalog-option:disabled{cursor:default;opacity:.55}.future-catalog-logo{width:27px;height:27px;flex:none}.future-catalog-copy{flex:1;min-width:0}.future-catalog-copy>strong{display:block;font-size:11px;font-weight:500}.future-catalog-copy>small{display:block;font-size:9px;color:var(--muted);margin-top:2px}.future-catalog-action{font-size:10px;color:var(--muted);white-space:nowrap}.future-catalog-status{min-height:0;font-size:11px;color:var(--muted);margin:7px 0 0}.future-catalog-status:empty{display:none}.future-catalog-request{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:9px;font-size:11px;color:var(--muted)}.future-request-button{display:inline-flex;align-items:center;min-height:29px;padding:4px 9px;border-radius:5px;background:var(--surface-2);color:var(--text);text-decoration:none}.future-catalog-request>small{flex-basis:100%;font-size:10px}@media(max-width:700px){.future-catalog-search{margin-top:16px}.future-catalog-option{gap:7px}.future-catalog-action{font-size:9px}}
+    .future-catalog-search>input{width:100%;height:38px;padding:0 12px;background:var(--surface);border:1px solid transparent;border-radius:7px;color:var(--text);font-size:12px}.future-catalog-search>input::placeholder{color:var(--muted)}.future-catalog-search>ul{list-style:none;padding:5px;margin:6px 0 0;background:var(--surface);border-radius:8px}.future-catalog-option{display:flex;align-items:center;gap:10px;width:100%;padding:9px;border:0;background:transparent;color:var(--text);text-align:left}.future-catalog-option:hover,.future-catalog-option:focus-visible{background:var(--surface-2)}.future-catalog-option:disabled{cursor:default;opacity:.55}.future-catalog-logo{width:27px;height:27px;flex:none}.future-catalog-copy{flex:1;min-width:0}.future-catalog-copy>strong{display:block;font-size:11px;font-weight:500}.future-catalog-copy>small{display:block;font-size:9px;color:var(--muted);margin-top:2px}.future-catalog-action{font-size:10px;color:var(--muted);white-space:nowrap}.future-catalog-status{min-height:0;font-size:11px;color:var(--muted);margin:7px 0 0}.future-catalog-status:empty{display:none}.future-catalog-request{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:9px;font-size:11px;color:var(--muted)}.future-request-button{display:inline-flex;align-items:center;min-height:29px;padding:4px 9px;border-radius:5px;background:var(--surface-2);color:var(--text);text-decoration:none}.future-catalog-request>small{flex-basis:100%;font-size:10px}@media(max-width:700px){.future-catalog-option{gap:7px}.future-catalog-action{font-size:9px}}
   </style>
 <style>
 .overview-inputs{margin:22px 0 18px}.overview-inputs fieldset{border:0;padding:0;margin:0;display:flex;align-items:center;gap:10px}.overview-inputs legend{float:left;font-size:9px;padding:4px 0;margin:0}.overview-inputs .future-year-buttons{display:flex;gap:4px}.overview-inputs button{border:1px solid transparent;border-radius:5px;background:transparent;color:var(--muted);font-size:10px;padding:5px 11px}.overview-inputs button[aria-pressed=true]{border-color:var(--outlook-value-blue,#8eafe0);background:var(--surface-2);color:var(--text)}
@@ -400,6 +400,7 @@
   .shopping-details-heading{justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap}
   .stock-card{display:flex;flex-direction:column;align-self:start}
   .stock-card .metrics{margin-bottom:0}
+  .shopping-holding-actions{display:flex;align-items:center;gap:8px;margin-top:8px}
   .stock-card-footer{flex:none;min-width:0;margin-top:auto;padding-top:8px;font-size:9px}
   .stock-card .valuation-row{display:flex;flex:1;flex-wrap:wrap;align-items:baseline;min-width:0;min-height:0;gap:3px 8px;margin:0;font:inherit}
   .stock-card .stock-stale-status{color:#d3636d}
@@ -638,7 +639,7 @@
     .plain-dropdown .project-menu-chevron { position:absolute; inset-inline-end:0; top:50%; translate:0 -50%; pointer-events:none; }
     @media(max-width:700px) { .plain-dropdown select { font-size:16px; } }
   </style>
-  <link rel="stylesheet" href="client/appearance.css?v=google-sans-grade">
+  <link rel="stylesheet" href="client/appearance.css?v=shared-depot-search">
   <link rel="stylesheet" href="client/performance.css?v=mobile-rating-position">
 </head>
 <body>
@@ -790,9 +791,9 @@
   </section>
   <p id="future-selection-copy" hidden>Kachel anklicken, um eine Position aus- oder einzuschließen.</p>
   <div class="future-position-controls"><div id="future-cluster-slot"></div><div class="future-selection-actions"><button type="button" id="future-include-all" class="dashboard-filter-action">Alle einschließen</button><button type="button" id="future-equal-weights" class="dashboard-filter-action">Gleich gewichten</button></div><div class="future-selection-actions future-top-actions"><div id="future-allocation" class="metric-switch dashboard-toggle-group" role="group" aria-label="Eingabeformat der Positionen"><button class="metric-btn" type="button" data-allocation-mode="weights" aria-pressed="true">Allocation %</button><button class="metric-btn" type="button" data-allocation-mode="shares" aria-pressed="false">Shares</button></div><button type="button" id="future-input-open" class="dashboard-filter-action">Portfolio input</button></div></div>
-  <div class="cards outlook-position-grid">
+  <div id="future-position-grid" class="cards position-grid">
     <div id="future-cards" class="cards future-cards" aria-label="Positionen für die Depotprojektion"></div>
-    <section class="future-catalog-search" aria-label="Weitere Aktien hinzufügen"><label for="future-catalog-search" class="sr-only">weitere aktien hinzufügen</label><input id="future-catalog-search" type="search" maxlength="160" autocomplete="off" spellcheck="false" placeholder="weitere aktien hinzufügen" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="future-catalog-results"><ul id="future-catalog-results" role="listbox" aria-label="Aktienvorschläge" hidden></ul><p id="future-catalog-status" class="future-catalog-status" role="status" aria-live="polite"></p></section>
+    <section id="depot-catalog-search" class="future-catalog-search" aria-label="Weitere Aktien hinzufügen"><label for="future-catalog-search" class="sr-only">weitere aktien hinzufügen</label><input id="future-catalog-search" type="search" maxlength="160" autocomplete="off" spellcheck="false" placeholder="weitere aktien hinzufügen" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="future-catalog-results"><ul id="future-catalog-results" role="listbox" aria-label="Aktienvorschläge" hidden></ul><p id="future-catalog-status" class="future-catalog-status" role="status" aria-live="polite"></p></section>
   </div>
   <p id="future-no-cards" class="future-no-cards" hidden>Für die gewählten Filter gibt es keine Positionen.</p>
   <dialog id="future-input-dialog" class="future-input-dialog" aria-labelledby="future-input-title" aria-describedby="future-input-help"><div class="title-with-info"><h2 id="future-input-title">Portfolio input</h2><button type="button" class="section-info" data-info-title="Portfolio input" data-info-sources="future-input-help" data-info-text="Füge eine Position pro Zeile ein, z. B. Microsoft 40% oder MSFT 12 Shares. Nicht genannte Positionen werden im aktuellen Depot aus dem Szenario ausgeschlossen. Beim Übernehmen werden Suche und Kategorienfilter zurückgesetzt." aria-label="Informationen zu Portfolio input" title="Informationen zu Portfolio input"><span aria-hidden="true">i</span></button></div><p id="future-input-help" hidden>Füge deine Positionen mit Stückzahl oder Prozentgewicht ein, eine pro Zeile. Es werden ausschließlich Werte des ausgewählten Depots zugeordnet.</p><label class="future-field" for="future-input-mode">Eingabeformat <select id="future-input-mode"><option value="auto">Automatisch erkennen</option><option value="weights">Gewichtung in %</option><option value="shares">Anzahl Shares</option></select></label><label for="future-input-text" class="future-import-label">Deine Positionen</label><textarea id="future-input-text" rows="7" maxlength="20000" spellcheck="false" placeholder="Microsoft 40%&#10;Apple 30%&#10;Alphabet 30%&#10;&#10;oder: MSFT 12 Shares"></textarea><div id="future-input-preview" class="future-input-preview" role="status" aria-live="polite"></div><div class="future-import-actions"><button type="button" id="future-input-cancel">Abbrechen</button><button type="button" id="future-input-apply" disabled>Übernehmen</button></div></dialog>
@@ -845,7 +846,7 @@
                   <div id="performance-card-periods" class="performance-periods dashboard-toggle-group" role="group"></div>
                 </div>
               </header>
-              <div id="performance-cards" class="cards"></div>
+              <div id="performance-position-grid" class="cards position-grid"><div id="performance-cards" class="cards"></div></div>
             </section>
             <details id="performance-activity" class="performance-block">
               <summary class="performance-disclosure"><span class="dashboard-section-title">Kaufhistorie</span><span id="performance-purchase-count"></span><svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg></summary>
@@ -909,7 +910,7 @@
 
           <div id="research-content">
           <div class="details-heading shopping-details-heading"><h2 class="title-with-info"><span class="sr-only">Werte im Detail</span><button type="button" class="section-info" data-info-title="Werte im Detail" data-info-text="Kennzahlen, Abkürzungen und Bewertungsabstände der Kacheln." aria-label="Informationen zu Werte im Detail" title="Informationen zu Werte im Detail"><span aria-hidden="true">i</span></button></h2><div class="metric-switch shopping-card-sort dashboard-toggle-group" role="group" aria-label="Reihenfolge der Kacheln"><button id="shopping-sort-pe" class="metric-btn" type="button" aria-pressed="true">P/E</button><button id="shopping-sort-recommendation" class="metric-btn" type="button" aria-pressed="false">individual recommendation</button></div></div>
-          <div id="cards" class="cards" aria-live="polite" aria-label="Aktien und ETFs im Bewertungsvergleich"></div>
+          <div id="shopping-position-grid" class="cards position-grid"><div id="cards" class="cards" aria-live="polite" aria-label="Aktien und ETFs im Bewertungsvergleich"></div></div>
           <div id="empty" class="empty" hidden><strong>Keine passenden Werte</strong><p>Für diese Kombination aus Cluster und Suche gibt es keine Treffer.</p><button type="button" id="reset-filters">Filter zurücksetzen</button></div>
           <div id="research-returns-slot"><section id="returns-panel" class="returns-panel" aria-labelledby="returns-title">
             <h2 id="returns-title" class="sr-only">Rendite<button type="button" class="section-info" data-info-title="Rendite" data-info-sources="returns-description returns-explanation" aria-label="Informationen zu Rendite" title="Informationen zu Rendite"><span aria-hidden="true">i</span></button></h2><p id="returns-description" class="section-desc" hidden>Gesamtrendite inklusive reinvestierter Dividenden und ETF-Ausschüttungen</p>
@@ -1026,7 +1027,7 @@
   <script src="client/purchase-trades.js?v=20261218-holdings"></script>
   <script src="client/eur-market.js?v=intraday"></script>
   <script src="client/performance-model.js?v=intraday"></script>
-  <script src="client/performance.js?v=20261218-growth-tooltip"></script>
+  <script src="client/performance.js?v=shared-depot-search"></script>
   <script>
   'use strict';
   (() => {
@@ -1679,6 +1680,16 @@
         const url=httpsSource(typeof item==='string'?item:item?.url);if(url&&!urls.has(url))urls.set(url,typeof item==='object'&&typeof item.label==='string'?item.label:'Unternehmensquelle');
       }
       if(urls.size){const links=el('p','shopping-indicator-sources');for(const[url,label]of urls){const link=el('a','',label+' ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';links.append(link);}copy.append(links);}
+      const shares=futureNumber(futureSettings().shares[stock.ticker]);
+      const holding=el('div','shopping-holding-actions');
+      if(shares!==null)holding.append(el('span','',shareUnits.format(shares)+' Shares'));
+      const addShares=el('button','performance-entry-trigger','add shares');
+      addShares.type='button';
+      addShares.setAttribute('aria-label','add shares · '+stock.name);
+      addShares.setAttribute('aria-haspopup','dialog');
+      addShares.addEventListener('click',()=>openCatalogPurchase(stock,addShares));
+      holding.append(addShares);
+      copy.append(holding);
       details.append(copy);details.addEventListener('click',event=>event.stopPropagation());details.addEventListener('keydown',event=>event.stopPropagation());return details;
     }
     function shoppingCardStocks() {
@@ -1779,7 +1790,9 @@
     document.fonts.ready.then(queuePositionCardSizing);
 
     function renderCards() {
-      const container = $('cards'); container.replaceChildren();
+      const container = $('cards');
+      const expanded = new Set([...container.querySelectorAll('.stock-card:has(details[open])')].map(card=>card.dataset.ticker));
+      container.replaceChildren();
       $('shopping-sort-pe').setAttribute('aria-pressed',String(state.cardSort!=='recommendation'));
       $('shopping-sort-recommendation').setAttribute('aria-pressed',String(state.cardSort==='recommendation'));
       shoppingCardStocks().forEach(stock => {
@@ -1812,7 +1825,9 @@
           const historical = issuerMetric(stock, 'hist_pe'); const spread = historicalPESpread(stock); const methodsDiffer = historical && historical.comparable_to_current === false, loss = issuerMetric(stock, 'current_pe')?.not_applicable === true; const spreadNode = el('span', 'spread' + (spread === null ? '' : spread < 0 ? ' discount' : ' premium'), loss ? 'P/E bei Verlust nicht sinnvoll' : methodsDiffer ? stock.ticker === '8766.T' ? 'IFRS / J-GAAP' : 'KGV-Basis abweichend' : spread === null ? 'P/E-Abstand nicht verfügbar' : signedPercent(spread) + ' P/E vs Hist. P/E'); spreadNode.title = loss ? provenance(stock, 'current_pe') : methodsDiffer ? historical.comparison_note || 'Aktuelles und historisches KGV haben unterschiedliche Berechnungsgrundlagen; kein direkter Bewertungsabstand ableitbar.' : historical ? 'Vergleich des aktuellen P/E mit ' + (historical.label || 'der belegten historischen Referenz') + (historical.period ? ' (' + historical.period + ')' : '') + '. ' + (historical.comparison_note || '') + ' Kein Kurspotenzial.' : 'Vergleich des aktuellen P/E mit der festen historischen Nutzervorgabe; kein Kurspotenzial.'; valuation.append(spreadNode);
           const companion = !futureUsesDividends() ? metricLabel(stock, 'hist_ps', 'Hist. P/S') + ' ' + (number(stock.hist_ps) === null ? '—' : fmt(stock.hist_ps) + '×') : metricLabel(stock, 'roe', 'ROE') + ' ' + percent(stock.roe); const companionNode = el('span', '', companion); companionNode.title = !futureUsesDividends() ? issuerMetric(stock, 'hist_ps') ? provenance(stock, 'hist_ps') : number(stock.hist_ps) === null ? 'Keine historische KUV-Referenz hinterlegt.' : 'Feste Nutzervorgabe (5J/10J)' : provenance(stock, 'roe'); valuation.append(companionNode);
         }
-        card.append(shoppingIndicatorDetails(stock,recommendation,valuation));container.append(card);
+        const details=shoppingIndicatorDetails(stock,recommendation,valuation);
+        details.open=expanded.has(stock.ticker);
+        card.append(details);container.append(card);
       });
       sizeShoppingCards();
       $('empty').hidden = !!state.visible.length;
@@ -1979,11 +1994,12 @@
           if(saved){
             const scenario=saved[depot] ?? saved.customDepots?.find(item=>item.id===depot)?.settings;
             for(const field of ['shares','excluded','removed'])settings[field]=scenario[field] ?? {};
+            settings.extraTickers=scenario.extraTickers ?? [];
           }else{
             window.TreehousePurchases.addHoldingShares(settings,ticker,added,initial);
             saveFutureSettings();
           }
-          if(state.view==='future')renderFutureStudio();
+          if(state.view!=='performance')render();
         },
         quoteEUR, fxRate:eurRates, refreshes:state.data.performance_refreshes, marketReturns:stock=>eurHistory(stock,'price_returns')
       };
@@ -1994,12 +2010,13 @@
     function render() {
       if (!state.data || !state.projectReady) return;
       if(!projectDepotIds().length&&!state.overview){syncProjectPanels();return;}
+      placeDepotCatalogSearch();
       if(state.overview){renderOverview();return;}
-      if(state.view==='performance'){renderPerformance();return;}
+      if(state.view==='performance'){renderFutureCatalogSearch();renderPerformance();return;}
       state.visible = stocks();
       if (state.view === 'future') { renderFutureStudio(); return; }
       if (state.selected && !state.visible.some(stock => stock.ticker === state.selected)) state.selected = null;
-      renderSummary(); renderCards(); renderReturns();
+      renderSummary(); renderCards(); renderFutureCatalogSearch(); renderReturns();
       $('announcer').textContent = state.visible.length + ' Werte angezeigt.';
     }
     function visiblePortfolioIds() { return [...(window.ProjectWorkspaces?.private&&state.view==='future'?['overview']:[]),...projectDepotIds()]; }
@@ -2770,18 +2787,53 @@ const PortfolioInput = (() => {
         return {stock,score:value===ticker||value===isin||value===wkn?0:name.startsWith(value)?1:2,matches:tokens.every(token=>text.includes(token))};
       }).filter(item=>item.matches).sort((a,b)=>a.score-b.score||a.stock.name.localeCompare(b.stock.name,'de-DE')).slice(0,8).map(item=>item.stock);
     }
+    function placeDepotCatalogSearch() {
+      const field = $('depot-catalog-search');
+      const hosts = {research:'shopping-position-grid',performance:'performance-position-grid',future:'future-position-grid'};
+      const host = $(hosts[state.view]);
+      field.hidden = state.overview || !host;
+      if (field.hidden) return;
+      if (field.parentElement !== host) host.append(field);
+      const key = (window.ProjectWorkspaces?.id || 'open') + ':' + state.portfolio;
+      if (field.dataset.depotKey === key) return;
+      field.dataset.depotKey = key;
+      $('future-catalog-search').value = '';
+      $('future-catalog-status').textContent = '';
+    }
     function addFutureCatalogStock(ticker) {
-      const stock=futureCatalog().find(item=>item.ticker===ticker);if(!stock)return;
-      const settings=futureSettings(),existing=futureScenarioStocks(settings);if(existing.some(item=>item.ticker===ticker))return;
+      const stock=futureCatalog().find(item=>item.ticker===ticker);
+      if(!stock || state.overview || !state.projectReady)return;
+      const settings=futureSettings(),existing=futureScenarioStocks(settings);
+      if(existing.some(item=>item.ticker===ticker))return;
+      if(!basePortfolio().stocks.some(item=>item.ticker===ticker) && !settings.extraTickers.includes(ticker)){
+        if(settings.extraTickers.length>=100){$('future-catalog-status').textContent='Es sind maximal 100 zusätzliche Positionen pro Depot möglich.';return;}
+        settings.extraTickers.push(ticker);
+      }
       delete settings.removed[ticker];
-      if(!basePortfolio().stocks.some(item=>item.ticker===ticker))settings.extraTickers=[...new Set([...(settings.extraTickers||[]),ticker])];
-      if(settings.allocationMode==='shares'){if(!Object.prototype.hasOwnProperty.call(settings.shares,ticker))settings.shares[ticker]=0;}
+      if(settings.allocationMode==='shares'){if(!Object.hasOwn(settings.shares,ticker))settings.shares[ticker]=0;}
       else if(!(futureNumber(settings.weights[ticker])>0))settings.weights[ticker]=100/(existing.length+1);
-      delete settings.excluded[ticker];state.cluster='Alle';saveFutureSettings();
-      if(settings.allocationMode==='shares')futureStudio.editingCards[futureCardKey(ticker)]=true;
-      $('future-catalog-search').value='';renderFilters();renderFutureStudio();
-      const copy=stock.name+' hinzugefügt'+(settings.allocationMode==='shares'?' – Anzahl Shares in der Kachel eingeben.':'.');$('future-catalog-status').textContent=copy;$('announcer').textContent=copy;
-      if(settings.allocationMode==='shares')document.querySelector('[data-future-ticker="'+CSS.escape(ticker)+'"] .future-allocation-fields input')?.focus();else $('future-catalog-search').focus();
+      delete settings.excluded[ticker];
+      state.cluster='Alle';
+      state.search=$('search').value='';
+      const editShares=state.view==='future' && settings.allocationMode==='shares';
+      if(editShares)futureStudio.editingCards[futureCardKey(ticker)]=true;
+      saveFutureSettings();
+      const input=$('future-catalog-search');
+      input.value='';
+      renderFilters();
+      render();
+      const copy=stock.name+' hinzugefügt'+(editShares?' – Anzahl Shares in der Kachel eingeben.':'.');
+      $('future-catalog-status').textContent=copy;
+      if(editShares) $('future-quantity-'+ticker)?.focus();
+      else input.focus({preventScroll:true});
+    }
+    async function openCatalogPurchase(stock,trigger) {
+      if(trigger.disabled || !trigger.isConnected || state.overview || !state.projectReady)return;
+      trigger.disabled=true;
+      try{
+        const context=performanceContext(state.view==='performance'?undefined:[stock]);
+        await window.TreehousePerformance?.openPurchase(context,stock.ticker,trigger);
+      }finally{trigger.disabled=false;}
     }
     async function removeFutureStock(ticker,context) {
       if(!context.isCurrent())throw new Error('Bitte die Position erneut auswählen.');
@@ -2796,11 +2848,21 @@ const PortfolioInput = (() => {
     function renderFutureCatalogSearch() {
       const input=$('future-catalog-search'),list=$('future-catalog-results');if(!input||!list)return;
       list.replaceChildren();const query=input.value.trim();input.setAttribute('aria-expanded','false');if(!query){list.hidden=true;return;}
-      const matches=futureCatalogMatches(query),contained=new Set(futureScenarioStocks().map(stock=>stock.ticker));list.hidden=false;input.setAttribute('aria-expanded','true');
+      const settings=futureSettings(),matches=futureCatalogMatches(query);
+      const contained=new Set(futureScenarioStocks(settings).map(stock=>stock.ticker));
+      list.hidden=false;input.setAttribute('aria-expanded','true');
       if(matches.length){
-        for(const stock of matches){const item=el('li'),button=el('button','future-catalog-option');button.type='button';button.setAttribute('role','option');button.setAttribute('aria-selected','false');button.dataset.catalogTicker=stock.ticker;
-          const copy=el('span','future-catalog-copy');copy.append(el('strong','',stock.name),el('small','',[stock.ticker,stock.cluster].filter(Boolean).join(' · ')));button.append(companyLogo(stock.ticker,'future-catalog-logo'),copy,el('span','future-catalog-action',contained.has(stock.ticker)?'Bereits enthalten':'Hinzufügen'));
-          button.disabled=contained.has(stock.ticker);button.setAttribute('aria-label',stock.name+' ('+stock.ticker+') '+(button.disabled?'bereits im Szenario':'hinzufügen'));button.addEventListener('click',()=>addFutureCatalogStock(stock.ticker));item.append(button);list.append(item);
+        for(const stock of matches){
+          const existing=contained.has(stock.ticker),shares=existing?futureNumber(settings.shares[stock.ticker]):null;
+          const item=el('li'),button=el('button','future-catalog-option'),copy=el('span','future-catalog-copy');
+          button.type='button';button.setAttribute('role','option');button.setAttribute('aria-selected','false');
+          button.dataset.catalogTicker=stock.ticker;
+          copy.append(el('strong','',stock.name),el('small','',[stock.ticker,stock.cluster,shares===null?'':shareUnits.format(shares)+' Shares'].filter(Boolean).join(' · ')));
+          button.append(companyLogo(stock.ticker,'future-catalog-logo'),copy,el('span','future-catalog-action',existing?'add shares':'Hinzufügen'));
+          button.setAttribute('aria-label',existing?'add shares · '+stock.name+' ('+stock.ticker+')':stock.name+' ('+stock.ticker+') hinzufügen');
+          if(existing)button.setAttribute('aria-haspopup','dialog');
+          button.addEventListener('click',()=>existing?openCatalogPurchase(stock,button):addFutureCatalogStock(stock.ticker));
+          item.append(button);list.append(item);
         }
       }else{
         const enabled=window.StockRequests?.enabled!==false;
@@ -3192,15 +3254,12 @@ const PortfolioInput = (() => {
       const addShares=el('button','performance-entry-trigger future-card-add','add shares');
       addShares.type='button';addShares.setAttribute('aria-label','add shares · '+stock.name);addShares.setAttribute('aria-haspopup','dialog');
       addShares.addEventListener('pointerdown',event=>event.preventDefault());
-      addShares.addEventListener('click',async event=>{
+      addShares.addEventListener('click',event=>{
         event.stopPropagation();
         if(!isCurrent())return;
         commitActiveFutureInput();
         const trigger=document.querySelector('[data-future-ticker="'+CSS.escape(stock.ticker)+'"] .future-card-add');
-        if(!trigger||trigger.disabled||!isCurrent())return;
-        trigger.disabled=true;
-        try{await window.TreehousePerformance?.openPurchase(performanceContext([stock]),stock.ticker,trigger);}
-        finally{trigger.disabled=false;}
+        if(trigger && isCurrent())openCatalogPurchase(stock,trigger);
       });
       growthFooter.append(rate,addShares); card.append(growthFooter);
       const status = el('div','future-card-status'); status.addEventListener('click',event=>event.stopPropagation());
@@ -3523,6 +3582,7 @@ const PortfolioInput = (() => {
         $(id).hidden=true;
       }
       for(const id of ['future-initial','future-monthly','future-rate','future-growth-manual','future-input-text','future-catalog-search'])if($(id))$(id).value='';
+      delete $('depot-catalog-search').dataset.depotKey;
       for(const dialog of document.querySelectorAll('dialog[open]:not(#project-login-dialog)'))dialog.close();
       $('app').hidden=true;$('loading').hidden=true;
     }

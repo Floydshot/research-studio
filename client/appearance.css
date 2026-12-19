@@ -401,23 +401,23 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
   margin-top: var(--section-gap);
 }
 
-.cards.outlook-position-grid {
+.cards.position-grid {
   grid-auto-rows: auto;
   row-gap: 12px;
 }
 
-.outlook-position-grid > .future-cards {
+.position-grid > .cards {
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
 }
 
-.outlook-position-grid > .future-catalog-search {
+.position-grid > .future-catalog-search {
   grid-column: 1 / 3;
   min-width: 0;
 }
 
 @media (max-width: 700px) {
-  .outlook-position-grid > .future-catalog-search {
+  .position-grid > .future-catalog-search {
     grid-column: 1 / -1;
   }
 }
@@ -431,7 +431,7 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
   margin-bottom: 12px;
 }
 
-body[data-studio="research"] #cards:not(:empty) + #empty[hidden] + #research-returns-slot {
+body[data-studio="research"] #shopping-position-grid:has(#cards:not(:empty)) + #empty[hidden] + #research-returns-slot {
   margin-top: var(--section-gap);
 }
 

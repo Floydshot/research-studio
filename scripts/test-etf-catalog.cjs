@@ -31,6 +31,10 @@ class Node {
   setAttribute(name, value) {this.attributes[name]=value;}
   addEventListener() {}
   querySelector() {return this.note ||= new Node();}
+  querySelectorAll(selector) {
+    assert.equal(selector,'.stock-card:has(details[open])');
+    return this.children.filter(card=>card.children.some(child=>child.open));
+  }
 }
 const findClass = (node, name) => node.className?.split(' ').includes(name) ? node : node.children.map(child => typeof child === 'object' ? findClass(child,name) : null).find(Boolean);
 const nodes = new Map();
@@ -75,6 +79,9 @@ let card=$('cards').children[0];
 equal(findClass(card,'stock-title').text,qdve.name,'ETF card uses its actual name');
 equal(findClass(card,'stock-category').text,qdve.cluster,'ETF card uses the recorded category');
 ok(!findClass(card,'shopping-recommendation'),'An ETF without an assessment has no recommendation badge');
+card.children.at(-1).open=true;
+context.renderCards();
+equal($('cards').children[0].children.at(-1).open,true,'An open Shopping card keeps its share controls visible after a refresh');
 context.state.visible=[jepq]; context.renderCards();
 card=$('cards').children[0];
 equal(findClass(card,'stock-title').text,jepq.name,'Existing JEPQ still uses its issuer name');

@@ -664,6 +664,10 @@
   }
 
   async function openPurchase(next,ticker,trigger) {
+    if(!section.hidden && context?.project===next.project && context.depot===next.depot) {
+      const current=positions.find(position=>position.stock.ticker===ticker);
+      if(current){openEntry(current,trigger);return;}
+    }
     await update(next);
     if(context!==next || !trigger.getClientRects().length) return;
     const item=positions.find(position=>position.stock.ticker===ticker);
@@ -750,8 +754,13 @@
       if(previous?.trigger.isConnected) previous.trigger.focus({preventScroll:true});
       else if(previous && context?.project===previous.project && context.depot===previous.depot) {
         const ticker=CSS.escape(previous.item.stock.ticker);
-        document.querySelector(section.hidden ? '[data-future-ticker="'+ticker+'"] .future-card-add'
-          : '#performance-cards [data-ticker="'+ticker+'"] .performance-entry-trigger')?.focus({preventScroll:true});
+        const selector=previous.trigger.dataset.catalogTicker
+          ? '[data-catalog-ticker="'+ticker+'"]'
+          : '#cards [data-ticker="'+ticker+'"] .shopping-holding-actions button,'
+            +'[data-future-ticker="'+ticker+'"] .future-card-add,'
+            +'#performance-cards [data-ticker="'+ticker+'"] .performance-entry-trigger';
+        const target=[...document.querySelectorAll(selector)].find(element=>element.getClientRects().length);
+        (target ?? $('future-catalog-search'))?.focus({preventScroll:true});
       }
     });
     form.addEventListener('submit',async event=>{
