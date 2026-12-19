@@ -344,6 +344,22 @@
     for (const id of captured) if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
   }
 
+  function openBuyAt(event, instance) {
+    const marker = instance.getElementsAtEventForMode(event,'point',{intersect:true},false).find(hit=>hit.datasetIndex===1);
+    if (!marker) return false;
+    const dots = instance.data.datasets[1].data;
+    const buy = dots[marker.index];
+    const sameDay = dots.filter(dot=>dot.session===buy.session).map(dot=>dot.trade);
+    if (event.type==='pointerup') {
+      // Let the browser dispatch any compatibility click while the canvas is still its target.
+      const currentContext = context;
+      requestAnimationFrame(()=>{
+        if (context===currentContext && !section.hidden) openBuy(buy.trade,sameDay);
+      });
+    } else openBuy(buy.trade,sameDay);
+    return true;
+  }
+
   function mountScrub(canvas) {
     canvas.addEventListener('pointerdown',event=>{
       if (!scrubPointers.size) suppressScrubClick = false;
@@ -368,6 +384,10 @@
       if (scrubPointers.size) { scheduleScrub(); return; }
       hideScrub();
       showPoint(chart?.data.datasets[0].data.at(-1)?.point);
+      if (chart && event.type==='pointerup' && event.pointerType==='touch' && !suppressScrubClick) {
+        // A touch release can be delivered without a following compatibility click.
+        suppressScrubClick = openBuyAt(event,chart);
+      }
       if (deferredPaint !== null) {
         const rebuild = deferredPaint;
         deferredPaint = null;
@@ -621,12 +641,7 @@
         if(hit) showPoint(instance.data.datasets[hit.datasetIndex].data[hit.index].point);
       },
       onClick(event,_items,instance){
-        const markers=instance.getElementsAtEventForMode(event,'point',{intersect:true},false);
-        const marker=markers.find(hit=>hit.datasetIndex===1);
-        if(marker) {
-          const buy=dots[marker.index];
-          openBuy(buy.trade,dots.filter(dot=>dot.session===buy.session).map(dot=>dot.trade));
-        }
+        openBuyAt(event,instance);
       },
       scales:{
         x:{type:'linear',min:bounds?.min ?? (lines.length>1 ? lines[0].x : undefined),max:bounds?.max ?? (lines.length>1 ? lines.at(-1).x : undefined),
