@@ -110,6 +110,8 @@
     .landing-login p:empty { display: none; }
     #landing-login-error { color: var(--paper); margin-bottom: 2px; }
     #landing-password-forgot, #landing-contact-status[data-error] { color: var(--accent); }
+    #landing-contact-form input[aria-invalid="true"]::placeholder { color: #ffabb2; opacity: 1; }
+    #landing-contact-status[data-field-hint] { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 
     @media (max-width: 700px), (max-width: 1000px) and (pointer: coarse) {
       .firm-link { display: none; }
@@ -148,7 +150,7 @@
       <p id="landing-login-error" role="alert" hidden></p>
       <button id="landing-password-forgot" class="form-link" type="button" hidden>Forgot password?</button>
     </form>
-    <form id="landing-contact-form" method="post" hidden>
+    <form id="landing-contact-form" method="post" novalidate hidden>
       <label for="landing-contact-name">Name</label>
       <input id="landing-contact-name" name="name" autocomplete="name" maxlength="100" required>
       <label for="landing-contact-email">E-Mail</label>
@@ -190,6 +192,20 @@
     const contactForm = document.getElementById('landing-contact-form');
     const contactStatus = document.getElementById('landing-contact-status');
     const contactSubmit = contactForm.querySelector('[type="submit"]');
+    const contactEmail = contactForm.elements.namedItem('email');
+    const contactFields = [
+      [contactForm.elements.namedItem('name'), 'pls enter your name'],
+      [contactEmail, 'pls enter your E-Mail']
+    ];
+    function clearContactHint(input) {
+      input.removeAttribute('placeholder');
+      input.removeAttribute('aria-invalid');
+    }
+
+    for (const [input] of contactFields) {
+      input.addEventListener('focus', () => clearContactHint(input));
+      input.addEventListener('input', () => clearContactHint(input));
+    }
     const tooManyAttempts = 'Too many attempts. Please try again later.';
     let loginAttempt, contactAttempt, contactRequestId;
 
@@ -218,11 +234,13 @@
       contactAttempt?.abort();
       loginForm.reset();
       contactForm.reset();
+      for (const [input] of contactFields) clearContactHint(input);
       loginError.hidden = true;
       forgotPassword.hidden = true;
       contactOpen.hidden = false;
       contactStatus.textContent = '';
       contactStatus.removeAttribute('data-error');
+      contactStatus.removeAttribute('data-field-hint');
       contactRequestId = undefined;
       if (!document.getElementById('landing-recovery').open) play.focus();
     });
@@ -236,12 +254,35 @@
     contactForm.addEventListener('submit', async event => {
       event.preventDefault();
       if (contactSubmit.disabled) return;
+      contactStatus.textContent = '';
+      contactStatus.removeAttribute('data-error');
+      contactStatus.removeAttribute('data-field-hint');
+      const missing = [];
+      for (const [input, hint] of contactFields) {
+        clearContactHint(input);
+        if (input.value.trim()) continue;
+        input.value = '';
+        input.placeholder = hint;
+        input.setAttribute('aria-invalid', 'true');
+        missing.push(hint);
+      }
+      if (missing.length) {
+        contactSubmit.focus({preventScroll:true});
+        contactStatus.setAttribute('data-field-hint', '');
+        contactStatus.textContent = missing.join('. ');
+        return;
+      }
+      if (!contactEmail.validity.valid) {
+        contactEmail.focus();
+        contactEmail.setAttribute('aria-invalid', 'true');
+        contactStatus.setAttribute('data-error', '');
+        contactStatus.textContent = 'pls enter a valid E-Mail';
+        return;
+      }
       const body = Object.fromEntries(new FormData(contactForm));
       body.requestId = contactRequestId ??= crypto.randomUUID();
       contactAttempt = new AbortController();
       contactSubmit.disabled = true;
-      contactStatus.textContent = '';
-      contactStatus.removeAttribute('data-error');
       const unavailable = 'We could not send your request. Please try again.';
       try {
         const response = await fetch('/api/projects/contact-requests', {
