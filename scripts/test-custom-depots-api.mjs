@@ -378,9 +378,25 @@ try {
   const accountSave = await call('floyd', 'account', 'PUT', { ...draftAccount, currentPassword: 'local-test-only-floyd' }, fHeaders);
   eq(await accountSave.json(), { account: { ...draftAccount, emailVerified: false, recoveryAvailable: false } },
     'public account data excludes password hashes');
-  eq((await call('floyd', 'account', 'PUT', { ...draftAccount, background: 'purple' }, fHeaders)).status, 200);
-  eq((await (await call('floyd', 'account', 'GET', undefined, fHeaders)).json()).account.background, 'purple',
-    'Purple persists as an appearance-only change');
+  for (const [legacy, theme] of [['purple', 'haze'], ['light', 'petrol']]) {
+    await env.DB.prepare('UPDATE project_accounts SET background=? WHERE project=?').bind(legacy, 'floyd').run();
+    const stored = await call('floyd', 'account', 'GET', undefined, fHeaders);
+    eq((await stored.json()).account.background, theme, 'Floyd reads its legacy '+legacy+' as '+theme);
+    eq((await env.DB.prepare('SELECT background FROM project_accounts WHERE project=?').bind('floyd').first()).background,
+      legacy, 'reading legacy appearance does not write settings');
+  }
+  const {username, email} = draftAccount;
+  const hazeSave = await call('floyd', 'account', 'PUT', { username, email, background: 'haze' }, fHeaders);
+  eq(hazeSave.status, 200, 'Floyd can change its theme without entering a password or choosing a font');
+  eq((await hazeSave.json()).account.font, draftAccount.font, 'omitting the font preserves it');
+  eq((await (await call('floyd', 'account', 'GET', undefined, fHeaders)).json()).account.background,
+    'haze', 'Haze persists across account reload');
+  eq((await call('ts', 'account', 'PUT', { username:'TS', email:'', background:'haze', font:'clove' }, tHeaders)).status,
+    400, 'Haze is only available to Floyd');
+  eq((await call('ts', 'account', 'PUT', { username:'TS', email:'', background:'purple', font:'clove' }, tHeaders)).status,
+    200, 'TS can still use the existing Purple theme');
+  eq((await (await call('ts', 'account', 'GET', undefined, tHeaders)).json()).account.background,
+    'purple', 'TS retains its original Purple key');
   eq((await call('', 'login', 'POST', { username:'Floyd', password:'local-test-only-floyd' })).status, 401, 'old login name no longer works');
   eq((await call('ts', 'login', 'POST', { username:'Floyd-2', password:'local-test-only-floyd' })).status, 401, 'fixed route cannot grant another project');
   eq((await call('floyd', 'login', 'POST', { password:'local-test-only-floyd' })).status, 400, 'no password-only endpoint');

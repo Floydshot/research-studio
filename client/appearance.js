@@ -3,16 +3,26 @@
     taupe: '#453e3c',
     light: '#E3DCD9',
     petrol: '#495a58',
-    purple: '#A791A6'
+    purple: '#A791A6',
+    haze: '#A791A6'
   };
   const fonts = ['treehouse', 'clove'];
   const backgroundKey = 'floyd-projects-background-v2';
   const fontKey = 'floyd-projects-font-v2';
 
+  function backgroundForProject(background, project) {
+    if (project === 'floyd') {
+      if (background === 'purple') return 'haze';
+      return ['taupe', 'petrol', 'haze'].includes(background) ? background : 'petrol';
+    }
+    if (background === 'haze') return 'purple';
+    return Object.hasOwn(backgrounds, background) ? background : 'petrol';
+  }
+
   function apply(background, font) {
     const root = document.documentElement;
     background = Object.hasOwn(backgrounds, background) ? background : 'petrol';
-    const theme = background === 'light' || background === 'purple' ? 'light' : 'dark';
+    const theme = ['light', 'purple', 'haze'].includes(background) ? 'light' : 'dark';
     root.dataset.background = background;
     if (font === 'blackstone' || font === 'eulerpool') font = 'treehouse';
     root.dataset.font = fonts.includes(font) ? font : 'clove';
@@ -214,5 +224,5 @@
     },true);
   }
 
-  window.ResearchStudioAppearance = {apply, restore, save, setFieldError};
+  window.ResearchStudioAppearance = {apply, restore, save, backgroundForProject, setFieldError};
 })();

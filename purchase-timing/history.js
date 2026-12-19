@@ -56,8 +56,10 @@ async function init() {
   const privateScope=chartOnly && ['floyd','ts'].includes(project);
   if (chartOnly) {
     const theme=params.get('theme');
-    if (window.ResearchStudioAppearance) {
-      window.ResearchStudioAppearance.apply(params.get('background') || theme, params.get('font'));
+    const appearance=window.ResearchStudioAppearance;
+    if (appearance) {
+      const background=params.get('background') || theme;
+      appearance.apply(project==='floyd' ? appearance.backgroundForProject(background,project) : background,params.get('font'));
     } else {
       document.documentElement.dataset.theme=theme==='dark' ? 'dark' : 'light';
     }
@@ -183,7 +185,7 @@ async function init() {
       const left=Math.max(area.left,Math.min(point.x-16,area.right-32));
       const top=Math.max(area.top+10,point.y-markerRadius(buys[index].amount,largest)-11);
       ctx.fillStyle=color('--buy-flag') || '#194e79';ctx.beginPath();ctx.roundRect(left,top-8,32,16,5);ctx.fill();
-      ctx.fillStyle='#fff';ctx.fillText('BUY',left+6,top);ctx.restore();
+      ctx.fillStyle=color('--buy-flag-ink') || '#fff';ctx.fillText('BUY',left+6,top);ctx.restore();
     }
   };
 
@@ -226,16 +228,25 @@ async function init() {
     // Include a nearby close on either edge to keep the curve continuous while panning.
     const displayed = values.filter(row=>row.x>=min-7*UTC_DAY && row.x<=max+7*UTC_DAY);
     const price=layerOn('price'), pe=hasPE && layerOn('pe'), fair=hasFair && layerOn('fair'), fear=layerOn('fear');
+    const haze=document.documentElement.dataset.background==='haze';
+    const priceInk=color(haze ? '--chart-current' : '--price');
+    const referenceInk=color('--chart-layer-reference') || color('--hist-pe') || '#c39057';
+    const fairInk=color('--chart-layer-fair') || color('--fair');
+    const fearInk=color('--chart-layer-fear') || color('--fear');
+    const tooltipPalette=haze ? {
+      backgroundColor:color('--chart-tooltip-bg'),borderColor:color('--chart-tooltip-border'),borderWidth:1,
+      titleColor:color('--text'),bodyColor:color('--text')
+    } : {};
     const line=(key,label,color,axis='price',hidden=false,dash=[])=>({
       type:'line',label,data:displayed.map(row=>({x:row.x,y:row[key]})),yAxisID:axis,
       borderColor:color,borderDash:dash,borderWidth:1.75,pointRadius:0,pointHoverRadius:0,pointHitRadius:0,
       spanGaps:false,hidden,order:1
     });
     const data={datasets:[
-      line('close',ticker+' · '+closeLabel,color('--price'),'price',!price),
-      line('reference','Hist. P/E',color('--hist-pe') || '#c39057','valuation',!pe),
-      line('fair','Fair Value',color('--fair'),'price',!fair,[5,3]),
-      line('fear','Fear & Greed',color('--fear'),'sentiment',!fear),
+      line('close',ticker+' · '+closeLabel,priceInk,'price',!price),
+      line('reference','Hist. P/E',referenceInk,'valuation',!pe),
+      line('fair','Fair Value',fairInk,'price',!fair,[5,3]),
+      line('fear','Fear & Greed',fearInk,'sentiment',!fear),
       {id:'buys',type:'scatter',label:'BUY',hidden:!layerOn('buys'),yAxisID:'price',data:trades.filter(trade=>trade.chartPrice>0).map(trade=>({...trade,x:toTime(trade.date),y:trade.chartPrice})).filter(trade=>trade.x>=min && trade.x<=max),order:0,
         pointRadius:context=>markerRadius(context.raw?.amount,largest),pointHitRadius:6,
         pointHoverRadius:context=>markerRadius(context.raw?.amount,largest)+2,
@@ -252,10 +263,10 @@ async function init() {
       scales:{
         x:{type:'linear',min,max,grid:{display:false},border:{color:color('--line')},ticks:{color:color('--muted'),font:axisFont,maxTicksLimit:8,callback:value=>(max-min<100*UTC_DAY ? dayAndMonth : shortDate).format(value)}},
         price:{type:'linear',position:'left',display:price||fair||(layerOn('buys')&&trades.length>0),grid:{color:color('--line')},border:{color:color('--line')},ticks:{color:color('--muted'),font:axisFont,maxTicksLimit:8,callback:value=>whole.format(value)+' €'}},
-        valuation:{type:'linear',position:'right',display:pe,grid:{drawOnChartArea:false},border:{color:color('--line')},ticks:{color:color('--hist-pe') || '#c39057',maxTicksLimit:8,callback:value=>whole.format(value)+'×'}},
+        valuation:{type:'linear',position:'right',display:pe,grid:{drawOnChartArea:false},border:{color:color('--line')},ticks:{color:referenceInk,maxTicksLimit:8,callback:value=>whole.format(value)+'×'}},
         sentiment:{type:'linear',position:'right',min:0,max:100,display:fear,grid:{drawOnChartArea:false},border:{color:color('--line')},ticks:{color:color('--muted'),font:axisFont,stepSize:25}}
       },
-      plugins:{legend:{display:false},tooltip:{filter:item=>item.dataset.id==='buys',usePointStyle:true,callbacks:{
+      plugins:{legend:{display:false},tooltip:{...tooltipPalette,filter:item=>item.dataset.id==='buys',usePointStyle:true,callbacks:{
         title:items=>showDate(items[0]?.raw.date),
         label:item=>showMoney(item.raw.amount),
         labelPointStyle:()=>({pointStyle:'circle',rotation:0}),

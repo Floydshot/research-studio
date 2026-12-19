@@ -356,12 +356,20 @@ function normalizeAccountFont(font) {
   return font === 'blackstone' || font === 'eulerpool' ? 'treehouse' : font;
 }
 
+function normalizeAccountBackground(project, background) {
+  if (project === 'floyd') {
+    if (background === 'purple') return 'haze';
+    if (background === 'light') return 'petrol';
+  }
+  return background;
+}
+
 async function publicAccount(env, { project, username, email, background, font }) {
   const [sender, recovery] = await Promise.all([
     recoverySender(env),
     env.DB.prepare('SELECT verified_email FROM project_recovery WHERE project=?').bind(project).first()
   ]);
-  return { username, email, background, font: normalizeAccountFont(font), emailVerified: Boolean(email && recovery?.verified_email === email), recoveryAvailable: Boolean(sender) };
+  return { username, email, background: normalizeAccountBackground(project, background), font: normalizeAccountFont(font), emailVerified: Boolean(email && recovery?.verified_email === email), recoveryAvailable: Boolean(sender) };
 }
 
 async function countAttempt(request, env, project, scope) {
@@ -411,18 +419,22 @@ async function updateAccount(request, env, session) {
   const { account } = session, body = await readJson(request);
   if (!plainObject(body)) inputError();
   const username = cleanUsername(body.username);
-  const font = normalizeAccountFont(body.font);
+  const fontProvided = Object.hasOwn(body, 'font');
+  const font = fontProvided ? normalizeAccountFont(body.font) : null;
+  const allowedBackground = ['light', 'taupe', 'petrol', 'purple'].includes(body.background) ||
+    account.project === 'floyd' && body.background === 'haze';
+  const allowedFont = fontProvided ? ['treehouse', 'clove'].includes(font) : account.project === 'floyd';
   const email = typeof body.email === 'string' ? body.email.trim() : null;
   if (!username || email === null || email.length > 254 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ||
-      !['light', 'taupe', 'petrol', 'purple'].includes(body.background) || !['treehouse', 'clove'].includes(font)) {
+      !allowedBackground || !allowedFont) {
     throw new ApiError(400, 'Please check your name, email and display preferences.');
   }
   if (username !== account.username || email !== account.email) {
     await confirmAccountPassword(request, env, session, body.currentPassword);
   }
-  const saved = await env.DB.prepare(`UPDATE OR IGNORE project_accounts SET username=?,email=?,background=?,font=?
+  const saved = await env.DB.prepare(`UPDATE OR IGNORE project_accounts SET username=?,email=?,background=?,font=COALESCE(?,font)
     WHERE project=? AND password_hash IS ? AND username=? COLLATE BINARY AND email=? RETURNING project,username,email,background,font`)
-    .bind(username, email, body.background, font, account.project, account.password_hash, account.username, account.email).first();
+    .bind(username, email, normalizeAccountBackground(account.project, body.background), font, account.project, account.password_hash, account.username, account.email).first();
   if (!saved) throw new ApiError(409, 'This name is taken or the account has changed. Please reopen your account settings.');
   return json({ account: await publicAccount(env, saved) });
 }

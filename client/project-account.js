@@ -3,7 +3,8 @@
   const $ = id => document.getElementById(id);
   const fieldError = (field, message) => window.ResearchStudioAppearance?.setFieldError?.(field, message);
   const fields = ['username', 'email', 'background', 'font'];
-  let active = null, applyAppearance;
+  const floydThemes = [['taupe', 'Redwood'], ['petrol', 'Tree'], ['haze', 'Haze']];
+  let active = null, applyAppearance, defaultBackgrounds;
 
   function status(message) { $('project-account-status').textContent = message; }
 
@@ -18,14 +19,23 @@
     return data;
   }
 
-  function showAccount(account) {
+  function configureAppearance(project) {
+    const floyd = project === 'floyd';
+    $('project-account-background-label').textContent = floyd ? 'Theme' : 'Background';
+    $('project-account-background').replaceChildren(...(floyd ? floydThemes : defaultBackgrounds)
+      .map(([value, label]) => new Option(label, value)));
+    $('project-account-font-field').hidden = floyd;
+    $('project-account-font').disabled = floyd;
+  }
+
+  function showAccount(account, project) {
     const username = $('project-identity-username');
     if (username) username.textContent = account.username;
     $('project-account-title').textContent = account.username + "'s Treehouse";
     const defaults = document.documentElement.dataset;
     const form = $('project-account-details');
-    const background = account.background || defaults.background;
-    const font = account.font || defaults.font;
+    const background = window.ResearchStudioAppearance.backgroundForProject(account.background || defaults.background, project);
+    const font = account.font || (project === 'floyd' ? 'clove' : defaults.font);
     for (const [name, value] of Object.entries({ ...account, background, font })) {
       if (fields.includes(name)) form.elements.namedItem(name).value = value;
     }
@@ -33,7 +43,7 @@
     $('project-account-email-status').textContent = account.emailVerified ? 'Email verified' :
       !account.recoveryAvailable ? 'Email delivery is not configured' : account.email ? 'Email unverified' : '';
     $('project-account-verify-actions').hidden = !account.recoveryAvailable || !account.email || account.emailVerified;
-    if (account.background && account.font) applyAppearance(background, font);
+    if (project === 'floyd' || account.background && account.font) applyAppearance(background, font);
   }
 
   function availability(context) {
@@ -61,10 +71,12 @@
   }
 
   async function activate(id) {
-    window.ResearchStudioAppearance?.restore();
+    const appearance = window.ResearchStudioAppearance;
+    appearance.restore();
     const {background, font} = document.documentElement.dataset;
-    applyAppearance(background, font);
+    applyAppearance(appearance.backgroundForProject(background, id), id === 'floyd' ? 'clove' : font);
     if (id === 'open') return;
+    configureAppearance(id);
     const context = { id, controller: new AbortController(), ready: false, busy: false };
     active = context;
     document.body.dataset.privateProject = id;
@@ -81,7 +93,7 @@
     try {
       const { account } = await request(context, 'account');
       if (active !== context) return;
-      showAccount(account);
+      showAccount(account, context.id);
       context.ready = true;
       status('');
     } catch (error) {
@@ -112,7 +124,7 @@
       } else {
         const { account } = await request(context, 'account', 'PUT', values);
         if (active !== context) return;
-        showAccount(account);
+        showAccount(account, context.id);
         status('Account details saved.');
       }
     } catch (error) {
@@ -149,6 +161,7 @@
 
   function init(onAppearance) {
     applyAppearance = onAppearance;
+    defaultBackgrounds = Array.from($('project-account-background').options, option => [option.value, option.label]);
     const dialog = $('project-account-dialog');
     $('project-account-open').addEventListener('click', () => {
       if (!active) return;

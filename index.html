@@ -947,13 +947,13 @@
   <form id="project-account-details">
     <fieldset disabled>
       <div class="project-account-appearance">
-        <div><label for="project-account-background">Background</label>
+        <div><label id="project-account-background-label" for="project-account-background">Background</label>
           <span class="plain-dropdown">
             <select id="project-account-background" name="background"><option value="light">Paper</option><option value="taupe">Redwood</option><option value="petrol">Treehouse</option><option value="purple">Purple</option></select>
             <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
           </span>
         </div>
-        <div><label for="project-account-font">Font</label>
+        <div id="project-account-font-field"><label for="project-account-font">Font</label>
           <span class="plain-dropdown">
             <select id="project-account-font" name="font"><option value="treehouse">Treehouse</option><option value="clove">Clove</option></select>
             <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
@@ -1202,22 +1202,30 @@
         $(id+'-value').textContent = $(id).selectedOptions[0].label;
       }
     }
-    function changeAppearance(persist = true) {
-      const background = $('appearance-background').value, font = $('appearance-font').value;
+    function renderAppearance(background, font, persist = false) {
       window.ResearchStudioAppearance?.[persist ? 'save' : 'apply'](background, font);
+      const applied = document.documentElement.dataset;
+      const appliedFont = applied.font;
+      for (const name of ['background', 'font']) {
+        const select = $('appearance-'+name);
+        if ([...select.options].some(option => option.value === applied[name])) select.value = applied[name];
+      }
       syncAppearanceLabels();
       if (state.data && state.projectReady) {
         if (state.view === 'future') renderFutureStudio();
         else if (state.view==='performance') renderPerformance();
       }
       document.fonts.ready.then(() => {
-        if (document.documentElement.dataset.font !== font) return;
+        if (document.documentElement.dataset.font !== appliedFont) return;
         sizeShoppingCards();
         queuePositionCardSizing();
         for (const chart of [futureStudio.chart, futureStudio.dividendChart, ...overviewState.charts]) {
           chart?.update('none');
         }
       });
+    }
+    function changeAppearance() {
+      renderAppearance($('appearance-background').value, $('appearance-font').value, true);
     }
     const appearance = document.documentElement.dataset;
     $('appearance-background').value = appearance.background || 'petrol';
@@ -3630,11 +3638,7 @@ const PortfolioInput = (() => {
       window.CustomDepots?.init({getContext:()=>({projectId:window.ProjectWorkspaces.id,private:window.ProjectWorkspaces.private,unlocked:window.ProjectWorkspaces.unlocked,ready:state.projectReady,depots:['tech','value',...futureStudio.customDepots.map(item=>item.id)].map(id=>({id,name:basePortfolio(id)?.name}))}),onCreate:createCustomDepot});
       window.StockRequests?.init({getContext:()=>({projectId:window.ProjectWorkspaces.id,ready:state.projectReady&&(!window.ProjectWorkspaces.private||window.ProjectWorkspaces.unlocked)})});
       window.ProjectRemoval?.init({getContext:()=>({projectId:window.ProjectWorkspaces.id,portfolioId:state.portfolio,ready:state.projectReady&&state.view==='future'&&!state.overview&&(!window.ProjectWorkspaces.private||window.ProjectWorkspaces.unlocked)}),onRemove:removeFutureStock});
-      window.ProjectAccount?.init((background, font) => {
-        $('appearance-background').value = background;
-        $('appearance-font').value = font;
-        changeAppearance(false);
-      });
+      window.ProjectAccount?.init((background, font) => renderAppearance(background, font));
       $('project-account-dialog').addEventListener('close', () => { $('project-password-disclosure').open = false; });
       await window.ProjectWorkspaces.init({
         initialProject:new URLSearchParams(location.search).get('project'),
