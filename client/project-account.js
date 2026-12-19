@@ -2,9 +2,9 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const fieldError = (field, message) => window.ResearchStudioAppearance?.setFieldError?.(field, message);
-  const fields = ['username', 'email', 'background', 'font'];
   const floydThemes = [['taupe', 'Redwood'], ['petrol', 'Tree'], ['haze', 'Haze']];
-  let active = null, applyAppearance, defaultBackgrounds;
+  const defaultBackgrounds = [['light', 'Paper'], ['taupe', 'Redwood'], ['petrol', 'Treehouse'], ['purple', 'Purple']];
+  let active = null, applyAppearance;
 
   function status(message) { $('project-account-status').textContent = message; }
 
@@ -22,10 +22,32 @@
   function configureAppearance(project) {
     const floyd = project === 'floyd';
     $('project-account-background-label').textContent = floyd ? 'Theme' : 'Background';
-    $('project-account-background').replaceChildren(...(floyd ? floydThemes : defaultBackgrounds)
-      .map(([value, label]) => new Option(label, value)));
     $('project-account-font-field').hidden = floyd;
-    $('project-account-font').disabled = floyd;
+  }
+
+  function showTheme(project, selected) {
+    const themes = project === 'floyd' ? floydThemes : defaultBackgrounds;
+    $('project-account-background').value = selected;
+    $('project-account-background-value').textContent = themes.find(([value]) => value === selected)?.[1] ?? '—';
+    $('project-account-theme-options').replaceChildren(...themes.filter(([value]) => value !== selected).map(([value, label]) => {
+      const option = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.theme = value;
+      button.textContent = label;
+      option.append(button);
+      return option;
+    }));
+  }
+
+  function disclose(section) {
+    const themeOptions = $('project-account-theme-options');
+    const passwordForm = $('project-account-password');
+    if (section !== 'password' && !passwordForm.hidden) passwordForm.reset();
+    themeOptions.hidden = section !== 'theme';
+    passwordForm.hidden = section !== 'password';
+    $('project-account-theme-toggle').setAttribute('aria-expanded', String(!themeOptions.hidden));
+    $('project-password-disclosure').setAttribute('aria-expanded', String(!passwordForm.hidden));
   }
 
   function showAccount(account, context) {
@@ -35,14 +57,14 @@
     if (username) username.textContent = account.username;
     $('project-account-title').textContent = account.username + "'s Treehouse";
     const defaults = document.documentElement.dataset;
-    const form = $('project-account-details');
     const background = window.ResearchStudioAppearance.backgroundForProject(account.background || defaults.background, project);
     const font = account.font || (project === 'floyd' ? 'clove' : defaults.font);
-    for (const [name, value] of Object.entries({ ...account, background, font })) {
-      if (fields.includes(name)) form.elements.namedItem(name).value = value;
-    }
+    $('project-account-username').value = account.username;
+    $('project-account-email').value = account.email;
+    $('project-account-font').value = font;
+    showTheme(project, background);
     $('project-account-email-status').textContent = account.emailVerified ? 'Email verified' :
-      !account.recoveryAvailable ? 'Email delivery is not configured' : account.email ? 'Email unverified' : '';
+      account.recoveryAvailable && account.email ? 'Email unverified' : '';
     $('project-account-verify-actions').hidden = !account.recoveryAvailable || !account.email || account.emailVerified;
     if (project === 'floyd' || account.background && account.font) applyAppearance(background, font);
   }
@@ -52,6 +74,9 @@
     $('project-account-dialog').querySelectorAll('fieldset').forEach(fieldset => {
       fieldset.disabled = disabled;
     });
+    for (const id of ['project-account-theme-toggle', 'project-password-disclosure']) $(id).disabled = disabled;
+    $('project-account-theme-options').querySelectorAll('button').forEach(button => { button.disabled = disabled; });
+    $('project-account-font').disabled = disabled || context.id === 'floyd';
     $('project-account-save').disabled = disabled;
   }
 
@@ -74,7 +99,8 @@
     const dialog = $('project-account-dialog');
     if (dialog.open) dialog.close();
     $('project-account-details').reset();
-    $('project-account-password').reset();
+    disclose();
+    showTheme(null, '');
     $('project-account-email-status').textContent = '';
     $('project-account-verify-actions').hidden = true;
     availability(null);
@@ -127,6 +153,7 @@
     if (!passwordChange && !confirmation && (values.username.trim() !== context.account.username ||
         values.email.trim() !== context.account.email)) {
       context.pendingDetails = values;
+      disclose();
       showConfirmation(true);
       return;
     }
@@ -186,8 +213,18 @@
 
   function init(onAppearance) {
     applyAppearance = onAppearance;
-    defaultBackgrounds = Array.from($('project-account-background').options, option => [option.value, option.label]);
     const dialog = $('project-account-dialog');
+    const themeToggle = $('project-account-theme-toggle');
+    const themeOptions = $('project-account-theme-options');
+    themeToggle.addEventListener('click', () => disclose(themeOptions.hidden ? 'theme' : undefined));
+    $('project-password-disclosure').addEventListener('click', () => disclose($('project-account-password').hidden ? 'password' : undefined));
+    themeOptions.addEventListener('click', event => {
+      const option = event.target.closest('button[data-theme]');
+      if (!option || !active?.ready || active.busy) return;
+      showTheme(active.id, option.dataset.theme);
+      disclose();
+      themeToggle.focus({ preventScroll: true });
+    });
     $('project-account-open').addEventListener('click', () => {
       if (!active) return;
       dialog.showModal();
@@ -201,8 +238,7 @@
     $('project-account-close').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => {
       if (active) delete active.pendingDetails;
-      $('project-password-disclosure').open = false;
-      $('project-account-password').reset();
+      disclose();
       $('project-account-confirmation').reset();
       showConfirmation(false);
     });

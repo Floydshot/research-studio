@@ -601,14 +601,21 @@
     .project-login-dialog h2 + label { margin-top:14px; }
     .project-login-dialog input + label { margin-top:12px; }
     #project-account-dialog fieldset { border:0; margin:16px 0 0; padding:0; min-width:0; }
-    .account-password-disclosure { margin-top:14px; }
-    .account-password-disclosure summary { display:flex; align-items:center; gap:5px; width:fit-content; min-height:28px; margin-inline-start:auto; font-size:13px; font-weight:600; cursor:pointer; }
-    .account-password-disclosure summary::-webkit-details-marker { display:none; }
-    .account-password-disclosure[open] .project-menu-chevron { transform:rotate(180deg); }
     #project-account-dialog .project-login-actions { margin-top:10px; }
     #project-account-dialog .project-account-footer { justify-content:space-between; }
-    #project-account-status:empty { display:none; }
-    .project-account-appearance { display:flex; gap:12px; margin-bottom:12px; }
+    #project-account-email-status:empty, #project-account-status:empty { display:none; }
+    .project-account-appearance { display:flex; align-items:start; gap:14px; margin-top:14px; }
+    .project-account-appearance > div { flex:1; min-width:0; }
+    #project-account-profile fieldset { margin-top:10px; }
+    .account-disclosure, .account-theme-options button {
+      display:flex; align-items:center; gap:5px; min-height:28px; max-width:100%;
+      padding:0; border:0; background:transparent; color:var(--text); font-size:13px; font-weight:600;
+    }
+    .account-disclosure[aria-expanded="true"] .project-menu-chevron { transform:rotate(180deg); }
+    .account-theme-options { list-style:none; margin:4px 0 0; padding:0 12px 0 0; }
+    .account-theme-options li { border-top:1px solid var(--line-soft); }
+    .account-theme-options button { width:100%; min-height:32px; text-align:start; font-weight:400; }
+    .account-theme-options button:hover { color:var(--accent-copy-blue); }
     .plain-dropdown { position:relative; display:inline-grid; max-width:100%; }
     .plain-dropdown select {
       appearance:none; field-sizing:content; max-width:100%; min-height:28px; padding:0 20px 0 0;
@@ -617,7 +624,10 @@
     .plain-dropdown select:disabled { cursor:default; }
 
     .plain-dropdown .project-menu-chevron { position:absolute; inset-inline-end:0; top:50%; translate:0 -50%; pointer-events:none; }
-    @media(max-width:700px) { .plain-dropdown select { font-size:16px; } }
+    @media(max-width:700px) {
+      .plain-dropdown select, .account-disclosure, .account-theme-options button { font-size:16px; }
+      .account-disclosure, .account-theme-options button { min-height:36px; }
+    }
   </style>
   <link rel="stylesheet" href="client/appearance.css?v=inline-form-hints">
   <link rel="stylesheet" href="client/performance.css?v=mobile-rating-position">
@@ -936,22 +946,41 @@
 <dialog id="project-account-dialog" class="project-login-dialog" aria-labelledby="project-account-title">
   <div id="project-account-profile">
     <h2 id="project-account-title">Treehouse</h2>
+    <div class="project-account-appearance">
+      <div>
+        <label id="project-account-background-label" for="project-account-theme-toggle">Background</label>
+        <button id="project-account-theme-toggle" class="account-disclosure" type="button" aria-expanded="false" aria-controls="project-account-theme-options" aria-labelledby="project-account-background-label project-account-background-value" disabled>
+          <span id="project-account-background-value">—</span>
+          <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
+        </button>
+        <ul id="project-account-theme-options" class="account-theme-options" aria-labelledby="project-account-background-label" hidden></ul>
+      </div>
+      <div id="project-account-font-field">
+        <label for="project-account-font">Font</label>
+        <span class="plain-dropdown">
+          <select id="project-account-font" name="font" form="project-account-details" disabled><option value="treehouse">Treehouse</option><option value="clove">Clove</option></select>
+          <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
+        </span>
+      </div>
+      <div>
+        <label id="project-account-security-label" for="project-password-disclosure">Security</label>
+        <button id="project-password-disclosure" class="account-disclosure" type="button" aria-expanded="false" aria-controls="project-account-password" aria-labelledby="project-account-security-label project-account-security-value" disabled>
+          <span id="project-account-security-value">Password</span>
+          <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
+        </button>
+      </div>
+    </div>
+    <form id="project-account-password" hidden>
+      <fieldset disabled>
+        <label for="project-account-current-password">Current password</label>
+        <input id="project-account-current-password" data-required-hint="Enter your current password" name="currentPassword" type="password" autocomplete="current-password" maxlength="256" required>
+        <label for="project-account-new-password">New password (at least 15 characters)</label>
+        <input id="project-account-new-password" data-required-hint="Enter a new password" name="newPassword" type="password" autocomplete="new-password" minlength="15" maxlength="256" required>
+        <div class="project-login-actions"><button type="submit">Change password</button></div>
+      </fieldset>
+    </form>
     <form id="project-account-details">
       <fieldset disabled>
-        <div class="project-account-appearance">
-          <div><label id="project-account-background-label" for="project-account-background">Background</label>
-            <span class="plain-dropdown">
-              <select id="project-account-background" name="background"><option value="light">Paper</option><option value="taupe">Redwood</option><option value="petrol">Treehouse</option><option value="purple">Purple</option></select>
-              <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
-            </span>
-          </div>
-          <div id="project-account-font-field"><label for="project-account-font">Font</label>
-            <span class="plain-dropdown">
-              <select id="project-account-font" name="font"><option value="treehouse">Treehouse</option><option value="clove">Clove</option></select>
-              <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
-            </span>
-          </div>
-        </div>
         <label for="project-account-username">Name</label>
         <input id="project-account-username" data-required-hint="Enter your name" name="username" autocomplete="username" required pattern="[A-Za-z0-9._\-]{2,32}" maxlength="32">
         <label for="project-account-email">E-Mail</label>
@@ -960,20 +989,9 @@
         <div class="project-login-actions" id="project-account-verify-actions" hidden>
           <button id="project-account-verify" type="button">Send verification link</button>
         </div>
+        <input id="project-account-background" name="background" type="hidden">
       </fieldset>
     </form>
-    <details id="project-password-disclosure" class="account-password-disclosure">
-      <summary>Change password<svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg></summary>
-      <form id="project-account-password">
-        <fieldset disabled>
-          <label for="project-account-current-password">Current password</label>
-          <input id="project-account-current-password" data-required-hint="Enter your current password" name="currentPassword" type="password" autocomplete="current-password" maxlength="256" required>
-          <label for="project-account-new-password">New password (at least 15 characters)</label>
-          <input id="project-account-new-password" data-required-hint="Enter a new password" name="newPassword" type="password" autocomplete="new-password" minlength="15" maxlength="256" required>
-          <div class="project-login-actions"><button type="submit">Change password</button></div>
-        </fieldset>
-      </form>
-    </details>
     <div class="project-login-actions project-account-footer">
       <button id="project-account-logout" type="button">Logout</button>
       <button id="project-account-save" type="submit" form="project-account-details" disabled>Save</button>
