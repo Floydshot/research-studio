@@ -36,6 +36,7 @@ on:
       - index.html
       - public-redirect.html
       - data.json
+      - shopping-ratings.json
       - update_data.py
       - refresh_repair.py
       - issuer_dbs.py
@@ -45,9 +46,11 @@ on:
       - requirements.txt
       - scripts/refresh_due.py
       - scripts/refresh_intraday.py
+      - scripts/record-shopping-recommendations.mjs
       - scripts/research_stock_requests.py
       - scripts/issuer_stock_reports.py
       - client/research-buy-rating.js
+      - client/shopping-recommendations.js
       - stock_research_metrics.py
       - stock_research_catalog.json
       - scripts/refresh-benchmarks.py
@@ -114,7 +117,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git add -- stock_research_catalog.json data.json
+          node scripts/record-shopping-recommendations.mjs record
+          git add -- stock_research_catalog.json data.json shopping-ratings.json
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -142,7 +146,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git add -- data.json purchase-timing/benchmarks.json
+          node scripts/record-shopping-recommendations.mjs record
+          git add -- data.json purchase-timing/benchmarks.json shopping-ratings.json
           if git diff --cached --quiet; then
             echo 'No data changes to commit.'
             exit 0
@@ -168,6 +173,7 @@ jobs:
           mkdir -p _site
           cp -- public-redirect.html _site/index.html
           cp -- data.json _site/
+          node scripts/record-shopping-recommendations.mjs stage
           cp -- purchase-timing/benchmarks.json _site/performance-benchmarks.json
           python3 - <<'PY'
           import json

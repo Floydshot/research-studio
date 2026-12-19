@@ -18,6 +18,7 @@ for (const [path, type, file=path] of [
   ['/client/research-copy.js', 'text/javascript; charset=utf-8'],
   ['/client/eur-market.js', 'text/javascript; charset=utf-8'],
   ['/client/research-buy-rating.js', 'text/javascript; charset=utf-8'],
+  ['/client/shopping-recommendations.js', 'text/javascript; charset=utf-8'],
   ['/client/fx-history.json', 'application/json; charset=utf-8'],
   ['/client/performance-model.js', 'text/javascript; charset=utf-8'],
   ['/client/performance.js', 'text/javascript; charset=utf-8'],

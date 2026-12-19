@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const rateResearchedStock = require('../client/research-buy-rating.js');
+const shopping = require('../client/shopping-recommendations.js');
 const ResearchCopy = require('../client/research-copy.js');
 
 // Exercise the actual browser recommendation code against a fixed market-data
@@ -60,39 +60,17 @@ function screenedStock({ pass = true, ticker = 'GS' } = {}) {
   return candidate;
 }
 
-class FixtureDate extends Date {
-  constructor(...args) { super(...(args.length ? args : [now])); }
-  static now() { return now; }
-}
-const context = vm.createContext({ Date: FixtureDate, console, displayTrigger: ResearchCopy.trigger,
-  researchBuyRating: (candidate, marketBatch) => rateResearchedStock(candidate, marketBatch, now) });
-vm.runInContext(`
-const state={data:null,refreshFailed:false,portfolio:'tech'};
-let fixturePolicy=null;
-// The surrounding portfolio UI is outside this helper's boundary. Supply its
-// public type/policy contract while retaining the application's real decision,
-// field-source, freshness, mode and tranche functions below.
-function portfolio(){return {tranche_policy:fixturePolicy};}
-function futureUsesDividends(){return state.portfolio==='value';}
-function peText(value){return value.toFixed(2)+'×';}
-function percent(value){return value.toFixed(2)+'%';}
-${['number', 'positive', 'cnnTime'].map(constant).join('\n')}
-${['individualOnlyPortfolio', 'isETF', 'source', 'mode', 'dailyRefreshDue', 'batchCurrent', 'shoppingStockFresh', 'trancheKey', 'shoppingHistoricalRecommendation', 'shoppingRecommendation'].map(declaration).join('\n')}
-`, context);
 let checks = 0;
 function eq(actual, expected, message) { assert.deepEqual(actual, expected, message); checks++; }
 function result(candidate, setup = {}) {
-  context.candidate = structuredClone(candidate);
-  context.fixtureData = structuredClone(setup.data || marketData());
-  context.fixturePortfolio = setup.portfolio || 'tech';
-  context.fixturePolicyInput = setup.policy || null;
-  context.fixtureRefreshFailed = !!setup.refreshFailed;
-  const before = JSON.stringify(candidate);
-  const value = JSON.parse(vm.runInContext(`
-state.data=fixtureData;state.portfolio=fixturePortfolio;fixturePolicy=fixturePolicyInput;state.refreshFailed=fixtureRefreshFailed;
-JSON.stringify(shoppingRecommendation(candidate))
-`, context));
-  eq(JSON.stringify(context.candidate), before, 'screening does not mutate the supplied stock');
+  const input = structuredClone(candidate), data=setup.data || marketData();
+  const before = JSON.stringify(input);
+  const value = shopping.evaluate(input,{
+    now,batch:data.refresh_batch,dataMode:data.data_mode,
+    dividends:setup.portfolio==='value',individualOnly:setup.policy==='individual_only',
+    refreshFailed:!!setup.refreshFailed,suggestion:ResearchCopy.trigger(input)
+  });
+  eq(JSON.stringify(input), before, 'screening does not mutate the supplied stock');
   return value;
 }
 function expectKey(candidate, key, message, setup) {
@@ -155,6 +133,40 @@ for (const mode of ['initial', 'stale']) {
 const oldData = marketData();
 oldData.refresh_batch = { version: 1, id: '2026-11-25T06:31:00Z', started_at: '2026-11-25T06:31:00Z', completed_at: '2026-11-25T06:32:00Z', status: 'live' };
 unavailable(stock(), 'prior daily batch is not current even if the feed calls it live', { data: oldData });
+const afterWeekend = Date.parse('2026-11-30T08:00:00Z');
+const friday = {...marketData(), portfolios:[{id:'tech',stocks:[stock()]}]};
+eq(shopping.display(stock(),friday,{},afterWeekend).key, 'buy', 'a confirmed snapshot can be displayed on a later day');
+eq(shopping.display(stock(),friday,{},afterWeekend).asOf, end, 'the display carries the actual confirmation timestamp');
+const retained = shopping.updateStoredRatings(friday,{},now);
+eq(retained.MSFT.key, 'buy', 'a validated batch establishes the carry-forward record');
+const incomplete = stock({tranche_key:'unavailable',refresh:{...stock().refresh,status:'partial',missing_fields:['forward_pe']}});
+const partial = {...marketData(),data_mode:'partial',shopping_ratings:retained,portfolios:[{id:'tech',stocks:[incomplete]}]};
+eq(shopping.display(incomplete,partial,{},afterWeekend).key, 'buy', 'a partial snapshot retains the previously confirmed result');
+eq(shopping.updateStoredRatings(partial,retained,afterWeekend),retained,'an incomplete refresh leaves the previous decision intact');
+eq(shopping.display({...incomplete,currency:'EUR'},partial,{},afterWeekend).key, 'unavailable','a different currency cannot inherit a decision');
+eq(shopping.display({...incomplete,isin:'US5949181045'},partial,{},afterWeekend).key, 'unavailable','a changed listing identifier cannot inherit a decision');
+eq(shopping.display({...incomplete,field_metadata:{hist_pe:{share_basis:'new split basis'}}},partial,{},afterWeekend).key, 'unavailable','a changed share basis cannot inherit a decision');
+eq(shopping.display(incomplete,{...partial,shopping_ratings:{MSFT:{...retained.MSFT,asOf:'2026-12-01T10:00:00Z'}}},{},afterWeekend).key, 'unavailable','a future record cannot be displayed');
+eq(shopping.display(incomplete,{...partial,shopping_ratings:{}},{},afterWeekend).key, 'unavailable','no decision is invented for unverified data');
+const alphabet=stock({ticker:'GOOGL'});
+const alphabetRecords=shopping.updateStoredRatings({...friday,portfolios:[{id:'tech',stocks:[alphabet]}]}, {}, now);
+const enriched={...alphabet,isin:'US02079K3059',wkn:'A14Y6F',refresh:incomplete.refresh};
+eq(shopping.display(enriched,{...partial,shopping_ratings:alphabetRecords},{},afterWeekend).key,
+  'buy','publisher and browser agree on the verified US listing identity');
+eq(shopping.display({...enriched,isin:'US02079K1079'},{...partial,shopping_ratings:alphabetRecords},{},afterWeekend).key,
+  'unavailable','an explicit different Alphabet share class cannot inherit an older decision');
+const tokio=stock({ticker:'8766.T',currency:'JPY'});
+unavailable(tokio,'Tokio Marine requires the same issuer reports during archival evaluation');
+const report={provider:'Tokio Marine IR',source_url:'https://www.tokiomarinehd.com/ir/report.pdf'};
+expectKey({...tokio,field_metadata:{current_pe:report,forward_pe:report}},'buy','verified Tokio Marine reports can still produce a rating');
+const nextStart='2026-11-30T06:31:00Z', nextEnd='2026-11-30T06:32:00Z';
+const hold = stock({tranche_key:'watch',as_of:'2026-11-27T21:00:00Z',
+  refresh:{...stock().refresh,batch_id:nextStart},
+  field_updated_at:Object.fromEntries(Object.keys(stock().field_sources).map(field=>[field,nextStart]))});
+const monday = {...marketData(),refresh_batch:{...batch(),id:nextStart,started_at:nextStart,completed_at:nextEnd},
+  portfolios:[{id:'tech',stocks:[hold]}],shopping_ratings:retained};
+eq(shopping.display(hold,monday,{},afterWeekend).key,'watch','a newly validated Hold replaces the archived Buy');
+eq(shopping.updateStoredRatings(monday,retained,afterWeekend).MSFT.asOf,nextEnd,'only a newly validated decision advances the saved timestamp');
 for (const field of ['current_pe', 'forward_pe', 'price', 'currency']) {
   const missingSource = stock(); missingSource.source_status = 'live'; delete missingSource.field_sources[field];
   unavailable(missingSource, field + ' needs explicit live provenance, not an overall-status fallback');

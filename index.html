@@ -1056,6 +1056,7 @@
   <script src="client/custom-depots.js"></script>
   <script src="client/project-removal.js"></script>
   <script src="client/research-buy-rating.js"></script>
+  <script src="client/shopping-recommendations.js"></script>
   <script src="client/stock-requests.js?v=research-status"></script>
   <script src="purchase-history/markets.js"></script>
   <script src="client/purchase-trades.js?v=20261218-holdings"></script>
@@ -1462,7 +1463,7 @@
       }
       if (stock.ticker === 'D05.SI' && field === 'roe') return meta.validation_version === 1 && meta.fact_type === 'issuer_reported_roe' && meta.currency === 'SGD' && meta.annualized === true && meta.period_end && meta.retrieved_at && meta.method && /^https:\/\/www\.dbs\.com\//.test(url) ? meta : null;
       if (stock.reference_set === 'classic-2026' && ['hist_pe', 'hist_ps', 'hist_div', 'roe'].includes(field)) return meta.reference_version === 1 && typeof meta.provider === 'string' && meta.provider && typeof meta.accounting_basis === 'string' && meta.accounting_basis && typeof meta.verified_at === 'string' && meta.verified_at && typeof meta.method === 'string' && meta.method && typeof meta.currency === 'string' && meta.currency && (!stock.currency || meta.currency === stock.currency) && httpsSource(url) ? meta : null;
-      if (stock.ticker === '8766.T') return meta.unavailable_reason || meta.provider === 'Tokio Marine IR' && (url.startsWith('https://www.tokiomarinehd.com/') || url.startsWith('https://www2.jpx.co.jp/disc/87660/')) ? meta : null;
+      if (stock.ticker === '8766.T') return meta.unavailable_reason || window.TreehouseShoppingRecommendations.tokioReport(meta) ? meta : null;
       return (['GS', 'JPM', 'MS', 'AFL'].includes(stock.ticker) && field === 'hist_pe' || stock.ticker === 'TSM' && ['hist_pe', 'hist_ps'].includes(field)) && meta.provider && meta.accounting_basis && meta.verified_at && meta.method && httpsSource(url) ? meta : null;
     }
     function metricLabel(stock, field, fallback) { const meta = issuerMetric(stock, field); return meta && meta.label ? researchText(meta.label) : fallback; }
@@ -1593,17 +1594,6 @@
       if (warnings.length) { const details = el('details'); const summary = el('summary', '', warnings.length + ' data note' + (warnings.length === 1 ? '' : 's')); details.append(summary); const list = el('ul'); warnings.forEach(w => list.append(el('li', '', researchText(w)))); details.append(list); notice.append(details); }
       notice.hidden = !notes[current] && !warnings.length;
     }
-    function dailyRefreshDue(now=Date.now()){
-      const due=new Date(now);due.setUTCHours(6,30,0,0);if(due.getTime()>now)due.setUTCDate(due.getUTCDate()-1);return due.getTime();
-    }
-    function batchCurrent(batch){
-      const start=cnnTime(batch?.started_at),end=cnnTime(batch?.completed_at),now=Date.now();
-      return batch?.version===1&&batch.id===batch.started_at&&Number.isFinite(start)&&Number.isFinite(end)&&start>=dailyRefreshDue(now)&&end>=start&&end<=now+300000;
-    }
-    function shoppingStockFresh(stock){
-      const batch=state.data?.refresh_batch,refresh=stock.refresh;
-      return batchCurrent(batch)&&refresh?.version===1&&refresh.batch_id===batch.id&&refresh.status==='live'&&Array.isArray(refresh.missing_fields)&&refresh.missing_fields.length===0;
-    }
     function stocks() {
       const query = state.search.trim().toLocaleLowerCase('de-DE');
       const result = futureScenarioStocks().filter(stock => (state.cluster === 'Alle' || stock.cluster === state.cluster) && (!query || (String(stock.name) + ' ' + String(stock.ticker)).toLocaleLowerCase('de-DE').includes(query)));
@@ -1625,102 +1615,17 @@
       clusters.forEach(name => { const button = el('button', 'cluster', name === 'Alle' ? 'All' : sectorLabel(name)); button.type = 'button'; button.setAttribute('aria-pressed', String(state.cluster === name)); button.addEventListener('click', () => { state.cluster = name; renderFilters(); render(); }); container.append(button); });
       for (const group of state.data.portfolios) { const count = $('count-' + group.id), name = $('tab-' + group.id)?.querySelector('.portfolio-name'); if (count) count.textContent = group.stocks.length; if (name) name.textContent = basePortfolio(group.id)?.name||group.name; }
     }
-    function trancheKey(stock) { if (individualOnlyPortfolio()) return 'individual'; if (isETF(stock)) return 'unavailable'; if (['buy', 'dip', 'watch', 'unavailable', 'individual'].includes(stock.tranche_key)) return stock.tranche_key; const f = positive(stock.forward_pe); if (f === null) return 'unavailable'; return !futureUsesDividends() ? f < 24 ? 'buy' : f <= 29 ? 'dip' : 'watch' : f <= 11.3 ? 'buy' : f <= 13 ? 'dip' : 'watch'; }
-    function shoppingHistoricalRecommendation(stock,result) {
-      const etf=isETF(stock),basis=etf?'Historical ETF valuation':'Personal indicator';
-      const unavailable=reason=>result('unavailable',basis,reason);
-      const batch=state.data?.refresh_batch, now=Date.now();
-      const recent=(value,days=4)=>{const time=Date.parse(value);return Number.isFinite(time)&&time<=now+300000&&now-time<=days*86400000;};
-      const currentBatch=value=>{const time=cnnTime(value);return time>=Date.parse(batch?.started_at)&&time<=Date.parse(batch?.completed_at);};
-      const freshQuote=()=>['price','currency'].every(field=>stock.field_sources?.[field]==='live'&&currentBatch(stock.field_updated_at?.[field]))&&recent(stock.as_of);
-      const valuation=stock.shopping_etf_valuation;
-      if(etf&&(!Array.isArray(valuation?.observations)||valuation.observations.length<3))
-        return unavailable('Historical comparison data is missing or covers too short a period.');
-      if(state.refreshFailed||!batchCurrent(batch)||!['live','partial'].includes(mode()))
-        return unavailable('This rule requires verified current data.');
-      if(stock.ticker==='NET'&&!etf){
-        const ps=positive(stock.ps_ratio);
-        if(!shoppingStockFresh(stock)||stock.currency!=='USD'||positive(stock.price)===null||!freshQuote()||
-          ps===null||stock.field_sources?.ps_ratio!=='live'||!currentBatch(stock.field_updated_at?.ps_ratio))
-          return unavailable('Cloudflare needs a current US price and a verified P/S ratio.');
-        return result(ps<=20?'buy':'watch',basis,
-          'Trailing 12-month P/S '+peText(ps)+' · Buy at up to 20×.');
-      }
-      if(etf){
-        const fundPE=valuation.metric==='fund_pe', current=valuation.current;
-        if(!current||valuation.ticker!==stock.ticker||!recent(current.as_of,fundPE?7:4)||!currentBatch(valuation.retrieved_at)||positive(current.value)===null)
-          return unavailable('The current fund valuation is unverified.');
-        if(fundPE?(valuation.isin!==stock.isin||stock.field_sources?.current_pe!=='live'||stock.current_pe!==current.value):
-          (valuation.metric!=='distribution_yield'||valuation.currency!==stock.currency||!freshQuote()))
-          return unavailable('The valuations have yet to be verified on a consistent fund basis.');
-        const points=valuation.observations.filter(item=>item?.as_of<current.as_of&&positive(item.value)!==null);
-        const values=[...new Map(points.map(item=>[item.as_of,item.value])).values()].sort((a,b)=>a-b);
-        if(values.length<3)return unavailable('There are too few comparable observations for the historical median.');
-        const median=(values[Math.floor((values.length-1)/2)]+values[Math.floor(values.length/2)])/2;
-        const passed=fundPE?current.value<median:current.value>median;
-        const format=fundPE?value=>peText(value):value=>percent(value);
-        return result(passed?'buy':'watch',basis,'Current '+format(current.value)+' · Historical median '+format(median)+' · '+values.length+' observations ('+points[0].as_of+' to '+points.at(-1).as_of+')');
-      }
-      const rule=stock.shopping_company_rule,price=positive(stock.price), denominator=positive(rule.per_share);
-      if(rule.isin!==stock.isin||rule.currency!==stock.currency||!(Date.parse(rule.period_end)<=now&&now<Date.parse(rule.expires))||!freshQuote()||price===null||denominator===null)
-        return unavailable('The personal rule requires a verified price and company filings.');
-      const actual=price/denominator;
-      if(rule.metric==='pe'){
-        const reference=positive(stock.hist_pe), meta=stock.field_metadata?.hist_pe;
-        if(reference===null||meta?.comparable_to_current!==true||meta.currency!==rule.currency||positive(rule.solvency)===null||positive(rule.minimum_solvency)===null)
-          return unavailable('A comparable historical P/E or capital ratio is missing.');
-        return result(actual<=reference&&rule.solvency>=rule.minimum_solvency?'buy':'watch',basis,
-          'P/E '+peText(actual)+' vs. '+peText(reference)+' · Solvency II '+percent(rule.solvency));
-      }
-      const ceiling=positive(rule.maximum_multiple),income=positive(rule.income_per_share), payout=positive(rule.regular_distribution),minimum=positive(rule.minimum_coverage);
-      if(rule.metric!=='nav'||[ceiling,income,payout,minimum].includes(null))return unavailable('NAV or regular distribution coverage is unverified.');
-      const coverage=income/payout;
-      return result(actual<=ceiling&&coverage>=minimum?'buy':'watch',basis,
-        'Price/NAV '+peText(actual)+' vs. '+peText(ceiling)+' · Distribution coverage '+peText(coverage));
+    const {batchCurrent} = window.TreehouseShoppingRecommendations;
+    function trancheKey(stock) {
+      return window.TreehouseShoppingRecommendations.trancheKey(stock,{individualOnly:individualOnlyPortfolio(),dividends:futureUsesDividends()});
     }
     function shoppingRecommendation(stock) {
-      const result = (key, basis, reason='') => ({key,basis,reason,
-        label:{buy:'Buy',watch:'Hold',unavailable:'Check data',individual:'Review individually',etf:'Review ETF separately'}[key],
-        color:{buy:'emerald',watch:'amber',unavailable:'orange',individual:'slate',etf:'slate'}[key]});
-      if(isETF(stock)||stock.shopping_company_rule||stock.ticker==='NET')return shoppingHistoricalRecommendation(stock,result);
-      if(stock.research_rule){
-        const basis='Personal indicator';
-        const rating=!state.refreshFailed&&shoppingStockFresh(stock)&&globalThis.researchBuyRating(stock,state.data.refresh_batch);
-        return rating?result(rating.key,basis):result('unavailable',basis,'Current, complete data is required for this rating.');
-      }
-      if(individualOnlyPortfolio()||stock.tranche_policy==='individual_only'||stock.tranche_key==='individual')
-        return result('individual','Personal suggestion',displayTrigger(stock));
-      const personal=Object.prototype.hasOwnProperty.call(stock,'buy_indicator'),basis=personal?'Personal indicator':'Forward P/E rule';
-      const unavailable=()=>result('unavailable',basis,'Current, complete data is required for this rating.');
-      if(state.refreshFailed||!shoppingStockFresh(stock)||!['live','partial'].includes(mode()))return unavailable();
-      if(stock.field_sources?.current_pe==='not_applicable')return result('individual',basis,'A P/E-based buy rating does not apply here.');
-      const now=Date.now(),start=cnnTime(state.data.refresh_batch?.started_at),end=cnnTime(state.data.refresh_batch?.completed_at);
-      const recent=value=>{const time=cnnTime(value);return Number.isFinite(time)&&time<=now+300000&&now-time<=4*86400000;};
-      const inBatch=value=>{const time=cnnTime(value);return Number.isFinite(time)&&time>=start&&time<=end&&time<=now+300000;};
-      const fresh=field=>stock.field_sources?.[field]==='live'&&inBatch(stock.field_updated_at?.[field]);
-      if(!recent(stock.as_of)||typeof stock.currency!=='string'||!stock.currency.trim()||
-        !['current_pe','forward_pe','price','currency'].every(fresh)||
-        ['current_pe','forward_pe','price'].some(field=>positive(stock[field])===null))return unavailable();
-      if(personal){
-        const indicator=stock.buy_indicator,keys=['current_pe','forward_pe','sma200','rsi14'];
-        if(!['TSM','GS','JPM','MS','AFL'].includes(stock.ticker)||!indicator||indicator.version!==1||!['eligible','watch'].includes(indicator.status)||
-          indicator.currency!==stock.currency||stock.currency!=='USD'||indicator.as_of!==stock.as_of||!inBatch(indicator.evaluated_at)||
-          !['sma200','rsi14'].every(fresh)||positive(stock.sma200)===null||number(stock.rsi14)===null||stock.rsi14<0||stock.rsi14>100||
-          stock.ticker==='TSM'&&!recent(stock.technicals_as_of)||!Array.isArray(indicator.conditions)||indicator.conditions.length!==keys.length)return unavailable();
-        const seen=new Set(),reference=positive(stock.hist_pe),thresholds={current_pe:stock.ticker==='TSM'?25:reference===null?null:reference*.85,forward_pe:stock.ticker==='TSM'?20:reference,sma200:positive(stock.sma200),rsi14:stock.ticker==='TSM'?45:50};
-        for(const condition of indicator.conditions){
-          if(!condition||!keys.includes(condition.key)||seen.has(condition.key))return unavailable();
-          seen.add(condition.key);
-          const actual=number(condition.actual),threshold=positive(condition.threshold),value=number(stock[condition.key==='sma200'?'price':condition.key]);
-          if(actual===null||threshold===null||thresholds[condition.key]===null||Math.abs(threshold-thresholds[condition.key])>0.000001||actual!==value||typeof condition.passed!=='boolean'||condition.passed!==(actual<=threshold))return unavailable();
-        }
-        const passed=indicator.conditions.every(condition=>condition.passed);
-        if((indicator.status==='eligible')!==passed)return unavailable();
-        return result(passed?'buy':'watch',basis);
-      }
-      const key=trancheKey(stock);
-      if(key==='buy')return result('buy',basis);
-      return ['dip','watch'].includes(key)?result('watch',basis):unavailable();
+      return window.TreehouseShoppingRecommendations.display(stock,state.data,{
+        individualOnly:individualOnlyPortfolio(),
+        dividends:futureUsesDividends(),
+        refreshFailed:state.refreshFailed,
+        suggestion:displayTrigger(stock)
+      });
     }
     function shoppingIndicatorDetails(stock, recommendation, valuation) {
       const details=el('details','shopping-indicator stock-card-footer'),summary=el('summary','shopping-indicator-toggle');
@@ -1884,18 +1789,23 @@
         // A sort can move an off-screen logo into view immediately.
         const stockHead=stockCardHead(stock,'h3',head.firstElementChild,true);
         if (!heading) {head.append(stockHead);card.append(head);}
-        const quote=el('div','shopping-card-quote');
+        const names=stockHead.querySelector('.stock-names');
+        let quote=names.querySelector('.shopping-card-quote');
+        if (!quote) {
+          quote=el('span','shopping-card-quote');
+          names.append(quote);
+        }
         const price=el('span','stock-price');
         const eur=quoteEUR(stock);
         price.title=quoteEURProvenance(stock,eur);
         price.append(el('span','price-value',eur ? moneyAmount(eur.value)+' €' : '—'));
+        quote.replaceChildren(price);
         if (recommendation.key === 'buy' || recommendation.key === 'watch') {
-          const badge = el('span','tranche shopping-recommendation '+recommendation.color,recommendation.label);
-          badge.title = recommendation.basis + (recommendation.reason ? ' · '+recommendation.reason : '');
-          quote.append(badge);
+          const badge = el('span','tranche shopping-recommendation '+recommendation.color,recommendation.key === 'buy' ? 'BUY' : 'HOLD');
+          const confirmed = recommendation.asOf && dateText(recommendation.asOf);
+          badge.title = [recommendation.basis,recommendation.reason,confirmed && 'Last confirmed: '+confirmed].filter(Boolean).join(' · ');
+          quote.append(' ',badge);
         }
-        quote.append(price);
-        card.append(quote);
         const metrics = el('div', 'metrics');
         let valuation;
         if (etf) {
@@ -2176,14 +2086,11 @@
         ['QDVE.DE','S&P 500 Info Tech'], ['O','Realty Income'], ['D05.SI','DBS Group'],
         ['TTE.PA','Total Energies'], ['RIO','Rio Tinto']
       ]);
-      // ABEA and 1170 are the German listings of the same share classes.
-      const verifiedIdentities = {
-        GOOGL:{wkn:'A14Y6F',isin:'US02079K3059'},
-        ANET:{wkn:'A40V33',isin:'US0404132054'}
-      };
       for (const stock of [...data.portfolios.flatMap(group=>group.stocks || []),...(data.security_universe?.stocks || [])]) {
-        const identity=verifiedIdentities[stock?.ticker];
-        if (identity) Object.assign(stock,identity);
+        if (!stock?.ticker) continue;
+        const {isin,wkn}=window.TreehouseShoppingRecommendations.listingIdentity(stock);
+        if (isin) stock.isin=isin;
+        if (wkn) stock.wkn=wkn;
         const name = shortNames.get(stock?.ticker);
         if (!name || stock.name === name) continue;
         const aliases = Array.isArray(stock.aliases) ? stock.aliases : [];
