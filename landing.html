@@ -64,45 +64,50 @@
       text-decoration: none;
       cursor: pointer;
     }
-    .footer-link:hover, footer:has(.projects:popover-open) .play { color: var(--accent); }
+    .footer-link:hover { color: var(--accent); }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
-    .projects {
-      position: fixed;
-      inset: auto var(--right) calc(var(--bottom) + 56px) auto;
-      min-width: 220px;
-      max-width: calc(100vw - var(--right) - var(--gutter));
-      margin: 0;
-      padding: 34px 5px 5px;
+    .landing-login {
+      width: min(320px, calc(100vw - 32px));
+      padding: 18px 20px 16px;
       border: 1px solid #718478;
       border-radius: 8px;
       background: var(--treehouse);
       color: var(--paper);
       box-shadow: 0 10px 28px #15251c4d;
     }
-    .projects ul { list-style: none; margin: 0; padding: 0; }
-    .projects a, .projects button {
-      display: grid;
-      grid-template-columns: 24px minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 10px;
-      min-height: 44px;
-      padding: 8px 10px;
-      border-radius: 4px;
+    .landing-login::backdrop { background: #0006; }
+    .landing-login h2 { margin: 0 0 13px; font-size: 1.15rem; font-weight: 400; }
+    .landing-login label, .landing-login input { display: block; width: 100%; }
+    .landing-login label { font-size: .875rem; }
+    .landing-login input {
+      min-height: 37px;
+      margin: 3px 0 9px;
+      padding: 7px 9px;
+      border: 1px solid #8a9b91;
+      border-radius: 5px;
+      background: color-mix(in srgb, var(--treehouse), black 13%);
+      font: inherit;
       color: inherit;
-      text-decoration: none;
     }
-    .projects :is(a, button):is(:hover, :focus-visible) { background: color-mix(in srgb, var(--treehouse), white 9%); }
-    .projects :is(a, button):focus-visible { outline-offset: -2px; }
-    .projects button { width:100%; border:0; background:transparent; font:inherit; text-align:left; cursor:pointer; }
-    .landing-login { width:min(340px, calc(100vw - 32px)); padding:24px; border:1px solid #718478; border-radius:8px; background:var(--treehouse); color:var(--paper); }
-    .landing-login::backdrop { background:#0006; }
-    .landing-login h2 { margin:0 0 16px; }
-    .landing-login label, .landing-login input { display:block; width:100%; }
-    .landing-login input { margin:4px 0 12px; padding:8px; font:inherit; color:inherit; }
-    .landing-login-actions { display:flex; justify-content:flex-end; gap:8px; }
-    .landing-login button { padding:8px 12px; font:inherit; color:inherit; cursor:pointer; }
-    #landing-login-error { color:var(--accent); }
+    .landing-login input:focus-visible { outline-offset: 1px; }
+    .landing-login-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+    .landing-login-actions .form-link { margin-inline-end: auto; }
+    .landing-login-actions button, .form-link { font: inherit; font-size: .875rem; color: inherit; cursor: pointer; }
+    .landing-login-actions button:not(.form-link) {
+      min-height: 36px;
+      padding: 6px 12px;
+      border: 1px solid #8a9b91;
+      border-radius: 5px;
+      background: color-mix(in srgb, var(--treehouse), white 12%);
+    }
+    .landing-login-actions button:disabled { opacity: .65; cursor: wait; }
+    .form-link { padding: 4px 0; border: 0; background: transparent; text-align: left; }
+    .form-link:hover { color: var(--accent); }
+    #landing-contact-open { margin-top: 6px; font-size: .8rem; text-decoration: underline; text-underline-offset: .2em; }
+    .landing-login p { margin: 8px 0; font-size: .875rem; }
+    .landing-login p:empty { display: none; }
+    #landing-login-error, #landing-contact-status[data-error] { color: var(--accent); }
 
     @media (max-width: 700px), (max-width: 1000px) and (pointer: coarse) {
       .firm-link { display: none; }
@@ -124,26 +129,32 @@
   </main>
   <footer>
     <a class="footer-link firm-link" href="/our-firm">Our Firm</a>
-    <button class="footer-link play" type="button" popovertarget="landing-projects">Members</button>
-    <nav id="landing-projects" class="projects" popover="auto" aria-label="Projekt auswählen">
-      <button class="popup-close" type="button" aria-label="Schließen" popovertarget="landing-projects" popovertargetaction="hide">×</button>
-      <ul>
-        <li><a href="./index.html?project=open" autofocus><span aria-hidden="true">🌐</span><span>Open Project</span></a></li>
-        <li><button type="button" id="landing-login-open" aria-haspopup="dialog"><span aria-hidden="true">⌂</span><span>Login</span></button></li>
-      </ul>
-    </nav>
+    <a class="footer-link" href="./index.html?project=open">Open Project</a>
+    <button class="footer-link play" type="button" aria-haspopup="dialog">Members</button>
   </footer>
   <dialog id="landing-login" class="landing-login" aria-labelledby="landing-login-title">
+    <button class="popup-close" id="landing-login-close" type="button" aria-label="Schließen">×</button>
+    <h2 id="landing-login-title" lang="en">Welcome, Sir</h2>
     <form id="landing-login-form" method="post">
-      <h2 id="landing-login-title">Welcome Sir</h2>
-      <label for="landing-login-username">Benutzername</label>
+      <label for="landing-login-username">Name</label>
       <input id="landing-login-username" name="username" autocomplete="username" autocapitalize="none" maxlength="32" required>
       <label for="landing-login-password">Passwort</label>
       <input id="landing-login-password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
-      <button id="landing-password-forgot" type="button">Passwort vergessen?</button>
       <p id="landing-login-error" role="alert" hidden></p>
       <div class="landing-login-actions">
-        <button id="landing-login-cancel" type="button">Abbrechen</button><button type="submit">Anmelden</button>
+        <button id="landing-password-forgot" class="form-link" type="button">Passwort vergessen</button>
+        <button type="submit">Anmelden</button>
+      </div>
+      <button id="landing-contact-open" class="form-link" type="button" lang="en">Get to Know Us</button>
+    </form>
+    <form id="landing-contact-form" method="post" hidden>
+      <label for="landing-contact-name">Name</label>
+      <input id="landing-contact-name" name="name" autocomplete="name" maxlength="100" required>
+      <label for="landing-contact-email">E-Mail-Adresse</label>
+      <input id="landing-contact-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+      <p id="landing-contact-status" role="status"></p>
+      <div class="landing-login-actions">
+        <button type="submit">Abschicken</button>
       </div>
     </form>
   </dialog>
@@ -171,13 +182,32 @@
     const loginForm = document.getElementById('landing-login-form');
     const loginError = document.getElementById('landing-login-error');
     const play = document.querySelector('.play');
-    const projects = document.getElementById('landing-projects');
+    const loginTitle = document.getElementById('landing-login-title');
+    const contactForm = document.getElementById('landing-contact-form');
+    const contactStatus = document.getElementById('landing-contact-status');
+    const contactSubmit = contactForm.querySelector('[type="submit"]');
+    let loginAttempt, contactAttempt, contactRequestId;
+
+    function showLoginPanel(contact) {
+      loginForm.hidden = contact;
+      contactForm.hidden = !contact;
+      loginTitle.textContent = contact ? 'We will get back to you' : 'Welcome, Sir';
+      (contact ? contactForm : loginForm).querySelector('input').focus();
+    }
+
+    function openLogin() {
+      loginDialog.showModal();
+      showLoginPanel(false);
+    }
+
     const lastProjectKey = 'research-studio:last-private-project';
-    play.addEventListener('click', async event => {
+    play.addEventListener('click', async () => {
       let project;
       try { project = localStorage.getItem(lastProjectKey); } catch (_) {}
-      if (!['floyd', 'ts'].includes(project)) return;
-      event.preventDefault();
+      if (!['floyd', 'ts'].includes(project)) {
+        openLogin();
+        return;
+      }
       play.disabled = true;
       try {
         const response = await fetch('/api/projects/' + project + '/session', {
@@ -198,20 +228,57 @@
       } finally {
         play.disabled = false;
       }
-      if (!projects.matches(':popover-open')) projects.showPopover();
+      openLogin();
     });
-    let loginAttempt;
-    document.getElementById('landing-login-open').addEventListener('click', () => {
-      document.getElementById('landing-projects').hidePopover();
-      loginDialog.showModal();
-      loginForm.elements.namedItem('username').focus();
+    document.getElementById('landing-login-close').addEventListener('click', () => loginDialog.close());
+    loginDialog.addEventListener('click', event => {
+      if (event.target !== loginDialog) return;
+      const rect = loginDialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right ||
+          event.clientY < rect.top || event.clientY > rect.bottom) loginDialog.close();
     });
-    document.getElementById('landing-login-cancel').addEventListener('click', () => loginDialog.close());
     loginDialog.addEventListener('close', () => {
       loginAttempt?.abort();
+      contactAttempt?.abort();
       loginForm.reset();
+      contactForm.reset();
       loginError.hidden = true;
-      document.querySelector('.play').focus();
+      contactStatus.textContent = '';
+      contactStatus.removeAttribute('data-error');
+      contactRequestId = undefined;
+      if (!document.getElementById('landing-recovery').open) play.focus();
+    });
+    document.getElementById('landing-contact-open').addEventListener('click', () => {
+      loginAttempt?.abort();
+      loginForm.elements.namedItem('password').value = '';
+      showLoginPanel(true);
+    });
+    contactForm.addEventListener('input', () => { contactRequestId = undefined; });
+    contactForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (contactSubmit.disabled) return;
+      const body = Object.fromEntries(new FormData(contactForm));
+      body.requestId = contactRequestId ??= crypto.randomUUID();
+      contactAttempt = new AbortController();
+      contactSubmit.disabled = true;
+      contactStatus.textContent = '';
+      contactStatus.removeAttribute('data-error');
+      const unavailable = 'Die Anfrage konnte gerade nicht gesendet werden. Bitte versuche es erneut.';
+      try {
+        const response = await fetch('/api/projects/contact-requests', {
+          method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body), signal:contactAttempt.signal
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || result.sent !== true) throw new Error(result.error || unavailable);
+        contactForm.reset();
+        contactRequestId = undefined;
+        contactStatus.textContent = 'Danke, deine Anfrage wurde gesendet.';
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          contactStatus.setAttribute('data-error', '');
+          contactStatus.textContent = error instanceof TypeError ? unavailable : error.message;
+        }
+      } finally { contactSubmit.disabled = false; }
     });
     loginForm.addEventListener('submit', async event => {
       event.preventDefault();

@@ -15,7 +15,7 @@ export function withStockRequestMailer(env) {
       const result=await fetch('https://api.resend.com/emails',{
         method:'POST',signal:controller.signal,
         headers:{Authorization:'Bearer '+key,'Content-Type':'application/json','Idempotency-Key':message.idempotencyKey},
-        body:JSON.stringify({from:message.from,to:[message.to],subject:message.subject,text:message.text})
+        body:JSON.stringify({from:message.from,to:[message.to],subject:message.subject,text:message.text,reply_to:message.replyTo})
       });
       controller.signal.throwIfAborted();
       if(!result.ok)throw new Error('provider_rejected');

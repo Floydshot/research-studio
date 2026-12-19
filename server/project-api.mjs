@@ -607,6 +607,55 @@ async function handleProjectPurchases(request, db, project, ticker, depot) {
   return json({ revision:revision+1, ...JSON.parse(payload) });
 }
 
+const CONTACT_EMAIL = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/u;
+const CONTACT_ID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
+const CONTACT_WINDOW_MS = 86400000;
+
+async function sendContactRequest(request, env) {
+  const input = await readJson(request, 2048);
+  const name = typeof input?.name === 'string' ? input.name.normalize('NFKC').trim() : '';
+  const email = typeof input?.email === 'string' ? input.email.trim() : '';
+  const id = input?.requestId;
+  if (!plainObject(input) || !name || [...name].length > 100 || /[\p{Cc}\p{Cf}\p{Cs}<>]/u.test(name)
+      || email.length > 254 || !CONTACT_EMAIL.test(email) || /[\p{Cc}\p{Cf}\p{Cs}]/u.test(email)
+      || typeof id !== 'string' || !CONTACT_ID.test(id)) {
+    throw new ApiError(400, 'Bitte prüfe deinen Namen und deine E-Mail-Adresse.');
+  }
+
+  const unavailable = 'Die Anfrage konnte gerade nicht gesendet werden. Bitte versuche es erneut.';
+  const [sender, recipient, ipHash] = await Promise.all([
+    readSecret(env, 'STOCK_REQUEST_FROM'), readSecret(env, 'STOCK_REQUEST_TO'), attemptKey(request, env, 'contact-request')
+  ]).catch(() => { throw new ApiError(503, unavailable); });
+  const from = sender.trim(), to = recipient.trim();
+  if (from.length > 320 || /[\r\n]/.test(from) || !CONTACT_EMAIL.test(to)
+      || typeof env.STOCK_REQUEST_EMAIL?.send !== 'function') throw new ApiError(503, unavailable);
+
+  // Only short-lived admission counters are stored. The contact details go to the configured inbox.
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS contact_mail_attempts (ip_hash TEXT NOT NULL, created_at INTEGER NOT NULL)').run();
+  const now = Date.now(), cutoff = now - CONTACT_WINDOW_MS;
+  const [, inserted] = await env.DB.batch([
+    env.DB.prepare('DELETE FROM contact_mail_attempts WHERE created_at<=?').bind(cutoff),
+    env.DB.prepare(`INSERT INTO contact_mail_attempts(ip_hash,created_at)
+      SELECT ?,? WHERE (SELECT COUNT(*) FROM contact_mail_attempts)<30
+      AND (SELECT COUNT(*) FROM contact_mail_attempts WHERE ip_hash=?)<5`).bind(ipHash, now, ipHash)
+  ]);
+  if (!inserted.meta.changes) throw new ApiError(429, 'Zu viele Anfragen. Bitte versuche es später erneut.');
+
+  let delivery;
+  try {
+    delivery = await env.STOCK_REQUEST_EMAIL.send({
+      from, to, replyTo: email,
+      subject: 'Treehouse Capital · Get to Know Us',
+      text: `Neue Kontaktanfrage über Treehouse Capital\n\nName: ${name}\nE-Mail-Adresse: ${email}`,
+      idempotencyKey: 'contact-request-' + id.toLowerCase()
+    });
+  } catch {
+    throw new ApiError(503, unavailable);
+  }
+  if (delivery?.accepted !== true) throw new ApiError(503, unavailable);
+  return json({ sent: true }, 201);
+}
+
 /** Return null for routes outside this API so the caller can serve assets. */
 export async function handleProjectApi(request, env, context) {
   const pathname = new URL(request.url).pathname;
@@ -624,6 +673,11 @@ export async function handleProjectApi(request, env, context) {
       else if (request.method!=='GET'||project==='open') throw new ApiError(405, 'Diese Methode ist nicht erlaubt.', { Allow: project==='open'?'POST':'GET, POST' });
       if (project !== 'open') { await ensureSchema(env.DB); await requireSession(request, env, project); }
       return await handleStockRequests(request, env, { project, context });
+    }
+    if (pathname === '/api/projects/contact-requests') {
+      if (request.method !== 'POST') throw new ApiError(405, 'Diese Methode ist nicht erlaubt.', { Allow: 'POST' });
+      assertSameOrigin(request);
+      return await sendContactRequest(request, env);
     }
     if (pathname === '/api/projects/login') {
       if (request.method !== 'POST') throw new ApiError(405, 'Diese Methode ist nicht erlaubt.', { Allow: 'POST' });

@@ -440,5 +440,30 @@ try {
     ...draftAccount, email: 'new@example.test', currentPassword: 'a-different-long-test-passphrase'
   }, { Cookie: cookie(resetLogin) });
   eq((await replacement.json()).account.emailVerified, false, 'changing the address requires verification again');
+  const contactMail = [];
+  env.STOCK_REQUEST_FROM = 'Treehouse Capital <contact@example.test>';
+  env.STOCK_REQUEST_TO = 'owner@example.test';
+  env.STOCK_REQUEST_EMAIL = { async send(message) {
+    contactMail.push(message);
+    return { accepted: true };
+  } };
+  const inquiry = { name: ' Test Person ', email: 'person@example.test', requestId: crypto.randomUUID() };
+  const contact = (body, headers) => call('', 'contact-requests', 'POST', body, headers);
+  eq((await call('', 'contact-requests')).status, 405, 'there is no public contact readback');
+  eq((await contact(inquiry, { Origin: 'https://other.example' })).status, 403);
+  eq((await contact({ ...inquiry, email: 'one@example.test,two@example.test' })).status, 400);
+  const sent = await contact(inquiry);
+  eq(sent.status, 201);
+  eq(await sent.json(), { sent: true });
+  eq(contactMail[0].to, env.STOCK_REQUEST_TO);
+  eq(contactMail[0].replyTo, inquiry.email);
+  assert.match(contactMail[0].text, /Name: Test Person/); checks++;
+  eq(contactMail[0].idempotencyKey, 'contact-request-' + inquiry.requestId);
+  env.STOCK_REQUEST_EMAIL = { async send() { throw new Error('test provider outage'); } };
+  eq((await contact(inquiry)).status, 503, 'mail failure leaves the form retryable');
+  for (let i = 0; i < 3; i++) eq((await contact(inquiry)).status, 503);
+  eq((await contact(inquiry)).status, 429, 'contact submissions are limited per source');
+  eq(Object.keys(db.sqlite.prepare('SELECT * FROM contact_mail_attempts LIMIT 1').get()).sort(),
+    ['created_at','ip_hash'], 'admission tracking holds no submitted name or email');
   console.log('PASS', checks, 'custom-depot schema, persistence, backwards compatibility, CAS, input budgets and project isolation checks');
 } finally { db.close(); }
