@@ -540,11 +540,11 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
 :root[data-background="haze"] .returns-category { color: var(--faint); }
 :root[data-background="haze"] .dividend-calendar { --dividend-calendar-rule: var(--line); }
 
-:root[data-background="haze"] :is(.source-status.live, .metric-source.fresh, .spread.discount, .tranche.emerald) {
+:root[data-background="haze"] :is(.source-status.live, .metric-source.fresh, .spread.discount, .tranche.emerald, .metric-value.emerald) {
   color: var(--accent-copy-blue);
 }
 
-:root[data-background="haze"] :is(.metric-source.fallback, .spread.premium, .tranche.amber),
+:root[data-background="haze"] :is(.metric-source.fallback, .spread.premium, .tranche.amber, .metric-value.amber),
 :root[data-background="haze"] .stock-card .shopping-recommendation.orange {
   color: var(--notice-warning);
 }
