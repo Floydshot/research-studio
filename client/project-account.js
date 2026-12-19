@@ -28,7 +28,9 @@
     $('project-account-font').disabled = floyd;
   }
 
-  function showAccount(account, project) {
+  function showAccount(account, context) {
+    context.account = account;
+    const project = context.id;
     const username = $('project-identity-username');
     if (username) username.textContent = account.username;
     $('project-account-title').textContent = account.username + "'s Treehouse";
@@ -39,7 +41,6 @@
     for (const [name, value] of Object.entries({ ...account, background, font })) {
       if (fields.includes(name)) form.elements.namedItem(name).value = value;
     }
-    form.elements.namedItem('currentPassword').value = '';
     $('project-account-email-status').textContent = account.emailVerified ? 'Email verified' :
       !account.recoveryAvailable ? 'Email delivery is not configured' : account.email ? 'Email unverified' : '';
     $('project-account-verify-actions').hidden = !account.recoveryAvailable || !account.email || account.emailVerified;
@@ -47,9 +48,19 @@
   }
 
   function availability(context) {
+    const disabled = !context?.ready || context.busy;
     $('project-account-dialog').querySelectorAll('fieldset').forEach(fieldset => {
-      fieldset.disabled = !context?.ready || context.busy;
+      fieldset.disabled = disabled;
     });
+    $('project-account-save').disabled = disabled;
+  }
+
+  function showConfirmation(confirming) {
+    $('project-account-profile').hidden = confirming;
+    $('project-account-confirmation').hidden = !confirming;
+    $('project-account-dialog').setAttribute('aria-labelledby', confirming ? 'project-account-confirm-title' : 'project-account-title');
+    status('');
+    if (confirming) $('project-account-current').focus();
   }
 
   function reset() {
@@ -93,7 +104,7 @@
     try {
       const { account } = await request(context, 'account');
       if (active !== context) return;
-      showAccount(account, context.id);
+      showAccount(account, context);
       context.ready = true;
       status('');
     } catch (error) {
@@ -104,13 +115,26 @@
     }
   }
 
-  async function submit(event, passwordChange) {
+  async function submit(event) {
     event.preventDefault();
     const context = active;
     if (!context?.ready || context.busy) return;
-    const form = event.currentTarget, values = Object.fromEntries(new FormData(form));
+    const form = event.currentTarget;
+    const passwordChange = form.id === 'project-account-password';
+    const confirmation = form.id === 'project-account-confirmation';
+    const values = Object.fromEntries(new FormData(form));
+    if (confirmation && !context.pendingDetails) return;
+    if (!passwordChange && !confirmation && (values.username.trim() !== context.account.username ||
+        values.email.trim() !== context.account.email)) {
+      context.pendingDetails = values;
+      showConfirmation(true);
+      return;
+    }
     const currentPassword = form.elements.namedItem('currentPassword');
-    currentPassword.value = '';
+    if (currentPassword) {
+      currentPassword.value = '';
+      fieldError(currentPassword);
+    }
     if (passwordChange) form.reset();
     context.busy = true;
     availability(context);
@@ -122,14 +146,15 @@
         await request(context, 'password', 'POST', values);
         if (active === context) location.assign('./index.html?project=' + context.id);
       } else {
-        const { account } = await request(context, 'account', 'PUT', values);
+        const details = confirmation ? { ...context.pendingDetails, currentPassword: values.currentPassword } : values;
+        const { account } = await request(context, 'account', 'PUT', details);
         if (active !== context) return;
-        showAccount(account, context.id);
-        status('Account details saved.');
+        showAccount(account, context);
+        $('project-account-dialog').close();
       }
     } catch (error) {
       if (active !== context) return;
-      if (error.message === 'The current password is incorrect.') {
+      if (currentPassword && error.message === 'The current password is incorrect.') {
         fieldError(currentPassword, values.currentPassword ? 'Incorrect current password' : 'Enter your current password');
       } else if (passwordChange && error.message === 'Please choose a different password with at least 15 characters.') {
         fieldError(form.elements.namedItem('newPassword'), values.newPassword === values.currentPassword
@@ -168,14 +193,18 @@
       dialog.showModal();
       if (!active.busy) load(active);
     });
-    $('project-account-details').addEventListener('submit', event => submit(event, false));
-    $('project-account-password').addEventListener('submit', event => submit(event, true));
+    for (const id of ['project-account-details', 'project-account-confirmation', 'project-account-password']) {
+      $(id).addEventListener('submit', submit);
+    }
     $('project-account-verify').addEventListener('click', sendVerification);
     $('project-account-logout').addEventListener('click', () => window.ProjectWorkspaces.logout());
     $('project-account-close').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => {
+      if (active) delete active.pendingDetails;
+      $('project-password-disclosure').open = false;
       $('project-account-password').reset();
-      $('project-account-current').value = '';
+      $('project-account-confirmation').reset();
+      showConfirmation(false);
     });
   }
 
