@@ -60,7 +60,7 @@ async function yes(f) { f.get('depot-drop-yes').click();await next(); }
   eq(f.get('drop-depot').textContent,'drop depot','requested action copy');
   eq(f.get('drop-depot').hidden,false,'drop available in one unlocked Outlook depot');
   eq(f.host.hidden,false);
-  eq(f.get('drop-depot').getAttribute('aria-label'),'Tech Stonks entfernen');
+  eq(f.get('drop-depot').getAttribute('aria-label'),'Remove Tech Stonks');
   f.get('drop-depot').click();
   eq(f.get('depot-drop-dialog').open,true);
   eq(f.get('depot-drop-title').textContent,'are you sure?','exact confirmation title');
@@ -98,7 +98,7 @@ async function yes(f) { f.get('depot-drop-yes').click();await next(); }
     f.window.DepotActions.rename('tech');type(f,name);const before=f.calls.length;await save(f);
     eq(f.calls.length,before,'invalid/reserved/duplicate name rejected '+JSON.stringify(name));
     eq(f.get('depot-rename-name').getAttribute('aria-invalid'),'true');
-    eq(f.get('depot-rename-error').textContent,'Bitte Depotnamen anpassen');
+    eq(f.get('depot-rename-error').textContent,'Enter a valid portfolio name');
     type(f,'');eq(f.get('depot-rename-name').getAttribute('aria-invalid'),'true','empty field stays marked');
     type(f,'New name');eq(f.get('depot-rename-name').getAttribute('aria-invalid'),null,'corrected name clears mark');
     f.get('depot-rename-cancel').click();
@@ -158,7 +158,7 @@ async function yes(f) { f.get('depot-drop-yes').click();await next(); }
   eq(fail.get('depot-rename-dialog').open,true);eq(fail.get('depot-rename-name').getAttribute('aria-invalid'),'true','callback name validation marks field');
   eq(fail.get('depot-rename-name').value,'Retry','failed rename retains input');
   fail.renameWith(async()=>{throw new Error('network');});type(fail,'Retry 2');await save(fail);
-  eq(fail.get('depot-rename-error').textContent,'Umbenennen gerade nicht möglich. Bitte erneut versuchen.');
+  eq(fail.get('depot-rename-error').textContent,'Could not rename the portfolio. Please try again.');
   eq(fail.get('depot-rename-save').disabled,false,'failed rename can be retried');
   console.log('PASS',checks,'depot action confirmation, rename, validation, retry and async project-scope checks');
 })().catch(error=>{console.error(error);process.exit(1);});

@@ -74,7 +74,7 @@ Diluted 1,143 1,125 1,118
         prices=[('2024-08-29',95.57),('2025-08-28',122),('2026-09-03',958.16)]
         with patch('research_stock_requests.issuer_years',return_value=reports):
             samples,source,_,provider=issuer_observations(listing,prices,date(2026,12,18),[])
-        self.assertEqual((len(samples),source,provider),(3,'issuer-pdf','Original-10-K und Yahoo-Schlusskurse'))
+        self.assertEqual((len(samples),source,provider),(3,'issuer-pdf','Original 10-K filings and Yahoo closing prices'))
         self.assertAlmostEqual(samples[-1]['pe'],958.16/74.33)
         self.assertAlmostEqual(samples[-1]['ps'],958.16*1143/133188)
 

@@ -10,7 +10,7 @@
   const loginRequired = new Set();
 
   function workspaceError(code) {
-    const error = new Error('Projektaktion nicht abgeschlossen.');
+    const error = new Error('Could not complete the project action.');
     error.code = code;
     return error;
   }
@@ -41,15 +41,15 @@
   }
   function setPhase(value) {
     phase = value;
-    const labels = { idle: '', loading: 'Wird geöffnet …', locked: 'Geschützt', saved: 'Gespeichert', saving: 'Wird gespeichert …', dirty: 'Nicht gespeichert', unsaved: 'Nicht gespeichert', conflict: 'Nicht gespeichert' };
-    $('project-sync-status').textContent = labels[value] || 'Nicht gespeichert';
+    const labels = { idle: '', loading: 'Opening …', locked: 'Locked', saved: 'Saved', saving: 'Saving …', dirty: 'Unsaved', unsaved: 'Unsaved', conflict: 'Unsaved' };
+    $('project-sync-status').textContent = labels[value] || 'Unsaved';
     $('project-sync-status').dataset.status = value;
     const conflict = value === 'conflict', failed = value === 'unsaved';
     const banner = $('project-sync-banner');
     banner.hidden = !isPrivate() || !unlocked || !(conflict || failed);
     $('project-sync-message').textContent = conflict
-      ? 'Anderswo geändert; „Neu laden“ verwirft deine ungespeicherten Änderungen.'
-      : failed ? 'Änderungen konnten nicht gespeichert werden.' : '';
+      ? 'Changed elsewhere. Reloading discards your unsaved changes.'
+      : failed ? 'Could not save changes.' : '';
     $('project-sync-reload').hidden = !conflict;
     $('project-sync-retry').hidden = !failed;
     updateIdentity();
@@ -81,12 +81,12 @@
     ++epoch; ++selection; abortRead(); discardQueue(); revision = null; unlocked = false;
     setPhase('locked');
     await config.onLock(id);
-    if (project === id && !unlocked) showLogin(id, message || 'Bitte erneut anmelden.');
+    if (project === id && !unlocked) showLogin(id, message || 'Please sign in again.');
   }
   async function activatePrivate(id, token, signal) {
     const response = await request(id, 'state', { signal });
     if (!isCurrent(token, id)) return false;
-    if (response.status === 401) { await lockPrivate('Bitte erneut anmelden.'); return false; }
+    if (response.status === 401) { await lockPrivate('Please sign in again.'); return false; }
     if (!response.ok) throw workspaceError('load');
     const data = await json(response);
     if (!isCurrent(token, id)) return false;
@@ -104,7 +104,7 @@
     if (!isPrivate(id) || project !== id || unlocked) return;
     dialogProject = id; clearPassword(); setLoginError(message);
     $('project-login-submit').disabled = false;
-    $('project-login-submit').textContent = 'Öffnen';
+    $('project-login-submit').textContent = 'Open';
     const dialog = $('project-login-dialog');
     if (!dialog.open) dialog.showModal();
     $('project-login-username').focus();
@@ -143,7 +143,7 @@
       return await activatePrivate(id, token, controller.signal);
     } catch (error) {
       if (isCurrent(token, id) && error.name !== 'AbortError') {
-        setPhase('locked'); showLogin(id, 'Verbindung nicht möglich. Bitte erneut versuchen.');
+        setPhase('locked'); showLogin(id, 'Could not connect. Please try again.');
       }
       return false;
     }
@@ -154,19 +154,19 @@
     const id = dialogProject, token = epoch, input = $('project-login-password');
     const username = $('project-login-username').value.trim();
     let password = input.value;
-    if (!username) { setLoginError('Bitte Benutzernamen eingeben.'); $('project-login-username').focus(); return; }
+    if (!username) { setLoginError('Enter your name.'); $('project-login-username').focus(); return; }
     clearPassword();
-    if (!password) { setLoginError('Bitte Passwort eingeben.'); input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
+    if (!password) { setLoginError('Enter your password.'); input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
     submitting = true; setLoginError('');
     $('project-login-submit').disabled = true;
-    $('project-login-submit').textContent = 'Wird geöffnet …';
+    $('project-login-submit').textContent = 'Opening …';
     setPhase('loading'); abortRead(); controller = new AbortController();
     try {
       const body = JSON.stringify({ username, password }); password = '';
       const response = await request(id, 'login', { method: 'POST', body, signal: controller.signal });
       if (!isCurrent(token, id)) return;
       if (!response.ok) {
-        const message = response.status === 429 ? 'Zu viele Versuche. Bitte später erneut versuchen.' : response.status === 400 || response.status === 401 ? 'Benutzername oder Passwort stimmt nicht.' : 'Anmeldung gerade nicht möglich. Bitte erneut versuchen.';
+        const message = response.status === 429 ? 'Too many attempts. Please try again later.' : response.status === 400 || response.status === 401 ? 'The name or password is incorrect.' : 'Could not sign in. Please try again.';
         setPhase('locked'); setLoginError(message); input.setAttribute('aria-invalid', 'true'); input.focus(); return;
       }
       const session = await json(response);
@@ -175,11 +175,11 @@
       if (await activatePrivate(id, token, controller.signal)) loginRequired.delete(id);
     } catch (error) {
       if (isCurrent(token, id) && error.name !== 'AbortError') {
-        setPhase('locked'); setLoginError('Anmeldung gerade nicht möglich. Bitte erneut versuchen.'); input.focus();
+        setPhase('locked'); setLoginError('Could not sign in. Please try again.'); input.focus();
       }
     } finally {
       password = ''; clearPassword(false); submitting = false;
-      if (isCurrent(token, id)) { $('project-login-submit').disabled = false; $('project-login-submit').textContent = 'Öffnen'; }
+      if (isCurrent(token, id)) { $('project-login-submit').disabled = false; $('project-login-submit').textContent = 'Open'; }
     }
   }
   function save(settings) {
@@ -207,7 +207,7 @@
         try {
           const response = await request(job.id, 'state', { method: 'PUT', headers: { 'If-Match': String(revision) }, body: JSON.stringify({ settings: JSON.parse(job.serialized) }) });
           if (!isCurrent(job.token, job.id)) return;
-          if (response.status === 401) { await lockPrivate('Sitzung abgelaufen. Bitte erneut anmelden.'); throw workspaceError('unauthorized'); }
+          if (response.status === 401) { await lockPrivate('Sitzung abgelaufen. Please sign in again.'); throw workspaceError('unauthorized'); }
           if (response.status === 409) { pending = pending || job; setPhase('conflict'); throw workspaceError('conflict'); }
           if (!response.ok) throw workspaceError('save');
           const data = await json(response);
@@ -253,7 +253,7 @@
     if (!isCurrent(token, id)) return;
     controller = new AbortController();
     try { await activatePrivate(id, token, controller.signal); }
-    catch (error) { if (isCurrent(token, id) && error.name !== 'AbortError') { setPhase('locked'); showLogin(id, 'Laden gerade nicht möglich. Bitte erneut versuchen.'); } }
+    catch (error) { if (isCurrent(token, id) && error.name !== 'AbortError') { setPhase('locked'); showLogin(id, 'Could not load the project. Please try again.'); } }
   }
   async function logout() {
     if (!isPrivate() || loggingOut) return;
@@ -273,7 +273,7 @@
       loggingOut = false;
       location.assign('./');
     } catch (_) {
-      if (isCurrent(token, id)) { setPhase('locked'); showLogin(id, 'Abmelden gerade nicht möglich. Die Ansicht bleibt gesperrt.'); }
+      if (isCurrent(token, id)) { setPhase('locked'); showLogin(id, 'Could not sign out. The view remains locked.'); }
     } finally {
       loggingOut = false; updateIdentity();
     }

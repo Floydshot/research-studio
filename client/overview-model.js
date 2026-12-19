@@ -1,8 +1,8 @@
 /* Pure aggregation of independent FutureModel results. No DOM or global state. */
 function aggregateOverview(entries, years) {
   const fail = (message, ids=[]) => ({error:message,code:'overview',invalidPortfolios:ids});
-  if(!Number.isInteger(years)||years<1||years>30)return fail('Bitte Zeitraum anpassen');
-  if(!Array.isArray(entries)||entries.length>22)return fail('Bitte Depots anpassen');
+  if(!Number.isInteger(years)||years<1||years>30)return fail('Adjust the time period');
+  if(!Array.isArray(entries)||entries.length>22)return fail('Check the portfolios');
   // Exclusion is applied before validating inputs: a deliberately excluded
   // incomplete scenario must not prevent the included depots being calculated.
   entries=entries.filter(entry=>entry?.includeInOverview!==false&&entry?.settings?.includeInOverview!==false);
@@ -12,23 +12,23 @@ function aggregateOverview(entries, years) {
   const growthRow=row=>({...row,...Object.fromEntries(dividendFields.map(key=>[key,0])),cash:0,wealth:row.portfolio});
   const ids=new Set();
   for(const entry of entries){
-    if(!entry||typeof entry.id!=='string'||!entry.id.trim()||ids.has(entry.id)||entry.dividends!==undefined&&typeof entry.dividends!=='boolean')return fail('Bitte Depots anpassen');
+    if(!entry||typeof entry.id!=='string'||!entry.id.trim()||ids.has(entry.id)||entry.dividends!==undefined&&typeof entry.dividends!=='boolean')return fail('Check the portfolios');
     ids.add(entry.id);
-    if(!entry.result||entry.result.error)return fail('Bitte '+(entry.name||entry.id)+' anpassen',[entry.id]);
-    if(!Number.isFinite(entry.result.initial)||entry.result.initial<0||!Number.isFinite(entry.result.monthly)||entry.result.monthly<0)return fail('Bitte '+(entry.name||entry.id)+' anpassen',[entry.id]);
-    if(!Array.isArray(entry.result.series)||entry.result.series.length!==years*12+1||entry.result.years!==undefined&&entry.result.years!==years)return fail('Bitte Zeitraum für '+(entry.name||entry.id)+' anpassen',[entry.id]);
-    if(!entry.result.final||!Array.isArray(entry.result.final.positions))return fail('Bitte '+(entry.name||entry.id)+' anpassen',[entry.id]);
-    if(entry.result.final.positions.some(position=>!position||typeof position.id!=='string'||!position.id.trim()||!Number.isFinite(position.weight)||position.weight<0))return fail('Bitte Positionen für '+(entry.name||entry.id)+' anpassen',[entry.id]);
-    if(!entry.result.retirementPlan&&(entry.result.initial>0||entry.result.monthly>0)&&!entry.result.final.positions.length)return fail('Bitte Positionen für '+(entry.name||entry.id)+' anpassen',[entry.id]);
-    if(usesDividends(entry)&&(!Number.isFinite(entry.result.initialDividendGrossAnnual)||!Number.isFinite(entry.result.initialDividendNetAnnual)))return fail('Bitte '+(entry.name||entry.id)+' anpassen',[entry.id]);
+    if(!entry.result||entry.result.error)return fail('Check '+(entry.name||entry.id),[entry.id]);
+    if(!Number.isFinite(entry.result.initial)||entry.result.initial<0||!Number.isFinite(entry.result.monthly)||entry.result.monthly<0)return fail('Check '+(entry.name||entry.id),[entry.id]);
+    if(!Array.isArray(entry.result.series)||entry.result.series.length!==years*12+1||entry.result.years!==undefined&&entry.result.years!==years)return fail('Adjust the time period for '+(entry.name||entry.id),[entry.id]);
+    if(!entry.result.final||!Array.isArray(entry.result.final.positions))return fail('Check '+(entry.name||entry.id),[entry.id]);
+    if(entry.result.final.positions.some(position=>!position||typeof position.id!=='string'||!position.id.trim()||!Number.isFinite(position.weight)||position.weight<0))return fail('Check positions for '+(entry.name||entry.id),[entry.id]);
+    if(!entry.result.retirementPlan&&(entry.result.initial>0||entry.result.monthly>0)&&!entry.result.final.positions.length)return fail('Check positions for '+(entry.name||entry.id),[entry.id]);
+    if(usesDividends(entry)&&(!Number.isFinite(entry.result.initialDividendGrossAnnual)||!Number.isFinite(entry.result.initialDividendNetAnnual)))return fail('Check '+(entry.name||entry.id),[entry.id]);
   }
   // Every model must be recomputed for the chosen common horizon; no extension
   // by repeating their last value, and no silent truncation of the longer one.
   const maps=entries.map(entry=>new Map(entry.result.series.map(row=>[row?.month,usesDividends(entry)?row:row&&growthRow(row)])));
   for(let index=0;index<entries.length;index++)for(let month=0;month<=years*12;month++){
     const row=maps[index].get(month);
-    if(!row||required.some(key=>!Number.isFinite(row[key])))return fail('Bitte Zeitraum für '+(entries[index].name||entries[index].id)+' anpassen',[entries[index].id]);
-    if(entries[index].result.retirementPlan&&(!Number.isFinite(row.stateAllowance)||row.stateAllowance<0))return fail('Bitte Zulage für '+(entries[index].name||entries[index].id)+' anpassen',[entries[index].id]);
+    if(!row||required.some(key=>!Number.isFinite(row[key])))return fail('Adjust the time period for '+(entries[index].name||entries[index].id),[entries[index].id]);
+    if(entries[index].result.retirementPlan&&(!Number.isFinite(row.stateAllowance)||row.stateAllowance<0))return fail('Check the allowance for '+(entries[index].name||entries[index].id),[entries[index].id]);
   }
   const initial=entries.reduce((sum,e)=>sum+e.result.initial,0),monthly=entries.reduce((sum,e)=>sum+e.result.monthly,0);
   const allowanceIndexes=entries.flatMap((entry,index)=>entry.result.retirementPlan?[index]:[]);
@@ -39,7 +39,7 @@ function aggregateOverview(entries, years) {
     if(allowanceIndexes.length)row.stateAllowance=allowanceIndexes.reduce((sum,index)=>sum+parts[index].stateAllowance,0);
     return row;
   });
-  if(!Number.isFinite(initial)||!Number.isFinite(monthly)||series.some(row=>required.some(key=>!Number.isFinite(row[key]))||!Number.isFinite(row.stateAllowance??0)))return fail('Bitte kleinere Depotwerte anpassen');
+  if(!Number.isFinite(initial)||!Number.isFinite(monthly)||series.some(row=>required.some(key=>!Number.isFinite(row[key]))||!Number.isFinite(row.stateAllowance??0)))return fail('Enter smaller portfolio values');
   const last=series.at(-1),final={...last,gain:last.wealth-last.contributions-(last.stateAllowance??0)};
   const annual=series.filter(row=>row.month>0&&row.month%12===0).map(row=>{
     const previous=series[row.month-12],paidIn=row.contributions-previous.contributions;

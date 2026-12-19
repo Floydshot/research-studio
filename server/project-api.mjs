@@ -72,18 +72,18 @@ async function readSecret(env, name) {
   const regional = env['SECRET_' + name];
   let value;
   if (regional !== undefined) {
-    if (!regional || typeof regional.get !== 'function') throw new ApiError(503, 'Projektzugang ist noch nicht eingerichtet.');
+    if (!regional || typeof regional.get !== 'function') throw new ApiError(503, 'Project access has not been set up yet.');
     value = await regional.get();
   } else {
     value = env[name];
   }
-  if (typeof value !== 'string' || !value.trim()) throw new ApiError(503, 'Projektzugang ist noch nicht eingerichtet.');
+  if (typeof value !== 'string' || !value.trim()) throw new ApiError(503, 'Project access has not been set up yet.');
   return value;
 }
 
 function bytesToHex(bytes) { return [...bytes].map(value => value.toString(16).padStart(2, '0')).join(''); }
 function hexToBytes(value) {
-  if (typeof value !== 'string' || !/^(?:[a-f0-9]{2})+$/.test(value)) throw new ApiError(503, 'Projektzugang ist noch nicht eingerichtet.');
+  if (typeof value !== 'string' || !/^(?:[a-f0-9]{2})+$/.test(value)) throw new ApiError(503, 'Project access has not been set up yet.');
   return Uint8Array.from(value.match(/../g), pair => parseInt(pair, 16));
 }
 async function digest(value) { return bytesToHex(new Uint8Array(await crypto.subtle.digest('SHA-256', ENCODER.encode(value)))); }
@@ -91,7 +91,7 @@ async function digest(value) { return bytesToHex(new Uint8Array(await crypto.sub
 function parsePasswordHash(value) {
   const parts = value.split('$');
   if (parts.length !== 4 || parts[0] !== 'pbkdf2-sha256' || parts[1] !== '100000' || !/^[a-f0-9]{32,128}$/.test(parts[2]) || parts[2].length % 2 || !/^[a-f0-9]{64}$/.test(parts[3])) {
-    throw new ApiError(503, 'Projektzugang ist noch nicht eingerichtet.');
+    throw new ApiError(503, 'Project access has not been set up yet.');
   }
   return { salt: hexToBytes(parts[2]), expected: hexToBytes(parts[3]), iterations: 100000 };
 }
@@ -109,7 +109,7 @@ export async function hashProjectPassword(password) {
 
 export async function verifyPassword(password, encoded) {
   if (!validPassword(password)) return false;
-  if (typeof encoded !== 'string' || encoded.length > 256) throw new ApiError(503, 'Projektzugang ist noch nicht eingerichtet.');
+  if (typeof encoded !== 'string' || encoded.length > 256) throw new ApiError(503, 'Project access has not been set up yet.');
   const { salt, expected, iterations } = parsePasswordHash(encoded);
   const actual = await derivePassword(password, salt, iterations);
   // Workers exposes a native timing-resistant comparison. The standards-only
@@ -122,26 +122,26 @@ export async function verifyPassword(password, encoded) {
 
 async function verifyViaDurableObject(env, project, password, encoded) {
   const namespace = env.PASSWORD_VERIFIER;
-  if (!namespace || typeof namespace.idFromName !== 'function' || typeof namespace.get !== 'function') throw new ApiError(503, 'Projektzugang ist noch nicht eingerichtet.');
+  if (!namespace || typeof namespace.idFromName !== 'function' || typeof namespace.get !== 'function') throw new ApiError(503, 'Project access has not been set up yet.');
   const stub = namespace.get(namespace.idFromName('project:' + project));
-  if (!stub || typeof stub.verify !== 'function') throw new ApiError(503, 'Projektzugang ist noch nicht eingerichtet.');
+  if (!stub || typeof stub.verify !== 'function') throw new ApiError(503, 'Project access has not been set up yet.');
   // No local fallback: an unavailable private verifier must fail closed.
   const result = await stub.verify(password, encoded);
-  if (typeof result !== 'boolean') throw new ApiError(503, 'Projektzugang ist gerade nicht verfügbar.');
+  if (typeof result !== 'boolean') throw new ApiError(503, 'Project access is temporarily unavailable.');
   return result;
 }
 
 function assertSameOrigin(request) {
   const origin = request.headers.get('Origin');
   if (!origin || origin !== new URL(request.url).origin || request.headers.get('Sec-Fetch-Site') === 'cross-site') {
-    throw new ApiError(403, 'Diese Anfrage ist nicht erlaubt.');
+    throw new ApiError(403, 'This request is not allowed.');
   }
 }
 
 async function readJson(request, maximum = MAX_BODY_BYTES) {
-  if (!(request.headers.get('Content-Type') || '').toLowerCase().split(';')[0].trim().endsWith('/json')) throw new ApiError(415, 'Bitte JSON-Daten senden.');
+  if (!(request.headers.get('Content-Type') || '').toLowerCase().split(';')[0].trim().endsWith('/json')) throw new ApiError(415, 'Please send JSON data.');
   const declared = request.headers.get('Content-Length');
-  if (declared !== null && (!/^\d+$/.test(declared) || Number(declared) > maximum)) throw new ApiError(413, 'Die Eingabe ist zu groß.');
+  if (declared !== null && (!/^\d+$/.test(declared) || Number(declared) > maximum)) throw new ApiError(413, 'This request is too large.');
   const chunks = []; let length = 0;
   if (request.body) {
     const reader = request.body.getReader();
@@ -149,7 +149,7 @@ async function readJson(request, maximum = MAX_BODY_BYTES) {
       while (true) {
         const { done, value } = await reader.read(); if (done) break;
         length += value.byteLength;
-        if (length > maximum) { await reader.cancel(); throw new ApiError(413, 'Die Eingabe ist zu groß.'); }
+        if (length > maximum) { await reader.cancel(); throw new ApiError(413, 'This request is too large.'); }
         chunks.push(value);
       }
     } finally { reader.releaseLock(); }
@@ -157,11 +157,11 @@ async function readJson(request, maximum = MAX_BODY_BYTES) {
   const bytes = new Uint8Array(length); let offset = 0;
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
   try { return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); }
-  catch (_) { throw new ApiError(400, 'Bitte Eingabe anpassen.'); }
+  catch (_) { throw new ApiError(400, 'Please check your input.'); }
 }
 
 function plainObject(value) { return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.getPrototypeOf(value) === Object.prototype; }
-function inputError() { throw new ApiError(400, 'Bitte Portfolio-Eingaben anpassen.'); }
+function inputError() { throw new ApiError(400, 'Please check your portfolio inputs.'); }
 
 function normalizedDepotName(value) {
   if (typeof value !== 'string' || /[\p{Cc}\p{Cf}\p{Cs}<>]/u.test(value)) inputError();
@@ -237,7 +237,7 @@ export function sanitizeProjectSettings(input, existingMetadata = {}) {
 }
 
 async function ensureSchema(db) {
-  if (!db || typeof db.prepare !== 'function' || typeof db.batch !== 'function') throw new ApiError(503, 'Projektspeicher ist noch nicht eingerichtet.');
+  if (!db || typeof db.prepare !== 'function' || typeof db.batch !== 'function') throw new ApiError(503, 'Project storage has not been set up yet.');
   if (!schemaPromises.has(db)) {
     const promise = db.batch([
       db.prepare("CREATE TABLE IF NOT EXISTS project_accounts (project TEXT PRIMARY KEY CHECK(project IN ('floyd','ts')), username TEXT NOT NULL COLLATE NOCASE UNIQUE, email TEXT NOT NULL DEFAULT '', background TEXT, font TEXT, password_hash TEXT)"),
@@ -296,24 +296,24 @@ function readCookie(request, project) {
 function passwordKey(project) { return project === 'floyd' ? 'FLOYD_PASSWORD_HASH' : 'TS_PASSWORD_HASH'; }
 
 async function requireSession(request, env, project) {
-  if (request.headers.get('Sec-Fetch-Site') === 'cross-site') throw new ApiError(403, 'Diese Anfrage ist nicht erlaubt.');
+  if (request.headers.get('Sec-Fetch-Site') === 'cross-site') throw new ApiError(403, 'This request is not allowed.');
   const token = readCookie(request, project);
-  if (!token) throw new ApiError(401, 'Bitte anmelden.');
+  if (!token) throw new ApiError(401, 'Please sign in.');
   const sessionHash = await digest(token);
   const session = await env.DB.prepare('SELECT project,credential_version,expires_at FROM project_sessions WHERE session_hash=? AND project=? AND expires_at>?').bind(sessionHash, project, Date.now()).first();
-  if (!session) throw new ApiError(401, 'Bitte anmelden.');
+  if (!session) throw new ApiError(401, 'Please sign in.');
   const account = await loadAccount(env, project);
   const encoded = await accountCredential(env, account);
   if (session.credential_version !== await digest(encoded)) {
     await env.DB.prepare('DELETE FROM project_sessions WHERE session_hash=?').bind(sessionHash).run();
-    throw new ApiError(401, 'Bitte erneut anmelden.');
+    throw new ApiError(401, 'Please sign in again.');
   }
   return { sessionHash, expiresAt: session.expires_at, account, encoded };
 }
 
 async function privateFingerprint(env, scope, value) {
   const secret = await readSecret(env, 'SESSION_SECRET');
-  if (secret.length < 32) throw new ApiError(503, 'Projektzugang ist noch nicht eingerichtet.');
+  if (secret.length < 32) throw new ApiError(503, 'Project access has not been set up yet.');
   const key = await crypto.subtle.importKey('raw', ENCODER.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return bytesToHex(new Uint8Array(await crypto.subtle.sign('HMAC', key, ENCODER.encode(scope + ':' + value))));
 }
@@ -330,7 +330,7 @@ function cleanUsername(value) {
 
 async function loadAccount(env, project) {
   const account = await env.DB.prepare('SELECT * FROM project_accounts WHERE project=?').bind(project).first();
-  if (!account) throw new ApiError(503, 'Projektzugang ist noch nicht eingerichtet.');
+  if (!account) throw new ApiError(503, 'Project access has not been set up yet.');
   return account;
 }
 
@@ -370,7 +370,7 @@ async function countAttempt(request, env, project, scope) {
   const attempt = await env.DB.prepare('INSERT INTO project_login_attempts(project,ip_hash,failures,window_start) VALUES(?,?,1,?) ON CONFLICT(project,ip_hash) DO UPDATE SET failures=CASE WHEN window_start<=? THEN 1 ELSE MIN(failures+1,6) END,window_start=CASE WHEN window_start<=? THEN excluded.window_start ELSE window_start END RETURNING failures,window_start').bind(project, ipHash, now, threshold, threshold).first();
   if (!attempt || attempt.failures > MAX_ATTEMPTS) {
     const wait = Math.max(1, Math.ceil(((attempt?.window_start || now) + ATTEMPT_WINDOW_MS - now) / 1000));
-    throw new ApiError(429, 'Zu viele Versuche. Bitte später erneut versuchen.', { 'Retry-After': String(wait) });
+    throw new ApiError(429, 'Too many attempts. Please try again later.', { 'Retry-After': String(wait) });
   }
   return { ipHash, now, threshold };
 }
@@ -378,7 +378,7 @@ async function countAttempt(request, env, project, scope) {
 async function login(request, env, requestedProject = null) {
   const body = await readJson(request);
   if (!plainObject(body) || !cleanUsername(body.username) || !validPassword(body.password)) {
-    throw new ApiError(400, 'Bitte Benutzername und Passwort eingeben.');
+    throw new ApiError(400, 'Please enter your name and password.');
   }
   const bucket = 'floyd';
   const { ipHash, now, threshold } = await countAttempt(request, env, bucket, 'login');
@@ -386,7 +386,7 @@ async function login(request, env, requestedProject = null) {
   const project = account?.project;
   const encoded = account ? await accountCredential(env, account) : 'pbkdf2-sha256$100000$' + '00'.repeat(16) + '$' + '00'.repeat(32);
   const valid = await verifyViaDurableObject(env, bucket, body.password, encoded);
-  if (!valid || !account || (requestedProject && requestedProject !== project)) throw new ApiError(401, 'Benutzername oder Passwort stimmt nicht.');
+  if (!valid || !account || (requestedProject && requestedProject !== project)) throw new ApiError(401, 'The name or password is incorrect.');
   const token = bytesToHex(crypto.getRandomValues(new Uint8Array(32))), expiresAt = now + SESSION_MS;
   const oldToken = readCookie(request, project);
   const statements = [
@@ -403,7 +403,7 @@ async function login(request, env, requestedProject = null) {
 async function confirmAccountPassword(request, env, session, password) {
   const { project } = session.account;
   const { ipHash } = await countAttempt(request, env, project, project + ':account');
-  if (!await verifyViaDurableObject(env, project, password, session.encoded)) throw new ApiError(401, 'Aktuelles Passwort stimmt nicht.');
+  if (!await verifyViaDurableObject(env, project, password, session.encoded)) throw new ApiError(401, 'The current password is incorrect.');
   await env.DB.prepare('DELETE FROM project_login_attempts WHERE project=? AND ip_hash=?').bind(project, ipHash).run();
 }
 
@@ -415,7 +415,7 @@ async function updateAccount(request, env, session) {
   const email = typeof body.email === 'string' ? body.email.trim() : null;
   if (!username || email === null || email.length > 254 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ||
       !['light', 'taupe', 'petrol', 'purple'].includes(body.background) || !['treehouse', 'clove'].includes(font)) {
-    throw new ApiError(400, 'Bitte Benutzernamen, E-Mail und Darstellung prüfen.');
+    throw new ApiError(400, 'Please check your name, email and display preferences.');
   }
   if (username !== account.username || email !== account.email) {
     await confirmAccountPassword(request, env, session, body.currentPassword);
@@ -423,7 +423,7 @@ async function updateAccount(request, env, session) {
   const saved = await env.DB.prepare(`UPDATE OR IGNORE project_accounts SET username=?,email=?,background=?,font=?
     WHERE project=? AND password_hash IS ? AND username=? COLLATE BINARY AND email=? RETURNING project,username,email,background,font`)
     .bind(username, email, body.background, font, account.project, account.password_hash, account.username, account.email).first();
-  if (!saved) throw new ApiError(409, 'Benutzername vergeben oder Konto inzwischen geändert. Bitte erneut öffnen.');
+  if (!saved) throw new ApiError(409, 'This name is taken or the account has changed. Please reopen your account settings.');
   return json({ account: await publicAccount(env, saved) });
 }
 
@@ -437,14 +437,14 @@ async function deriveNewCredential(env, project, password) {
 async function changeAccountPassword(request, env, session) {
   const body = await readJson(request);
   if (!plainObject(body) || !validPassword(body.newPassword) || body.newPassword.length < 15 || body.newPassword === body.currentPassword) {
-    throw new ApiError(400, 'Bitte ein anderes Passwort mit mindestens 15 Zeichen wählen.');
+    throw new ApiError(400, 'Please choose a different password with at least 15 characters.');
   }
   await confirmAccountPassword(request, env, session, body.currentPassword);
   const { project, password_hash } = session.account;
   const encoded = await deriveNewCredential(env, project, body.newPassword);
   const saved = await env.DB.prepare('UPDATE project_accounts SET password_hash=? WHERE project=? AND password_hash IS ? RETURNING project')
     .bind(encoded, project, password_hash).first();
-  if (!saved) throw new ApiError(409, 'Passwort inzwischen geändert. Bitte erneut anmelden.');
+  if (!saved) throw new ApiError(409, 'Passwort inzwischen geändert. Please sign in again.');
   // The changed credential version invalidates all existing sessions on their next request.
   return json({ authenticated: false, project }, 200, { 'Set-Cookie': sessionCookie(project, '', 0) });
 }
@@ -482,14 +482,14 @@ async function issueRecoveryLink(env, from, account, purpose) {
       ? 'UPDATE project_recovery SET verify_hash=NULL,verify_sent=NULL WHERE project=? AND verify_hash=?'
       : 'UPDATE project_recovery SET reset_hash=NULL,reset_sent=NULL WHERE project=? AND reset_hash=?';
     await env.DB.prepare(clear).bind(project, hash).run();
-    throw new ApiError(503, 'E-Mail konnte gerade nicht versendet werden.');
+    throw new ApiError(503, 'The email could not be sent right now.');
   }
 }
 
 async function requestEmailVerification(request, env, session) {
   const sender = await recoverySender(env);
-  if (!sender) throw new ApiError(503, 'E-Mail-Versand ist noch nicht eingerichtet.');
-  if (!session.account.email) throw new ApiError(400, 'Bitte zuerst eine E-Mail-Adresse speichern.');
+  if (!sender) throw new ApiError(503, 'Email delivery has not been set up yet.');
+  if (!session.account.email) throw new ApiError(400, 'Please save an email address first.');
   await countAttempt(request, env, session.account.project, 'verify-request');
   await issueRecoveryLink(env, sender, session.account, 'verify');
   return json({ accepted: true }, 202);
@@ -498,7 +498,7 @@ async function requestEmailVerification(request, env, session) {
 async function sendPasswordReset(request, env, context, username) {
   await countAttempt(request, env, 'floyd', 'reset-request');
   const sender = await recoverySender(env);
-  if (!sender) throw new ApiError(503, 'E-Mail-Versand ist noch nicht eingerichtet.');
+  if (!sender) throw new ApiError(503, 'Email delivery has not been set up yet.');
   const task = (async () => {
     const account = await env.DB.prepare(`SELECT a.* FROM project_accounts a JOIN project_recovery r
       ON a.project=r.project AND a.email=r.verified_email WHERE a.username=?`).bind(cleanUsername(username)).first();
@@ -511,7 +511,7 @@ async function sendPasswordReset(request, env, context, username) {
 
 async function completeRecovery(request, env, context, action, body) {
   await countAttempt(request, env, 'floyd', 'recovery-complete');
-  const invalid = () => new ApiError(400, 'Dieser Link ist ungültig oder abgelaufen.');
+  const invalid = () => new ApiError(400, 'This link is invalid or has expired.');
   if (typeof body.token !== 'string' || !/^[a-f0-9]{64}$/.test(body.token)) throw invalid();
   const hash = await digest(body.token);
   if (action === 'verify-email') {
@@ -522,7 +522,7 @@ async function completeRecovery(request, env, context, action, body) {
     return json({ verified: true });
   }
   if (!validPassword(body.newPassword) || body.newPassword.length < 15) {
-    throw new ApiError(400, 'Bitte ein Passwort mit mindestens 15 Zeichen wählen.');
+    throw new ApiError(400, 'Please choose a password with at least 15 characters.');
   }
   const account = await env.DB.prepare(`SELECT a.*,r.reset_version FROM project_accounts a JOIN project_recovery r
     ON a.project=r.project AND a.email=r.verified_email WHERE r.reset_hash=? AND r.reset_until>?`).bind(hash, Date.now()).first();
@@ -545,7 +545,7 @@ async function completeRecovery(request, env, context, action, body) {
 
 async function stateResponse(env, project) {
   const row = await env.DB.prepare('SELECT revision,settings FROM project_states WHERE project=?').bind(project).first();
-  if (!row) throw new ApiError(503, 'Projektspeicher ist nicht verfügbar.');
+  if (!row) throw new ApiError(503, 'Project storage is unavailable.');
   return json({ project, revision: row.revision, settings: JSON.parse(row.settings) }, 200, { ETag: '"' + row.revision + '"' });
 }
 
@@ -558,7 +558,7 @@ async function handleProjectPurchases(request, db, project, ticker, depot) {
   }
   const header = request.headers.get('If-Match') ?? '';
   const revision = Number(header);
-  if (!/^\d+$/.test(header) || !Number.isSafeInteger(revision)) throw new ApiError(428, 'Bitte Kaufhistorie neu laden.');
+  if (!/^\d+$/.test(header) || !Number.isSafeInteger(revision)) throw new ApiError(428, 'Please reload your purchase history.');
   const history = await readJson(request, MAX_SETTINGS_BODY_BYTES);
   if (!plainObject(history) || typeof history.buys !== 'string' || !plainObject(history.ratings)) inputError();
   let trades;
@@ -575,9 +575,9 @@ async function handleProjectPurchases(request, db, project, ticker, depot) {
   if (history.depotRevision !== undefined) {
     if (!Number.isSafeInteger(history.depotRevision) || history.depotRevision<0) inputError();
     const state=await db.prepare('SELECT revision,settings FROM project_states WHERE project=?').bind(project).first();
-    if(state?.revision!==history.depotRevision) throw new ApiError(409,'Depot wurde inzwischen geändert. Bitte neu laden.');
+    if(state?.revision!==history.depotRevision) throw new ApiError(409,'This portfolio has changed. Please reload it.');
     const previous=await db.prepare('SELECT revision,history FROM project_purchases WHERE project=? AND ticker=?').bind(project,key).first();
-    if((previous?.revision ?? 0)!==revision) throw new ApiError(409,'Kaufhistorie wurde inzwischen geändert.');
+    if((previous?.revision ?? 0)!==revision) throw new ApiError(409,'The purchase history has changed.');
     const saved=(previous ? JSON.parse(previous.history).buys : '').trim();
     if(saved && !history.buys.startsWith(saved+'\n')) inputError();
     const additions=purchaseTools.parseTrades(history.buys.slice(saved ? saved.length+1 : 0));
@@ -586,7 +586,7 @@ async function handleProjectPurchases(request, db, project, ticker, depot) {
     const scenario=depot==='tech'||depot==='value'
       ? settings.depotMeta?.[depot]?.deleted ? null : settings[depot]
       : settings.customDepots?.find(item=>item.id===depot)?.settings;
-    if(!scenario) throw new ApiError(404,'Depot nicht gefunden.');
+    if(!scenario) throw new ApiError(404,'Portfolio not found.');
     try {
       const initial=purchaseTools.parseTrades(saved).reduce((sum,trade)=>sum+trade.shares,0);
       purchaseTools.addHoldingShares(scenario,ticker,additions.reduce((sum,trade)=>sum+trade.shares,0),initial);
@@ -601,13 +601,13 @@ async function handleProjectPurchases(request, db, project, ticker, depot) {
         .bind(payload,project,key,revision,project,state.revision);
     const [written,holding]=await db.batch([purchase,db.prepare('UPDATE project_states SET settings=?,revision=revision+1,updated_at=? WHERE project=? AND revision=? AND changes()=1')
       .bind(JSON.stringify(settings),Date.now(),project,state.revision)]);
-    if(!written.meta.changes || !holding.meta.changes) throw new ApiError(409,'Depot wurde inzwischen geändert. Bitte neu laden.');
+    if(!written.meta.changes || !holding.meta.changes) throw new ApiError(409,'This portfolio has changed. Please reload it.');
     return json({ revision:revision+1,...JSON.parse(payload),state:{project,settings,revision:state.revision+1} });
   }
   const result = revision === 0
     ? await db.prepare('INSERT OR IGNORE INTO project_purchases(project,ticker,revision,history) VALUES(?,?,1,?)').bind(project,key,payload).run()
     : await db.prepare('UPDATE project_purchases SET history=?,revision=revision+1 WHERE project=? AND ticker=? AND revision=?').bind(payload,project,key,revision).run();
-  if (!result.meta.changes) throw new ApiError(409, 'Kaufhistorie wurde inzwischen geändert.');
+  if (!result.meta.changes) throw new ApiError(409, 'The purchase history has changed.');
   return json({ revision:revision+1, ...JSON.parse(payload) });
 }
 
@@ -623,10 +623,10 @@ async function sendContactRequest(request, env) {
   if (!plainObject(input) || !name || [...name].length > 100 || /[\p{Cc}\p{Cf}\p{Cs}<>]/u.test(name)
       || email.length > 254 || !CONTACT_EMAIL.test(email) || /[\p{Cc}\p{Cf}\p{Cs}]/u.test(email)
       || typeof id !== 'string' || !CONTACT_ID.test(id)) {
-    throw new ApiError(400, 'Bitte prüfe deinen Namen und deine E-Mail-Adresse.');
+    throw new ApiError(400, 'Please check your name and email address.');
   }
 
-  const unavailable = 'Die Anfrage konnte gerade nicht gesendet werden. Bitte versuche es erneut.';
+  const unavailable = 'We could not send your request. Please try again.';
   const requestId = id.toLowerCase();
   const normalizedName = name.replace(/\s+/gu, ' ').toLowerCase();
   const [ipHash, nameKey, emailKey, payloadKey] = await Promise.all([
@@ -651,7 +651,7 @@ async function sendContactRequest(request, env) {
       SELECT ?,? WHERE (SELECT COUNT(*) FROM contact_mail_attempts)<30
       AND (SELECT COUNT(*) FROM contact_mail_attempts WHERE ip_hash=?)<5`).bind(ipHash, now, ipHash)
   ]);
-  if (!admitted.meta.changes) throw new ApiError(429, 'Zu viele Anfragen. Bitte versuche es später erneut.');
+  if (!admitted.meta.changes) throw new ApiError(429, 'Too many requests. Please try again later.');
 
   // Unique fingerprints reserve both identities before sending. A retry of
   // the same request reuses the provider's idempotency key.
@@ -704,7 +704,7 @@ export async function handleProjectApi(request, env, context) {
   if (pathname !== '/api/projects' && !pathname.startsWith('/api/projects/')) return null;
   try {
     if (pathname === '/api/projects' || pathname === '/api/projects/') {
-      if (request.method !== 'GET') throw new ApiError(405, 'Diese Methode ist nicht erlaubt.', { Allow: 'GET' });
+      if (request.method !== 'GET') throw new ApiError(405, 'This method is not allowed.', { Allow: 'GET' });
       return json({ projects: PROJECT_CATALOG });
     }
     if (pathname === '/api/projects/stock-research') return await handleStockResearch(request, env);
@@ -712,24 +712,24 @@ export async function handleProjectApi(request, env, context) {
     if (stockRequestRoute) {
       const project = stockRequestRoute[1];
       if (request.method==='POST') assertSameOrigin(request);
-      else if (request.method!=='GET'||project==='open') throw new ApiError(405, 'Diese Methode ist nicht erlaubt.', { Allow: project==='open'?'POST':'GET, POST' });
+      else if (request.method!=='GET'||project==='open') throw new ApiError(405, 'This method is not allowed.', { Allow: project==='open'?'POST':'GET, POST' });
       if (project !== 'open') { await ensureSchema(env.DB); await requireSession(request, env, project); }
       return await handleStockRequests(request, env, { project, context });
     }
     if (pathname === '/api/projects/contact-requests') {
-      if (request.method !== 'POST') throw new ApiError(405, 'Diese Methode ist nicht erlaubt.', { Allow: 'POST' });
+      if (request.method !== 'POST') throw new ApiError(405, 'This method is not allowed.', { Allow: 'POST' });
       assertSameOrigin(request);
       return await sendContactRequest(request, env);
     }
     if (pathname === '/api/projects/login') {
-      if (request.method !== 'POST') throw new ApiError(405, 'Diese Methode ist nicht erlaubt.', { Allow: 'POST' });
+      if (request.method !== 'POST') throw new ApiError(405, 'This method is not allowed.', { Allow: 'POST' });
       assertSameOrigin(request);
       await ensureSchema(env.DB);
       return await login(request, env);
     }
     const recoveryRoute = /^\/api\/projects\/(request-reset|reset-password|verify-email)$/.exec(pathname);
     if (recoveryRoute) {
-      if (request.method !== 'POST') throw new ApiError(405, 'Diese Methode ist nicht erlaubt.', { Allow: 'POST' });
+      if (request.method !== 'POST') throw new ApiError(405, 'This method is not allowed.', { Allow: 'POST' });
       assertSameOrigin(request);
       await ensureSchema(env.DB);
       const body = await readJson(request);
@@ -744,17 +744,17 @@ export async function handleProjectApi(request, env, context) {
       const depot=new URL(request.url).searchParams.get('depot') ?? 'tech';
       if(depot!=='tech' && depot!=='value' && !CUSTOM_DEPOT_ID.test(depot)) inputError();
       const allowed = ticker ? 'PUT' : 'GET';
-      if (request.method !== allowed) throw new ApiError(405, 'Diese Methode ist nicht erlaubt.', { Allow: allowed });
+      if (request.method !== allowed) throw new ApiError(405, 'This method is not allowed.', { Allow: allowed });
       if (ticker) assertSameOrigin(request);
       await ensureSchema(env.DB);
       await requireSession(request, env, project);
       return await handleProjectPurchases(request, env.DB, project, ticker,depot);
     }
     const route = /^\/api\/projects\/(floyd|ts)\/(login|session|state|logout|account|password|verify-email)$/.exec(pathname);
-    if (!route || !PRIVATE_PROJECTS.has(route[1])) throw new ApiError(404, 'Projekt nicht gefunden.');
+    if (!route || !PRIVATE_PROJECTS.has(route[1])) throw new ApiError(404, 'Project not found.');
     const [, project, action] = route;
     const allowed = ['state', 'account'].includes(action) ? ['GET', 'PUT'] : action === 'session' ? ['GET'] : ['POST'];
-    if (!allowed.includes(request.method)) throw new ApiError(405, 'Diese Methode ist nicht erlaubt.', { Allow: allowed.join(', ') });
+    if (!allowed.includes(request.method)) throw new ApiError(405, 'This method is not allowed.', { Allow: allowed.join(', ') });
     if (request.method !== 'GET') assertSameOrigin(request);
     await ensureSchema(env.DB);
     if (action === 'login') return await login(request, env, project);
@@ -771,7 +771,7 @@ export async function handleProjectApi(request, env, context) {
     if (request.method === 'GET') return await stateResponse(env, project);
     const match = /^(?:"(\d+)"|(\d+))$/.exec(request.headers.get('If-Match') || '');
     const expected = match ? Number(match[1] ?? match[2]) : NaN;
-    if (!Number.isSafeInteger(expected) || expected < 0) throw new ApiError(428, 'Bitte Projekt neu laden.');
+    if (!Number.isSafeInteger(expected) || expected < 0) throw new ApiError(428, 'Please reload the project.');
     const body = await readJson(request, MAX_SETTINGS_BODY_BYTES);
     if (!plainObject(body)) inputError();
     if (!plainObject(body.settings)) inputError();
@@ -784,7 +784,7 @@ export async function handleProjectApi(request, env, context) {
       const row = await env.DB.prepare(`SELECT json_extract(settings,'$.depotMeta') AS depot_meta,
         (SELECT json_group_array(json_extract(value,'$.name')) FROM json_each(project_states.settings,'$.customDepots')) AS custom_names
         FROM project_states WHERE project=? AND revision=?`).bind(project, expected).first();
-      if (!row) throw new ApiError(409, 'Projekt wurde inzwischen geändert. Bitte neu laden.');
+      if (!row) throw new ApiError(409, 'This project has changed. Please reload it.');
       existingMetadata = { depotMeta: JSON.parse(row.depot_meta || '{}'), customDepotNames: JSON.parse(row.custom_names || '[]') };
     }
     const settings = sanitizeProjectSettings(body.settings, existingMetadata);
@@ -838,11 +838,11 @@ export async function handleProjectApi(request, env, context) {
       techDividendCalculationProvided ? 1 : 0, valueDividendCalculationProvided ? 1 : 0,
       techDividendReturnBasisProvided ? 1 : 0, valueDividendReturnBasisProvided ? 1 : 0,
       customDepotsProvided ? 1 : 0, JSON.stringify(settings.customDepots || []), Date.now(), project, expected).first();
-    if (!update) throw new ApiError(409, 'Projekt wurde inzwischen geändert. Bitte neu laden.');
+    if (!update) throw new ApiError(409, 'This project has changed. Please reload it.');
     return json({ project, revision: update.revision, settings: JSON.parse(update.settings) }, 200, { ETag: '"' + update.revision + '"' });
   } catch (error) {
     if (error instanceof ApiError) return json({ error: error.message }, error.status, error.headers);
     // Do not send database errors, runtime secrets, passwords or session tokens.
-    return json({ error: 'Projekt ist gerade nicht verfügbar. Bitte erneut versuchen.' }, 503);
+    return json({ error: 'This project is temporarily unavailable. Please try again.' }, 503);
   }
 }

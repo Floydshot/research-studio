@@ -5,7 +5,7 @@
   const stamp = date => Date.parse(date + 'T00:00:00Z');
   const iso = time => new Date(time).toISOString().slice(0, 10);
   const berlinDay = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'});
-  const periods = [['1d','1T'],['1w','1W'],['1m','1M'],['3m','3M'],['6m','6M'],['ytd','YTD'],['1y','1J'],['3y','3J'],['5y','5J'],['max','MAX']];
+  const periods = [['1d','1D'],['1w','1W'],['1m','1M'],['3m','3M'],['6m','6M'],['ytd','YTD'],['1y','1Y'],['3y','3Y'],['5y','5Y'],['max','MAX']];
 
   function periodStart(end, period) {
     if (period === 'ytd') return (Number(end.slice(0, 4)) - 1) + '-12-31';

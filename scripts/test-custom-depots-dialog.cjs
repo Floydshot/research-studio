@@ -87,7 +87,7 @@ async function submit(f) { f.get('custom-depot-form').dispatch('submit'); await 
   await submit(f);
   eq(f.calls.length, 0, 'empty name never submitted');
   eq(f.get('custom-depot-name').getAttribute('aria-invalid'), 'true', 'invalid field marked');
-  eq(f.get('custom-depot-error').textContent, 'Bitte Depotnamen anpassen');
+  eq(f.get('custom-depot-error').textContent, 'Enter a valid portfolio name');
   type(f, '  Mein   Wachstum  ');
   eq(f.get('custom-depot-name').getAttribute('aria-invalid'), null, 'editing clears invalid state');
   await submit(f);
@@ -156,7 +156,7 @@ async function submit(f) { f.get('custom-depot-form').dispatch('submit'); await 
   eq(failing.get('custom-depot-dialog').open,true,'service failure remains reviewable');
   eq(failing.get('custom-depot-create').disabled,false,'failure can be retried');
   eq(failing.get('custom-depot-name').value,'Retry','failure preserves input');
-  eq(failing.get('custom-depot-error').textContent,'Depot konnte nicht gespeichert werden. Bitte erneut versuchen.');
+  eq(failing.get('custom-depot-error').textContent,'Could not save the portfolio. Please try again.');
 
   const removal=fixture(); let removalContext={ready:true,projectId:'floyd',portfolioId:id(1)};
   removal.loadRemoval(); removal.window.ProjectRemoval.init({getContext:()=>removalContext,onRemove:async()=>true});

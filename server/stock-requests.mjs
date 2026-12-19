@@ -45,9 +45,9 @@ async function secret(env, name) {
 }
 
 async function readBody(request) {
-  if ((request.headers.get('Content-Type') || '').toLowerCase().split(';')[0].trim() !== 'application/json') throw new RequestError(415, 'Bitte JSON-Daten senden.');
+  if ((request.headers.get('Content-Type') || '').toLowerCase().split(';')[0].trim() !== 'application/json') throw new RequestError(415, 'Please send JSON data.');
   const declared = request.headers.get('Content-Length');
-  if (declared !== null && (!/^\d+$/.test(declared) || Number(declared) > MAX_BODY_BYTES)) throw new RequestError(413, 'Die Eingabe ist zu groß.');
+  if (declared !== null && (!/^\d+$/.test(declared) || Number(declared) > MAX_BODY_BYTES)) throw new RequestError(413, 'This request is too large.');
   const chunks = []; let length = 0;
   if (request.body) {
     const reader = request.body.getReader();
@@ -55,7 +55,7 @@ async function readBody(request) {
       while (true) {
         const { value, done } = await reader.read(); if (done) break;
         length += value.byteLength;
-        if (length > MAX_BODY_BYTES) { await reader.cancel(); throw new RequestError(413, 'Die Eingabe ist zu groß.'); }
+        if (length > MAX_BODY_BYTES) { await reader.cancel(); throw new RequestError(413, 'This request is too large.'); }
         chunks.push(value);
       }
     } finally { reader.releaseLock(); }
@@ -64,15 +64,15 @@ async function readBody(request) {
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
   let body;
   try { body = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); }
-  catch (_) { throw new RequestError(400, 'Bitte Aktiennamen anpassen.'); }
-  if (!body || typeof body !== 'object' || Array.isArray(body) || Object.getPrototypeOf(body) !== Object.prototype || Object.keys(body).some(key => !BODY_KEYS.has(key))) throw new RequestError(400, 'Bitte Eingabe anpassen.');
-  if (typeof body.honey !== 'string' || body.honey !== '') throw new RequestError(400, 'Bitte Eingabe anpassen.');
-  if (typeof body.requestId !== 'string' || !UUID.test(body.requestId)) throw new RequestError(400, 'Bitte Anfrage erneut öffnen.');
+  catch (_) { throw new RequestError(400, 'Please check the stock name.'); }
+  if (!body || typeof body !== 'object' || Array.isArray(body) || Object.getPrototypeOf(body) !== Object.prototype || Object.keys(body).some(key => !BODY_KEYS.has(key))) throw new RequestError(400, 'Please check your input.');
+  if (typeof body.honey !== 'string' || body.honey !== '') throw new RequestError(400, 'Please check your input.');
+  if (typeof body.requestId !== 'string' || !UUID.test(body.requestId)) throw new RequestError(400, 'Please reopen the request form.');
   function text(value, maximum, optional = false) {
     if (optional && value === undefined) return null;
-    if (typeof value !== 'string') throw new RequestError(400, 'Bitte Aktiennamen anpassen.');
+    if (typeof value !== 'string') throw new RequestError(400, 'Please check the stock name.');
     const cleaned = value.normalize('NFKC').trim();
-    if ((!cleaned && !optional) || [...cleaned].length > maximum || /[\p{Cc}\p{Cf}\p{Cs}<>]/u.test(cleaned)) throw new RequestError(400, 'Bitte Aktiennamen anpassen.');
+    if ((!cleaned && !optional) || [...cleaned].length > maximum || /[\p{Cc}\p{Cf}\p{Cs}<>]/u.test(cleaned)) throw new RequestError(400, 'Please check the stock name.');
     return cleaned.replace(/\s+/gu, ' ') || null;
   }
   const name = text(body.name, 160), ticker = text(body.ticker, 24, true);
@@ -165,15 +165,15 @@ async function startResearch(env,row,context) {
 
 export async function handleStockRequests(request, env, { project, context }) {
   try {
-    if (!Object.prototype.hasOwnProperty.call(PROJECTS, project)) throw new RequestError(404, 'Projekt nicht gefunden.');
+    if (!Object.prototype.hasOwnProperty.call(PROJECTS, project)) throw new RequestError(404, 'Project not found.');
     if (request.method==='GET' && project!=='open') return await projectResearch(env.DB,project);
-    if (request.method !== 'POST') throw new RequestError(405, 'Diese Methode ist nicht erlaubt.', { Allow: project==='open'?'POST':'GET, POST' });
-    if (request.headers.get('Origin') !== new URL(request.url).origin || request.headers.get('Sec-Fetch-Site') === 'cross-site') throw new RequestError(403, 'Diese Anfrage ist nicht erlaubt.');
+    if (request.method !== 'POST') throw new RequestError(405, 'This method is not allowed.', { Allow: project==='open'?'POST':'GET, POST' });
+    if (request.headers.get('Origin') !== new URL(request.url).origin || request.headers.get('Sec-Fetch-Site') === 'cross-site') throw new RequestError(403, 'This request is not allowed.');
     const input = await readBody(request);
     await ensureSchema(env.DB);
     let row = await env.DB.prepare('SELECT * FROM stock_requests WHERE id=?').bind(input.requestId).first();
     if (row) {
-      if (!sameRequest(row, project, input)) throw new RequestError(409, 'Bitte eine neue Anfrage öffnen.');
+      if (!sameRequest(row, project, input)) throw new RequestError(409, 'Please start a new request.');
       await startResearch(env,row,context);
       // Recover only a crash before the first dispatch claim. Once an attempt
       // was recorded, every uncertain/error result remains non-retryable here.
@@ -196,8 +196,8 @@ export async function handleStockRequests(request, env, { project, context }) {
     ];
     await env.DB.batch(statements);
     row = await env.DB.prepare('SELECT * FROM stock_requests WHERE id=?').bind(input.requestId).first();
-    if (!row) throw new RequestError(429, 'Anfragelimit erreicht. Bitte morgen erneut versuchen.', { 'Retry-After': String(Math.max(1, Math.ceil((Date.parse(day + 'T00:00:00Z') + DAY_MS - now) / 1000))) });
-    if (!sameRequest(row, project, input)) throw new RequestError(409, 'Bitte eine neue Anfrage öffnen.');
+    if (!row) throw new RequestError(429, 'Request limit reached. Please try again tomorrow.', { 'Retry-After': String(Math.max(1, Math.ceil((Date.parse(day + 'T00:00:00Z') + DAY_MS - now) / 1000))) });
+    if (!sameRequest(row, project, input)) throw new RequestError(409, 'Please start a new request.');
     const isNew = row.admission_token === admission;
     if (isNew && !row.duplicate_of) {
       await startResearch(env,row,context);
@@ -207,6 +207,6 @@ export async function handleStockRequests(request, env, { project, context }) {
     return await resultForRow(env.DB, row, input, isNew);
   } catch (error) {
     if (error instanceof RequestError) return response({ error: error.message }, error.status, error.headers);
-    return response({ error: 'Anfrage ist gerade nicht verfügbar. Bitte erneut versuchen.' }, 503);
+    return response({ error: 'Requests are temporarily unavailable. Please try again.' }, 503);
   }
 }

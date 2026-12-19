@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const rateResearchedStock = require('../client/research-buy-rating.js');
+const ResearchCopy = require('../client/research-copy.js');
 
 // Exercise the actual browser recommendation code against a fixed market-data
 // snapshot. No network access, browser state or saved private portfolios.
@@ -63,7 +64,7 @@ class FixtureDate extends Date {
   constructor(...args) { super(...(args.length ? args : [now])); }
   static now() { return now; }
 }
-const context = vm.createContext({ Date: FixtureDate, console,
+const context = vm.createContext({ Date: FixtureDate, console, displayTrigger: ResearchCopy.trigger,
   researchBuyRating: (candidate, marketBatch) => rateResearchedStock(candidate, marketBatch, now) });
 vm.runInContext(`
 const state={data:null,refreshFailed:false,portfolio:'tech'};
@@ -105,9 +106,9 @@ function unavailable(candidate, message, setup) {
 }
 
 const buy = expectKey(stock(), 'buy', 'fresh existing buy tranche is restored');
-eq(buy.label, 'Kaufenswert');
+eq(buy.label, 'Buy');
 eq(buy.color, 'emerald');
-eq(buy.basis, 'Forward-P/E-Regel', 'generic and personal rules stay distinct');
+eq(buy.basis, 'Forward P/E rule', 'generic and personal rules stay distinct');
 const formerDip = expectKey(stock({ forward_pe: 27, tranche_key: 'dip' }), 'watch', 'older dip recommendations now display Hold');
 eq(formerDip.label, 'Hold');
 eq(formerDip.color, 'amber');
@@ -201,7 +202,7 @@ const noMeaningfulPE = stock({ ticker: 'OTHER', current_pe: null, tranche_key: '
 noMeaningfulPE.field_sources.current_pe = 'not_applicable';
 const loss = expectKey(noMeaningfulPE, 'individual', 'fresh not-applicable P/E remains an individual assessment');
 eq(loss.color, 'slate');
-eq(loss.label, 'Individuell prüfen');
+eq(loss.label, 'Review individually');
 assert.match(loss.reason, /P\/E/); checks++;
 unavailable(noMeaningfulPE, 'inapplicable P/E does not bypass an old daily batch', { data: oldData });
 unavailable(noMeaningfulPE, 'inapplicable P/E does not bypass a failed reload', { refreshFailed: true });
@@ -223,7 +224,7 @@ unavailable(cloudflare, 'Cloudflare also requires a current daily batch', {data:
 unavailable(cloudflare, 'Cloudflare also requires a successful reload', {refreshFailed: true});
 
 const eligible = expectKey(screenedStock(), 'buy', 'all confirmed personal conditions can trigger a buy despite cached generic watch');
-eq(eligible.basis, 'Persönlicher Indikator');
+eq(eligible.basis, 'Personal indicator');
 expectKey(screenedStock({ pass: false }), 'watch', 'failed personal condition overrides cached generic buy');
 expectKey(screenedStock({ ticker: 'TSM' }), 'buy', 'TSM requires its technical observation date in addition to personal checks');
 for (const [name, mutate] of [

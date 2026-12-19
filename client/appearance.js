@@ -57,7 +57,7 @@
       button.addEventListener('click', () => requestDialogClose(dialog));
     }
     button.classList.add('popup-close');
-    button.setAttribute('aria-label', dialog.closest('[lang]')?.lang === 'en' ? 'Close' : 'Schließen');
+    button.setAttribute('aria-label', 'Close');
     button.textContent = '×';
     dialog.prepend(button);
   }
@@ -110,17 +110,26 @@
     formHints.delete(field);
   }
 
+  function formHint(field, empty) {
+    const {badInput,rangeUnderflow,rangeOverflow,stepMismatch,tooShort,tooLong,typeMismatch} = field.validity;
+    if (empty) return field.dataset.requiredHint || 'Please fill in this field.';
+    if (typeMismatch) return field.type === 'email' ? 'Please enter a valid email address.' : 'Please enter a valid URL.';
+    if (tooShort) return 'Use at least '+field.minLength+' characters.';
+    if (tooLong) return 'Use no more than '+field.maxLength+' characters.';
+    if (rangeUnderflow) return 'Enter a value of at least '+field.min+'.';
+    if (rangeOverflow) return 'Enter a value no greater than '+field.max+'.';
+    if (badInput && field.type === 'number') return 'Please enter a number.';
+    if (stepMismatch) return 'Enter a value in increments of '+(field.step || '1')+'.';
+    return 'Please check this field.';
+  }
+
   document.addEventListener('invalid', event => {
     const field = event.target;
     if (!field.matches('input, select, textarea')) return;
     event.preventDefault();
     clearFormHint(field);
-    const english = field.closest('[lang]')?.lang === 'en';
     const empty = field.validity.valueMissing || field.validity.patternMismatch && !field.value.trim();
-    const text = empty ? field.dataset.requiredHint || (english ? 'pls fill in this field' : 'Bitte ausfüllen')
-      : english && field.validity.typeMismatch && field.type === 'email' ? 'pls enter a valid E-Mail'
-      : english && field.validity.tooShort ? 'Use at least '+field.minLength+' characters.'
-      : field.validationMessage;
+    const text = formHint(field, empty);
     const inField = empty && field.matches('textarea, input:not([type]), input:is([type=text],[type=password],[type=email],[type=search],[type=tel],[type=url],[type=number])');
     const note = document.createElement('span');
     note.id = 'form-validation-hint-'+ ++nextHint;

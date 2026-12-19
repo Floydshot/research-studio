@@ -12,8 +12,8 @@
 })(typeof window !== 'undefined' ? window : null, function () {
   'use strict';
   const checkedAt = '2026-11-28';
-  const definition = 'Unternehmenssitz; bei ETFs Fondsdomizil. Keine Zuordnung nach Handelsplatz, Handelswährung oder Umsatzregion.';
-  const countries = Object.freeze({ US:'USA', DE:'Deutschland', CH:'Schweiz', FR:'Frankreich', JP:'Japan', SG:'Singapur', TW:'Taiwan', GB:'Vereinigtes Königreich', IE:'Irland', NL:'Niederlande' });
+  const definition = 'Issuer headquarters or, for ETFs, fund domicile. Classification is independent of exchange, trading currency, and revenue region.';
+  const countries = Object.freeze({ US:'United States', DE:'Germany', CH:'Switzerland', FR:'France', JP:'Japan', SG:'Singapore', TW:'Taiwan', GB:'United Kingdom', IE:'Ireland', NL:'Netherlands' });
   // [ticker, ISO 3166-1 country code, issuer, source URL, optional basis/note/verification date]
   const rows = [
     ['GOOGL','US','Alphabet Inc.','https://abc.xyz/investor/board-and-governance/corporate-governance-guidelines/default.aspx'],
@@ -75,7 +75,7 @@
   const metadata = Object.freeze(Object.fromEntries(rows.map(([ticker,country_code,issuer,source_url,basis='company_headquarters',note,verifiedAt=checkedAt]) => [ticker,Object.freeze({
     ticker,issuer,country_code,country:countries[country_code],basis,source_url,source_urls:Object.freeze([source_url]),checked_at:verifiedAt,...(note?{note}:{})
   })])));
-  const unknown = Object.freeze({country_code:null,country:'Nicht zugeordnet',basis:'unclassified',source_urls:Object.freeze([])});
+  const unknown = Object.freeze({country_code:null,country:'Unclassified',basis:'unclassified',source_urls:Object.freeze([])});
   function countryInfo(stock) {
     const raw = typeof stock === 'string' ? stock : stock && typeof stock === 'object' ? stock.ticker : null;
     const ticker = typeof raw === 'string' ? raw.trim().toUpperCase() : '';

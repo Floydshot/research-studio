@@ -33,7 +33,7 @@
     }) || Object.keys(limits).some(field => !positive(stock[field]))) return null;
 
     const missed = Object.keys(limits).filter(field => stock[field] > limits[field]);
-    return {key: missed.length ? 'watch' : 'buy', label: missed.length ? 'Hold' : 'Kaufenswert', missed, as_of: stock.as_of};
+    return {key: missed.length ? 'watch' : 'buy', label: missed.length ? 'Hold' : 'Buy', missed, as_of: stock.as_of};
   }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = researchBuyRating;

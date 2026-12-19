@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const {countryInfo, securityCountry} = require('../client/security-countries.js');
+const {sector: sectorLabel, text: researchText} = require('../client/research-copy.js');
 const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
 let checks = 0;
 const equal = (actual, expected, message) => {assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected, message); checks++;};
@@ -40,10 +41,10 @@ const findClass = (node, name) => node.className?.split(' ').includes(name) ? no
 const nodes = new Map();
 const $ = id => {if(!nodes.has(id))nodes.set(id,new Node()); return nodes.get(id);};
 const context = vm.createContext({
-  state:{data,visible:[qdve],cardSort:'recommendation'}, window:{}, URL,
+  state:{data,visible:[qdve],cardSort:'recommendation'}, window:{}, URL, sectorLabel, researchText,
   $, el:(...args)=>new Node(...args), companyLogo:()=>new Node(),
   shoppingCardStocks:()=>context.state.visible,
-  shoppingRecommendation:()=>({key:'etf',color:'slate',label:'ETF separat bewerten',basis:'ETF-Einordnung'}),
+  shoppingRecommendation:()=>({key:'etf',color:'slate',label:'Review ETF separately',basis:'ETF assessment'}),
   shoppingStockFresh:()=>true, provenance:()=>'', metricCell:()=>new Node(),
   shoppingIndicatorDetails:()=>new Node(), peText:String, percent:String,
   number:value=>typeof value === 'number' ? value : null, moneyAmount:String,
@@ -77,7 +78,7 @@ equal(JSON.stringify(data),before,'Search/import do not add the reserve ETF to p
 context.renderCards();
 let card=$('cards').children[0];
 equal(findClass(card,'stock-title').text,qdve.name,'ETF card uses its actual name');
-equal(findClass(card,'stock-category').text,qdve.cluster,'ETF card uses the recorded category');
+equal(findClass(card,'stock-category').text,'Technology','ETF card translates the recorded category for display');
 ok(!findClass(card,'shopping-recommendation'),'An ETF without an assessment has no recommendation badge');
 card.children.at(-1).open=true;
 context.renderCards();
@@ -87,13 +88,13 @@ card=$('cards').children[0];
 equal(findClass(card,'stock-title').text,jepq.name,'Existing JEPQ still uses its issuer name');
 const country=countryInfo({ticker:'QDVE.DE',currency:'EUR',country:'Germany'});
 equal(country.country_code,'IE','Fund domicile is Ireland rather than inferred from the .DE listing');
-equal(country.country,'Irland','Ireland has the German display name');
+equal(country.country,'Ireland','Ireland has the English display name');
 equal(country.basis,'fund_domicile','The fund country definition remains explicit');
 equal(country.checked_at,'2026-11-29','New verification does not rewrite older country verification dates');
 equal(country.source_url,'https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf','Fund domicile retains its primary source');
-equal(securityCountry('JEPQ'),'USA','The existing U.S. ETF retains its domicile');
-equal(securityCountry('NVDA'),'USA','Existing company countries remain intact');
-for (const [ticker,code,countryName] of [['LDGL.DE','IE','Irland'],['WINC.DE','IE','Irland'],['JEEP.DE','IE','Irland'],['VDIV.DE','NL','Niederlande']]) {
+equal(securityCountry('JEPQ'),'United States','The existing U.S. ETF retains its domicile');
+equal(securityCountry('NVDA'),'United States','Existing company countries remain intact');
+for (const [ticker,code,countryName] of [['LDGL.DE','IE','Ireland'],['WINC.DE','IE','Ireland'],['JEEP.DE','IE','Ireland'],['VDIV.DE','NL','Netherlands']]) {
   const domicile=countryInfo({ticker,currency:'EUR'});
   equal([domicile.country_code,domicile.country,domicile.basis],[code,countryName,'fund_domicile'],'EUR listing retains the documented domicile: '+ticker);
   ok(domicile.source_url.startsWith('https://') && domicile.checked_at==='2026-12-06','Domicile retains issuer evidence: '+ticker);
@@ -106,12 +107,12 @@ const fundPE={...qdve,current_pe:30.24433,field_sources:{current_pe:'live'},
     method:'Dated fund portfolio P/E reported by the issuer; not share price divided by fund EPS.'
   }}};
 equal(context.issuerMetric(fundPE,'current_pe'),fundPE.field_metadata.current_pe,'The dated fund-level issuer metric passes its strict identity/source contract');
-equal(context.fieldSourceText(fundPE,'current_pe'),'iShares · Portfoliokennzahl','Fund holdings P/E is attributed to iShares rather than Yahoo');
+equal(context.fieldSourceText(fundPE,'current_pe'),'iShares · Portfolio metric','Fund holdings P/E is attributed to iShares rather than Yahoo');
 const provenance=context.provenance(fundPE,'current_pe');
 for(const expected of ['iShares','2026-11-27',fundPE.field_metadata.current_pe.method,country.source_url])ok(provenance.includes(expected),'Fund P/E provenance preserves: ' + expected);
 ok(!provenance.includes('Yahoo'),'Issuer fund P/E is not falsely attributed to Yahoo');
 const retained={...fundPE,field_sources:{current_pe:'previous'}};
-equal(context.fieldSourceText(retained,'current_pe'),'iShares · Vorwert (27.11.2026)','A retained fund statistic keeps its original dated issuer source');
+equal(context.fieldSourceText(retained,'current_pe'),'iShares · Previous value (27/11/2026)','A retained fund statistic keeps its original dated issuer source');
 for(const [field,value] of [['validation_version',2],['fact_type','company_eps'],['isin','WRONG'],['provider','Yahoo Finance'],
   ['source_url','https://example.com/products/280510/'],['source_url',country.source_url+'.example.com'],
   ['as_of','2026-02-30'],['retrieved_at','2026-11-29T16:52:45'],['method','']]) {

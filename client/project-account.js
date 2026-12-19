@@ -13,7 +13,7 @@
       credentials: 'same-origin', cache: 'no-store', signal: context.controller.signal
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'Kontoaktion nicht möglich.');
+    if (!response.ok) throw new Error(data.error || 'Could not complete the account action.');
     return data;
   }
 
@@ -29,8 +29,8 @@
       if (fields.includes(name)) form.elements.namedItem(name).value = value;
     }
     form.elements.namedItem('currentPassword').value = '';
-    $('project-account-email-status').textContent = account.emailVerified ? 'E-Mail bestätigt' :
-      !account.recoveryAvailable ? 'E-Mail-Versand noch nicht eingerichtet' : account.email ? 'E-Mail noch nicht bestätigt' : '';
+    $('project-account-email-status').textContent = account.emailVerified ? 'Email verified' :
+      !account.recoveryAvailable ? 'Email delivery is not configured' : account.email ? 'Email unverified' : '';
     $('project-account-verify-actions').hidden = !account.recoveryAvailable || !account.email || account.emailVerified;
     if (account.background && account.font) applyAppearance(background, font);
   }
@@ -76,7 +76,7 @@
     context.loading = true;
     context.ready = false;
     availability(context);
-    status('Kontodaten werden geladen …');
+    status('Loading account details …');
     try {
       const { account } = await request(context, 'account');
       if (active !== context) return;
@@ -111,7 +111,7 @@
         const { account } = await request(context, 'account', 'PUT', values);
         if (active !== context) return;
         showAccount(account);
-        status('Kontodaten gespeichert.');
+        status('Account details saved.');
       }
     } catch (error) {
       if (active === context) status(error.message);
@@ -125,10 +125,10 @@
     if (!context?.ready || context.busy) return;
     context.busy = true;
     availability(context);
-    status('Bestätigungslink wird angefordert …');
+    status('Requesting verification link …');
     try {
       await request(context, 'verify-email', 'POST', {});
-      if (active === context) status('Schau in deinem Postfach nach dem Bestätigungslink.');
+      if (active === context) status('Check your inbox for the verification link.');
     } catch (error) {
       if (active === context) status(error.message);
     } finally {

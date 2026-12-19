@@ -14,6 +14,8 @@ for (const [path, type, file=path] of [
   ['/client/appearance.css', 'text/css; charset=utf-8'],
   ['/client/dividend-calendar.js', 'text/javascript; charset=utf-8'],
   ['/client/purchase-trades.js', 'text/javascript; charset=utf-8'],
+  ['/client/inline-date-picker.js', 'text/javascript; charset=utf-8'],
+  ['/client/research-copy.js', 'text/javascript; charset=utf-8'],
   ['/client/eur-market.js', 'text/javascript; charset=utf-8'],
   ['/client/research-buy-rating.js', 'text/javascript; charset=utf-8'],
   ['/client/fx-history.json', 'application/json; charset=utf-8'],
@@ -78,8 +80,8 @@ for (const snapshot of growthMarkets) {
   const rows=filing ? fairValueRows(snapshot,filing,fxByDate,sentiment)
     : snapshot.rows.map(([date,close]) => [date,close,...(sentiment.get(date)||[])]);
   const sources=[...snapshot.sources];
-  if(filing) sources.push(['SEC EDGAR · Verwässertes GAAP-EPS zum Meldedatum (Q4 ggf. aus Geschäftsjahr minus neun Monaten)',filing.source]);
-  for(const url of filing?.releases ?? []) sources.push(['Investor Relations · Quartalsergebnis',url]);
+  if(filing) sources.push(['SEC EDGAR · Diluted GAAP EPS as reported (Q4 may use full year less nine months)',filing.source]);
+  for(const url of filing?.releases ?? []) sources.push(['Investor Relations · Quarterly results',url]);
   addPurchaseChart({...snapshot,rows,sources});
 }
 assets['/purchase-history/markets.js'] = {
@@ -112,19 +114,19 @@ export default {
  async fetch(request,env,context) {
   const url=new URL(request.url);
   try {
-   if(url.pathname.startsWith('/api/'))return await handleProjectApi(request,withStockRequestMailer(env),context)||new Response('Nicht gefunden',{status:404});
+   if(url.pathname.startsWith('/api/'))return await handleProjectApi(request,withStockRequestMailer(env),context)||new Response('Not found',{status:404});
    if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Methode nicht erlaubt',{status:405,headers:{Allow:'GET, HEAD'}});
    if(Object.hasOwn(FIRM_VIDEO_SIZES,url.pathname))return await serveFirmVideo(request,env.ASSETS,FIRM_VIDEO_SIZES[url.pathname]);
    if(url.pathname==='/client/fx-history-ecb.xml') {
     const file=url.searchParams.has('full')?'eurofxref-hist.xml':'eurofxref-hist-90d.xml';
     const upstream=await fetch('https://www.ecb.europa.eu/stats/eurofxref/'+file,{cf:{cacheTtl:3600}});
-    if(!upstream.ok)return new Response('EZB-Kursreihe gerade nicht erreichbar.',{status:503});
+    if(!upstream.ok)return new Response('ECB exchange-rate data is temporarily unavailable.',{status:503});
     return new Response(request.method==='HEAD'?null:upstream.body,{headers:publicHeaders('application/xml; charset=utf-8','public, max-age=3600')});
    }
    if(url.pathname==='/data.json'||url.pathname==='/refresh-status.json') {
     const source='https://floydshot.github.io/research-studio'+url.pathname;
     const upstream=await fetch(source,{headers:{Accept:'application/json'},cf:{cacheTtl:url.searchParams.has('_refresh')?0:60}});
-    if(!upstream.ok)return new Response('Marktdaten sind gerade nicht erreichbar.',{status:503,headers:publicHeaders('text/plain; charset=utf-8','no-store')});
+    if(!upstream.ok)return new Response('Market data is temporarily unavailable.',{status:503,headers:publicHeaders('text/plain; charset=utf-8','no-store')});
     return new Response(request.method==='HEAD'?null:upstream.body,{headers:publicHeaders('application/json; charset=utf-8',url.searchParams.has('_refresh')?'no-store':'public, max-age=60')});
    }
    if(url.pathname==='/performance-benchmarks.json') {
@@ -136,11 +138,11 @@ export default {
     }
    }
    const key=url.pathname==='/'?'/landing.html':url.pathname,asset=PUBLIC_ASSETS[key];
-   if(!asset)return new Response('Nicht gefunden',{status:404,headers:publicHeaders('text/plain; charset=utf-8')});
+   if(!asset)return new Response('Not found',{status:404,headers:publicHeaders('text/plain; charset=utf-8')});
    const body=key==='/index.html'&&!await stockMailConfigured(env)?asset.body.replace('<meta name="stock-requests-enabled" content="true">','<meta name="stock-requests-enabled" content="false">'):asset.body;
    const payload=request.method==='HEAD'?null:asset.binary?Uint8Array.from(atob(body),character=>character.charCodeAt(0)):body;
    return new Response(payload,{headers:publicHeaders(asset.type,asset.binary?'public, max-age=86400':'no-cache',asset.embeddable)});
-  } catch (_) { return new Response('Gerade nicht verfügbar.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}}); }
+  } catch (_) { return new Response('Temporarily unavailable.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}}); }
  }
 };
 `;

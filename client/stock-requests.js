@@ -22,13 +22,13 @@
     $('stock-request-dialog').setAttribute('aria-busy', String(busy));
     $('stock-request-name').disabled = busy || sent;
     $('stock-request-submit').disabled = busy; $('stock-request-submit').hidden = sent;
-    $('stock-request-submit').textContent = busy ? 'Wird gesendet …' : 'Senden';
-    $('stock-request-cancel').disabled = busy; $('stock-request-cancel').textContent = sent ? 'Schließen' : 'Abbrechen';
+    $('stock-request-submit').textContent = busy ? 'Sending …' : 'Send';
+    $('stock-request-cancel').disabled = busy; $('stock-request-cancel').textContent = sent ? 'Close' : 'Cancel';
   }
   const stages = {
-    received: 'Anfrage eingegangen', queued: 'In der Warteschlange', working: 'Wird recherchiert',
-    retry: 'Weitere Prüfung läuft', needs_research: 'Weitere Quellen nötig', prepared: 'Veröffentlichung läuft',
-    live: 'Live', in_catalog: 'Im Katalog'
+    received: 'Request received', queued: 'Queued', working: 'Research in progress',
+    retry: 'Further checks in progress', needs_research: 'More sources needed', prepared: 'Publishing',
+    live: 'Live', in_catalog: 'In the catalogue'
   };
   async function loadResearch(job) {
     if (!isCurrent(job) || job.context.projectId === 'open' || !$('stock-request-dialog').open) return;
@@ -49,7 +49,7 @@
         const name = document.createElement('strong');
         name.textContent = row.name;
         const line = document.createElement('span');
-        line.textContent = [stages[row.stage], row.ticker, row.detail].filter(Boolean).join(' · ');
+        line.textContent = [stages[row.stage], row.ticker, window.ResearchCopy.text(row.detail)].filter(Boolean).join(' · ');
         item.append(name,line);
         return item;
       }));
@@ -91,7 +91,7 @@
     if (!isCurrent(job)) { reset(); return; }
     const raw = $('stock-request-name').value, name = raw.trim().replace(/\s+/g, ' ');
     if (!name || raw.length > 160 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(name)) {
-      $('stock-request-name').setAttribute('aria-invalid', 'true'); message('Bitte Aktie anpassen.', 'error'); $('stock-request-name').focus(); return;
+      $('stock-request-name').setAttribute('aria-invalid', 'true'); message('Enter a valid stock or company.', 'error'); $('stock-request-name').focus(); return;
     }
     $('stock-request-name').removeAttribute('aria-invalid');
     if (job.requestName !== name) { job.requestName = name; job.requestId = crypto.randomUUID(); }
@@ -105,25 +105,25 @@
       let data = null; try { data = await response.json(); } catch (_) { /* A missing receipt does not confirm delivery. */ }
       if (!isCurrent(job)) { if (pending === job) reset(); return; }
       if (!response.ok) {
-        status = 'error'; message(errorCopy(data, response.status === 401 ? 'Bitte erneut anmelden.' : 'Senden gerade nicht möglich. Bitte erneut versuchen.'), 'error'); return;
+        status = 'error'; message(errorCopy(data, response.status === 401 ? 'Please sign in again.' : 'Could not send the request. Please try again.'), 'error'); return;
       }
       const receipt = typeof data?.requestId === 'string' && data.requestId === job.requestId && /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(data.requestId);
       if (receipt && job.context.projectId !== 'open' && ['sent', 'pending'].includes(data?.status)) {
         status = 'sent';
-        message(data.duplicate ? 'Diese Aktie wurde bereits angefragt.' : 'Anfrage gespeichert.', 'success');
+        message(data.duplicate ? 'This stock has already been requested.' : 'Request saved.', 'success');
         controls(false, true); $('stock-request-cancel').focus();
         $('stock-request-history').open = true;
         await loadResearch(job);
       } else if (data?.status === 'sent' && receipt) {
-        status = 'sent'; message(data.duplicate === true ? 'Diese Aktie wurde bereits angefragt.' : 'Anfrage per E-Mail gesendet.', 'success'); controls(false, true); $('stock-request-cancel').focus();
+        status = 'sent'; message(data.duplicate === true ? 'This stock has already been requested.' : 'Request sent by email.', 'success'); controls(false, true); $('stock-request-cancel').focus();
       } else if (data?.status === 'pending' && receipt) {
-        status = 'pending'; message('Anfrage gespeichert. E-Mail-Versand steht noch aus.', 'pending');
+        status = 'pending'; message('Request saved. Email delivery is pending.', 'pending');
       } else {
-        status = 'error'; message('Versand noch nicht bestätigt. Bitte erneut versuchen.', 'error');
+        status = 'error'; message('Delivery is unconfirmed. Please try again.', 'error');
       }
     } catch (error) {
       if (!isCurrent(job)) { if (pending === job) reset(); return; }
-      status = 'error'; message(error.name === 'AbortError' ? 'Versandstatus unklar. Bitte erneut versuchen.' : 'Senden gerade nicht möglich. Bitte erneut versuchen.', 'error');
+      status = 'error'; message(error.name === 'AbortError' ? 'Delivery status is unclear. Please try again.' : 'Could not send the request. Please try again.', 'error');
     } finally {
       clearTimeout(timeout); job.controller = null;
       if (isCurrent(job) && status !== 'sent') controls();
@@ -138,15 +138,15 @@
     const dialog = document.createElement('dialog'); dialog.id = 'stock-request-dialog'; dialog.className = 'stock-request-dialog'; dialog.setAttribute('aria-labelledby', 'stock-request-title'); dialog.setAttribute('aria-describedby', 'stock-request-message');
     const form = document.createElement('form'); form.noValidate = true; form.addEventListener('submit', submit);
     const title = document.createElement('h2'); title.id = 'stock-request-title'; title.textContent = 'Stonk request';
-    const label = document.createElement('label'); label.className = 'stock-request-label'; label.htmlFor = 'stock-request-name'; label.textContent = 'Aktie oder Unternehmen';
+    const label = document.createElement('label'); label.className = 'stock-request-label'; label.htmlFor = 'stock-request-name'; label.textContent = 'Stock or Company';
     const input = document.createElement('input'); input.id = 'stock-request-name'; input.type = 'text'; input.maxLength = 160; input.required = true; input.autocomplete = 'off'; input.spellcheck = false; input.setAttribute('aria-describedby', 'stock-request-message'); input.addEventListener('input', () => { input.removeAttribute('aria-invalid'); if (status !== 'sending' && status !== 'sent') message(); }); label.append(input);
     const copy = document.createElement('p'); copy.id = 'stock-request-message'; copy.className = 'stock-request-message'; copy.hidden = true; copy.setAttribute('role', 'status'); copy.setAttribute('aria-live', 'polite');
     const actions = document.createElement('div'); actions.className = 'stock-request-actions';
-    const back = document.createElement('button'); back.id = 'stock-request-cancel'; back.type = 'button'; back.textContent = 'Abbrechen'; back.addEventListener('click', cancel);
-    const send = document.createElement('button'); send.id = 'stock-request-submit'; send.type = 'submit'; send.textContent = 'Senden';
+    const back = document.createElement('button'); back.id = 'stock-request-cancel'; back.type = 'button'; back.textContent = 'Cancel'; back.addEventListener('click', cancel);
+    const send = document.createElement('button'); send.id = 'stock-request-submit'; send.type = 'submit'; send.textContent = 'Send';
     const history = document.createElement('details');
     history.id = 'stock-request-history'; history.className = 'stock-request-history'; history.hidden = true;
-    const historyTitle = document.createElement('summary'); historyTitle.textContent = 'Letzte Anfragen';
+    const historyTitle = document.createElement('summary'); historyTitle.textContent = 'Recent Requests';
     const historyList = document.createElement('ul'); historyList.id = 'stock-request-history-list';
     history.append(historyTitle, historyList);
     actions.append(back, send); form.append(title, label, copy, history, actions); dialog.append(form); document.body.append(dialog);
@@ -165,7 +165,7 @@
   }
   function init(options) {
     if (initialized) return api;
-    if (typeof options?.getContext !== 'function') throw new Error('Aktienanfragen sind nicht eingerichtet.');
+    if (typeof options?.getContext !== 'function') throw new Error('Stock requests are not configured.');
     config = options; build(); initialized = true; return api;
   }
   const api = Object.freeze({ init, open, reset, enabled, get status() { return status; } });

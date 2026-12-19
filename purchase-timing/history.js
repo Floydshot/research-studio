@@ -3,17 +3,22 @@
 const UTC_DAY = 86400000;
 const MIN_CHART_SPAN = 14 * UTC_DAY;
 const toTime = day => Date.parse(day + 'T00:00:00Z');
-const euro = new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
-const whole = new Intl.NumberFormat('de-DE',{maximumFractionDigits:4});
-const decimal = new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
-const percent = new Intl.NumberFormat('de-DE',{style:'percent',signDisplay:'exceptZero',maximumFractionDigits:1});
-const sharePercent = new Intl.NumberFormat('de-DE',{style:'percent',maximumFractionDigits:1});
-const dayFormat = new Intl.DateTimeFormat('de-DE',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'UTC'});
-const shortDate = new Intl.DateTimeFormat('de-DE',{month:'short',year:'2-digit',timeZone:'UTC'});
-const dayAndMonth = new Intl.DateTimeFormat('de-DE',{day:'numeric',month:'short',timeZone:'UTC'});
+const euro = new Intl.NumberFormat('en-GB',{style:'currency',currency:'EUR'});
+const whole = new Intl.NumberFormat('en-GB',{maximumFractionDigits:4});
+const decimal = new Intl.NumberFormat('en-GB',{minimumFractionDigits:1,maximumFractionDigits:1});
+const percent = new Intl.NumberFormat('en-GB',{style:'percent',signDisplay:'exceptZero',maximumFractionDigits:1});
+const sharePercent = new Intl.NumberFormat('en-GB',{style:'percent',maximumFractionDigits:1});
+const dayFormat = new Intl.DateTimeFormat('en-GB',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'UTC'});
+const shortDate = new Intl.DateTimeFormat('en-GB',{month:'short',year:'2-digit',timeZone:'UTC'});
+const dayAndMonth = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
 const showDate = day => day ? dayFormat.format(toTime(day)) : '—';
 const showMoney = value => value == null ? '—' : euro.format(value);
 const showPE = value => value == null ? '—' : decimal.format(value) + '×';
+const sourceLabel = label => label.replaceAll('-Schlusskurse', ' closing prices')
+  .replace('EZB · USD je Euro', 'ECB · USD per euro')
+  .replace('Quartalsergebnisse', 'Quarterly results')
+  .replace('tägliche Fear-&-Greed-Werte', 'Daily Fear & Greed readings')
+  .replace('EUR-Notierung auf Xetra', 'Xetra EUR listing');
 const moodTitle = {'extreme fear':'Extreme Fear',fear:'Fear',neutral:'Neutral',greed:'Greed','extreme greed':'Extreme Greed'};
 const purchaseTools = typeof module!=='undefined' ? require('../client/purchase-trades.js') : window.TreehousePurchases;
 const {ratings,ratedKeys,parseMoney,parseDate,reviewTrades,purchasePerformance,purchaseRanking,purchaseStorageKey}=purchaseTools;
@@ -80,11 +85,11 @@ async function init() {
       const response=await fetch('/api/projects/'+project+'/session',{credentials:'same-origin',cache:'no-store'});
       const session=response.ok ? await response.json() : null;
       if (session?.authenticated!==true || session.project!==project) {
-        status('Melde dich im Projekt an, um die Kaufhistorie zu öffnen.');
+        status('Sign in to the project to open the purchase history.');
         return;
       }
     } catch {
-      status('Die Anmeldung konnte nicht geprüft werden.');
+      status('We could not verify your session.');
       return;
     }
   }
@@ -92,7 +97,7 @@ async function init() {
   try {
     market=JSON.parse(get('market-data').textContent);
     input=JSON.parse(get('buy-data').textContent);
-    if (!market?.rows?.length) throw new Error('Für diese Aktie sind noch keine historischen Kursdaten verfügbar.');
+    if (!market?.rows?.length) throw new Error('Historical price data is unavailable for this stock.');
     if (Array.isArray(market.rows[0])) {
       market.rows=market.rows.map(([date,close,fear,mood,fx,eps,reference,fair,knownThrough,referenceCount,referenceStart])=>({date,close,fear,mood,fx,eps,reference,fair,knownThrough,referenceCount,referenceStart}));
     }
@@ -102,7 +107,7 @@ async function init() {
   }
   const ticker=market.ticker || 'AMD';
   if (chartOnly && params.get('ticker') && params.get('ticker')!==ticker) {
-    status('Für diese Aktie sind noch keine historischen Kursdaten verfügbar.');
+    status('Historical price data is unavailable for this stock.');
     return;
   }
   const storageScope=chartOnly ? privateScope ? project : 'open' : 'standalone';
@@ -119,7 +124,7 @@ async function init() {
   const hasPE = market.rows.some(row=>row.reference>0);
   const hasFair = market.rows.some(row=>row.fair>0);
   const exchange=market.exchange || (ticker==='AMD' ? 'Nasdaq' : '');
-  const closeLabel=exchange ? exchange+'-Schlusskurs' : 'Schlusskurs';
+  const closeLabel=exchange ? exchange+' close' : 'Closing price';
   const sentiment = row=>row?.fear==null ? '—' : decimal.format(row.fear)+' · '+(moodTitle[row.mood]||row.mood);
   const values = market.rows.map(row=>({...row,x:toTime(row.date)}));
   const latest = market.rows.at(-1);
@@ -136,24 +141,26 @@ async function init() {
   let bounds = [toTime(market.from),toTime(market.through)], view = bounds;
   let frame = null, drag, suppressBuyClick = false;
   get('market-brand').textContent=exchange ? ticker+' · '+exchange : ticker;
-  get('page-title').textContent='Timing deiner '+ticker+'-Käufe';
-  get('chart-title').textContent=ticker+' in Euro';
+  get('page-title').textContent=ticker+' purchase timing';
+  get('chart-title').textContent=ticker+' in EUR';
   layers.price.textContent=ticker;
   layers.price.title=closeLabel+' in EUR';
-  layers.pe.textContent='Hist. KGV';
-  get('import-title').textContent=ticker+'-Kauf hinzufügen';
+  layers.pe.textContent='Hist. P/E';
+  get('import-title').textContent=ticker+' · Add purchase';
   get('import-split-note').hidden=!market.splits?.length;
   get('import-bulk').hidden=chartOnly;
   for (const [layer,available] of [[layers.pe,hasPE],[layers.fair,hasFair],[layers.fear,market.rows.some(row=>Number.isFinite(row.fear))]]) {
     layer.disabled=!available;
-    if (!available) layer.title='Keine Daten für '+layer.textContent+' verfügbar.';
+    if (!available) layer.title=layer.textContent+' data is unavailable.';
   }
   if (market.sources?.[0]) {
     const source=get('price-source');
-    [source.title,source.href]=market.sources[0];
+    const [label, url] = market.sources[0];
+    source.title=sourceLabel(label);
+    source.href=url;
     source.hidden=false;
   }
-  get('coverage').textContent='Schlusskurse bis '+showDate(market.through);
+  get('coverage').textContent='Closing prices through '+showDate(market.through);
   renderMethod();
 
   const buyGuides = {
@@ -212,7 +219,7 @@ async function init() {
     zoomIn.disabled=max-min<=MIN_CHART_SPAN+1;
     zoomOut.disabled=max-min>=bounds[1]-bounds[0]-1;
     if (!window.Chart) {
-      get('load-error').textContent='Der Kurschart ist gerade nicht verfügbar. Die Timing-Übersicht enthält alle Käufe.';
+      get('load-error').textContent='The price chart is unavailable. You can still see all purchases in Purchase timing.';
       get('load-error').hidden=false;
       return;
     }
@@ -226,7 +233,7 @@ async function init() {
     });
     const data={datasets:[
       line('close',ticker+' · '+closeLabel,color('--price'),'price',!price),
-      line('reference','Hist. KGV',color('--hist-pe') || '#c39057','valuation',!pe),
+      line('reference','Hist. P/E',color('--hist-pe') || '#c39057','valuation',!pe),
       line('fair','Fair Value',color('--fair'),'price',!fair,[5,3]),
       line('fear','Fear & Greed',color('--fear'),'sentiment',!fear),
       {id:'buys',type:'scatter',label:'BUY',hidden:!layerOn('buys'),yAxisID:'price',data:trades.filter(trade=>trade.chartPrice>0).map(trade=>({...trade,x:toTime(trade.date),y:trade.chartPrice})).filter(trade=>trade.x>=min && trade.x<=max),order:0,
@@ -302,23 +309,23 @@ async function init() {
     for (const key of ratedKeys) get(key+'-count').textContent=whole.format(groups[key].count);
     const missing=groups.missing.count;
     const note=get('rank-note');
-    note.textContent=whole.format(missing)+(missing===1 ? ' Kauf ohne Bewertung' : ' Käufe ohne Bewertung');
+    note.textContent=whole.format(missing)+(missing===1 ? ' unrated purchase' : ' unrated purchases');
     note.hidden=!missing || chartOnly;
     const overview=get('buy-overview');
     overview.replaceChildren();
     if (trades.length===0) {
-      overview.append(node('p','Käufe einfügen, um die Kaufhistorie zu sehen.','copy'));
+      overview.append(node('p','Add shares to see the purchase history.','copy'));
       return;
     }
-    overview.append(node('p',whole.format(trades.length)+' Käufe · '+showMoney(total)+' investiert','copy'));
-    if (!hasFair) overview.append(node('p','Die historische KGV-Reihe für automatische Bewertungen fehlt.','copy'));
+    overview.append(node('p',whole.format(trades.length)+(trades.length === 1 ? ' purchase · ' : ' purchases · ')+showMoney(total)+' invested','copy'));
+    if (!hasFair) overview.append(node('p','Historical P/E data for automatic ratings is unavailable.','copy'));
     for (const key of missing ? [...ratedKeys,'missing'] : ratedKeys) {
       const {count,volume}=groups[key];
       const row=node('section',undefined,'summary-row'), heading=node('h4'), metrics=node('dl');
       heading.append(node('span',ratings[key].label,'pill '+key));
       metrics.append(
-        node('dt','Käufe'),node('dd',whole.format(count)+' · '+share(count,trades.length)),
-        node('dt','Investiert'),node('dd',showMoney(volume)+' · '+share(volume,total))
+        node('dt','Purchases'),node('dd',whole.format(count)+' · '+share(count,trades.length)),
+        node('dt','Invested'),node('dd',showMoney(volume)+' · '+share(volume,total))
       );
       row.append(heading,metrics);overview.append(row);
     }
@@ -328,7 +335,7 @@ async function init() {
     const trade = trades.find(item=>item.id===activeId);
     const badge = get('rating'), metrics=get('buy-metrics'), performance=get('buy-performance');
     badge.hidden=!trade;
-    get('detail-title').textContent=trade ? 'Kaufdetails' : 'Kaufübersicht';
+    get('detail-title').textContent=trade ? 'Purchase details' : 'Purchase overview';
     get('buy-detail').hidden=!trade;
     get('buy-overview').hidden=Boolean(trade);
     if (!trade) return;
@@ -336,22 +343,22 @@ async function init() {
     performance.replaceChildren();
     badge.className='pill '+trade.key;
     badge.textContent=ratings[trade.key].label;
-    badge.setAttribute('aria-label',ratings[trade.key].label+' · Ranking ändern');
-    get('buy-description').textContent=whole.format(trade.shares)+' Stück zu '+showMoney(trade.price);
+    badge.setAttribute('aria-label',ratings[trade.key].label+' · Edit rating');
+    get('buy-description').textContent=whole.format(trade.shares)+' shares at '+showMoney(trade.price);
     const row=trade.day;
     const fields=[['Fear & Greed',sentiment(row)]];
     if (hasFair) fields.push(
-      ['KGV beim Kauf',showPE(trade.pe)],['Hist. KGV',showPE(row?.reference)],
-      ['Abstand zur Referenz',trade.gap===null?'—':percent.format(trade.gap)]
+      ['P/E at purchase',showPE(trade.pe)],['Hist. P/E',showPE(row?.reference)],
+      ['Difference from reference',trade.gap===null?'—':percent.format(trade.gap)]
     );
     for (const [label,value] of fields) metrics.append(node('dt',label),node('dd',value));
     const {growth,cagr}=purchasePerformance(trade,latest);
     const showReturn=value=>value===null ? '—' : percent.format(value);
     performance.append(
-      node('dt','CAGR seit Kauf'),node('dd',showReturn(cagr)),
-      node('dt','Growth seit Kauf'),node('dd',showReturn(growth))
+      node('dt','CAGR since purchase'),node('dd',showReturn(cagr)),
+      node('dt','Growth since purchase'),node('dd',showReturn(growth))
     );
-    get('performance-date').textContent=trade.chartPrice===null ? 'Kauf vor Beginn der Kurshistorie.' : closeLabel+' vom '+showDate(latest.date)+' in EUR';
+    get('performance-date').textContent=trade.chartPrice===null ? 'Purchase predates the available price history.' : closeLabel+' on '+showDate(latest.date)+' in EUR';
     const manualNote=get('manual-note');
     manualNote.replaceChildren();
     manualNote.hidden=!trade.manual;
@@ -389,7 +396,7 @@ async function init() {
     const dropdown=get('buy-select');dropdown.disabled=!trades.length;
     const duplicates=new Map();
     for (const trade of trades) duplicates.set(trade.date,(duplicates.get(trade.date)||0)+1);
-    dropdown.replaceChildren(new Option('Alle Käufe',''),...trades.slice().reverse().map(trade=>{
+    dropdown.replaceChildren(new Option('All purchases',''),...trades.slice().reverse().map(trade=>{
       const label=showDate(trade.date)+(duplicates.get(trade.date)>1?' · '+showMoney(trade.amount):'');
       const option=node('option',label);option.value=trade.id;return option;
     }));
@@ -419,20 +426,20 @@ async function init() {
   function renderMethod() {
     const block=get('method'), links=node('ul');
     block.append(
-      node('p','BUY zeigt den gemeldeten Ausführungspreis in EUR. Die Blasenfläche entspricht dem Kaufbetrag. Zwei Ausführungen am selben Tag bleiben getrennt. Der Durchschnittspreis basiert auf dem gemeldeten Kaufbetrag und der Stückzahl.'),
-      node('p',market.currency==='EUR' ? closeLabel+' in EUR.' : closeLabel+' in EUR zum jüngsten verfügbaren EZB-Referenzkurs des jeweiligen Handelstags.'),
-      node('p','CNN Fear & Greed liefert Tageswerte zur US-Marktstimmung.'),
-      node('p','Growth seit Kauf vergleicht den letzten verfügbaren EUR-Schlusskurs mit dem Ausführungspreis. Die CAGR rechnet dieses Kurswachstum auf ein Jahr um. Dividenden und Gebühren fließen dabei nicht ein.')
+      node('p','Each BUY marker shows the reported execution price in EUR. Its area reflects the purchase amount. Same-day trades appear separately. The average price uses the reported purchase amounts and share counts.'),
+      node('p',market.currency==='EUR' ? closeLabel+' in EUR.' : closeLabel+' in EUR using the latest available ECB exchange rate for that trading day.'),
+      node('p','CNN Fear & Greed tracks daily US market sentiment.'),
+      node('p','Growth since purchase compares the latest available closing price in EUR with the execution price. CAGR annualises that price growth. Both exclude dividends and fees.')
     );
-    if (market.splits?.length) block.append(node('p','Chart und Performance rechnen veröffentlichte Aktiensplits um. Die angezeigten Stückzahlen und Kaufbeträge stammen aus deiner Liste.'));
+    if (market.splits?.length) block.append(node('p','The chart and performance figures adjust for published stock splits. The displayed share counts and purchase amounts come from your list.'));
     if (hasFair) block.append(
-      node('p','KGV beim Kauf = Euro-Ausführungspreis × USD je Euro ÷ Summe der letzten vier bereits am Vortag veröffentlichten verwässerten GAAP-Quartals-EPS. Die historische Referenz ist der Median früherer positiver Tages-KGVs aus höchstens fünf Jahren, mindestens 252 Beobachtungen. Die Fair-Value-Linie ist das damals bekannte TTM-EPS × dieser Median, umgerechnet in EUR. Zeiträume mit negativem EPS bleiben offen.'),
-      node('p','Käufe unter der Fair-Value-Linie zählen als Perfect, Käufe auf der Linie als Good und Käufe über der Linie als Not cool. Tage ohne Referenzkurs bleiben ohne Bewertung.')
+      node('p','P/E at purchase divides the execution price, converted from EUR to USD, by the sum of the four latest quarterly diluted GAAP EPS figures published by the previous day. The historical reference is the median of previous positive daily P/E ratios over up to five years, with at least 252 observations. Fair Value multiplies the trailing EPS known at the time by that median and converts the result to EUR. Periods with negative EPS are omitted.'),
+      node('p','Purchases below Fair Value are Perfect, purchases at Fair Value are Good, and purchases above Fair Value are Not cool. Purchases without a reference price are unrated.')
     );
-    if (ticker==='AMD') block.append(node('p','AMDs einmaliger Steuervorteil 2020 und die Abschreibungen nach der Xilinx-Übernahme können historische GAAP-Multiples verzerren.'));
-    const sources = [...market.sources,...(market.splits||[]).map(split=>['Aktiensplit · '+showDate(split.date),split.sourceUrl])];
+    if (ticker==='AMD') block.append(node('p','AMD’s one-time tax benefit in 2020 and amortisation following its Xilinx acquisition can distort historical GAAP multiples.'));
+    const sources = [...market.sources,...(market.splits||[]).map(split=>['Stock split · '+showDate(split.date),split.sourceUrl])];
     for (const [label,url] of sources) {
-      const li=node('li'), a=node('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';li.append(a);links.append(li);
+      const li=node('li'), a=node('a',sourceLabel(label));a.href=url;a.target='_blank';a.rel='noopener noreferrer';li.append(a);links.append(li);
     }
     block.append(links);
   }
@@ -468,7 +475,7 @@ async function init() {
   expand.addEventListener('click',()=>{
     const expanded=get('chart-view').classList.toggle('chart-expanded');
     expand.setAttribute('aria-pressed',String(expanded));
-    expand.textContent=expanded ? 'Chart verkleinern' : 'Chart vergrößern';
+    expand.textContent=expanded ? 'Reduce chart' : 'Expand chart';
     chart?.resize();
   });
   canvas.addEventListener('wheel',event=>{
@@ -564,7 +571,6 @@ async function init() {
     importError.hidden=true;
     for (const field of tradeFields) field.removeAttribute('aria-invalid');
     get('import-dialog').showModal();
-    dateField.focus();
   });
   get('cancel-import').addEventListener('click',()=>get('import-dialog').close());
   form.addEventListener('submit',event=>{
@@ -573,11 +579,11 @@ async function init() {
       if (!chartOnly && bulk.open) {
         loadTrades(get('import-text').value);
       } else {
-        const date=parseDate(dateField.value), shares=sharesField.valueAsNumber, price=priceField.valueAsNumber;
+        const date=parseDate(dateField.value.trim()), shares=sharesField.valueAsNumber, price=priceField.valueAsNumber;
         const fields=[
-          [dateField,Boolean(date),'Bitte ein gültiges Kaufdatum eingeben.'],
-          [sharesField,isPositive(shares),'Bitte eine Stückzahl größer als null eingeben.'],
-          [priceField,isPositive(price),'Bitte einen Kaufpreis größer als null eingeben.']
+          [dateField,Boolean(date),'Enter a valid purchase date.'],
+          [sharesField,isPositive(shares),'Enter a share count greater than zero.'],
+          [priceField,isPositive(price),'Enter a price greater than zero.']
         ];
         for (const [field,valid,message] of fields) {
           if (valid) continue;
@@ -586,7 +592,7 @@ async function init() {
           throw new Error(message);
         }
         const amount=price*shares;
-        if (!isPositive(amount)) throw new Error('Bitte Kaufpreis und Stückzahl prüfen.');
+        if (!isPositive(amount)) throw new Error('Check the price and share count.');
         const latestInput=chartOnly ? readStored('buys') ?? input : input;
         const row=[ungrouped.format(price),ungrouped.format(shares),ungrouped.format(amount),date].join(';');
         loadTrades([latestInput.trim(),row].filter(Boolean).join('\n'));

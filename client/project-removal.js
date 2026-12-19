@@ -52,7 +52,7 @@
       reset(); restoreFocus(job, removed !== false);
     } catch (_) {
       if (!isCurrent(job)) { if (pending === job) reset(); return; }
-      status = 'error'; error.textContent = 'Entfernen gerade nicht möglich. Bitte erneut versuchen.'; error.hidden = false;
+      status = 'error'; error.textContent = 'Could not remove this stock. Please try again.'; error.hidden = false;
     } finally {
       if (isCurrent(job)) { $('project-removal-yes').disabled = false; $('project-removal-no').disabled = false; }
     }
@@ -84,7 +84,7 @@
   }
   function init(options) {
     if (initialized) return api;
-    if (!options || typeof options.onRemove !== 'function' || typeof options.getContext !== 'function') throw new Error('Entfernen ist nicht eingerichtet.');
+    if (!options || typeof options.onRemove !== 'function' || typeof options.getContext !== 'function') throw new Error('Stock removal is not configured.');
     config = options; buildDialog(); initialized = true; return api;
   }
   const api = Object.freeze({ init, open, reset, get status() { return status; } });

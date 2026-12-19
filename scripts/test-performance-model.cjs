@@ -78,8 +78,10 @@ const expected=[{date:'2024-05-28',shares:8,price:64.38,amount:515.04}];
 assert.deepEqual(purchases.parseImportRows(prose).map(r=>({...r,amount:Number(r.amount.toFixed(2))})),expected);
 assert.deepEqual(purchases.parseImportRows(markdown),expected);
 assert.deepEqual(purchases.parseImportRows('28.05.2024;8;64,38;515,04'),expected);
-assert.throws(()=>purchases.parseImportRows('Kauf am 30.02.2024; 5; 23,10'),/Zeile 1/);
-assert.throws(()=>purchases.parseImportRows('28.05.2024 8 64,38 515,04'),/Zeile 1/);
+assert.deepEqual(purchases.parseImportRows('2026-01-12: 10 shares at €123.45'),[{date:'2026-01-12',shares:10,price:123.45,amount:1234.5}]);
+assert.deepEqual(purchases.parseImportRows('2026-01-12;1,234;€1,234.50;€1,523.37'),[{date:'2026-01-12',shares:1.234,price:1234.5,amount:1523.37}]);
+assert.throws(()=>purchases.parseImportRows('Kauf am 30.02.2024; 5; 23,10'),/Row 1/);
+assert.throws(()=>purchases.parseImportRows('28.05.2024 8 64,38 515,04'),/Row 1/);
 const fiveYears=['2019-12-05','2021-12-03','2023-12-05','2024-12-05'].map((date,index)=>({date,value:100+index,spent:0}));
 assert.equal(model.performanceWindow(fiveYears,'3y',true)[0].date,'2021-12-03');
 assert.equal(model.performanceWindow(fiveYears,'5y',true)[0].date,'2019-12-05');
@@ -203,7 +205,7 @@ assert.equal(eurMarket.period(total,'EUR',historyFx),total);
 assert.equal(eurMarket.period(total,'SGD',historyFx).value,null);
 assert.equal(eurMarket.historyInEuro({currency:'USD',periods:{ytd:total}},historyFx).currency,'EUR');
 
-assert.deepEqual(model.periods.slice(-4),[['1y','1J'],['3y','3J'],['5y','5J'],['max','MAX']]);
+assert.deepEqual(model.periods.slice(-4),[['1y','1Y'],['3y','3Y'],['5y','5Y'],['max','MAX']]);
 const cards=[
   {id:'a',positionValue:100,growth:-.1,cagr:.05},
   {id:'b',positionValue:250,growth:null,cagr:-.1},

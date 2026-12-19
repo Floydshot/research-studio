@@ -27,7 +27,7 @@ SEC_INDEX = 'https://www.sec.gov/files/company_tickers_exchange.json'
 AGENT = 'Research Studio 140447217+Floydshot@users.noreply.github.com'
 COMMON = re.compile(r'^[A-Z][A-Z0-9-]{0,9}$')
 REVENUE = ('RevenueFromContractWithCustomerExcludingAssessedTax', 'Revenues', 'SalesRevenueNet')
-PRICE_REFERENCE = 'Median der letzten bis zu fünf Geschäftsjahresenden mit belegten US-GAAP-Zahlen und USD-Schlusskursen.'
+PRICE_REFERENCE = 'Median of up to five recent fiscal year-ends with verified U.S. GAAP figures and USD closing prices.'
 
 
 class EvidenceMissing(ValueError):
@@ -163,7 +163,7 @@ def resolve_listing(job):
         if listing:
             return dict(listing,source_url=SEC_INDEX)
         if any(listing_matches(job,row) for row in index):
-            raise EvidenceMissing('SEC: Aktiengattung oder Mehrklassenstruktur erfordert eine separate Prüfung.')
+            raise EvidenceMissing('SEC share-class or multi-class structure requires a separate review.')
     except (OSError, KeyError) as error:
         # Keep the fallback in the current job instead of queuing an identical SEC read.
         print(f'SEC-Verzeichnis nicht verfügbar ({type(error).__name__}); prüfe die Börsenliste.',flush=True)
@@ -173,7 +173,7 @@ def resolve_listing(job):
         listing=matches[0]
         if sum(name_key(row['name'])==name_key(listing['name']) for row in directory)==1:
             return listing
-    raise EvidenceMissing('Keine eindeutige US-Stammaktie bei SEC und Börse. Bitte Börsenplatz, ISIN oder Emittentenbericht ergänzen.')
+    raise EvidenceMissing('A unique U.S. common stock listing could not be verified with the SEC and exchange. Please provide the exchange, ISIN or issuer report.')
 
 
 def comparable(samples, today):
@@ -189,19 +189,19 @@ def issuer_observations(listing, closes, today, payouts, *, website=None):
         try:
             issuer=get_json(identity)
             if issuer.get('sic') in {'6798','6799','6722','6726'} or listing['ticker'] not in issuer.get('tickers',[]):
-                raise EvidenceMissing('Fonds, REIT, BDC oder abweichende SEC-Aktiengattung erfordern eine eigene Bewertungsbasis.')
+                raise EvidenceMissing('Funds, REITs, BDCs and different SEC share classes require a separate valuation basis.')
             facts=get_json(facts_url).get('facts',{}).get('us-gaap',{})
             samples=annual_observations(facts,closes,cik,today,payouts,positive_only=False)
             if comparable(samples,today):
-                return samples, facts_url, [listing['source_url'],identity], 'SEC-XBRL und Yahoo-Schlusskurse'
+                return samples, facts_url, [listing['source_url'],identity], 'SEC XBRL and Yahoo closing prices'
         except (OSError, KeyError) as error:
             print(f'{listing["ticker"]}: SEC-Finanzdaten nicht verfügbar ({type(error).__name__}); prüfe Originalberichte.',flush=True)
     rows=issuer_years(listing,today,name_key,website=website)
     samples=market_observations(rows,closes,today,payouts)
     if comparable(samples,today):
-        return samples, samples[-1]['sources'][0], [listing['source_url']], 'Original-10-K und Yahoo-Schlusskurse'
-    fields='mindestens drei Geschäftsjahre mit positivem verwässertem GAAP-EPS, Umsatz und Aktienzahl auf derselben Basis'
-    raise EvidenceMissing(f'Bei SEC und in den geprüften Original-10-K fehlen {fields} oder passende USD-Schlusskurse. Verwertbare Jahre: {len(samples)}.')
+        return samples, samples[-1]['sources'][0], [listing['source_url']], 'Original 10-K filings and Yahoo closing prices'
+    fields='at least three fiscal years of positive diluted GAAP EPS, revenue and share counts on the same basis'
+    raise EvidenceMissing(f'The SEC and reviewed 10-K filings lack {fields} or matching USD closing prices. Usable years: {len(samples)}.')
 
 
 def research(listing):
@@ -211,16 +211,16 @@ def research(listing):
     instrument=yf.Ticker(ticker)
     info=instrument.get_info()
     if (info.get('symbol'),info.get('quoteType'),info.get('currency'),info.get('financialCurrency'),info.get('country')) != (ticker,'EQUITY','USD','USD','United States'):
-        raise EvidenceMissing('Börse und Yahoo stimmen bei Gattung, US-Notierung oder Berichtswährung nicht eindeutig überein.')
+        raise EvidenceMissing('The exchange and Yahoo do not clearly agree on the share class, U.S. listing or reporting currency.')
     industry=info.get('industry') or info.get('sector') or ''
     if re.search(r'(REIT|asset management|investment trust|business development)',industry,re.I):
-        raise EvidenceMissing('Für diese Aktie bitte NAV/Ausschüttungsdeckung oder die passgenaue Branchenbewertung prüfen.')
+        raise EvidenceMissing('Check NAV, distribution coverage or a sector-specific valuation for this stock.')
     history=instrument.history(period='6y',interval='1d',auto_adjust=False,actions=True,timeout=12)
     market=instrument.get_history_metadata()
     if (market.get('symbol'),market.get('currency'))!=(ticker,'USD') or history.empty:
-        raise EvidenceMissing('USD-Schlusskurse für die börsengeprüfte Notierung fehlen bei Yahoo.')
+        raise EvidenceMissing('Yahoo is missing USD closing prices for the exchange-verified listing.')
     if history['Stock Splits'].fillna(0).ne(0).any():
-        raise EvidenceMissing('Historische SEC- und Kursaktienbasis nach Split separat rekonstruieren.')
+        raise EvidenceMissing('Reconstruct the historical SEC and price share basis after the split.')
     closes=sorted((dt.date().isoformat(),float(px)) for dt,px in history['Close'].dropna().items() if math.isfinite(px) and px>0)
     today=datetime.now(timezone.utc).date()
     payouts=[(dt.date().isoformat(),float(cash)) for dt,cash in history['Dividends'].dropna().items() if math.isfinite(cash) and cash>0]
@@ -230,15 +230,15 @@ def research(listing):
     historical_ps=median(row['ps'] for row in samples)
     maximum_pe=round(quantiles([row['pe'] for row in profitable],n=4,method='inclusive')[0],6)
     history_url=f'https://finance.yahoo.com/quote/{ticker}/history/'
-    share_basis=f'{listing["exchange"]} {ticker} · US-Stammaktie · USD'
-    period=f'{samples[0]["fiscal_end"]} bis {samples[-1]["fiscal_end"]}'
-    meta=dict(reference_version=1,provider=provider,source_label='US-GAAP / Kurse',
+    share_basis=f'{listing["exchange"]} {ticker} · U.S. common stock · USD'
+    period=f'{samples[0]["fiscal_end"]} to {samples[-1]["fiscal_end"]}'
+    meta=dict(reference_version=1,provider=provider,source_label='U.S. GAAP / prices',
               source_url=source,history_source_url=history_url,period=period,share_basis=share_basis,currency='USD',
               verified_at=today.isoformat())
     def reference(rows,method,**extra):
         return dict(meta,sample_count=len(rows),observations=rows,method=PRICE_REFERENCE+' '+method) | extra
     if not re.fullmatch(r"[\w &,/().’-]{2,100}",industry):
-        raise EvidenceMissing('Einordnung nach Branche nicht verifiziert.')
+        raise EvidenceMissing('Industry classification could not be verified.')
     name=info.get('shortName') or listing['name']
     if not isinstance(name,str) or len(name)>160 or any(ord(char)<32 or char in '<>' for char in name):
         name=listing['name']
@@ -247,12 +247,12 @@ def research(listing):
              identity_sources=identity_sources,hist_pe=historical_pe,hist_ps=historical_ps,
              hist_div=median(row['div_yield_pct'] for row in samples),
              field_metadata={
-                 'hist_pe':reference(profitable,'Schlusskurs / verwässertes GAAP-Jahres-EPS. Verlustjahre ausgeschlossen.',comparable_to_current=True),
-                 'hist_ps':reference(samples,'Schlusskurs × berichtete Stammaktien / Jahresumsatz; bei Bericht-Fallback verwässerter Jahresdurchschnitt.'),
-                 'hist_div':reference(samples,'Tatsächliche 12M-Barausschüttungen relativ zum Kurs.',source_label='US-Bardividenden'),
+                 'hist_pe':reference(profitable,'Closing price divided by diluted annual GAAP EPS. Loss-making years are excluded.',comparable_to_current=True),
+                 'hist_ps':reference(samples,'Closing price times reported common shares, divided by annual revenue. The issuer filing fallback uses diluted annual average shares.'),
+                 'hist_div':reference(samples,'Actual trailing twelve-month cash distributions relative to the price.',source_label='U.S. cash dividends'),
              },
-             buy_trigger=f'KGV höchstens {maximum_pe:.2f}× und Forward P/E höchstens {historical_pe:.2f}×. Zusätzlich P/S höchstens {historical_ps:.2f}×.',
-             buy_trigger_rationale='Vorschlag für '+name+': Abschlag zum eigenen unteren KGV-Quartil; der Forward-P/E- und KUV-Median aus der eigenen Historie begrenzt das Signal bei hohen Margen oder Gewinnspitzen.',
+             buy_trigger=f'P/E at most {maximum_pe:.2f}× and forward P/E at most {historical_pe:.2f}×. P/S also at most {historical_ps:.2f}×.',
+             buy_trigger_rationale='Proposed rule for '+name+': use the lower quartile of historical P/E as the current P/E ceiling. Historical median P/E and P/S serve as the limits for forward P/E and P/S to help account for high margins or temporary earnings peaks.',
              buy_trigger_sources=list(dict.fromkeys([source,history_url,*[u for row in samples for u in row['sources']]])),
              research_rule=dict(currency='USD',maximum_pe=maximum_pe,maximum_forward_pe=historical_pe,maximum_ps=historical_ps),
              logo_kind='symbol_monogram')
@@ -276,7 +276,7 @@ process.stdout.write(JSON.stringify(Object.fromEntries(items.map(stock=>[stock.t
 
 
 def rating_note(rating):
-    return f'Kaufrating bei Veröffentlichung: {rating["label"]}.'
+    return f'Buy rating at publication: {rating["label"]}.'
 
 
 def state(row, stage, *, ticker=None, detail=''):
@@ -332,7 +332,7 @@ def run():
     try:
         published=get_json(WORKER+'/data.json?_refresh=stock-research')
     except (OSError,ValueError):
-        get_json(API,token=oidc(),body=[retry_state(job,'Der veröffentlichte Katalog war für den Abgleich nicht erreichbar.') for job in jobs])
+        get_json(API,token=oidc(),body=[retry_state(job,'The published catalog was unavailable for verification.') for job in jobs])
         return False
     live={stock['ticker']:stock for stock in stocks(published)}
     live_ratings=buy_ratings([stock for stock in live.values() if stock.get('research_rule')],published.get('refresh_batch'))
@@ -352,9 +352,9 @@ def run():
             if ticker in live:
                 rating=live_ratings.get(ticker)
                 if job['stage']=='prepared' and (not active_security(live[ticker]) or not rating):
-                    raise EvidenceMissing('Schon im Live-Feed; ein frisches Kaufrating steht noch aus.')
+                    raise EvidenceMissing('Already in the live feed. An up-to-date buy rating is still pending.')
                 status='live' if job['stage']=='prepared' else 'in_catalog'
-                detail='Im ausgelieferten Katalog geprüft.'
+                detail='Verified in the published catalog.'
                 if rating:
                     detail+=' '+rating_note(rating)
                 updates.append(state(job,status,ticker=ticker,detail=detail))
@@ -365,10 +365,10 @@ def run():
         except EvidenceMissing as error:
             updates.append(retry_state(job,str(error)))
         except HTTPError as error:
-            provider=urlsplit(error.url).hostname or 'Datenquelle'
-            updates.append(retry_state(job,f'{provider} lieferte HTTP {error.code}.'))
+            provider=urlsplit(error.url).hostname or 'Data source'
+            updates.append(retry_state(job,f'{provider} returned HTTP {error.code}.'))
         except (OSError,ValueError,TypeError,KeyError) as error:
-            updates.append(retry_state(job,f'Börsen- oder Fundamentaldaten konnten nicht gelesen werden ({type(error).__name__}).'))
+            updates.append(retry_state(job,f'Exchange or fundamental data could not be loaded ({type(error).__name__}).'))
 
     available={}
     blocked={}
@@ -379,13 +379,13 @@ def run():
             updates.append(retry_state(job,blocked[ticker],ticker=ticker))
         elif ticker in available:
             updates.append(state(job,'prepared',ticker=ticker,
-                                 detail='Daten bereit; Veröffentlichung wird geprüft. '+rating_note(available[ticker])))
+                                 detail='Data is ready. Publication is being verified. '+rating_note(available[ticker])))
         elif ticker in by_ticker:
             rating=buy_ratings([by_ticker[ticker]],data.get('refresh_batch')).get(ticker)
             if rating and active_security(by_ticker[ticker]):
-                updates.append(state(job,'prepared',ticker=ticker,detail='Veröffentlichung wird erneut geprüft. '+rating_note(rating)))
+                updates.append(state(job,'prepared',ticker=ticker,detail='Publication is being checked again. '+rating_note(rating)))
             else:
-                updates.append(retry_state(job,'Kaufrating der vorbereiteten Daten ist nicht mehr aktuell.',ticker=ticker))
+                updates.append(retry_state(job,'The buy rating is no longer up to date.',ticker=ticker))
     get_json(API,token=oidc(),body=updates)
     return any(row['stage']=='prepared' for row in updates)
 
@@ -427,7 +427,7 @@ def stage_references(data, catalog, references):
             rating=ratings.get(ticker)
             if not active_security(item) or not item.get('simulation_ready') or not rating:
                 fields=item.get('refresh',{}).get('missing_fields',[])
-                blocked[ticker]='Noch zu prüfen: '+(', '.join(fields) or 'aktuelle, vergleichbare Eingaben für das Kaufrating.')
+                blocked[ticker]='Still to verify: '+(', '.join(fields) or 'current, comparable inputs for the buy rating.')
                 continue
             accepted[ticker]=rating
             item['initial_research_rating']=rating
@@ -454,7 +454,7 @@ def confirm():
     expected={row['ticker'] for row in rows}
     live={stock['ticker']:stock for stock in stocks(payload) if stock['ticker'] in expected and active_security(stock)}
     ratings=buy_ratings(list(live.values()),payload.get('refresh_batch'))
-    done=[dict(row,stage='live',detail='Bestätigt im ausgelieferten Katalog. '+rating_note(ratings[row['ticker']]))
+    done=[dict(row,stage='live',detail='Confirmed in the published catalog. '+rating_note(ratings[row['ticker']]))
           for row in rows if ratings.get(row['ticker'])]
     if done:
         get_json(API,token=oidc(),body=done)

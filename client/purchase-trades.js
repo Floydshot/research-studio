@@ -7,7 +7,7 @@ const ratings = {
   perfect: {label:'Perfect',rank:0,color:'#168060',fill:'#b9e5d4'},
   good: {label:'Good',rank:1,color:'#9b740d',fill:'#fcf0c7'},
   'not-cool': {label:'Not cool',rank:2,color:'#a93445',fill:'#f2bfc7'},
-  missing: {label:'Daten fehlen',rank:3,color:'#657080',fill:'#e5e9ef'},
+  missing: {label:'Data unavailable',rank:3,color:'#657080',fill:'#e5e9ef'},
 };
 const ratedKeys = ['perfect','good','not-cool'];
 
@@ -31,13 +31,13 @@ function parseTrades(source) {
   const headers = ['price','amount','value','date'];
   if (tokens.slice(0,4).every((token,index)=>token.toLowerCase()===headers[index])
       || /^preis$/i.test(tokens[0]) && /datum/i.test(tokens[3])) tokens.splice(0,4);
-  if (tokens.length%4) throw new Error('Jeder Kauf braucht Preis, Stückzahl, Betrag und Datum.');
+  if (tokens.length%4) throw new Error('Every purchase needs a price, share count, total amount, and date.');
   const trades = [];
   for (let i=0;i<tokens.length;i+=4) {
     const [price,shares,amount] = tokens.slice(i,i+3).map(parseMoney);
     const date = parseDate(tokens[i+3]);
     if (date === null || ![price,shares,amount].every(value=>Number.isFinite(value)&&value>0)) {
-      throw new Error('Bitte Preis, Stückzahl, Kaufbetrag und Datum im Eintrag '+(i/4+1)+' prüfen.');
+      throw new Error('Check the price, share count, total amount, and date in purchase '+(i/4+1)+'.');
     }
     trades.push({id:i/4+1,date,price,shares,amount});
   }
@@ -53,7 +53,12 @@ function parseImportRows(text) {
   const lines=text.split(/\r?\n/);
   const rows=[];
   let columns;
-  const euroValue=cell=>parseMoney((cell ?? '').replace(/\bEUR\b/gi,''));
+  const euroValue=cell=>{
+    const clean=(cell ?? '').replace(/\bEUR\b|[\s€]/gi,'');
+    // Keep a single comma without a decimal point compatible with older imports.
+    return /^\d{1,3}(?:,\d{3})+(?:\.\d+)$|^\d{1,3}(?:,\d{3}){2,}$/.test(clean)
+      ? Number(clean.replaceAll(',','')) : parseMoney(clean);
+  };
   const headerName=cell=>cell.toLowerCase().replace(/[^a-zäöü]/g,'');
   const mapColumns=cells=>{
     const names=cells.map(headerName);
@@ -67,11 +72,11 @@ function parseImportRows(text) {
     const line=raw.trim();
     if(!line || /^[|:\s-]+$/.test(line)) continue;
     if(/[$£¥]|\b(?:USD|GBP|CHF|JPY|CAD|AUD)\b/i.test(line))
-      throw new Error('Zeile '+(index+1)+': Bitte den Kaufpreis in Euro angeben.');
+      throw new Error('Row '+(index+1)+': Enter the purchase price in euros.');
     const cells=line.replace(/^\||\|$/g,'').split(/[;\t|]/).map(cell=>cell.trim().replace(/^"|"$/g,''));
     const header=mapColumns(cells);
     if(header) {columns=header;continue;}
-    const fail=()=>new Error('Zeile '+(index+1)+': Bitte Datum, Stückzahl und Preis pro Aktie eindeutig angeben.');
+    const fail=()=>new Error('Row '+(index+1)+': Specify the date, share count, and price per share.');
     const dates=[...line.matchAll(importDate)];
     if(dates.length!==1) throw fail();
     const date=parseDate(dates[0][0]);
@@ -92,17 +97,17 @@ function parseImportRows(text) {
         body.match(new RegExp('('+importNumber+')\\s*'+after,'i')) ??
         body.match(new RegExp(before+'\\s*[:=]?\\s*(?:€\\s*)?('+importNumber+')','i'))
       )?.[1];
-      shares=parseMoney(extract(importQuantity,importQuantity) ?? '');
-      price=parseMoney(extract('(?:'+importPrice+'|zu(?:\\s+je)?|je|à|@)', '(?:€|EUR)?\\s*(?:pro\\s+(?:Aktie|Stück)|je\\s+Aktie|per\\s+share)') ?? '');
+      shares=euroValue(extract(importQuantity,importQuantity));
+      price=euroValue(extract('(?:'+importPrice+'|zu(?:\\s+je)?|je|à|@|\\bat\\b)', '(?:€|EUR)?\\s*(?:pro\\s+(?:Aktie|Stück)|je\\s+Aktie|per\\s+share)'));
       if(!Number.isFinite(shares) && !Number.isFinite(price) && line.startsWith(dates[0][0])) {
         const bare=body.trim().match(new RegExp('^('+importNumber+')\\s+('+importNumber+')(?:\\s*(?:€|EUR))?$','i'));
-        if(bare) [shares,price]=bare.slice(1).map(parseMoney);
+        if(bare) [shares,price]=bare.slice(1).map(euroValue);
       }
     }
     if(!date || ![shares,price,amount??price*shares].every(value=>Number.isFinite(value)&&value>0)) throw fail();
     rows.push({date,shares,price,amount:amount??price*shares});
   }
-  if(!rows.length) throw new Error('Bitte mindestens einen Kauf einfügen.');
+  if(!rows.length) throw new Error('Enter at least one purchase.');
   return rows;
 }
 
@@ -169,7 +174,7 @@ function purchaseStorageKey(project,ticker,key,depot='tech') {
 function addHoldingShares(settings,ticker,added,initial=0) {
   settings.shares ||= {};
   const shares=(settings.shares[ticker] ?? initial)+added;
-  if(!Number.isFinite(shares) || shares<=0 || shares>1e9) throw new RangeError('Bitte Anzahl Shares anpassen.');
+  if(!Number.isFinite(shares) || shares<=0 || shares>1e9) throw new RangeError('Enter a valid share count.');
   settings.shares[ticker]=shares;
   delete settings.excluded?.[ticker];
   delete settings.removed?.[ticker];

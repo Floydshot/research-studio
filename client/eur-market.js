@@ -51,7 +51,7 @@
     const start=lookup(currency,input.start), end=lookup(currency,input.end);
     const days=(date(input.end)-date(input.start))/dayMs;
     if (!start || !end || !(days>0)) return {
-      ...input,value:null,reason:'Für diesen Zeitraum fehlen bestätigte EZB-Wechselkurse.'
+      ...input,value:null,reason:'Verified ECB exchange rates are unavailable for this period.'
     };
     // Reinvested distributions are converted at the same rate as the shares
     // bought with them. Only the two FX endpoints change the wealth factor.

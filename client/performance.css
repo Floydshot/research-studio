@@ -301,6 +301,7 @@ button.performance-rating { border: 0; cursor: pointer; }
   margin: 12px 0 13px;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
+  flex-wrap: wrap;
 }
 #performance-buy-figures span { white-space: nowrap; }
 #performance-buy-context {
@@ -593,10 +594,11 @@ button.performance-rating { border: 0; cursor: pointer; }
 #performance-entry-save:hover { border-color: var(--text); }
 #performance-entry-save:disabled { opacity: .5; cursor: default; }
 
-#performance-entry-form { display: grid; gap: 12px; }
-#performance-entry-form > .metric-switch { justify-self: start; }
+#performance-entry-form { display: grid; gap: 12px; container: trade-entry / inline-size; }
+#performance-entry-form > .metric-switch { justify-self: start; flex-wrap: wrap; max-width: 100%; }
 #performance-entry-title { margin: 0 0 14px; font-size: 16px; }
-#performance-entry-single { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+#performance-entry-single { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: start; gap: 8px; }
+.purchase-entry-fields > .inline-calendar { grid-row: 2; }
 #performance-entry-form label { display: grid; gap: 4px; font-size: 12px; min-width: 0; }
 #performance-entry-form label.performance-entry-split {
   display: flex;
@@ -612,6 +614,7 @@ button.performance-rating { border: 0; cursor: pointer; }
   background: var(--surface-2);
   color: var(--text);
 }
+#performance-entry-form input[data-inline-calendar] { padding-inline-end: 40px; }
 #performance-entry-preview:empty { display: none; }
 #performance-entry-preview { font-size: 12px; }
 #performance-entry-preview ul { max-height: 160px; overflow: auto; margin: 6px 0 0; padding-inline-start: 18px; }
@@ -705,6 +708,12 @@ button.performance-rating { border: 0; cursor: pointer; }
   }
 }
 
-@media (max-width: 400px) {
-  #performance-entry-single { grid-template-columns: 1fr; }
+@container trade-entry (max-width: 375px) {
+  #performance-entry-single { grid-template-columns: minmax(0, 1fr); }
+  .purchase-entry-fields > .inline-calendar { grid-row: auto; }
+}
+
+@media (max-width: 435px) {
+  #performance-entry-single { grid-template-columns: minmax(0, 1fr); }
+  .purchase-entry-fields > .inline-calendar { grid-row: auto; }
 }

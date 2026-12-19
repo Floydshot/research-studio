@@ -196,6 +196,90 @@ main:has(> #app[hidden]) .page-heading > :is(.tabs, .custom-depot-tabs) { displa
   white-space: nowrap;
 }
 
+dialog[open] {
+  box-sizing: border-box;
+  max-inline-size: calc(100% - 24px);
+  max-block-size: calc(100vh - 24px);
+  max-block-size: calc(100dvh - 24px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+
+dialog :is(form, fieldset, label, input, select, textarea) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+dialog :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea):focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: -1px;
+}
+
+dialog :is(.project-login-actions, .future-import-actions, .performance-buy-actions, .landing-login-actions) {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 700px), (pointer: coarse) {
+  dialog :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
+    font-size: 16px;
+  }
+}
+
+.inline-date-field { min-width: 0; font-size: 12px; }
+.inline-date-input { position: relative; margin-block-start: 4px; }
+.inline-date-input input[data-inline-calendar] { display: block; padding-inline-end: 40px; }
+.inline-date-toggle {
+  position: absolute;
+  inset: 1px 1px 1px auto;
+  width: 38px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+}
+.inline-calendar {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 5px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-2, var(--surface));
+  font-size: 12px;
+}
+.inline-calendar[hidden] { display: none; }
+.inline-calendar-heading, .inline-calendar-grid {
+  display: grid;
+  gap: 2px;
+  align-items: center;
+  text-align: center;
+}
+.inline-calendar-heading { grid-template-columns: 35px minmax(0, 1fr) 35px; }
+.inline-calendar-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.inline-calendar button {
+  padding: 0;
+  min-height: 34px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.inline-calendar-heading button { font-size: 20px; }
+.inline-calendar button[aria-current="date"] { border-color: var(--line); }
+.inline-calendar button[aria-pressed="true"] { background: var(--text); color: var(--surface); }
+.inline-calendar button:focus-visible, .inline-date-toggle:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .inline-calendar button:hover, .inline-date-toggle:hover { border-color: var(--line); }
+}
+
 dialog > .popup-close,
 #landing-projects > .popup-close {
   position: absolute;

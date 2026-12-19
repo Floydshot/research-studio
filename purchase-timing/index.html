@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>Treehouse Capital</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='51' text-anchor='middle' font-size='52'%3E%F0%9F%8C%B3%3C/text%3E%3C/svg%3E">
 <style>
@@ -35,7 +35,8 @@
   dialog{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;max-width:min(620px,96vw);width:100%;padding:20px;box-shadow:var(--shadow)}dialog::backdrop{background:#19314988}dialog h2{margin:0 0 8px}dialog p{margin:6px 0;color:var(--muted);font-size:13px}textarea{width:100%;min-height:180px;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:7px;resize:vertical;background:var(--surface);font:12px ui-monospace,monospace}.dialog-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
   #rating-dialog{max-width:min(420px,96vw)}#rating-dialog label{display:block;color:var(--muted);font-size:12px;margin-top:12px}#rating-dialog textarea{display:block;min-height:70px;margin:5px 0 14px;font:inherit}#rating-dialog select{display:block;margin-top:5px;border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:6px 12px}
   #import-dialog{max-width:min(460px,calc(100% - 24px))}
-  .trade-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 16px}
+  .trade-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:10px;margin:14px 0 16px}
+  .trade-fields > .inline-calendar{grid-row:2}
   .trade-fields label{display:grid;gap:4px;min-width:0;color:var(--muted);font-size:12px}
   .trade-fields input{width:100%;min-width:0;min-height:35px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text)}
   .trade-fields input[aria-invalid=true]{border-color:#b54b56}
@@ -50,55 +51,55 @@
   .chart-only .tools .chart-close{display:inline-grid;width:28px;height:28px;place-items:center;padding:0;font-size:19px;line-height:1}
   .chart-only.chart-unavailable :is(.chart-layout,.tools > :not(#chart-close)){display:none}
   @media(max-width:900px){.shell{padding-inline:19px}.chart-layout{grid-template-columns:1fr}.detail{border-left:0;border-top:1px solid var(--line)}.detail select{max-width:330px}.plot{height:340px}}
-  @media(max-width:520px){.shell{padding-inline:11px}.heading{align-items:flex-start;flex-direction:column;padding-top:20px}.stats,.ranking{gap:6px}.stat,.rank-card{padding:8px}.panel-heading,.detail{padding:13px}.plot-wrap{padding:9px 7px}.plot{height:300px}.trade-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.trade-fields label:first-child{grid-column:1/-1}.trade-fields input{font-size:16px}}
+  @media(max-width:520px){.shell{padding-inline:11px}.heading{align-items:flex-start;flex-direction:column;padding-top:20px}.stats,.ranking{gap:6px}.stat,.rank-card{padding:8px}.panel-heading,.detail{padding:13px}.plot-wrap{padding:9px 7px}.plot{height:300px}.trade-fields{grid-template-columns:minmax(0,1fr)}.trade-fields > .inline-calendar{grid-row:auto}.trade-fields input{font-size:16px}}
 </style>
 </head>
 <body>
 <main class="shell">
   <header class="brand"><strong>Research Studio</strong><span id="market-brand"></span></header>
-  <div class="heading"><div><h1 id="page-title">Timing deiner Käufe</h1><p id="coverage">Historischer Stand</p></div><button id="open-import" class="button" type="button">Käufe einfügen</button></div>
+  <div class="heading"><div><h1 id="page-title">Your purchase timing</h1><p id="coverage">Historical data</p></div><button id="open-import" class="button" type="button">Add shares</button></div>
   <p id="load-error" class="error" role="alert" hidden></p>
-  <div class="stats" aria-label="Kaufhistorie">
-    <div class="stat"><span>Käufe</span><strong id="count">—</strong></div>
-    <div class="stat"><span>Investiert</span><strong id="total">—</strong></div>
-    <div class="stat"><span>Ø Kaufpreis je Aktie</span><strong id="average">—</strong></div>
+  <div class="stats" aria-label="Purchase history">
+    <div class="stat"><span>Purchases</span><strong id="count">—</strong></div>
+    <div class="stat"><span>Invested</span><strong id="total">—</strong></div>
+    <div class="stat"><span>Avg. price per share</span><strong id="average">—</strong></div>
   </div>
-  <div class="ranking" role="group" aria-label="Gesamtranking">
+  <div class="ranking" role="group" aria-label="Overall rating">
     <div class="rank-card perfect"><span>Perfect</span><strong id="perfect-count">—</strong></div>
     <div class="rank-card good"><span>Good</span><strong id="good-count">—</strong></div>
     <div class="rank-card not-cool"><span>Not cool</span><strong id="not-cool-count">—</strong></div>
   </div>
   <p id="rank-note" class="rank-note" hidden></p>
-  <nav role="tablist" aria-label="Ansicht" class="tabs">
-    <button id="chart-tab" type="button" role="tab" aria-selected="true" aria-controls="chart-view">Kurschart</button>
-    <button id="table-tab" type="button" role="tab" aria-selected="false" aria-controls="table-view" tabindex="-1">Timing-Übersicht</button>
+  <nav role="tablist" aria-label="View" class="tabs">
+    <button id="chart-tab" type="button" role="tab" aria-selected="true" aria-controls="chart-view">Price chart</button>
+    <button id="table-tab" type="button" role="tab" aria-selected="false" aria-controls="table-view" tabindex="-1">Purchase timing</button>
   </nav>
   <section id="chart-view" role="tabpanel" aria-labelledby="chart-tab" class="panel">
     <header class="panel-heading chart-header">
-      <div><h2 id="chart-title">Kursverlauf in Euro</h2><p id="visible-range"></p></div>
+      <div><h2 id="chart-title">Price history in EUR</h2><p id="visible-range"></p></div>
       <div class="tools">
-        <label class="chart-range">Zeitraum <select id="range"><option value="all">Gesamt</option><option value="1">1 Jahr</option><option value="3">3 Jahre</option><option value="5">5 Jahre</option><option value="10">10 Jahre</option><option value="custom" hidden>Manuell</option></select></label>
-        <div class="zoom" role="group" aria-label="Chart-Zoom"><button type="button" class="button" id="zoom-out" aria-label="Herauszoomen">−</button><button type="button" class="button" id="zoom-in" aria-label="Hineinzoomen">+</button></div>
-        <button type="button" class="button" id="expand-chart" aria-pressed="false" aria-controls="history">Chart vergrößern</button>
-        <button type="button" class="button" id="chart-import" hidden>Kauf hinzufügen</button>
-        <button type="button" class="button chart-close" id="chart-close" aria-label="Kaufhistorie schließen">×</button>
+        <label class="chart-range">Period <select id="range"><option value="all">All</option><option value="1">1 year</option><option value="3">3 years</option><option value="5">5 years</option><option value="10">10 years</option><option value="custom" hidden>Custom</option></select></label>
+        <div class="zoom" role="group" aria-label="Chart zoom"><button type="button" class="button" id="zoom-out" aria-label="Zoom out">−</button><button type="button" class="button" id="zoom-in" aria-label="Zoom in">+</button></div>
+        <button type="button" class="button" id="expand-chart" aria-pressed="false" aria-controls="history">Expand chart</button>
+        <button type="button" class="button" id="chart-import" hidden>Add purchase</button>
+        <button type="button" class="button chart-close" id="chart-close" aria-label="Close purchase history">×</button>
       </div>
     </header>
     <div class="chart-layout">
       <div class="plot-wrap">
-        <div class="plot"><canvas id="history" role="img" tabindex="0" aria-label="Kursverlauf und Kaufpunkte. Mit Plus und Minus zoomen, mit Pfeiltasten den Zeitraum verschieben."></canvas></div>
-        <div class="chart-layers" role="group" aria-label="Chart-Linien und Käufe">
-          <button type="button" class="chart-layer" id="layer-price" aria-pressed="true" aria-controls="history">Kurs</button>
-          <button type="button" class="chart-layer" id="layer-pe" aria-pressed="false" aria-controls="history">KGV</button>
-          <button type="button" class="chart-layer" id="layer-fair" aria-pressed="false" aria-controls="history" title="Kursreferenz aus historischem KGV">Fair Value</button>
+        <div class="plot"><canvas id="history" role="img" tabindex="0" aria-label="Price history and purchases. Use plus and minus to zoom and the arrow keys to move through time."></canvas></div>
+        <div class="chart-layers" role="group" aria-label="Chart lines and purchases">
+          <button type="button" class="chart-layer" id="layer-price" aria-pressed="true" aria-controls="history">Price</button>
+          <button type="button" class="chart-layer" id="layer-pe" aria-pressed="false" aria-controls="history">P/E</button>
+          <button type="button" class="chart-layer" id="layer-fair" aria-pressed="false" aria-controls="history" title="Reference price based on historical P/E">Fair Value</button>
           <button type="button" class="chart-layer" id="layer-fear" aria-pressed="false" aria-controls="history">Fear &amp; Greed</button>
-          <button type="button" class="chart-layer" id="layer-buys" aria-pressed="true" aria-controls="history" title="Kaufpunkte, deren Größe den Kaufbetrag anzeigt">BUY</button>
+          <button type="button" class="chart-layer" id="layer-buys" aria-pressed="true" aria-controls="history" title="Purchase markers sized by purchase amount">BUY</button>
         </div>
-        <a id="price-source" class="chart-source" target="_blank" rel="noopener noreferrer" hidden>Kursquelle ↗</a>
+        <a id="price-source" class="chart-source" target="_blank" rel="noopener noreferrer" hidden>Price source ↗</a>
       </div>
-      <aside class="detail" aria-label="Kaufdetails">
-        <div class="detail-header"><h3 id="detail-title">Kaufübersicht</h3><button type="button" id="rating" class="pill" title="Ranking ändern" aria-haspopup="dialog" hidden></button></div>
-        <select id="buy-select" aria-label="Kauf auswählen"></select>
+      <aside class="detail" aria-label="Purchase details">
+        <div class="detail-header"><h3 id="detail-title">Purchase overview</h3><button type="button" id="rating" class="pill" title="Edit rating" aria-haspopup="dialog" hidden></button></div>
+        <select id="buy-select" aria-label="Select purchase"></select>
         <div id="buy-overview"></div>
         <div id="buy-detail" hidden>
           <p id="buy-description" class="copy"></p>
@@ -111,46 +112,49 @@
     </div>
   </section>
   <section id="table-view" role="tabpanel" aria-labelledby="table-tab" class="panel" hidden>
-    <header class="panel-heading"><div><h2>Timing je Kauf</h2><p>Preise und Beträge aus deiner Liste</p></div>
-      <div class="tools"><label>Sortieren <select id="sort"><option value="date">Neueste zuerst</option><option value="timing">Bestes Timing zuerst</option><option value="amount">Größter Kaufbetrag zuerst</option></select></label></div>
+    <header class="panel-heading"><div><h2>Timing by purchase</h2><p>Prices and amounts from your list</p></div>
+      <div class="tools"><label>Sort <select id="sort"><option value="date">Newest first</option><option value="timing">Best timing first</option><option value="amount">Largest purchase first</option></select></label></div>
     </header>
     <div class="table-wrap">
-      <table><thead><tr><th scope="col">Datum</th><th scope="col">Kurs</th><th scope="col">Stück</th><th scope="col">Kaufbetrag</th><th scope="col">Fear &amp; Greed</th><th scope="col">KGV beim Kauf</th><th scope="col">Hist. KGV</th><th scope="col">Abstand</th><th scope="col">Timing</th></tr></thead><tbody id="buys"></tbody></table>
-      <p class="empty" id="empty-table" hidden>Käufe einfügen, um das Timing zu vergleichen.</p>
+      <table><thead><tr><th scope="col">Date</th><th scope="col">Price</th><th scope="col">Shares</th><th scope="col">Purchase amount</th><th scope="col">Fear &amp; Greed</th><th scope="col">P/E at purchase</th><th scope="col">Hist. P/E</th><th scope="col">Difference</th><th scope="col">Timing</th></tr></thead><tbody id="buys"></tbody></table>
+      <p class="empty" id="empty-table" hidden>Add shares to compare purchase timing.</p>
     </div>
   </section>
   <details class="sources">
-    <summary>Datenquellen und Bewertungsregeln</summary>
+    <summary>Data sources and rating method</summary>
     <div id="method"></div>
   </details>
 </main>
 <dialog id="import-dialog" aria-labelledby="import-title">
-  <form id="import-form" method="dialog">
-    <h2 id="import-title">Kauf hinzufügen</h2>
+  <form id="import-form" method="dialog" novalidate>
+    <h2 id="import-title">Add purchase</h2>
     <div class="trade-fields">
-      <label>Datum<input id="trade-date" type="date"></label>
-      <label>Stück<input id="trade-shares" type="number" min="0.00000001" step="any" inputmode="decimal" lang="de"></label>
-      <label>Kaufpreis je Aktie in €<input id="trade-price" type="number" min="0.00000001" step="any" inputmode="decimal" lang="de"></label>
+      <div class="inline-date-field">
+        <label for="trade-date">Date</label>
+        <div class="inline-date-input"><input id="trade-date" type="text" placeholder="YYYY-MM-DD" autocomplete="off" spellcheck="false" data-inline-calendar></div>
+      </div>
+      <label>Shares<input id="trade-shares" type="number" min="0.00000001" step="any" inputmode="decimal"></label>
+      <label>Price per share (€)<input id="trade-price" type="number" min="0.00000001" step="any" inputmode="decimal"></label>
     </div>
-    <p id="import-split-note" hidden>Ausführungspreise unverändert eingeben. Der Chart rechnet veröffentlichte Aktiensplits um.</p>
+    <p id="import-split-note" hidden>Enter the original execution prices. The chart adjusts for published stock splits.</p>
     <details id="import-bulk" hidden>
-      <summary>Käufe aus Tabelle übernehmen</summary>
-      <p>Preis in EUR, Stück, Betrag in EUR, Datum. Tabellenkopie mit Tabulatoren, Semikolon-CSV oder eine Angabe pro Zeile.</p>
-      <textarea id="import-text" aria-label="Kaufhistorie" spellcheck="false" placeholder="64,38 €;8;515,04 €;28.05.2021"></textarea>
+      <summary>Import purchases from a table</summary>
+      <p>Price in EUR, shares, amount in EUR, and date. Paste a tab-separated table, semicolon CSV, or one value per line.</p>
+      <textarea id="import-text" aria-label="Purchase history" spellcheck="false" placeholder="64,38 €;8;515,04 €;28.05.2021"></textarea>
     </details>
     <p id="import-error" class="error" role="alert" hidden></p>
-    <div class="dialog-actions"><button type="button" id="cancel-import" class="button">Abbrechen</button><button type="submit" class="button primary">Speichern</button></div>
+    <div class="dialog-actions"><button type="button" id="cancel-import" class="button">Cancel</button><button type="submit" class="button primary">Save</button></div>
   </form>
 </dialog>
 <dialog id="rating-dialog" aria-labelledby="rating-title">
   <form id="rating-form" method="dialog">
-    <h2 id="rating-title">Ranking ändern</h2>
-    <label>Ranking <select id="manual-rating" required><option value="perfect">Perfect</option><option value="good">Good</option><option value="not-cool">Not cool</option></select></label>
-    <label>Kommentar <textarea id="manual-comment" rows="3" maxlength="1000"></textarea></label>
+    <h2 id="rating-title">Edit rating</h2>
+    <label>Rating <select id="manual-rating" required><option value="perfect">Perfect</option><option value="good">Good</option><option value="not-cool">Not cool</option></select></label>
+    <label>Comment <textarea id="manual-comment" rows="3" maxlength="1000"></textarea></label>
     <div class="dialog-actions">
-      <button type="button" id="reset-rating" class="button" hidden>Zurücksetzen</button>
-      <button type="button" id="cancel-rating" class="button">Abbrechen</button>
-      <button type="submit" class="button primary">Speichern</button>
+      <button type="button" id="reset-rating" class="button" hidden>Reset</button>
+      <button type="button" id="cancel-rating" class="button">Cancel</button>
+      <button type="submit" class="button primary">Save</button>
     </div>
   </form>
 </dialog>
@@ -158,5 +162,6 @@
 <!-- BUY_DATA -->
 <!-- CHART_JS -->
 <!-- TIMING_JS -->
+<script src="/client/inline-date-picker.js" defer></script>
 </body>
 </html>
