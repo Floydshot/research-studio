@@ -808,14 +808,32 @@
                     <span id="performance-percent"></span>
                   </div>
                 </div>
-                <div class="performance-graph-controls">
-                  <div id="performance-graph-metric" class="dashboard-toggle-group" role="group" hidden></div>
-                  <div id="performance-periods" class="performance-periods dashboard-toggle-group" role="group"></div>
-                </div>
+                <div id="performance-graph-metric" class="dashboard-toggle-group" role="group" hidden></div>
+                <div id="performance-periods" class="performance-periods dashboard-toggle-group" role="group"></div>
               </div>
               <div class="performance-plot">
                 <canvas id="performance-chart" role="img" tabindex="0" aria-label="Historical performance in euros. Use the arrow keys to browse dates."></canvas>
                 <div id="performance-scrub-marker" aria-hidden="true" hidden><time></time></div>
+                <div id="performance-scrub-range" hidden>
+                  <div class="performance-range-band" aria-hidden="true"></div>
+                  <div class="performance-range-readout" role="group" aria-label="Selected period comparison">
+                    <div class="performance-range-endpoint">
+                      <span class="sr-only">Start</span>
+                      <time id="performance-range-start-date"></time>
+                      <strong id="performance-range-start-value"></strong>
+                    </div>
+                    <div class="performance-range-change">
+                      <span class="sr-only">Change</span>
+                      <strong id="performance-range-amount"></strong>
+                      <strong id="performance-range-percent"></strong>
+                    </div>
+                    <div class="performance-range-endpoint">
+                      <span class="sr-only">End</span>
+                      <time id="performance-range-end-date"></time>
+                      <strong id="performance-range-end-value"></strong>
+                    </div>
+                  </div>
+                </div>
                 <p id="performance-chart-empty" role="status" hidden></p>
               </div>
               <p id="performance-sync-status" role="status" hidden>Purchase history could not be fully synced.</p>

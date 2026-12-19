@@ -25,6 +25,25 @@ assert.equal(model.ledger(market,[{...first,date:'2023-12-01'}]),null);
 const quoteRows=market.rows.map(row=>({date:row.date,value:row.close,spent:0}));
 assert.equal(model.performanceWindow(quoteRows,'1d',true).at(-1).returnRate,5/65);
 assert.deepEqual(model.performanceWindow(quoteRows,'1y',true),[]);
+const linkedRange=[
+  {date:'2024-01-02',value:100,spent:80},
+  {date:'2024-06-03',value:110,spent:80},
+  {date:'2024-07-01',value:220,spent:180},
+  {date:'2024-08-01',value:242,spent:180},
+];
+const comparison=model.comparePerformanceRange(linkedRange,3,0);
+assert.equal(comparison.gain,42,'independently of drag direction, gain excludes the added capital');
+assert.ok(Math.abs(comparison.returnRate-(1.1*(220/210)*1.1-1))<1e-12,'portfolio rates link across changed capital bases');
+assert.deepEqual(model.comparePerformanceRange(linkedRange,2,2),{gain:0,returnRate:0});
+assert.deepEqual(model.comparePerformanceRange(linkedRange,2,3,true),{gain:22,returnRate:.1},'share-price comparisons ignore invested capital');
+const sameSession=[{date:'2026-12-19',value:100,spent:60},{date:'2026-12-19',value:90,spent:60}];
+assert.deepEqual(model.comparePerformanceRange(sameSession,0,1),{gain:-10,returnRate:-.1},'separate chart points can have the same quote date');
+assert.deepEqual(model.comparePerformanceRange([{value:100,spent:50},{value:0,spent:50}],0,1),{gain:-100,returnRate:-1});
+assert.deepEqual(model.comparePerformanceRange([{value:0,spent:0},{value:80,spent:100}],0,1),{gain:-20,returnRate:.8-1});
+assert.deepEqual(model.comparePerformanceRange([{value:0},{value:80}],0,1,true),{gain:80,returnRate:null});
+assert.equal(model.comparePerformanceRange([{value:100},{value:90}],0,1),null,'unknown portfolio contributions are not treated as zero');
+assert.equal(model.comparePerformanceRange(linkedRange,0,6),null);
+assert.deepEqual(model.comparePerformanceRange([linkedRange[0],null,linkedRange[3]],0,2),{gain:42,returnRate:null},'unavailable marks leave the linked rate indeterminate');
 const other=[{date:'2024-08-01',value:10,spent:7}];
 assert.deepEqual(model.combinedLedger([ledger,other]).at(-1),{date:'2024-08-01',value:335,spent:269});
 assert.equal(purchases.purchaseRanking([first,second]).groups.missing.volume,62);

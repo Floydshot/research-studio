@@ -5,6 +5,7 @@
   const amount = new Intl.NumberFormat('en-GB',{style:'currency',currency:'EUR',maximumFractionDigits:0});
   const signedAmount = new Intl.NumberFormat('en-GB',{style:'currency',currency:'EUR',maximumFractionDigits:0,signDisplay:'exceptZero'});
   const execution = new Intl.NumberFormat('en-GB',{style:'currency',currency:'EUR'});
+  const signedExecution = new Intl.NumberFormat('en-GB',{style:'currency',currency:'EUR',signDisplay:'exceptZero'});
   const percent = new Intl.NumberFormat('en-GB',{style:'percent',maximumFractionDigits:2,signDisplay:'exceptZero'});
   const growthPercent = new Intl.NumberFormat('en-GB',{style:'percent',maximumFractionDigits:2});
   const share = new Intl.NumberFormat('en-GB',{style:'percent',maximumFractionDigits:1});
@@ -205,6 +206,8 @@
   let graphMetric = 'gain';
   let focusedBuy = null, availableBuys = [], entry = null, selectedReadout = null;
   let purchaseHistories = null, purchaseSyncFailed = false;
+  const scrubPointers = new Map();
+  let scrubSeries = [], scrubFrame = 0, suppressScrubClick = false, deferredPaint = null;
   const focusLogos = new Map();
 
   function reset() {
@@ -221,8 +224,10 @@
     pinned=null;
     enabledLayers.clear();
     pending=false;
+    if(section) clearScrub();
     chart?.destroy();
     chart=null;
+    scrubSeries=[];
     if(!section) return;
     for(const id of ['performance-cards','performance-purchases','performance-ratings','performance-benchmark-cards']) $(id).replaceChildren();
     $('performance-benchmarks').hidden=true;
@@ -254,6 +259,127 @@
     for (const item of target.children) item.setAttribute('aria-pressed',String(item.dataset.option===active));
   }
 
+  function closestChartPoint(points, x) {
+    let left = 0, right = points.length - 1;
+    while (left < right) {
+      const middle = Math.floor((left + right) / 2);
+      if (points[middle].x < x) left = middle + 1;
+      else right = middle;
+    }
+    return left > 0 && x - points[left - 1].x <= points[left].x - x ? left - 1 : left;
+  }
+
+  function showScrubDate(node, point) {
+    node.dateTime = point.displayDate ?? point.date;
+    node.textContent = pointDate(point);
+    node.title = point.displayDate ? 'Price as of · '+quoteDate(point) : '';
+  }
+
+  function showScrubNumber(node, value, format) {
+    node.textContent = Number.isFinite(value) ? format(value) : '—';
+    node.dataset.sign = value > 0 ? 'positive' : value < 0 ? 'negative' : '';
+  }
+
+  function paintScrub() {
+    scrubFrame = 0;
+    if (!chart || !scrubPointers.size) return;
+    const points = chart.data.datasets[0].data;
+    const { chartArea, scales:{x:scale}, canvas } = chart;
+    const rect = canvas.getBoundingClientRect();
+    if (!points.length || !rect.width) return;
+    const pointerIndexes = Array.from(scrubPointers.values()).slice(0,2).map(pointer => {
+      const pixel = (pointer.x - rect.left) * chart.width / rect.width;
+      return closestChartPoint(points, scale.getValueForPixel(pixel));
+    }).sort((a,b) => a-b);
+    const [first, last] = pointerIndexes;
+    const start = points[first].point;
+    const marker = $('performance-scrub-marker');
+    const selection = $('performance-scrub-range');
+    const comparing = last !== undefined;
+    const overlay = comparing ? selection : marker;
+    overlay.style.setProperty('--scrub-top',chartArea.top+'px');
+    overlay.style.setProperty('--scrub-height',chartArea.height+'px');
+    let description;
+    if (comparing) {
+      const end = points[last].point;
+      const change = model.comparePerformanceRange(scrubSeries, first, last, Boolean(selected));
+      const valueText = selected ? execution.format : money;
+      overlay.style.setProperty('--scrub-start-x',scale.getPixelForValue(points[first].x)+'px');
+      overlay.style.setProperty('--scrub-end-x',scale.getPixelForValue(points[last].x)+'px');
+      showScrubDate($('performance-range-start-date'),start);
+      showScrubDate($('performance-range-end-date'),end);
+      $('performance-range-start-value').textContent = Number.isFinite(start.value) ? valueText(start.value) : '—';
+      $('performance-range-end-value').textContent = Number.isFinite(end.value) ? valueText(end.value) : '—';
+      showScrubNumber($('performance-range-amount'),change?.gain,selected ? signedExecution.format : signedMoney);
+      showScrubNumber($('performance-range-percent'),change?.returnRate,percent.format);
+      description = end;
+    } else {
+      overlay.style.setProperty('--scrub-x',scale.getPixelForValue(points[first].x)+'px');
+      showScrubDate(marker.querySelector('time'),start);
+      description = start;
+    }
+    showPoint(description, description, true);
+    marker.hidden = comparing;
+    selection.hidden = !comparing;
+  }
+
+  function scheduleScrub() {
+    if (!scrubFrame) scrubFrame = requestAnimationFrame(paintScrub);
+  }
+
+  function hideScrub() {
+    if (scrubFrame) cancelAnimationFrame(scrubFrame);
+    scrubFrame = 0;
+    $('performance-scrub-marker').hidden = true;
+    $('performance-scrub-range').hidden = true;
+  }
+
+  function clearScrub() {
+    const captured = [...scrubPointers.keys()];
+    scrubPointers.clear();
+    deferredPaint = null;
+    suppressScrubClick = false;
+    hideScrub();
+    const canvas = $('performance-chart');
+    for (const id of captured) if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+  }
+
+  function mountScrub(canvas) {
+    canvas.addEventListener('pointerdown',event=>{
+      if (!scrubPointers.size) suppressScrubClick = false;
+      if (event.button !== 0 || !chart?.chartArea || (event.pointerType !== 'touch' && !touchChart())) return;
+      if (scrubPointers.size && event.pointerType !== 'touch') return;
+      event.preventDefault();
+      pinned = null;
+      scrubPointers.set(event.pointerId,{x:event.clientX, startX:event.clientX, startY:event.clientY});
+      if (scrubPointers.size > 1) suppressScrubClick = true;
+      canvas.setPointerCapture(event.pointerId);
+      scheduleScrub();
+    });
+    canvas.addEventListener('pointermove',event=>{
+      const pointer = scrubPointers.get(event.pointerId);
+      if (!pointer) return;
+      pointer.x = event.clientX;
+      if (Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY) >= 4) suppressScrubClick = true;
+      scheduleScrub();
+    });
+    function finishScrub(event) {
+      if (!scrubPointers.delete(event.pointerId)) return;
+      if (scrubPointers.size) { scheduleScrub(); return; }
+      hideScrub();
+      showPoint(chart?.data.datasets[0].data.at(-1)?.point);
+      if (deferredPaint !== null) {
+        const rebuild = deferredPaint;
+        deferredPaint = null;
+        paint(rebuild);
+      }
+    }
+    for (const type of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(type,finishScrub);
+    canvas.addEventListener('click',event=>{
+      if (suppressScrubClick) event.stopImmediatePropagation();
+    },true);
+  }
+
   function mount(root) {
     section=root;
     document.body.append($('performance-entry-dialog'));
@@ -273,56 +399,16 @@
       paint(false);
     });
     const canvas=$('performance-chart');
-    const marker=$('performance-scrub-marker');
-    const markerDate=marker.querySelector('time');
     const refreshChart = () => { if (!root.hidden && context) paint(false); };
     mobileChart.addEventListener('change',refreshChart);
     touchInput.addEventListener('change',refreshChart);
-    let scrub=null;
-    let suppressScrubClick=false;
-    canvas.addEventListener('pointerdown',event=>{
-      suppressScrubClick=false;
-      if(!touchChart() && event.pointerType!=='touch') return;
-      event.preventDefault();
-      if(!event.isPrimary || !chart) return;
-      scrub={id:event.pointerId,startX:event.clientX,chart,active:false};
-      canvas.setPointerCapture(event.pointerId);
-    });
-    canvas.addEventListener('pointermove',event=>{
-      if(scrub?.id!==event.pointerId || scrub.chart!==chart) return;
-      if(!scrub.active && Math.abs(event.clientX-scrub.startX)<4) return;
-      scrub.active=true;
-      pinned=null;
-      const hit=chart.getElementsAtEventForMode(event,'nearest',{axis:'x',intersect:false},false)[0];
-      if(!hit) return;
-      const {point}=chart.data.datasets[hit.datasetIndex].data[hit.index];
-      suppressScrubClick=true;
-      showPoint(point);
-      marker.style.setProperty('--scrub-x',chart.scales.x.getPixelForValue(xTime(point))+'px');
-      marker.style.setProperty('--scrub-top',chart.chartArea.top+'px');
-      marker.style.setProperty('--scrub-height',chart.chartArea.height+'px');
-      markerDate.dateTime=point.displayDate ?? point.date;
-      markerDate.textContent=pointDate(point);
-      markerDate.title=point.displayDate ? 'Price as of · '+quoteDate(point) : '';
-      marker.hidden=false;
-    });
-    const finishScrub=event=>{
-      if(scrub?.id!==event.pointerId) return;
-      const restore=scrub.active && scrub.chart===chart;
-      scrub=null;
-      marker.hidden=true;
-      if(restore) showPoint(chart.data.datasets[0].data.at(-1)?.point);
-    };
-    for(const type of ['pointerup','pointercancel','lostpointercapture']) {
-      canvas.addEventListener(type,finishScrub);
-    }
-    canvas.addEventListener('click',event=>{
-      if(suppressScrubClick) event.stopImmediatePropagation();
-    },true);
+    mountScrub(canvas);
     root.querySelector('.performance-graph').addEventListener('contextmenu',event=>{
       if(touchChart() && !event.target.closest('button,a,input,select,textarea')) event.preventDefault();
     });
-    canvas.addEventListener('pointerleave',()=>showPoint(pinned ?? chart?.data.datasets[0]?.data.at(-1)?.point));
+    canvas.addEventListener('pointerleave',()=>{
+      if (!scrubPointers.size) showPoint(pinned ?? chart?.data.datasets[0]?.data.at(-1)?.point);
+    });
     canvas.addEventListener('keydown',event=>{
       const points=chart?.data.datasets[0]?.data;
       if(!points?.length || !['ArrowLeft','ArrowRight','Home','End','Escape'].includes(event.key)) return;
@@ -343,6 +429,7 @@
   async function update(next) {
     const change=!context || context.project!==next.project || context.depot!==next.depot;
     if (change) {
+      clearScrub();
       $('performance-entry-dialog').close();
       selected='';
       $('performance-activity').open=false;
@@ -376,12 +463,12 @@
     }
   }
 
-  function showPoint(point, portfolioPoint=point) {
+  function showPoint(point, portfolioPoint=point, inspecting=false) {
     const target=$('performance-amount');
-    const readout=selected ? selectedReadout : point;
+    const readout=selected && !inspecting ? selectedReadout : point;
     const gain=readout?.gain;
     target.textContent=signedMoney(gain);
-    target.dataset.sign=!selected && Math.abs(gain)>=.5 ? (gain<0 ? 'negative' : 'positive') : '';
+    target.dataset.sign=(!selected || inspecting) && Math.abs(gain)>=.5 ? (gain<0 ? 'negative' : 'positive') : '';
     if(!selected) {
       const portfolioValue=$('performance-total-value');
       portfolioValue.textContent=money(portfolioPoint?.value);
@@ -390,7 +477,7 @@
     const rate=readout?.returnRate;
     $('performance-percent').textContent=rate==null ? '' : percent.format(rate);
     $('performance-percent').dataset.sign=rate<0 ? 'negative' : rate>0 ? 'positive' : '';
-    target.title=readout ? (readout.perShare ? 'Per share · ' : '')+pointDate(readout) : '';
+    target.title=readout ? (readout.perShare || selected && inspecting ? 'Per share · ' : '')+pointDate(readout) : '';
   }
 
   function extraLines(rows,current,portfolioTrades) {
@@ -448,8 +535,9 @@
   function draw(rows,history,current,portfolioClose,now,portfolioTrades) {
     chart?.destroy();
     chart=null;
+    scrubSeries=[];
     pinned=null;
-    $('performance-scrub-marker').hidden=true;
+    hideScrub();
     const canvas=$('performance-chart');
     const graphLabel=current ? 'Share Price' : graphMetric==='value' ? 'Depot Value' : 'Return';
     const portfolioLabel={floyd:'Floyd',ts:'TS'}[context.project] ?? 'Depot';
@@ -481,6 +569,7 @@
     const indexed=new Map(marketRows.map(point=>[point.date,point]));
     const seriesKey=current ? 'value' : graphMetric;
     const chartPoints=model.extendChartToToday(rows,range,now);
+    scrubSeries=chartPoints;
     const bounds=model.performanceBounds(range,now,chartPoints);
     const lines=chartPoints.map(point=>({x:xTime(point),y:point[seriesKey],point}));
     const carry=chartPoints.at(-1).displayDate ? lines.at(-1) : null;
@@ -526,7 +615,7 @@
       layout:{autoPadding:false,padding:{top:tickSize+6}},
       interaction:{mode:'nearest',axis:'x',intersect:false},
       onHover(event,items,instance){
-        if(touchChart() || event.native?.pointerType==='touch') return;
+        if(touchChart() || scrubPointers.size || event.native?.pointerType==='touch') return;
         pinned=null;
         const hit=items[0];
         if(hit) showPoint(instance.data.datasets[hit.datasetIndex].data[hit.index].point);
@@ -1110,6 +1199,10 @@
 
   function paint(rebuildCards=true) {
     if(!context || section.hidden) return;
+    if(scrubPointers.size) {
+      deferredPaint=Boolean(deferredPaint || rebuildCards);
+      return;
+    }
     if(!positions.some(item=>item.stock.ticker===selected)) selected='';
     const current=positions.find(item=>item.stock.ticker===selected);
     const tracked=positions.filter(item=>item.ledger);

@@ -230,6 +230,34 @@
     });
   }
 
+  function comparePerformanceRange(points, firstIndex, lastIndex, priceOnly=false) {
+    const start = Math.min(firstIndex,lastIndex), end = Math.max(firstIndex,lastIndex);
+    if (!Number.isInteger(start) || !Number.isInteger(end) || start<0 || end>=points.length) return null;
+    const first = points[start], last = points[end];
+    const validValue = point => Number.isFinite(point?.value) && point.value>=0;
+    if (!validValue(first) || !validValue(last)) return null;
+    const contributions = priceOnly ? 0 : last.spent-first.spent;
+    const gain = (last.value-first.value)-contributions;
+    if (!Number.isFinite(gain) || contributions<0) return null;
+    if (start===end) return {gain,returnRate:0};
+    if (contributions===0) {
+      const returnRate = gain/first.value;
+      return {gain,returnRate:Number.isFinite(returnRate) ? returnRate : null};
+    }
+
+    // Link the return of each sampled step with its contributions in the
+    // opening basis, consistent with the rate used by the one-step window.
+    let factor = null;
+    for (let index=start+1;index<=end;index++) {
+      const previous = points[index-1], point = points[index];
+      if (!validValue(previous) || !validValue(point)) return {gain,returnRate:null};
+      const paid = point.spent-previous.spent, basis = previous.value+paid;
+      if (!Number.isFinite(basis) || paid<0 || (basis===0 && point.value>0)) return {gain,returnRate:null};
+      if (basis>0) factor = (factor ?? 1)*(point.value/basis);
+    }
+    return {gain,returnRate:Number.isFinite(factor) ? factor-1 : null};
+  }
+
   // Solve the future value of dated purchases for the log of the annual factor.
   // With purchase-only cash flows the equation is monotone and has at most one root.
   function purchaseCagr(trades,closing) {
@@ -329,7 +357,7 @@
     return [...positions].sort((a,b)=>value(a)>value(b) ? -1 : value(a)<value(b) ? 1 : 0);
   }
 
-  const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,combinedDailyWindow,refreshWindow,performanceBounds,performanceWindow,extendChartToToday,
+  const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,combinedDailyWindow,refreshWindow,performanceBounds,performanceWindow,extendChartToToday,comparePerformanceRange,
     purchaseCagr,benchmarkComparison,benchmarkLine,benchmarkPortfolioLine,sortPositions};
   if(typeof module!=='undefined') module.exports=model;
   else window.TreehousePerformanceModel=Object.freeze(model);
