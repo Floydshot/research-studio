@@ -991,7 +991,13 @@
           </section>
 
           <div id="research-content">
-          <div class="details-heading shopping-details-heading"><h2 class="title-with-info"><span class="sr-only">Position details</span><button type="button" class="section-info" data-info-title="Position details" data-info-text="Card metrics, abbreviations and valuation gaps." aria-label="About position details" title="About position details"><span aria-hidden="true">i</span></button></h2><div class="metric-switch shopping-card-sort dashboard-toggle-group" role="group" aria-label="Card sort order"><button id="shopping-sort-pe" class="metric-btn" type="button" aria-pressed="true">P/E</button><button id="shopping-sort-recommendation" class="metric-btn" type="button" aria-pressed="false">individual recommendation</button></div></div>
+          <div class="details-heading shopping-details-heading">
+            <div id="shopping-depot-actions" class="shopping-depot-actions"></div>
+            <div class="shopping-card-filters">
+              <h2 class="title-with-info"><span class="sr-only">Position details</span><button type="button" class="section-info" data-info-title="Position details" data-info-text="Card metrics, abbreviations and valuation gaps." aria-label="About position details" title="About position details"><span aria-hidden="true">i</span></button></h2>
+              <div class="metric-switch shopping-card-sort dashboard-toggle-group" role="group" aria-label="Card sort order"><button id="shopping-sort-pe" class="metric-btn" type="button" aria-pressed="true">P/E</button><button id="shopping-sort-recommendation" class="metric-btn" type="button" aria-pressed="false">individual recommendation</button></div>
+            </div>
+          </div>
           <div id="shopping-position-grid" class="cards position-grid"><div id="cards" class="cards" aria-live="polite" aria-label="Stock and ETF valuations"></div></div>
           <div id="empty" class="empty" hidden><strong>No matching positions</strong><p>No positions match this sector and search.</p><button type="button" id="reset-filters">Reset filters</button></div>
           <div id="research-returns-slot"><section id="returns-panel" class="returns-panel" aria-labelledby="returns-title">
@@ -3749,7 +3755,11 @@ const PortfolioInput = (() => {
       $('overview-years').addEventListener('click',event=>{const button=event.target.closest('[data-years]');if(!button)return;setFutureHorizon(Number(button.dataset.years));renderOverview();});
       if(!window.ProjectWorkspaces){$('loading').hidden=true;$('error').hidden=false;$('error').textContent='Could not load the project selector.';return;}
       window.DepotActions?.init({getContext:depotActionContext,onRename:renameProjectDepot,onDrop:dropProjectDepot});
-      window.CustomDepots?.init({getContext:()=>({projectId:window.ProjectWorkspaces.id,private:window.ProjectWorkspaces.private,unlocked:window.ProjectWorkspaces.unlocked,ready:state.projectReady,depots:['tech','value',...futureStudio.customDepots.map(item=>item.id)].map(id=>({id,name:basePortfolio(id)?.name}))}),onCreate:createCustomDepot});
+      window.CustomDepots?.init({
+        getContext:()=>({projectId:window.ProjectWorkspaces.id,private:window.ProjectWorkspaces.private,unlocked:window.ProjectWorkspaces.unlocked,ready:state.projectReady,depots:['tech','value',...futureStudio.customDepots.map(item=>item.id)].map(id=>({id,name:basePortfolio(id)?.name}))}),
+        actionHost:()=>state.view==='research'&&projectDepotIds().length ? $('shopping-depot-actions') : null,
+        onCreate:createCustomDepot
+      });
       window.StockRequests?.init({getContext:()=>({projectId:window.ProjectWorkspaces.id,ready:state.projectReady&&(!window.ProjectWorkspaces.private||window.ProjectWorkspaces.unlocked)})});
       window.ProjectRemoval?.init({getContext:()=>({projectId:window.ProjectWorkspaces.id,portfolioId:state.portfolio,ready:state.projectReady&&state.view==='future'&&!state.overview&&(!window.ProjectWorkspaces.private||window.ProjectWorkspaces.unlocked)}),onRemove:removeFutureStock});
       window.ProjectAccount?.init((background, font) => renderAppearance(background, font));

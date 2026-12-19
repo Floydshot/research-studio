@@ -651,6 +651,7 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
 /* Vertical spacing between distinct dashboard sections. */
 #app {
   --section-gap: clamp(30px, 3.1vw, 46px);
+  --dashboard-filter-height: 32px;
 }
 
 #app :is(.summary, .overview-inputs, .overview-depots, .future-settings, .chart-panel) {
@@ -695,11 +696,39 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
   margin-bottom: 12px;
 }
 
+.shopping-depot-actions,
+.shopping-card-filters {
+  display: flex;
+  align-items: center;
+}
+
+.shopping-depot-actions {
+  --outlook-value-blue: var(--accent-blue);
+  margin-inline-end: auto;
+  column-gap: var(--depot-tab-gap);
+}
+
+.shopping-depot-actions:empty { display: none; }
+.shopping-card-filters { gap: 8px; }
+
+#app .shopping-depot-actions > :is(.custom-depot-open, #future-overview-option) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--dashboard-filter-height);
+  margin: 0;
+  padding: 0;
+  font: 500 11px/1.2 var(--font);
+  white-space: nowrap;
+}
+
 body[data-studio="research"] #shopping-position-grid:has(#cards:not(:empty)) + #empty[hidden] + #research-returns-slot {
   margin-top: var(--section-gap);
 }
 
+.shell { --depot-tab-gap: 24px; }
+
 .page-heading .tabs {
+  column-gap: var(--depot-tab-gap);
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -716,6 +745,7 @@ body[data-studio="research"] #shopping-position-grid:has(#cards:not(:empty)) + #
 }
 
 @media (max-width: 700px) {
+  .shell { --depot-tab-gap: 8px; }
   .page-heading .tabs .tab { min-width: 90px; }
 }
 
@@ -859,8 +889,8 @@ body[data-studio="research"] #shopping-position-grid:has(#cards:not(:empty)) + #
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 32px;
-  min-height: 32px;
+  height: var(--dashboard-filter-height);
+  min-height: var(--dashboard-filter-height);
   padding: 0 10px;
   border: 0;
   border-radius: 6px;

@@ -6,6 +6,7 @@
   const CUSTOM_ID = /^depot-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   const RESERVED = new Set(['tech stonks', 'value stonks', 'overview', 'a24']);
   let config = null, initialized = false, generation = 0, active = null, creating = false;
+  let headerActions = null;
 
   function context() {
     try {
@@ -67,6 +68,12 @@
   function sync() {
     if (!initialized) return;
     const value = context(), button = $('custom-depot-open');
+    const host = (value && config.actionHost?.()) || headerActions;
+    if (button.parentNode !== host) {
+      host.append(button);
+      const overviewOption = $('future-overview-option');
+      if (overviewOption) host.append(overviewOption);
+    }
     button.hidden = !value;
     button.disabled = !value || customCount(value) >= MAX_DEPOTS;
     button.title = value && customCount(value) >= MAX_DEPOTS ? 'Limit of 20 custom depots' : 'New Depot';
@@ -114,6 +121,7 @@
     style.textContent = '.custom-depot-tabs{display:flex;align-items:flex-end;column-gap:18px;row-gap:10px;min-width:0;margin-bottom:19px}.custom-depot-tabs>.tabs{flex:1;min-width:0;margin:0}.custom-depot-tabs>[hidden]{display:none!important}.custom-depot-tabs>#future-overview-option{--outlook-value-blue:var(--accent-blue);flex:none;align-self:flex-end;white-space:nowrap;margin:0;padding:0 0 13px}.custom-depot-open{flex:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:500;line-height:1.5;white-space:nowrap;padding:0 0 13px;cursor:pointer}.custom-depot-open:hover{color:var(--text)}.custom-depot-open:disabled{opacity:.45;cursor:default}.custom-depot-dialog{box-sizing:border-box;width:360px;padding:22px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-family:var(--font)}.custom-depot-dialog::backdrop{background:#0007}.custom-depot-dialog h2{margin:0 0 18px;font-size:18px;font-weight:600;letter-spacing:-.25px}.custom-depot-name-label{display:block;margin-bottom:5px;color:var(--muted);font-size:11px}.custom-depot-name{display:block;box-sizing:border-box;width:100%;height:38px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font:inherit;font-size:14px}.custom-depot-type{border:0;padding:0;margin:17px 0 0}.custom-depot-type legend{padding:0;margin-bottom:8px;color:var(--muted);font-size:11px}.custom-depot-type-options{display:flex;flex-wrap:wrap;gap:8px 22px}.custom-depot-type-options label{display:inline-flex;align-items:center;gap:6px;color:var(--text);font-size:12px;cursor:pointer}.custom-depot-type-options input{accent-color:var(--outlook-value-blue,var(--sky));margin:0}.custom-depot-error{color:#d3636d;font-size:11px;margin:12px 0 0}.custom-depot-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:22px}.custom-depot-actions button{min-height:33px;padding:5px 13px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--text);font:inherit;font-size:12px;font-weight:400;cursor:pointer}.custom-depot-actions #custom-depot-create{background:var(--text);color:var(--bg);border-color:transparent}.custom-depot-actions button:disabled{opacity:.55;cursor:default}html[data-theme="light"] .custom-depot-error{color:#b73542}@media(max-width:700px){.custom-depot-tabs{flex-wrap:wrap;column-gap:16px;row-gap:8px;margin-bottom:14px}.custom-depot-tabs>.tabs{flex:1 0 100%;max-width:100%}.custom-depot-open{font-size:11px;padding-bottom:12px}.custom-depot-tabs>#future-overview-option{padding-bottom:12px}.custom-depot-dialog{padding:18px}}';
     document.head.append(style);
     const wrapper = document.createElement('div'); wrapper.className = 'custom-depot-tabs';
+    headerActions = wrapper;
     nav.parentNode.insertBefore(wrapper, nav); wrapper.append(nav);
     const trigger = document.createElement('button'); trigger.id = 'custom-depot-open'; trigger.className = 'custom-depot-open'; trigger.type = 'button'; trigger.textContent = '+ New Depot'; trigger.hidden = true; trigger.setAttribute('aria-haspopup', 'dialog'); trigger.setAttribute('aria-controls', 'custom-depot-dialog'); trigger.addEventListener('click', open); wrapper.append(trigger);
     const overviewOption = $('future-overview-option'); if (overviewOption) wrapper.append(overviewOption);
