@@ -74,6 +74,9 @@
   --sky: var(--accent-copy-blue);
   --teal: var(--accent-copy-blue);
   --depot-selected-ink: #fff;
+  --haze-positive-ink: #fff;
+  --haze-hold-ink: #ffe05a;
+  --haze-highlight-shadow: 0 0 1px var(--text), 0 1px 2px var(--text);
   --chart-reference: #603f60;
   --chart-forward: #60421a;
   --chart-text: var(--text);
@@ -540,13 +543,21 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
 :root[data-background="haze"] .returns-category { color: var(--faint); }
 :root[data-background="haze"] .dividend-calendar { --dividend-calendar-rule: var(--line); }
 
-:root[data-background="haze"] :is(.source-status.live, .metric-source.fresh, .spread.discount, .tranche.emerald, .metric-value.emerald) {
+:root[data-background="haze"] :is(.source-status.live, .metric-source.fresh, .spread.discount) {
   color: var(--accent-copy-blue);
 }
 
-:root[data-background="haze"] :is(.metric-source.fallback, .spread.premium, .tranche.amber, .metric-value.amber),
+:root[data-background="haze"] :is(.metric-source.fallback, .spread.premium),
 :root[data-background="haze"] .stock-card .shopping-recommendation.orange {
   color: var(--notice-warning);
+}
+
+:root[data-background="haze"] #cards :is(.shopping-recommendation, .metric-value).emerald {
+  color: var(--haze-positive-ink);
+}
+
+:root[data-background="haze"] #cards :is(.shopping-recommendation, .metric-value).amber {
+  color: var(--haze-hold-ink);
 }
 
 :root[data-background="haze"] .tranche.sky { color: var(--chart-layer-reference); }
@@ -556,12 +567,20 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
 }
 
 :root[data-background="haze"] #performance-panel {
-  --performance-positive: var(--accent-copy-blue);
+  --performance-positive: var(--haze-positive-ink);
   --performance-negative: var(--notice-error);
 }
 
 :root[data-background="haze"] :is(.future-card-ytd, .overview-depot-ytd).is-positive > :is(.metric-value, dd) {
-  color: var(--accent-copy-blue);
+  color: var(--haze-positive-ink);
+}
+
+:root[data-background="haze"] :is(
+  #cards :is(.shopping-recommendation, .metric-value):is(.emerald, .amber),
+  #performance-panel [data-sign="positive"],
+  :is(.future-card-ytd, .overview-depot-ytd).is-positive > :is(.metric-value, dd)
+) {
+  text-shadow: var(--haze-highlight-shadow);
 }
 
 :root[data-background="haze"] :is(.future-card-ytd, .overview-depot-ytd).is-negative > :is(.metric-value, dd) {
