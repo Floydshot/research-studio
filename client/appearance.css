@@ -590,10 +590,14 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
   background: var(--surface-2);
 }
 
-:root[data-background="haze"] nav.tabs button[aria-selected="true"] {
-  background: var(--surface-2);
-  border-color: var(--line);
-  color: var(--accent-copy-blue);
+:root[data-background="haze"] .page-heading .tab:focus-visible {
+  background-image: none;
+}
+
+@media (hover: hover) {
+  :root[data-background="haze"] .page-heading .tab:hover {
+    color: var(--depot-selected-ink);
+  }
 }
 
 :root[data-background="haze"] :is(dialog, #performance-entry-dialog, #performance-buy-dialog)::backdrop {

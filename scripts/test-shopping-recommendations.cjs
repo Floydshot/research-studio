@@ -280,8 +280,19 @@ for (const stamp of [null, '2026-11-20T21:00:00Z', '2026-11-27T21:00:00Z', '2026
 // where historical discount would accidentally outrank the recommendation.
 const controls = new Map();
 for (const id of ['shopping-sort-pe', 'shopping-sort-recommendation', 'announcer']) {
-  controls.set(id, { textContent:'', listeners:[], addEventListener(type, listener) { if (type === 'click') this.listeners.push(listener); }, click() { for (const listener of this.listeners) listener(); } });
+  controls.set(id, { textContent:'', listeners:[], attributes:{}, setAttribute(name,value) { this.attributes[name]=value; },
+    addEventListener(type, listener) { if (type === 'click') this.listeners.push(listener); }, click() { for (const listener of this.listeners) listener(); } });
 }
+const grid = {
+  moves: 0, children: [],
+  get firstElementChild() { return this.children[0] ?? null; },
+  insertBefore(card, reference) {
+    this.children.splice(this.children.indexOf(card),1);
+    this.children.splice(reference ? this.children.indexOf(reference) : this.children.length,0,card);
+    this.moves++;
+  }
+};
+controls.set('cards',grid);
 const sortListener = html.split('\n').find(line => line.includes("['shopping-sort-pe'") && line.includes("addEventListener('click'"));
 assert.ok(sortListener, 'actual card sort controls are wired'); checks++;
 assert.match(html, /id="shopping-sort-pe"/); checks++;
@@ -289,13 +300,11 @@ assert.match(html, /id="shopping-sort-recommendation"/); checks++;
 const sorting = vm.createContext({ console, $:id=>controls.get(id) });
 vm.runInContext(`
 ${constant('state')}
-let renderedOrder=[];
 // Recommendation correctness is tested above; here the real sorter consumes
 // its key and the historical comparison helper's nullable-number contract.
 function shoppingRecommendation(stock){return {key:stock.fixtureKey};}
 function historicalPESpread(stock){return stock.fixtureSpread;}
-${declaration('shoppingCardStocks')}
-function renderCards(){renderedOrder=shoppingCardStocks().map(stock=>stock.ticker);}
+${['shoppingCardStocks','orderPositionCards','syncShoppingSort','sortShoppingCards'].map(declaration).join('\n')}
 ${sortListener}
 `, sorting);
 eq(vm.runInContext('state.cardSort', sorting), 'recommendation', 'actual application default is recommendation ordering');
@@ -309,13 +318,22 @@ vm.runInContext('state.visible=fixtureVisible', sorting);
 const order = () => Array.from(vm.runInContext('shoppingCardStocks().map(stock=>stock.ticker)', sorting));
 const recommendationOrder = ['BUY_DISCOUNT','BUY_WIDE','WATCH_A','HOLD_DISCOUNT','WATCH_B','HOLD_MISSING','INDIVIDUAL','ETF','UNAVAILABLE'];
 eq(order(), recommendationOrder, 'buy precedes Hold, with the largest historical discount first within each group');
+grid.children = recommendationOrder.map(ticker => ({
+  dataset:{ticker}, parentElement:grid,
+  get nextElementSibling() { return grid.children[grid.children.indexOf(this)+1] ?? null; }
+}));
+const shownOrder = () => grid.children.map(card=>card.dataset.ticker);
 eq(JSON.stringify(sorting.fixtureVisible), JSON.stringify(mixed), 'sorting does not mutate the underlying stock order or records');
 controls.get('shopping-sort-pe').click();
 eq(vm.runInContext('state.cardSort', sorting), 'historical', 'actual P/E control remains selectable');
-eq(Array.from(vm.runInContext('renderedOrder', sorting)), ['UNAVAILABLE','INDIVIDUAL','WATCH_A','HOLD_DISCOUNT','WATCH_B','BUY_DISCOUNT','BUY_WIDE','ETF','HOLD_MISSING'], 'P/E mode orders all cards by historical discount instead of recommendation priority');
+eq(shownOrder(), ['UNAVAILABLE','INDIVIDUAL','WATCH_A','HOLD_DISCOUNT','WATCH_B','BUY_DISCOUNT','BUY_WIDE','ETF','HOLD_MISSING'], 'P/E mode orders all cards by historical discount instead of recommendation priority');
+eq(controls.get('shopping-sort-pe').attributes['aria-pressed'], 'true', 'the P/E control is marked as current');
+const movesAfterSort = grid.moves;
+controls.get('shopping-sort-pe').click();
+eq(grid.moves, movesAfterSort, 're-selecting the active sort leaves the cards untouched');
 controls.get('shopping-sort-recommendation').click();
 eq(vm.runInContext('state.cardSort', sorting), 'recommendation', 'actual recommendation control can be selected again');
-eq(Array.from(vm.runInContext('renderedOrder', sorting)), recommendationOrder, 'switching back restores recommendation priority');
+eq(shownOrder(), recommendationOrder, 'switching back restores recommendation priority');
 eq(JSON.stringify(sorting.fixtureVisible), JSON.stringify(mixed), 'switching sort modes preserves source order and records');
 
 console.log('PASS', checks, 'actual shopping recommendation and card ordering checks: existing policy, current batch, per-field provenance, personal screen integrity, neutral cases and selectable P/E sorting');

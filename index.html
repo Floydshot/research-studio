@@ -1349,7 +1349,7 @@
 
     function el(tag, className, text) { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = String(text); return node; }
     const companyLogoSources = new WeakMap();
-    function companyLogo(ticker, sizeClass, previous) {
+    function companyLogo(ticker, sizeClass, previous, loadImmediately = false) {
       const reserveLogo=state.data?.security_universe?.stocks?.find(stock=>stock.ticker===ticker)?.logo;
       const record = COMPANY_LOGOS[ticker] || (reserveLogo?.data_uri ? {src:reserveLogo.data_uri,source_url:reserveLogo.source_url}:null);
       if (previous?.dataset.logoTicker === ticker && companyLogoSources.get(previous) === record?.src) return previous;
@@ -1358,7 +1358,9 @@
       companyLogoSources.set(logo, record?.src);
       const fallback = el('span', 'logo-fallback', initials); fallback.setAttribute('aria-hidden', 'true'); logo.append(fallback);
       if (record && typeof record.src === 'string' && /^(data:image\/|https:\/\/)/.test(record.src)) {
-        const image = el('img', 'company-logo-image'); image.alt = ''; image.setAttribute('aria-hidden', 'true'); image.loading = 'lazy'; image.decoding = 'async'; image.referrerPolicy = 'no-referrer';
+        const image = el('img', 'company-logo-image'); image.alt = ''; image.setAttribute('aria-hidden', 'true'); image.referrerPolicy = 'no-referrer';
+        image.loading = loadImmediately ? 'eager' : 'lazy';
+        image.decoding = loadImmediately ? 'sync' : 'async';
         logo.title = 'Logo · ' + (record.source_url || record.source_page || ticker);
         image.addEventListener('load', () => { fallback.hidden = true; logo.classList.add('has-logo'); }, { once: true });
         image.addEventListener('error', () => { image.remove(); fallback.hidden = false; logo.classList.remove('has-logo'); }, { once: true });
@@ -1366,14 +1368,14 @@
       }
       return logo;
     }
-    function stockCardHead(stock,titleTag='h3',head) {
+    function stockCardHead(stock,titleTag='h3',head,loadLogoImmediately=false) {
       if (!head) {
         head=el('span','stock-head');
         const names=el('span','stock-names');
         names.append(el(titleTag,'stock-title'),el('span','stock-category'));
-        head.append(companyLogo(stock.ticker,'stock-symbol'),names);
+        head.append(companyLogo(stock.ticker,'stock-symbol',undefined,loadLogoImmediately),names);
       } else {
-        const previous=head.firstElementChild, logo=companyLogo(stock.ticker,'stock-symbol',previous);
+        const previous=head.firstElementChild, logo=companyLogo(stock.ticker,'stock-symbol',previous,loadLogoImmediately);
         if (logo!==previous) previous.replaceWith(logo);
       }
       const label=sectorLabel(stock.cluster);
@@ -1807,43 +1809,63 @@
       }
     });
     const positionCardUpdates = new MutationObserver(queuePositionCardSizing);
-    for (const grid of positionCardGrids) {
-      positionCardResize.observe(grid);
-      positionCardUpdates.observe(grid, {childList: true});
-    }
+    positionCardUpdates.observe($('overview-depots'), {childList: true});
+    for (const grid of positionCardGrids) positionCardResize.observe(grid);
     document.fonts.ready.then(queuePositionCardSizing);
 
-    function renderPositionCards(container, rows, tickerFor, update) {
-      const current = new Map(Array.from(container.children, card => [card.dataset.ticker ?? card.dataset.futureTicker, card]));
-      const visible = new Set(rows.map(tickerFor));
-      for (const [ticker, card] of current) if (!visible.has(ticker)) card.remove();
+    function orderPositionCards(container, cards) {
       let anchor = container.firstElementChild;
-      for (const row of rows) {
-        const card = current.get(tickerFor(row)) ?? el('article');
-        const heading = card.firstElementChild;
-        // Keep the mounted heading and its image while the card metrics change.
-        if (heading) while (card.lastElementChild !== heading) card.lastElementChild.remove();
-        update(card,row,heading);
+      for (const card of cards) {
         if (card !== anchor) {
           if (card.parentElement === container && typeof container.moveBefore === 'function') container.moveBefore(card,anchor);
           else container.insertBefore(card,anchor);
         }
         anchor = card.nextElementSibling;
       }
+    }
+
+    function renderPositionCards(container, rows, tickerFor, update) {
+      const current = new Map(Array.from(container.children, card => [card.dataset.ticker ?? card.dataset.futureTicker, card]));
+      const visible = new Set(rows.map(tickerFor));
+      for (const [ticker, card] of current) if (!visible.has(ticker)) card.remove();
+      const cards = rows.map(row => {
+        const card = current.get(tickerFor(row)) ?? el('article');
+        const heading = card.firstElementChild;
+        // Keep the mounted heading and its image while the card metrics change.
+        if (heading) while (card.lastElementChild !== heading) card.lastElementChild.remove();
+        update(card,row,heading);
+        return card;
+      });
+      orderPositionCards(container,cards);
       queuePositionCardSizing();
+    }
+
+    function syncShoppingSort() {
+      $('shopping-sort-pe').setAttribute('aria-pressed',String(state.cardSort==='historical'));
+      $('shopping-sort-recommendation').setAttribute('aria-pressed',String(state.cardSort==='recommendation'));
+    }
+
+    function sortShoppingCards(mode) {
+      if (state.cardSort === mode) return;
+      state.cardSort = mode;
+      syncShoppingSort();
+      const container = $('cards');
+      const byTicker = new Map(Array.from(container.children, card => [card.dataset.ticker,card]));
+      orderPositionCards(container,shoppingCardStocks().map(stock => byTicker.get(stock.ticker)).filter(Boolean));
+      $('announcer').textContent = mode==='historical' ? 'Cards sorted by P/E discount to the historical reference.' : 'Cards sorted by buy rating.';
     }
 
     function renderCards() {
       const container = $('cards');
       const expanded = new Set([...container.querySelectorAll('.stock-card:has(details[open])')].map(card=>card.dataset.ticker));
-      $('shopping-sort-pe').setAttribute('aria-pressed',String(state.cardSort!=='recommendation'));
-      $('shopping-sort-recommendation').setAttribute('aria-pressed',String(state.cardSort==='recommendation'));
+      syncShoppingSort();
       renderPositionCards(container,shoppingCardStocks(),stock=>stock.ticker,(card,stock,heading) => {
         const etf = isETF(stock), recommendation=shoppingRecommendation(stock);
         card.className = 'stock-card position-card-layout' + (etf ? ' fund-card' : '') + (state.selected === stock.ticker ? ' selected' : '');
         card.dataset.ticker = stock.ticker;
         const head=heading ?? el('div','shopping-card-head');
-        const stockHead=stockCardHead(stock,'h3',head.firstElementChild);
+        // A sort can move an off-screen logo into view immediately.
+        const stockHead=stockCardHead(stock,'h3',head.firstElementChild,true);
         if (!heading) {head.append(stockHead);card.append(head);}
         const quote=el('div','shopping-card-quote');
         const price=el('span','stock-price');
@@ -2232,7 +2254,7 @@
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('refresh-toast').hidden) dismissToast(); });
     document.querySelector('.tabs').addEventListener('click',event=>{const tab=event.target.closest('[data-portfolio]');if(tab)changePortfolio(tab.dataset.portfolio);});
     document.querySelector('.tabs').addEventListener('keydown',event=>{if(!event.target.closest('[data-portfolio]')||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const ids=visiblePortfolioIds(),index=ids.indexOf(state.overview?'overview':state.portfolio),id=event.key==='Home'?ids[0]:event.key==='End'?ids[ids.length-1]:ids[(index+(event.key==='ArrowRight'?1:-1)+ids.length)%ids.length];changePortfolio(id);$('tab-'+id)?.focus();});
-    for(const [id,mode] of [['shopping-sort-pe','historical'],['shopping-sort-recommendation','recommendation']])$(id).addEventListener('click',()=>{state.cardSort=mode;renderCards();$('announcer').textContent=mode==='historical'?'Cards sorted by P/E discount to the historical reference.':'Cards sorted by buy rating.';});
+    for(const [id,mode] of [['shopping-sort-pe','historical'],['shopping-sort-recommendation','recommendation']])$(id).addEventListener('click',()=>sortShoppingCards(mode));
     $('search').addEventListener('input', event => { state.search = event.target.value; render(); });
     $('reset-filters').addEventListener('click', () => { state.cluster = 'Alle'; state.search = ''; $('search').value = ''; renderFilters(); render(); $('search').focus(); });
     window.addEventListener('load', () => { if (!state.data) return; if (state.view === 'future') renderFutureStudio(); else if (state.view==='performance') renderPerformance(); });
