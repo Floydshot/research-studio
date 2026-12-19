@@ -66,7 +66,7 @@
   --accent-copy-blue: #1c3225;
   --sky: var(--accent-copy-blue);
   --teal: var(--accent-copy-blue);
-  --depot-selected-ink: var(--accent-copy-blue);
+  --depot-selected-ink: #fff;
   --chart-current: #2a5037;
   --chart-reference: #603f60;
   --chart-forward: #60421a;
@@ -594,9 +594,13 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
   background-image: none;
 }
 
+:root[data-background="haze"] .page-heading .tab[aria-selected="true"] {
+  text-shadow: 0 1px 2px var(--line);
+}
+
 @media (hover: hover) {
-  :root[data-background="haze"] .page-heading .tab:hover {
-    color: var(--depot-selected-ink);
+  :root[data-background="haze"] .page-heading .tab[aria-selected="false"]:hover {
+    color: var(--text);
   }
 }
 
