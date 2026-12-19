@@ -104,10 +104,11 @@
     .landing-login-actions button:disabled { opacity: .65; cursor: wait; }
     .form-link { padding: 4px 0; border: 0; background: transparent; text-align: left; }
     .form-link:hover { color: var(--accent); }
-    #landing-contact-open { margin-top: 6px; font-size: .8rem; text-decoration: underline; text-underline-offset: .2em; }
+    #landing-contact-open { font-size: .8rem; text-decoration: underline; text-underline-offset: .2em; }
     .landing-login p { margin: 8px 0; font-size: .875rem; }
     .landing-login p:empty { display: none; }
-    #landing-login-error, #landing-contact-status[data-error] { color: var(--accent); }
+    #landing-login-error { color: var(--paper); margin-bottom: 2px; }
+    #landing-password-forgot, #landing-contact-status[data-error] { color: var(--accent); }
 
     @media (max-width: 700px), (max-width: 1000px) and (pointer: coarse) {
       .firm-link { display: none; }
@@ -139,12 +140,12 @@
       <input id="landing-login-username" name="username" autocomplete="username" autocapitalize="none" maxlength="32" required>
       <label for="landing-login-password">Password</label>
       <input id="landing-login-password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
-      <p id="landing-login-error" role="alert" hidden></p>
       <div class="landing-login-actions">
-        <button id="landing-password-forgot" class="form-link" type="button">Forgot password?</button>
+        <button id="landing-contact-open" class="form-link" type="button">Get to Know Us</button>
         <button type="submit">Sign in</button>
       </div>
-      <button id="landing-contact-open" class="form-link" type="button" lang="en">Get to Know Us</button>
+      <p id="landing-login-error" role="alert" hidden></p>
+      <button id="landing-password-forgot" class="form-link" type="button" hidden>Forgot password?</button>
     </form>
     <form id="landing-contact-form" method="post" hidden>
       <label for="landing-contact-name">Name</label>
@@ -180,6 +181,8 @@
     const loginDialog = document.getElementById('landing-login');
     const loginForm = document.getElementById('landing-login-form');
     const loginError = document.getElementById('landing-login-error');
+    const forgotPassword = document.getElementById('landing-password-forgot');
+    const contactOpen = document.getElementById('landing-contact-open');
     const play = document.querySelector('.play');
     const loginTitle = document.getElementById('landing-login-title');
     const contactForm = document.getElementById('landing-contact-form');
@@ -214,12 +217,14 @@
       loginForm.reset();
       contactForm.reset();
       loginError.hidden = true;
+      forgotPassword.hidden = true;
+      contactOpen.hidden = false;
       contactStatus.textContent = '';
       contactStatus.removeAttribute('data-error');
       contactRequestId = undefined;
       if (!document.getElementById('landing-recovery').open) play.focus();
     });
-    document.getElementById('landing-contact-open').addEventListener('click', () => {
+    contactOpen.addEventListener('click', () => {
       loginAttempt?.abort();
       loginForm.elements.namedItem('password').value = '';
       showLoginPanel(true);
@@ -269,6 +274,10 @@
           method:'POST', headers:{'Content-Type':'application/json'}, body, signal:loginAttempt.signal
         });
         if (!response.ok) {
+          if (response.status === 401) {
+            contactOpen.hidden = true;
+            forgotPassword.hidden = false;
+          }
           const message = {400:'Check your name and password.', 401:'The name or password is incorrect.', 429:tooManyAttempts};
           throw new Error(message[response.status] || unavailable);
         }
@@ -315,7 +324,7 @@
       recoveryDialog.showModal();
     }
 
-    document.getElementById('landing-password-forgot').addEventListener('click', () =>
+    forgotPassword.addEventListener('click', () =>
       openRecovery('forgot', '', loginForm.elements.namedItem('username').value));
     document.getElementById('landing-recovery-close').addEventListener('click', () => recoveryDialog.close());
     recoveryDialog.addEventListener('cancel', event => { if (recoverySubmit.disabled) event.preventDefault(); });
