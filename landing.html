@@ -65,7 +65,7 @@
       cursor: pointer;
     }
     .footer-link:hover { color: var(--accent); }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    :focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
 
     .landing-login {
       width: min(320px, calc(100vw - 32px));
@@ -90,7 +90,8 @@
       font: inherit;
       color: inherit;
     }
-    .landing-login input:focus-visible { outline-offset: 1px; }
+    .landing-login:focus-visible { outline: none; }
+    .landing-login input:focus-visible { outline: none; border-color: var(--paper); }
     .landing-login-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
     .landing-login-actions .form-link { margin-inline-end: auto; }
     .landing-login-actions button, .form-link { font: inherit; font-size: .875rem; color: inherit; cursor: pointer; }
@@ -104,7 +105,7 @@
     .landing-login-actions button:disabled { opacity: .65; cursor: wait; }
     .form-link { padding: 4px 0; border: 0; background: transparent; text-align: left; }
     .form-link:hover { color: var(--accent); }
-    #landing-contact-open { font-size: .8rem; text-decoration: underline; text-underline-offset: .2em; }
+    :is(#landing-contact-open, #landing-contact-back) { font-size: .8rem; text-decoration: underline; text-underline-offset: .2em; }
     .landing-login p { margin: 8px 0; font-size: .875rem; }
     .landing-login p:empty { display: none; }
     #landing-login-error { color: var(--paper); margin-bottom: 2px; }
@@ -154,6 +155,7 @@
       <input id="landing-contact-email" name="email" type="email" autocomplete="email" maxlength="254" required>
       <p id="landing-contact-status" role="status"></p>
       <div class="landing-login-actions">
+        <button id="landing-contact-back" class="form-link" type="button">Login</button>
         <button type="submit">Send</button>
       </div>
     </form>
@@ -229,6 +231,7 @@
       loginForm.elements.namedItem('password').value = '';
       showLoginPanel(true);
     });
+    document.getElementById('landing-contact-back').addEventListener('click', () => showLoginPanel(false));
     contactForm.addEventListener('input', () => { contactRequestId = undefined; });
     contactForm.addEventListener('submit', async event => {
       event.preventDefault();
