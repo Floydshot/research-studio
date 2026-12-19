@@ -229,7 +229,7 @@ async function init() {
     const displayed = values.filter(row=>row.x>=min-7*UTC_DAY && row.x<=max+7*UTC_DAY);
     const price=layerOn('price'), pe=hasPE && layerOn('pe'), fair=hasFair && layerOn('fair'), fear=layerOn('fear');
     const haze=document.documentElement.dataset.background==='haze';
-    const priceInk=color(haze ? '--chart-current' : '--price');
+    const priceInk=color('--chart-primary') || color('--price');
     const referenceInk=color('--chart-layer-reference') || color('--hist-pe') || '#c39057';
     const fairInk=color('--chart-layer-fair') || color('--fair');
     const fearInk=color('--chart-layer-fear') || color('--fear');

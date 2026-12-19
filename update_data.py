@@ -60,6 +60,7 @@ NUMERIC_FIELDS = (
 )
 ETF_NUMERIC_FIELDS = ("distribution_yield_ttm", "distributions_per_share_ttm")
 ETF_SOURCE = "https://am.jpmorgan.com/content/dam/jpm-am-aem/americas/us/en/literature/fact-sheet/etfs/FS-JEPQ.PDF"
+JEPQ_FACTSHEET = "https://am.jpmorgan.com/content/dam/jpm-am-aem/americas/us/en/literature/fact-sheet/etfs/fs-jepq.pdf"
 QDVE_TICKER = "QDVE.DE"
 QDVE_ISIN = "IE00B3WJKG14"
 QDVE_SOURCE = "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf"
@@ -419,6 +420,17 @@ PORTFOLIOS = [
         dict(name="JPMorgan Nasdaq Equity Premium Income ETF", ticker="JEPQ",
              cluster="Income-ETFs", asset_type="etf", fund_kind="equity_income_options",
              fund_inception="2022-05-03", fund_source=ETF_SOURCE,
+             etf_profile=dict(annual_expense_ratio_pct=0.35, annual_expense_ratio_source_url=JEPQ_FACTSHEET,
+                              fund_holdings_pe=dict(value=17.60, as_of="2026-11-30", source_url=JEPQ_FACTSHEET),
+                              historical_fund_holdings_pe=dict(
+                                  value=21.75, source_url=JEPQ_FACTSHEET,
+                                  method="Median of three J.P. Morgan fund factsheet P/E snapshots for JEPQ from 31 Jan 2025 to 31 Oct 2026.",
+                                  observations=[
+                                      dict(value=27.96, as_of="2025-01-31", source_url="https://naganosec.co.jp/wp/wp-content/themes/naganosec/pdf/etf-etn/jepq.pdf#page=2"),
+                                      dict(value=21.75, as_of="2026-03-31", source_url=ETF_SOURCE + "#page=2"),
+                                      dict(value=18.24, as_of="2026-10-31", source_url=JEPQ_FACTSHEET + "#page=2"),
+                                  ],
+                              )),
              hist_pe=None, hist_ps=None, hist_div=None,
              buy_trigger="ETF separat bewerten; kein automatisches Kaufsignal.",
              distribution_yield_label="Ausschüttungsrendite (12M)",
@@ -6672,6 +6684,9 @@ RESERVE_REFERENCES.append(dict({'name': 'iShares STOXX Europe Select Dividend 30
  'distribution_policy': 'distributing',
  'distribution_policy_source_url': 'https://www.ishares.com/de/privatanleger/de/produkte/251971/ishares-stoxx-europe-select-dividend-30-ucits-etf-de-exsh',
  'etf_profile': {'annual_expense_ratio_pct': 0.31,
+                 'annual_expense_ratio_source_url': 'https://www.ishares.com/de/privatanleger/de/produkte/251971/ishares-stoxx-europe-select-dividend-30-ucits-etf-de-fund',
+                 'fund_holdings_pe': {'value': 11.30, 'as_of': '2026-12-17',
+                                      'source_url': 'https://www.ishares.com/de/privatanleger/de/produkte/251971/ishares-stoxx-europe-select-dividend-30-ucits-etf-de-fund'},
                  'distribution_frequency': 'up to quarterly',
                  'distribution_currency': 'EUR',
                  'distribution_source_url': 'https://www.ishares.com/de/privatanleger/de/produkte/251971/ishares-stoxx-europe-select-dividend-30-ucits-etf-de-exsh',

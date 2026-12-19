@@ -47,6 +47,14 @@
 
   function trancheKey(stock,{individualOnly=false,dividends=false}={}) { if (individualOnly) return 'individual'; if (isETF(stock)) return 'unavailable'; if (['buy', 'dip', 'watch', 'unavailable', 'individual'].includes(stock.tranche_key)) return stock.tranche_key; const f = positive(stock.forward_pe); if (f === null) return 'unavailable'; return !dividends ? f < 24 ? 'buy' : f <= 29 ? 'dip' : 'watch' : f <= 11.3 ? 'buy' : f <= 13 ? 'dip' : 'watch'; }
 
+  function historicalETFMedian(valuation) {
+    const points = (valuation.observations ?? []).filter(item => item?.as_of < valuation.current?.as_of && positive(item.value) !== null);
+    const values = [...new Map(points.map(item => [item.as_of, item.value])).values()].sort((a,b) => a-b);
+    if (values.length < 3) return null;
+    const median = (values[Math.floor((values.length-1)/2)] + values[Math.floor(values.length/2)])/2;
+    return {median, count:values.length, from:points[0].as_of, to:points.at(-1).as_of};
+  }
+
   function historical(stock, result, {batch, now, dataMode, refreshFailed}) {
     const etf=isETF(stock),basis=etf?'Historical ETF valuation':'Personal indicator';
     const unavailable=reason=>result('unavailable',basis,reason);
@@ -73,13 +81,12 @@
       if(fundPE?(valuation.isin!==stock.isin||stock.field_sources?.current_pe!=='live'||stock.current_pe!==current.value):
         (valuation.metric!=='distribution_yield'||valuation.currency!==stock.currency||!freshQuote()))
         return unavailable('The valuations have yet to be verified on a consistent fund basis.');
-      const points=valuation.observations.filter(item=>item?.as_of<current.as_of&&positive(item.value)!==null);
-      const values=[...new Map(points.map(item=>[item.as_of,item.value])).values()].sort((a,b)=>a-b);
-      if(values.length<3)return unavailable('There are too few comparable observations for the historical median.');
-      const median=(values[Math.floor((values.length-1)/2)]+values[Math.floor(values.length/2)])/2;
+      const sample=historicalETFMedian(valuation);
+      if(!sample)return unavailable('There are too few comparable observations for the historical median.');
+      const {median,count,from,to}=sample;
       const passed=fundPE?current.value<median:current.value>median;
       const format=fundPE?value=>peText(value):value=>percent(value);
-      return result(passed?'buy':'watch',basis,'Current '+format(current.value)+' · Historical median '+format(median)+' · '+values.length+' observations ('+points[0].as_of+' to '+points.at(-1).as_of+')');
+      return result(passed?'buy':'watch',basis,'Current '+format(current.value)+' · Historical median '+format(median)+' · '+count+' observations ('+from+' to '+to+')');
     }
     const rule=stock.shopping_company_rule,price=positive(stock.price), denominator=positive(rule.per_share);
     if(rule.isin!==stock.isin||rule.currency!==stock.currency||!(Date.parse(rule.period_end)<=now&&now<Date.parse(rule.expires))||!freshQuote()||price===null||denominator===null)
@@ -225,7 +232,7 @@
     return records;
   }
 
-  const recommendations = Object.freeze({batchCurrent,trancheKey,evaluate,display,updateStoredRatings,listingIdentity,tokioReport});
+  const recommendations = Object.freeze({batchCurrent,trancheKey,evaluate,display,updateStoredRatings,listingIdentity,tokioReport,historicalETFMedian});
   if (typeof module !== 'undefined' && module.exports) module.exports = recommendations;
   else globalThis.TreehouseShoppingRecommendations = recommendations;
 })();

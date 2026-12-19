@@ -414,7 +414,6 @@
   :is(.stock-card,.future-card) .metric-cell{--metric-value-row:26px;display:grid;grid-template-rows:12px var(--metric-value-row) auto;align-content:start;border-right:0}
   :is(.stock-card,.future-card) .metric-cell:not(:last-child)>:is(.metric-label,.metric-value){border-right:1px solid var(--line-soft)}
   :is(.stock-card,.future-card) .metric-cell .metric-label{overflow:hidden;text-overflow:ellipsis}
-  .stock-card .metric-source{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .future-card-status{display:flex;align-items:flex-end;gap:8px;flex:none;height:28px;min-height:28px;margin-top:6px}
   .future-card-status .future-card-warning{flex:1;min-width:0;max-height:28px;margin:0;overflow:auto;overflow-wrap:anywhere}
   .future-card-status .future-card-removal{flex:none;margin:0 0 0 auto;padding:0}
@@ -444,6 +443,8 @@
 <style id="custom-depot-integration">
   .future-depot-options{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;min-height:31px;min-width:0}
   .future-depot-options>.future-reinvest-label{white-space:nowrap;min-height:31px;margin:0}
+  #future-input-grid>#future-outlook-depot-options:has(#future-dividend-options:not([hidden])):has(#future-etf-cost-option:not([hidden])){grid-column:1/-1}
+  #future-outlook-depot-options:has(#future-etf-cost-option:not([hidden])) .future-dividend-mode{display:flex;align-items:center}
   #future-panel .future-rate-controls:has(#future-dividend-options[hidden]){display:flex}
   #future-panel .future-rate-controls{min-width:0;flex-wrap:wrap}
   .overview-depot.overview-excluded>.overview-depot-heading h3,.overview-depot.overview-excluded>dl{opacity:.5}
@@ -758,12 +759,14 @@
         <label id="future-rate-field" class="future-field" for="future-rate">Annual total return <span class="future-input-unit"><input id="future-rate" type="number" min="-99" max="1000" step="0.5" inputmode="decimal" value="7"><span>%</span></span></label>
         <div id="future-outlook-depot-options" class="future-depot-options">
           <div id="future-dividend-options" class="future-options-row"><div class="future-dividend-mode"><label class="future-check future-reinvest-label"><input id="future-reinvest" class="future-reinvest-switch" type="checkbox" role="switch" checked> Reinvest dividends</label><p id="future-dividend-mode-copy" hidden>Distributions stay invested and grow with the depot.</p></div></div>
+          <label id="future-etf-cost-option" class="future-check future-reinvest-label" hidden><input id="future-include-etf-costs" class="future-reinvest-switch" type="checkbox" role="switch" aria-describedby="future-etf-cost-note"> Include ETF costs</label>
           <label id="future-overview-option" class="future-check future-reinvest-label" hidden><input id="future-add-overview" class="future-reinvest-switch" type="checkbox" role="switch" checked> Add to Overview</label>
         </div>
       </div>
       <label class="future-field" for="future-growth-manual" hidden>Annual dividend increase <span class="future-input-unit"><input id="future-growth-manual" type="number" min="-100" max="1000" step="any" inputmode="decimal"><span>%</span></span></label>
     </div>
 
+    <p id="future-etf-cost-note" class="future-assumption-note" role="status" hidden></p>
     <p id="future-allocation-note" hidden class="future-allocation-note"></p>
     <p id="future-assumption-note" hidden class="future-assumption-note"></p>
     <p id="future-estimate-note" class="future-estimate-note" hidden></p>
@@ -1340,6 +1343,8 @@
             [/\bSMA\b/,'SMA','Simple moving average of the price over the stated number of trading days or weeks.'],
             [/\bEMA\b/,'EMA','Exponential moving average, which gives more weight to recent prices.'],
             [/Fund P\/E/,'Fund P/E','Price-to-earnings valuation of the stocks held in the ETF.'],
+            [/Hist\. Fund P\/E/,'Hist. Fund P/E','Median of the available comparable fund P/E observations.'],
+            [/\bTER\b/,'TER','Total expense ratio, expressed as a percentage of fund assets per year.'],
             [/\bETF\b/,'ETF','Exchange-traded fund.'],
             [/12M/,'12M','The past twelve months.'],
             [/Payout\/share/,'Payout/share','Total distributions per fund share over the past twelve months.'],
@@ -1466,7 +1471,6 @@
       if (stock.ticker === '8766.T') return meta.unavailable_reason || window.TreehouseShoppingRecommendations.tokioReport(meta) ? meta : null;
       return (['GS', 'JPM', 'MS', 'AFL'].includes(stock.ticker) && field === 'hist_pe' || stock.ticker === 'TSM' && ['hist_pe', 'hist_ps'].includes(field)) && meta.provider && meta.accounting_basis && meta.verified_at && meta.method && httpsSource(url) ? meta : null;
     }
-    function metricLabel(stock, field, fallback) { const meta = issuerMetric(stock, field); return meta && meta.label ? researchText(meta.label) : fallback; }
     function comparableHistoricalPE(stock) {
       const meta = issuerMetric(stock, 'hist_pe');
       if (stock.reference_set === 'classic-2026' && !meta) return false;
@@ -1492,28 +1496,28 @@
     }
 
     function dateText(value) { const date = new Date(value); return Number.isNaN(date.getTime()) ? null : new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', dateStyle: 'medium', timeStyle: 'short' }).format(date); }
-    function provenance(stock, field) {
+    function provenance(stock, field, includeUrls = true) {
       const status = source(stock, field);
       const time = stock.field_updated_at && stock.field_updated_at[field] || stock.field_as_of && stock.field_as_of[field] || stock.as_of;
       const conversion = stock.ticker === 'TSM' && field === 'ps_ratio' && stock.field_metadata?.ps_ratio;
-      if (conversion && conversion.validation_version === 1 && ['live', 'previous'].includes(status)) return fieldSourceText(stock, field) + (time && dateText(time) ? ' · ' + dateText(time) + ' (Berlin)' : '') + ' · ' + researchText(conversion.method) + (conversion.fx_as_of ? ' · Exchange rate as of: ' + conversion.fx_as_of : '') + (conversion.fx_source_url ? ' · FX source: ' + conversion.fx_source_url : '');
+      if (conversion && conversion.validation_version === 1 && ['live', 'previous'].includes(status)) return fieldSourceText(stock, field) + (time && dateText(time) ? ' · ' + dateText(time) + ' (Berlin)' : '') + ' · ' + researchText(conversion.method) + (conversion.fx_as_of ? ' · Exchange rate as of: ' + conversion.fx_as_of : '') + (includeUrls && conversion.fx_source_url ? ' · FX source: ' + conversion.fx_source_url : '');
       const meta = issuerMetric(stock, field);
       if (meta) {
-        if (stock.ticker === 'NET' && field === 'current_pe') return 'Trailing 12-month GAAP loss of ' + moneyAmount(Math.abs(Number(meta.ttm_net_income_usd))) + ' USD through ' + meta.period_end + '. P/E does not apply. Source: ' + meta.source_url;
-        if (stock.ticker === 'D05.SI' && field === 'roe') return (researchText(meta.label) || 'ROE') + ': ' + percent(stock.roe) + ', annualised issuer figure. Source: ' + meta.source_url;
+        if (stock.ticker === 'NET' && field === 'current_pe') return 'Trailing 12-month GAAP loss of ' + moneyAmount(Math.abs(Number(meta.ttm_net_income_usd))) + ' USD through ' + meta.period_end + '. P/E does not apply.' + (includeUrls ? ' Source: ' + meta.source_url : '');
+        if (stock.ticker === 'D05.SI' && field === 'roe') return (researchText(meta.label) || 'ROE') + ': ' + percent(stock.roe) + ', annualised issuer figure.' + (includeUrls ? ' Source: ' + meta.source_url : '');
         if (meta.unavailable_reason) return researchText(meta.unavailable_reason);
         const checked = meta.retrieved_at || meta.verified_at;
         const observations = Array.isArray(meta.observations) ? meta.observations.map(item => {
           const dividend = field === 'hist_div', ratio = dividend ? number(item.dividend_yield ?? item.div_yield ?? item.yield_pct) : number(field === 'hist_ps' ? item.ps : item.pe);
           const eps = number(item.diluted_eps) !== null ? ', diluted EPS' + (stock.ticker === 'TSM' ? '/ADS ' : ' ') + moneyAmount(item.diluted_eps) : number(item.basic_eps) !== null ? ', basic EPS ' + moneyAmount(item.basic_eps) : number(item.reported_eps) !== null ? ', reported EPS ' + moneyAmount(item.reported_eps) : '';
-          return 'FY' + item.fiscal_year + ': ' + (ratio === null || !dividend && ratio <= 0 ? '—' : fmt(ratio, 3) + (dividend ? '%' : '×')) + eps + (number(item.dividends_per_share) !== null ? ', dividends paid/share ' + moneyAmount(item.dividends_per_share) : '') + (positive(item.close) !== null ? ', closing price ' + moneyAmount(item.close) : '') + (item.price_date ? ' (' + item.price_date + ')' : '') + (number(item.subsequent_split_factor) !== null && item.subsequent_split_factor !== 1 ? ' · later splits: factor ' + fmt(item.subsequent_split_factor, 4) : '') + (item.exclusion_reason || item.reason ? ' · ' + researchText(item.exclusion_reason || item.reason) : '') + (httpsSource(item.eps_source_url) ? ' · EPS source: ' + item.eps_source_url : '');
+          return 'FY' + item.fiscal_year + ': ' + (ratio === null || !dividend && ratio <= 0 ? '—' : fmt(ratio, 3) + (dividend ? '%' : '×')) + eps + (number(item.dividends_per_share) !== null ? ', dividends paid/share ' + moneyAmount(item.dividends_per_share) : '') + (positive(item.close) !== null ? ', closing price ' + moneyAmount(item.close) : '') + (item.price_date ? ' (' + item.price_date + ')' : '') + (number(item.subsequent_split_factor) !== null && item.subsequent_split_factor !== 1 ? ' · later splits: factor ' + fmt(item.subsequent_split_factor, 4) : '') + (item.exclusion_reason || item.reason ? ' · ' + researchText(item.exclusion_reason || item.reason) : '') + (includeUrls && httpsSource(item.eps_source_url) ? ' · EPS source: ' + item.eps_source_url : '');
         }).join('; ') : '';
         const excluded = Array.isArray(meta.excluded_years) ? meta.excluded_years.map(item => typeof item === 'object' && item ? 'FY' + (item.fiscal_year ?? item.year) + (item.reason ? ': ' + researchText(item.reason) : '') : 'FY' + item).join('; ') : '';
-        return fieldSourceText(stock, field) + (meta.provider ? ' · ' + researchText(meta.provider) : '') + (meta.period ? ' · ' + researchText(meta.period) : '') + (meta.currency ? ' · Currency: ' + meta.currency : '') + (meta.share_basis ? ' · Share basis: ' + researchText(meta.share_basis) : '') + (meta.as_of ? ' · As of: ' + meta.as_of : '') + (meta.report_date ? ' · Report: ' + meta.report_date : '') + (checked && dateText(checked) ? ' · ' + (meta.retrieved_at ? 'Retrieved: ' + dateText(checked) + ' (Berlin)' : 'Verified: ' + meta.verified_at) : '') + (meta.method ? ' · ' + researchText(meta.method) : '') + (observations ? ' · Observations: ' + observations : '') + (excluded ? ' · Excluded observations: ' + excluded : '') + (meta.comparison_note ? ' · ' + researchText(meta.comparison_note) : '') + (positive(meta.normalized_eps) !== null ? ' · Split-adjusted EPS: ' + moneyAmount(meta.normalized_eps) + ' JPY' : '') + (positive(meta.calculation_price) !== null ? ' · Price basis: ' + moneyAmount(meta.calculation_price) + ' JPY' : '') + (meta.source_url ? ' · Source: ' + meta.source_url : '') + (httpsSource(meta.price_source_url) ? ' · Price source: ' + meta.price_source_url : '');
+        return fieldSourceText(stock, field) + (meta.provider ? ' · ' + researchText(meta.provider) : '') + (meta.period ? ' · ' + researchText(meta.period) : '') + (meta.currency ? ' · Currency: ' + meta.currency : '') + (meta.share_basis ? ' · Share basis: ' + researchText(meta.share_basis) : '') + (meta.as_of ? ' · As of: ' + meta.as_of : '') + (meta.report_date ? ' · Report: ' + meta.report_date : '') + (checked && dateText(checked) ? ' · ' + (meta.retrieved_at ? 'Retrieved: ' + dateText(checked) + ' (Berlin)' : 'Verified: ' + meta.verified_at) : '') + (meta.method ? ' · ' + researchText(meta.method) : '') + (observations ? ' · Observations: ' + observations : '') + (excluded ? ' · Excluded observations: ' + excluded : '') + (meta.comparison_note ? ' · ' + researchText(meta.comparison_note) : '') + (positive(meta.normalized_eps) !== null ? ' · Split-adjusted EPS: ' + moneyAmount(meta.normalized_eps) + ' JPY' : '') + (positive(meta.calculation_price) !== null ? ' · Price basis: ' + moneyAmount(meta.calculation_price) + ' JPY' : '') + (includeUrls && meta.source_url ? ' · Source: ' + meta.source_url : '') + (includeUrls && httpsSource(meta.price_source_url) ? ' · Price source: ' + meta.price_source_url : '');
       }
       const forecast = field === 'div_yield' ? dividendForecast(stock) : null;
       const calculationPrice = forecast && positive(forecast.calculation_price) !== null ? forecast.calculation_price : stock.price;
-      const detail = forecast ? ' · FY forecast ' + forecast.fiscal_year + ': ' + moneyAmount(forecast.annual_rate) + ' JPY per share/year ÷ share price ' + moneyAmount(calculationPrice) + ' JPY × 100' + (forecast.price_as_of && dateText(forecast.price_as_of) ? ' (price as of: ' + dateText(forecast.price_as_of) + ')' : '') + ' · Source: ' + forecast.source_url : '';
+      const detail = forecast ? ' · FY forecast ' + forecast.fiscal_year + ': ' + moneyAmount(forecast.annual_rate) + ' JPY per share/year ÷ share price ' + moneyAmount(calculationPrice) + ' JPY × 100' + (forecast.price_as_of && dateText(forecast.price_as_of) ? ' (price as of: ' + dateText(forecast.price_as_of) + ')' : '') + (includeUrls ? ' · Source: ' + forecast.source_url : '') : '';
       return (fieldSourceText(stock, field) || 'Yahoo Finance') + (time && status !== 'initial' && dateText(time) ? ' · ' + dateText(time) + ' (Berlin)' : '') + detail;
     }
     function mode() {
@@ -1627,7 +1631,7 @@
         suggestion:displayTrigger(stock)
       });
     }
-    function shoppingIndicatorDetails(stock, recommendation, valuation) {
+    function shoppingIndicatorDetails(stock, recommendation, valuation, evidence) {
       const details=el('details','shopping-indicator stock-card-footer'),summary=el('summary','shopping-indicator-toggle');
       summary.title='Personal buy indicator';
       if(valuation)summary.append(valuation);
@@ -1637,8 +1641,12 @@
       copy.append(el('span','trigger-label',isETF(stock)?'ETF assessment':'Personal buy indicator'),el('p','trigger-text',trigger||'No verified personal rule available.'));
       copy.append(el('p','shopping-indicator-note',recommendation.basis==='Forward P/E rule'?'The rating follows the Forward P/E rule. The personal indicator is a separate suggestion without backtesting.':isETF(stock)?researchText(stock.shopping_etf_valuation?.method)||'The assessment requires verified valuation history.':'Personal suggestion without backtesting.'));
       if(recommendation.reason&&recommendation.reason!==trigger)copy.append(el('p','shopping-indicator-note',recommendation.reason));
+      for (const {label, note} of evidence) {
+        if (note) copy.append(el('p','shopping-indicator-note',label+' · '+note));
+      }
+      const metricSources = evidence.flatMap(({label, urls}) => urls.map(url => ({label:label+' source', url})));
       const urls=new Map();
-      for(const item of [{url:stock.shopping_etf_valuation?.source_url||stock.shopping_company_rule?.source_url,label:'Valuation source'},...(Array.isArray(stock.buy_trigger_sources)?stock.buy_trigger_sources:[]),...(Array.isArray(stock.buy_indicator?.sources)?stock.buy_indicator.sources:[])]){
+      for(const item of [{url:stock.shopping_etf_valuation?.source_url||stock.shopping_company_rule?.source_url,label:'Valuation source'},...(Array.isArray(stock.buy_trigger_sources)?stock.buy_trigger_sources:[]),...(Array.isArray(stock.buy_indicator?.sources)?stock.buy_indicator.sources:[]),...metricSources]){
         const url=httpsSource(typeof item==='string'?item:item?.url);if(url&&!urls.has(url))urls.set(url,typeof item==='object'&&typeof item.label==='string'?researchText(item.label):'Company source');
       }
       if(urls.size){const links=el('p','shopping-indicator-sources');for(const[url,label]of urls){const link=el('a','',label+' ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';links.append(link);}copy.append(links);}
@@ -1678,19 +1686,51 @@
       }
       const root = $('summary'); root.replaceChildren(); values.forEach((item, index) => { const card = el('div', 'summary-item'); const label = el('p', 'summary-label', item[0]); label.append(sectionInfoButton(item[0],item[3])); card.append(label); const value = el('div', 'summary-value' + (index === 1 ? ' teal' : ''), item[1]); if (item[2]) value.append(el('small', '', item[2])); card.append(value); root.append(card); });
     }
-    function metricCell(stock, label, value, field, reference = false, highlight = false) {
-      const meta = issuerMetric(stock, field), issuer = meta && !meta.unavailable_reason, missingReference = reference && !meta && number(stock[field]) === null;
-      const cell = el('div', 'metric-cell'), labelNodeText = metricLabel(stock, field, label), metricName = el('span', 'metric-label', labelNodeText); metricName.title = labelNodeText; cell.append(metricName);
-      const val = el('span', 'metric-value' + (highlight ? ' highlight' : ''), meta && meta.unavailable_reason ? '—' : value);
-      val.title = field==='price' ? quoteEURProvenance(stock,quoteEUR(stock)) : missingReference ? 'No verified historical reference available yet.' : meta || !reference ? provenance(stock, field) : 'Fixed user reference (5Y/10Y). The period has not been independently verified.';
-      cell.append(val);
-      const status = reference && (!meta || meta.verified_at) ? 'reference' : source(stock, field), forecast = !reference && field === 'div_yield' ? dividendForecast(stock) : null;
-      const url = httpsSource(issuer ? meta.source_url : forecast ? forecast.source_url : null);
-      const sourceLabel = missingReference ? 'No reference' : reference && !meta ? '' : fieldSourceText(stock, field);
-      if (!sourceLabel) return cell;
-      const labelNode = el(url ? 'a' : 'span', 'metric-source ' + (['reference', 'not_applicable'].includes(status) ? 'reference' : status === 'live' ? 'fresh' : status === 'unavailable' ? '' : 'fallback'), sourceLabel);
-      if (url) { labelNode.href = url; labelNode.target = '_blank'; labelNode.rel = 'noopener noreferrer'; labelNode.addEventListener('click', event => event.stopPropagation()); labelNode.addEventListener('keydown', event => event.stopPropagation()); }
-      labelNode.title = val.title; cell.append(labelNode); return cell;
+    function metricCell(label, value, highlight = false) {
+      const cell = el('div', 'metric-cell'), name = el('span', 'metric-label', label);
+      name.title = label;
+      cell.append(name, el('span', 'metric-value' + (highlight ? ' highlight' : ''), value));
+      return cell;
+    }
+    function shoppingMetricEvidence(stock, label, field) {
+      const meta = issuerMetric(stock, field) ?? stock.field_metadata?.[field];
+      const forecast = field === 'div_yield' ? dividendForecast(stock) : null;
+      const fx = field === 'ps_ratio' ? meta?.fx_source_url : null;
+      const urls = [meta?.source_url, ...(meta?.source_urls ?? []), meta?.price_source_url, fx, forecast?.source_url,
+        ...(meta?.observations ?? []).flatMap(item => [item.eps_source_url, item.source_url])];
+      const configured = !meta && ['hist_pe','hist_ps'].includes(field);
+      const note = configured ? number(stock[field]) === null ? 'No historical reference available.' :
+        'Configured reference. The period has not been independently verified.' : provenance(stock,field,false);
+      return {label, note, urls};
+    }
+    function shoppingFundDetails(stock) {
+      const profile = stock.etf_profile;
+      const issuer = issuerMetric(stock,'current_pe');
+      const current = issuer ? {...issuer, value:stock.current_pe} : profile?.fund_holdings_pe;
+      const valuation = stock.shopping_etf_valuation;
+      const fundValuation = valuation?.metric === 'fund_pe' && valuation.ticker === stock.ticker && valuation.isin === stock.isin;
+      const sample = fundValuation ? window.TreehouseShoppingRecommendations.historicalETFMedian(valuation) : null;
+      const profileHistory = profile?.historical_fund_holdings_pe;
+      const historical = profileHistory ?? stock.field_metadata?.hist_pe;
+      const storedMedian = httpsSource(historical?.source_url) ?
+        positive(profileHistory?.value ?? (historical?.verified_at ? stock.hist_pe : null)) : null;
+      const expense = etfExpenseRatioPct(stock);
+      const multiple = value => positive(value) === null ? '—' : peText(value);
+      const yieldValue = number(stock.distribution_yield_ttm);
+      return {
+        cells: [metricCell('Fund P/E', multiple(current?.value)), metricCell('Hist. Fund P/E', multiple(sample?.median ?? storedMedian)),
+          metricCell('12M yield', percent(yieldValue), true), metricCell('TER', expense === null ? '—' : fmt(expense,2)+'%')],
+        evidence: [
+          {label:'Fund P/E', note:current ? [current.as_of && 'As of '+current.as_of, researchText(current.method)].filter(Boolean).join(' · ') : 'Issuer fund holdings P/E unavailable.',
+            urls:[current?.source_url]},
+          {label:'Hist. Fund P/E', note:sample ? `${sample.count} observations, ${sample.from} to ${sample.to}. ${researchText(valuation.method)}` :
+            [historical?.period, profileHistory?.observations?.map(item => item.as_of+': '+peText(item.value)).join(', '), researchText(historical?.method)].filter(Boolean).join(' · ') || 'Comparable historical fund P/E unavailable.',
+            urls:sample ? [valuation.source_url, ...valuation.observations.map(item => item.source_url)] : [historical?.source_url, ...(historical?.source_urls ?? []), ...(profileHistory?.observations ?? []).map(item => item.source_url)]},
+          {label:'TER', note:expense === null ? 'Annual fund cost unavailable.' : 'Annual fund cost as a percentage of fund assets.',
+            urls:[profile?.annual_expense_ratio_source_url, issuer?.source_url ?? stock.fundamentals_reference?.source_url]},
+          {label:'12M distributions per share', note:euroAmount(stock.distributions_per_share_ttm,stock.currency,quoteEUR(stock)?.date), urls:[]}
+        ]
+      };
     }
     function select(ticker) {
       state.selected = state.selected === ticker ? null : ticker;
@@ -1807,17 +1847,31 @@
           quote.append(' ',badge);
         }
         const metrics = el('div', 'metrics');
-        let valuation;
+        let valuation, evidence;
         if (etf) {
-          metrics.append(metricCell(stock, 'Fund P/E', peText(stock.current_pe), 'current_pe'), metricCell(stock, '12M yield', percent(stock.distribution_yield_ttm), 'distribution_yield_ttm', false, true), metricCell(stock, 'Payout/share', euroAmount(stock.distributions_per_share_ttm,stock.currency,eur?.date), 'distributions_per_share_ttm'), metricCell(stock, 'Price', eur ? moneyAmount(eur.value)+' €' : '—', 'price'));
-          card.append(metrics);
+          const fund = shoppingFundDetails(stock);
+          metrics.append(...fund.cells);
+          evidence = fund.evidence;
         } else {
-          metrics.append(metricCell(stock, 'P/E', peText(stock.current_pe), 'current_pe'), metricCell(stock, 'Hist. P/E', peText(stock.hist_pe), 'hist_pe', true), metricCell(stock, 'Forward P/E', peText(stock.forward_pe), 'forward_pe', false, true), !futureUsesDividends() ? metricCell(stock, 'P/S', number(stock.ps_ratio) === null ? '—' : fmt(stock.ps_ratio) + '×', 'ps_ratio') : metricCell(stock, dividendForecast(stock) ? 'Fwd. div. yield' : 'Div. yield', percent(stock.div_yield), 'div_yield')); card.append(metrics);
+          const dividends = futureUsesDividends();
+          const fourth = dividends ? [dividendForecast(stock) ? 'Fwd. div. yield' : 'Div. yield', percent(stock.div_yield), 'div_yield']
+            : ['P/S', number(stock.ps_ratio) === null ? '—' : fmt(stock.ps_ratio) + '×', 'ps_ratio'];
+          const items = [['P/E', peText(stock.current_pe), 'current_pe'], ['Hist. P/E', peText(stock.hist_pe), 'hist_pe'],
+            ['Forward P/E', peText(stock.forward_pe), 'forward_pe', true], fourth];
+          for (const [label, value, field, highlight] of items) {
+            metrics.append(metricCell(label, issuerMetric(stock,field)?.unavailable_reason ? '—' : value, highlight));
+          }
           valuation = el('span', 'valuation-row');
-          const historical = issuerMetric(stock, 'hist_pe'); const spread = historicalPESpread(stock); const methodsDiffer = historical && historical.comparable_to_current === false, loss = issuerMetric(stock, 'current_pe')?.not_applicable === true; const spreadNode = el('span', 'spread' + (spread === null ? '' : spread < 0 ? ' discount' : ' premium'), loss ? 'P/E unavailable for loss-making companies' : methodsDiffer ? stock.ticker === '8766.T' ? 'IFRS / J-GAAP' : 'P/E basis differs' : spread === null ? 'P/E gap unavailable' : signedPercent(spread) + ' P/E vs Hist. P/E'); spreadNode.title = loss ? provenance(stock, 'current_pe') : methodsDiffer ? researchText(historical.comparison_note) || 'Current and historical P/E use different calculation methods, so a direct comparison is unavailable.' : historical ? 'Current P/E compared with ' + (researchText(historical.label) || 'the verified historical reference') + (historical.period ? ' (' + researchText(historical.period) + ')' : '') + '. ' + researchText(historical.comparison_note) + ' This figure does not estimate price upside.' : 'Current P/E compared with the fixed user reference. This figure does not estimate price upside.'; valuation.append(spreadNode);
-          const companion = !futureUsesDividends() ? metricLabel(stock, 'hist_ps', 'Hist. P/S') + ' ' + (number(stock.hist_ps) === null ? '—' : fmt(stock.hist_ps) + '×') : metricLabel(stock, 'roe', 'ROE') + ' ' + percent(stock.roe); const companionNode = el('span', '', companion); companionNode.title = !futureUsesDividends() ? issuerMetric(stock, 'hist_ps') ? provenance(stock, 'hist_ps') : number(stock.hist_ps) === null ? 'No historical P/S reference available.' : 'Fixed user reference (5Y/10Y)' : provenance(stock, 'roe'); valuation.append(companionNode);
+          const spread = historicalPESpread(stock);
+          const spreadLabel = signedPercent(spread) + ' P/E vs Hist. P/E';
+          valuation.append(el('span', 'spread' + (spread === null ? '' : spread < 0 ? ' discount' : ' premium'), spreadLabel));
+          const companion = dividends ? ['ROE', percent(stock.roe), 'roe']
+            : ['Hist. P/S', number(stock.hist_ps) === null ? '—' : fmt(stock.hist_ps) + '×', 'hist_ps'];
+          valuation.append(el('span', '', companion[0] + ' ' + companion[1]));
+          evidence = [...items, companion].map(([label, , field]) => shoppingMetricEvidence(stock,label,field));
         }
-        const details=shoppingIndicatorDetails(stock,recommendation,valuation);
+        card.append(metrics);
+        const details=shoppingIndicatorDetails(stock,recommendation,valuation,evidence);
         details.open=expanded.has(stock.ticker);
         card.append(details);
       });
@@ -2679,7 +2733,7 @@ const PortfolioInput = (() => {
       }
       return allVisible;
     }
-    function futureDefaults(id=state.portfolio) { return { schemaVersion: 2, allocationMode: 'weights', initial: 10000, monthly: 0, source: 'manual', manual: 7, years: window.ProjectWorkspaces?.private?5:20, extend: true, reinvest: true, includeInOverview: true, excluded: {}, removed: {}, weights: {}, shares: {}, returnOverrides: {}, extraTickers: [], migrated: false, ...(futureModelsDividends(id)?{dividendReturnBasis:'price'}:{}) }; }
+    function futureDefaults(id=state.portfolio) { return { schemaVersion: 2, allocationMode: 'weights', initial: 10000, monthly: 0, source: 'manual', manual: 7, years: window.ProjectWorkspaces?.private?5:20, extend: true, reinvest: true, includeEtfCosts: false, includeInOverview: true, excluded: {}, removed: {}, weights: {}, shares: {}, returnOverrides: {}, extraTickers: [], migrated: false, ...(futureModelsDividends(id)?{dividendReturnBasis:'price'}:{}) }; }
     function futureSettings(id=state.portfolio) {
       if (!futureStudio.settings[id]) futureStudio.settings[id] = {...futureDefaults(id),...(basePortfolio(id)?.custom?{initial:0,migrated:true}:{}),years:futureStudio.overviewYears||(window.ProjectWorkspaces?.private?5:20)};
       const settings = futureStudio.settings[id], group = basePortfolio(id);
@@ -2760,7 +2814,7 @@ const PortfolioInput = (() => {
           }
           if (['weights','shares'].includes(value.allocationMode)) settings.allocationMode = value.allocationMode;
           if ([5,10,15,20,30].includes(value.years)) settings.years = value.years;
-          settings.extend = true; settings.reinvest = value.reinvest !== false;settings.includeInOverview=value.includeInOverview!==false;
+          settings.extend = true; settings.reinvest = value.reinvest !== false; settings.includeEtfCosts = value.includeEtfCosts === true; settings.includeInOverview=value.includeInOverview!==false;
           if(Array.isArray(value.extraTickers))settings.extraTickers=[...new Set(value.extraTickers.filter(ticker=>typeof ticker==='string'&&/^[A-Za-z0-9.^=-]{1,24}$/.test(ticker)))].slice(0,100);
           for (const key of ['excluded','removed','weights','shares','returnOverrides']) if (value[key] && typeof value[key] === 'object' && !Array.isArray(value[key])) for (const [ticker,item] of Object.entries(value[key]).slice(0,100)) {
             if (!/^[A-Za-z0-9.^=-]{1,24}$/.test(ticker)||['__proto__','constructor','prototype'].includes(ticker)) continue;
@@ -2960,6 +3014,22 @@ const PortfolioInput = (() => {
       if (!meta) return 'No verified dividend growth rate available.';
       return [meta.status === 'confirmed' ? 'Annualised dividend growth over 10 years (CAGR).' : meta.status === 'no_dividend' ? 'Verified non-payer. The projection assumes zero dividends.' : 'A full 10-year growth rate is unavailable. The displayed value uses a marked fallback.', meta.start && meta.end ? meta.start + ' to ' + meta.end : '', meta.currency ? 'Currency: ' + meta.currency : '', futureNumber(meta.start_annual_dividend) !== null ? 'Starting dividend/share (12M): ' + moneyAmount(meta.start_annual_dividend) : '', futureNumber(meta.end_annual_dividend) !== null ? 'Ending dividend/share (12M): ' + moneyAmount(meta.end_annual_dividend) : '', researchText(meta.method), researchText(meta.warning), meta.retrieved_at ? 'Retrieved: ' + meta.retrieved_at : '', meta.source_url ? 'Source: ' + meta.source_url : ''].filter(Boolean).join(' · ');
     }
+    function etfExpenseRatioPct(stock) {
+      if (stock?.asset_type !== 'etf') return null;
+      for (const rate of [stock.etf_profile?.annual_expense_ratio_pct, stock.fundamentals_reference?.ter_percent]) {
+        if (futureValidInput(rate, 0, 100) && rate < 100) return rate;
+      }
+      return null;
+    }
+    function outlookEtfCostsNote(settings, etfs) {
+      if (!settings.includeEtfCosts || !etfs.length) return '';
+      const historical = settings.source !== 'manual' && etfs.some(row => !row.customReturn);
+      const missing = etfs.filter(row => (settings.source === 'manual' || row.customReturn) && etfExpenseRatioPct(row.stock) === null);
+      const parts = [];
+      if (historical) parts.push('Historical ETF returns already include fund expenses.');
+      if (missing.length) parts.push('No verified expense ratio for ' + missing.map(row => row.stock.name).join(', ') + '.');
+      return parts.join(' ');
+    }
     function futureStockAssumptions(stock, settings, portfolioId=state.portfolio) {
       const dividends = futureModelsDividends(portfolioId);
       const growth = stock.dividend_growth, growthCurrencyMatches = growth && growth.currency === stock.currency;
@@ -3021,6 +3091,7 @@ const PortfolioInput = (() => {
       });
       $('future-allocation').addEventListener('click', event => { const button=event.target.closest('[data-allocation-mode]');if(!button)return;futureSettings().allocationMode = button.dataset.allocationMode; saveFutureSettings(); renderFutureStudio(); });
       $('future-reinvest').addEventListener('change', event => { futureSettings().reinvest = event.target.checked; saveFutureSettings(); renderFutureStudio(); });
+      $('future-include-etf-costs').addEventListener('change', event => { futureSettings().includeEtfCosts = event.target.checked; saveFutureSettings(); renderFutureStudio(); });
       $('future-add-overview').addEventListener('change',event=>{futureSettings().includeInOverview=event.target.checked;saveFutureSettings();renderFutureStudio();});
       $('future-years').querySelectorAll('button[data-years]').forEach(button => button.addEventListener('click', () => { setFutureHorizon(Number(button.dataset.years)); renderFutureStudio(); }));
       $('future-include-all').addEventListener('click', () => { const settings = futureSettings(); for (const stock of futureFilteredStocks()) delete settings.excluded[stock.ticker]; saveFutureSettings(); renderFutureStudio(); });
@@ -3062,7 +3133,7 @@ const PortfolioInput = (() => {
       state.cluster = 'Alle'; state.search = ''; $('search').value = ''; saveFutureSettings(); renderFilters(); renderFutureStudio(); $('future-input-dialog').close();
       $('announcer').textContent = result.entries.length + ' positions imported into ' + portfolio().name + '.';
     }
-    function syncFutureControls(settings, result, rows, initial, retirement, dpsGrowth) {
+    function syncFutureControls(settings, result, rows, initial, retirement, dpsGrowth, etfs) {
       const shares = settings.allocationMode === 'shares';
       const dividends = futureUsesDividends();
       const emptyRetirementDepot = retirement && !rows.length;
@@ -3082,9 +3153,14 @@ const PortfolioInput = (() => {
       $('future-source').value = source;
       const manualField = $('future-growth-manual');
       const depotOptions = $('future-outlook-depot-options');
-      const optionsRow = $(dividends ? 'future-input-grid' : 'future-primary-rate');
+      const optionsRow = $(dividends || etfs.length ? 'future-input-grid' : 'future-primary-rate');
       if (depotOptions.parentElement !== optionsRow) optionsRow.append(depotOptions);
-      depotOptions.hidden = !dividends;
+      depotOptions.hidden = !dividends && !etfs.length;
+      $('future-etf-cost-option').hidden = !etfs.length;
+      $('future-include-etf-costs').checked = settings.includeEtfCosts;
+      const costsNote = $('future-etf-cost-note');
+      costsNote.textContent = outlookEtfCostsNote(settings, etfs);
+      costsNote.hidden = !costsNote.textContent;
       manualField.closest('label').hidden = !dividends;
       if (document.activeElement !== manualField) manualField.value = dpsGrowth ?? '';
       $('future-retirement-allowance-label').hidden = !retirement;
@@ -3100,7 +3176,7 @@ const PortfolioInput = (() => {
         : (manual ? 'Annual total return ' : 'Return at starting weights ');
       $('future-reinvest').checked = settings.reinvest; $('future-years-30').hidden = false;
       $('future-dividend-options').hidden = !futureUsesDividends();
-      $('future-overview-option').hidden=!window.ProjectWorkspaces?.private;$('future-add-overview').checked=settings.includeInOverview!==false;
+      $('future-overview-option').hidden=!dividends||!window.ProjectWorkspaces?.private;$('future-add-overview').checked=settings.includeInOverview!==false;
       $('future-years').querySelectorAll('button[data-years]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.years) === settings.years)));
       $('future-dividend-mode-copy').textContent = settings.reinvest ? 'Only net distributions after flat-rate tax buy more shares.' : 'Net distributions after flat-rate tax go to a cash account that earns no interest.';
       $('future-assumption-note').textContent = dividends
@@ -3318,7 +3394,7 @@ const PortfolioInput = (() => {
       if(!result||result.error){wrap.hidden=true;fallback.hidden=true;return;}
       const geometry=futureChartGeometry(settings),style=getComputedStyle($('future-panel')),color=key=>style.getPropertyValue(key).trim();
       const years=result.series.filter(row=>row.month%12===0);
-      const sets=[{label:'Depot value',key:'portfolio',color:color('--teal'),width:2.5}];
+      const sets=[{label:'Depot value',key:'portfolio',color:color('--chart-primary')||color('--teal'),width:2.5}];
       if((!futureUsesDividends()||settings.reinvest)&&settings.monthly>0)sets.push({label:'Contributions',key:'contributions',color:color('--muted'),width:1.5,dash:[5,4]});
       const axis=futurePortfolioAxis(result.initial,years.flatMap(row=>sets.map(set=>row[set.key])));
       if(window.Chart){
@@ -3414,7 +3490,7 @@ const PortfolioInput = (() => {
       }
       if(!futureUsesDividends()){root.append(el('p','','The selected total return is applied directly each year. Contributions are made at month-end and gains are before tax. Historical total returns already include reinvested distributions.'));return;}
       root.append(el('p','','Outlook is a projection. Historical returns and dividend increases cannot predict future results. Your share counts, weights and scenarios are saved separately by project and depot.'));
-      const list=el('ul');for(const text of ['All amounts are modelled in EUR. When entering share counts, the starting value is shares × current price ÷ currency units per EUR. The scenario holds exchange rates constant. Historical percentage returns are left in their original basis.','Weights are percentages. The projection scales the visible, included positions to 100% after exclusions and sector filters. In Shares mode, weights are based on current position values. Monthly contributions follow starting weights at month-end. The projection uses no automatic rebalancing.','The scenario return models the share price.','The first annual dividend equals distributions over the past twelve months. From year 2, the dividend per share grows at the entered rate. Cash payouts and reinvestment take place at year-end.','The 10-year rate is the annualised growth rate (CAGR) of total dividends per share over comparable twelve-month periods: (ending dividend / starting dividend)^(1 / years) − 1. Each metric identifies shorter histories and neutral fallback assumptions. The model assumes zero dividends for non-payers.','Net cash dividends accumulate without interest. Total assets equal depot value plus net cash. The depot value already includes reinvested net dividends. The current net distributions shown above use today’s holdings × their gross yield × 73.625%, excluding future contributions, dividend increases and reinvestment.','The net model applies 25% German investment income tax and a solidarity surcharge of 5.5% on that tax, for a combined 26.375% of gross distributions, excluding church tax. The model excludes tax allowances, exemption orders, loss offsets, foreign tax credits, partial fund exemptions, other individual tax factors, fees and inflation. It also excludes tax on unrealised gains and the sale of the depot. Percentages show starting weights, which change with prices and distributions.'])list.append(el('li','',text));root.append(list);
+      const list=el('ul');for(const text of ['All amounts are modelled in EUR. When entering share counts, the starting value is shares × current price ÷ currency units per EUR. The scenario holds exchange rates constant. Historical percentage returns are left in their original basis.','Weights are percentages. The projection scales the visible, included positions to 100% after exclusions and sector filters. In Shares mode, weights are based on current position values. Monthly contributions follow starting weights at month-end. The projection uses no automatic rebalancing.','The scenario return models the share price.','The first annual dividend equals distributions over the past twelve months. From year 2, the dividend per share grows at the entered rate. Cash payouts and reinvestment take place at year-end.','The 10-year rate is the annualised growth rate (CAGR) of total dividends per share over comparable twelve-month periods: (ending dividend / starting dividend)^(1 / years) − 1. Each metric identifies shorter histories and neutral fallback assumptions. The model assumes zero dividends for non-payers.','Net cash dividends accumulate without interest. Total assets equal depot value plus net cash. The depot value already includes reinvested net dividends. The current net distributions shown above use today’s holdings × their gross yield × 73.625%, excluding future contributions, dividend increases and reinvestment.','The net model applies 25% German investment income tax and a solidarity surcharge of 5.5% on that tax, for a combined 26.375% of gross distributions, excluding church tax. The model excludes tax allowances, exemption orders, loss offsets, foreign tax credits, partial fund exemptions, other individual tax factors, brokerage fees and inflation. It also excludes tax on unrealised gains and the sale of the depot. Percentages show starting weights, which change with prices and distributions.'])list.append(el('li','',text));root.append(list);
       if(settings.source!=='manual'){
         root.append(el('p','','When a full 5-year, 10-year or all-time period is unavailable, the projection uses the longest eligible price history. For the 5- and 10-year options, the fallback covers up to the selected period. It excludes known breaks in the data. The historical returns table shows the original observations.'));
         const sources=el('ul');for(const row of rows.filter(item=>item.included)){const li=el('li'),period=row.period;if(row.customReturn){li.textContent=row.stock.name+': Custom price return '+futurePercent(row.totalReturnPct)+' p. a.';sources.append(li);continue;}li.append(document.createTextNode(row.stock.name+': '+(row.estimated?'Fallback basis · ':'')+futurePercent(row.totalReturnPct)+' p. a.'+(period&&period.start&&period.end?' · '+period.start+' to '+period.end:'')+' · EUR'+(row.details?' · '+fmt(row.details.sampleYears,2)+' years of price history':'')+(row.estimated?' · '+researchText(row.details.reason):'')+(row.details&&row.details.warning?' · '+researchText(row.details.warning):'')));const source=row.details ? httpsSource(row.stock.price_returns?.source_url) : null;if(source){const link=el('a','',' · Return source ↗');link.href=source;link.target='_blank';link.rel='noopener noreferrer';li.append(link);}sources.append(li);}root.append(el('p','','Return basis used:'),sources);
@@ -3492,7 +3568,9 @@ const PortfolioInput = (() => {
       else result=(runScenario=projectScenario)();
       if(result.code==='decomposition'){inputIssues.push({id:settings.source==='manual'?'future-rate':'future-source',label:settings.source==='manual'?'Total return':'Return basis'});result.error=futureInputMessage(inputIssues);}
       if (result.code === 'dividend_growth' && dpsGrowth !== undefined) inputIssues.push({id:'future-growth-manual',label:'Annual dividend increase'});
-      syncFutureControls(settings,result,rows,initial,retirement,dpsGrowth);futureSummary(rows,settings,result,initial,retirement);
+      const etfs = futureScenarioStocks(settings).filter(stock=>stock.asset_type === 'etf')
+        .map(stock=>futureStockAssumptions(stock,settings)).filter(row=>row.included);
+      syncFutureControls(settings,result,rows,initial,retirement,dpsGrowth,etfs);futureSummary(rows,settings,result,initial,retirement);
       const estimates=included.filter(row=>row.estimated||futureUsesDividends()&&row.growth&&!['confirmed','no_dividend'].includes(row.growth.status)),estimateNote=$('future-estimate-note');estimateNote.hidden=true;estimateNote.textContent=estimates.length?'≈ '+estimates.length+' position'+(estimates.length===1?'':'s')+' with shorter history or a fallback assumption: '+estimates.map(row=>row.stock.name).join(', ')+'. Each metric lists its period and sources.':'';
       const dividendNote = $('future-extreme-note');
       const yieldWarnings = result.dividendYieldWarnings || [];
@@ -3600,10 +3678,17 @@ const PortfolioInput = (() => {
       return settings.initial;
     }
     function outlookProjection(settings, included, initial, dividends, dpsGrowth, retirement) {
-      const positions = included.map(({id, weight, totalReturnPct, priceReturnPct, dividendYieldPct}) => ({
-        id, weight, totalReturnPct, priceReturnPct, dividendYieldPct,
-        dividendGrowthPct:dividends ? dpsGrowth ?? 0 : 0
-      }));
+      const positions = included.map(({id, stock, weight, totalReturnPct, priceReturnPct, dividendYieldPct, customReturn}) => {
+        // Historical fund prices and returns already reflect the TER. Manual
+        // assumptions are gross when ETF costs are enabled.
+        const expenseRatio = settings.includeEtfCosts && (settings.source === 'manual' || customReturn) ? etfExpenseRatioPct(stock) : null;
+        const netRate = rate => expenseRatio > 0 && futureNumber(rate) !== null
+          ? rate - (1 + rate / 100) * expenseRatio : rate;
+        return {
+          id, weight, totalReturnPct:netRate(totalReturnPct), priceReturnPct:netRate(priceReturnPct), dividendYieldPct,
+          dividendGrowthPct:dividends ? dpsGrowth ?? 0 : 0
+        };
+      });
       return (years=settings.years, captureHoldings=false) => {
         if (retirement) return FutureModel.projectRetirement({positions, years, manualReturnPct:settings.manual, captureHoldings});
         const input = {positions, initial, monthly:settings.monthly, years, captureHoldings,
@@ -3695,10 +3780,17 @@ const PortfolioInput = (() => {
         }
         card.append(details);
         const options=el('div','future-depot-options');
-        for(const [key,caption,checked]of [['includeInOverview','Add to Overview',entry.includeInOverview],...(entry.dividends?[['reinvest','Reinvest dividends',entry.settings.reinvest]]:[])]){
+        const etfs = entry.rows.filter(row=>row.included && row.stock.asset_type === 'etf');
+        const controls = [['includeInOverview','Add to Overview',entry.includeInOverview]];
+        if (entry.dividends) controls.push(['reinvest','Reinvest dividends',entry.settings.reinvest]);
+        if (etfs.length) controls.push(['includeEtfCosts','Include ETF costs',entry.settings.includeEtfCosts]);
+        for(const [key,caption,checked]of controls){
           const label=el('label','future-check future-reinvest-label'),toggle=el('input','future-reinvest-switch');toggle.type='checkbox';toggle.setAttribute('role','switch');toggle.setAttribute('aria-label',entry.name+' '+caption);toggle.checked=checked;toggle.addEventListener('change',()=>{futureSettings(entry.id)[key]=toggle.checked;saveFutureSettings();renderOverview();});label.append(toggle,document.createTextNode(caption));options.append(label);
         }
-        card.append(options);card.classList.toggle('overview-excluded',!entry.includeInOverview);
+        card.append(options);
+        const costsNote = outlookEtfCostsNote(entry.settings, etfs);
+        if (costsNote) card.append(el('p','future-assumption-note',costsNote));
+        card.classList.toggle('overview-excluded',!entry.includeInOverview);
         if(entry.result.error&&entry.includeInOverview)card.append(el('p','overview-error',entry.result.error));columns[Number(entry.dividends)].append(card);
       }
     }
@@ -4177,7 +4269,7 @@ const PortfolioInput = (() => {
       const settings={years},annual=result.series.filter(row=>row.month%12===0),hasDividends=result.parts.some(part=>futureModelsDividends(part.id));
       const dividends=result.series.filter(row=>row.month>0&&row.month%12===0),style=getComputedStyle($('future-panel')),color=key=>style.getPropertyValue(key).trim(),shadeColor=key=>color(key)||color('--teal');
       $('overview-dividends-panel').hidden=!hasDividends;
-      const sets=[{label:'Depot value',key:'portfolio',color:color('--teal'),width:2.5}];
+      const sets=[{label:'Depot value',key:'portfolio',color:color('--chart-primary')||color('--teal'),width:2.5}];
       if((!hasDividends||result.reinvestMode!=='payout')&&result.monthly>0)sets.push({label:'Contributions',key:'contributions',color:color('--muted'),width:1.5,dash:[5,4]});
       const valueAxis=futurePortfolioAxis(result.initial,annual.flatMap(row=>sets.map(set=>row[set.key])));
       const components=[['From starting capital','annualDividendInitialNet','--dividend-initial-blue'],['From contributions','annualDividendContributionsNet','--dividend-contribution-blue'],['From reinvestment','annualDividendReinvestedNet','--dividend-reinvestment-blue']];

@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const {historicalETFMedian} = require('../client/shopping-recommendations.js');
 const {countryInfo, securityCountry} = require('../client/security-countries.js');
 const {sector: sectorLabel, text: researchText} = require('../client/research-copy.js');
 const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
@@ -26,12 +27,12 @@ const data = {portfolios:[{id:'tech', stocks:[{ticker:'MSFT',name:'Microsoft'}]}
   security_universe:{stocks:[{ticker:'SYNTH',name:'A142N1 example'}, qdve]}};
 const before = JSON.stringify(data);
 class Node {
-  constructor(tag='', className='', text='') {this.tag=tag; this.className=className; this.text=text; this.children=[]; this.dataset={}; this.attributes={};}
+  constructor(tag='', className='', text='') {this.tag=tag; this.className=className; this.textContent=text; this.children=[]; this.dataset={}; this.attributes={};}
   append(...items) {this.children.push(...items);}
   replaceChildren(...items) {this.children=items;}
   setAttribute(name, value) {this.attributes[name]=value;}
   addEventListener() {}
-  querySelector() {return this.note ||= new Node();}
+  querySelector(selector) {return findClass(this,selector.slice(1));}
   querySelectorAll(selector) {
     assert.equal(selector,'.stock-card:has(details[open])');
     return this.children.filter(card=>card.children.some(child=>child.open));
@@ -41,12 +42,15 @@ const findClass = (node, name) => node.className?.split(' ').includes(name) ? no
 const nodes = new Map();
 const $ = id => {if(!nodes.has(id))nodes.set(id,new Node()); return nodes.get(id);};
 const context = vm.createContext({
-  state:{data,visible:[qdve],cardSort:'recommendation'}, window:{}, URL, sectorLabel, researchText,
+  state:{data,visible:[qdve],cardSort:'recommendation'}, window:{TreehouseShoppingRecommendations:{historicalETFMedian}}, URL, sectorLabel, researchText,
   $, el:(...args)=>new Node(...args), companyLogo:()=>new Node(),
   shoppingCardStocks:()=>context.state.visible,
   shoppingRecommendation:()=>({key:'etf',color:'slate',label:'Review ETF separately',basis:'ETF assessment'}),
-  shoppingStockFresh:()=>true, provenance:()=>'', metricCell:()=>new Node(),
-  shoppingIndicatorDetails:()=>new Node(), peText:String, percent:String,
+  syncShoppingSort:()=>{},
+  renderPositionCards:(container, rows, key, update)=>container.replaceChildren(...rows.map(row=>{const card=new Node();update(card,row);return card;})),
+  shoppingIndicatorDetails:(_stock,_recommendation,_valuation,evidence)=>{const details=new Node('details');details.evidence=evidence;return details;},
+  peText:value=>value+'×', percent:value=>value == null ? '—' : value+'%', fmt:(value,digits)=>value.toFixed(digits),
+  etfExpenseRatioPct:stock=>stock.fundamentals_reference?.ter_percent ?? null,
   number:value=>typeof value === 'number' ? value : null, moneyAmount:String,
   positive:value=>typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null,
   euroAmount:String, quoteEUR:stock=>({value:stock.price}), quoteEURProvenance:()=>'', sizeShoppingCards:()=>{},
@@ -56,7 +60,7 @@ const inputStart = html.indexOf('const PortfolioInput = (() => {');
 const inputEnd = html.indexOf('\n    const futureStudio = ', inputStart);
 assert.ok(inputStart >= 0 && inputEnd > inputStart);
 vm.runInContext(html.slice(inputStart,inputEnd) + '\nglobalThis.PortfolioInput = PortfolioInput;', context);
-for(const name of ['futureCatalog','futureCatalogNormalize','futureCatalogMatches','isETF','stockCardHead','renderCards'])vm.runInContext(declaration(name),context);
+for(const name of ['futureCatalog','futureCatalogNormalize','futureCatalogMatches','isETF','stockCardHead','metricCell','shoppingFundDetails','renderCards'])vm.runInContext(declaration(name),context);
 for(const name of ['source','httpsSource','issuerMetric','fieldSourceText','dateText','provenance','returnDate'])vm.runInContext(declaration(name),context);
 vm.runInContext(html.match(/^    const sourceText = [^\n]+/m)[0],context);
 const matches = query => context.futureCatalogMatches(query).map(stock=>stock.ticker);
@@ -77,15 +81,15 @@ ok(duplicates.errors.length > 0,'Duplicate identifiers are rejected as ambiguous
 equal(JSON.stringify(data),before,'Search/import do not add the reserve ETF to portfolio memberships or mutate catalog data');
 context.renderCards();
 let card=$('cards').children[0];
-equal(findClass(card,'stock-title').text,qdve.name,'ETF card uses its actual name');
-equal(findClass(card,'stock-category').text,'Technology','ETF card translates the recorded category for display');
+equal(findClass(card,'stock-title').textContent,qdve.name,'ETF card uses its actual name');
+equal(findClass(card,'stock-category').textContent,'Technology','ETF card translates the recorded category for display');
 ok(!findClass(card,'shopping-recommendation'),'An ETF without an assessment has no recommendation badge');
 card.children.at(-1).open=true;
 context.renderCards();
 equal($('cards').children[0].children.at(-1).open,true,'An open Shopping card keeps its share controls visible after a refresh');
 context.state.visible=[jepq]; context.renderCards();
 card=$('cards').children[0];
-equal(findClass(card,'stock-title').text,jepq.name,'Existing JEPQ still uses its issuer name');
+equal(findClass(card,'stock-title').textContent,jepq.name,'Existing JEPQ still uses its issuer name');
 const country=countryInfo({ticker:'QDVE.DE',currency:'EUR',country:'Germany'});
 equal(country.country_code,'IE','Fund domicile is Ireland rather than inferred from the .DE listing');
 equal(country.country,'Ireland','Ireland has the English display name');
@@ -107,7 +111,7 @@ const fundPE={...qdve,current_pe:30.24433,field_sources:{current_pe:'live'},
     method:'Dated fund portfolio P/E reported by the issuer; not share price divided by fund EPS.'
   }}};
 equal(context.issuerMetric(fundPE,'current_pe'),fundPE.field_metadata.current_pe,'The dated fund-level issuer metric passes its strict identity/source contract');
-equal(context.fieldSourceText(fundPE,'current_pe'),'iShares · Portfolio metric','Fund holdings P/E is attributed to iShares rather than Yahoo');
+equal(context.fieldSourceText(fundPE,'current_pe'),'iShares · Fund metric','Fund holdings P/E is attributed to iShares rather than Yahoo');
 const provenance=context.provenance(fundPE,'current_pe');
 for(const expected of ['iShares','2026-11-27',fundPE.field_metadata.current_pe.method,country.source_url])ok(provenance.includes(expected),'Fund P/E provenance preserves: ' + expected);
 ok(!provenance.includes('Yahoo'),'Issuer fund P/E is not falsely attributed to Yahoo');
@@ -122,4 +126,20 @@ for(const [field,value] of [['validation_version',2],['fact_type','company_eps']
 equal(context.issuerMetric({...fundPE,isin:'OTHER'},'current_pe'),null,'Metadata cannot be reused for another share class');
 equal(context.issuerMetric({...fundPE,current_pe:0},'current_pe'),null,'A nonpositive fund P/E does not pass issuer validation');
 equal(context.issuerMetric(fundPE,'forward_pe'),null,'Trailing fund P/E metadata does not create a company earnings forecast');
+context.state.visible=[{...fundPE,fundamentals_reference:{ter_percent:.15},shopping_etf_valuation:{
+  metric:'fund_pe',ticker:qdve.ticker,isin:qdve.isin,current:{as_of:'2026-11-27',value:30.24433},
+  observations:[{as_of:'2026-11-06',value:28},{as_of:'2026-11-13',value:30},{as_of:'2026-11-20',value:31}],
+  source_url:country.source_url,method:'Median of weekly issuer observations.'
+}}];
+context.renderCards();
+card=$('cards').children[0];
+const metrics=findClass(card,'metrics').children;
+equal(metrics.map(cell=>cell.children.map(child=>child.textContent)),
+  [['Fund P/E','30.24433×'],['Hist. Fund P/E','30×'],['12M yield','—'],['TER','0.15%']],
+  'Fund card shows issuer holdings P/E, the observed median and TER, with no second price');
+ok(!findClass(card,'metric-source'),'Collapsed metrics have no source links');
+const details=card.children.at(-1);
+ok(details.evidence.some(item=>item.label==='Fund P/E' && item.urls.includes(country.source_url)),'Fund P/E source goes to the disclosure');
+ok(details.evidence.some(item=>item.label==='Hist. Fund P/E' && item.note.includes('3 observations')),'History sample disclosure accompanies the reference');
+
 console.log('PASS '+checks+' ETF catalog checks: actual WKN/ISIN/ticker search and imports, generic cards, unassessed badges and Irish fund domicile.');

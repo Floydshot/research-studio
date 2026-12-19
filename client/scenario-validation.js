@@ -9,7 +9,7 @@
     ['years', [5, 10, 15, 20, 30]], ['dividendCalculation', ['finanzfluss', 'per-share']],
     ['dividendReturnBasis', ['price', 'total']]
   ];
-  const FLAGS = ['extend', 'reinvest', 'migrated', 'includeInOverview'];
+  const FLAGS = ['extend', 'reinvest', 'migrated', 'includeInOverview', 'includeEtfCosts'];
   const TICKER_MAPS = ['excluded', 'removed', 'weights', 'shares', 'returnOverrides'];
   const LEGACY_FIELDS = new Set([
     'schemaVersion', 'dividendProjection', 'dividendGrowthScenario', 'extraTickers',

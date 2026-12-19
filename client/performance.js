@@ -578,7 +578,7 @@
     const colors=getComputedStyle(document.documentElement);
     const theme=name=>colors.getPropertyValue(name).trim();
     const haze=document.documentElement.dataset.background==='haze';
-    const accent=theme(haze ? '--chart-current' : '--accent-copy-blue');
+    const accent=theme('--chart-primary') || theme('--accent-copy-blue');
     const foreground=theme('--text');
     const tooltipPalette=haze ? {
       backgroundColor:theme('--chart-tooltip-bg'),borderColor:theme('--chart-tooltip-border'),borderWidth:1,

@@ -25262,6 +25262,37 @@
           "fund_kind": "equity_income_options",
           "fund_inception": "2022-05-03",
           "fund_source": "https://am.jpmorgan.com/content/dam/jpm-am-aem/americas/us/en/literature/fact-sheet/etfs/FS-JEPQ.PDF",
+          "etf_profile": {
+            "annual_expense_ratio_pct": 0.35,
+            "annual_expense_ratio_source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/americas/us/en/literature/fact-sheet/etfs/fs-jepq.pdf",
+            "fund_holdings_pe": {
+              "value": 17.6,
+              "as_of": "2026-11-30",
+              "source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/americas/us/en/literature/fact-sheet/etfs/fs-jepq.pdf"
+            },
+            "historical_fund_holdings_pe": {
+              "value": 21.75,
+              "source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/americas/us/en/literature/fact-sheet/etfs/fs-jepq.pdf",
+              "method": "Median of three J.P. Morgan fund factsheet P/E snapshots for JEPQ from 31 Jan 2025 to 31 Oct 2026.",
+              "observations": [
+                {
+                  "value": 27.96,
+                  "as_of": "2025-01-31",
+                  "source_url": "https://naganosec.co.jp/wp/wp-content/themes/naganosec/pdf/etf-etn/jepq.pdf#page=2"
+                },
+                {
+                  "value": 21.75,
+                  "as_of": "2026-03-31",
+                  "source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/americas/us/en/literature/fact-sheet/etfs/FS-JEPQ.PDF#page=2"
+                },
+                {
+                  "value": 18.24,
+                  "as_of": "2026-10-31",
+                  "source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/americas/us/en/literature/fact-sheet/etfs/fs-jepq.pdf#page=2"
+                }
+              ]
+            }
+          },
           "hist_pe": null,
           "hist_ps": null,
           "hist_div": null,
@@ -56712,7 +56743,7 @@
             "provider": "L&G",
             "source_url": "https://dokumenty.analizy.pl/pobierz/etf/E_LG034_AD_USD/KA/2026-09-30",
             "checked_at": "2026-12-06",
-            "method": "L&G-Factsheet und Prospekt weisen keine einheitliche historische Reihe für das KGV der Fondsbestände aus."
+            "method": "Das geprüfte L&G-Factsheet und der Prospekt enthalten kein bestätigtes Fondsbestands-KGV und keine vergleichbare Historie."
           },
           "hist_ps": {
             "status": "not_applicable",
@@ -56787,7 +56818,8 @@
           "benchmark": "FTSE Developed All Cap Dividend Growth with Quality Net Tax Index",
           "strategy": "Physisch optimierte Aktienreplikation mit Dividendenwachstums-, Rendite- und Qualitätsfiltern.",
           "history_note": "Zwischen Februar und November 2026 zehn bestätigte Zahlungen zu je 0,0353 USD. Die Historie umfasst noch keine zwölf Monate. Ausschüttungen können aus Fondskapital stammen.",
-          "price_history_note": "Yahoo Xetra hat am 06.03.2026 keinen vollständigen Tageskurs. Xetra weist den Mai-Ex-Tag am 14.05. aus. Längere Renditefenster benötigen eine entsprechend geprüfte Historie."
+          "price_history_note": "Yahoo Xetra hat am 06.03.2026 keinen vollständigen Tageskurs. Xetra weist den Mai-Ex-Tag am 14.05. aus. Längere Renditefenster benötigen eine entsprechend geprüfte Historie.",
+          "annual_expense_ratio_source_url": "https://dokumenty.analizy.pl/pobierz/etf/E_LG034_AD_USD/KA/2026-09-30"
         },
         "buy_trigger": "12M-Ausschüttungsrendite über ihrem eigenen historischen Quartalsend-Median.",
         "buy_trigger_rationale": "Vorgeschlagene Schwelle für einen deutlichen Rücksetzer des jungen Qualitätsdividenden-ETF. Eine vergleichbare Fondshistorie für Bewertungsmultiplikatoren fehlt.",
@@ -57535,7 +57567,7 @@
             "provider": "iShares / BlackRock",
             "source_url": "https://www.ishares.com/de/privatanleger/de/produkte/335083/ishares-world-equity-high-income-active-ucits-etf-winc",
             "checked_at": "2026-12-06",
-            "method": "BlackRock publiziert datierte Fondsbestands-KGVs. Eine durchgängig gleich berechnete historische Referenz für den aktiven Fonds ist nicht belegt."
+            "method": "Die Vergleichsreferenz ist ein Median von drei veröffentlichten iShares-Stichtagen für die USD-Anteilsklasse. Eine lückenlose Langzeitreihe ist nicht belegt."
           },
           "hist_ps": {
             "status": "not_applicable",
@@ -57610,8 +57642,8 @@
           "benchmark": "MSCI World Index (Net), Vergleichsmaßstab",
           "strategy": "Aktives weltweites Aktienportfolio mit Verkauf von Kaufoptionen für laufende Erträge.",
           "fund_holdings_pe": {
-            "value": 24.7,
-            "as_of": "2026-12-03",
+            "value": 23.43,
+            "as_of": "2026-12-17",
             "source_url": "https://www.ishares.com/de/privatanleger/de/produkte/335083/ishares-world-equity-high-income-active-ucits-etf-winc"
           },
           "issuer_nav_distribution_yield_pct": {
@@ -57620,7 +57652,30 @@
             "source_url": "https://www.ishares.com/de/privatanleger/de/produkte/335083/ishares-world-equity-high-income-active-ucits-etf-winc"
           },
           "history_note": "BlackRock kündigte die Umstellung von quartalsweisen auf monatliche Ausschüttungen ab September 2026 an. Einzelzahlungen über den Wechsel hinweg nicht als Wachstumsrate vergleichen.",
-          "price_history_note": "Yahoo Xetra hat am 06.03.2026 keinen vollständigen Tageskurs. Historische Renditefenster über diesen Tag sind bis zur Quellenprüfung eingeschränkt."
+          "price_history_note": "Yahoo Xetra hat am 06.03.2026 keinen vollständigen Tageskurs. Historische Renditefenster über diesen Tag sind bis zur Quellenprüfung eingeschränkt.",
+          "annual_expense_ratio_source_url": "https://www.ishares.com/de/privatanleger/de/produkte/335083/ishares-world-equity-high-income-active-ucits-etf-winc",
+          "historical_fund_holdings_pe": {
+            "value": 25.39,
+            "source_url": "https://www.ishares.com/de/privatanleger/de/produkte/335083/ishares-world-equity-high-income-active-ucits-etf-winc",
+            "method": "Median of three published iShares holdings P/E snapshots for ISIN IE000KJPDY61 from 10 Sep to 11 Dec 2026.",
+            "observations": [
+              {
+                "value": 25.57,
+                "as_of": "2026-09-10",
+                "source_url": "https://www.ishares.com/ch/professionals/en/products/335083/?switchLocale=Y"
+              },
+              {
+                "value": 25.39,
+                "as_of": "2026-10-30",
+                "source_url": "https://www.ishares.com/uk/professionals/en/products/335083/ishares-world-equity-high-income-active-ucits-etf?siteEntryPassthrough=true"
+              },
+              {
+                "value": 23.71,
+                "as_of": "2026-12-11",
+                "source_url": "https://www.ishares.com/nl/professionele-beleggers/nl/producten/335083/ishares-world-equity-high-income-active-ucits-etf-winc"
+              }
+            ]
+          }
         },
         "buy_trigger": "12M-Ausschüttungsrendite über ihrem eigenen historischen Quartalsend-Median.",
         "buy_trigger_rationale": "Vorgeschlagene Rücksetzerregel für das Aktien- und Optionsportfolio. Eine ausschüttungsbereinigte Reihe reduziert den Einfluss einzelner Ex-Tage auf die Kursindikatoren.",
@@ -58594,7 +58649,7 @@
             "provider": "J.P. Morgan Asset Management",
             "source_url": "https://am.jpmorgan.com/de/de/asset-management/per/products/jpm-europe-equity-premium-income-active-ucits-etf-eur-dist-ie00064twyk9",
             "checked_at": "2026-12-06",
-            "method": "J.P. Morgan veröffentlicht Kurs-, NAV- und Ausschüttungsdaten. Eine einheitliche historische Fondsbestands-KGV-Referenz ist nicht belegt."
+            "method": "J.P. Morgan veröffentlicht Kurs-, NAV- und Ausschüttungsdaten. Die geprüfte Produktseite und das Factsheet bestätigen weder ein aktuelles Fondsbestands-KGV noch eine vergleichbare Historie."
           },
           "hist_ps": {
             "status": "not_applicable",
@@ -58679,7 +58734,8 @@
           "benchmark": "MSCI Europe Index (Total Return Net)",
           "strategy": "Aktives europäisches Aktienportfolio mit Optionsprämien als zusätzlicher Ertragsquelle.",
           "history_note": "Bestätigte November-Ausschüttung 0,1808 EUR je Anteil (Ex-Tag 12.11.2026). Noch keine vollständige Xetra-12-Monats-Historie und keine langfristige Ausschüttungswachstumsrate.",
-          "price_history_note": "Der SMA 200 nutzt zusätzlich offizielle Xetra-Schlusskurse ab 19.02.2026. Die Yahoo-Reihe für Renditen beginnt am 18.06.2026."
+          "price_history_note": "Der SMA 200 nutzt zusätzlich offizielle Xetra-Schlusskurse ab 19.02.2026. Die Yahoo-Reihe für Renditen beginnt am 18.06.2026.",
+          "annual_expense_ratio_source_url": "https://am.jpmorgan.com/de/de/asset-management/per/products/jpm-europe-equity-premium-income-active-ucits-etf-eur-dist-ie00064twyk9"
         },
         "buy_trigger": "12M-Ausschüttungsrendite über ihrem eigenen historischen Quartalsend-Median.",
         "buy_trigger_rationale": "Vorgeschlagene Schwellen für Rücksetzer und schwächeres Momentum bei der jungen europäischen Optionsstrategie. Der gleichdatierte NAV begrenzt den Aufpreis gegenüber dem Fondsvermögen je Anteil.",
@@ -59323,7 +59379,7 @@
             "provider": "VanEck",
             "source_url": "https://www.vaneck.com/de/en/library/fact-sheets/tdiv-fact-sheet.pdf",
             "checked_at": "2026-12-06",
-            "method": "Einzelne Fondsbestands-KGVs sind im VanEck-Factsheet belegt. Eine durchgängige und methodisch einheitliche historische Reihe wurde nicht bestätigt."
+            "method": "Die Vergleichsreferenz ist ein Median von drei VanEck-Factsheets für dieselbe Anteilsklasse. Eine lückenlose Langzeitreihe ist nicht belegt."
           },
           "hist_ps": {
             "status": "not_applicable",
@@ -59409,7 +59465,30 @@
             "as_of": "2026-11-30",
             "source_url": "https://www.vaneck.com/de/en/library/fact-sheets/tdiv-fact-sheet.pdf"
           },
-          "history_note": "VanEck und Euronext belegen Ausschüttungen in EUR. Die Emittentenrendite verwendet den NAV und gehört getrennt von einer Ausschüttungsrendite auf Xetra-Kursbasis ausgewiesen."
+          "history_note": "VanEck und Euronext belegen Ausschüttungen in EUR. Die Emittentenrendite verwendet den NAV und gehört getrennt von einer Ausschüttungsrendite auf Xetra-Kursbasis ausgewiesen.",
+          "annual_expense_ratio_source_url": "https://www.vaneck.com/de/en/library/fact-sheets/tdiv-fact-sheet.pdf",
+          "historical_fund_holdings_pe": {
+            "value": 13.38,
+            "source_url": "https://www.vaneck.com/de/en/library/fact-sheets/tdiv-fact-sheet.pdf",
+            "method": "Median of three VanEck fund factsheet trailing P/E snapshots for ISIN NL0011683594 from 30 Apr to 31 Oct 2026.",
+            "observations": [
+              {
+                "value": 15.52,
+                "as_of": "2026-04-30",
+                "source_url": "https://www.vaneck.com/se/en/library/fact-sheets/tdiv-fact-sheet.pdf/#page=1"
+              },
+              {
+                "value": 13.38,
+                "as_of": "2026-09-30",
+                "source_url": "https://www.vaneck.com/lu/en/library/fact-sheets/tdiv-fact-sheet.pdf/#page=1"
+              },
+              {
+                "value": 13.01,
+                "as_of": "2026-10-31",
+                "source_url": "https://www.vaneck.com/is/en/library/fact-sheets/tdiv-fact-sheet.pdf#page=1"
+              }
+            ]
+          }
         },
         "buy_trigger": "12M-Ausschüttungsrendite über ihrem eigenen historischen Quartalsend-Median.",
         "buy_trigger_rationale": "Vorgeschlagener Vergleich mit der eigenen Ausschüttungshistorie. Für den Median sind belegte EUR-Ausschüttungen und Xetra-Schlusskurse auf derselben Anteilbasis nötig.",
@@ -67351,7 +67430,13 @@
           "distribution_frequency": "up to quarterly",
           "distribution_currency": "EUR",
           "distribution_source_url": "https://www.ishares.com/de/privatanleger/de/produkte/251971/ishares-stoxx-europe-select-dividend-30-ucits-etf-de-exsh",
-          "benchmark": "STOXX Europe Select Dividend 30"
+          "benchmark": "STOXX Europe Select Dividend 30",
+          "annual_expense_ratio_source_url": "https://www.ishares.com/de/privatanleger/de/produkte/251971/ishares-stoxx-europe-select-dividend-30-ucits-etf-de-fund",
+          "fund_holdings_pe": {
+            "value": 11.3,
+            "as_of": "2026-12-17",
+            "source_url": "https://www.ishares.com/de/privatanleger/de/produkte/251971/ishares-stoxx-europe-select-dividend-30-ucits-etf-de-fund"
+          }
         },
         "hist_pe": 11.87,
         "hist_ps": null,

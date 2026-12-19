@@ -53,6 +53,13 @@
   --card-hover: #eaedf0;
 }
 
+:root:is([data-background="haze"], [data-background="purple"]) {
+  --chart-primary: #ffffff;
+  --dividend-initial-blue: var(--chart-primary);
+  --dividend-contribution-blue: #f0e2ef;
+  --dividend-reinvestment-blue: #e6d3e4;
+}
+
 :root[data-background="haze"] {
   --surface: #c4aec3;
   --surface-2: #d3bed1;
@@ -67,13 +74,10 @@
   --sky: var(--accent-copy-blue);
   --teal: var(--accent-copy-blue);
   --depot-selected-ink: #fff;
-  --chart-current: #2a5037;
   --chart-reference: #603f60;
   --chart-forward: #60421a;
   --chart-text: var(--text);
   --chart-dim: var(--muted);
-  --dividend-contribution-blue: #7a5735;
-  --dividend-reinvestment-blue: #66516f;
   --returns-positive: #819581;
   --returns-negative: #b77c91;
   --fresh-green: #28523b;
