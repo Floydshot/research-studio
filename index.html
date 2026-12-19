@@ -3526,11 +3526,6 @@ const PortfolioInput = (() => {
         getSettings:projectSettingsSnapshot,
         onLock:id=>{resetProjectView();syncProjectIdentity(id);},
         onActivate:async(id,settings)=>{
-          try {
-            const key = 'research-studio:last-private-project';
-            if (id === 'open') localStorage.removeItem(key);
-            else localStorage.setItem(key, id);
-          } catch (_) {}
           resetProjectView();syncProjectIdentity(id);window.ProjectAccount?.activate(id);loadFutureSettings(id==='open'?undefined:settings);state.projectReady=true;if(!projectDepotIds().includes(state.portfolio)){state.portfolio=projectDepotIds()[0]||'tech';if(!projectDepotIds().length&&window.ProjectWorkspaces.private){state.view='future';state.overview=true;}}syncStudioView();syncProjectPanels();if(state.data){$('app').hidden=false;renderFilters();render();}else $('loading').hidden=false;}
       });
     }

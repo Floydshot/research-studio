@@ -271,7 +271,6 @@
       if (!isCurrent(token, id)) return;
       if (results.some(result => result.status !== 'fulfilled' || (!result.value.ok && result.value.status !== 401))) throw workspaceError('logout');
       loggingOut = false;
-      try { localStorage.removeItem('research-studio:last-private-project'); } catch (_) {}
       location.assign('./');
     } catch (_) {
       if (isCurrent(token, id)) { setPhase('locked'); showLogin(id, 'Abmelden gerade nicht möglich. Die Ansicht bleibt gesperrt.'); }
