@@ -161,7 +161,7 @@ async function readJson(request, maximum = MAX_BODY_BYTES) {
 }
 
 function plainObject(value) { return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.getPrototypeOf(value) === Object.prototype; }
-function inputError() { throw new ApiError(400, 'Please check your portfolio inputs.'); }
+function inputError() { throw new ApiError(400, 'Please check your depot inputs.'); }
 
 function normalizedDepotName(value) {
   if (typeof value !== 'string' || /[\p{Cc}\p{Cf}\p{Cs}<>]/u.test(value)) inputError();
@@ -587,7 +587,7 @@ async function handleProjectPurchases(request, db, project, ticker, depot) {
   if (history.depotRevision !== undefined) {
     if (!Number.isSafeInteger(history.depotRevision) || history.depotRevision<0) inputError();
     const state=await db.prepare('SELECT revision,settings FROM project_states WHERE project=?').bind(project).first();
-    if(state?.revision!==history.depotRevision) throw new ApiError(409,'This portfolio has changed. Please reload it.');
+    if(state?.revision!==history.depotRevision) throw new ApiError(409,'This depot has changed. Please reload it.');
     const previous=await db.prepare('SELECT revision,history FROM project_purchases WHERE project=? AND ticker=?').bind(project,key).first();
     if((previous?.revision ?? 0)!==revision) throw new ApiError(409,'The purchase history has changed.');
     const saved=(previous ? JSON.parse(previous.history).buys : '').trim();
@@ -598,7 +598,7 @@ async function handleProjectPurchases(request, db, project, ticker, depot) {
     const scenario=depot==='tech'||depot==='value'
       ? settings.depotMeta?.[depot]?.deleted ? null : settings[depot]
       : settings.customDepots?.find(item=>item.id===depot)?.settings;
-    if(!scenario) throw new ApiError(404,'Portfolio not found.');
+    if(!scenario) throw new ApiError(404,'Depot not found.');
     try {
       const initial=purchaseTools.parseTrades(saved).reduce((sum,trade)=>sum+trade.shares,0);
       purchaseTools.addHoldingShares(scenario,ticker,additions.reduce((sum,trade)=>sum+trade.shares,0),initial);
@@ -613,7 +613,7 @@ async function handleProjectPurchases(request, db, project, ticker, depot) {
         .bind(payload,project,key,revision,project,state.revision);
     const [written,holding]=await db.batch([purchase,db.prepare('UPDATE project_states SET settings=?,revision=revision+1,updated_at=? WHERE project=? AND revision=? AND changes()=1')
       .bind(JSON.stringify(settings),Date.now(),project,state.revision)]);
-    if(!written.meta.changes || !holding.meta.changes) throw new ApiError(409,'This portfolio has changed. Please reload it.');
+    if(!written.meta.changes || !holding.meta.changes) throw new ApiError(409,'This depot has changed. Please reload it.');
     return json({ revision:revision+1,...JSON.parse(payload),state:{project,settings,revision:state.revision+1} });
   }
   const result = revision === 0

@@ -205,6 +205,7 @@
   let graphMetric = 'gain';
   let focusedBuy = null, availableBuys = [], entry = null, selectedReadout = null;
   let purchaseHistories = null, purchaseSyncFailed = false;
+  const focusLogos = new Map();
 
   function reset() {
     request++;
@@ -226,6 +227,7 @@
     for(const id of ['performance-cards','performance-purchases','performance-ratings','performance-benchmark-cards']) $(id).replaceChildren();
     $('performance-benchmarks').hidden=true;
     $('performance-focus').replaceChildren();
+    focusLogos.clear();
     delete $('performance-focus').dataset.ticker;
     $('performance-focus').hidden=true;
     $('performance-buy-dialog').close();
@@ -238,18 +240,18 @@
   }
 
   function options(target,entries,active,label,onChange) {
-    const buttons=entries.map(([value,name])=>{
-      const item=button(name,'metric-btn');
-      item.setAttribute('aria-pressed',String(value===active));
-      item.addEventListener('click',()=>{
-        if (value===active) return;
-        onChange(value);
-        [...target.children].find(node=>node.textContent===name)?.focus({preventScroll:true});
-      });
-      return item;
-    });
-    target.setAttribute('aria-label',label);
-    target.replaceChildren(...buttons);
+    if (!target.childElementCount) {
+      target.setAttribute('aria-label',label);
+      target.append(...entries.map(([value,name])=>{
+        const item=button(name,'metric-btn');
+        item.dataset.option=value;
+        item.addEventListener('click',()=>{
+          if (item.getAttribute('aria-pressed')!=='true') onChange(value);
+        });
+        return item;
+      }));
+    }
+    for (const item of target.children) item.setAttribute('aria-pressed',String(item.dataset.option===active));
   }
 
   function mount(root) {
@@ -449,8 +451,8 @@
     pinned=null;
     $('performance-scrub-marker').hidden=true;
     const canvas=$('performance-chart');
-    const graphLabel=current ? 'Share Price' : graphMetric==='value' ? 'Portfolio Value' : 'Return';
-    const portfolioLabel={floyd:'Floyd',ts:'TS'}[context.project] ?? 'Portfolio';
+    const graphLabel=current ? 'Share Price' : graphMetric==='value' ? 'Depot Value' : 'Return';
+    const portfolioLabel={floyd:'Floyd',ts:'TS'}[context.project] ?? 'Depot';
     canvas.setAttribute('aria-label',graphLabel+' in euros. Use the arrow keys to navigate by date.');
     canvas.hidden=rows.length===0 || !window.Chart;
     $('performance-chart-empty').hidden=rows.length>0 && Boolean(window.Chart);
@@ -459,7 +461,7 @@
       : !window.Chart ? 'Could not load the chart.'
       : range==='1d' && (current?.quotes.length || portfolioClose) ? 'Two comparable price snapshots are needed for the 1D view.'
       : selected ? 'Price history is unavailable for this period.'
-      : 'The portfolio chart needs recorded purchases and price history.';
+      : 'The depot chart needs recorded purchases and price history.';
     const closing=rows.at(-1);
     showPoint(closing, closing ?? portfolioClose);
     const marketRows=rows.filter(point=>!point.displayDate);
@@ -603,20 +605,36 @@
     return {item,point,fallback,growth,shares,fromTrades:storedShares===null && fromTrades,positionValue,cagr,latest};
   }
 
-  function positionCard({item,point,fallback,growth,shares,fromTrades,positionValue,cagr,latest},logo) {
+  function positionCard(card,{item,point,fallback,growth,shares,fromTrades,positionValue,cagr,latest},heading) {
     const {ticker,name}=item.stock;
-    const card=el('article','stock-card performance-card position-card-layout');
+    card.className='stock-card performance-card position-card-layout';
     card.dataset.ticker=ticker;
     card.classList.toggle('selected',ticker===selected);
-    const focusButton=button(null,'performance-position-trigger');
-    focusButton.append(context.cardHead(item.stock,logo));
+    const focusButton=heading?.firstElementChild ?? button(null,'performance-position-trigger');
+    const head=context.cardHead(item.stock,focusButton.firstElementChild);
+    if (!heading) focusButton.append(head);
     focusButton.setAttribute('aria-pressed',String(ticker===selected));
     focusButton.setAttribute('aria-label',name+' in the performance chart');
     const holdings=el('span','performance-card-shares');
     holdings.append(el('strong',null,Number.isFinite(shares) ? quantity.format(shares) : '—'),el('span',null,'Shares'));
     holdings.title=fromTrades ? 'Split-adjusted share count from recorded purchases.' : 'Share count from Outlook.';
-    const heading=el('div','performance-card-head');
-    heading.append(focusButton,holdings);
+    if (heading) heading.lastElementChild.replaceWith(holdings);
+    else {
+      const newHeading=el('div','performance-card-head');
+      newHeading.append(focusButton,holdings);
+      card.append(newHeading);
+      card.addEventListener('click',event=>{
+        if(event.target.closest('.performance-entry-trigger')) return;
+        const cardTop = mobileChart.matches ? card.getBoundingClientRect().top : null;
+        selected=selected===ticker ? '' : ticker;
+        $('performance-activity').open=false;
+        paint(false);
+        if(cardTop!==null) {
+          const shift=card.getBoundingClientRect().top-cardTop;
+          if(Math.abs(shift)>1) window.scrollBy({top:shift,behavior:'instant'});
+        }
+      });
+    }
     const stats=el('span','metrics performance-card-stats');
     for (const [label,value,sign] of [
       ['Total Value',money(positionValue)],
@@ -646,24 +664,22 @@
     add.setAttribute('aria-haspopup','dialog');
     add.addEventListener('click',()=>openEntry(item,add));
     footer.append(strike,add);
-    card.append(heading,stats,footer);
-    card.addEventListener('click',event=>{
-      if(event.target.closest('.performance-entry-trigger')) return;
-      selected=selected===ticker ? '' : ticker;
-      $('performance-activity').open=false;
-      paint(false);
-    });
-    return card;
+    card.append(stats,footer);
   }
 
   function openEntry(item,trigger) {
     if(!context) return;
-    entry={item,trigger,project:context.project,depot:context.depot,bulk:false,draft:null};
+    entry={item,trigger,project:context.project,depot:context.depot,mode:'single',draft:null};
     const form=$('performance-entry-form');
     form.reset();
     $('performance-entry-title').textContent=item.stock.name+' · Add Shares';
-    $('performance-entry-split').parentElement.hidden=!item.market?.splits?.length;
-    setEntryMode(false);
+    const holding=context.holding(item.stock);
+    $('performance-holding-shares').value=holding.shares ?? '';
+    $('performance-holding-allocation').value=holding.allocation ?? '';
+    $('performance-holding-allocation').parentElement.hidden=!holding.showAllocation;
+    $('performance-holding-included').checked=holding.included;
+    $('performance-holding-remove').hidden=!holding.removable;
+    setEntryMode(trigger.classList.contains('future-card-add')?'holding':'single');
     $('performance-entry-dialog').showModal();
   }
 
@@ -678,13 +694,15 @@
     if(item)openEntry(item,trigger);
   }
 
-  function setEntryMode(bulk) {
-    entry.bulk=bulk;
-    $('performance-entry-single').hidden=bulk;
-    $('performance-entry-bulk').hidden=!bulk;
-    $('performance-entry-one').setAttribute('aria-pressed',String(!bulk));
-    $('performance-entry-many').setAttribute('aria-pressed',String(bulk));
-    for (const id of ['date', 'shares', 'price', 'text']) window.ResearchStudioAppearance.setFieldError($('performance-entry-'+id));
+  function setEntryMode(mode) {
+    if(!entry||entry.saving)return;
+    entry.mode=mode;
+    for(const [key,button] of [['single','one'],['bulk','many'],['holding','holding-mode']]){
+      $('performance-entry-'+key).hidden=mode!==key;
+      $('performance-entry-'+button).setAttribute('aria-pressed',String(mode===key));
+    }
+    $('performance-entry-split').parentElement.hidden=mode==='holding'||!entry.item.market?.splits?.length;
+    for (const field of $('performance-entry-form').querySelectorAll('[data-form-hint]')) window.ResearchStudioAppearance.setFieldError(field);
     clearEntryPreview();
   }
 
@@ -695,7 +713,7 @@
     $('performance-entry-error').hidden=true;
     const save=$('performance-entry-save');
     save.disabled=false;
-    save.textContent=entry.bulk ? 'Preview' : 'Save';
+    save.textContent=entry.mode==='bulk' ? 'Preview' : 'Save';
   }
 
   function asExecution(trade) {
@@ -718,7 +736,7 @@
 
   function readEntryRows() {
     const {setFieldError}=window.ResearchStudioAppearance;
-    if(entry.bulk) {
+    if(entry.mode==='bulk') {
       const field=$('performance-entry-text');
       try {
         const rows=purchases.parseImportRows(field.value);
@@ -760,16 +778,33 @@
     $('performance-entry-save').disabled=!matched.length;
   }
 
+  function readHolding() {
+    const {setFieldError}=window.ResearchStudioAppearance;
+    const shares=$('performance-holding-shares'), allocation=$('performance-holding-allocation');
+    const hasAllocation=!allocation.parentElement.hidden;
+    const sharesError=!shares.validity.valid, allocationError=hasAllocation&&!allocation.validity.valid;
+    setFieldError(shares,sharesError?'Enter a valid share count':'');
+    setFieldError(allocation,allocationError?'Enter an allocation from 0 to 100':'');
+    if(sharesError||allocationError)return null;
+    return {shares:shares.valueAsNumber,allocation:hasAllocation?allocation.valueAsNumber:null,included:$('performance-holding-included').checked};
+  }
+
   function mountEntryDialog() {
     const dialog=$('performance-entry-dialog');
     const form=$('performance-entry-form');
     const save=$('performance-entry-save');
     $('performance-entry-one').addEventListener('click',()=>{
-      setEntryMode(false);
+      setEntryMode('single');
     });
     $('performance-entry-many').addEventListener('click',()=>{
-      setEntryMode(true);
-      $('performance-entry-text').focus();
+      setEntryMode('bulk');
+    });
+    $('performance-entry-holding-mode').addEventListener('click',()=>setEntryMode('holding'));
+    $('performance-holding-remove').addEventListener('click',()=>{
+      if(!entry||entry.saving||!context.holding(entry.item.stock).removable)return;
+      const {item,trigger}=entry;
+      dialog.close();
+      window.ProjectRemoval?.open(item.stock.ticker,trigger);
     });
     form.addEventListener('input',clearEntryPreview);
     dialog.addEventListener('close',()=>{
@@ -794,13 +829,22 @@
       const editing=entry, {project,depot}=editing, ticker=editing.item.stock.ticker;
       try {
         $('performance-entry-error').hidden=true;
+        if(editing.mode==='holding'){
+          const holding=readHolding();
+          if(!holding)return;
+          editing.saving=true;
+          save.disabled=true;
+          await context.saveHolding(editing.item.stock,holding);
+          if(entry===editing)dialog.close();
+          return;
+        }
         const rows=readEntryRows();
         if(!rows) return;
         if(privateProject(project) && (pending || purchaseSyncFailed || !purchaseHistories)) throw new Error('Wait for purchase history to load.');
         const saved=(privateProject(project) ? purchaseHistories[ticker] : localHistory(project,ticker,depot))?.buys ?? '';
         const incoming=rows.map(asExecution);
-        const additions=entry.bulk ? excludeImported(incoming,saved) : incoming;
-        if(entry.bulk && (!entry.draft || entry.draft.saved!==saved)) {
+        const additions=editing.mode==='bulk' ? excludeImported(incoming,saved) : incoming;
+        if(editing.mode==='bulk' && (!editing.draft || editing.draft.saved!==saved)) {
           previewEntry(rows,additions,saved);
           return;
         }
@@ -809,7 +853,7 @@
         save.disabled=true;
         const workspace=privateProject(project) ? await window.ProjectWorkspaces.purchaseState(project) : null;
         const updated=await saveHistory(project,depot,ticker,current=>{
-          const toAdd=editing.bulk ? excludeImported(incoming,current.buys) : additions;
+          const toAdd=editing.mode==='bulk' ? excludeImported(incoming,current.buys) : additions;
           if(!toAdd.length) return null;
           const buys=appendPurchases(current.buys,toAdd);
           purchases.parseTrades(buys);
@@ -817,7 +861,7 @@
         },workspace);
         if(context?.project!==project || context?.depot!==depot) return;
         if(workspace && updated.state) {
-          if(!workspace.accept(updated.state)) throw new Error('The portfolio has changed. Please reload.');
+          if(!workspace.accept(updated.state)) throw new Error('The depot has changed. Please reload.');
           context.applyPurchase(ticker,updated.state.settings);
         } else if(!workspace) {
           context.applyPurchase(ticker,null,additions.reduce((sum,trade)=>sum+trade.shares,0),
@@ -831,7 +875,7 @@
         if(entry===editing) dialog.close();
       } catch(error) {
         if(entry!==editing) return;
-        $('performance-entry-error').textContent=error.message || 'Could not save purchases.';
+        $('performance-entry-error').textContent=error.message || (editing.mode==='holding'?'Could not save the position.':'Could not save purchases.');
         $('performance-entry-error').hidden=false;
       } finally {
         editing.saving=false;
@@ -1078,23 +1122,29 @@
       .sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
     const logo=$('performance-focus');
     if(logo.dataset.ticker!==selected) {
-      logo.replaceChildren();
+      const previous=focusLogos.get(logo.dataset.ticker);
+      if(previous) previous.hidden=true;
       logo.dataset.ticker=selected;
-      if(current) {
-        const image=context.logo(current.stock);
+    }
+    if(current) {
+      const previous=focusLogos.get(selected), image=context.logo(current.stock,previous);
+      if(image!==previous) {
         image.setAttribute('role','img');
         image.setAttribute('aria-label',current.stock.name);
         image.title=current.stock.name;
-        logo.append(image);
+        if(previous) previous.replaceWith(image);
+        else logo.append(image);
+        focusLogos.set(selected,image);
       }
+      image.hidden=false;
     }
     logo.hidden=!current;
     $('performance-add-purchase').hidden=!current;
     const metrics=$('performance-graph-metric');
     metrics.hidden=Boolean(current);
-    if (!current) options(metrics,[['value','Portfolio Value'],['gain','Return']],graphMetric,
-      'Chart metric',value=>{graphMetric=value;paint();});
-    options($('performance-periods'),model.periods,range,'Chart time period',value=>{range=value;paint();});
+    if (!current) options(metrics,[['value','Depot Value'],['gain','Return']],graphMetric,
+      'Chart metric',value=>{graphMetric=value;paint(false);});
+    options($('performance-periods'),model.periods,range,'Chart time period',value=>{range=value;paint(false);});
     options($('performance-card-periods'),model.periods,cardRange,'Position time period',value=>{cardRange=value;paint();});
     options($('performance-card-sort'),[['positionValue','Size'],['growth','Return'],['cagr','CAGR']],cardSort,
       'Sort positions',value=>{cardSort=value;paint();});
@@ -1112,9 +1162,8 @@
     draw(chartRows,current?historical:[],current,portfolioClose,now,portfolioTrades);
     const grid=$('performance-cards');
     if(rebuildCards){
-      const logos=new Map([...grid.children].map(card=>[card.dataset.ticker,card.querySelector('.company-logo')]));
       const cards=positions.map(item=>positionMetrics(item,portfolioClose?.date,now));
-      grid.replaceChildren(...model.sortPositions(cards,cardSort).map(card=>positionCard(card,logos.get(card.item.stock.ticker)||undefined)));
+      context.renderCards(grid,model.sortPositions(cards,cardSort),card=>card.item.stock.ticker,positionCard);
     } else for(const card of grid.children){
       const active=card.dataset.ticker===selected;
       card.classList.toggle('selected',active);

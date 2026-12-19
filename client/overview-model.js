@@ -2,7 +2,7 @@
 function aggregateOverview(entries, years) {
   const fail = (message, ids=[]) => ({error:message,code:'overview',invalidPortfolios:ids});
   if(!Number.isInteger(years)||years<1||years>30)return fail('Adjust the time period');
-  if(!Array.isArray(entries)||entries.length>22)return fail('Check the portfolios');
+  if(!Array.isArray(entries)||entries.length>22)return fail('Check the depots');
   // Exclusion is applied before validating inputs: a deliberately excluded
   // incomplete scenario must not prevent the included depots being calculated.
   entries=entries.filter(entry=>entry?.includeInOverview!==false&&entry?.settings?.includeInOverview!==false);
@@ -12,7 +12,7 @@ function aggregateOverview(entries, years) {
   const growthRow=row=>({...row,...Object.fromEntries(dividendFields.map(key=>[key,0])),cash:0,wealth:row.portfolio});
   const ids=new Set();
   for(const entry of entries){
-    if(!entry||typeof entry.id!=='string'||!entry.id.trim()||ids.has(entry.id)||entry.dividends!==undefined&&typeof entry.dividends!=='boolean')return fail('Check the portfolios');
+    if(!entry||typeof entry.id!=='string'||!entry.id.trim()||ids.has(entry.id)||entry.dividends!==undefined&&typeof entry.dividends!=='boolean')return fail('Check the depots');
     ids.add(entry.id);
     if(!entry.result||entry.result.error)return fail('Check '+(entry.name||entry.id),[entry.id]);
     if(!Number.isFinite(entry.result.initial)||entry.result.initial<0||!Number.isFinite(entry.result.monthly)||entry.result.monthly<0)return fail('Check '+(entry.name||entry.id),[entry.id]);
@@ -39,7 +39,7 @@ function aggregateOverview(entries, years) {
     if(allowanceIndexes.length)row.stateAllowance=allowanceIndexes.reduce((sum,index)=>sum+parts[index].stateAllowance,0);
     return row;
   });
-  if(!Number.isFinite(initial)||!Number.isFinite(monthly)||series.some(row=>required.some(key=>!Number.isFinite(row[key]))||!Number.isFinite(row.stateAllowance??0)))return fail('Enter smaller portfolio values');
+  if(!Number.isFinite(initial)||!Number.isFinite(monthly)||series.some(row=>required.some(key=>!Number.isFinite(row[key]))||!Number.isFinite(row.stateAllowance??0)))return fail('Enter smaller depot values');
   const last=series.at(-1),final={...last,gain:last.wealth-last.contributions-(last.stateAllowance??0)};
   const annual=series.filter(row=>row.month>0&&row.month%12===0).map(row=>{
     const previous=series[row.month-12],paidIn=row.contributions-previous.contributions;

@@ -282,8 +282,12 @@ dialog :is(.project-login-actions, .future-import-actions, .performance-buy-acti
 }
 
 @media (max-width: 700px), (pointer: coarse) {
-  dialog :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
-    font-size: 16px;
+  :is(#app, dialog) :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
+    font-size: max(16px, 1em);
+  }
+
+  .position-card-layout, dialog {
+    touch-action: manipulation;
   }
 }
 
@@ -499,7 +503,7 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
   border-color: var(--line);
 }
 
-:root:is([data-background="taupe"],[data-background="petrol"],[data-background="haze"]) :is(.project-login-error, .stock-stale-status, .field-error strong) {
+:root:is([data-background="taupe"],[data-background="petrol"],[data-background="haze"]) :is(.project-login-error, .field-error strong) {
   color: var(--notice-error);
 }
 

@@ -13,7 +13,7 @@ function aggregateComposition(entries, {combine = false} = {}) {
   const rejectAll = () => {
     for (const kind of kinds) {
       result[kind] = {...createGroup(kind),totalValue:null,annualNet:null,empty:false,
-        error:'Check the portfolios',invalidPortfolios:[]};
+        error:'Check the depots',invalidPortfolios:[]};
     }
     return result;
   };
@@ -89,7 +89,7 @@ function aggregateComposition(entries, {combine = false} = {}) {
     if (failures[kind].size) {
       const invalid = [...failures[kind]].sort(([a],[b])=>compare(a,b));
       result[kind] = {...group,totalValue:null,annualNet:null,companyCount:0,positions:[],empty:false,
-        error:invalid.length === 1 && invalid[0][1] ? 'Check '+invalid[0][1] : 'Check the portfolios',
+        error:invalid.length === 1 && invalid[0][1] ? 'Check '+invalid[0][1] : 'Check the depots',
         invalidPortfolios:invalid.map(([id])=>id).filter(Boolean)};
       continue;
     }

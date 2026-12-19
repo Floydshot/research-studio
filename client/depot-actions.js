@@ -79,7 +79,7 @@
     $('drop-depot').hidden = !show;
     $('drop-depot').disabled = saving || !available(value);
     const target = show && depot(value, value.portfolioId);
-    $('drop-depot').setAttribute('aria-label', target ? 'Remove '+target.name : 'Remove portfolio');
+    $('drop-depot').setAttribute('aria-label', target ? 'Remove '+target.name : 'Remove depot');
   }
   function jobFor(kind, id, trigger) {
     const value = context();
@@ -116,7 +116,7 @@
     if (kind === 'rename') {
       const entered = $('depot-rename-name').value;
       name = validName(entered, value, job.id);
-      if (!name) { message('rename', entered.trim() ? 'Enter a valid portfolio name' : 'Enter a name', true); return; }
+      if (!name) { message('rename', entered.trim() ? 'Enter a valid depot name' : 'Enter a name', true); return; }
     }
     saving = true; message(kind); busy();
     const scope = Object.freeze({ projectId: job.projectId, portfolioId: job.id, isCurrent: () => current(job) });
@@ -127,8 +127,8 @@
       reset(); sync(); focusAfter(job, true);
     } catch (error) {
       if (!current(job)) return;
-      if (kind === 'rename' && (error?.code === 'name' || error?.code === 'invalid_name')) message('rename', 'Enter a valid portfolio name', true);
-      else message(kind, kind === 'rename' ? 'Could not rename the portfolio. Please try again.' : 'Could not remove the portfolio. Please try again.');
+      if (kind === 'rename' && (error?.code === 'name' || error?.code === 'invalid_name')) message('rename', 'Enter a valid depot name', true);
+      else message(kind, kind === 'rename' ? 'Could not rename the depot. Please try again.' : 'Could not remove the depot. Please try again.');
     } finally {
       if (current(job)) { saving = false; busy(); }
     }
@@ -147,12 +147,12 @@
     return { node, title, error, actions };
   }
   function build() {
-    const host = $('future-depot-actions'); if (!host) throw new Error('Portfolio controls are missing.');
+    const host = $('future-depot-actions'); if (!host) throw new Error('Depot controls are missing.');
     const style = document.createElement('style'); style.id = 'depot-actions-style';
     style.textContent = '#future-depot-actions{display:flex;justify-content:flex-end;padding-top:20px}#future-depot-actions[hidden],#drop-depot[hidden]{display:none!important}.depot-drop-button{border:0;background:transparent;color:#d3636d;padding:7px 0;font:inherit;font-size:12px;font-weight:400;cursor:pointer}.depot-drop-button:hover{color:#ee7b85}.depot-drop-button:disabled{opacity:.5;cursor:default}.depot-action-dialog{box-sizing:border-box;width:350px;padding:22px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-family:var(--font)}.depot-action-dialog::backdrop{background:#0007}.depot-action-dialog h2{font-size:18px;font-weight:600;letter-spacing:-.25px;margin:0 0 18px}.depot-action-dialog label{display:block;margin-bottom:5px;font-size:11px;color:var(--muted)}.depot-rename-name{box-sizing:border-box;display:block;width:100%;height:38px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font:inherit;font-size:14px}.depot-action-error{color:#d3636d;font-size:11px;margin:12px 0 0}.depot-action-buttons{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:22px}.depot-action-buttons button{min-height:33px;padding:5px 13px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--text);font:inherit;font-size:12px;font-weight:400;cursor:pointer}.depot-action-buttons button:disabled{opacity:.5;cursor:default}.depot-action-buttons #depot-rename-save{background:var(--text);color:var(--bg);border-color:transparent}.depot-action-buttons #depot-drop-yes{border-color:transparent;background:#b73542;color:#fff}html[data-theme="light"] .depot-drop-button,html[data-theme="light"] .depot-action-error{color:#b73542}@media(max-width:700px){.depot-action-dialog{padding:18px}}';
     document.head.append(style);
     const trigger = button('drop-depot', 'drop depot'); trigger.className = 'depot-drop-button'; trigger.hidden = true; trigger.setAttribute('aria-haspopup', 'dialog'); trigger.setAttribute('aria-controls', 'depot-drop-dialog'); trigger.addEventListener('click', drop); host.append(trigger);
-    const renameDialog = dialog('rename', 'Rename Portfolio'), form = document.createElement('form'); form.id = 'depot-rename-form'; form.noValidate = true;
+    const renameDialog = dialog('rename', 'Rename Depot'), form = document.createElement('form'); form.id = 'depot-rename-form'; form.noValidate = true;
     const label = document.createElement('label'); label.htmlFor = 'depot-rename-name'; label.textContent = 'Name';
     const input = document.createElement('input'); input.id = 'depot-rename-name'; input.className = 'depot-rename-name'; input.type = 'text'; input.maxLength = 96; input.autocomplete = 'off'; input.required = true;
     const noRename = button('depot-rename-cancel', 'Cancel'), save = button('depot-rename-save', 'Save', 'submit');
@@ -168,7 +168,7 @@
   }
   function init(options) {
     if (initialized) return api;
-    if (!options || typeof options.getContext !== 'function' || typeof options.onRename !== 'function' || typeof options.onDrop !== 'function') throw new Error('Portfolio controls are not configured.');
+    if (!options || typeof options.getContext !== 'function' || typeof options.onRename !== 'function' || typeof options.onDrop !== 'function') throw new Error('Depot controls are not configured.');
     config = options; build(); initialized = true; busy(); sync(); return api;
   }
   const api = Object.freeze({ init, rename, reset, sync });

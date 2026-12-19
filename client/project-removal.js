@@ -77,7 +77,7 @@
   function open(ticker, trigger) {
     if (!initialized || typeof ticker !== 'string' || !TICKER.test(ticker)) return false;
     const context = currentContext(); if (!context) return false;
-    const card = trigger?.closest?.('.future-card'), nextFocus = card?.nextElementSibling?.querySelector('.future-card-toggle');
+    const card = trigger?.closest?.('.future-card'), nextFocus = card?.nextElementSibling?.querySelector('.future-card-add');
     reset(); pending = { ticker, trigger, nextFocus, context, token: generation }; status = 'confirming';
     $('project-removal-stock').textContent = ticker;
     $('project-removal-dialog').showModal(); $('project-removal-no').focus(); return true;

@@ -173,7 +173,7 @@ async function submit(f) { f.get('custom-depot-form').dispatch('submit'); await 
   eq(failing.get('custom-depot-dialog').open,true,'service failure remains reviewable');
   eq(failing.get('custom-depot-create').disabled,false,'failure can be retried');
   eq(failing.get('custom-depot-name').value,'Retry','failure preserves input');
-  eq(failing.get('custom-depot-error').textContent,'Could not save the portfolio. Please try again.');
+  eq(failing.get('custom-depot-error').textContent,'Could not save the depot. Please try again.');
 
   const removal=fixture(); let removalContext={ready:true,projectId:'floyd',portfolioId:id(1)};
   removal.loadRemoval(); removal.window.ProjectRemoval.init({getContext:()=>removalContext,onRemove:async()=>true});
