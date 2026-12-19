@@ -65,7 +65,7 @@
       cursor: pointer;
     }
     .footer-link:hover { color: var(--accent); }
-    :focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+
 
     .landing-login {
       width: min(320px, calc(100vw - 32px));
@@ -90,8 +90,8 @@
       font: inherit;
       color: inherit;
     }
-    .landing-login:focus-visible { outline: none; }
-    .landing-login input:focus-visible { outline: none; border-color: var(--paper); }
+
+
     .landing-login-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
     .landing-login-actions .form-link { margin-inline-end: auto; }
     .landing-login-actions button, .form-link { font: inherit; font-size: .875rem; color: inherit; cursor: pointer; }
@@ -196,6 +196,7 @@
     const contactResult = document.getElementById('landing-contact-result');
     const loginClose = document.getElementById('landing-login-close');
     const contactSubmit = contactForm.querySelector('[type="submit"]');
+    const showFieldHint = (field, message) => window.ResearchStudioAppearance.setFieldError(field, message);
     const tooManyAttempts = 'Too many attempts. Please try again later.';
     let loginAttempt, contactAttempt, contactRequestId;
 
@@ -206,7 +207,8 @@
       contactForm.hidden = !contact;
       loginDialog.setAttribute('aria-labelledby',loginTitle.id);
       loginTitle.textContent = contact ? 'We will get back to you' : 'Welcome, Sir';
-      (contact ? contactForm : loginForm).querySelector('input').focus();
+      if (matchMedia('(pointer: coarse), (max-width: 700px)').matches) loginClose.focus({preventScroll:true});
+      else (contact ? contactForm : loginForm).querySelector('input').focus();
     }
 
     function showContactResult(duplicate) {
@@ -275,8 +277,13 @@
         });
         const result = await response.json().catch(() => ({}));
         if (attempt.signal.aborted) return;
+        if (response.status === 400) {
+          showFieldHint(contactForm.elements.namedItem('name'), 'Check your name.');
+          showFieldHint(contactForm.elements.namedItem('email'), 'Check your E-Mail.');
+          return;
+        }
         if (!response.ok || result.sent !== true && result.duplicate !== true) {
-          const message = {400:'Check your name and E-Mail.', 429:tooManyAttempts};
+          const message = {429:tooManyAttempts};
           throw new Error(message[response.status] || unavailable);
         }
         contactForm.reset();
@@ -294,7 +301,8 @@
       const submit = loginForm.querySelector('[type="submit"]');
       if (submit.disabled) return;
       const body = JSON.stringify(Object.fromEntries(new FormData(loginForm)));
-      loginForm.elements.namedItem('password').value = '';
+      const password = loginForm.elements.namedItem('password');
+      password.value = '';
       loginAttempt = new AbortController();
       submit.disabled = true;
       loginError.hidden = true;
@@ -303,12 +311,20 @@
         const response = await fetch('/api/projects/login', {
           method:'POST', headers:{'Content-Type':'application/json'}, body, signal:loginAttempt.signal
         });
+        if (loginAttempt.signal.aborted) return;
         if (!response.ok) {
           if (response.status === 401) {
             contactOpen.hidden = true;
             forgotPassword.hidden = false;
+            showFieldHint(password, 'Name or password is incorrect');
+            return;
           }
-          const message = {400:'Check your name and password.', 401:'Name or password is incorrect', 429:tooManyAttempts};
+          if (response.status === 400) {
+            showFieldHint(loginForm.elements.namedItem('username'), 'Check your name.');
+            showFieldHint(password, 'Check your password.');
+            return;
+          }
+          const message = {429:tooManyAttempts};
           throw new Error(message[response.status] || unavailable);
         }
         const result = await response.json().catch(() => ({}));
@@ -367,8 +383,7 @@
       event.preventDefault();
       if (recoverySubmit.disabled || recoverySubmit.hidden) return;
       if (newPassword.required && newPassword.value !== repeat.value) {
-        recoveryStatus.textContent = 'The passwords do not match.';
-        repeat.focus();
+        showFieldHint(repeat, 'The passwords do not match.');
         return;
       }
       const body = recoveryMode.route === 'request-reset' ? {username:username.value} :
@@ -384,8 +399,11 @@
           method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
         });
         if (!response.ok) {
-          const invalid = recoveryMode.route === 'request-reset' ? 'Check your name.' : 'This link is invalid or has expired.';
-          const message = {400:invalid, 429:tooManyAttempts};
+          if (response.status === 400 && recoveryMode.route === 'request-reset') {
+            showFieldHint(username, 'Check your name.');
+            return;
+          }
+          const message = {400:'This link is invalid or has expired.', 429:tooManyAttempts};
           throw new Error(message[response.status] || unavailable);
         }
         recoveryName.hidden = recoveryNew.hidden = recoverySubmit.hidden = true;

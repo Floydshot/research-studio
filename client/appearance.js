@@ -46,6 +46,29 @@
   }
 
   const nativeLightDismiss = 'closedBy' in HTMLDialogElement.prototype;
+  const viewport = window.visualViewport;
+
+  if (viewport) {
+    let update;
+    function fitVisibleViewport() {
+      if (update) return;
+      update = requestAnimationFrame(() => {
+        update = null;
+        const root = document.documentElement;
+        const contracted = viewport.width < root.clientWidth - 1 || viewport.height < root.clientHeight - 1;
+        root.toggleAttribute('data-dialog-viewport', contracted);
+        if (!contracted) return;
+        for (const [name, value] of Object.entries({
+          width: viewport.width, height: viewport.height,
+          x: viewport.offsetLeft + viewport.width / 2,
+          y: viewport.offsetTop + viewport.height / 2
+        })) root.style.setProperty('--dialog-view-' + name, value + 'px');
+      });
+    }
+    for (const event of ['resize', 'scroll']) viewport.addEventListener(event, fitVisibleViewport);
+    window.addEventListener('resize', fitVisibleViewport);
+    fitVisibleViewport();
+  }
 
   function configureDialog(dialog) {
     if (nativeLightDismiss) dialog.setAttribute('closedby', 'any');
@@ -92,6 +115,7 @@
   }
 
   const formHints = new WeakMap();
+  const textControls = 'textarea, input:not([type]), input:is([type=text],[type=password],[type=email],[type=search],[type=tel],[type=url],[type=number])';
   let nextHint = 0;
 
   function clearFormHint(field) {
@@ -106,8 +130,59 @@
     if (describedBy.length) field.setAttribute('aria-describedby', describedBy.join(' '));
     else field.removeAttribute('aria-describedby');
     field.removeAttribute('data-form-hint');
+    hint.resize?.disconnect();
+    const anchor = hint.note.parentElement;
     hint.note.remove();
+    if (anchor?.classList.contains('form-validation-anchor') && !anchor.querySelector(':scope > .covers-value')) {
+      anchor.classList.remove('form-validation-anchor');
+    }
     formHints.delete(field);
+  }
+
+  function coverFieldValue(field, note) {
+    const parent = field.parentElement;
+    if (getComputedStyle(parent).position === 'static') parent.classList.add('form-validation-anchor');
+    const multiline = field.matches('textarea');
+    function fitHint() {
+      const style = getComputedStyle(field);
+      const start = parseFloat(style.paddingLeft) || 0;
+      const end = parseFloat(style.paddingRight) || 0;
+      const inset = multiline ? field.clientTop + (parseFloat(style.paddingTop) || 0) : field.offsetHeight / 2;
+      note.style.left = field.offsetLeft + field.clientLeft + start + 'px';
+      note.style.top = field.offsetTop + inset + 'px';
+      note.style.width = Math.max(0, field.clientWidth - start - end) + 'px';
+      note.style.maxHeight = Math.max(0, field.clientHeight - (multiline ? inset : 0)) + 'px';
+    }
+    note.classList.add('covers-value');
+    note.classList.toggle('is-multiline', multiline);
+    fitHint();
+    if (typeof ResizeObserver !== 'function') return;
+    const resize = new ResizeObserver(fitHint);
+    resize.observe(parent);
+    resize.observe(field);
+    return resize;
+  }
+
+  function setFieldError(field, message = '') {
+    if (!field) return;
+    clearFormHint(field);
+    if (!message) return;
+    const usePlaceholder = field.matches(textControls) && !field.value && !field.validity?.badInput;
+    const coverValue = !usePlaceholder && field.matches(textControls + ', select');
+    const note = document.createElement('output');
+    note.id = 'form-validation-hint-' + ++nextHint;
+    note.className = 'form-validation-note';
+    note.classList.toggle('is-in-field', usePlaceholder);
+    note.setAttribute('role', 'alert');
+    note.textContent = message;
+    const state = {note, placeholder:field.getAttribute('placeholder'), wasInvalid:field.getAttribute('aria-invalid')};
+    formHints.set(field, state);
+    if (usePlaceholder) field.placeholder = message;
+    if (usePlaceholder || coverValue) field.dataset.formHint = usePlaceholder ? 'placeholder' : 'overlay';
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-describedby', [field.getAttribute('aria-describedby'), note.id].filter(Boolean).join(' '));
+    field.after(note);
+    if (coverValue) state.resize = coverFieldValue(field, note);
   }
 
   function formHint(field, empty) {
@@ -127,26 +202,10 @@
     const field = event.target;
     if (!field.matches('input, select, textarea')) return;
     event.preventDefault();
-    clearFormHint(field);
     const empty = field.validity.valueMissing || field.validity.patternMismatch && !field.value.trim();
-    const text = formHint(field, empty);
-    const inField = empty && field.matches('textarea, input:not([type]), input:is([type=text],[type=password],[type=email],[type=search],[type=tel],[type=url],[type=number])');
-    const note = document.createElement('span');
-    note.id = 'form-validation-hint-'+ ++nextHint;
-    note.className = 'form-validation-note'+(inField ? ' is-in-field' : '');
-    note.setAttribute('role','alert');
-    note.textContent = text;
-    formHints.set(field,{note,placeholder:field.getAttribute('placeholder'),wasInvalid:field.getAttribute('aria-invalid')});
-    if (inField) {
-      field.value = '';
-      field.placeholder = text;
-      field.setAttribute('data-form-hint','');
-    }
-    field.setAttribute('aria-invalid','true');
-    field.setAttribute('aria-describedby',[field.getAttribute('aria-describedby'),note.id].filter(Boolean).join(' '));
-    (field.closest('.future-input-unit') || field).after(note);
+    setFieldError(field, formHint(field, empty));
   },true);
-  for (const event of ['focusin','pointerdown','input','change']) {
+  for (const event of ['focusin','pointerdown','beforeinput','input','change']) {
     document.addEventListener(event,event=>clearFormHint(event.target),true);
   }
   for (const event of ['reset','close']) {
@@ -155,5 +214,5 @@
     },true);
   }
 
-  window.ResearchStudioAppearance = {apply, restore, save};
+  window.ResearchStudioAppearance = {apply, restore, save, setFieldError};
 })();

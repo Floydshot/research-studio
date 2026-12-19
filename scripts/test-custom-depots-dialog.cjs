@@ -63,7 +63,14 @@ function fixture(start = {}, options = {}) {
   let current = { ready: true, private: true, unlocked: true, projectId: 'floyd', depots: [{ id:'tech', name:'Tech Stonks' }, { id:'value', name:'Value Stonks' }], ...start };
   let onCreate = async () => {};
   const calls = [];
-  const window = {};
+  const window = {
+    matchMedia: () => ({ matches: !!options.mobile }),
+    ResearchStudioAppearance: { setFieldError(field, error) {
+      field.validationHint = error;
+      if (error) field.setAttribute('aria-invalid', 'true');
+      else field.removeAttribute('aria-invalid');
+    } }
+  };
   const context = vm.createContext({ window, document:html.document, console });
   vm.runInContext(customSource, context);
   window.CustomDepots.init({ getContext:() => current, onCreate:async (entry, scope) => { calls.push({ entry:JSON.parse(JSON.stringify(entry)), scope }); return onCreate(entry, scope); } });
@@ -87,13 +94,23 @@ async function submit(f) { f.get('custom-depot-form').dispatch('submit'); await 
   await submit(f);
   eq(f.calls.length, 0, 'empty name never submitted');
   eq(f.get('custom-depot-name').getAttribute('aria-invalid'), 'true', 'invalid field marked');
-  eq(f.get('custom-depot-error').textContent, 'Enter a valid portfolio name');
+  eq(f.get('custom-depot-name').validationHint, 'Enter a name');
+  eq(f.get('custom-depot-error').hidden, true, 'field validation leaves the form alert hidden');
+  eq(f.get('custom-depot-name').value, '', 'the error is not entered as the name');
   type(f, '  Mein   Wachstum  ');
   eq(f.get('custom-depot-name').getAttribute('aria-invalid'), null, 'editing clears invalid state');
   await submit(f);
   eq(f.calls[0].entry, { name:'Mein Wachstum', dividends:false }, 'canonical growth payload');
   eq(f.get('custom-depot-dialog').open, false, 'success closes dialog');
   eq(f.document.activeElement, f.selected, 'new selected tab receives focus');
+
+  const mobile = fixture({}, {mobile: true});
+  mobile.get('custom-depot-open').click();
+  eq(mobile.document.activeElement, mobile.get('custom-depot-title'), 'mobile opening leaves the keyboard closed');
+  eq(mobile.get('custom-depot-title').getAttribute('autofocus'), '', 'native modal focuses the title first');
+  await submit(mobile);
+  eq(mobile.document.activeElement, mobile.get('custom-depot-title'), 'validation does not open the keyboard on mobile');
+  eq(mobile.get('custom-depot-name').validationHint, 'Enter a name');
 
   f.get('custom-depot-open').click(); type(f, 'Income');
   f.get('custom-depot-dividends-yes').checked = true;

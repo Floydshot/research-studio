@@ -385,8 +385,7 @@ async function init() {
     get('empty-table').hidden=trades.length>0;
   }
 
-  function loadTrades(text) {
-    const next=reviewTrades(text,market,overrides);
+  function loadTrades(text,next=reviewTrades(text,market,overrides)) {
     get('load-error').hidden=true;
     input=text;trades=next;largest=Math.max(0,...trades.map(trade=>trade.amount));
     const total=trades.reduce((sum,trade)=>sum+trade.amount,0), shares=trades.reduce((sum,trade)=>sum+trade.shares,0);
@@ -556,43 +555,45 @@ async function init() {
   get('cancel-rating').addEventListener('click',()=>get('rating-dialog').close());
   get('sort').addEventListener('change',renderTable);
   const form=get('import-form'), bulk=get('import-bulk'), importError=get('import-error');
-  const dateField=get('trade-date'), sharesField=get('trade-shares'), priceField=get('trade-price');
-  const tradeFields=[dateField,sharesField,priceField];
-  const ungrouped=new Intl.NumberFormat('de-DE',{useGrouping:false,maximumSignificantDigits:21});
-  const isPositive=value=>Number.isFinite(value)&&value>0;
-  for (const field of tradeFields) field.addEventListener('input',()=>{
-    field.removeAttribute('aria-invalid');
-    importError.hidden=true;
+  const dateField=get('trade-date'), sharesField=get('trade-shares'), priceField=get('trade-price'), bulkField=get('import-text');
+  const setFieldError=window.ResearchStudioAppearance?.setFieldError ?? ((_, message) => {
+    if(message) throw new Error(message);
   });
+  const ungrouped=new Intl.NumberFormat('de-DE',{useGrouping:false,maximumSignificantDigits:21});
+  form.addEventListener('input',()=>{importError.hidden=true;});
   for (const id of ['open-import','chart-import']) get(id).addEventListener('click',()=>{
     form.reset();
     bulk.open=false;
-    if (!chartOnly) get('import-text').value=input;
+    if (!chartOnly) bulkField.value=input;
     importError.hidden=true;
-    for (const field of tradeFields) field.removeAttribute('aria-invalid');
     get('import-dialog').showModal();
   });
   get('cancel-import').addEventListener('click',()=>get('import-dialog').close());
   form.addEventListener('submit',event=>{
     event.preventDefault();
+    importError.hidden=true;
     try {
       if (!chartOnly && bulk.open) {
-        loadTrades(get('import-text').value);
+        const text=bulkField.value;
+        let next;
+        try {next=reviewTrades(text,market,overrides);}
+        catch(error) {setFieldError(bulkField,error.message || 'Check the purchase list.');return;}
+        setFieldError(bulkField);
+        loadTrades(text,next);
       } else {
-        const date=parseDate(dateField.value.trim()), shares=sharesField.valueAsNumber, price=priceField.valueAsNumber;
-        const fields=[
-          [dateField,Boolean(date),'Enter a valid purchase date.'],
-          [sharesField,isPositive(shares),'Enter a share count greater than zero.'],
-          [priceField,isPositive(price),'Enter a price greater than zero.']
-        ];
-        for (const [field,valid,message] of fields) {
-          if (valid) continue;
-          field.setAttribute('aria-invalid','true');
-          field.focus();
-          throw new Error(message);
-        }
+        const dateText=dateField.value.trim();
+        const date=parseDate(dateText), shares=sharesField.valueAsNumber, price=priceField.valueAsNumber;
         const amount=price*shares;
-        if (!isPositive(amount)) throw new Error('Check the price and share count.');
+        const dateError=date ? '' : dateText ? 'Invalid date' : 'Enter a date';
+        const sharesError=shares>0 ? '' : sharesField.value ? 'Enter shares > 0' : 'Enter shares';
+        let priceError='';
+        if(!(price>0)) priceError=priceField.value ? 'Enter a price > 0' : 'Enter a price';
+        else if(shares>0 && !Number.isFinite(amount)) priceError='Amount too large';
+        else if(shares>0 && amount===0) priceError='Amount too small';
+        setFieldError(dateField,dateError);
+        setFieldError(sharesField,sharesError);
+        setFieldError(priceField,priceError);
+        if (dateError || sharesError || priceError) return;
         const latestInput=chartOnly ? readStored('buys') ?? input : input;
         const row=[ungrouped.format(price),ungrouped.format(shares),ungrouped.format(amount),date].join(';');
         loadTrades([latestInput.trim(),row].filter(Boolean).join('\n'));

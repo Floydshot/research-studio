@@ -41,8 +41,15 @@ function dom() {
   document.querySelector=selector=>selector==='.tabs [role="tab"][aria-selected="true"]'?selected:null;
   return {document,host,selected,pencil,get:id=>ids.get(id)};
 }
-function fixture(start={}) {
-  const html=dom(),window={};
+function fixture(start={}, {mobile=false}={}) {
+  const html=dom(),window={
+    matchMedia: () => ({matches:mobile}),
+    ResearchStudioAppearance: {setFieldError(field,error) {
+      field.validationHint=error;
+      if(error) field.setAttribute('aria-invalid','true');
+      else field.removeAttribute('aria-invalid');
+    }}
+  };
   let view={ready:true,projectId:'floyd',private:true,unlocked:true,view:'future',portfolioId:'tech',depots:[{id:'tech',name:'Tech Stonks'},{id:'value',name:'Value Stonks'},{id:CUSTOM,name:'Income'}],...start};
   const calls=[];let onRename=async()=>{},onDrop=async()=>{};
   vm.runInNewContext(source,{document:html.document,window,console});
@@ -88,6 +95,11 @@ async function yes(f) { f.get('depot-drop-yes').click();await next(); }
   eq(f.get('depot-rename-name').selection,true,'current name selected');
   eq(f.document.activeElement,f.get('depot-rename-name'));
   f.get('depot-rename-cancel').click();eq(f.document.activeElement,f.pencil,'cancel returns to pencil');
+  const mobile=fixture({}, {mobile:true});
+  mobile.window.DepotActions.rename('tech');
+  eq(mobile.document.activeElement,mobile.get('depot-rename-title'),'mobile opening leaves the keyboard closed');
+  eq(mobile.get('depot-rename-title').getAttribute('autofocus'),'','native modal focuses the title first');
+  eq(mobile.get('depot-rename-name').selection,false,'mobile input is not automatically selected');
   f.window.DepotActions.rename('tech');type(f,'  Mein   Wachstum  ');const event=await save(f);
   eq(event.defaultPrevented,true,'form never navigates');
   eq({kind:f.calls.at(-1).kind,id:f.calls.at(-1).id,name:f.calls.at(-1).name},{kind:'rename',id:'tech',name:'Mein Wachstum'});
@@ -98,8 +110,10 @@ async function yes(f) { f.get('depot-drop-yes').click();await next(); }
     f.window.DepotActions.rename('tech');type(f,name);const before=f.calls.length;await save(f);
     eq(f.calls.length,before,'invalid/reserved/duplicate name rejected '+JSON.stringify(name));
     eq(f.get('depot-rename-name').getAttribute('aria-invalid'),'true');
-    eq(f.get('depot-rename-error').textContent,'Enter a valid portfolio name');
-    type(f,'');eq(f.get('depot-rename-name').getAttribute('aria-invalid'),'true','empty field stays marked');
+    eq(f.get('depot-rename-name').validationHint,name.trim() ? 'Enter a valid portfolio name' : 'Enter a name');
+    eq(f.get('depot-rename-error').hidden,true,'field validation leaves the form alert hidden');
+    eq(f.get('depot-rename-name').value,name,'the value stays available for correction');
+    type(f,'');eq(f.get('depot-rename-name').getAttribute('aria-invalid'),null,'editing dismisses the hint');
     type(f,'New name');eq(f.get('depot-rename-name').getAttribute('aria-invalid'),null,'corrected name clears mark');
     f.get('depot-rename-cancel').click();
   }

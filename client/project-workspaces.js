@@ -3,6 +3,7 @@
 
   const PROJECTS = new Set(['open', 'floyd', 'ts']);
   const $ = id => document.getElementById(id);
+  const fieldError = (id, message) => window.ResearchStudioAppearance?.setFieldError?.($(id), message);
   let config = null, project = 'open', unlocked = true, revision = null;
   let phase = 'idle', epoch = 0, selection = 0, controller = null;
   let timer = null, pending = null, writing = null, savedJson = null;
@@ -19,9 +20,14 @@
   function clearTimer() { if (timer !== null) clearTimeout(timer); timer = null; }
   function discardQueue() { clearTimer(); pending = null; savedJson = null; }
   function abortRead() { if (controller) controller.abort(); controller = null; }
-  function clearPassword(resetInvalid = true) {
+  function clearPassword() {
     const input = $('project-login-password');
-    if (input) { input.value = ''; if (resetInvalid) input.removeAttribute('aria-invalid'); }
+    if (input) input.value = '';
+  }
+  function clearLoginFields() {
+    clearPassword();
+    fieldError('project-login-username');
+    fieldError('project-login-password');
   }
   function setLoginError(message) {
     $('project-login-error').textContent = message || '';
@@ -29,7 +35,7 @@
   }
   function hideLogin() {
     dialogProject = null;
-    clearPassword(); setLoginError('');
+    clearLoginFields(); setLoginError('');
     $('project-login-username').value = '';
     const dialog = $('project-login-dialog');
     if (dialog.open) dialog.close();
@@ -102,12 +108,12 @@
   }
   function showLogin(id, message = '') {
     if (!isPrivate(id) || project !== id || unlocked) return;
-    dialogProject = id; clearPassword(); setLoginError(message);
+    dialogProject = id; clearLoginFields(); setLoginError(message);
     $('project-login-submit').disabled = false;
     $('project-login-submit').textContent = 'Open';
     const dialog = $('project-login-dialog');
     if (!dialog.open) dialog.showModal();
-    $('project-login-username').focus();
+    if (window.matchMedia('(pointer: fine)').matches) $('project-login-username').focus();
   }
   async function select(id) {
     if (!PROJECTS.has(id)) throw workspaceError('project');
@@ -151,13 +157,14 @@
   async function login(event) {
     event.preventDefault();
     if (submitting || !dialogProject || !isPrivate() || unlocked) return;
-    const id = dialogProject, token = epoch, input = $('project-login-password');
+    const id = dialogProject, token = epoch;
     const username = $('project-login-username').value.trim();
-    let password = input.value;
-    if (!username) { setLoginError('Enter your name.'); $('project-login-username').focus(); return; }
+    let password = $('project-login-password').value;
+    setLoginError('');
+    if (!username) { fieldError('project-login-username', 'Enter your name'); return; }
     clearPassword();
-    if (!password) { setLoginError('Enter your password.'); input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
-    submitting = true; setLoginError('');
+    if (!password) { fieldError('project-login-password', 'Enter your password'); return; }
+    submitting = true;
     $('project-login-submit').disabled = true;
     $('project-login-submit').textContent = 'Opening …';
     setPhase('loading'); abortRead(); controller = new AbortController();
@@ -166,8 +173,10 @@
       const response = await request(id, 'login', { method: 'POST', body, signal: controller.signal });
       if (!isCurrent(token, id)) return;
       if (!response.ok) {
-        const message = response.status === 429 ? 'Too many attempts. Please try again later.' : response.status === 400 || response.status === 401 ? 'Name or password is incorrect' : 'Could not sign in. Please try again.';
-        setPhase('locked'); setLoginError(message); input.setAttribute('aria-invalid', 'true'); input.focus(); return;
+        setPhase('locked');
+        if (response.status === 400 || response.status === 401) fieldError('project-login-password', 'Name or password is incorrect');
+        else setLoginError(response.status === 429 ? 'Too many attempts. Please try again later.' : 'Could not sign in. Please try again.');
+        return;
       }
       const session = await json(response);
       if (!isCurrent(token, id)) return;
@@ -175,10 +184,10 @@
       if (await activatePrivate(id, token, controller.signal)) loginRequired.delete(id);
     } catch (error) {
       if (isCurrent(token, id) && error.name !== 'AbortError') {
-        setPhase('locked'); setLoginError('Could not sign in. Please try again.'); input.focus();
+        setPhase('locked'); setLoginError('Could not sign in. Please try again.');
       }
     } finally {
-      password = ''; clearPassword(false); submitting = false;
+      password = ''; clearPassword(); submitting = false;
       if (isCurrent(token, id)) { $('project-login-submit').disabled = false; $('project-login-submit').textContent = 'Open'; }
     }
   }
@@ -288,8 +297,8 @@
     $('project-login-form').addEventListener('submit', login);
     $('project-login-cancel').addEventListener('click', cancelLogin);
     $('project-login-dialog').addEventListener('cancel', event => { event.preventDefault(); cancelLogin(); });
-    $('project-login-dialog').addEventListener('close', () => { if ($('project-login-dialog').open) return; clearPassword(); if (dialogProject !== null) cancelLogin(); });
-    $('project-login-form').addEventListener('input', () => { setLoginError(''); $('project-login-password').removeAttribute('aria-invalid'); });
+    $('project-login-dialog').addEventListener('close', () => { if ($('project-login-dialog').open) return; clearLoginFields(); if (dialogProject !== null) cancelLogin(); });
+    $('project-login-form').addEventListener('input', () => { setLoginError(''); fieldError('project-login-password'); });
     $('project-logout').addEventListener('click', () => logout().catch(() => {}));
     $('project-sync-reload').addEventListener('click', () => reloadState().catch(() => {}));
     $('project-sync-retry').addEventListener('click', () => flush().catch(() => {}));

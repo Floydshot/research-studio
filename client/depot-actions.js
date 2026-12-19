@@ -33,11 +33,10 @@
   }
   function message(kind, text = '', invalidName = false) {
     const error = $('depot-' + kind + '-error');
-    error.textContent = text; error.hidden = !text;
+    error.textContent = invalidName ? '' : text;
+    error.hidden = !error.textContent;
     if (kind !== 'rename') return;
-    const input = $('depot-rename-name');
-    if (invalidName) { input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', 'depot-rename-error'); }
-    else { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby'); }
+    window.ResearchStudioAppearance?.setFieldError?.($('depot-rename-name'), invalidName ? text : '');
   }
   function busy() {
     if (!initialized) return;
@@ -90,8 +89,14 @@
   function rename(id, trigger) {
     const job = jobFor('rename', id, trigger); if (!job) return false;
     active = job; const target = depot(context(), id);
-    $('depot-rename-name').value = target.name; message('rename'); busy();
-    $('depot-rename-dialog').showModal(); $('depot-rename-name').focus(); $('depot-rename-name').select?.();
+    const input = $('depot-rename-name'), title = $('depot-rename-title');
+    input.value = target.name; message('rename'); busy();
+    const mobile = window.matchMedia?.('(pointer: coarse), (max-width: 700px)').matches;
+    if (mobile) title.setAttribute('autofocus', '');
+    else title.removeAttribute('autofocus');
+    $('depot-rename-dialog').showModal();
+    (mobile ? title : input).focus({ preventScroll: true });
+    if (!mobile) input.select();
     return true;
   }
   function drop() {
@@ -109,8 +114,9 @@
     if (!current(job) || !isOutlook(value) || !available(value) || !depot(value, job.id) || kind === 'drop' && (value.overview === true || value.portfolioId !== job.id)) { reset(); sync(); return; }
     let name;
     if (kind === 'rename') {
-      name = validName($('depot-rename-name').value, value, job.id);
-      if (!name) { message('rename', 'Enter a valid portfolio name', true); $('depot-rename-name').focus(); return; }
+      const entered = $('depot-rename-name').value;
+      name = validName(entered, value, job.id);
+      if (!name) { message('rename', entered.trim() ? 'Enter a valid portfolio name' : 'Enter a name', true); return; }
     }
     saving = true; message(kind); busy();
     const scope = Object.freeze({ projectId: job.projectId, portfolioId: job.id, isCurrent: () => current(job) });
@@ -143,7 +149,7 @@
   function build() {
     const host = $('future-depot-actions'); if (!host) throw new Error('Portfolio controls are missing.');
     const style = document.createElement('style'); style.id = 'depot-actions-style';
-    style.textContent = '#future-depot-actions{display:flex;justify-content:flex-end;padding-top:20px}#future-depot-actions[hidden],#drop-depot[hidden]{display:none!important}.depot-drop-button{border:0;background:transparent;color:#d3636d;padding:7px 0;font:inherit;font-size:12px;font-weight:400;cursor:pointer}.depot-drop-button:hover{color:#ee7b85}.depot-drop-button:disabled{opacity:.5;cursor:default}.depot-drop-button:focus-visible{outline:2px solid currentColor;outline-offset:4px}.depot-action-dialog{box-sizing:border-box;width:min(350px,calc(100vw - 32px));max-width:100%;padding:22px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-family:var(--font)}.depot-action-dialog::backdrop{background:#0007}.depot-action-dialog h2{font-size:18px;font-weight:600;letter-spacing:-.25px;margin:0 0 18px}.depot-action-dialog label{display:block;margin-bottom:5px;font-size:11px;color:var(--muted)}.depot-rename-name{box-sizing:border-box;display:block;width:100%;height:38px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font:inherit;font-size:14px}.depot-rename-name[aria-invalid=true]{border-color:#d3636d;outline-color:#d3636d}.depot-action-error{color:#d3636d;font-size:11px;margin:12px 0 0}.depot-action-buttons{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}.depot-action-buttons button{min-height:33px;padding:5px 13px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--text);font:inherit;font-size:12px;font-weight:400;cursor:pointer}.depot-action-buttons button:disabled{opacity:.5;cursor:default}.depot-action-buttons #depot-rename-save{background:var(--text);color:var(--bg);border-color:transparent}.depot-action-buttons #depot-drop-yes{border-color:transparent;background:#b73542;color:#fff}html[data-theme="light"] .depot-drop-button,html[data-theme="light"] .depot-action-error{color:#b73542}@media(max-width:700px){.depot-action-dialog{padding:18px}}';
+    style.textContent = '#future-depot-actions{display:flex;justify-content:flex-end;padding-top:20px}#future-depot-actions[hidden],#drop-depot[hidden]{display:none!important}.depot-drop-button{border:0;background:transparent;color:#d3636d;padding:7px 0;font:inherit;font-size:12px;font-weight:400;cursor:pointer}.depot-drop-button:hover{color:#ee7b85}.depot-drop-button:disabled{opacity:.5;cursor:default}.depot-action-dialog{box-sizing:border-box;width:350px;padding:22px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-family:var(--font)}.depot-action-dialog::backdrop{background:#0007}.depot-action-dialog h2{font-size:18px;font-weight:600;letter-spacing:-.25px;margin:0 0 18px}.depot-action-dialog label{display:block;margin-bottom:5px;font-size:11px;color:var(--muted)}.depot-rename-name{box-sizing:border-box;display:block;width:100%;height:38px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font:inherit;font-size:14px}.depot-action-error{color:#d3636d;font-size:11px;margin:12px 0 0}.depot-action-buttons{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:22px}.depot-action-buttons button{min-height:33px;padding:5px 13px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--text);font:inherit;font-size:12px;font-weight:400;cursor:pointer}.depot-action-buttons button:disabled{opacity:.5;cursor:default}.depot-action-buttons #depot-rename-save{background:var(--text);color:var(--bg);border-color:transparent}.depot-action-buttons #depot-drop-yes{border-color:transparent;background:#b73542;color:#fff}html[data-theme="light"] .depot-drop-button,html[data-theme="light"] .depot-action-error{color:#b73542}@media(max-width:700px){.depot-action-dialog{padding:18px}}';
     document.head.append(style);
     const trigger = button('drop-depot', 'drop depot'); trigger.className = 'depot-drop-button'; trigger.hidden = true; trigger.setAttribute('aria-haspopup', 'dialog'); trigger.setAttribute('aria-controls', 'depot-drop-dialog'); trigger.addEventListener('click', drop); host.append(trigger);
     const renameDialog = dialog('rename', 'Rename Portfolio'), form = document.createElement('form'); form.id = 'depot-rename-form'; form.noValidate = true;
@@ -151,7 +157,8 @@
     const input = document.createElement('input'); input.id = 'depot-rename-name'; input.className = 'depot-rename-name'; input.type = 'text'; input.maxLength = 96; input.autocomplete = 'off'; input.required = true;
     const noRename = button('depot-rename-cancel', 'Cancel'), save = button('depot-rename-save', 'Save', 'submit');
     noRename.addEventListener('click', cancel); form.addEventListener('submit', event => { commit('rename', event).catch(() => {}); });
-    input.addEventListener('input', () => { const value = context(); message('rename', input.getAttribute('aria-invalid') === 'true' && value && active && !validName(input.value, value, active.id) ? 'Enter a valid portfolio name' : '', input.getAttribute('aria-invalid') === 'true' && value && active && !validName(input.value, value, active.id)); });
+    input.addEventListener('input', () => message('rename'));
+    renameDialog.title.tabIndex = -1;
     renameDialog.actions.append(noRename, save); form.append(renameDialog.title, label, input, renameDialog.error, renameDialog.actions); renameDialog.node.append(form);
     const dropDialog = dialog('drop', 'are you sure?'), name = document.createElement('p'); name.id = 'depot-drop-name'; name.className = 'sr-only';
     dropDialog.node.setAttribute('aria-describedby', 'depot-drop-name depot-drop-error');

@@ -594,8 +594,9 @@ button.performance-rating { border: 0; cursor: pointer; }
 #performance-entry-save:hover { border-color: var(--text); }
 #performance-entry-save:disabled { opacity: .5; cursor: default; }
 
-#performance-entry-form { display: grid; gap: 12px; container: trade-entry / inline-size; }
+#performance-entry-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; container: trade-entry / inline-size; }
 #performance-entry-form > .metric-switch { justify-self: start; flex-wrap: wrap; max-width: 100%; }
+#performance-entry-form > .metric-switch .metric-btn { min-inline-size: 0; white-space: normal; }
 #performance-entry-title { margin: 0 0 14px; font-size: 16px; }
 #performance-entry-single { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: start; gap: 8px; }
 .purchase-entry-fields > .inline-calendar { grid-row: 2; }

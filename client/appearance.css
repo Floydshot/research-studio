@@ -131,7 +131,6 @@
 
 .position-card-layout.selected {
   background: var(--surface-2);
-  border-color: var(--accent-blue);
 }
 
 .page-heading {
@@ -196,6 +195,22 @@ main:has(> #app[hidden]) .page-heading > :is(.tabs, .custom-depot-tabs) { displa
   white-space: nowrap;
 }
 
+:root { -webkit-tap-highlight-color: transparent; }
+:focus { outline: none; }
+
+:is(a, button, summary, [role="button"], [role="tab"]):focus-visible {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+:is(button, input, select, textarea, summary, [role="button"], [role="tab"]):focus-visible {
+  --keyboard-highlight: color-mix(in srgb, currentColor 14%, transparent);
+  background-image: linear-gradient(var(--keyboard-highlight), var(--keyboard-highlight));
+}
+
+:focus-visible > svg { opacity: .7; }
+svg g[tabindex]:focus-visible { opacity: .68; }
+
 dialog[open] {
   box-sizing: border-box;
   max-inline-size: calc(100% - 24px);
@@ -206,17 +221,26 @@ dialog[open] {
   overscroll-behavior: contain;
 }
 
+:root[data-dialog-viewport] dialog:modal {
+  position: fixed;
+  inset: auto;
+  top: var(--dialog-view-y);
+  left: var(--dialog-view-x);
+  transform: translate(-50%, -50%);
+  margin: 0;
+  max-inline-size: max(0px, calc(var(--dialog-view-width) - 24px)) !important;
+  max-block-size: max(0px, calc(var(--dialog-view-height) - 24px)) !important;
+}
+
 dialog :is(form, fieldset, label, input, select, textarea) {
   min-inline-size: 0;
   max-inline-size: 100%;
 }
 
-dialog :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea):focus-visible {
-  outline: 1px solid currentColor;
-  outline-offset: -1px;
-}
+#project-account-email-status { white-space: normal; }
 
-dialog :is(.project-login-actions, .future-import-actions, .performance-buy-actions, .landing-login-actions) {
+dialog :is(.project-login-actions, .future-import-actions, .performance-buy-actions, .landing-login-actions,
+           .custom-depot-type-options, .custom-depot-actions, .depot-action-buttons) {
   flex-wrap: wrap;
 }
 
@@ -250,6 +274,7 @@ dialog :is(.project-login-actions, .future-import-actions, .performance-buy-acti
   border-radius: 6px;
   background: var(--surface-2, var(--surface));
   font-size: 12px;
+  container-type: inline-size;
 }
 .inline-calendar[hidden] { display: none; }
 .inline-calendar-heading, .inline-calendar-grid {
@@ -259,7 +284,7 @@ dialog :is(.project-login-actions, .future-import-actions, .performance-buy-acti
   text-align: center;
 }
 .inline-calendar-heading { grid-template-columns: 35px minmax(0, 1fr) 35px; }
-.inline-calendar-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.inline-calendar-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); font-size: clamp(7px, 8cqi, 12px); }
 .inline-calendar button {
   padding: 0;
   min-height: 34px;
@@ -272,10 +297,6 @@ dialog :is(.project-login-actions, .future-import-actions, .performance-buy-acti
 .inline-calendar-heading button { font-size: 20px; }
 .inline-calendar button[aria-current="date"] { border-color: var(--line); }
 .inline-calendar button[aria-pressed="true"] { background: var(--text); color: var(--surface); }
-.inline-calendar button:focus-visible, .inline-date-toggle:focus-visible {
-  outline: 1px solid currentColor;
-  outline-offset: -2px;
-}
 @media (hover: hover) {
   .inline-calendar button:hover, .inline-date-toggle:hover { border-color: var(--line); }
 }
@@ -357,8 +378,8 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
 }
 
 .appearance-selection:has(select:focus-visible) {
-  outline: 2px solid var(--sky);
-  outline-offset: 3px;
+  text-decoration: underline;
+  text-underline-offset: .2em;
 }
 
 @media (max-width: 700px) {
@@ -387,7 +408,6 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
 }
 
 :root:is([data-background="taupe"],[data-background="petrol"]) {
-  -webkit-tap-highlight-color: color-mix(in srgb, var(--accent-blue) 30%, transparent);
   accent-color: var(--accent-blue);
   --notice-info: var(--accent-copy-blue);
   --notice-warning: var(--notice-info);
@@ -774,3 +794,19 @@ html[data-theme="light"] { --form-validation-color: #9c2c41; }
   overflow: hidden;
   clip-path: inset(50%);
 }
+.form-validation-anchor { position: relative; }
+[data-form-hint="overlay"], [data-form-hint="overlay"]::placeholder {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.form-validation-note.covers-value {
+  position: absolute;
+  z-index: 1;
+  margin: 0;
+  line-height: 1.2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.form-validation-note.is-multiline { transform: none; white-space: pre-line; }

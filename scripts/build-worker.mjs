@@ -48,10 +48,11 @@ const fxByDate = new Map(amdMarket.rows.map(row => [row.date,row.fx]));
 const sentiment = new Map(amdMarket.rows.filter(row => row.fear != null).map(row => [row.date,[row.fear,row.mood]]));
 const safeJSON = value => JSON.stringify(value).replaceAll('<','\\u003c');
 const chartShell = chartTemplate
-  .replace('</head>', '<link rel="stylesheet" href="/client/appearance.css">\n<script src="/client/appearance.js"></script>\n</head>')
+  .replace('<!-- APPEARANCE -->', '<link rel="stylesheet" href="/client/appearance.css">\n<script src="/client/appearance.js"></script>')
   .replace('<!-- BUY_DATA -->', '<script id="buy-data" type="application/json">""</script>')
   .replace('<!-- CHART_JS -->', '<script src="/vendor/chart.umd.min.js"></script>')
-  .replace('<!-- TIMING_JS -->', '<script src="/client/purchase-trades.js"></script><script src="/purchase-history/history.js"></script>');
+  .replace('<!-- TIMING_JS -->', '<script src="/client/purchase-trades.js"></script><script src="/purchase-history/history.js"></script>')
+  .replace('<!-- DATE_JS -->', '<script src="/client/inline-date-picker.js" defer></script>');
 assets['/purchase-history/history.js'] = {type:'text/javascript; charset=utf-8',body:chartClient};
 const chartCurrencies = {AMD:'USD'};
 const benchmarksPath='/performance-benchmarks.json';

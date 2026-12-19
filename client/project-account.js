@@ -1,6 +1,7 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
+  const fieldError = (field, message) => window.ResearchStudioAppearance?.setFieldError?.(field, message);
   const fields = ['username', 'email', 'background', 'font'];
   let active = null, applyAppearance;
 
@@ -96,7 +97,8 @@
     const context = active;
     if (!context?.ready || context.busy) return;
     const form = event.currentTarget, values = Object.fromEntries(new FormData(form));
-    form.elements.namedItem('currentPassword').value = '';
+    const currentPassword = form.elements.namedItem('currentPassword');
+    currentPassword.value = '';
     if (passwordChange) form.reset();
     context.busy = true;
     availability(context);
@@ -114,7 +116,13 @@
         status('Account details saved.');
       }
     } catch (error) {
-      if (active === context) status(error.message);
+      if (active !== context) return;
+      if (error.message === 'The current password is incorrect.') {
+        fieldError(currentPassword, values.currentPassword ? 'Incorrect current password' : 'Enter your current password');
+      } else if (passwordChange && error.message === 'Please choose a different password with at least 15 characters.') {
+        fieldError(form.elements.namedItem('newPassword'), values.newPassword === values.currentPassword
+          ? 'Use a different password' : 'Use at least 15 characters');
+      } else status(error.message);
     } finally {
       if (active === context) { context.busy = false; availability(context); }
     }

@@ -21,6 +21,7 @@
       background: var(--paper-base);
       color: var(--paper-ink);
       overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
     }
     body {
       --bottom-edge: clamp(12px, 2.4vh, 32px);
@@ -117,7 +118,8 @@
     .sound-toggle[aria-pressed="true"] .sound-waves { display: none; }
     .sound-toggle svg { width: 16px; height: 16px; filter: drop-shadow(0 0 2px rgb(255 248 225 / .7)); }
     .sound-toggle:hover, .sound-toggle:focus-visible { color: #111711; }
-    :focus-visible { outline: 2px solid var(--paper-ink); outline-offset: 4px; }
+    :focus { outline: none; }
+    :focus-visible > svg { opacity: .65; }
     @media (max-width: 700px) {
       .showcase { --frame-ratio: 1.778; }
       figcaption { width: 93%; }

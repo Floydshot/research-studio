@@ -679,6 +679,7 @@
     $('performance-entry-bulk').hidden=!bulk;
     $('performance-entry-one').setAttribute('aria-pressed',String(!bulk));
     $('performance-entry-many').setAttribute('aria-pressed',String(bulk));
+    for (const id of ['date', 'shares', 'price', 'text']) window.ResearchStudioAppearance.setFieldError($('performance-entry-'+id));
     clearEntryPreview();
   }
 
@@ -711,12 +712,33 @@
   }
 
   function readEntryRows() {
-    if(entry.bulk) return purchases.parseImportRows($('performance-entry-text').value);
-    const date=purchases.parseDate($('performance-entry-date').value.trim());
-    const shares=$('performance-entry-shares').valueAsNumber,price=$('performance-entry-price').valueAsNumber;
-    if(!date || !(shares>0 && price>0) || !Number.isFinite(shares*price))
-      throw new Error('Check the date, number of shares, and price per share.');
-    return [{date,shares,price,amount:shares*price}];
+    const {setFieldError}=window.ResearchStudioAppearance;
+    if(entry.bulk) {
+      const field=$('performance-entry-text');
+      try {
+        const rows=purchases.parseImportRows(field.value);
+        if(rows.length>1500) throw new Error('You can import up to 1,500 purchases at a time.');
+        setFieldError(field);
+        return rows;
+      } catch(error) {
+        setFieldError(field,error.message || 'Check the purchase list.');
+        return null;
+      }
+    }
+    const dateField=$('performance-entry-date'), sharesField=$('performance-entry-shares'), priceField=$('performance-entry-price');
+    const dateText=dateField.value.trim();
+    const date=purchases.parseDate(dateText), shares=sharesField.valueAsNumber, price=priceField.valueAsNumber;
+    const amount=shares*price;
+    const dateError=date ? '' : dateText ? 'Invalid date' : 'Enter a date';
+    const sharesError=shares>0 ? '' : sharesField.value ? 'Enter shares > 0' : 'Enter shares';
+    let priceError='';
+    if(!(price>0)) priceError=priceField.value ? 'Enter a price > 0' : 'Enter a price';
+    else if(shares>0 && !Number.isFinite(amount)) priceError='Amount too large';
+    else if(shares>0 && amount===0) priceError='Amount too small';
+    setFieldError(dateField,dateError);
+    setFieldError(sharesField,sharesError);
+    setFieldError(priceField,priceError);
+    return dateError || sharesError || priceError ? null : [{date,shares,price,amount}];
   }
 
   function previewEntry(rows,matched,saved) {
@@ -766,10 +788,11 @@
       if(save.disabled || !entry || entry.saving || entry.project!==context?.project || entry.depot!==context?.depot) return;
       const editing=entry, {project,depot}=editing, ticker=editing.item.stock.ticker;
       try {
+        $('performance-entry-error').hidden=true;
+        const rows=readEntryRows();
+        if(!rows) return;
         if(privateProject(project) && (pending || purchaseSyncFailed || !purchaseHistories)) throw new Error('Wait for purchase history to load.');
         const saved=(privateProject(project) ? purchaseHistories[ticker] : localHistory(project,ticker,depot))?.buys ?? '';
-        const rows=readEntryRows();
-        if(rows.length>1500) throw new Error('You can import up to 1,500 purchases at a time.');
         const incoming=rows.map(asExecution);
         const additions=entry.bulk ? excludeImported(incoming,saved) : incoming;
         if(entry.bulk && (!entry.draft || entry.draft.saved!==saved)) {
