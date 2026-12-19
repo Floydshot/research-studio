@@ -213,8 +213,6 @@
     .future-settings{background:transparent;border:0;border-radius:0;padding:0 0 14px;margin-bottom:8px}
     .future-input-grid{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px}
     .future-settings .future-field{flex:0 1 140px;gap:4px;font-size:9px}
-    .future-settings .future-field:has(#future-source){flex-basis:200px}
-    .future-settings #future-rate-field{flex-basis:166px}
     .future-settings .future-field:has(#future-allocation){flex-basis:148px}
     .future-settings .future-input-unit,.future-settings .future-field select{height:31px;background:var(--surface);font-size:11px}
     .future-settings .future-field select{padding-left:8px;padding-right:22px}
@@ -286,10 +284,7 @@
     .future-settings{margin-left:0;margin-right:0}
     .future-horizon-controls,.future-input-grid,.future-options-row{justify-content:flex-start}
     .future-input-grid{margin-left:0;margin-right:0}
-    .future-input-grid>.future-field:has(#future-growth-manual){flex-basis:180px}
     .future-settings{width:900px}
-    .future-rate-controls{display:flex;align-items:flex-end;gap:12px;min-width:0}
-    .future-rate-controls:has(#future-dividend-options[hidden]){display:contents}
     #future-dividend-options{margin:0;min-height:31px;display:flex;align-items:center}
     .future-check .future-reinvest-switch{appearance:none;-webkit-appearance:none;position:relative;width:32px;height:18px;padding:0;border:0;border-radius:12px;background:var(--line);cursor:pointer;transition:background .15s}
     .future-reinvest-switch::before{content:'';position:absolute;width:14px;height:14px;left:2px;top:2px;border-radius:50%;background:var(--text);transition:transform .15s}
@@ -300,7 +295,7 @@
     .outlook-photo{grid-column:2;grid-row:1;justify-self:end;display:flex;justify-content:flex-end;align-items:center;width:100%;max-width:460px;margin:0}
     .outlook-photo img{display:block;width:100%;height:100%;object-fit:contain;object-position:right center}
     @media(max-width:850px){.outlook-photo{grid-column:1;grid-row:2}}
-    @media(max-width:700px){.future-settings{width:100%;margin-left:0;margin-right:0}.future-horizon-controls{justify-content:flex-start}.future-input-grid{margin-left:0;margin-right:0}.future-rate-controls{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.future-input-grid:has(#future-dividend-options:not([hidden]))>.future-field:has(#future-source){grid-column:1/-1}.future-rate-controls #future-dividend-options{min-width:0}.future-rate-controls .future-dividend-mode,.future-rate-controls .future-reinvest-label{max-width:100%}}
+    @media(max-width:700px){.future-settings{width:100%;margin-left:0;margin-right:0}.future-horizon-controls{justify-content:flex-start}.future-input-grid{margin-left:0;margin-right:0}}
   </style>
 
   <style>
@@ -443,25 +438,8 @@
 <style id="custom-depot-integration">
   .future-depot-options{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;min-height:31px;min-width:0}
   .future-depot-options>.future-reinvest-label{white-space:nowrap;min-height:31px;margin:0}
-  #future-input-grid>#future-outlook-depot-options:has(#future-dividend-options:not([hidden])):has(#future-etf-cost-option:not([hidden])){grid-column:1/-1}
-  #future-outlook-depot-options:has(#future-etf-cost-option:not([hidden])) .future-dividend-mode{display:flex;align-items:center}
-  #future-panel .future-rate-controls:has(#future-dividend-options[hidden]){display:flex}
-  #future-panel .future-rate-controls{min-width:0;flex-wrap:wrap}
   .overview-depot.overview-excluded>.overview-depot-heading h3,.overview-depot.overview-excluded>dl{opacity:.5}
-  @media(max-width:700px){#future-panel .future-rate-controls{display:flex;grid-column:1/-1;align-items:flex-end;gap:12px 18px}.future-depot-options{gap:8px 16px}.future-depot-options>.future-reinvest-label{font-size:10px}}
-  .future-settings:has(>#future-input-grid>#future-outlook-depot-options){width:1180px}
-  #future-primary-rate:not(:has(>#future-outlook-depot-options)){flex:0 1 166px}
-  @media(min-width:900px){
-    #future-input-grid:has(>#future-outlook-depot-options){
-      display:grid;
-      grid-template-columns:minmax(100px,140px) minmax(110px,140px) minmax(130px,200px) minmax(105px,166px) minmax(135px,180px) minmax(160px,1fr);
-    }
-  }
-  @media(max-width:700px){
-    .future-settings:has(>#future-input-grid>#future-outlook-depot-options){width:100%}
-    #future-panel #future-primary-rate:not(:has(>#future-outlook-depot-options)){grid-column:auto}
-    #future-input-grid>#future-outlook-depot-options{grid-column:1/-1}
-  }
+  @media(max-width:700px){.future-depot-options{gap:8px 16px}.future-depot-options>.future-reinvest-label{font-size:10px}}
 </style>
 
 <style id="overview-compact-layout">
@@ -629,6 +607,57 @@
       .account-disclosure, .account-theme-options button { min-height:36px; }
     }
   </style>
+  <style id="outlook-scenario-controls">
+    .future-settings { width:1180px; }
+    #future-input-grid { align-items:end; gap:10px clamp(14px,2vw,24px); }
+    #future-input-grid > .future-field { flex:0 1 auto; }
+    #future-input-grid > .future-field:has(.future-input-unit) { flex-basis:140px; }
+    /* Size the native controls from the visible text, including in browsers without field-sizing. */
+    .future-source-picker, .future-scenario-edit { position:relative; display:inline-grid; min-width:0; }
+    .future-source-picker::before, .future-scenario-edit::before {
+      content:attr(data-display); visibility:hidden; overflow:hidden; white-space:pre;
+    }
+    .future-source-picker { align-self:start; max-width:100%; min-height:31px; font-size:11px; }
+    .future-source-picker::before { padding-inline:7px 22px; }
+    .future-settings .future-source-picker select {
+      position:absolute; inset:0; padding-inline:6px 18px; min-height:31px;
+      border:1px solid var(--line); background:var(--surface); font-weight:400; text-overflow:ellipsis;
+    }
+    .future-source-picker .project-menu-chevron { inset-inline-end:4px; width:12px; height:12px; }
+    .future-scenario-number {
+      display:flex; align-items:center; gap:2px; min-height:31px;
+      color:var(--text); font-size:14px; font-weight:550; font-variant-numeric:tabular-nums;
+    }
+    .future-scenario-edit { min-height:31px; min-width:1ch; align-items:center; }
+    .future-scenario-edit::before { padding-inline-end:1px; }
+    .future-scenario-edit input {
+      appearance:textfield; -moz-appearance:textfield; position:absolute; inset:0;
+      width:100%; height:100%; min-width:0; padding:0 1px 0 0; border:0;
+      background:transparent; color:inherit; font:inherit; font-variant-numeric:inherit;
+    }
+    .future-scenario-edit input::-webkit-inner-spin-button,
+    .future-scenario-edit input::-webkit-outer-spin-button { appearance:none; margin:0; }
+    .future-scenario-edit input:disabled { opacity:1; }
+    .future-scenario-edit:has(input[data-form-hint])::before { content:"Check value"; font-size:11px; }
+    .future-scenario-edit .form-validation-note,
+    .future-scenario-edit input[data-form-hint]::placeholder { font-size:11px; }
+    .future-scenario-number .future-forecast-stepper { margin-inline-start:2px; }
+    .future-scenario-number .future-forecast-step { min-height:31px; }
+    @media(max-width:700px) {
+      .future-settings { width:100%; }
+      #future-input-grid {
+        width:min(100%,400px); grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;
+      }
+      #future-input-grid > .future-field:has(#future-source option:checked:not([value="manual"])),
+      #future-outlook-depot-options { grid-column:1/-1; }
+    }
+    @media(max-width:700px), (pointer:coarse) {
+      .future-source-picker, .future-scenario-number { font-size:16px; }
+      .future-source-picker, .future-settings .future-source-picker select,
+      .future-scenario-number, #future-input-grid .future-input-unit { min-height:36px; }
+      .future-scenario-number .future-forecast-step { width:24px; min-height:36px; }
+    }
+  </style>
   <link rel="stylesheet" href="client/appearance.css?v=inline-form-hints">
   <link rel="stylesheet" href="client/performance.css?v=mobile-rating-position">
 </head>
@@ -752,18 +781,51 @@
     <div id="future-horizon-controls" class="future-horizon-controls" hidden><fieldset class="future-horizon"><legend>Period</legend><div id="future-years" class="future-year-buttons dashboard-toggle-group"><button type="button" data-years="5">5Y</button><button type="button" data-years="10">10Y</button><button type="button" data-years="15">15Y</button><button type="button" data-years="20" aria-pressed="true">20Y</button><button type="button" id="future-years-30" data-years="30">30Y</button></div></fieldset></div>
     <div id="future-input-grid" class="future-input-grid">
       <label id="future-initial-label" class="future-field" for="future-initial">Depot value <span class="future-input-unit"><input id="future-initial" type="number" min="0" max="1000000000" step="100" inputmode="decimal" value="10000"><span>€</span></span></label>
-      <label id="future-monthly-label" class="future-field" for="future-monthly">Monthly contribution <span class="future-input-unit"><input id="future-monthly" type="number" min="0" max="10000000" step="50" inputmode="decimal" value="0"><span>€</span></span></label>
+      <label class="future-field" for="future-source">Scenario return
+        <span class="plain-dropdown future-source-picker" data-display="Set manually">
+          <select id="future-source"><option value="manual">Set manually</option><option value="5y">Historical basis · 5 years</option><option value="10y">Historical basis · 10 years</option><option value="all">Historical basis · All Time</option></select>
+          <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
+        </span>
+      </label>
       <label id="future-retirement-allowance-label" class="future-field" for="future-retirement-allowance" hidden>Annual government allowance <span class="future-input-unit"><input id="future-retirement-allowance" type="number" readonly><span>€</span></span></label>
-      <label class="future-field" for="future-source">Scenario return <select id="future-source"><option value="manual">Set manually</option><option value="5y">Historical basis · 5 years</option><option value="10y">Historical basis · 10 years</option><option value="all">Historical basis · All Time</option></select></label>
-      <div id="future-primary-rate" class="future-rate-controls">
-        <label id="future-rate-field" class="future-field" for="future-rate">Annual total return <span class="future-input-unit"><input id="future-rate" type="number" min="-99" max="1000" step="0.5" inputmode="decimal" value="7"><span>%</span></span></label>
-        <div id="future-outlook-depot-options" class="future-depot-options">
-          <div id="future-dividend-options" class="future-options-row"><div class="future-dividend-mode"><label class="future-check future-reinvest-label"><input id="future-reinvest" class="future-reinvest-switch" type="checkbox" role="switch" checked> Reinvest dividends</label><p id="future-dividend-mode-copy" hidden>Distributions stay invested and grow with the depot.</p></div></div>
-          <label id="future-etf-cost-option" class="future-check future-reinvest-label" hidden><input id="future-include-etf-costs" class="future-reinvest-switch" type="checkbox" role="switch" aria-describedby="future-etf-cost-note"> Include ETF costs</label>
-          <label id="future-overview-option" class="future-check future-reinvest-label" hidden><input id="future-add-overview" class="future-reinvest-switch" type="checkbox" role="switch" checked> Add to Overview</label>
+      <div class="future-field">
+        <label id="future-monthly-label" for="future-monthly">Monthly contribution</label>
+        <div class="future-scenario-number">
+          <span class="future-scenario-edit" data-display="0"><input id="future-monthly" type="number" min="0" max="10000000" step="any" inputmode="decimal" value="0"></span>
+          <span aria-hidden="true">€</span>
+          <span class="future-forecast-stepper">
+            <button type="button" class="future-forecast-step" data-scenario-step="50" aria-label="Increase monthly contribution by €50">+</button>
+            <button type="button" class="future-forecast-step" data-scenario-step="-50" aria-label="Decrease monthly contribution by €50">−</button>
+          </span>
         </div>
       </div>
-      <label class="future-field" for="future-growth-manual" hidden>Annual dividend increase <span class="future-input-unit"><input id="future-growth-manual" type="number" min="-100" max="1000" step="any" inputmode="decimal"><span>%</span></span></label>
+      <div class="future-field">
+        <label id="future-rate-field" for="future-rate">Annual total return</label>
+        <div class="future-scenario-number">
+          <span class="future-scenario-edit" data-display="7"><input id="future-rate" type="number" min="-99" max="1000" step="any" inputmode="decimal" value="7"></span>
+          <span aria-hidden="true">%</span>
+          <span class="future-forecast-stepper">
+            <button type="button" class="future-forecast-step" data-scenario-step="0.5" aria-label="Increase annual return by 0.5 percentage points">+</button>
+            <button type="button" class="future-forecast-step" data-scenario-step="-0.5" aria-label="Decrease annual return by 0.5 percentage points">−</button>
+          </span>
+        </div>
+      </div>
+      <div id="future-dividend-growth-field" class="future-field" hidden>
+        <label for="future-growth-manual">Annual dividend increase</label>
+        <div class="future-scenario-number">
+          <span class="future-scenario-edit" data-display="0"><input id="future-growth-manual" type="number" min="-100" max="1000" step="any" inputmode="decimal"></span>
+          <span aria-hidden="true">%</span>
+          <span class="future-forecast-stepper">
+            <button type="button" class="future-forecast-step" data-scenario-step="1" aria-label="Raise annual dividend growth by 1 percentage point">+</button>
+            <button type="button" class="future-forecast-step" data-scenario-step="-1" aria-label="Lower annual dividend growth by 1 percentage point">−</button>
+          </span>
+        </div>
+      </div>
+      <div id="future-outlook-depot-options" class="future-depot-options" hidden>
+        <div id="future-dividend-options" class="future-options-row"><div class="future-dividend-mode"><label class="future-check future-reinvest-label"><input id="future-reinvest" class="future-reinvest-switch" type="checkbox" role="switch" checked> Reinvest dividends</label><p id="future-dividend-mode-copy" hidden>Distributions stay invested and grow with the depot.</p></div></div>
+        <label id="future-etf-cost-option" class="future-check future-reinvest-label" hidden><input id="future-include-etf-costs" class="future-reinvest-switch" type="checkbox" role="switch" aria-describedby="future-etf-cost-note"> Include ETF costs</label>
+        <label id="future-overview-option" class="future-check future-reinvest-label" hidden><input id="future-add-overview" class="future-reinvest-switch" type="checkbox" role="switch" checked> Add to Overview</label>
+      </div>
     </div>
 
     <p id="future-etf-cost-note" class="future-assumption-note" role="status" hidden></p>
@@ -2728,7 +2790,8 @@ const PortfolioInput = (() => {
       for (const {id,label} of issues) {
         const field = $(id);
         if (!field || field.disabled || !field.getClientRects().length) { allVisible = false; continue; }
-        field.dataset.outlookIssue = id.startsWith('future-return-') ? 'Check rate' : 'Check '+label.toLowerCase();
+        field.dataset.outlookIssue = field.parentElement.classList.contains('future-scenario-edit') ? 'Check value'
+          : id.startsWith('future-return-') ? 'Check rate' : 'Check '+label.toLowerCase();
         if (document.activeElement !== field) setFieldError(field, field.dataset.outlookIssue);
       }
       return allVisible;
@@ -3061,12 +3124,35 @@ const PortfolioInput = (() => {
     }
     function initFutureStudio() {
       if (futureStudio.initialized) return; futureStudio.initialized = true; loadFutureSettings();initFutureCatalogSearch();
-      for (const [id,key] of [['future-initial','initial'],['future-monthly','monthly'],['future-rate','manual']]) $(id).addEventListener('input', event => { if(event.target.readOnly)return; const value = event.target.value.trim(); futureSettings()[key] = value === '' ? null : Number(value); saveFutureSettings(); renderFutureStudio(); });
+      for (const [id,key] of [['future-initial','initial'],['future-monthly','monthly'],['future-rate','manual']]) {
+        $(id).addEventListener('input', event => {
+          const field = event.target;
+          if (field.readOnly || field.disabled) return;
+          futureSettings()[key] = futureNumber(field.valueAsNumber);
+          saveFutureSettings();
+          renderFutureStudio();
+        });
+      }
+      const inputGrid = $('future-input-grid');
+      inputGrid.addEventListener('input', event => {
+        const field = event.target;
+        if (field.matches('.future-scenario-edit input')) field.parentElement.dataset.display = field.value || '0';
+      });
+      inputGrid.addEventListener('click', event => {
+        const button = event.target.closest('button[data-scenario-step]');
+        if (!button) return;
+        const field = button.closest('.future-scenario-number').querySelector('input');
+        if (field.readOnly || field.disabled) return;
+        const current = futureNumber(field.valueAsNumber);
+        const next = Math.max(Number(field.min), Math.min(Number(field.max), (current ?? 0) + Number(button.dataset.scenarioStep)));
+        if (next === current) return;
+        field.value = String(Number(next.toPrecision(14)));
+        field.dispatchEvent(new Event('input', {bubbles:true}));
+      });
       $('future-panel').addEventListener('focusout', event => {
         const field = event.target;
         if (field.isConnected && field.dataset.outlookIssue) window.ResearchStudioAppearance.setFieldError(field, field.dataset.outlookIssue);
       });
-      for (const id of ['future-initial','future-monthly']) $(id).addEventListener('blur', event => { const value = futureNumber(event.target.value); if (value !== null) event.target.value = String(Math.round(value)); });
       $('future-source').addEventListener('change', event => {
         const settings = futureSettings();
         if (!['manual','5y','10y','all'].includes(event.target.value)) return;
@@ -3086,7 +3172,7 @@ const PortfolioInput = (() => {
         renderFutureStudio();
       });
       dividendGrowthInput.addEventListener('blur', () => {
-        if (!dividendGrowthInput.validity.valid) dividendGrowthInput.reportValidity();
+        if (!dividendGrowthInput.validity.valid) window.ResearchStudioAppearance.setFieldError(dividendGrowthInput,'Check value');
         else if (dividendGrowthInput.value === '') dividendGrowthInput.value = '0';
       });
       $('future-allocation').addEventListener('click', event => { const button=event.target.closest('[data-allocation-mode]');if(!button)return;futureSettings().allocationMode = button.dataset.allocationMode; saveFutureSettings(); renderFutureStudio(); });
@@ -3140,28 +3226,27 @@ const PortfolioInput = (() => {
       const ownMonthly = retirement ? FutureModel.RETIREMENT_PLAN.monthly : settings.monthly;
       if (document.activeElement !== $('future-initial') || shares || retirement) $('future-initial').value = futureNumber(initial) === null ? '' : String(Math.round(initial));
       $('future-initial').disabled = shares && !retirement;
+      $('future-initial-label').hidden = shares && !retirement;
       $('future-initial').readOnly = $('future-monthly').readOnly = retirement;
       $('future-initial-label').firstChild.textContent = retirement ? 'Starting capital ' : 'Depot value ';
-      $('future-monthly-label').firstChild.textContent = retirement ? 'Monthly personal contribution ' : 'Monthly contribution ';
-      if (document.activeElement !== $('future-monthly') || retirement) $('future-monthly').value = ownMonthly === null ? '' : String(Math.round(ownMonthly));
+      $('future-monthly-label').textContent = retirement ? 'Monthly personal contribution' : 'Monthly contribution';
+      if (document.activeElement !== $('future-monthly') || retirement) $('future-monthly').value = ownMonthly ?? '';
       const source = emptyRetirementDepot ? 'manual' : settings.source;
       const sourceControl = $('future-source');
       for (const [index, period] of ['5 years','10 years','All Time'].entries()) {
         sourceControl.options[index + 1].textContent = (dividends ? 'Price return' : 'Historical basis') + ' · ' + period;
       }
       $('future-source').disabled = emptyRetirementDepot;
-      $('future-source').value = source;
+      sourceControl.value = source;
+      sourceControl.parentElement.dataset.display = sourceControl.selectedOptions[0].textContent;
       const manualField = $('future-growth-manual');
-      const depotOptions = $('future-outlook-depot-options');
-      const optionsRow = $(dividends || etfs.length ? 'future-input-grid' : 'future-primary-rate');
-      if (depotOptions.parentElement !== optionsRow) optionsRow.append(depotOptions);
-      depotOptions.hidden = !dividends && !etfs.length;
+      $('future-outlook-depot-options').hidden = !dividends && !etfs.length;
       $('future-etf-cost-option').hidden = !etfs.length;
       $('future-include-etf-costs').checked = settings.includeEtfCosts;
       const costsNote = $('future-etf-cost-note');
       costsNote.textContent = outlookEtfCostsNote(settings, etfs);
       costsNote.hidden = !costsNote.textContent;
-      manualField.closest('label').hidden = !dividends;
+      $('future-dividend-growth-field').hidden = !dividends;
       if (document.activeElement !== manualField) manualField.value = dpsGrowth ?? '';
       $('future-retirement-allowance-label').hidden = !retirement;
       $('future-retirement-allowance').value = retirement ? String(FutureModel.RETIREMENT_PLAN.annualAllowance) : '';
@@ -3171,9 +3256,13 @@ const PortfolioInput = (() => {
       const included = rows.filter(row => row.included), sum = included.reduce((total,row) => total + (futureNumber(row.weight) !== null ? row.weight : 0), 0);
       const rate = dividends ? result?.weightedPriceReturnPct : result?.weightedReturnPct;
       if (document.activeElement !== $('future-rate')) $('future-rate').value = manual ? settings.manual ?? '' : !result?.error && futureNumber(rate) !== null ? String(Math.round(rate * 100) / 100) : '';
-      $('future-rate-field').firstChild.textContent = dividends
-        ? (manual ? 'Annual price growth ' : 'Price return at starting weights ')
-        : (manual ? 'Annual total return ' : 'Return at starting weights ');
+      $('future-rate-field').textContent = dividends
+        ? (manual ? 'Annual price growth' : 'Price return at starting weights')
+        : (manual ? 'Annual total return' : 'Return at starting weights');
+      for (const field of [$('future-monthly'), $('future-rate'), manualField]) {
+        field.parentElement.dataset.display = field.value || '0';
+        field.closest('.future-scenario-number').querySelector('.future-forecast-stepper').hidden = field.readOnly || field.disabled;
+      }
       $('future-reinvest').checked = settings.reinvest; $('future-years-30').hidden = false;
       $('future-dividend-options').hidden = !futureUsesDividends();
       $('future-overview-option').hidden=!dividends||!window.ProjectWorkspaces?.private;$('future-add-overview').checked=settings.includeInOverview!==false;
