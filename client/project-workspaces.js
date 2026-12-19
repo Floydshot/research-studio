@@ -166,7 +166,7 @@
       const response = await request(id, 'login', { method: 'POST', body, signal: controller.signal });
       if (!isCurrent(token, id)) return;
       if (!response.ok) {
-        const message = response.status === 429 ? 'Too many attempts. Please try again later.' : response.status === 400 || response.status === 401 ? 'The name or password is incorrect.' : 'Could not sign in. Please try again.';
+        const message = response.status === 429 ? 'Too many attempts. Please try again later.' : response.status === 400 || response.status === 401 ? 'Name or password is incorrect' : 'Could not sign in. Please try again.';
         setPhase('locked'); setLoginError(message); input.setAttribute('aria-invalid', 'true'); input.focus(); return;
       }
       const session = await json(response);

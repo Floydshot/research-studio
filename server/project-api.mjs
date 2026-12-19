@@ -386,7 +386,7 @@ async function login(request, env, requestedProject = null) {
   const project = account?.project;
   const encoded = account ? await accountCredential(env, account) : 'pbkdf2-sha256$100000$' + '00'.repeat(16) + '$' + '00'.repeat(32);
   const valid = await verifyViaDurableObject(env, bucket, body.password, encoded);
-  if (!valid || !account || (requestedProject && requestedProject !== project)) throw new ApiError(401, 'The name or password is incorrect.');
+  if (!valid || !account || (requestedProject && requestedProject !== project)) throw new ApiError(401, 'Name or password is incorrect');
   const token = bytesToHex(crypto.getRandomValues(new Uint8Array(32))), expiresAt = now + SESSION_MS;
   const oldToken = readCookie(request, project);
   const statements = [

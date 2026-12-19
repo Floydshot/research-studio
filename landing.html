@@ -308,7 +308,7 @@
             contactOpen.hidden = true;
             forgotPassword.hidden = false;
           }
-          const message = {400:'Check your name and password.', 401:'The name or password is incorrect.', 429:tooManyAttempts};
+          const message = {400:'Check your name and password.', 401:'Name or password is incorrect', 429:tooManyAttempts};
           throw new Error(message[response.status] || unavailable);
         }
         const result = await response.json().catch(() => ({}));
