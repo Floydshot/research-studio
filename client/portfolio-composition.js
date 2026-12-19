@@ -102,6 +102,24 @@ function aggregateComposition(entries, {combine = false} = {}) {
   return result;
 }
 
+/* Combine year-end amounts calculated by FutureModel. Cash payouts are not holdings. */
+function aggregateProjectedComposition(entries,year) {
+  const projected = entries.map(({entry,projection}) => {
+    const snapshot = projection?.annualHoldings?.[year];
+    const currentValue = snapshot?.portfolio ?? (!projection && !entry.result?.error && entry.currentValue===0 && !entry.rows.length ? 0 : null);
+    const stocks = new Map(entry.rows.map(row=>[row.id,row.stock]));
+    const rows = (snapshot?.positions || []).map(position => ({
+      stock: stocks.get(position.id),
+      ticker: position.id,
+      name: position.id,
+      included: true,
+      weight: position.value
+    }));
+    return {id:entry.id,name:entry.name,dividends:false,currentValue,rows};
+  });
+  return aggregateComposition(projected,{combine:true}).combined;
+}
+
 function compositionLabel(value) {
   return typeof value === 'string' ? value.normalize('NFKC').trim() : '';
 }
@@ -198,9 +216,10 @@ function aggregateCompositionCountries(group, countryResolver) {
 }
 if (typeof window !== 'undefined') {
   window.aggregateComposition=aggregateComposition;
+  window.aggregateProjectedComposition=aggregateProjectedComposition;
   window.compositionPeriodReturn=compositionPeriodReturn;
   window.aggregateCompositionSectors=aggregateCompositionSectors;
   window.aggregateCompositionCountries=aggregateCompositionCountries;
   window.compositionSectorName=compositionSectorName;
 }
-if (typeof module !== 'undefined') module.exports={aggregateComposition,compositionPeriodReturn,aggregateCompositionSectors,aggregateCompositionCountries,compositionSectorName};
+if (typeof module !== 'undefined') module.exports={aggregateComposition,aggregateProjectedComposition,compositionPeriodReturn,aggregateCompositionSectors,aggregateCompositionCountries,compositionSectorName};

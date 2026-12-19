@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const {aggregateComposition,compositionPeriodReturn,aggregateCompositionSectors,aggregateCompositionCountries,compositionSectorName} = require('../client/portfolio-composition.js');
+const {aggregateComposition,aggregateProjectedComposition,compositionPeriodReturn,aggregateCompositionSectors,aggregateCompositionCountries,compositionSectorName} = require('../client/portfolio-composition.js');
 let checks=0;
 const equal=(actual,expected,message)=>{assert.deepEqual(actual,expected,message);checks++;};
 const near=(actual,expected,message)=>{assert.ok(Number.isFinite(actual)&&Math.abs(actual-expected)<1e-8*Math.max(1,Math.abs(expected)),`${message}: ${actual} / ${expected}`);checks++;};
@@ -263,4 +263,41 @@ equal(composition,compositionBefore,'Independent country aggregation leaves comp
 equal(typeof browser.window.aggregateCompositionCountries,'function','Country helper is exported in the browser');
 equal(JSON.parse(JSON.stringify(browser.window.aggregateCompositionCountries(composition.dividends,stock=>countries[stock.ticker]))),incomeCountries,'Browser and CommonJS country outputs agree');
 equal(JSON.parse(JSON.stringify(browser.window.aggregateCompositionSectors(policyGroup,policyOrder,{valueSectors:true}))),valueSectors,'Browser and CommonJS normalized Value sectors agree');
+const outlookHTML=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const modelStart=outlookHTML.indexOf('const FutureModel =');
+const modelEnd=outlookHTML.indexOf('const PortfolioInput =',modelStart);
+const model=vm.runInNewContext(outlookHTML.slice(modelStart,modelEnd)+'\nFutureModel');
+const growthInput={positions:[{id:'A',weight:60,totalReturnPct:17,dividendYieldPct:0},
+  {id:'B',weight:40,totalReturnPct:3,dividendYieldPct:0}],initial:100000,monthly:200,years:30,reinvest:false};
+const incomeInput={positions:[{id:'A',weight:50,priceReturnPct:2,dividendYieldPct:4,dividendGrowthPct:6},
+  {id:'O',weight:50,priceReturnPct:6,dividendYieldPct:5,dividendGrowthPct:1}],initial:50000,monthly:80,years:30,
+  dividendTaxRate:model.DIVIDEND_TAX_RATE};
+const growthTrack=model.project({...growthInput,captureHoldings:true});
+const incomeTrack=model.projectPriceAndDividends({...incomeInput,reinvest:true,captureHoldings:true});
+const payoutTrack=model.projectPriceAndDividends({...incomeInput,reinvest:false,captureHoldings:true});
+const retirementTrack=model.projectRetirement({positions:[],years:30,manualReturnPct:0,captureHoldings:true});
+equal(growthTrack.annualHoldings.length,31,'Capture one holdings snapshot for Today and each year through 30Y');
+equal(model.project({...growthInput,years:1}).annualHoldings,undefined,'Ordinary upper-chart runs remain lightweight');
+equal(growthTrack.annualHoldings[0].portfolio,growthInput.initial,'Today starts at the same depot value');
+for (const year of [1,5,30]) {
+  const growAt=growthTrack.annualHoldings[year];
+  const incomeAt=incomeTrack.annualHoldings[year];
+  const payoutAt=payoutTrack.annualHoldings[year];
+  const retirementAt=retirementTrack.annualHoldings[year];
+  near(growAt.portfolio,model.project({...growthInput,years:year}).final.portfolio,'Timeline growth and regular projection agree at '+year);
+  near(incomeAt.portfolio,model.projectPriceAndDividends({...incomeInput,reinvest:true,years:year}).final.portfolio,'Reinvestment is part of each timeline value');
+  near(payoutAt.portfolio,payoutTrack.series[year*12].wealth-payoutTrack.series[year*12].cash,'Paid-out dividends stay out of invested holdings');
+  near(retirementAt.portfolio,2340*year,'Retirement snapshots include contributions and annual allowance');
+  const projected=aggregateProjectedComposition([
+    {entry:growthA,projection:growthTrack},
+    {entry:depot('income-scenario',true,50000,[row('A','Alpha',50,4),row('O','Realty Income',50,5)]),projection:incomeTrack},
+    {entry:depot('retirement-scenario',false,0,[]),projection:retirementTrack}
+  ],year);
+  near(projected.totalValue,growAt.portfolio+incomeAt.portfolio+retirementAt.portfolio,'Overview holdings reconcile to included depots');
+  const alpha=projected.positions.find(position=>position.ticker==='A');
+  near(alpha.value,growAt.positions[0].value+incomeAt.positions[0].value,'Duplicate tickers merge using their scenario values');
+  near(projected.positions.reduce((sum,position)=>sum+position.allocationPct,0),100,'Projected segment weights add to 100%');
+  near(projected.positions.find(position=>position.ticker==='SPARPLAN').value,retirementAt.portfolio,'An unfunded retirement plan shows projected savings without inventing a security');
+}
+equal(Boolean(aggregateProjectedComposition([{entry:growthA,projection:undefined}],5).error),true,'Missing forecasts do not produce partial portfolio values');
 console.log(`PASS ${checks} composition checks: current EUR allocations, ticker merging, net payouts, type/exclusion, shares, sectors/countries, empty/error states and source immutability.`);
