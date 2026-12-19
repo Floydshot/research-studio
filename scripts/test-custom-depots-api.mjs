@@ -459,10 +459,59 @@ try {
   eq(contactMail[0].replyTo, inquiry.email);
   assert.match(contactMail[0].text, /Name: Test Person/); checks++;
   eq(contactMail[0].idempotencyKey, 'contact-request-' + inquiry.requestId);
+  eq(await (await contact(inquiry)).json(), { sent: true }, 'same submission ID replays success');
+  for (const fields of [
+    { name: 'Another Person', email: 'PERSON@example.test' },
+    { name: 'test   person', email: 'different@example.test' }
+  ]) {
+    const duplicate = await contact({ ...fields, requestId: crypto.randomUUID() });
+    eq(duplicate.status, 200);
+    eq(await duplicate.json(), { duplicate: true }, 'a matching name or email is enough');
+  }
+  eq(contactMail.length, 1, 'duplicates and replays send no new mail');
+  const contactReceipt = db.sqlite.prepare('SELECT * FROM contact_mail_receipts WHERE id = ?').get(inquiry.requestId);
+  assert.ok(contactReceipt?.sent_at); checks++;
+  assert.doesNotMatch(JSON.stringify(contactReceipt), /Test Person|person@example\.test/i); checks++;
+
+  const outage = { name: 'Retry Person', email: 'retry@example.test', requestId: crypto.randomUUID() };
+  const retryHeaders = { 'CF-Connecting-IP': '192.0.2.77' };
   env.STOCK_REQUEST_EMAIL = { async send() { throw new Error('test provider outage'); } };
-  eq((await contact(inquiry)).status, 503, 'mail failure leaves the form retryable');
-  for (let i = 0; i < 3; i++) eq((await contact(inquiry)).status, 503);
-  eq((await contact(inquiry)).status, 429, 'contact submissions are limited per source');
+  eq((await contact(outage, retryHeaders)).status, 503, 'mail failure leaves the form retryable');
+  env.STOCK_REQUEST_EMAIL = { async send(message) {
+    contactMail.push(message);
+    return { accepted: true };
+  } };
+  const recovered = await contact({ ...outage, requestId: crypto.randomUUID() }, retryHeaders);
+  eq(recovered.status, 201);
+  eq(await recovered.json(), { sent: true });
+  eq(contactMail[1].idempotencyKey, 'contact-request-' + outage.requestId, 'a reopened form can retry safely');
+  eq(await (await contact({ ...outage, requestId: crypto.randomUUID() }, retryHeaders)).json(), { duplicate: true });
+
+  const concurrentInquiry = { name: 'Concurrent Person', email: 'concurrent@example.test', requestId: crypto.randomUUID() };
+  const sendStarted = Promise.withResolvers();
+  const releaseSend = Promise.withResolvers();
+  env.STOCK_REQUEST_EMAIL = { async send(message) {
+    contactMail.push(message);
+    sendStarted.resolve();
+    await releaseSend.promise;
+    return { accepted: true };
+  } };
+  const concurrentHeaders = { 'CF-Connecting-IP': '192.0.2.78' };
+  const pending = contact(concurrentInquiry, concurrentHeaders);
+  await Promise.race([sendStarted.promise, pending.then(() => assert.fail('mail should reach the provider'))]);
+  const competing = { ...concurrentInquiry, name: 'Other Person', requestId: crypto.randomUUID() };
+  try {
+    eq((await contact(competing, concurrentHeaders)).status, 503, 'a concurrent request cannot send separately');
+  } finally { releaseSend.resolve(); }
+  eq((await pending).status, 201);
+  eq(await (await contact(competing, concurrentHeaders)).json(), { duplicate: true });
+  eq(contactMail.length, 3, 'one delivery per accepted contact');
+
+  env.STOCK_REQUEST_EMAIL = { async send() { throw new Error('test provider outage'); } };
+  const limitHeaders = { 'CF-Connecting-IP': '192.0.2.79' };
+  const throttled = { name: 'Throttled Person', email: 'throttled@example.test', requestId: crypto.randomUUID() };
+  for (let i = 0; i < 5; i++) eq((await contact(throttled, limitHeaders)).status, 503);
+  eq((await contact(throttled, limitHeaders)).status, 429, 'contact submissions are limited per source');
   eq(Object.keys(db.sqlite.prepare('SELECT * FROM contact_mail_attempts LIMIT 1').get()).sort(),
     ['created_at','ip_hash'], 'admission tracking holds no submitted name or email');
   console.log('PASS', checks, 'custom-depot schema, persistence, backwards compatibility, CAS, input budgets and project isolation checks');

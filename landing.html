@@ -108,6 +108,7 @@
     :is(#landing-contact-open, #landing-contact-back) { font-size: .8rem; text-decoration: underline; text-underline-offset: .2em; }
     .landing-login p { margin: 8px 0; font-size: .875rem; }
     .landing-login p:empty { display: none; }
+    #landing-contact-result { margin: 0; padding: 8px 26px 8px 0; font-size: 1rem; line-height: 1.45; }
     #landing-login-error { color: var(--paper); margin-bottom: 2px; }
     #landing-password-forgot, #landing-contact-status[data-error] { color: var(--accent); }
     .landing-login { --form-validation-color: #ffabb2; }
@@ -160,6 +161,7 @@
         <button type="submit">Send</button>
       </div>
     </form>
+    <p id="landing-contact-result" hidden></p>
   </dialog>
   <dialog id="landing-recovery" class="landing-login" aria-labelledby="landing-recovery-title">
     <form id="landing-recovery-form" method="post">
@@ -190,15 +192,32 @@
     const loginTitle = document.getElementById('landing-login-title');
     const contactForm = document.getElementById('landing-contact-form');
     const contactStatus = document.getElementById('landing-contact-status');
+    const contactBack = document.getElementById('landing-contact-back');
+    const contactResult = document.getElementById('landing-contact-result');
+    const loginClose = document.getElementById('landing-login-close');
     const contactSubmit = contactForm.querySelector('[type="submit"]');
     const tooManyAttempts = 'Too many attempts. Please try again later.';
     let loginAttempt, contactAttempt, contactRequestId;
 
     function showLoginPanel(contact) {
+      contactResult.hidden = true;
+      loginTitle.hidden = false;
       loginForm.hidden = contact;
       contactForm.hidden = !contact;
+      loginDialog.setAttribute('aria-labelledby',loginTitle.id);
       loginTitle.textContent = contact ? 'We will get back to you' : 'Welcome, Sir';
       (contact ? contactForm : loginForm).querySelector('input').focus();
+    }
+
+    function showContactResult(duplicate) {
+      loginTitle.hidden = loginForm.hidden = contactForm.hidden = true;
+      contactResult.textContent = duplicate
+        ? 'Thank you for following up. We’ve decided to decline your request.'
+        : 'Your request has been sent. Please allow us time to review it thoroughly. We’ll follow up if a response is warranted.';
+      contactResult.hidden = false;
+      loginDialog.setAttribute('aria-labelledby',contactResult.id);
+      loginDialog.setAttribute('closedby','none');
+      loginClose.focus();
     }
 
     function openLogin() {
@@ -207,9 +226,12 @@
     }
 
     play.addEventListener('click', openLogin);
-    document.getElementById('landing-login-close').addEventListener('click', () => loginDialog.close());
+    loginClose.addEventListener('click', () => loginDialog.close());
+    loginDialog.addEventListener('cancel', event => {
+      if (!contactResult.hidden) event.preventDefault();
+    });
     loginDialog.addEventListener('click', event => {
-      if (event.target !== loginDialog) return;
+      if (!contactResult.hidden || event.target !== loginDialog) return;
       const rect = loginDialog.getBoundingClientRect();
       if (event.clientX < rect.left || event.clientX > rect.right ||
           event.clientY < rect.top || event.clientY > rect.bottom) loginDialog.close();
@@ -219,6 +241,9 @@
       contactAttempt?.abort();
       loginForm.reset();
       contactForm.reset();
+      contactResult.hidden = true;
+      contactResult.textContent = '';
+      loginDialog.setAttribute('closedby','any');
       loginError.hidden = true;
       forgotPassword.hidden = true;
       contactOpen.hidden = false;
@@ -232,7 +257,7 @@
       loginForm.elements.namedItem('password').value = '';
       showLoginPanel(true);
     });
-    document.getElementById('landing-contact-back').addEventListener('click', () => showLoginPanel(false));
+    contactBack.addEventListener('click', () => showLoginPanel(false));
     contactForm.addEventListener('input', () => { contactRequestId = undefined; });
     contactForm.addEventListener('submit', async event => {
       event.preventDefault();
@@ -241,27 +266,28 @@
       contactStatus.removeAttribute('data-error');
       const body = Object.fromEntries(new FormData(contactForm));
       body.requestId = contactRequestId ??= crypto.randomUUID();
-      contactAttempt = new AbortController();
-      contactSubmit.disabled = true;
+      const attempt = contactAttempt = new AbortController();
+      contactSubmit.disabled = contactBack.disabled = true;
       const unavailable = 'We could not send your request. Please try again.';
       try {
         const response = await fetch('/api/projects/contact-requests', {
-          method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body), signal:contactAttempt.signal
+          method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body), signal:attempt.signal
         });
         const result = await response.json().catch(() => ({}));
-        if (!response.ok || result.sent !== true) {
+        if (attempt.signal.aborted) return;
+        if (!response.ok || result.sent !== true && result.duplicate !== true) {
           const message = {400:'Check your name and E-Mail.', 429:tooManyAttempts};
           throw new Error(message[response.status] || unavailable);
         }
         contactForm.reset();
         contactRequestId = undefined;
-        contactStatus.textContent = 'Thank you. Your request was sent.';
+        showContactResult(result.duplicate === true);
       } catch (error) {
         if (error.name !== 'AbortError') {
           contactStatus.setAttribute('data-error', '');
           contactStatus.textContent = error instanceof TypeError ? unavailable : error.message;
         }
-      } finally { contactSubmit.disabled = false; }
+      } finally { contactSubmit.disabled = contactBack.disabled = false; }
     });
     loginForm.addEventListener('submit', async event => {
       event.preventDefault();

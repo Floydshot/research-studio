@@ -311,11 +311,15 @@ async function requireSession(request, env, project) {
   return { sessionHash, expiresAt: session.expires_at, account, encoded };
 }
 
-async function attemptKey(request, env, project) {
+async function privateFingerprint(env, scope, value) {
   const secret = await readSecret(env, 'SESSION_SECRET');
   if (secret.length < 32) throw new ApiError(503, 'Projektzugang ist noch nicht eingerichtet.');
   const key = await crypto.subtle.importKey('raw', ENCODER.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  return bytesToHex(new Uint8Array(await crypto.subtle.sign('HMAC', key, ENCODER.encode(project + ':' + (request.headers.get('CF-Connecting-IP') || 'unknown')))));
+  return bytesToHex(new Uint8Array(await crypto.subtle.sign('HMAC', key, ENCODER.encode(scope + ':' + value))));
+}
+
+function attemptKey(request, env, scope) {
+  return privateFingerprint(env, scope, request.headers.get('CF-Connecting-IP') || 'unknown');
 }
 
 function validPassword(value) { return typeof value === 'string' && value.length >= 1 && value.length <= 256; }
@@ -623,36 +627,74 @@ async function sendContactRequest(request, env) {
   }
 
   const unavailable = 'Die Anfrage konnte gerade nicht gesendet werden. Bitte versuche es erneut.';
-  const [sender, recipient, ipHash] = await Promise.all([
-    readSecret(env, 'STOCK_REQUEST_FROM'), readSecret(env, 'STOCK_REQUEST_TO'), attemptKey(request, env, 'contact-request')
+  const requestId = id.toLowerCase();
+  const normalizedName = name.replace(/\s+/gu, ' ').toLowerCase();
+  const [ipHash, nameKey, emailKey, payloadKey] = await Promise.all([
+    attemptKey(request, env, 'contact-request'),
+    privateFingerprint(env, 'contact-name', normalizedName),
+    privateFingerprint(env, 'contact-email', email.toLowerCase()),
+    privateFingerprint(env, 'contact-mail-payload', JSON.stringify([name, email]))
   ]).catch(() => { throw new ApiError(503, unavailable); });
-  const from = sender.trim(), to = recipient.trim();
-  if (from.length > 320 || /[\r\n]/.test(from) || !CONTACT_EMAIL.test(to)
-      || typeof env.STOCK_REQUEST_EMAIL?.send !== 'function') throw new ApiError(503, unavailable);
 
-  // Only short-lived admission counters are stored. The contact details go to the configured inbox.
-  await env.DB.prepare('CREATE TABLE IF NOT EXISTS contact_mail_attempts (ip_hash TEXT NOT NULL, created_at INTEGER NOT NULL)').run();
-  const now = Date.now(), cutoff = now - CONTACT_WINDOW_MS;
-  const [, inserted] = await env.DB.batch([
-    env.DB.prepare('DELETE FROM contact_mail_attempts WHERE created_at<=?').bind(cutoff),
-    env.DB.prepare(`INSERT INTO contact_mail_attempts(ip_hash,created_at)
+  const db = env.DB;
+  await db.batch([
+    db.prepare('CREATE TABLE IF NOT EXISTS contact_mail_attempts (ip_hash TEXT NOT NULL, created_at INTEGER NOT NULL)'),
+    db.prepare(`CREATE TABLE IF NOT EXISTS contact_mail_receipts (
+      id TEXT PRIMARY KEY, name_key TEXT NOT NULL UNIQUE, email_key TEXT NOT NULL UNIQUE,
+      payload_key TEXT NOT NULL, created_at INTEGER NOT NULL, lease_until INTEGER NOT NULL, sent_at INTEGER
+    )`)
+  ]);
+  const now = Date.now(), cutoff = now - CONTACT_WINDOW_MS, lease = now + 60000;
+  const [, admitted] = await db.batch([
+    db.prepare('DELETE FROM contact_mail_attempts WHERE created_at<=?').bind(cutoff),
+    db.prepare(`INSERT INTO contact_mail_attempts(ip_hash,created_at)
       SELECT ?,? WHERE (SELECT COUNT(*) FROM contact_mail_attempts)<30
       AND (SELECT COUNT(*) FROM contact_mail_attempts WHERE ip_hash=?)<5`).bind(ipHash, now, ipHash)
   ]);
-  if (!inserted.meta.changes) throw new ApiError(429, 'Zu viele Anfragen. Bitte versuche es später erneut.');
+  if (!admitted.meta.changes) throw new ApiError(429, 'Zu viele Anfragen. Bitte versuche es später erneut.');
 
-  let delivery;
+  // Unique fingerprints reserve both identities before sending. A retry of
+  // the same request reuses the provider's idempotency key.
+  const [, reserved] = await db.batch([
+    db.prepare('DELETE FROM contact_mail_receipts WHERE sent_at IS NULL AND created_at<=? AND lease_until<=?').bind(cutoff, now),
+    db.prepare(`INSERT INTO contact_mail_receipts(id,name_key,email_key,payload_key,created_at,lease_until)
+      VALUES (?,?,?,?,?,?) ON CONFLICT DO NOTHING`).bind(requestId, nameKey, emailKey, payloadKey, now, lease)
+  ]);
+  let receiptId = requestId;
+  if (!reserved.meta.changes) {
+    const {results} = await db.prepare(`SELECT id,name_key,email_key,payload_key,sent_at FROM contact_mail_receipts
+      WHERE id=? OR name_key=? OR email_key=?`).bind(requestId, nameKey, emailKey).all();
+    const samePair = results.find(row=>row.name_key === nameKey && row.email_key === emailKey);
+    if (samePair?.id === requestId && samePair.sent_at != null) return json({ sent: true });
+    if (results.some(row=>row.sent_at != null && (row.name_key === nameKey || row.email_key === emailKey))) {
+      return json({ duplicate: true });
+    }
+    // The mail provider requires the same payload when reusing an idempotency key.
+    if (samePair?.payload_key !== payloadKey) throw new ApiError(503, unavailable);
+    receiptId = samePair.id;
+    const retry = await db.prepare(`UPDATE contact_mail_receipts SET lease_until=?
+      WHERE id=? AND sent_at IS NULL AND lease_until<=?`).bind(lease, receiptId, now).run();
+    if (!retry.meta.changes) throw new ApiError(503, unavailable);
+  }
+
   try {
-    delivery = await env.STOCK_REQUEST_EMAIL.send({
+    const [sender, recipient] = await Promise.all([readSecret(env, 'STOCK_REQUEST_FROM'), readSecret(env, 'STOCK_REQUEST_TO')]);
+    const from = sender.trim(), to = recipient.trim();
+    if (from.length > 320 || /[\r\n]/.test(from) || !CONTACT_EMAIL.test(to)) throw new Error('configuration_unavailable');
+    const delivery = await env.STOCK_REQUEST_EMAIL.send({
       from, to, replyTo: email,
       subject: 'Treehouse Capital · Get to Know Us',
       text: `Neue Kontaktanfrage über Treehouse Capital\n\nName: ${name}\nE-Mail-Adresse: ${email}`,
-      idempotencyKey: 'contact-request-' + id.toLowerCase()
+      idempotencyKey: 'contact-request-' + receiptId
     });
+    if (delivery?.accepted !== true) throw new Error('provider_rejected');
   } catch {
+    await db.prepare('UPDATE contact_mail_receipts SET lease_until=0 WHERE id=? AND lease_until=? AND sent_at IS NULL')
+      .bind(receiptId, lease).run();
     throw new ApiError(503, unavailable);
   }
-  if (delivery?.accepted !== true) throw new ApiError(503, unavailable);
+  await db.prepare('UPDATE contact_mail_receipts SET sent_at=?,lease_until=0 WHERE id=? AND sent_at IS NULL')
+    .bind(Date.now(), receiptId).run();
   return json({ sent: true }, 201);
 }
 
