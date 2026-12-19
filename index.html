@@ -379,7 +379,6 @@
   }
 </style>
 <style id="shopping-card-layout">
-  .shopping-details-heading{justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap}
   .stock-card{display:flex;flex-direction:column;align-self:start}
   .stock-card .metrics{margin-bottom:0}
   .shopping-holding-actions{display:flex;align-items:center;gap:8px;margin-top:8px}
@@ -992,14 +991,13 @@
           </section>
 
           <div id="research-content">
-          <div class="details-heading shopping-details-heading">
-            <div id="shopping-depot-actions" class="shopping-depot-actions"></div>
-            <div class="shopping-card-filters">
-              <h2 class="title-with-info"><span class="sr-only">Position details</span><button type="button" class="section-info" data-info-title="Position details" data-info-text="Card metrics, abbreviations and valuation gaps." aria-label="About position details" title="About position details"><span aria-hidden="true">i</span></button></h2>
-              <div class="metric-switch shopping-card-sort dashboard-toggle-group" role="group" aria-label="Card sort order"><button id="shopping-sort-pe" class="metric-btn" type="button" aria-pressed="true">P/E</button><button id="shopping-sort-recommendation" class="metric-btn" type="button" aria-pressed="false">individual recommendation</button></div>
+          <div id="shopping-position-grid" class="cards position-grid">
+            <div id="cards" class="cards" aria-live="polite" aria-label="Stock and ETF valuations"></div>
+            <div id="shopping-card-filters" class="shopping-card-filters">
+              <div class="metric-switch shopping-card-sort dashboard-toggle-group" role="group" aria-label="Card sort order"><button id="shopping-sort-recommendation" class="metric-btn" type="button" aria-pressed="false">individual recommendation</button><button id="shopping-sort-pe" class="metric-btn" type="button" aria-pressed="true">P/E</button></div>
+              <button type="button" class="section-info" data-info-title="Position details" data-info-text="Card metrics, abbreviations and valuation gaps." aria-label="About position details" title="About position details"><span aria-hidden="true">i</span></button>
             </div>
           </div>
-          <div id="shopping-position-grid" class="cards position-grid"><div id="cards" class="cards" aria-live="polite" aria-label="Stock and ETF valuations"></div></div>
           <div id="empty" class="empty" hidden><strong>No matching positions</strong><p>No positions match this sector and search.</p><button type="button" id="reset-filters">Reset filters</button></div>
           <div id="research-returns-slot"><section id="returns-panel" class="returns-panel" aria-labelledby="returns-title">
             <h2 id="returns-title" class="sr-only">Return<button type="button" class="section-info" data-info-title="Return" data-info-sources="returns-description returns-explanation" aria-label="About returns" title="About returns"><span aria-hidden="true">i</span></button></h2><p id="returns-description" class="section-desc" hidden>Total return including reinvested dividends and ETF distributions</p>
@@ -2934,7 +2932,7 @@ const PortfolioInput = (() => {
       const host = $(hosts[state.view]);
       field.hidden = state.overview || !host;
       if (field.hidden) return;
-      if (field.parentElement !== host) host.append(field);
+      if (field.parentElement !== host) host.insertBefore(field, state.view==='research' ? $('shopping-card-filters') : null);
       const key = (window.ProjectWorkspaces?.id || 'open') + ':' + state.portfolio;
       if (field.dataset.depotKey === key) return;
       field.dataset.depotKey = key;
@@ -3758,7 +3756,7 @@ const PortfolioInput = (() => {
       window.DepotActions?.init({getContext:depotActionContext,onRename:renameProjectDepot,onDrop:dropProjectDepot});
       window.CustomDepots?.init({
         getContext:()=>({projectId:window.ProjectWorkspaces.id,private:window.ProjectWorkspaces.private,unlocked:window.ProjectWorkspaces.unlocked,ready:state.projectReady,depots:['tech','value',...futureStudio.customDepots.map(item=>item.id)].map(id=>({id,name:basePortfolio(id)?.name}))}),
-        actionHost:()=>state.view==='research'&&projectDepotIds().length ? $('shopping-depot-actions') : null,
+        overviewAfterTabs:()=>state.view==='research',
         onCreate:createCustomDepot
       });
       window.StockRequests?.init({getContext:()=>({projectId:window.ProjectWorkspaces.id,ready:state.projectReady&&(!window.ProjectWorkspaces.private||window.ProjectWorkspaces.unlocked)})});
