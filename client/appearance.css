@@ -76,7 +76,6 @@
   --depot-selected-ink: #fff;
   --haze-positive-ink: #fff;
   --haze-hold-ink: #ffe05a;
-  --haze-highlight-shadow: 0 0 1px var(--text), 0 1px 2px var(--text);
   --chart-reference: #603f60;
   --chart-forward: #60421a;
   --chart-text: var(--text);
@@ -575,14 +574,6 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
   color: var(--haze-positive-ink);
 }
 
-:root[data-background="haze"] :is(
-  #cards :is(.shopping-recommendation, .metric-value):is(.emerald, .amber),
-  #performance-panel [data-sign="positive"],
-  :is(.future-card-ytd, .overview-depot-ytd).is-positive > :is(.metric-value, dd)
-) {
-  text-shadow: var(--haze-highlight-shadow);
-}
-
 :root[data-background="haze"] :is(.future-card-ytd, .overview-depot-ytd).is-negative > :is(.metric-value, dd) {
   color: var(--notice-error);
 }
@@ -615,10 +606,6 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
 
 :root[data-background="haze"] .page-heading .tab:focus-visible {
   background-image: none;
-}
-
-:root[data-background="haze"] .page-heading .tab[aria-selected="true"] {
-  text-shadow: 0 1px 2px var(--line);
 }
 
 @media (hover: hover) {
