@@ -674,3 +674,19 @@ body[data-studio="research"] #shopping-position-grid:has(#cards:not(:empty)) + #
 @media (max-width: 540px) {
   .dividend-calendar-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
 }
+
+[data-form-hint]::placeholder, .form-validation-note {
+  color: var(--form-validation-color, #ffabb2);
+  font-size: .8125rem;
+  opacity: 1;
+}
+html[data-theme="light"] { --form-validation-color: #9c2c41; }
+.form-validation-note { display: block; margin-block: 4px; }
+.form-validation-note.is-in-field {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

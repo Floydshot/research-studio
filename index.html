@@ -9,7 +9,7 @@
   <meta name="description" content="Open Project — shopping. Aktienportfolios mit Bewertungen, Renditen und Zukunftsszenarien.">
   <title>Treehouse Capital</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='51' text-anchor='middle' font-size='52'%3E%F0%9F%8C%B3%3C/text%3E%3C/svg%3E">
-  <script src="client/appearance.js?v=treehouse-font"></script>
+  <script src="client/appearance.js?v=inline-form-hints"></script>
   <script>window.ResearchStudioAppearance?.restore();</script>
   <script defer src="vendor/chart.umd.min.js" onerror="window.chartLoadFailed=true"></script>
   <style>
@@ -639,7 +639,7 @@
     .plain-dropdown .project-menu-chevron { position:absolute; inset-inline-end:0; top:50%; translate:0 -50%; pointer-events:none; }
     @media(max-width:700px) { .plain-dropdown select { font-size:16px; } }
   </style>
-  <link rel="stylesheet" href="client/appearance.css?v=shared-depot-search">
+  <link rel="stylesheet" href="client/appearance.css?v=inline-form-hints">
   <link rel="stylesheet" href="client/performance.css?v=mobile-rating-position">
 </head>
 <body>
@@ -962,7 +962,7 @@
         </div>
       </div>
       <label for="project-account-username">Name</label>
-      <input id="project-account-username" name="username" autocomplete="username" required pattern="[A-Za-z0-9._\-]{2,32}" maxlength="32">
+      <input id="project-account-username" data-required-hint="Bitte Namen eingeben" name="username" autocomplete="username" required pattern="[A-Za-z0-9._\-]{2,32}" maxlength="32">
       <label for="project-account-email">E-Mail</label>
       <input id="project-account-email" name="email" type="email" autocomplete="email" maxlength="254">
       <p id="project-account-email-status" class="project-sync-status"></p>
@@ -979,9 +979,9 @@
     <form id="project-account-password">
       <fieldset disabled>
         <label for="project-account-current-password">Aktuelles Passwort</label>
-        <input id="project-account-current-password" name="currentPassword" type="password" autocomplete="current-password" maxlength="256" required>
+        <input id="project-account-current-password" data-required-hint="Bitte aktuelles Passwort eingeben" name="currentPassword" type="password" autocomplete="current-password" maxlength="256" required>
         <label for="project-account-new-password">Neues Passwort (mindestens 15 Zeichen)</label>
-        <input id="project-account-new-password" name="newPassword" type="password" autocomplete="new-password" minlength="15" maxlength="256" required>
+        <input id="project-account-new-password" data-required-hint="Bitte neues Passwort eingeben" name="newPassword" type="password" autocomplete="new-password" minlength="15" maxlength="256" required>
         <div class="project-login-actions"><button type="submit">Passwort ändern</button></div>
       </fieldset>
     </form>
@@ -993,12 +993,12 @@
   </div>
 </dialog>
 <dialog id="project-login-dialog" class="project-login-dialog" aria-labelledby="project-login-title">
-  <form id="project-login-form" novalidate>
+  <form id="project-login-form">
     <h2 id="project-login-title">Welcome Sir</h2>
     <label for="project-login-username">Benutzername</label>
-    <input id="project-login-username" name="username" autocomplete="username" autocapitalize="none" maxlength="32" required>
+    <input id="project-login-username" data-required-hint="Bitte Namen eingeben" name="username" autocomplete="username" autocapitalize="none" maxlength="32" required>
     <label for="project-login-password">Passwort</label>
-    <input id="project-login-password" name="password" type="password" autocomplete="current-password" maxlength="256" aria-describedby="project-login-error" spellcheck="false" required>
+    <input id="project-login-password" data-required-hint="Bitte Passwort eingeben" name="password" type="password" autocomplete="current-password" maxlength="256" aria-describedby="project-login-error" spellcheck="false" required>
     <a href="./#forgot">Passwort vergessen?</a>
     <p id="project-login-error" class="project-login-error" role="alert" hidden></p>
     <div class="project-login-actions">

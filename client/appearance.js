@@ -91,5 +91,60 @@
     }, true);
   }
 
+  const formHints = new WeakMap();
+  let nextHint = 0;
+
+  function clearFormHint(field) {
+    const hint = formHints.get(field);
+    if (!hint) return;
+    if (hint.placeholder === null) field.removeAttribute('placeholder');
+    else field.setAttribute('placeholder', hint.placeholder);
+    if (hint.wasInvalid === null) field.removeAttribute('aria-invalid');
+    else field.setAttribute('aria-invalid', hint.wasInvalid);
+    const describedBy = (field.getAttribute('aria-describedby') || '').split(/\s+/)
+      .filter(id => id && id !== hint.note.id);
+    if (describedBy.length) field.setAttribute('aria-describedby', describedBy.join(' '));
+    else field.removeAttribute('aria-describedby');
+    field.removeAttribute('data-form-hint');
+    hint.note.remove();
+    formHints.delete(field);
+  }
+
+  document.addEventListener('invalid', event => {
+    const field = event.target;
+    if (!field.matches('input, select, textarea')) return;
+    event.preventDefault();
+    clearFormHint(field);
+    const english = field.closest('[lang]')?.lang === 'en';
+    const empty = field.validity.valueMissing || field.validity.patternMismatch && !field.value.trim();
+    const text = empty ? field.dataset.requiredHint || (english ? 'pls fill in this field' : 'Bitte ausfüllen')
+      : english && field.validity.typeMismatch && field.type === 'email' ? 'pls enter a valid E-Mail'
+      : english && field.validity.tooShort ? 'Use at least '+field.minLength+' characters.'
+      : field.validationMessage;
+    const inField = empty && field.matches('textarea, input:not([type]), input:is([type=text],[type=password],[type=email],[type=search],[type=tel],[type=url],[type=number])');
+    const note = document.createElement('span');
+    note.id = 'form-validation-hint-'+ ++nextHint;
+    note.className = 'form-validation-note'+(inField ? ' is-in-field' : '');
+    note.setAttribute('role','alert');
+    note.textContent = text;
+    formHints.set(field,{note,placeholder:field.getAttribute('placeholder'),wasInvalid:field.getAttribute('aria-invalid')});
+    if (inField) {
+      field.value = '';
+      field.placeholder = text;
+      field.setAttribute('data-form-hint','');
+    }
+    field.setAttribute('aria-invalid','true');
+    field.setAttribute('aria-describedby',[field.getAttribute('aria-describedby'),note.id].filter(Boolean).join(' '));
+    (field.closest('.future-input-unit') || field).after(note);
+  },true);
+  for (const event of ['focusin','pointerdown','input','change']) {
+    document.addEventListener(event,event=>clearFormHint(event.target),true);
+  }
+  for (const event of ['reset','close']) {
+    document.addEventListener(event,event=>{
+      event.target.querySelectorAll('input, select, textarea').forEach(clearFormHint);
+    },true);
+  }
+
   window.ResearchStudioAppearance = {apply, restore, save};
 })();
