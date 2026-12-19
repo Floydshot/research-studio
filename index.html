@@ -617,17 +617,18 @@
     .future-source-picker::before, .future-scenario-edit::before {
       content:attr(data-display); visibility:hidden; overflow:hidden; white-space:pre;
     }
-    .future-source-picker { align-self:start; max-width:100%; min-height:31px; font-size:11px; }
-    .future-source-picker::before { padding-inline:7px 22px; }
-    .future-settings .future-source-picker select {
-      position:absolute; inset:0; padding-inline:6px 18px; min-height:31px;
-      border:1px solid var(--line); background:var(--surface); font-weight:400; text-overflow:ellipsis;
-    }
-    .future-source-picker .project-menu-chevron { inset-inline-end:4px; width:12px; height:12px; }
-    .future-scenario-number {
-      display:flex; align-items:center; gap:2px; min-height:31px;
+    .future-source-picker, .future-scenario-number {
       color:var(--text); font-size:14px; font-weight:550; font-variant-numeric:tabular-nums;
     }
+    .future-source-picker { align-self:start; max-width:100%; min-height:31px; }
+    .future-source-picker::before { padding-inline-end:20px; }
+    .future-settings .future-source-picker select {
+      position:absolute; inset:0; padding-inline:0 18px; min-height:31px;
+      border:0; background:transparent; color:inherit; font:inherit; font-variant-numeric:inherit;
+      text-overflow:ellipsis;
+    }
+    .future-source-picker .project-menu-chevron { width:12px; height:12px; }
+    .future-scenario-number { display:flex; align-items:center; gap:2px; min-height:31px; }
     .future-scenario-edit { min-height:31px; min-width:1ch; align-items:center; }
     .future-scenario-edit::before { padding-inline-end:1px; }
     .future-scenario-edit input {
@@ -782,8 +783,8 @@
     <div id="future-input-grid" class="future-input-grid">
       <label id="future-initial-label" class="future-field" for="future-initial">Depot value <span class="future-input-unit"><input id="future-initial" type="number" min="0" max="1000000000" step="100" inputmode="decimal" value="10000"><span>€</span></span></label>
       <label class="future-field" for="future-source">Scenario return
-        <span class="plain-dropdown future-source-picker" data-display="Set manually">
-          <select id="future-source"><option value="manual">Set manually</option><option value="5y">Historical basis · 5 years</option><option value="10y">Historical basis · 10 years</option><option value="all">Historical basis · All Time</option></select>
+        <span class="plain-dropdown future-source-picker" data-display="Set Manually">
+          <select id="future-source"><option value="manual">Set Manually</option><option value="5y">Historical basis · 5 years</option><option value="10y">Historical basis · 10 years</option><option value="all">Historical basis · All Time</option></select>
           <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
         </span>
       </label>
