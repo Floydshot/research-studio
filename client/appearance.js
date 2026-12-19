@@ -57,7 +57,7 @@
       button.addEventListener('click', () => requestDialogClose(dialog));
     }
     button.classList.add('popup-close');
-    button.setAttribute('aria-label', 'Schließen');
+    button.setAttribute('aria-label', dialog.closest('[lang]')?.lang === 'en' ? 'Close' : 'Schließen');
     button.textContent = '×';
     dialog.prepend(button);
   }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -132,28 +132,28 @@
     <button class="footer-link play" type="button" aria-haspopup="dialog" aria-controls="landing-login">Members</button>
   </footer>
   <dialog id="landing-login" class="landing-login" aria-labelledby="landing-login-title">
-    <button class="popup-close" id="landing-login-close" type="button" aria-label="Schließen">×</button>
+    <button class="popup-close" id="landing-login-close" type="button" aria-label="Close">×</button>
     <h2 id="landing-login-title" lang="en">Welcome, Sir</h2>
     <form id="landing-login-form" method="post">
       <label for="landing-login-username">Name</label>
       <input id="landing-login-username" name="username" autocomplete="username" autocapitalize="none" maxlength="32" required>
-      <label for="landing-login-password">Passwort</label>
+      <label for="landing-login-password">Password</label>
       <input id="landing-login-password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
       <p id="landing-login-error" role="alert" hidden></p>
       <div class="landing-login-actions">
-        <button id="landing-password-forgot" class="form-link" type="button">Passwort vergessen</button>
-        <button type="submit">Anmelden</button>
+        <button id="landing-password-forgot" class="form-link" type="button">Forgot password?</button>
+        <button type="submit">Sign in</button>
       </div>
       <button id="landing-contact-open" class="form-link" type="button" lang="en">Get to Know Us</button>
     </form>
     <form id="landing-contact-form" method="post" hidden>
       <label for="landing-contact-name">Name</label>
       <input id="landing-contact-name" name="name" autocomplete="name" maxlength="100" required>
-      <label for="landing-contact-email">E-Mail-Adresse</label>
+      <label for="landing-contact-email">E-Mail</label>
       <input id="landing-contact-email" name="email" type="email" autocomplete="email" maxlength="254" required>
       <p id="landing-contact-status" role="status"></p>
       <div class="landing-login-actions">
-        <button type="submit">Abschicken</button>
+        <button type="submit">Send</button>
       </div>
     </form>
   </dialog>
@@ -161,18 +161,18 @@
     <form id="landing-recovery-form" method="post">
       <h2 id="landing-recovery-title"></h2>
       <div id="landing-recovery-name" hidden>
-        <label for="landing-recovery-username">Benutzername</label>
+        <label for="landing-recovery-username">Name</label>
         <input id="landing-recovery-username" name="username" autocomplete="username" autocapitalize="none" maxlength="32">
       </div>
       <div id="landing-recovery-new" hidden>
-        <label for="landing-recovery-password">Neues Passwort</label>
+        <label for="landing-recovery-password">New password</label>
         <input id="landing-recovery-password" name="newPassword" type="password" autocomplete="new-password" minlength="15" maxlength="256">
-        <label for="landing-recovery-repeat">Neues Passwort wiederholen</label>
+        <label for="landing-recovery-repeat">Confirm new password</label>
         <input id="landing-recovery-repeat" name="repeat" type="password" autocomplete="new-password" minlength="15" maxlength="256">
       </div>
       <p id="landing-recovery-status" role="status"></p>
       <div class="landing-login-actions">
-        <button id="landing-recovery-close" type="button">Schließen</button><button type="submit"></button>
+        <button id="landing-recovery-close" type="button">Close</button><button type="submit"></button>
       </div>
     </form>
   </dialog>
@@ -185,6 +185,7 @@
     const contactForm = document.getElementById('landing-contact-form');
     const contactStatus = document.getElementById('landing-contact-status');
     const contactSubmit = contactForm.querySelector('[type="submit"]');
+    const tooManyAttempts = 'Too many attempts. Please try again later.';
     let loginAttempt, contactAttempt, contactRequestId;
 
     function showLoginPanel(contact) {
@@ -233,16 +234,19 @@
       contactSubmit.disabled = true;
       contactStatus.textContent = '';
       contactStatus.removeAttribute('data-error');
-      const unavailable = 'Die Anfrage konnte gerade nicht gesendet werden. Bitte versuche es erneut.';
+      const unavailable = 'We could not send your request. Please try again.';
       try {
         const response = await fetch('/api/projects/contact-requests', {
           method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body), signal:contactAttempt.signal
         });
         const result = await response.json().catch(() => ({}));
-        if (!response.ok || result.sent !== true) throw new Error(result.error || unavailable);
+        if (!response.ok || result.sent !== true) {
+          const message = {400:'Check your name and E-Mail.', 429:tooManyAttempts};
+          throw new Error(message[response.status] || unavailable);
+        }
         contactForm.reset();
         contactRequestId = undefined;
-        contactStatus.textContent = 'Danke, deine Anfrage wurde gesendet.';
+        contactStatus.textContent = 'Thank you. Your request was sent.';
       } catch (error) {
         if (error.name !== 'AbortError') {
           contactStatus.setAttribute('data-error', '');
@@ -259,17 +263,21 @@
       loginAttempt = new AbortController();
       submit.disabled = true;
       loginError.hidden = true;
+      const unavailable = 'We could not sign you in. Please try again.';
       try {
         const response = await fetch('/api/projects/login', {
           method:'POST', headers:{'Content-Type':'application/json'}, body, signal:loginAttempt.signal
         });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'Anmeldung gerade nicht möglich.');
-        if (result.authenticated !== true || !['floyd','ts'].includes(result.project)) throw new Error('Anmeldung gerade nicht möglich.');
+        if (!response.ok) {
+          const message = {400:'Check your name and password.', 401:'The name or password is incorrect.', 429:tooManyAttempts};
+          throw new Error(message[response.status] || unavailable);
+        }
+        const result = await response.json().catch(() => ({}));
+        if (result.authenticated !== true || !['floyd','ts'].includes(result.project)) throw new Error(unavailable);
         location.assign('./index.html?project=' + result.project);
       } catch (error) {
         if (error.name !== 'AbortError') {
-          loginError.textContent = error.message;
+          loginError.textContent = error instanceof TypeError ? unavailable : error.message;
           loginError.hidden = false;
         }
       } finally { submit.disabled = false; }
@@ -284,9 +292,9 @@
     const recoverySubmit = recoveryForm.querySelector('[type="submit"]');
     const {username, newPassword, repeat} = recoveryForm.elements;
     const recoveryModes = {
-      forgot: {title:'Passwort vergessen', button:'Reset-Link anfordern', route:'request-reset', success:'Falls dein Konto eine bestätigte E-Mail-Adresse hat, erhältst du einen Link.'},
-      verify: {title:'E-Mail bestätigen', button:'E-Mail bestätigen', route:'verify-email', success:'Deine E-Mail-Adresse ist bestätigt.'},
-      reset: {title:'Passwort zurücksetzen', button:'Passwort speichern', route:'reset-password', success:'Dein Passwort wurde geändert. Du kannst dich erneut anmelden.'}
+      forgot: {title:'Forgot password?', button:'Request reset link', route:'request-reset', success:'If your account has a verified E-Mail, you’ll receive a reset link.'},
+      verify: {title:'Verify E-Mail', button:'Verify E-Mail', route:'verify-email', success:'Your E-Mail has been verified.'},
+      reset: {title:'Reset password', button:'Save password', route:'reset-password', success:'Your password has been changed. You can sign in again.'}
     };
     let recoveryMode, recoveryToken;
 
@@ -320,7 +328,7 @@
       event.preventDefault();
       if (recoverySubmit.disabled || recoverySubmit.hidden) return;
       if (newPassword.required && newPassword.value !== repeat.value) {
-        recoveryStatus.textContent = 'Die Passwörter stimmen nicht überein.';
+        recoveryStatus.textContent = 'The passwords do not match.';
         repeat.focus();
         return;
       }
@@ -331,18 +339,22 @@
       recoverySubmit.disabled = true;
       const close = document.getElementById('landing-recovery-close');
       close.disabled = true;
+      const unavailable = 'We could not complete your request. Please try again.';
       try {
         const response = await fetch('/api/projects/' + recoveryMode.route, {
           method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
         });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'Kontoaktion gerade nicht möglich.');
+        if (!response.ok) {
+          const invalid = recoveryMode.route === 'request-reset' ? 'Check your name.' : 'This link is invalid or has expired.';
+          const message = {400:invalid, 429:tooManyAttempts};
+          throw new Error(message[response.status] || unavailable);
+        }
         recoveryName.hidden = recoveryNew.hidden = recoverySubmit.hidden = true;
         recoveryToken = '';
         recoveryStatus.textContent = recoveryMode.success;
         close.focus();
       } catch (error) {
-        recoveryStatus.textContent = error.message;
+        recoveryStatus.textContent = error instanceof TypeError ? unavailable : error.message;
       } finally {
         recoverySubmit.disabled = close.disabled = false;
       }
