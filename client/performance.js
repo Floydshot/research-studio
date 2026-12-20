@@ -430,7 +430,16 @@
   }
 
   function openBuyAt(event, instance) {
-    const marker = instance.getElementsAtEventForMode(event,'point',{intersect:true},false).find(hit=>hit.datasetIndex===1);
+    const pointer=event.native ? event : Chart.helpers.getRelativePosition(event,instance);
+    let marker, distance=Infinity;
+    for (const hit of instance.getElementsAtEventForMode(event,'point',{intersect:true},false)) {
+      if (hit.datasetIndex!==1) continue;
+      const gap=(hit.element.x-pointer.x)**2+(hit.element.y-pointer.y)**2;
+      if (gap<distance) {
+        marker=hit;
+        distance=gap;
+      }
+    }
     if (!marker) return false;
     const dots = instance.data.datasets[1].data;
     const buy = dots[marker.index];
