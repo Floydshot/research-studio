@@ -573,14 +573,24 @@
 
   function fearBars(points, market) {
     const history = new Map((market?.rows ?? []).map(row=>[row.date,row.fear]));
+    const scoreForDay = date=>{
+      const score = history.get(date) ?? chartRatingUpdates?.sentiment?.[date]?.[0];
+      return Number.isFinite(score) && score>=0 && score<=100 ? score : null;
+    };
     const scores = new Map();
     const data = points.flatMap(point=>{
-      const date = point.displayDate ?? point.date;
-      const score = history.get(date) ?? chartRatingUpdates?.sentiment?.[date]?.[0];
-      if (!Number.isFinite(score) || score<0 || score>100) return [];
+      const date = point.displayDate ?? point.date, score = scoreForDay(date);
+      if (score===null) return [];
       scores.set(date,score);
       return score<=fearThreshold ? [{x:xTime(point),y:fearThreshold-score}] : [];
     });
+    if (range==='1d' || points.length<2) return {data,scores};
+    const plotted = new Set(data.map(point=>point.x));
+    for (const {date,x,score,estimated} of model.weekendFearScores(xTime(points[0]),xTime(points.at(-1)),scoreForDay)) {
+      if (!estimated) scores.set(date,score);
+      if (!plotted.has(x) && score<=fearThreshold) data.push({x,y:fearThreshold-score,estimated});
+    }
+    data.sort((a,b)=>a.x-b.x);
     return {data,scores};
   }
 
@@ -602,7 +612,7 @@
         : (current.market?.rows ?? []).filter(row=>dates.has(row.date)).map(row=>({
         x:xTime(dates.get(row.date)),y:row[key] ?? null,point:dates.get(row.date),detail:row
       })));
-      const available=fear ? fear.scores.size>0 : isBenchmark ? data.length>=2 : data.some(row=>Number.isFinite(row.y));
+      const available=fear ? fear.scores.size>0 || data.length>0 : isBenchmark ? data.length>=2 : data.some(row=>Number.isFinite(row.y));
       control.disabled=!available;
       control.title=available ? (isBenchmark ? layer.label+(current ? ' · normalized to the same starting price' : ' · same recorded purchases in EUR') : layer.label)
         : 'No '+layer.label+' data for this selection.';
@@ -611,13 +621,18 @@
       if (!active) continue;
       const ink=getComputedStyle(control).getPropertyValue('--layer-ink').trim();
       const dataset={label:layer.label,layer:key,data,yAxisID:layer.axis ?? 'y'};
-      series.push(fear ? {
-        ...dataset,type:'bar',scores:fear.scores,base:0,order:1,clip:0,maxBarThickness:6,
-        backgroundColor:ink+'99',hoverBackgroundColor:ink+'99'
-      } : {
-        ...dataset,borderColor:ink,borderWidth:1.15,borderDash:isBenchmark ? [5,3] : [],
-        pointRadius:data.length===1 ? 2 : 0,pointHoverRadius:0,tension:0,spanGaps:false
-      });
+      if (fear) {
+        const color=({raw})=>ink+(raw?.estimated?'55':'99');
+        series.push({
+          ...dataset,type:'bar',scores:fear.scores,base:0,order:1,clip:0,maxBarThickness:6,
+          backgroundColor:color,hoverBackgroundColor:color
+        });
+      } else {
+        series.push({
+          ...dataset,borderColor:ink,borderWidth:1.15,borderDash:isBenchmark ? [5,3] : [],
+          pointRadius:data.length===1 ? 2 : 0,pointHoverRadius:0,tension:0,spanGaps:false
+        });
+      }
     }
     return series;
   }
@@ -1228,15 +1243,17 @@
     const signedPoints=value=>Number.isFinite(value) ? (value>0 ? '+' : '')+decimal.format(value*100)+' pp' : '—';
     root.replaceChildren(...Object.entries(benchmarks).map(([key,{label,ticker,source}])=>{
       const card=el('article','performance-score performance-benchmark-card');
+      const summary=el('div','performance-benchmark-summary');
       const name=el('a','performance-benchmark-name',label);
       name.href=source;
       name.target='_blank';
       name.rel='noopener noreferrer';
       name.title=ticker+' · Xetra, EUR';
-      card.append(name);
+      summary.append(name);
+      card.append(summary);
       const comparison=model.benchmarkComparison(current.ledger,current.trades,benchmarkSeries[key]);
       if (!comparison) {
-        card.append(el('small',null,pending ? 'Loading data …'
+        summary.append(el('small',null,pending ? 'Loading data …'
           : !current.trades.length ? 'No purchases yet.' : 'No overlapping price history for these purchases.'));
         return card;
       }
@@ -1276,12 +1293,13 @@
         body.append(tr);
       }
       table.append(head,body);
-      details.append(el('summary',null,'Yearly Comparison'));
+      details.append(el('summary','position-card-toggle','Comparison'));
       if (covered<current.trades.length) {
         details.append(el('small',null,covered+' of '+current.trades.length+' purchases included'));
       }
       details.append(table);
-      card.append(figures,details);
+      summary.append(figures);
+      card.append(details);
       return card;
     }));
   }

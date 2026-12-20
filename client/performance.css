@@ -461,11 +461,14 @@ button.performance-rating { border: 0; cursor: pointer; }
 }
 
 .performance-score {
+  --score-card-height: 132px;
+  --score-card-inset: 10px;
+  --score-card-gap: 5px;
   display: grid;
-  gap: 5px;
+  gap: var(--score-card-gap);
   min-width: 0;
-  min-block-size: 132px;
-  padding: 10px;
+  min-block-size: var(--score-card-height);
+  padding: var(--score-card-inset);
   border-radius: 7px;
   background: var(--surface);
 }
@@ -477,7 +480,13 @@ button.performance-rating { border: 0; cursor: pointer; }
 .performance-benchmark-card {
   container-type: inline-size;
   grid-template-columns: minmax(0,1fr);
-  grid-template-rows: auto 1fr auto;
+  align-content: start;
+}
+.performance-benchmark-summary {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--score-card-gap);
+  min-block-size: calc(var(--score-card-height) - 2 * var(--score-card-inset) - var(--score-card-gap) - 24px);
 }
 .performance-benchmark-name {
   width: fit-content;
@@ -502,12 +511,17 @@ button.performance-rating { border: 0; cursor: pointer; }
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
-.performance-benchmark-years summary {
+.performance-benchmark-years > summary.position-card-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: fit-content;
-  margin-inline-start: auto;
-  cursor: pointer;
+  padding-inline-end: 8px;
   font-size: 12px;
+  list-style: none;
 }
+.performance-benchmark-years > summary::-webkit-details-marker { display: none; }
+.performance-benchmark-years > summary.position-card-toggle::before { order: 1; }
 .performance-benchmark-years table {
   width: 100%;
   table-layout: fixed;
@@ -662,7 +676,7 @@ button.performance-rating { border: 0; cursor: pointer; }
   border-block-end: 1px solid currentColor;
   transform: translateY(-2px) rotate(45deg);
 }
-.position-card-toggle[aria-expanded="true"]::before { transform: translateY(2px) rotate(225deg); }
+:is(.position-card-toggle[aria-expanded="true"], .performance-benchmark-years[open] > summary.position-card-toggle)::before { transform: translateY(2px) rotate(225deg); }
 .position-card-toggle:is(:hover, :focus-visible) { color: var(--text); }
 .position-card-disclosure {
   display: grid;
@@ -785,6 +799,7 @@ button.performance-rating { border: 0; cursor: pointer; }
     --position-card-value-size: 14px;
     --overview-depot-value-size: 13px;
   }
+  .performance-score-grid { grid-template-columns: minmax(0,1fr); }
   #performance-portfolio-value {
     display: flex;
     align-items: center;

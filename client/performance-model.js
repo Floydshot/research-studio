@@ -214,6 +214,38 @@
     return [...rows,{...last,displayDate:today,xTime:stamp(today)}];
   }
 
+  function weekendFearScores(minTime, maxTime, scoreForDay) {
+    if (!Number.isFinite(minTime) || !Number.isFinite(maxTime) || maxTime<minTime) return [];
+    const first = stamp(iso(minTime));
+    const weekday = new Date(first).getUTCDay() || 7;
+    const scores = [];
+    for (let saturday=first+(6-weekday)*dayMs; saturday<=maxTime; saturday+=7*dayMs) {
+      let before = saturday-dayMs, after = saturday+2*dayMs;
+      let beforeScore = scoreForDay(iso(before)), afterScore = scoreForDay(iso(after));
+      // Use the nearest adjacent weekday when the source has a holiday gap.
+      if (!Number.isFinite(beforeScore)) {
+        before -= dayMs;
+        beforeScore = scoreForDay(iso(before));
+      }
+      if (!Number.isFinite(afterScore)) {
+        after += dayMs;
+        afterScore = scoreForDay(iso(after));
+      }
+      for (let offset=0; offset<2; offset++) {
+        const x = saturday+offset*dayMs;
+        if (x<minTime || x>maxTime) continue;
+        const date = iso(x), actual = scoreForDay(date);
+        if (Number.isFinite(actual)) {
+          scores.push({date,x,score:actual,estimated:false});
+        } else if (Number.isFinite(beforeScore) && Number.isFinite(afterScore)) {
+          const score = beforeScore+(afterScore-beforeScore)*(x-before)/(after-before);
+          scores.push({date,x,score,estimated:true});
+        }
+      }
+    }
+    return scores;
+  }
+
   function windowReturns(rows,opening) {
     const marketValue=opening?.value ?? 0;
     const invested=opening?.spent??0;
@@ -352,7 +384,7 @@
   }
 
   const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,combinedDailyWindow,refreshWindow,performanceBounds,performanceWindow,extendChartToToday,comparePerformanceRange,
-    purchaseCagr,benchmarkComparison,benchmarkLine,benchmarkPortfolioLine,sortPositions};
+    weekendFearScores,purchaseCagr,benchmarkComparison,benchmarkLine,benchmarkPortfolioLine,sortPositions};
   if(typeof module!=='undefined') module.exports=model;
   else window.TreehousePerformanceModel=Object.freeze(model);
 })();

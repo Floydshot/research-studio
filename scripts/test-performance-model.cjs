@@ -47,6 +47,25 @@ assert.deepEqual(model.comparePerformanceRange([{value:0},{value:80}],0,1,true),
 assert.equal(model.comparePerformanceRange([{value:100},{value:90}],0,1),null,'unknown portfolio contributions are not treated as zero');
 assert.equal(model.comparePerformanceRange(linkedRange,0,6),null);
 assert.deepEqual(model.comparePerformanceRange([linkedRange[0],null,linkedRange[3]],0,2),{gain:42,returnRate:null},'unavailable marks leave the linked rate indeterminate');
+const fearScores = new Map([['2026-03-06',50],['2026-03-09',20],['2026-03-13',0],['2026-03-16',30]]);
+const weekends = (start,end)=>model.weekendFearScores(Date.parse(start),Date.parse(end),day=>fearScores.get(day))
+  .map(({date,score,estimated})=>[date,score,estimated]);
+assert.deepEqual(weekends('2026-03-06','2026-03-16'),[
+  ['2026-03-07',40,true],['2026-03-08',30,true],
+  ['2026-03-14',10,true],['2026-03-15',20,true]
+],'only weekends are bridged in two equal steps, including from a real zero');
+fearScores.set('2026-03-07',28);
+assert.deepEqual(weekends('2026-03-07','2026-03-09'),[['2026-03-07',28,false],['2026-03-08',30,true]],
+  'recorded weekend scores take precedence over estimates');
+assert.deepEqual(weekends('2026-03-08','2026-03-09'),[['2026-03-08',30,true]],'the first visible Sunday can use Friday outside the chart');
+fearScores.delete('2026-03-09');
+assert.deepEqual(weekends('2026-03-06','2026-03-09'),[['2026-03-07',28,false]],
+  'a missing Monday never produces a provisional weekend score');
+fearScores.set('2026-03-12',0);
+fearScores.delete('2026-03-13');
+assert.deepEqual(weekends('2026-03-12','2026-03-16'),[['2026-03-14',15,true],['2026-03-15',22.5,true]],
+  'an adjacent trading day can bracket a weekend when Friday is a holiday');
+assert.deepEqual(weekends('2026-03-10','2026-03-12'),[],'weekday gaps are untouched');
 const other=[{date:'2024-08-01',value:10,spent:7}];
 assert.deepEqual(model.combinedLedger([ledger,other]).at(-1),{date:'2024-08-01',value:335,spent:269});
 assert.equal(purchases.purchaseRanking([first,second]).groups.missing.volume,62);
