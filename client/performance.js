@@ -999,7 +999,7 @@
     const compare=(actual,reference,format,missingActual='—')=>{
       const actualText=actual>0 ? format(actual) : missingActual;
       const referenceText=reference>0 ? format(reference) : '—';
-      const values=actualText+' vs. '+referenceText;
+      const values=actualText+' VS. '+referenceText;
       if(!(actual>0 && reference>0)) return [values,''];
       const gap=actual/reference-1;
       const direction=Math.abs(gap)<0.00005 ? 'At reference value' : percent.format(Math.abs(gap)).replace(/^\+/,'')+' '+(gap<0?'below':'above');
@@ -1008,8 +1008,8 @@
     const nonpositiveEarnings=Number.isFinite(day?.eps) && day.eps<=0;
     const [peValues,peDifference]=compare(trade.pe,day?.reference,multiple,nonpositiveEarnings?'N/M':'—');
     const details=[
-      ['Purchase P/E versus Historic P/E',peValues,nonpositiveEarnings?'Nonpositive earnings':peDifference],
-      ['Purchase Price versus Fair Value',...compare(price,day?.fair,execution.format)],
+      ['Purchase P/E VS. Historic P/E',peValues,nonpositiveEarnings?'Nonpositive earnings':peDifference],
+      ['Purchase Price VS. Fair Value',...compare(price,day?.fair,execution.format)],
       ['Fear & Greed',sentiment(day),'']
     ];
     $('performance-buy-context').replaceChildren(...details.map(([label,value,difference])=>{
@@ -1026,8 +1026,9 @@
       ? 'A P/E comparison requires positive earnings.'
       : 'A reliable historical P/E benchmark is unavailable for this purchase date.';
     const comment=$('performance-buy-comment');
-    comment.hidden=!trade.manual;
-    comment.textContent=trade.manual?.comment ? 'Manually changed · '+trade.manual.comment : 'Manually changed';
+    $('performance-buy-manual').hidden=!trade.manual;
+    comment.textContent=trade.manual?.comment ?? '';
+    comment.hidden=!comment.textContent;
     $('performance-buy-rank').value=purchases.ratedKeys.includes(trade.key) ? trade.key : '';
     $('performance-buy-note').value=trade.manual?.comment ?? '';
     $('performance-buy-reset').hidden=!trade.manual;

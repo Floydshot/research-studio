@@ -963,7 +963,13 @@
               <dl id="performance-buy-context"></dl>
               <div class="performance-buy-actions">
                 <span id="performance-buy-rating" class="performance-rating"></span>
-                <button id="performance-buy-edit" type="button" aria-expanded="false" aria-controls="performance-buy-form">✎ Edit rating</button>
+                <div class="performance-buy-edit-actions">
+                  <span id="performance-buy-manual" hidden>Manually changed</span>
+                  <button id="performance-buy-edit" type="button" aria-expanded="false" aria-controls="performance-buy-form">
+                    Edit Rating
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></svg>
+                  </button>
+                </div>
               </div>
               <p id="performance-buy-comment" hidden></p>
               <form id="performance-buy-form" hidden>

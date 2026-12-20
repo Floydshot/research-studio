@@ -352,8 +352,8 @@ async function init() {
     const row=trade.day;
     const purchasePE=Number.isFinite(row?.eps) && row.eps<=0 ? 'N/M' : showPE(trade.pe);
     const fields=[
-      ['Purchase P/E versus Historic P/E',purchasePE+' vs. '+showPE(row?.reference)],
-      ['Purchase Price versus Fair Value',showMoney(trade.chartPrice ?? trade.price)+' vs. '+showMoney(row?.fair)],
+      ['Purchase P/E VS. Historic P/E',purchasePE+' VS. '+showPE(row?.reference)],
+      ['Purchase Price VS. Fair Value',showMoney(trade.chartPrice ?? trade.price)+' VS. '+showMoney(row?.fair)],
       ['Fear & Greed',sentiment(row)]
     ];
     if (trade.gap!==null) fields.push(['Difference from reference',percent.format(trade.gap)]);

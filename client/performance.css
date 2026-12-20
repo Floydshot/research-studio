@@ -341,6 +341,10 @@ button.performance-rating { border: 0; cursor: pointer; }
   color: var(--text);
 }
 :is(#performance-buy-dialog, #performance-entry-dialog)::backdrop { background: #0007; }
+#performance-buy-dialog {
+  width: min(448px, calc(100vw - 32px));
+  padding: 16px;
+}
 .performance-buy-head,
 .performance-buy-actions,
 #performance-buy-figures {
@@ -351,6 +355,24 @@ button.performance-rating { border: 0; cursor: pointer; }
 }
 .performance-buy-head h2 { margin: 0; font-size: 15px; }
 #performance-buy-dialog button { padding: 5px 8px; }
+.performance-buy-edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+#performance-buy-manual { color: var(--muted); font-size: 10px; }
+#performance-buy-dialog #performance-buy-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 3px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 11px;
+}
 #performance-buy-figures {
   margin: 12px 0 13px;
   font-size: 12px;
@@ -392,7 +414,7 @@ button.performance-rating { border: 0; cursor: pointer; }
   padding: 6px;
 }
 :is(#performance-buy-dialog, #performance-entry-dialog) [hidden] { display: none; }
-#performance-buy-comment { overflow-wrap: anywhere; font-size: 12px; }
+#performance-buy-comment { margin: 4px 0 0; overflow-wrap: anywhere; font-size: 11px; }
 #performance-buy-error { color: var(--performance-negative); }
 
 .performance-rating.perfect { background: #b9e5d4; color: #155945; }
