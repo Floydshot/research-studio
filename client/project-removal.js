@@ -10,7 +10,7 @@
     try {
       const value = config?.getContext();
       if (!value || value.ready !== true || !['open', 'floyd', 'ts'].includes(value.projectId) || !(['tech', 'value'].includes(value.portfolioId) || typeof value.portfolioId === 'string' && CUSTOM_DEPOT_ID.test(value.portfolioId) && ['floyd', 'ts'].includes(value.projectId))) return null;
-      return { projectId: value.projectId, portfolioId: value.portfolioId, era: value.era };
+      return { projectId: value.projectId, portfolioId: value.portfolioId, portfolioName: value.portfolioName, era: value.era };
     } catch (_) { return null; }
   }
   function sameContext(snapshot) {
@@ -21,8 +21,9 @@
   function visible(node) { return node?.isConnected && node.getClientRects().length > 0; }
   function restoreFocus(job, removed = false) {
     if (!job || !sameContext(job.context)) return;
-    const preferred = removed ? job.nextFocus : job.trigger;
-    const target = visible(preferred) ? preferred : visible(job.trigger) ? job.trigger : $('future-catalog-search');
+    const preferred = removed ? job.adjacentCard?.querySelector('.position-card-toggle') : job.trigger;
+    const fallback = removed ? null : job.card?.querySelector('.position-card-toggle');
+    const target = [preferred, fallback, $('future-catalog-search')].find(visible);
     if (visible(target)) target.focus({ preventScroll: true });
   }
   function reset() {
@@ -59,13 +60,22 @@
   }
   function buildDialog() {
     const style = document.createElement('style'); style.id = 'project-removal-style';
-    style.textContent = '.future-card-removal{display:flex;justify-content:flex-end;margin-top:8px}.future-card-remove{border:0;background:transparent;color:var(--muted);font-size:10px;font-weight:400;line-height:1.4;padding:4px 0 0;cursor:pointer}.future-card-remove:hover{color:var(--text)}.project-removal-dialog{width:min(330px,calc(100vw - 32px));max-width:100%;padding:22px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text)}.project-removal-dialog::backdrop{background:#0007}.project-removal-dialog h2{margin:0;font-family:var(--font);font-size:18px;font-weight:600;letter-spacing:-.25px}.project-removal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}.project-removal-actions button{min-height:33px;padding:5px 13px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--text);font-size:12px;font-weight:400}.project-removal-actions #project-removal-yes{background:var(--text);color:var(--bg);border-color:transparent}.project-removal-error{color:#d3636d;font-size:11px;margin:12px 0 0}@media(max-width:700px){.project-removal-dialog{padding:18px}}';
-    style.textContent += '.future-card{display:flex;flex-direction:column}.future-card.excluded{opacity:1}.future-card.excluded>:not(.future-card-removal){opacity:.58}.future-card-removal{margin-top:auto;padding-top:8px}.project-removal-dialog{box-sizing:border-box}';
+    style.textContent = `
+      .project-removal-dialog{box-sizing:border-box;width:min(330px,calc(100vw - 32px));max-width:100%;padding:22px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text)}
+      .project-removal-dialog::backdrop{background:#0007}
+      .project-removal-dialog h2{margin:0;font-family:var(--font);font-size:18px;font-weight:600;letter-spacing:-.25px}
+      .project-removal-stock{margin:8px 0 0;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+      .project-removal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+      .project-removal-actions button{min-height:33px;padding:5px 13px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--text);font-size:12px;font-weight:400}
+      .project-removal-actions #project-removal-yes{background:var(--text);color:var(--bg);border-color:transparent}
+      .project-removal-error{color:var(--form-validation-color,#ffabb2);font-size:11px;margin:12px 0 0}
+      @media(max-width:700px){.project-removal-dialog{padding:18px}}
+    `;
     document.head.append(style);
     const dialog = document.createElement('dialog'); dialog.id = 'project-removal-dialog'; dialog.className = 'project-removal-dialog';
     dialog.setAttribute('aria-labelledby', 'project-removal-title'); dialog.setAttribute('aria-describedby', 'project-removal-stock project-removal-error');
     const title = document.createElement('h2'); title.id = 'project-removal-title'; title.textContent = 'Kick this stonk out?';
-    const stock = document.createElement('p'); stock.id = 'project-removal-stock'; stock.className = 'sr-only';
+    const stock = document.createElement('p'); stock.id = 'project-removal-stock'; stock.className = 'project-removal-stock';
     const error = document.createElement('p'); error.id = 'project-removal-error'; error.className = 'project-removal-error'; error.hidden = true; error.setAttribute('role', 'alert');
     const actions = document.createElement('div'); actions.className = 'project-removal-actions';
     const no = document.createElement('button'); no.id = 'project-removal-no'; no.type = 'button'; no.textContent = 'no'; no.addEventListener('click', cancel);
@@ -75,11 +85,11 @@
     dialog.addEventListener('close', () => { if (!dialog.open && pending) cancel(); });
   }
   function open(ticker, trigger) {
-    if (!initialized || typeof ticker !== 'string' || !TICKER.test(ticker)) return false;
+    if (!initialized || status === 'removing' || typeof ticker !== 'string' || !TICKER.test(ticker)) return false;
     const context = currentContext(); if (!context) return false;
-    const card = trigger?.closest?.('.future-card'), nextFocus = card?.nextElementSibling?.querySelector('.future-card-add');
-    reset(); pending = { ticker, trigger, nextFocus, context, token: generation }; status = 'confirming';
-    $('project-removal-stock').textContent = ticker;
+    const card = trigger?.closest?.('.position-card-layout'), adjacentCard = card?.nextElementSibling ?? card?.previousElementSibling;
+    reset(); pending = { ticker, trigger, card, adjacentCard, context, token: generation }; status = 'confirming';
+    $('project-removal-stock').textContent = [ticker,context.portfolioName].filter(Boolean).join(' · ');
     $('project-removal-dialog').showModal(); $('project-removal-no').focus(); return true;
   }
   function init(options) {

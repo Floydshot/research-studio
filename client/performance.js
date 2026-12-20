@@ -728,7 +728,7 @@
       newHeading.append(focusButton,holdings);
       card.append(newHeading);
       card.addEventListener('click',event=>{
-        if(event.target.closest('.performance-entry-trigger')) return;
+        if(event.target.closest('.position-card-footer')) return;
         const cardTop = mobileChart.matches ? card.getBoundingClientRect().top : null;
         selected=selected===ticker ? '' : ticker;
         $('performance-activity').open=false;
@@ -756,19 +756,13 @@
       stat.append(caption,number);
       stats.append(stat);
     }
-    const footer=el('div','performance-card-footer');
     const perfect=item.trades.filter(trade=>trade.key==='perfect').length;
     const strike=el('span','performance-strike-rate');
     strike.title=item.trades.length
       ? perfect+' of '+item.trades.length+' recorded purchases rated Perfect'
       : 'No purchases recorded';
     strike.append('Strike Rate ',el('strong',null,item.trades.length ? share.format(perfect/item.trades.length) : '—'));
-    const add=button('add shares','performance-entry-trigger');
-    add.setAttribute('aria-label','add shares · '+name);
-    add.setAttribute('aria-haspopup','dialog');
-    add.addEventListener('click',()=>openEntry(item,add));
-    footer.append(strike,add);
-    card.append(stats,footer);
+    card.append(stats,context.cardFooter(card,item.stock,strike));
   }
 
   function openEntry(item,trigger) {
@@ -782,8 +776,7 @@
     $('performance-holding-allocation').value=holding.allocation ?? '';
     $('performance-holding-allocation').parentElement.hidden=!holding.showAllocation;
     $('performance-holding-included').checked=holding.included;
-    $('performance-holding-remove').hidden=!holding.removable;
-    setEntryMode(trigger.classList.contains('future-card-add')?'holding':'single');
+    setEntryMode(trigger.classList.contains('position-card-add')?'holding':'single');
     $('performance-entry-dialog').showModal();
   }
 
@@ -904,12 +897,6 @@
       setEntryMode('bulk');
     });
     $('performance-entry-holding-mode').addEventListener('click',()=>setEntryMode('holding'));
-    $('performance-holding-remove').addEventListener('click',()=>{
-      if(!entry||entry.saving||!context.holding(entry.item.stock).removable)return;
-      const {item,trigger}=entry;
-      dialog.close();
-      window.ProjectRemoval?.open(item.stock.ticker,trigger);
-    });
     form.addEventListener('input',clearEntryPreview);
     dialog.addEventListener('close',()=>{
       const previous=entry;
@@ -920,9 +907,7 @@
         const ticker=CSS.escape(previous.item.stock.ticker);
         const selector=previous.trigger.dataset.catalogTicker
           ? '[data-catalog-ticker="'+ticker+'"]'
-          : '#cards [data-ticker="'+ticker+'"] .shopping-holding-actions button,'
-            +'[data-future-ticker="'+ticker+'"] .future-card-add,'
-            +'#performance-cards [data-ticker="'+ticker+'"] .performance-entry-trigger';
+          : `:is([data-ticker="${ticker}"], [data-future-ticker="${ticker}"]) .position-card-add`;
         const target=[...document.querySelectorAll(selector)].find(element=>element.getClientRects().length);
         (target ?? $('future-catalog-search'))?.focus({preventScroll:true});
       }

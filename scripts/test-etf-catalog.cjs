@@ -27,28 +27,29 @@ const data = {portfolios:[{id:'tech', stocks:[{ticker:'MSFT',name:'Microsoft'}]}
   security_universe:{stocks:[{ticker:'SYNTH',name:'A142N1 example'}, qdve]}};
 const before = JSON.stringify(data);
 class Node {
-  constructor(tag='', className='', text='') {this.tag=tag; this.className=className; this.textContent=text; this.children=[]; this.dataset={}; this.attributes={};}
+  constructor(tag='', className='', text='') {this.tag=tag; this.className=className; this.textContent=text; this.children=[]; this.dataset={}; this.attributes={}; this.listeners={};}
   append(...items) {this.children.push(...items);}
   replaceChildren(...items) {this.children=items;}
   setAttribute(name, value) {this.attributes[name]=value;}
-  addEventListener() {}
+  addEventListener(name, handler) {this.listeners[name]=handler;}
   querySelector(selector) {return findClass(this,selector.slice(1));}
-  querySelectorAll(selector) {
-    assert.equal(selector,'.stock-card:has(details[open])');
-    return this.children.filter(card=>card.children.some(child=>child.open));
-  }
 }
 const findClass = (node, name) => node.className?.split(' ').includes(name) ? node : node.children.map(child => typeof child === 'object' ? findClass(child,name) : null).find(Boolean);
 const nodes = new Map();
 const $ = id => {if(!nodes.has(id))nodes.set(id,new Node()); return nodes.get(id);};
 const context = vm.createContext({
-  state:{data,visible:[qdve],cardSort:'recommendation'}, window:{TreehouseShoppingRecommendations:{historicalETFMedian}}, URL, sectorLabel, researchText,
+  state:{data,view:'research',visible:[qdve],cardSort:'recommendation'}, window:{TreehouseShoppingRecommendations:{historicalETFMedian}}, URL, sectorLabel, researchText,
   $, el:(...args)=>new Node(...args), companyLogo:()=>new Node(),
   shoppingCardStocks:()=>context.state.visible,
   shoppingRecommendation:()=>({key:'etf',color:'slate',label:'Review ETF separately',basis:'ETF assessment'}),
   syncShoppingSort:()=>{},
-  renderPositionCards:(container, rows, key, update)=>container.replaceChildren(...rows.map(row=>{const card=new Node();update(card,row);return card;})),
-  shoppingIndicatorDetails:(_stock,_recommendation,_valuation,evidence)=>{const details=new Node('details');details.evidence=evidence;return details;},
+  renderPositionCards:(container, rows, key, update)=>{
+    const mounted=new Map(container.children.map(card=>[card.dataset.ticker,card]));
+    container.replaceChildren(...rows.map(row=>{
+      const card=mounted.get(key(row))??new Node();card.replaceChildren();update(card,row);return card;
+    }));
+  },
+  shoppingIndicatorCopy:(_stock,_recommendation,evidence)=>{const copy=new Node('div','shopping-indicator-copy');copy.evidence=evidence;return copy;},
   peText:value=>value+'×', percent:value=>value == null ? '—' : value+'%', fmt:(value,digits)=>value.toFixed(digits),
   etfExpenseRatioPct:stock=>stock.fundamentals_reference?.ter_percent ?? null,
   number:value=>typeof value === 'number' ? value : null, moneyAmount:String,
@@ -60,7 +61,7 @@ const inputStart = html.indexOf('const PortfolioInput = (() => {');
 const inputEnd = html.indexOf('\n    const futureStudio = ', inputStart);
 assert.ok(inputStart >= 0 && inputEnd > inputStart);
 vm.runInContext(html.slice(inputStart,inputEnd) + '\nglobalThis.PortfolioInput = PortfolioInput;', context);
-for(const name of ['futureCatalog','futureCatalogNormalize','futureCatalogMatches','isETF','stockCardHead','metricCell','shoppingFundDetails','renderCards'])vm.runInContext(declaration(name),context);
+for(const name of ['futureCatalog','futureCatalogNormalize','futureCatalogMatches','isETF','stockCardHead','metricCell','shoppingFundDetails','positionCardFooter','renderCards'])vm.runInContext(declaration(name),context);
 for(const name of ['source','httpsSource','issuerMetric','fieldSourceText','dateText','provenance','returnDate'])vm.runInContext(declaration(name),context);
 vm.runInContext(html.match(/^    const sourceText = [^\n]+/m)[0],context);
 const matches = query => context.futureCatalogMatches(query).map(stock=>stock.ticker);
@@ -84,9 +85,12 @@ let card=$('cards').children[0];
 equal(findClass(card,'stock-title').textContent,qdve.name,'ETF card uses its actual name');
 equal(findClass(card,'stock-category').textContent,'Technology','ETF card translates the recorded category for display');
 ok(!findClass(card,'shopping-recommendation'),'An ETF without an assessment has no recommendation badge');
-card.children.at(-1).open=true;
+equal(findClass(card,'position-card-disclosure').hidden,true,'Stock actions start collapsed');
+findClass(card,'position-card-toggle').listeners.click();
+equal(findClass(card,'position-card-disclosure').hidden,false,'Disclosure opens from the shared toggle');
+equal(findClass(card,'position-card-actions').children.map(button=>button.textContent),['Add Shares','Delete Stonk'],'Actions are in their shared order');
 context.renderCards();
-equal($('cards').children[0].children.at(-1).open,true,'An open Shopping card keeps its share controls visible after a refresh');
+equal(findClass($('cards').children[0],'position-card-disclosure').hidden,false,'An open Shopping card keeps its controls visible after a refresh');
 context.state.visible=[jepq]; context.renderCards();
 card=$('cards').children[0];
 equal(findClass(card,'stock-title').textContent,jepq.name,'Existing JEPQ still uses its issuer name');
@@ -138,7 +142,7 @@ equal(metrics.map(cell=>cell.children.map(child=>child.textContent)),
   [['Fund P/E','30.24433×'],['Hist. Fund P/E','30×'],['12M yield','—'],['TER','0.15%']],
   'Fund card shows issuer holdings P/E, the observed median and TER, with no second price');
 ok(!findClass(card,'metric-source'),'Collapsed metrics have no source links');
-const details=card.children.at(-1);
+const details=findClass(card,'shopping-indicator-copy');
 ok(details.evidence.some(item=>item.label==='Fund P/E' && item.urls.includes(country.source_url)),'Fund P/E source goes to the disclosure');
 ok(details.evidence.some(item=>item.label==='Hist. Fund P/E' && item.note.includes('3 observations')),'History sample disclosure accompanies the reference');
 
