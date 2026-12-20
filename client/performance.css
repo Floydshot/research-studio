@@ -726,13 +726,36 @@ button.performance-rating { border: 0; cursor: pointer; }
     align-items: center;
     min-height: 32px;
     font-size: clamp(20px, 6.2vw, 28px);
+    white-space: nowrap;
   }
   #performance-portfolio-value:not([hidden]) + .performance-figures {
     --performance-return-size: clamp(11px, 3.2vw, 15px);
     inline-size: max-content;
     column-gap: 5px;
+    flex-wrap: nowrap;
   }
+  #performance-focus { display: none; }
   #performance-periods { justify-self: stretch; }
+  #performance-layers {
+    --performance-layer-height: 28.5px;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    justify-content: safe center;
+    min-width: 0;
+    block-size: var(--performance-layer-height);
+    overflow: auto hidden;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  #performance-layers[hidden] {
+    display: flex !important;
+    visibility: hidden;
+  }
+  #performance-layers button {
+    flex: none;
+    block-size: var(--performance-layer-height);
+    white-space: nowrap;
+  }
   .position-card-layout .future-card-forecast .future-return-unit { font-size: 13px; }
   .position-card-layout .performance-card-shares strong { font-size: 11px; }
   .shopping-card-head .stock-names { grid-template-columns: minmax(0, 1fr); }
