@@ -678,8 +678,6 @@
   function showPurchaseVolumeBucket(group) {
     if (activePurchasePeriod===group) return;
     activePurchasePeriod=group;
-    $('performance-purchase-volume-amount').textContent=group
-      ? money(group.total)+' · '+share.format(group.total/purchaseVolume.total) : money(purchaseVolume.total);
     const date=$('performance-purchase-volume-date');
     date.hidden=!group;
     date.textContent=group ? calendar.formatRange(Date.parse(group.start),Date.parse(group.end)) : '';
@@ -725,8 +723,7 @@
     activePurchasePeriod=undefined;
     panel.hidden=!volume?.total;
     if (panel.hidden) {
-      $('performance-purchase-volume-amount').textContent='';
-      $('performance-purchase-volume-date').textContent='';
+      showPurchaseVolumeBucket(null);
       $('performance-purchase-volume-legend').replaceChildren();
       $('performance-purchase-volume-coverage').textContent='';
       return;
@@ -837,7 +834,7 @@
     ctx.restore();
   }
 
-  function drawInsidePriceTicks({ctx, chartArea, scales:{y}}, size, ink, background, showPositiveSign) {
+  function drawInsidePriceTicks({ctx, chartArea, scales:{y}}, size, ink, background) {
     ctx.save();
     ctx.font = size + 'px ' + Chart.defaults.font.family;
     ctx.textAlign = 'left';
@@ -849,8 +846,7 @@
     const x = chartArea.left;
     for (const tick of y.ticks) {
       const labelY = y.getPixelForValue(tick.value) - 3;
-      const sign=tick.value<0 ? '−' : tick.value>0 && showPositiveSign ? '+' : '';
-      const label=sign+axisAmount.format(Math.abs(tick.value)).toUpperCase();
+      const label=axisAmount.format(Math.abs(tick.value)).toUpperCase();
       ctx.strokeText(label,x,labelY);
       ctx.fillText(label,x,labelY);
     }
@@ -964,7 +960,7 @@
       },
       afterDatasetsDraw(instance) {
         drawSelectedPurchaseBars(instance);
-        drawInsidePriceTicks(instance,tickSize,foreground,theme('--surface'),!current && graphMetric==='gain');
+        drawInsidePriceTicks(instance,tickSize,foreground,theme('--surface'));
         const point=instance.getDatasetMeta(0).data[hoverIndex];
         if(!point || point.skip) return;
         const {ctx}=instance;
