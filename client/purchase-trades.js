@@ -25,6 +25,58 @@ function parseDate(source) {
   return /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(time) && new Date(time).toISOString().slice(0,10) === day ? day : null;
 }
 
+function normalizeMarket(market) {
+  if (!market?.rows?.length) return null;
+  if (!Array.isArray(market.rows[0])) return market;
+  const rows=market.rows.map(([date,close,fear,mood,fx,eps,reference,fair,knownThrough,referenceCount,referenceStart])=>
+    ({date,close,fear,mood,fx,eps,reference,fair,knownThrough,referenceCount,referenceStart}));
+  return {...market,rows};
+}
+
+let ratingRequest, ratingUpdates, nextRatingFetch=0;
+function loadRatingUpdates() {
+  if (!ratingRequest && Date.now()>=nextRatingFetch) {
+    ratingRequest=fetch('/purchase-history-updates.json',{signal:AbortSignal.timeout?.(5000)})
+      .then(response=>response.ok ? response.json() : null)
+      .then(updates=>{ if(updates?.version===1) ratingUpdates=updates; })
+      .catch(()=>{})
+      .finally(()=>{
+        ratingRequest=null;
+        nextRatingFetch=Date.now()+5*60*1000;
+      });
+  }
+  return Promise.resolve(ratingRequest).then(()=>ratingUpdates);
+}
+
+function withPurchaseSentiment(row, date, sentiment) {
+  const reading=sentiment?.[date];
+  if (!Array.isArray(reading)) return row;
+  const [fear,mood]=reading;
+  if (!Number.isFinite(fear) || fear<0 || fear>100 || typeof mood!=='string') return row;
+  return {...row,date,fear,mood};
+}
+
+function mergeMarketRatings(market, updates) {
+  if (!market?.rows?.length || updates?.version!==1) return market;
+  const supplement=updates.series?.[market.ticker];
+  const byDate=new Map(market.rows.map(row=>[row.date,row]));
+  const sources=new Map((market.sources ?? []).map(([label,url])=>[url,label]));
+  if (supplement?.currency===market.currency && Array.isArray(supplement?.rows)) {
+    const extended=normalizeMarket(supplement)?.rows ?? [];
+    for (const row of extended) {
+      if (typeof row.date!=='string' || parseDate(row.date)!==row.date || row.date<market.from || !(row.close>0) || !Number.isFinite(row.close)) continue;
+      const current=byDate.get(row.date);
+      byDate.set(row.date,current ? {...current,...row,close:current.close} : row);
+    }
+    for (const [label,url] of supplement.sources ?? []) {
+      if (typeof label==='string' && typeof url==='string' && url.startsWith('https://') && !sources.has(url)) sources.set(url,label);
+    }
+  }
+  const rows=[...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date))
+    .map(row=>withPurchaseSentiment(row,row.date,updates.sentiment));
+  return {...market,rows,through:rows.at(-1).date,sources:[...sources].map(([url,label])=>[label,url])};
+}
+
 function parseTrades(source) {
   const tokens = source.trim().split(/[;\t\n\\]+/).map(token=>token.trim()).filter(Boolean);
   if (!tokens.length) return [];
@@ -146,17 +198,22 @@ function purchaseRanking(trades) {
   return {groups,total};
 }
 
-function reviewTrades(text, market, overrides={}) {
+function reviewTrades(text, market, overrides={}, sentiment) {
     const byDate=new Map(market.rows.map(row=>[row.date,row]));
     const occurrences=new Map();
     return parseTrades(text).map(trade=>{
       let observation=byDate.get(trade.date);
+      const timestamp=toTime(trade.date);
       if(!observation && trade.date<market.through) {
-        const timestamp=toTime(trade.date);
         for(let offset=1; offset<=4 && !observation; offset++) {
           observation=byDate.get(new Date(timestamp-offset*UTC_DAY).toISOString().slice(0,10));
         }
+      } else if(!observation && trade.date>market.through) {
+        const weekday=new Date(timestamp).getUTCDay();
+        const daysAfterFriday=weekday===0 ? 2 : weekday===6 ? 1 : 0;
+        if(daysAfterFriday) observation=byDate.get(new Date(timestamp-daysAfterFriday*UTC_DAY).toISOString().slice(0,10));
       }
+      observation=withPurchaseSentiment(observation,observation?.date ?? trade.date,sentiment);
       const result=assessTrade(trade,byDate,splitAdjustedPurchasePrice(trade,market),observation);
       const identity=JSON.stringify([trade.date,trade.price,trade.shares,trade.amount]);
       const occurrence=(occurrences.get(identity)||0)+1;
@@ -181,7 +238,7 @@ function addHoldingShares(settings,ticker,added,initial=0) {
   return shares;
 }
 
-const api={ratings,ratedKeys,parseMoney,parseDate,parseTrades,parseImportRows,assessTrade,purchasePerformance,
+const api={ratings,ratedKeys,parseMoney,parseDate,parseTrades,parseImportRows,normalizeMarket,loadRatingUpdates,mergeMarketRatings,assessTrade,purchasePerformance,
   purchaseRanking,splitAdjustedPurchasePrice,reviewTrades,purchaseStorageKey,addHoldingShares};
 if(typeof module!=='undefined') module.exports=api;
 else window.TreehousePurchases=Object.freeze(api);

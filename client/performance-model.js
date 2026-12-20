@@ -20,13 +20,7 @@
     return iso(date.getTime());
   }
 
-  function normalizeMarket(market) {
-    if (!market?.rows?.length) return null;
-    if (Array.isArray(market.rows[0])) {
-      market.rows = market.rows.map(([date,close,fear,mood,fx,eps,reference,fair,knownThrough,referenceCount,referenceStart]) => ({date,close,fear,mood,fx,eps,reference,fair,knownThrough,referenceCount,referenceStart}));
-    }
-    return market;
-  }
+  const {normalizeMarket} = typeof module!=='undefined' ? require('./purchase-trades.js') : window.TreehousePurchases;
 
   function withLatestQuote(market,stock,quote,fxRate) {
     const returns=stock.price_returns;

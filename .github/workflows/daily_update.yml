@@ -55,6 +55,10 @@ on:
       - stock_research_catalog.json
       - scripts/refresh-benchmarks.py
       - purchase-timing/benchmarks.json
+      - scripts/refresh-purchase-rating-sources.py
+      - scripts/build-purchase-rating-updates.mjs
+      - purchase-timing/fair-value.mjs
+      - purchase-timing/rating-sources.json
       - .github/workflows/daily_update.yml
 
 permissions:
@@ -141,13 +145,17 @@ jobs:
         if: steps.refresh-plan.outputs.refresh == 'true'
         run: python scripts/refresh-benchmarks.py
 
-      - name: Commit updated dataset and benchmarks
+      - name: Refresh dated purchase valuation inputs
+        if: steps.refresh-plan.outputs.refresh == 'true'
+        run: python scripts/refresh-purchase-rating-sources.py
+
+      - name: Commit updated market and purchase data
         if: steps.refresh-plan.outputs.refresh == 'true'
         shell: bash
         run: |
           set -euo pipefail
           node scripts/record-shopping-recommendations.mjs record
-          git add -- data.json purchase-timing/benchmarks.json shopping-ratings.json
+          git add -- data.json purchase-timing/benchmarks.json purchase-timing/rating-sources.json shopping-ratings.json
           if git diff --cached --quiet; then
             echo 'No data changes to commit.'
             exit 0
@@ -175,6 +183,7 @@ jobs:
           cp -- data.json _site/
           node scripts/record-shopping-recommendations.mjs stage
           cp -- purchase-timing/benchmarks.json _site/performance-benchmarks.json
+          node scripts/build-purchase-rating-updates.mjs _site/purchase-history-updates.json
           python3 - <<'PY'
           import json
           from pathlib import Path

@@ -30,9 +30,9 @@ export function fairValueRows(snapshot, filing, fxByDate, sentiment) {
     const threshold=fiveYearsEarlier(date);
     while(historyStart<history.length && history[historyStart][0]<threshold) historyStart++;
     const count=history.length-historyStart;
-    const reference=Number.isFinite(eps) && eps>0 && fx>0 && count>=MINIMUM_SESSIONS
+    const reference=count>=MINIMUM_SESSIONS
       ? median(history.slice(historyStart).map(row=>row[1])) : null;
-    const fair=reference===null ? null : Number((eps*reference/fx).toFixed(6));
+    const fair=reference!==null && eps>0 && fx>0 ? Number((eps*reference/fx).toFixed(6)) : null;
     if(eps>0 && fx>0) history.push([date,close*fx/eps]);
     return [date,close,fear ?? null,mood ?? null,fx,eps,reference,fair,knownThrough ?? null,count,
       reference===null ? null : history[historyStart]?.[0]];

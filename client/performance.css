@@ -72,9 +72,11 @@ body[data-studio="performance"] #summary { display: none; }
 
 .performance-figures {
   display: flex;
-  min-width: 0;
+  inline-size: max-content;
+  max-inline-size: 100%;
   min-block-size: 1.1em;
   align-items: baseline;
+  justify-content: space-between;
   gap: 8px;
   font-size: clamp(13px, 1.65vw, 19px);
   line-height: 1.1;
@@ -83,7 +85,8 @@ body[data-studio="performance"] #summary { display: none; }
   white-space: nowrap;
 }
 
-#performance-amount { font-weight: inherit; }
+#performance-amount { font-weight: inherit; text-align: start; }
+#performance-percent { text-align: end; }
 .performance-return-divider { font-weight: 400; }
 [data-theme="light"] :is(#performance-total-value, .performance-figures) { color: var(--text); }
 #performance-percent:empty,
@@ -734,7 +737,6 @@ button.performance-rating { border: 0; cursor: pointer; }
   }
   .performance-figures {
     font-size: clamp(11px, 3.2vw, 15px);
-    inline-size: max-content;
     column-gap: 5px;
   }
   #performance-periods { justify-self: stretch; }

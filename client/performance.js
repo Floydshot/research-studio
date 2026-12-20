@@ -192,7 +192,7 @@
     const history=privateProject(project) && purchaseHistories
       ? purchaseHistories[stock.ticker] ?? emptyHistory() : localHistory(project,stock.ticker,depot);
     let trades=[], damaged=false;
-    try { trades = purchases.reviewTrades(history.buys,market || {rows:[]},history.ratings); }
+    try { trades = purchases.reviewTrades(history.buys,market || {rows:[]},history.ratings,chartRatingUpdates?.sentiment); }
     catch { damaged=true; }
     const ledger=model.ledger(market,trades);
     const quotes=market?.rows.map(({date,close,observedAt,retrievedAt})=>({date,value:close,spent:0,observedAt,retrievedAt})) || [];
@@ -202,6 +202,7 @@
   const model = window.TreehousePerformanceModel;
   const purchases = window.TreehousePurchases;
   let section, context, positions = [], selected = '', chart, request = 0, pending = false;
+  let chartRatingUpdates;
   let range = 'max', cardRange = 'max', cardSort = 'positionValue', pinned = null;
   let graphMetric = 'gain';
   let focusedBuy = null, availableBuys = [], entry = null;
@@ -460,11 +461,13 @@
     pending=true;
     paint();
     try {
-      const [markets,sync]=await Promise.all([
+      const [markets,sync,updates]=await Promise.all([
         Promise.all(next.stocks.map(stock=>marketFor(stock,model))),
-        privateProject(next.project) ? loadPurchaseHistories(next.project,next.depot).catch(()=>({failed:true})) : null
+        privateProject(next.project) ? loadPurchaseHistories(next.project,next.depot).catch(()=>({failed:true})) : null,
+        purchases.loadRatingUpdates()
       ]);
       if(generation!==request) return;
+      chartRatingUpdates=updates;
       if(sync?.histories) {
         for(const [ticker,local] of Object.entries(purchaseHistories ?? {})) {
           if(local.revision>(sync.histories[ticker]?.revision ?? 0)) sync.histories[ticker]=local;
@@ -472,9 +475,10 @@
         purchaseHistories=sync.histories;
       }
       purchaseSyncFailed=Boolean(sync?.failed);
-      positions=next.stocks.map((stock,index)=>buildPosition(
-        stock,model.withLatestQuote(markets[index],stock,next.quoteEUR(stock),next.fxRate),next.project,next.depot,model,purchases
-      ));
+      positions=next.stocks.map((stock,index)=>{
+        const market=model.withLatestQuote(markets[index],stock,next.quoteEUR(stock),next.fxRate);
+        return buildPosition(stock,purchases.mergeMarketRatings(market,updates),next.project,next.depot,model,purchases);
+      });
     } finally {
       if(generation===request) { pending=false; paint(); }
     }
@@ -984,15 +988,20 @@
       el('span',null,execution.format(trade.amount))
     );
     const day=trade.day;
-    const compare=(actual,reference,format)=>{
-      if(!(actual>0 && reference>0)) return ['—',''];
+    const compare=(actual,reference,format,missingActual='—')=>{
+      const actualText=actual>0 ? format(actual) : missingActual;
+      const referenceText=reference>0 ? format(reference) : '—';
+      const values=actualText+' vs. '+referenceText;
+      if(!(actual>0 && reference>0)) return [values,''];
       const gap=actual/reference-1;
       const direction=Math.abs(gap)<0.00005 ? 'At reference value' : percent.format(Math.abs(gap)).replace(/^\+/,'')+' '+(gap<0?'below':'above');
-      return [format(actual)+' vs. '+format(reference),direction];
+      return [values,direction];
     };
+    const nonpositiveEarnings=Number.isFinite(day?.eps) && day.eps<=0;
+    const [peValues,peDifference]=compare(trade.pe,day?.reference,multiple,nonpositiveEarnings?'N/M':'—');
     const details=[
-      ['Purchase P/E / Hist. P/E',...compare(trade.pe,day?.reference,multiple)],
-      ['Purchase Price / Fair Value',...compare(price,day?.fair,execution.format)],
+      ['Purchase P/E versus Historic P/E',peValues,nonpositiveEarnings?'Nonpositive earnings':peDifference],
+      ['Purchase Price versus Fair Value',...compare(price,day?.fair,execution.format)],
       ['Fear & Greed',sentiment(day),'']
     ];
     $('performance-buy-context').replaceChildren(...details.map(([label,value,difference])=>{
@@ -1005,7 +1014,7 @@
     const rating=$('performance-buy-rating');
     rating.className='performance-rating '+trade.key;
     rating.textContent=purchases.ratings[trade.key].label;
-    rating.title=trade.key!=='missing' ? '' : trade.day?.eps<=0 && trade.day?.eps!=null
+    rating.title=trade.key!=='missing' ? '' : nonpositiveEarnings
       ? 'A P/E comparison requires positive earnings.'
       : 'A reliable historical P/E benchmark is unavailable for this purchase date.';
     const comment=$('performance-buy-comment');

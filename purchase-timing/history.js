@@ -96,12 +96,9 @@ async function init() {
   }
   let market, trades = [], input = '', chart, activeId, largest = 0, overrides = {};
   try {
-    market=JSON.parse(get('market-data').textContent);
+    market=purchaseTools.normalizeMarket(JSON.parse(get('market-data').textContent));
     input=JSON.parse(get('buy-data').textContent);
     if (!market?.rows?.length) throw new Error('Historical price data is unavailable for this stock.');
-    if (Array.isArray(market.rows[0])) {
-      market.rows=market.rows.map(([date,close,fear,mood,fx,eps,reference,fair,knownThrough,referenceCount,referenceStart])=>({date,close,fear,mood,fx,eps,reference,fair,knownThrough,referenceCount,referenceStart}));
-    }
   } catch (error) {
     status(error.message);
     return;
@@ -111,6 +108,8 @@ async function init() {
     status('Historical price data is unavailable for this stock.');
     return;
   }
+  const updates=await purchaseTools.loadRatingUpdates();
+  market=purchaseTools.mergeMarketRatings(market,updates);
   const storageScope=chartOnly ? privateScope ? project : 'open' : 'standalone';
   function readStored(key) {
     try {return localStorage.getItem(purchaseStorageKey(storageScope,ticker,key));} catch {return null;}
@@ -351,11 +350,13 @@ async function init() {
     badge.setAttribute('aria-label',ratings[trade.key].label+' · Edit rating');
     get('buy-description').textContent=whole.format(trade.shares)+' shares at '+showMoney(trade.price);
     const row=trade.day;
-    const fields=[['Fear & Greed',sentiment(row)]];
-    if (hasFair) fields.push(
-      ['P/E at purchase',showPE(trade.pe)],['Hist. P/E',showPE(row?.reference)],
-      ['Difference from reference',trade.gap===null?'—':percent.format(trade.gap)]
-    );
+    const purchasePE=Number.isFinite(row?.eps) && row.eps<=0 ? 'N/M' : showPE(trade.pe);
+    const fields=[
+      ['Purchase P/E versus Historic P/E',purchasePE+' vs. '+showPE(row?.reference)],
+      ['Purchase Price versus Fair Value',showMoney(trade.chartPrice ?? trade.price)+' vs. '+showMoney(row?.fair)],
+      ['Fear & Greed',sentiment(row)]
+    ];
+    if (trade.gap!==null) fields.push(['Difference from reference',percent.format(trade.gap)]);
     for (const [label,value] of fields) metrics.append(node('dt',label),node('dd',value));
     const {growth,cagr}=purchasePerformance(trade,latest);
     const showReturn=value=>value===null ? '—' : percent.format(value);
@@ -390,7 +391,7 @@ async function init() {
     get('empty-table').hidden=trades.length>0;
   }
 
-  function loadTrades(text,next=reviewTrades(text,market,overrides)) {
+  function loadTrades(text,next=reviewTrades(text,market,overrides,updates?.sentiment)) {
     get('load-error').hidden=true;
     input=text;trades=next;largest=Math.max(0,...trades.map(trade=>trade.amount));
     const total=trades.reduce((sum,trade)=>sum+trade.amount,0), shares=trades.reduce((sum,trade)=>sum+trade.shares,0);
@@ -581,7 +582,7 @@ async function init() {
       if (!chartOnly && bulk.open) {
         const text=bulkField.value;
         let next;
-        try {next=reviewTrades(text,market,overrides);}
+        try {next=reviewTrades(text,market,overrides,updates?.sentiment);}
         catch(error) {setFieldError(bulkField,error.message || 'Check the purchase list.');return;}
         setFieldError(bulkField);
         loadTrades(text,next);

@@ -1,4 +1,5 @@
 import {fairValueRows} from '../purchase-timing/fair-value.mjs';
+import {purchaseRatingUpdates} from './build-purchase-rating-updates.mjs';
 import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -35,12 +36,13 @@ for (const family of ['source-serif-4','google-sans','instrument-serif','cousine
   }
 }
 for(const [path,type]of [['/index.html','text/html; charset=utf-8'],['/client/project-workspaces.js','text/javascript; charset=utf-8'],['/client/overview-model.js','text/javascript; charset=utf-8'],['/client/portfolio-composition.js','text/javascript; charset=utf-8'],['/client/security-countries.js','text/javascript; charset=utf-8'],['/client/scenario-card-display.js','text/javascript; charset=utf-8'],['/client/depot-actions.js','text/javascript; charset=utf-8'],['/client/custom-depots.js','text/javascript; charset=utf-8'],['/client/project-removal.js','text/javascript; charset=utf-8'],['/client/stock-requests.js','text/javascript; charset=utf-8'],['/vendor/chart.umd.min.js','text/javascript; charset=utf-8']])assets[path]={type,body:await readFile(root+path,'utf8')};
-const [chartTemplate, amdSnapshot, growthSnapshots, growthEarnings, chartClient] = await Promise.all([
+const [chartTemplate, amdSnapshot, growthSnapshots, growthEarnings, chartClient, ratingSources] = await Promise.all([
   readFile(root + '/purchase-timing/index.html','utf8'),
   readFile(root + '/purchase-timing/amd-market.json','utf8'),
   readFile(root + '/purchase-timing/growth-market.json','utf8'),
   readFile(root + '/purchase-timing/growth-earnings.json','utf8'),
-  readFile(root + '/purchase-timing/history.js','utf8')
+  readFile(root + '/purchase-timing/history.js','utf8'),
+  readFile(root + '/purchase-timing/rating-sources.json','utf8')
 ]);
 const amdMarket = JSON.parse(amdSnapshot);
 const growthMarkets = JSON.parse(growthSnapshots);
@@ -61,6 +63,10 @@ assets[benchmarksPath]={
   type:'application/json; charset=utf-8',
   body:await readFile(root+'/purchase-timing/benchmarks.json','utf8')
 };
+assets['/purchase-history-updates.json'] = {
+  type:'application/json; charset=utf-8',
+  body:safeJSON(purchaseRatingUpdates(amdMarket,growthMarkets,filedEarnings,JSON.parse(ratingSources)))
+};
 function addPurchaseChart(market) {
   assets['/purchase-history/'+market.ticker.toLowerCase()+'.html'] = {
     type:'text/html; charset=utf-8',
@@ -68,7 +74,7 @@ function addPurchaseChart(market) {
     embeddable:true
   };
 }
-addPurchaseChart(amdMarket);
+addPurchaseChart({...amdMarket,currency:'USD'});
 for (const snapshot of growthMarkets) {
   if (!/^[A-Z][A-Z0-9.]{0,14}$/.test(snapshot.ticker) || Object.hasOwn(chartCurrencies,snapshot.ticker)
     || !/^[A-Z]{3}$/.test(snapshot.currency) || !snapshot.rows.length
@@ -131,7 +137,7 @@ export default {
     if(!upstream.ok)return new Response('Market data is temporarily unavailable.',{status:503,headers:publicHeaders('text/plain; charset=utf-8','no-store')});
     return new Response(request.method==='HEAD'?null:upstream.body,{headers:publicHeaders('application/json; charset=utf-8',url.searchParams.has('_refresh')?'no-store':'public, max-age=60')});
    }
-   if(url.pathname==='/performance-benchmarks.json') {
+   if(url.pathname==='/performance-benchmarks.json'||url.pathname==='/purchase-history-updates.json') {
     try {
      const upstream=await fetch('https://floydshot.github.io/research-studio'+url.pathname,{headers:{Accept:'application/json'},cf:{cacheTtl:300}});
      if(upstream.ok)return new Response(request.method==='HEAD'?null:upstream.body,{headers:publicHeaders('application/json; charset=utf-8','public, max-age=300')});
