@@ -15,7 +15,7 @@
       return value;
     } catch (_) { return null; }
   }
-  function isOutlook(value) { return value && ['future', 'outlook'].includes(value.view); }
+  function isOverview(value) { return value?.overview === true && ['future', 'outlook'].includes(value.view); }
   function depot(value, id) {
     if (!value || typeof id !== 'string' || !id || id.length > 80 || FORBIDDEN.has(id)) return null;
     return value.depots.find(item => item && item.id === id && typeof item.name === 'string') || null;
@@ -65,30 +65,32 @@
     const target = !changed && visible(trigger) ? trigger : visible(selected) ? selected : $('custom-depot-open');
     if (visible(target)) target.focus();
   }
-  function cancel() {
-    if (saving) return;
-    const job = active; reset(); sync(); focusAfter(job);
+  function cancel(kind) {
+    if (saving || active?.kind !== kind) return;
+    const job = active;
+    const value = context();
+    if (kind === 'drop' && current(job) && isOverview(value) && depot(value, job.id)) {
+      job.kind = 'rename';
+      $('depot-drop-dialog').close();
+      message('drop');
+      busy();
+      $('depot-rename-dialog').showModal();
+      $('drop-depot').focus();
+      return;
+    }
+    reset(); focusAfter(job);
   }
   function sync() {
     if (!initialized) return;
     const value = context();
-    if (active && (!value || value.projectId !== active.projectId)) reset();
-    else if (active && !saving && (!isOutlook(value) || !depot(value, active.id) || active.kind === 'drop' && (value.overview === true || value.portfolioId !== active.id))) reset();
-    const show = !!(isOutlook(value) && value.overview !== true && value.portfolioId !== 'overview' && depot(value, value.portfolioId));
-    $('future-depot-actions').hidden = !show;
-    $('drop-depot').hidden = !show;
+    if (active && (!value || value.projectId !== active.projectId ||
+        !saving && (!isOverview(value) || !depot(value, active.id)))) reset();
     $('drop-depot').disabled = saving || !available(value);
-    const target = show && depot(value, value.portfolioId);
-    $('drop-depot').setAttribute('aria-label', target ? 'Remove '+target.name : 'Remove depot');
-  }
-  function jobFor(kind, id, trigger) {
-    const value = context();
-    if (!initialized || active || saving || !isOutlook(value) || !available(value) || !depot(value, id)) return null;
-    return { kind, id, projectId: value.projectId, token: ++generation, trigger: trigger || document.activeElement };
   }
   function rename(id, trigger) {
-    const job = jobFor('rename', id, trigger); if (!job) return false;
-    active = job; const target = depot(context(), id);
+    const value = context(), target = depot(value, id);
+    if (!initialized || active || saving || !isOverview(value) || !available(value) || !target) return false;
+    active = {kind:'rename', id, projectId:value.projectId, token:++generation, trigger:trigger || document.activeElement};
     const input = $('depot-rename-name'), title = $('depot-rename-title');
     input.value = target.name; message('rename'); busy();
     const mobile = window.matchMedia?.('(pointer: coarse), (max-width: 700px)').matches;
@@ -100,18 +102,20 @@
     return true;
   }
   function drop() {
-    const value = context();
-    if (!value || value.overview === true || value.portfolioId === 'overview') return false;
-    const job = jobFor('drop', value.portfolioId, $('drop-depot')); if (!job) return false;
-    active = job; $('depot-drop-name').textContent = depot(value, job.id).name; message('drop'); busy();
-    $('depot-drop-dialog').showModal(); $('depot-drop-no').focus();
-    return true;
+    const job = active, value = context(), target = depot(value, job?.id);
+    if (job?.kind !== 'rename' || saving || !current(job) || !isOverview(value) || !available(value) || !target) return;
+    job.kind = 'drop';
+    $('depot-rename-dialog').close();
+    $('depot-drop-name').textContent = target.name;
+    message('drop'); busy();
+    $('depot-drop-dialog').showModal();
+    $('depot-drop-no').focus();
   }
   async function commit(kind, event) {
     event?.preventDefault();
     const job = active, value = context();
     if (!job || job.kind !== kind || saving) return;
-    if (!current(job) || !isOutlook(value) || !available(value) || !depot(value, job.id) || kind === 'drop' && (value.overview === true || value.portfolioId !== job.id)) { reset(); sync(); return; }
+    if (!current(job) || !isOverview(value) || !available(value) || !depot(value, job.id)) { reset(); return; }
     let name;
     if (kind === 'rename') {
       const entered = $('depot-rename-name').value;
@@ -141,29 +145,47 @@
     const title = document.createElement('h2'); title.id = 'depot-' + kind + '-title'; title.textContent = titleText;
     const error = document.createElement('p'); error.id = 'depot-' + kind + '-error'; error.className = 'depot-action-error'; error.hidden = true; error.setAttribute('role', 'alert');
     const actions = document.createElement('div'); actions.className = 'depot-action-buttons';
-    node.addEventListener('cancel', event => { event.preventDefault(); cancel(); });
-    node.addEventListener('close', () => { if (!node.open && active?.kind === kind && !saving) cancel(); });
+    node.addEventListener('cancel', event => { event.preventDefault(); cancel(kind); });
+    node.addEventListener('close', () => { if (!node.open) cancel(kind); });
     document.body.append(node);
     return { node, title, error, actions };
   }
   function build() {
-    const host = $('future-depot-actions'); if (!host) throw new Error('Depot controls are missing.');
     const style = document.createElement('style'); style.id = 'depot-actions-style';
-    style.textContent = '#future-depot-actions{display:flex;justify-content:flex-end;padding-top:20px}#future-depot-actions[hidden],#drop-depot[hidden]{display:none!important}.depot-drop-button{border:0;background:transparent;color:#d3636d;padding:7px 0;font:inherit;font-size:12px;font-weight:400;cursor:pointer}.depot-drop-button:hover{color:#ee7b85}.depot-drop-button:disabled{opacity:.5;cursor:default}.depot-action-dialog{box-sizing:border-box;width:350px;padding:22px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-family:var(--font)}.depot-action-dialog::backdrop{background:#0007}.depot-action-dialog h2{font-size:18px;font-weight:600;letter-spacing:-.25px;margin:0 0 18px}.depot-action-dialog label{display:block;margin-bottom:5px;font-size:11px;color:var(--muted)}.depot-rename-name{box-sizing:border-box;display:block;width:100%;height:38px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font:inherit;font-size:14px}.depot-action-error{color:#d3636d;font-size:11px;margin:12px 0 0}.depot-action-buttons{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:22px}.depot-action-buttons button{min-height:33px;padding:5px 13px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--text);font:inherit;font-size:12px;font-weight:400;cursor:pointer}.depot-action-buttons button:disabled{opacity:.5;cursor:default}.depot-action-buttons #depot-rename-save{background:var(--text);color:var(--bg);border-color:transparent}.depot-action-buttons #depot-drop-yes{border-color:transparent;background:#b73542;color:#fff}html[data-theme="light"] .depot-drop-button,html[data-theme="light"] .depot-action-error{color:#b73542}@media(max-width:700px){.depot-action-dialog{padding:18px}}';
+    style.textContent = `
+      .depot-action-dialog{box-sizing:border-box;width:350px;padding:22px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-family:var(--font)}
+      .depot-action-dialog::backdrop{background:#0007}
+      .depot-action-dialog h2{font-size:18px;font-weight:600;letter-spacing:-.25px;margin:0 0 18px}
+      .depot-action-dialog label{display:block;margin-bottom:5px;font-size:11px;color:var(--muted)}
+      .depot-rename-name{box-sizing:border-box;display:block;width:100%;height:38px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font:inherit;font-size:14px}
+      .depot-drop-name{margin:0;color:var(--muted);overflow-wrap:anywhere}
+      .depot-action-error{color:var(--form-validation-color,#ffabb2);font-size:11px;margin:12px 0 0}
+      .depot-action-buttons{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:22px}
+      .depot-action-buttons button{min-height:33px;padding:5px 13px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--text);font:inherit;font-size:12px;font-weight:400;cursor:pointer}
+      .depot-action-buttons button:disabled{opacity:.5;cursor:default}
+      .depot-action-buttons #drop-depot{margin-inline-end:auto;padding-inline:0;border:0;background:transparent;color:var(--form-validation-color,#ffabb2)}
+      #drop-depot:hover:not(:disabled){text-decoration:underline;text-underline-offset:3px}
+      .depot-action-buttons #depot-rename-save{background:var(--text);color:var(--bg);border-color:transparent}
+      .depot-action-buttons #depot-drop-yes{border-color:transparent;background:#b73542;color:#fff}
+      @media(max-width:700px){.depot-action-dialog{padding:18px}}
+    `;
     document.head.append(style);
-    const trigger = button('drop-depot', 'drop depot'); trigger.className = 'depot-drop-button'; trigger.hidden = true; trigger.setAttribute('aria-haspopup', 'dialog'); trigger.setAttribute('aria-controls', 'depot-drop-dialog'); trigger.addEventListener('click', drop); host.append(trigger);
     const renameDialog = dialog('rename', 'Rename Depot'), form = document.createElement('form'); form.id = 'depot-rename-form'; form.noValidate = true;
     const label = document.createElement('label'); label.htmlFor = 'depot-rename-name'; label.textContent = 'Name';
     const input = document.createElement('input'); input.id = 'depot-rename-name'; input.className = 'depot-rename-name'; input.type = 'text'; input.maxLength = 96; input.autocomplete = 'off'; input.required = true;
+    const dropButton = button('drop-depot', 'Drop Depot');
+    dropButton.setAttribute('aria-haspopup', 'dialog');
+    dropButton.setAttribute('aria-controls', 'depot-drop-dialog');
+    dropButton.addEventListener('click', drop);
     const noRename = button('depot-rename-cancel', 'Cancel'), save = button('depot-rename-save', 'Save', 'submit');
-    noRename.addEventListener('click', cancel); form.addEventListener('submit', event => { commit('rename', event).catch(() => {}); });
+    noRename.addEventListener('click', () => cancel('rename')); form.addEventListener('submit', event => { commit('rename', event).catch(() => {}); });
     input.addEventListener('input', () => message('rename'));
     renameDialog.title.tabIndex = -1;
-    renameDialog.actions.append(noRename, save); form.append(renameDialog.title, label, input, renameDialog.error, renameDialog.actions); renameDialog.node.append(form);
-    const dropDialog = dialog('drop', 'are you sure?'), name = document.createElement('p'); name.id = 'depot-drop-name'; name.className = 'sr-only';
+    renameDialog.actions.append(dropButton, noRename, save); form.append(renameDialog.title, label, input, renameDialog.error, renameDialog.actions); renameDialog.node.append(form);
+    const dropDialog = dialog('drop', 'Are you sure?'), name = document.createElement('p'); name.id = 'depot-drop-name'; name.className = 'depot-drop-name';
     dropDialog.node.setAttribute('aria-describedby', 'depot-drop-name depot-drop-error');
     const noDrop = button('depot-drop-no', 'No'), yesDrop = button('depot-drop-yes', 'Yes');
-    noDrop.addEventListener('click', cancel); yesDrop.addEventListener('click', () => { commit('drop').catch(() => {}); });
+    noDrop.addEventListener('click', () => cancel('drop')); yesDrop.addEventListener('click', () => { commit('drop').catch(() => {}); });
     dropDialog.actions.append(noDrop, yesDrop); dropDialog.node.append(dropDialog.title, name, dropDialog.error, dropDialog.actions);
   }
   function init(options) {
