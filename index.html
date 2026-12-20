@@ -169,14 +169,16 @@
     .fg-meta { margin: -2px 0 0; color: var(--faint); font-size: 9px; line-height: 1.4; }
     .fear-greed[data-status=previous] .fg-meta { color: var(--amber); }
     @media(max-width:850px) { .page-heading { grid-template-columns: minmax(0,1fr); gap: 16px; } .page-title { grid-column: 1; grid-row: 1; } }
-    @media(max-width:700px) { .page-heading { grid-template-columns: minmax(0,1fr); gap: 18px; } .page-title { grid-column: 1; grid-row: 1; } .fg-content { gap: 14px; } .fg-history dt,.fg-history-rating { font-size: 8px; } .fg-history-score { min-width: 22px; font-size: 9px; line-height: 21px; } .fg-heading { font-size: 11px; } .fg-meta { font-size: 8px; margin-top: 0; } }
+    @media(max-width:700px) {
+      .page-heading { grid-template-columns: minmax(0,1fr); gap: 18px; }
+      .page-title { grid-column: 1; grid-row: 1; }
+      .shopping-visual .fear-greed { align-self: flex-end; margin-block-end: 0; }
+      .fg-content { grid-template-columns: minmax(0,220px); }
+      .fg-history { display: none; }
+      .fg-meta { font-size: 8px; margin-top: 0; }
+    }
     @media(max-width:500px) {
-      .fg-content { grid-template-columns: minmax(0,1fr); gap: 3px; }
       .fg-gauge { width: min(100%,108px); justify-self: end; }
-      .fg-history { grid-template-columns: max-content minmax(0,1fr) max-content; gap: 1px 3px; }
-      .fg-history > div { min-height: 0; }
-      .fg-history-rating { overflow: hidden; text-overflow: ellipsis; }
-      .fg-history-score { min-width: 14px; font-size: 8px; line-height: 14px; }
     }
     @media(max-width:700px) {
       .topbar { display: grid; grid-template-columns: minmax(0,1fr) auto; height: auto; min-height: 64px; padding: 12px 0; gap: 12px; }
