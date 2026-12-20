@@ -789,7 +789,7 @@
       </div>
       <label id="future-retirement-allowance-label" class="future-field" for="future-retirement-allowance" hidden>Annual GOV Contribution <span class="future-input-unit"><input id="future-retirement-allowance" type="number" readonly><span>€</span></span></label>
       <div class="future-field">
-        <label id="future-rate-field" for="future-rate">Annual total return</label>
+        <label id="future-rate-field" for="future-rate">Annual Return</label>
         <div class="future-scenario-number">
           <span class="future-scenario-edit" data-display="7"><input id="future-rate" type="number" min="-99" max="1000" step="any" inputmode="decimal" value="7"></span>
           <span aria-hidden="true">%</span>
@@ -3290,9 +3290,8 @@ const PortfolioInput = (() => {
       const included = rows.filter(row => row.included), sum = included.reduce((total,row) => total + (futureNumber(row.weight) !== null ? row.weight : 0), 0);
       const rate = dividends ? result?.weightedPriceReturnPct : result?.weightedReturnPct;
       if (document.activeElement !== $('future-rate')) $('future-rate').value = manual ? settings.manual ?? '' : !result?.error && futureNumber(rate) !== null ? String(Math.round(rate * 100) / 100) : '';
-      $('future-rate-field').textContent = dividends
-        ? (manual ? 'Annual price growth' : 'Price return at starting weights')
-        : (manual ? 'Annual total return' : 'Return at starting weights');
+      $('future-rate-field').textContent = manual ? 'Annual Return'
+        : dividends ? 'Price return at starting weights' : 'Return at starting weights';
       for (const field of [$('future-monthly'), $('future-rate'), manualField]) {
         field.parentElement.dataset.display = field.value || '0';
         field.closest('.future-scenario-number').querySelector('.future-forecast-stepper').hidden = field.readOnly || field.disabled;
