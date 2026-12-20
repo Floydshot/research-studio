@@ -252,7 +252,8 @@ body[data-studio="performance"] #summary { display: none; }
   overflow-wrap: anywhere;
 }
 
-.performance-range-readout time { color: var(--muted); font-size: 10px; }
+.performance-range-readout :is(time, #performance-range-percent) { font-size: 10px; }
+.performance-range-readout time { color: var(--muted); }
 .performance-range-readout strong { font-weight: 650; }
 .performance-range-change { text-align: center; }
 .performance-range-endpoint:last-child { text-align: end; }

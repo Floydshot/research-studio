@@ -381,7 +381,9 @@
     if (comparing) {
       const first = Math.min(current,other), last = Math.max(current,other);
       const start = points[first].point, end = points[last].point;
+      const startValue = points[first].y, endValue = points[last].y;
       const change = model.comparePerformanceRange(scrubSeries, first, last, Boolean(selected));
+      const intervalGain = !selected && graphMetric==='gain' ? endValue-startValue : change?.gain;
       const valueText = selected ? execution.format : money;
       const left = scale.getPixelForValue(points[first].x);
       const right = scale.getPixelForValue(points[last].x);
@@ -396,10 +398,10 @@
       }
       showScrubDate($('performance-range-start-date'),start);
       showScrubDate($('performance-range-end-date'),end);
-      $('performance-range-start-value').textContent = Number.isFinite(start.value) ? valueText(start.value) : '—';
-      $('performance-range-end-value').textContent = Number.isFinite(end.value) ? valueText(end.value) : '—';
-      showScrubNumber($('performance-range-amount'),change?.gain,selected ? signedExecution.format : signedMoney);
+      $('performance-range-start-value').textContent = Number.isFinite(startValue) ? valueText(startValue) : '—';
+      $('performance-range-end-value').textContent = Number.isFinite(endValue) ? valueText(endValue) : '—';
       showScrubNumber($('performance-range-percent'),change?.returnRate,percent.format);
+      showScrubNumber($('performance-range-amount'),intervalGain,selected ? signedExecution.format : signedMoney);
       if (!desktopDrag) description = end;
     } else {
       showScrubMarker(chart,points[current]);
