@@ -55,15 +55,18 @@ const fearPoints = [
   {date:'2026-03-06',displayDate:'2026-03-08',xTime:Date.parse('2026-03-08')},
   ...['2026-03-09','2026-03-10','2026-03-11','2026-03-13','2026-03-14','2026-03-15'].map(date=>({date}))
 ];
-const fearChart = model.fearBars(fearPoints,date=>fearScores[date],40);
+const fearChart = model.fearBars(fearPoints,date=>fearScores[date],40,Date.parse('2026-03-15'));
 assert.deepEqual(fearChart.data,[
-  {x:Date.parse('2026-03-06'),y:2},
-  {x:Date.parse('2026-03-09'),y:20},
-  {x:Date.parse('2026-03-13'),y:40}
-],'Fear bars omit weekends, including shifted and carried marks');
+  {x:Date.parse('2026-03-06T12:00:00Z'),y:2},
+  {x:Date.parse('2026-03-09T12:00:00Z'),y:20},
+  {x:Date.parse('2026-03-13T12:00:00Z'),y:40}
+],'Fear bars appear midway after their weekday date, including before a weekend');
 assert.deepEqual([...fearChart.scores],[
   ['2026-03-06',38],['2026-03-09',20],['2026-03-11',50],['2026-03-13',0]
 ],'the Fear readout combines actual weekday readings only');
+const lastDayFear = model.fearBars([{date:'2026-03-13'}],date=>fearScores[date],40,Date.parse('2026-03-13'));
+assert.deepEqual(lastDayFear.data,[],'Fear does not move onto a purchase date or outside the chart at the right boundary');
+assert.equal(lastDayFear.scores.get('2026-03-13'),0,'the exact Fear score is still available at the boundary on hover');
 
 const aggregateBuys=(trades,start,end,period,scores={})=>model.purchaseVolumeByPeriod(
   trades.map(([date,amount])=>({date,amount})),Date.parse(start),Date.parse(end),period,day=>scores[day]);

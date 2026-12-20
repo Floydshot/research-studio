@@ -31,7 +31,6 @@
   const fearThreshold = 40;
   const extremeFearThreshold = 25;
   const purchaseBarLimit = fearThreshold*0.85;
-  const dayMs = 86400000;
   let benchmarkSeries={}, benchmarkRequest;
   const enabledLayers=new Set();
   const mobileChart = matchMedia('(max-width: 700px)');
@@ -435,7 +434,7 @@
     if (!marker) return false;
     const dots = instance.data.datasets[1].data;
     const buy = dots[marker.index];
-    const sameDay = dots.filter(dot=>dot.session===buy.session).map(dot=>dot.trade);
+    const sameDay = dots.filter(dot=>dot.trade.date===buy.trade.date).map(dot=>dot.trade);
     if (event.type==='pointerup') {
       // Let the browser dispatch any compatibility click while the canvas is still its target.
       const currentContext = context;
@@ -727,7 +726,7 @@
     };
   }
 
-  function extraLines(rows,current,portfolioTrades,chartPoints,scoreForDay,volume,{min,max}) {
+  function extraLines(rows,current,portfolioTrades,chartPoints,scoreForDay,volume,max) {
     const controls=$('performance-layers');
     controls.hidden=!rows.length;
     if(controls.hidden) return [];
@@ -747,16 +746,15 @@
         control.setAttribute('aria-pressed',String(active));
         if (active) {
           const largest=volume.days.reduce((amount,day)=>Math.max(amount,day.total),0);
-          const edge=max-Math.min(dayMs/4,(max-min)/8);
           const data=volume.days.map(day=>({...day,
-            x:Math.min(Date.parse(day.date)+dayMs/2,edge),y:purchaseBarLimit*day.total/largest
+            x:Date.parse(day.date),y:purchaseBarLimit*day.total/largest
           }));
           series.push({label:layer.label,layer:key,data,yAxisID:layer.axis,type:'bar',grouped:false,base:0,
             order:1,clip:0,maxBarThickness:6,minBarLength:2,backgroundColor:ink+'cf',hoverBackgroundColor:ink,highlightColor:ink});
         }
         continue;
       }
-      const fear=key==='fear' ? model.fearBars(chartPoints,scoreForDay,fearThreshold) : null;
+      const fear=key==='fear' ? model.fearBars(chartPoints,scoreForDay,fearThreshold,max) : null;
       const data=fear?.data ?? (isBenchmark
         ? current ? model.benchmarkLine(rows,range==='1d' ? [] : benchmarkSeries[key] ?? [])
           : model.benchmarkPortfolioLine(rows,portfolioTrades,benchmarkSeries[key],range,graphMetric)
@@ -791,8 +789,11 @@
     if (!selectedPurchasePeriod) return;
     const {data,highlightColor,layer}=instance.data.datasets[index];
     if (layer!=='purchases') return;
-    const {ctx}=instance;
+    const {ctx,chartArea}=instance;
     ctx.save();
+    ctx.beginPath();
+    ctx.rect(chartArea.left,chartArea.top,chartArea.width,chartArea.height);
+    ctx.clip();
     ctx.fillStyle=highlightColor;
     meta.data.forEach(({x,y,base,width},i)=>{
       if (data[i].start===selectedPurchasePeriod.start) ctx.fillRect(x-width/2,y,width,base-y);
@@ -845,7 +846,7 @@
     const max=bounds?.max ?? xTime(chartPoints.at(-1) ?? {});
     const scoreForDay=sentimentScoreFor(current ? [current] : positions);
     const volume=canvas.hidden ? null : model.purchaseVolumeByPeriod(history,min,max,range,scoreForDay);
-    const overlays=extraLines(marketRows,current,portfolioTrades,chartPoints,scoreForDay,volume,{min,max});
+    const overlays=extraLines(marketRows,current,portfolioTrades,chartPoints,scoreForDay,volume,max);
     const showPurchases=overlays.some(dataset=>dataset.layer==='purchases');
     canvas.setAttribute('aria-label',graphLabel+' in euros. Use the arrow keys to navigate by date.'+
       (showPurchases ? ' Press Enter to select a purchase period.' : ''));
@@ -858,19 +859,18 @@
     const mobile=mobileChart.matches;
     const tickSize=mobile ? 10 : 12;
     const keys=Object.keys(purchases.ratings);
-    const indexed=new Map(marketRows.map(point=>[point.date,point]));
     const seriesKey=current ? 'value' : graphMetric;
     scrubSeries=chartPoints;
     const lines=chartPoints.map(point=>({x:xTime(point),y:point[seriesKey],point}));
     const carry=chartPoints.at(-1).displayDate ? lines.at(-1) : null;
-    const buys=(current ? history : []).filter(trade=>trade.date>=rows[0].date && trade.date<=rows.at(-1).date)
-      .map(trade=>({trade,point:indexed.get(trade.date) ?? marketRows.find(point=>point.date>trade.date)}))
-      .filter(buy=>buy.point);
-    const maxAmount=buys.reduce((max,{trade})=>Math.max(max,trade.amount),0);
-    const dots=buys.map(({trade,point})=>{
-      const y=trade.chartPrice>0 ? trade.chartPrice : point.value;
-      return {x:range==='1d'?xTime(point):Date.parse(trade.date),session:point.date,y,point,trade};
-    });
+    const purchaseDates=new Set(volume?.days.map(day=>day.date));
+    const dots=current ? history.flatMap(trade=>{
+      if (!purchaseDates.has(trade.date)) return [];
+      const y=trade.chartPrice>0 ? trade.chartPrice
+        : (marketRows.find(point=>point.date>=trade.date) ?? marketRows.at(-1))?.value;
+      return Number.isFinite(y) ? [{x:Date.parse(trade.date),y,trade}] : [];
+    }) : [];
+    const maxAmount=dots.reduce((max,{trade})=>Math.max(max,trade.amount),0);
     const annualRange=['1y','3y','5y','max'].includes(range);
     const yearTicks=[];
     if(annualRange) {
@@ -904,8 +904,10 @@
         if (instance.data.datasets[index].layer!=='purchases') return;
         const {left,right}=instance.chartArea;
         for (const bar of meta.data) {
-          bar.width=Math.max(1.25,bar.width);
-          bar.x=Math.max(left+bar.width/2,Math.min(bar.x,right-bar.width/2));
+          // Keep the bar centered on its date and compensate for clipping at the plot edges.
+          const width=Math.max(1.25,bar.width);
+          const edgeDistance=Math.min(bar.x-left,right-bar.x);
+          bar.width=width+Math.max(0,width-2*edgeDistance);
         }
       },
       afterEvent(instance,args) {

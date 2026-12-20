@@ -214,7 +214,7 @@
     return [...rows,{...last,displayDate:today,xTime:stamp(today)}];
   }
 
-  function fearBars(points, scoreForDay, threshold) {
+  function fearBars(points, scoreForDay, threshold, maxTime) {
     const scores = new Map(), data = [];
     const isWeekday = time => {
       const day = new Date(time).getUTCDay();
@@ -228,7 +228,8 @@
       const score = scoreForDay(date);
       if (!Number.isFinite(score)) continue;
       scores.set(date,score);
-      if (score<=threshold) data.push({x,y:threshold-score});
+      const midpoint=session+dayMs/2;
+      if (x===session && midpoint<=maxTime && score<=threshold) data.push({x:midpoint,y:threshold-score});
     }
     return {data,scores};
   }
