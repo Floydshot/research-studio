@@ -324,26 +324,25 @@
     const [primary,secondary] = scrubPointers.values();
     const pointerIndex = pointer => chartIndexAtPixel(chart,(pointer.x-rect.left)*chart.width/rect.width);
     const current = pointerIndex(primary);
-    const directional = primary.anchor!==null;
-    const [first,last] = directional ? [primary.anchor,current]
-      : secondary ? [current,pointerIndex(secondary)].sort((a,b) => a-b) : [current];
-    const start = points[first].point;
+    const desktopDrag = primary.anchor!==null;
+    const other = primary.anchor ?? (secondary ? pointerIndex(secondary) : undefined);
     const marker = $('performance-scrub-marker');
     const selection = $('performance-scrub-range');
-    const comparing = last !== undefined;
-    let description;
+    const comparing = other !== undefined;
+    let description = points[current].point;
     if (comparing) {
+      const first = Math.min(current,other), last = Math.max(current,other);
+      const start = points[first].point, end = points[last].point;
+      const change = model.comparePerformanceRange(scrubSeries, first, last, Boolean(selected));
+      const valueText = selected ? execution.format : money;
+      const left = scale.getPixelForValue(points[first].x);
+      const right = scale.getPixelForValue(points[last].x);
       selection.style.setProperty('--scrub-top',chartArea.top+'px');
       selection.style.setProperty('--scrub-height',chartArea.height+'px');
-      const end = points[last].point;
-      const change = model.comparePerformanceRange(scrubSeries, first, last, Boolean(selected), {directional});
-      const valueText = selected ? execution.format : money;
-      const left = scale.getPixelForValue(points[Math.min(first,last)].x);
-      const right = scale.getPixelForValue(points[Math.max(first,last)].x);
       selection.style.setProperty('--scrub-start-x',left+'px');
       selection.style.setProperty('--scrub-end-x',right+'px');
-      selection.toggleAttribute('data-desktop-drag',directional);
-      if (directional) {
+      selection.toggleAttribute('data-desktop-drag',desktopDrag);
+      if (desktopDrag) {
         selection.style.setProperty('--scrub-plot-left',chartArea.left+'px');
         selection.style.setProperty('--scrub-plot-right',chartArea.right+'px');
       }
@@ -353,10 +352,9 @@
       $('performance-range-end-value').textContent = Number.isFinite(end.value) ? valueText(end.value) : '—';
       showScrubNumber($('performance-range-amount'),change?.gain,selected ? signedExecution.format : signedMoney);
       showScrubNumber($('performance-range-percent'),change?.returnRate,percent.format);
-      description = end;
+      if (!desktopDrag) description = end;
     } else {
-      showScrubMarker(chart,points[first]);
-      description = start;
+      showScrubMarker(chart,points[current]);
     }
     showPoint(description, description, true);
     marker.hidden = comparing;
