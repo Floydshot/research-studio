@@ -47,25 +47,23 @@ assert.deepEqual(model.comparePerformanceRange([{value:0},{value:80}],0,1,true),
 assert.equal(model.comparePerformanceRange([{value:100},{value:90}],0,1),null,'unknown portfolio contributions are not treated as zero');
 assert.equal(model.comparePerformanceRange(linkedRange,0,6),null);
 assert.deepEqual(model.comparePerformanceRange([linkedRange[0],null,linkedRange[3]],0,2),{gain:42,returnRate:null},'unavailable marks leave the linked rate indeterminate');
-const fearScores = new Map([['2026-03-06',50],['2026-03-09',20],['2026-03-13',0],['2026-03-16',30]]);
-const weekends = (start,end)=>model.weekendFearScores(Date.parse(start),Date.parse(end),day=>fearScores.get(day))
-  .map(({date,score,estimated})=>[date,score,estimated]);
-assert.deepEqual(weekends('2026-03-06','2026-03-16'),[
-  ['2026-03-07',40,true],['2026-03-08',30,true],
-  ['2026-03-14',10,true],['2026-03-15',20,true]
-],'only weekends are bridged in two equal steps, including from a real zero');
-fearScores.set('2026-03-07',28);
-assert.deepEqual(weekends('2026-03-07','2026-03-09'),[['2026-03-07',28,false],['2026-03-08',30,true]],
-  'recorded weekend scores take precedence over estimates');
-assert.deepEqual(weekends('2026-03-08','2026-03-09'),[['2026-03-08',30,true]],'the first visible Sunday can use Friday outside the chart');
-fearScores.delete('2026-03-09');
-assert.deepEqual(weekends('2026-03-06','2026-03-09'),[['2026-03-07',28,false]],
-  'a missing Monday never produces a provisional weekend score');
-fearScores.set('2026-03-12',0);
-fearScores.delete('2026-03-13');
-assert.deepEqual(weekends('2026-03-12','2026-03-16'),[['2026-03-14',15,true],['2026-03-15',22.5,true]],
-  'an adjacent trading day can bracket a weekend when Friday is a holiday');
-assert.deepEqual(weekends('2026-03-10','2026-03-12'),[],'weekday gaps are untouched');
+const fearScores = {'2026-03-06':38,'2026-03-07':28,'2026-03-08':18,'2026-03-09':20,'2026-03-11':50,'2026-03-13':0};
+const fearPoints = [
+  {date:'2026-03-06'},
+  {date:'2026-03-06',xTime:Date.parse('2026-03-07')},
+  {date:'2026-03-07'},
+  {date:'2026-03-06',displayDate:'2026-03-08',xTime:Date.parse('2026-03-08')},
+  ...['2026-03-09','2026-03-10','2026-03-11','2026-03-13','2026-03-14','2026-03-15'].map(date=>({date}))
+];
+const fearChart = model.fearBars(fearPoints,date=>fearScores[date],40);
+assert.deepEqual(fearChart.data,[
+  {x:Date.parse('2026-03-06'),y:2},
+  {x:Date.parse('2026-03-09'),y:20},
+  {x:Date.parse('2026-03-13'),y:40}
+],'Fear bars omit weekends, including shifted and carried marks');
+assert.deepEqual([...fearChart.scores],[
+  ['2026-03-06',38],['2026-03-09',20],['2026-03-11',50],['2026-03-13',0]
+],'the Fear readout combines actual weekday readings only');
 
 const aggregateBuys=(trades,start,end,period,scores={})=>model.purchaseVolumeByPeriod(
   trades.map(([date,amount])=>({date,amount})),Date.parse(start),Date.parse(end),period,day=>scores[day]);

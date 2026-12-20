@@ -214,36 +214,23 @@
     return [...rows,{...last,displayDate:today,xTime:stamp(today)}];
   }
 
-  function weekendFearScores(minTime, maxTime, scoreForDay) {
-    if (!Number.isFinite(minTime) || !Number.isFinite(maxTime) || maxTime<minTime) return [];
-    const first = stamp(iso(minTime));
-    const weekday = new Date(first).getUTCDay() || 7;
-    const scores = [];
-    for (let saturday=first+(6-weekday)*dayMs; saturday<=maxTime; saturday+=7*dayMs) {
-      let before = saturday-dayMs, after = saturday+2*dayMs;
-      let beforeScore = scoreForDay(iso(before)), afterScore = scoreForDay(iso(after));
-      // Use the nearest adjacent weekday when the source has a holiday gap.
-      if (!Number.isFinite(beforeScore)) {
-        before -= dayMs;
-        beforeScore = scoreForDay(iso(before));
-      }
-      if (!Number.isFinite(afterScore)) {
-        after += dayMs;
-        afterScore = scoreForDay(iso(after));
-      }
-      for (let offset=0; offset<2; offset++) {
-        const x = saturday+offset*dayMs;
-        if (x<minTime || x>maxTime) continue;
-        const date = iso(x), actual = scoreForDay(date);
-        if (Number.isFinite(actual)) {
-          scores.push({date,x,score:actual,estimated:false});
-        } else if (Number.isFinite(beforeScore) && Number.isFinite(afterScore)) {
-          const score = beforeScore+(afterScore-beforeScore)*(x-before)/(after-before);
-          scores.push({date,x,score,estimated:true});
-        }
-      }
+  function fearBars(points, scoreForDay, threshold) {
+    const scores = new Map(), data = [];
+    const isWeekday = time => {
+      const day = new Date(time).getUTCDay();
+      return day>=1 && day<=5;
+    };
+    for (const point of points) {
+      const date = point.displayDate ?? point.date;
+      const session = stamp(date), x = point.xTime ?? session;
+      // The first quote can be shifted to the left edge of the selected range.
+      if (!isWeekday(session) || !isWeekday(x)) continue;
+      const score = scoreForDay(date);
+      if (!Number.isFinite(score)) continue;
+      scores.set(date,score);
+      if (score<=threshold) data.push({x,y:threshold-score});
     }
-    return scores;
+    return {data,scores};
   }
 
   const purchaseSentimentBands = [
@@ -456,7 +443,7 @@
   }
 
   const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,combinedDailyWindow,refreshWindow,performanceBounds,performanceWindow,extendChartToToday,comparePerformanceRange,
-    weekendFearScores,purchaseSentimentBands,purchaseFearScore,purchaseVolumeByPeriod,purchaseCagr,benchmarkComparison,benchmarkLine,benchmarkPortfolioLine,sortPositions};
+    fearBars,purchaseSentimentBands,purchaseFearScore,purchaseVolumeByPeriod,purchaseCagr,benchmarkComparison,benchmarkLine,benchmarkPortfolioLine,sortPositions};
   if(typeof module!=='undefined') module.exports=model;
   else window.TreehousePerformanceModel=Object.freeze(model);
 })();

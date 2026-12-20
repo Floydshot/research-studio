@@ -743,24 +743,6 @@
     };
   }
 
-  function fearBars(points, scoreForDay) {
-    const scores = new Map();
-    const data = points.flatMap(point=>{
-      const date = point.displayDate ?? point.date, score = scoreForDay(date);
-      if (score===undefined) return [];
-      scores.set(date,score);
-      return score<=fearThreshold ? [{x:xTime(point),y:fearThreshold-score}] : [];
-    });
-    if (range==='1d' || points.length<2) return {data,scores};
-    const plotted = new Set(data.map(point=>point.x));
-    for (const {date,x,score,estimated} of model.weekendFearScores(xTime(points[0]),xTime(points.at(-1)),scoreForDay)) {
-      if (!estimated) scores.set(date,score);
-      if (!plotted.has(x) && score<=fearThreshold) data.push({x,y:fearThreshold-score,estimated});
-    }
-    data.sort((a,b)=>a.x-b.x);
-    return {data,scores};
-  }
-
   function extraLines(rows,current,portfolioTrades,chartPoints,scoreForDay,volume,{min,max}) {
     const controls=$('performance-layers');
     controls.hidden=!rows.length;
@@ -790,7 +772,7 @@
         }
         continue;
       }
-      const fear=key==='fear' ? fearBars(chartPoints,scoreForDay) : null;
+      const fear=key==='fear' ? model.fearBars(chartPoints,scoreForDay,fearThreshold) : null;
       const data=fear?.data ?? (isBenchmark
         ? current ? model.benchmarkLine(rows,range==='1d' ? [] : benchmarkSeries[key] ?? [])
           : model.benchmarkPortfolioLine(rows,portfolioTrades,benchmarkSeries[key],range,graphMetric)
@@ -806,7 +788,7 @@
       if (!active) continue;
       const dataset={label:layer.label,layer:key,data,yAxisID:layer.axis ?? 'y'};
       if (fear) {
-        const color=({raw})=>ink+(raw?.estimated?'55':'99');
+        const color=ink+'99';
         series.push({
           ...dataset,type:'bar',scores:fear.scores,base:0,order:1,clip:0,maxBarThickness:6,grouped:false,
           backgroundColor:color,hoverBackgroundColor:color
