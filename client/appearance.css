@@ -561,7 +561,7 @@ body[data-studio="research"] #shopping-position-grid:has(#cards:not(:empty)) + #
 .shell { --depot-tab-gap: 24px; }
 
 body[data-studio="research"] .custom-depot-tabs { column-gap: var(--depot-tab-gap); }
-body[data-studio="research"] .custom-depot-tabs > .custom-depot-open { margin-inline-start: auto; }
+body:is([data-studio="research"], [data-studio="future"]) .custom-depot-tabs > .custom-depot-open { margin-inline-start: auto; }
 
 @media (min-width: 701px) {
   body[data-studio="research"] .custom-depot-tabs > .tabs { flex: 0 1 auto; }

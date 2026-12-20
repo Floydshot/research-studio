@@ -24,7 +24,12 @@ function dom({overviewToggle = false} = {}) {
     set id(value) { if (this._id) ids.delete(this._id); this._id = value; if (value) ids.set(value, this); }
     get id() { return this._id; }
     append(...nodes) { for (const node of nodes) { if (node.parentNode) node.parentNode.children.splice(node.parentNode.children.indexOf(node), 1); node.parentNode = this; this.children.push(node); } }
-    insertBefore(node, reference) { node.parentNode = this; this.children.splice(this.children.indexOf(reference), 0, node); }
+    insertBefore(node, reference) {
+      if (node === reference) return;
+      if (node.parentNode) node.parentNode.children.splice(node.parentNode.children.indexOf(node), 1);
+      node.parentNode = this;
+      this.children.splice(reference ? this.children.indexOf(reference) : this.children.length, 0, node);
+    }
     setAttribute(key, value) { this.attributes.set(key, String(value)); }
     getAttribute(key) { return this.attributes.has(key) ? this.attributes.get(key) : null; }
     removeAttribute(key) { this.attributes.delete(key); }
@@ -47,12 +52,13 @@ function dom({overviewToggle = false} = {}) {
   document.body.append(nav);
   let toggleChanges = 0, overviewOption = null, overviewInput = null;
   if (overviewToggle) {
-    const inputs = new Element('div'); inputs.className = 'future-depot-options';
+    const inputs = new Element('div'); inputs.id = 'future-outlook-depot-options'; inputs.className = 'future-depot-options';
     overviewOption = new Element('label'); overviewOption.id = 'future-overview-option'; overviewOption.hidden = true;
     overviewOption.className = 'future-check future-reinvest-label';
     overviewInput = new Element('input'); overviewInput.id = 'future-add-overview'; overviewInput.checked = true;
     overviewInput.addEventListener('change', () => { toggleChanges++; });
-    overviewOption.append(overviewInput); inputs.append(overviewOption); document.body.append(inputs);
+    const etfCosts = new Element('label'); etfCosts.id = 'future-etf-cost-option';
+    overviewOption.append(overviewInput); inputs.append(overviewOption, etfCosts); document.body.append(inputs);
   }
   document.querySelector = selector => selector === '.tabs' ? nav : selector === '.tabs [role="tab"][aria-selected="true"]' ? selected : null;
   return { document, nav, selected, overviewOption, overviewInput, toggleChanges:() => toggleChanges, get: key => ids.get(key) };
@@ -62,6 +68,7 @@ function fixture(start = {}, options = {}) {
   const html = dom(options);
   let current = { ready: true, private: true, unlocked: true, projectId: 'floyd', depots: [{ id:'tech', name:'Tech Stonks' }, { id:'value', name:'Value Stonks' }], ...start };
   let onCreate = async () => {};
+  let shopping = Boolean(options.shopping);
   const calls = [];
   const window = {
     matchMedia: () => ({ matches: !!options.mobile }),
@@ -73,8 +80,9 @@ function fixture(start = {}, options = {}) {
   };
   const context = vm.createContext({ window, document:html.document, console });
   vm.runInContext(customSource, context);
-  window.CustomDepots.init({ getContext:() => current, onCreate:async (entry, scope) => { calls.push({ entry:JSON.parse(JSON.stringify(entry)), scope }); return onCreate(entry, scope); } });
+  window.CustomDepots.init({ getContext:() => current, overviewAfterTabs:() => shopping, onCreate:async (entry, scope) => { calls.push({ entry:JSON.parse(JSON.stringify(entry)), scope }); return onCreate(entry, scope); } });
   return { ...html, context, window, calls, setContext:value => { current=value; }, getContext:() => current,
+           setShopping:value => { shopping=value; window.CustomDepots.sync(); },
            setCreate:handler => { onCreate=handler; }, loadRemoval:() => vm.runInContext(removalSource, context) };
 }
 function type(f, name) { f.get('custom-depot-name').value = name; f.get('custom-depot-name').dispatch('input'); }
@@ -138,18 +146,24 @@ async function submit(f) { f.get('custom-depot-form').dispatch('submit'); await 
   const locked = fixture({unlocked:false});
   eq(locked.get('custom-depot-open').hidden, true, 'locked view cannot create');
 
-  const moved = fixture({}, {overviewToggle:true});
+  const moved = fixture({}, {overviewToggle:true, shopping:true});
   const wrapper = moved.nav.parentNode;
-  eq(moved.overviewOption.parentNode, wrapper, 'existing overview label moved beside action');
-  eq(wrapper.children.indexOf(moved.overviewOption), wrapper.children.indexOf(moved.get('custom-depot-open')) + 1, 'toggle directly follows New Depot');
+  eq(moved.overviewOption.parentNode, wrapper, 'Shopping overview switch appears in navigation');
+  eq(wrapper.children[1], moved.overviewOption, 'Shopping switch directly follows the depot tabs');
   eq(moved.get('future-overview-option'), moved.overviewOption, 'existing label identity retained');
   eq(moved.get('future-add-overview'), moved.overviewInput, 'existing checkbox identity retained');
   eq(moved.overviewInput.checked, true, 'moving does not change allocation setting');
   moved.overviewInput.dispatch('change'); eq(moved.toggleChanges(), 1, 'existing event handler survives the move');
   moved.overviewOption.hidden = false; moved.overviewInput.checked = false;
-  moved.window.CustomDepots.sync();
+  moved.setShopping(false);
+  const settings = moved.get('future-outlook-depot-options');
+  eq(settings.children[0], moved.overviewOption, 'Outlook switch is the first scenario option');
+  eq(settings.children[1], moved.get('future-etf-cost-option'), 'Outlook costs follow overview');
+  eq(wrapper.children.length, 2, 'Outlook only keeps the tabs and New Depot in navigation');
   eq(moved.overviewOption.hidden, false, 'root retains visibility ownership');
   eq(moved.overviewInput.checked, false, 'root retains selected-depot setting ownership');
+  moved.setShopping(true);
+  eq(wrapper.children[1], moved.overviewOption, 'Shopping switch is restored on return');
 
   const pending = fixture(); let finish;
   pending.setCreate(() => new Promise(resolve=>{finish=resolve;}));

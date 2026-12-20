@@ -776,7 +776,6 @@
           <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
         </span>
       </label>
-      <label id="future-retirement-allowance-label" class="future-field" for="future-retirement-allowance" hidden>Annual government allowance <span class="future-input-unit"><input id="future-retirement-allowance" type="number" readonly><span>€</span></span></label>
       <div class="future-field">
         <label id="future-monthly-label" for="future-monthly">Monthly contribution</label>
         <div class="future-scenario-number">
@@ -788,6 +787,7 @@
           </span>
         </div>
       </div>
+      <label id="future-retirement-allowance-label" class="future-field" for="future-retirement-allowance" hidden>Annual GOV Contribution <span class="future-input-unit"><input id="future-retirement-allowance" type="number" readonly><span>€</span></span></label>
       <div class="future-field">
         <label id="future-rate-field" for="future-rate">Annual total return</label>
         <div class="future-scenario-number">
@@ -811,9 +811,9 @@
         </div>
       </div>
       <div id="future-outlook-depot-options" class="future-depot-options" hidden>
+        <label id="future-overview-option" class="future-check future-reinvest-label" hidden><input id="future-add-overview" class="future-reinvest-switch" type="checkbox" role="switch" checked> Add to Overview</label>
         <div id="future-dividend-options" class="future-options-row"><div class="future-dividend-mode"><label class="future-check future-reinvest-label"><input id="future-reinvest" class="future-reinvest-switch" type="checkbox" role="switch" checked> Reinvest dividends</label><p id="future-dividend-mode-copy" hidden>Distributions stay invested and grow with the depot.</p></div></div>
         <label id="future-etf-cost-option" class="future-check future-reinvest-label" hidden><input id="future-include-etf-costs" class="future-reinvest-switch" type="checkbox" role="switch" aria-describedby="future-etf-cost-note"> Include ETF costs</label>
-        <label id="future-overview-option" class="future-check future-reinvest-label" hidden><input id="future-add-overview" class="future-reinvest-switch" type="checkbox" role="switch" checked> Add to Overview</label>
       </div>
     </div>
 
@@ -851,13 +851,13 @@
             <section class="performance-graph" aria-label="Historical performance">
               <div class="performance-graph-head">
                 <div class="performance-readout">
-                  <div id="performance-portfolio-value" hidden>
+                  <div id="performance-portfolio-value">
                     <span id="performance-value-label" class="sr-only">Depot value</span>
                     <strong id="performance-total-value">—</strong>
                   </div>
                   <div class="performance-figures">
-                    <span id="performance-focus" hidden></span>
                     <strong id="performance-amount" tabindex="-1">—</strong>
+                    <span class="performance-return-divider" aria-hidden="true">|</span>
                     <span id="performance-percent"></span>
                   </div>
                 </div>
@@ -3263,7 +3263,7 @@ const PortfolioInput = (() => {
       $('future-initial-label').hidden = shares && !retirement;
       $('future-initial').readOnly = $('future-monthly').readOnly = retirement;
       $('future-initial-label').firstChild.textContent = retirement ? 'Starting capital ' : 'Depot value ';
-      $('future-monthly-label').textContent = retirement ? 'Monthly personal contribution' : 'Monthly contribution';
+      $('future-monthly-label').textContent = retirement ? 'Monthly Personal Contribution' : 'Monthly contribution';
       if (document.activeElement !== $('future-monthly') || retirement) $('future-monthly').value = ownMonthly ?? '';
       const source = emptyRetirementDepot ? 'manual' : settings.source;
       const sourceControl = $('future-source');
@@ -3274,7 +3274,7 @@ const PortfolioInput = (() => {
       sourceControl.value = source;
       sourceControl.parentElement.dataset.display = sourceControl.selectedOptions[0].textContent;
       const manualField = $('future-growth-manual');
-      $('future-outlook-depot-options').hidden = !dividends && !etfs.length;
+      $('future-outlook-depot-options').hidden = $('future-overview-option').hidden && !dividends && !etfs.length;
       $('future-etf-cost-option').hidden = !etfs.length;
       $('future-include-etf-costs').checked = settings.includeEtfCosts;
       const costsNote = $('future-etf-cost-note');
@@ -3299,7 +3299,7 @@ const PortfolioInput = (() => {
       }
       $('future-reinvest').checked = settings.reinvest; $('future-years-30').hidden = false;
       $('future-dividend-options').hidden = !futureUsesDividends();
-      $('future-overview-option').hidden=!dividends||!window.ProjectWorkspaces?.private;$('future-add-overview').checked=settings.includeInOverview!==false;
+      $('future-add-overview').checked = settings.includeInOverview !== false;
       $('future-years').querySelectorAll('button[data-years]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.years) === settings.years)));
       $('future-dividend-mode-copy').textContent = settings.reinvest ? 'Only net distributions after flat-rate tax buy more shares.' : 'Net distributions after flat-rate tax go to a cash account that earns no interest.';
       $('future-assumption-note').textContent = dividends

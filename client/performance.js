@@ -210,7 +210,6 @@
   let purchaseHistories = null, purchaseSyncFailed = false;
   const scrubPointers = new Map();
   let scrubSeries = [], scrubFrame = 0, suppressScrubClick = false, deferredPaint = null;
-  const focusLogos = new Map();
 
   function reset() {
     request++;
@@ -234,13 +233,8 @@
     if(!section) return;
     for(const id of ['performance-cards','performance-purchases','performance-ratings','performance-benchmark-cards']) $(id).replaceChildren();
     $('performance-benchmarks').hidden=true;
-    $('performance-focus').replaceChildren();
-    focusLogos.clear();
-    delete $('performance-focus').dataset.ticker;
-    $('performance-focus').hidden=true;
     $('performance-buy-dialog').close();
     $('performance-entry-dialog').close();
-    $('performance-portfolio-value').hidden=true;
     $('performance-total-value').textContent='—';
     $('performance-total-value').removeAttribute('title');
     $('performance-amount').textContent='—';
@@ -430,7 +424,7 @@
       if(touchChart() && !event.target.closest('button,a,input,select,textarea')) event.preventDefault();
     });
     canvas.addEventListener('pointerleave',()=>{
-      if (!scrubPointers.size) showPoint(pinned ?? chart?.data.datasets[0]?.data.at(-1)?.point);
+      if (!scrubPointers.size) showPoint(pinned ?? chart?.data.datasets[0]?.data.at(-1)?.point, undefined, Boolean(pinned));
     });
     canvas.addEventListener('keydown',event=>{
       const points=chart?.data.datasets[0]?.data;
@@ -441,7 +435,7 @@
       const next=event.key==='Home'?0: ['End','Escape'].includes(event.key)?last:
         Math.max(0,Math.min(last,index+(event.key==='ArrowLeft'?-1:1)));
       pinned=event.key==='Escape'?null:points[next].point;
-      showPoint(pinned ?? points[last].point);
+      showPoint(pinned ?? points[last].point, undefined, Boolean(pinned));
     });
     $('performance-add-purchase').addEventListener('click',event=>{
       const item=positions.find(item=>item.stock.ticker===selected);
@@ -488,27 +482,23 @@
 
   function showPoint(point, portfolioPoint=point, inspecting=false) {
     const target=$('performance-amount');
-    const mobileStock=Boolean(selected) && mobileChart.matches;
     let readout=point;
-    if (selected && !inspecting) readout=selectedReadout;
-    if (mobileStock && inspecting && point) {
-      readout=selectedWindow.get(point.date) ?? {...point,perShare:true};
+    if (selected) {
+      readout=inspecting && point ? selectedWindow.get(point.date) ?? {...point,perShare:true} : selectedReadout;
     }
     const gain=readout?.gain;
-    target.textContent=signedMoney(gain);
-    target.dataset.sign=(!selected || inspecting || mobileStock) && Math.abs(gain)>=.5 ? (gain<0 ? 'negative' : 'positive') : '';
-    if(!selected || mobileStock) {
-      const valuePoint=mobileStock ? readout ?? selectedLatest : portfolioPoint;
-      const displayLabel=mobileStock ? (valuePoint?.perShare ? 'Share price' : 'Position value') : 'Depot value';
-      const value=$('performance-total-value');
-      $('performance-value-label').textContent=displayLabel;
-      value.textContent=money(valuePoint?.value);
-      value.title=valuePoint ? `${displayLabel} · ${quoteDate(valuePoint)}` : '';
-    }
+    target.textContent=money(gain);
+    target.dataset.sign=gain<0 ? 'negative' : gain>0 ? 'positive' : '';
+    const valuePoint=selected ? readout ?? selectedLatest : portfolioPoint;
+    const displayLabel=selected ? (valuePoint?.perShare ? 'Share price' : 'Position value') : 'Depot value';
+    const value=$('performance-total-value');
+    $('performance-value-label').textContent=displayLabel;
+    value.textContent=money(valuePoint?.value);
+    value.title=valuePoint ? `${displayLabel} · ${quoteDate(valuePoint)}` : '';
     const rate=readout?.returnRate;
-    $('performance-percent').textContent=rate==null ? '' : percent.format(rate);
+    $('performance-percent').textContent=rate==null ? '' : growthPercent.format(rate);
     $('performance-percent').dataset.sign=rate<0 ? 'negative' : rate>0 ? 'positive' : '';
-    target.title=readout ? (readout.perShare || selected && inspecting && !mobileStock ? 'Per share · ' : '')+pointDate(readout) : '';
+    target.title=readout ? (readout.perShare ? 'Per share · ' : '')+pointDate(readout) : '';
   }
 
   function extraLines(rows,current,portfolioTrades) {
@@ -644,7 +634,7 @@
         if(touchChart() || scrubPointers.size || event.native?.pointerType==='touch') return;
         pinned=null;
         const hit=items[0];
-        if(hit) showPoint(instance.data.datasets[hit.datasetIndex].data[hit.index].point);
+        if(hit) showPoint(instance.data.datasets[hit.datasetIndex].data[hit.index].point, undefined, true);
       },
       onClick(event,_items,instance){
         openBuyAt(event,instance);
@@ -1214,41 +1204,17 @@
     const tracked=positions.filter(item=>item.ledger);
     const portfolioLedger=model.combinedLedger(tracked.map(item=>item.ledger));
     const portfolioClose=portfolioLedger.at(-1);
-    const mobile=mobileChart.matches;
-    const mobileStock=mobile && Boolean(current);
-    $('performance-portfolio-value').hidden=!mobile && (Boolean(current) || !portfolioClose);
     const ledger=current ? current.quotes : portfolioLedger;
     $('performance-migration-note').hidden=pending || !privateProject(context.project) || positions.some(item=>item.trades.length);
     const historical=(current ? [current] : positions).flatMap(item=>item.trades.map(trade=>({...trade,stockName:item.stock.name,ticker:item.stock.ticker})))
       .sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
-    const logo=$('performance-focus');
-    if(logo.dataset.ticker!==selected) {
-      const previous=focusLogos.get(logo.dataset.ticker);
-      if(previous) previous.hidden=true;
-      logo.dataset.ticker=selected;
-    }
-    if(current && !mobile) {
-      const previous=focusLogos.get(selected), image=context.logo(current.stock,previous);
-      if(image!==previous) {
-        image.setAttribute('role','img');
-        image.setAttribute('aria-label',current.stock.name);
-        image.title=current.stock.name;
-        if(previous) previous.replaceWith(image);
-        else logo.append(image);
-        focusLogos.set(selected,image);
-      }
-      image.hidden=false;
-    }
-    logo.hidden=!current || mobile;
     $('performance-add-purchase').hidden=!current;
     const metrics=$('performance-graph-metric');
-    metrics.hidden=Boolean(current) && !mobileStock;
-    if (!metrics.hidden) {
-      options(metrics,[['value','Depot Value'],['gain','Return']],mobileStock?'gain':graphMetric,
-        'Chart metric',value=>{graphMetric=value;paint(false);});
-      metrics.querySelector('[data-option="value"]').hidden=mobileStock;
-      metrics.querySelector('[data-option="gain"]').setAttribute('aria-disabled',String(mobileStock));
-    }
+    metrics.hidden=false;
+    options(metrics,[['value','Depot Value'],['gain','Return']],current?'gain':graphMetric,
+      'Chart metric',value=>{graphMetric=value;paint(false);});
+    metrics.querySelector('[data-option="value"]').hidden=Boolean(current);
+    metrics.querySelector('[data-option="gain"]').setAttribute('aria-disabled',String(Boolean(current)));
     options($('performance-periods'),model.periods,range,'Chart time period',value=>{range=value;paint(false);});
     options($('performance-card-periods'),model.periods,cardRange,'Position time period',value=>{cardRange=value;paint();});
     options($('performance-card-sort'),[['positionValue','Size'],['growth','Return'],['cagr','CAGR']],cardSort,
@@ -1262,15 +1228,11 @@
     const stockWindow=current?.ledger ? (refreshed.length
       ? model.refreshWindow(matchingRefreshes,[current],context.fxRate,now)
       : model.performanceWindow(current.ledger,range,false,now)) : [];
-    selectedReadout=current?.ledger ? stockWindow.at(-1) : closing ? {...closing,perShare:true} : null;
     selectedWindow.clear();
-    selectedLatest=null;
-    if(mobileStock) {
-      for(const row of stockWindow) selectedWindow.set(row.date,row);
-      const latestQuote=current.quotes.at(-1);
-      selectedLatest=current.ledger?.at(-1) ?? (latestQuote ? {...latestQuote,perShare:true} : null);
-      if(!selectedReadout && closing) selectedReadout={...closing,perShare:true};
-    }
+    for(const row of stockWindow) selectedWindow.set(row.date,row);
+    const latestQuote=current?.quotes.at(-1);
+    selectedLatest=current?.ledger?.at(-1) ?? (latestQuote ? {...latestQuote,perShare:true} : null);
+    selectedReadout=stockWindow.at(-1) ?? (current && closing ? {...closing,perShare:true} : null);
     const portfolioTrades=current ? [] : tracked.flatMap(item=>item.trades).sort((a,b)=>a.date.localeCompare(b.date));
     draw(chartRows,current?historical:[],current,portfolioClose,now,portfolioTrades);
     const grid=$('performance-cards');

@@ -70,8 +70,12 @@
     const overviewOption = $('future-overview-option');
     if (overviewOption) {
       const wrapper = button.parentNode;
-      const firstAction = config.overviewAfterTabs?.() ? overviewOption : button;
-      if (wrapper.children[1] !== firstAction) wrapper.insertBefore(firstAction, wrapper.children[1]);
+      const settings = $('future-outlook-depot-options');
+      if (config.overviewAfterTabs?.()) {
+        if (wrapper.children[1] !== overviewOption) wrapper.insertBefore(overviewOption, button);
+      } else if (settings && settings.children[0] !== overviewOption) {
+        settings.insertBefore(overviewOption, settings.children[0] ?? null);
+      }
     }
     button.hidden = !value;
     button.disabled = !value || customCount(value) >= MAX_DEPOTS;
@@ -122,7 +126,6 @@
     const wrapper = document.createElement('div'); wrapper.className = 'custom-depot-tabs';
     nav.parentNode.insertBefore(wrapper, nav); wrapper.append(nav);
     const trigger = document.createElement('button'); trigger.id = 'custom-depot-open'; trigger.className = 'custom-depot-open'; trigger.type = 'button'; trigger.textContent = '+ New Depot'; trigger.hidden = true; trigger.setAttribute('aria-haspopup', 'dialog'); trigger.setAttribute('aria-controls', 'custom-depot-dialog'); trigger.addEventListener('click', open); wrapper.append(trigger);
-    const overviewOption = $('future-overview-option'); if (overviewOption) wrapper.append(overviewOption);
     const dialog = document.createElement('dialog'); dialog.id = 'custom-depot-dialog'; dialog.className = 'custom-depot-dialog'; dialog.setAttribute('aria-labelledby', 'custom-depot-title');
     const form = document.createElement('form'); form.id = 'custom-depot-form'; form.noValidate = true;
     const title = document.createElement('h2'); title.id = 'custom-depot-title'; title.tabIndex = -1; title.textContent = 'New Depot';
