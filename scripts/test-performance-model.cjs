@@ -89,13 +89,20 @@ assert.deepEqual(ytdBuys.groups.map(({start,end,total})=>[start,end,total]),[
   ['2026-04-01','2026-04-30',50],['2026-10-01','2026-10-31',100],['2026-12-01','2026-12-20',55]
 ],'months are chronological and use the exact visible end date');
 assert.deepEqual(ytdBuys.days,[
-  {date:'2026-01-05',total:150,start:'2026-01-01',end:'2026-01-31'},
-  {date:'2026-01-11',total:70,start:'2026-01-01',end:'2026-01-31'},
-  {date:'2026-02-02',total:80,start:'2026-02-01',end:'2026-02-28'},
-  {date:'2026-04-04',total:50,start:'2026-04-01',end:'2026-04-30'},
-  {date:'2026-10-25',total:100,start:'2026-10-01',end:'2026-10-31'},
-  {date:'2026-12-20',total:55,start:'2026-12-01',end:'2026-12-20'}
-],'daily markers sum same-day purchases and retain their containing period, including days without a Fear reading');
+  {date:'2026-01-05',total:150,start:'2026-01-01',end:'2026-01-31',band:'20-30'},
+  {date:'2026-01-11',total:70,start:'2026-01-01',end:'2026-01-31',band:'20-30'},
+  {date:'2026-02-02',total:80,start:'2026-02-01',end:'2026-02-28',band:'30-40'},
+  {date:'2026-04-04',total:50,start:'2026-04-01',end:'2026-04-30',band:null},
+  {date:'2026-10-25',total:100,start:'2026-10-01',end:'2026-10-31',band:'above-40'},
+  {date:'2026-12-20',total:55,start:'2026-12-01',end:'2026-12-20',band:null}
+],'daily markers sum same-day purchases and retain their period and Fear band, including days without a Fear reading');
+let scoreLookups=0;
+const sameDayLots=model.purchaseVolumeByPeriod(
+  [{date:'2026-02-02',amount:60},{date:'2026-02-02',amount:40}],
+  Date.parse('2026-02-01'),Date.parse('2026-02-28'),'1y',()=>{scoreLookups++;return 10;});
+assert.equal(scoreLookups,1,'purchases on the same day share one score lookup');
+assert.equal(sameDayLots.days[0].band,'10-20');
+assert.equal(sameDayLots.breakdown['10-20'],100);
 const weeklyBuys=aggregateBuys([['2026-11-19',99],['2026-11-22',42],['2026-11-23',18],['2026-12-20',40]],
   '2026-11-18','2026-12-20','1m',{'2026-11-22':0});
 assert.deepEqual(weeklyBuys.groups.map(({start,end,total})=>[start,end,total]),[
@@ -107,12 +114,14 @@ const sentimentBoundaries=aggregateBuys(
   {'2026-01-01':0,'2026-01-02':10,'2026-01-03':20,'2026-01-04':30,'2026-01-05':40,'2026-01-06':40.01});
 assert.deepEqual(sentimentBoundaries.breakdown,{'0-10':1,'10-20':1,'20-30':1,'30-40':2,'above-40':1},
   'band boundaries are unambiguous and 40 stays in the fourth band');
+assert.deepEqual(sentimentBoundaries.days.map(({band})=>band),['0-10','10-20','20-30','30-40','30-40','above-40']);
 const weekendScores={'2026-10-30':26.319328,'2026-11-02':19.391718};
 const weekendBuys=aggregateBuys([['2026-11-01',2535],['2026-11-01',2167]],
   '2026-11-01','2026-11-30','1y',weekendScores);
 assert.equal(weekendBuys.classifiedTotal,4702);
 assert.equal(weekendBuys.groups[0].breakdown['20-30'],4702,
   'the reading prior to the chart window covers a weekend purchase without looking ahead');
+assert.equal(weekendBuys.days[0].band,'20-30','a weekend marker uses the same prior reading as its period breakdown');
 assert.equal(model.purchaseFearScore('2026-11-02',day=>weekendScores[day]),19.391718,'prefer an exact observation');
 assert.equal(model.purchaseFearScore('2026-11-05',day=>weekendScores[day]),19.391718,'cover a three-day holiday closure');
 assert.equal(model.purchaseFearScore('2026-11-06',day=>weekendScores[day]),undefined,'never fill a long gap with stale data');

@@ -287,17 +287,22 @@
       start = Math.max(start,first);
       finish = Math.min(finish,last);
       if (!groups.has(start)) groups.set(start,{start:iso(start),end:iso(finish),...emptyVolume()});
-      const group = groups.get(start), score = purchaseFearScore(trade.date,scoreForDay);
-      if (!days.has(trade.date)) days.set(trade.date,{date:trade.date,total:0,start:group.start,end:group.end});
-      days.get(trade.date).total += trade.amount;
-      // 10, 20 and 30 start a new band. Exactly 40 remains in the 30–40 band.
-      const band = score===undefined ? null : purchaseSentimentBands[score>40 ? 4 : Math.min(3,Math.floor(score/10))].key;
+      const group = groups.get(start);
+      let day = days.get(trade.date);
+      if (!day) {
+        const score = purchaseFearScore(trade.date,scoreForDay);
+        // 10, 20 and 30 start a new band. Exactly 40 remains in the 30–40 band.
+        const band = score===undefined ? null : purchaseSentimentBands[score>40 ? 4 : Math.min(3,Math.floor(score/10))].key;
+        day = {date:trade.date,total:0,start:group.start,end:group.end,band};
+        days.set(trade.date,day);
+      }
+      day.total += trade.amount;
       for (const volume of [group,result]) {
         volume.total += trade.amount;
         volume.count++;
-        if (band) {
+        if (day.band) {
           volume.classifiedTotal += trade.amount;
-          volume.breakdown[band] += trade.amount;
+          volume.breakdown[day.band] += trade.amount;
         }
       }
     }

@@ -258,8 +258,9 @@ body[data-studio="performance"] #summary { display: none; }
 .performance-range-endpoint:last-child { text-align: end; }
 
 .performance-layer-row {
+  --performance-layer-height: 28.5px;
   display: flex;
-  align-items: baseline;
+  align-items: start;
   gap: 16px;
   margin-top: 12px;
 }
@@ -273,7 +274,9 @@ body[data-studio="performance"] #summary { display: none; }
 
 #performance-purchase-volume-legend {
   display: flex;
-  gap: 12px;
+  align-items: center;
+  min-height: var(--performance-layer-height);
+  gap: 8px;
   color: var(--muted);
 }
 
@@ -285,8 +288,23 @@ body[data-studio="performance"] #summary { display: none; }
 #performance-purchase-volume [data-sentiment="30-40"] { --volume-ink: #a785b7; }
 #performance-purchase-volume [data-sentiment="above-40"] { --volume-ink: #9dc2b8; }
 
-#performance-purchase-volume-legend > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-#performance-purchase-volume-legend > span::before {
+#performance-purchase-volume-legend > button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  gap: 5px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+}
+#performance-purchase-volume-legend > button:first-child { margin-inline-start: -4px; }
+#performance-purchase-volume-legend > button:hover,
+#performance-purchase-volume-legend > button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }
+#performance-purchase-volume-legend > button::before {
   content: "";
   width: 7px;
   height: 7px;
@@ -295,7 +313,6 @@ body[data-studio="performance"] #summary { display: none; }
 }
 
 #performance-layers {
-  --performance-layer-height: 28.5px;
   flex: 1;
   direction: rtl;
   min-width: 0;
@@ -315,6 +332,10 @@ body[data-studio="performance"] #summary { display: none; }
 
 @media (max-width: 700px) {
   #performance-purchase-volume { display: none; }
+}
+
+@media (min-width: 701px) {
+  .performance-layer-row[data-incomplete-purchases] { min-height: calc(var(--performance-layer-height) + 19px); }
 }
 
 #performance-layers[hidden] {

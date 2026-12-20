@@ -31,6 +31,7 @@
   const fearThreshold = 40;
   const extremeFearThreshold = 25;
   const purchaseBarLimit = fearThreshold*0.85;
+  const dayMs = 86400000;
   let benchmarkSeries={}, benchmarkRequest;
   const enabledLayers=new Set();
   const mobileChart = matchMedia('(max-width: 700px)');
@@ -246,7 +247,7 @@
   let selectedReadout = null;
   const selectedWindow = new Map();
   let purchaseHistories = null, purchaseSyncFailed = false;
-  let purchaseVolume, selectedPurchasePeriod;
+  let purchaseVolume, selectedPurchasePeriod, selectedPurchaseBand;
   const scrubPointers = new Map();
   let scrubSeries = [], scrubFrame = 0, suppressScrubClick = false, deferredPaint = null, hoverIndex = null;
 
@@ -461,6 +462,7 @@
     const bars=instance.getDatasetMeta(index).data;
     let nearest, distance=Infinity;
     bars.forEach((bar,i)=>{
+      if (bar.hidden) return;
       const gap=Math.abs(bar.x-x);
       if (y>=bar.y-4 && gap<=Math.max(6,bar.width/2) && gap<distance) {
         nearest=instance.data.datasets[index].data[i];
@@ -471,11 +473,14 @@
   }
 
   function activateChartPurchase(event,instance) {
-    if (selected && openBuyAt(event,instance)) return true;
+    if (selected && openBuyAt(event,instance)) {
+      if (selectedPurchaseBand) selectPurchasePeriod(selectedPurchasePeriod);
+      return true;
+    }
     if (!purchaseVolume) return false;
     const pointer=event.native ? event : Chart.helpers.getRelativePosition(event,instance);
     const group=purchasePeriodAt(instance,pointer);
-    const handled=Boolean(group || selectedPurchasePeriod);
+    const handled=Boolean(group || selectedPurchasePeriod || selectedPurchaseBand);
     if (handled) selectPurchasePeriod(group===selectedPurchasePeriod ? null : group);
     return handled;
   }
@@ -549,6 +554,20 @@
     });
     mountBuyDialog();
     mountEntryDialog();
+    const legend=$('performance-purchase-volume-legend');
+    legend.replaceChildren(...model.purchaseSentimentBands.map(({key,label})=>{
+      const filter=button(null);
+      filter.dataset.sentiment=key;
+      filter.setAttribute('aria-pressed','false');
+      filter.append(el('strong',null,label),' ',el('span'));
+      return filter;
+    }));
+    legend.addEventListener('click',event=>{
+      const band=event.target.closest('button[data-sentiment]')?.dataset.sentiment;
+      if (!band || !purchaseVolume) return;
+      selectedPurchaseBand=band===selectedPurchaseBand ? null : band;
+      refreshPurchaseSelection();
+    });
     $('performance-layers').addEventListener('click',event=>{
       const key=event.target.closest('button[data-layer]')?.dataset.layer;
       if(!key) return;
@@ -556,18 +575,22 @@
       else enabledLayers.add(key);
       paint(false);
     });
-    const clearPurchasePeriodOutside=event=>{
-      if (selectedPurchasePeriod && event.target!==$('performance-chart')) selectPurchasePeriod(null);
+    const canvas=$('performance-chart');
+    const clearPurchaseSelectionOutside=event=>{
+      if ((selectedPurchasePeriod || selectedPurchaseBand) && event.target!==canvas &&
+        !event.target.closest('#performance-purchase-volume-legend > button')) selectPurchasePeriod(null);
     };
-    document.addEventListener('click',clearPurchasePeriodOutside,true);
+    document.addEventListener('click',clearPurchaseSelectionOutside,true);
     document.addEventListener('pointerup',event=>{
-      if (event.pointerType==='touch') clearPurchasePeriodOutside(event);
+      if (event.pointerType==='touch') clearPurchaseSelectionOutside(event);
     },true);
     document.addEventListener('keydown',event=>{
-      if (event.key==='Escape' && selectedPurchasePeriod) selectPurchasePeriod(null);
+      if (event.key==='Escape' && (selectedPurchasePeriod || selectedPurchaseBand)) selectPurchasePeriod(null);
     });
-    const canvas=$('performance-chart');
-    const refreshChart = () => { if (!root.hidden && context) paint(false); };
+    const refreshChart = () => {
+      if (mobileChart.matches) selectedPurchaseBand=null;
+      if (!root.hidden && context) paint(false);
+    };
     mobileChart.addEventListener('change',refreshChart);
     touchInput.addEventListener('change',refreshChart);
     mountScrub(canvas);
@@ -611,6 +634,7 @@
     if (change) {
       clearScrub();
       selectedPurchasePeriod=null;
+      selectedPurchaseBand=null;
       $('performance-entry-dialog').close();
       $('performance-buy-dialog').close();
       focusedBuy=null;
@@ -691,36 +715,49 @@
 
   function renderPurchaseVolumeLegend(volume) {
     const legend=$('performance-purchase-volume-legend');
-    legend.replaceChildren(...model.purchaseSentimentBands.map(({key,label})=>{
-      const proportion=volume.classifiedTotal>0 ? share.format(volume.breakdown[key]/volume.classifiedTotal) : '—';
-      const item=el('span',null,label+' '+proportion);
-      item.dataset.sentiment=key;
-      return item;
-    }));
+    for (const filter of legend.children) {
+      const key=filter.dataset.sentiment;
+      filter.setAttribute('aria-pressed',String(key===selectedPurchaseBand));
+      filter.lastElementChild.textContent=volume?.classifiedTotal>0
+        ? share.format(volume.breakdown[key]/volume.classifiedTotal) : volume ? '—' : '';
+    }
     const coverage=$('performance-purchase-volume-coverage');
-    coverage.hidden=purchaseVolume.total-purchaseVolume.classifiedTotal<0.005;
-    coverage.textContent=volume.total-volume.classifiedTotal<0.005
-      ? '' : 'Fear data covers '+share.format(volume.classifiedTotal/volume.total)+' of purchase volume.';
+    coverage.hidden=!purchaseVolume || purchaseVolume.total-purchaseVolume.classifiedTotal<0.005;
+    coverage.textContent=volume && volume.total-volume.classifiedTotal>=0.005
+      ? 'Fear data covers '+share.format(volume.classifiedTotal/volume.total)+' of purchase volume.' : '';
+  }
+
+  function applyPurchaseBand(days,bars) {
+    bars.forEach((bar,index)=>{
+      const day=days[index];
+      bar.hidden=Boolean(selectedPurchaseBand && (day.band!==selectedPurchaseBand ||
+        (selectedPurchasePeriod && day.start!==selectedPurchasePeriod.start)));
+    });
+  }
+
+  function refreshPurchaseSelection() {
+    renderPurchaseVolumeLegend(selectedPurchasePeriod ?? purchaseVolume);
+    const index=chart?.data.datasets.findIndex(dataset=>dataset.layer==='purchases') ?? -1;
+    if (index<0) return;
+    applyPurchaseBand(chart.data.datasets[index].data,chart.getDatasetMeta(index).data);
+    chart.draw();
   }
 
   function selectPurchasePeriod(group) {
     selectedPurchasePeriod=group;
-    renderPurchaseVolumeLegend(group ?? purchaseVolume);
-    chart?.draw();
+    selectedPurchaseBand=null;
+    refreshPurchaseSelection();
   }
 
-  function renderPurchaseVolume(volume) {
+  function renderPurchaseVolume(volume,show=false) {
     const panel=$('performance-purchase-volume');
-    purchaseVolume=volume?.total ? volume : null;
-    const previous=selectedPurchasePeriod;
-    selectedPurchasePeriod=null;
-    panel.hidden=!volume?.total;
-    if (panel.hidden) {
-      $('performance-purchase-volume-legend').replaceChildren();
-      $('performance-purchase-volume-coverage').textContent='';
-      return;
-    }
-    selectPurchasePeriod(volume.groups.find(group=>group.start===previous?.start && group.end===previous?.end) ?? null);
+    panel.parentElement.toggleAttribute('data-incomplete-purchases',Boolean(volume && volume.total-volume.classifiedTotal>=0.005));
+    purchaseVolume=show ? volume : null;
+    selectedPurchasePeriod=purchaseVolume?.groups.find(group=>
+      group.start===selectedPurchasePeriod?.start && group.end===selectedPurchasePeriod?.end) ?? null;
+    panel.hidden=!purchaseVolume;
+    if (!purchaseVolume) selectedPurchaseBand=null;
+    refreshPurchaseSelection();
   }
 
   function sentimentScoreFor(items) {
@@ -759,7 +796,7 @@
             x:Date.parse(day.date),y:purchaseBarLimit*day.total/largest
           }));
           series.push({label:layer.label,layer:key,data,yAxisID:layer.axis,type:'bar',grouped:false,base:0,
-            order:1,clip:0,maxBarThickness:6,minBarLength:2,backgroundColor:ink+'cf',hoverBackgroundColor:ink,highlightColor:ink});
+            order:1,clip:0,maxBarThickness:6,minBarLength:2,backgroundColor:ink,hoverBackgroundColor:ink});
         }
         continue;
       }
@@ -792,22 +829,6 @@
       }
     }
     return series;
-  }
-
-  function drawSelectedPurchaseBars(instance,{index,meta}) {
-    if (!selectedPurchasePeriod) return;
-    const {data,highlightColor,layer}=instance.data.datasets[index];
-    if (layer!=='purchases') return;
-    const {ctx,chartArea}=instance;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(chartArea.left,chartArea.top,chartArea.width,chartArea.height);
-    ctx.clip();
-    ctx.fillStyle=highlightColor;
-    meta.data.forEach(({x,y,base,width},i)=>{
-      if (data[i].start===selectedPurchasePeriod.start) ctx.fillRect(x-width/2,y,width,base-y);
-    });
-    ctx.restore();
   }
 
   function drawInsidePriceTicks({ctx, chartArea, scales:{y}}, size, ink, background) {
@@ -910,14 +931,17 @@
     ]},plugins:[{
       id:'performance-guides',
       afterDatasetUpdate(instance,{index,meta}) {
-        if (instance.data.datasets[index].layer!=='purchases') return;
-        const {left,right}=instance.chartArea;
+        const {data,layer}=instance.data.datasets[index];
+        if (layer!=='purchases' && layer!=='fear') return;
+        const {chartArea:{left,right},scales:{x}}=instance;
+        const dayWidth=(right-left)*dayMs/(x.max-x.min);
+        const width=Math.max(layer==='purchases'?1.25:0.5,Math.min(6,dayWidth*0.4));
         for (const bar of meta.data) {
           // Keep the bar centered on its date and compensate for clipping at the plot edges.
-          const width=Math.max(1.25,bar.width);
           const edgeDistance=Math.min(bar.x-left,right-bar.x);
           bar.width=width+Math.max(0,width-2*edgeDistance);
         }
+        if (layer==='purchases') applyPurchaseBand(data,meta.data);
       },
       afterEvent(instance,args) {
         const {event,inChartArea}=args;
@@ -929,7 +953,6 @@
         }
         canvas.style.cursor=next!==null && purchasePeriodAt(instance,event) ? 'pointer' : '';
       },
-      afterDatasetDraw:drawSelectedPurchaseBars,
       afterDatasetsDraw(instance) {
         drawInsidePriceTicks(instance,tickSize,foreground,theme('--surface'));
         const point=instance.getDatasetMeta(0).data[hoverIndex];
@@ -973,7 +996,7 @@
       },
       plugins:{legend:{display:false},tooltip:{enabled:false}}
     }});
-    renderPurchaseVolume(showPurchases ? volume : null);
+    renderPurchaseVolume(volume,showPurchases);
   }
 
   function positionMetrics(item,through,now) {
@@ -1023,6 +1046,7 @@
         const cardTop = mobileChart.matches ? card.getBoundingClientRect().top : null;
         selected=selected===ticker ? '' : ticker;
         selectedPurchasePeriod=null;
+        selectedPurchaseBand=null;
         $('performance-activity').open=false;
         paint(false);
         if(cardTop!==null) {
@@ -1512,6 +1536,7 @@
     if(selected && !positions.some(item=>item.stock.ticker===selected)){
       selected='';
       selectedPurchasePeriod=null;
+      selectedPurchaseBand=null;
     }
     const current=positions.find(item=>item.stock.ticker===selected);
     const tracked=positions.filter(item=>item.ledger);
