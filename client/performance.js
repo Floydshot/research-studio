@@ -27,6 +27,7 @@
     ...benchmarks
   };
   const fearThreshold = 40;
+  const extremeFearThreshold = 25;
   let benchmarkSeries={}, benchmarkRequest;
   const enabledLayers=new Set();
   const mobileChart = matchMedia('(max-width: 700px)');
@@ -297,8 +298,10 @@
     const fear = $('performance-scrub-fear');
     const date = entry.point.displayDate ?? entry.point.date;
     const score = data.datasets.find(dataset=>dataset.layer==='fear')?.scores.get(date);
+    const extremeFear = score<extremeFearThreshold;
+    marker.toggleAttribute('data-extreme-fear',extremeFear);
     fear.hidden = score===undefined || score>fearThreshold;
-    fear.textContent = fear.hidden ? '' : 'Fear · '+decimal.format(score);
+    fear.textContent = fear.hidden ? '' : moodTitles[extremeFear ? 'extreme fear' : 'fear']+' · '+Math.round(score);
     marker.hidden = false;
   }
 

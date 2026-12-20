@@ -147,9 +147,12 @@ body[data-studio="performance"] #summary { display: none; }
   border-left: 1px solid var(--accent-copy-blue);
 }
 
+#performance-scrub-marker { --scrub-label-inset: 44px; }
+#performance-scrub-marker[data-extreme-fear] { --scrub-label-inset: 60px; }
+
 #performance-scrub-marker :where(time, #performance-scrub-fear) {
   position: absolute;
-  left: clamp(44px, var(--scrub-x), calc(100% - 44px));
+  left: clamp(var(--scrub-label-inset), var(--scrub-x), calc(100% - var(--scrub-label-inset)));
   transform: translateX(-50%);
   padding: 1px 5px;
   border: 1px solid var(--line-soft);
