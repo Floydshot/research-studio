@@ -127,6 +127,14 @@
     return (await response.json()).histories;
   }
 
+  async function fetchOverviewHistories(project,depots) {
+    const results=await Promise.allSettled(depots.map(({id})=>fetchHistories(project,id)));
+    return {
+      byDepot:new Map(results.flatMap((result,index)=>result.status==='fulfilled' ? [[depots[index].id,result.value]] : [])),
+      failed:results.some(result=>result.status==='rejected')
+    };
+  }
+
   async function writeHistory(project,depot,ticker,history,change,workspace) {
     for(let attempt=0;attempt<3;attempt++) {
       const next=change(history);
@@ -194,15 +202,38 @@
     return next ?? current;
   }
 
-  function buildPosition(stock,market,project,depot,model,purchases) {
-    const history=privateProject(project) && purchaseHistories
-      ? purchaseHistories[stock.ticker] ?? emptyHistory() : localHistory(project,stock.ticker,depot);
-    let trades=[], damaged=false;
-    try { trades = purchases.reviewTrades(history.buys,market || {rows:[]},history.ratings,chartRatingUpdates?.sentiment); }
-    catch { damaged=true; }
+  function reviewHistory(history,market) {
+    try { return {trades:history.buys.trim() ? purchases.reviewTrades(history.buys,market || {rows:[]},history.ratings,chartRatingUpdates?.sentiment) : [],damaged:false}; }
+    catch { return {trades:[],damaged:true}; }
+  }
+
+  function summarizePosition(stock,market,{trades,damaged}) {
     const ledger=model.ledger(market,trades);
     const quotes=market?.rows.map(({date,close,observedAt,retrievedAt})=>({date,value:close,spent:0,observedAt,retrievedAt})) || [];
     return {stock,market,trades,ledger,quotes,damaged,cagr:model.purchaseCagr(trades,ledger?.at(-1))};
+  }
+
+  function buildPosition(stock,market,project,depot) {
+    const history=privateProject(project) && purchaseHistories
+      ? purchaseHistories[stock.ticker] ?? emptyHistory() : localHistory(project,stock.ticker,depot);
+    return summarizePosition(stock,market,reviewHistory(history,market));
+  }
+
+  function buildOverviewPosition(stock,market,next,sources,byDepot) {
+    const trades=[];
+    let damaged=false, hasStoredShares=false, shares=0;
+    for(const {id,stock:sourceStock} of sources) {
+      const histories=byDepot?.get(id);
+      const history=histories ? histories[stock.ticker] ?? emptyHistory() : localHistory(next.project,stock.ticker,id);
+      const source=reviewHistory(history,market);
+      damaged ||= source.damaged;
+      for(const trade of source.trades) trades.push({...trade,storageId:id+':'+trade.storageId});
+      const storedShares=next.currentShares(sourceStock,id);
+      hasStoredShares ||= Number.isFinite(storedShares);
+      shares+=storedShares ?? source.trades.reduce((sum,trade)=>sum+adjustedBuy(trade).shares,0);
+    }
+    trades.sort((a,b)=>a.date.localeCompare(b.date));
+    return {...summarizePosition(stock,market,{trades,damaged}),overviewStoredShares:hasStoredShares ? shares : null};
   }
 
   const model = window.TreehousePerformanceModel;
@@ -476,7 +507,7 @@
     document.body.append($('performance-entry-dialog'));
     window.addEventListener('storage',event=>{
       if(!root.hidden && context && !privateProject(context.project) && event.key?.startsWith('purchase-history:'+context.project+':')) {
-        positions=positions.map(item=>buildPosition(item.stock,item.market,context.project,context.depot,model,purchases));
+        positions=positions.map(item=>buildPosition(item.stock,item.market,context.project,context.depot));
         paint();
       }
     });
@@ -524,6 +555,9 @@
     if (change) {
       clearScrub();
       $('performance-entry-dialog').close();
+      $('performance-buy-dialog').close();
+      focusedBuy=null;
+      availableBuys=[];
       selected='';
       $('performance-activity').open=false;
     }
@@ -532,13 +566,22 @@
     loadBenchmarks();
     purchaseSyncFailed=false;
     const generation=++request;
-    positions=next.stocks.map(stock=>buildPosition(stock,null,next.project,next.depot,model,purchases));
+    const sources=new Map();
+    for(const {id,stocks} of next.depots ?? []) for(const stock of stocks) {
+      if(!sources.has(stock.ticker)) sources.set(stock.ticker,[]);
+      sources.get(stock.ticker).push({id,stock});
+    }
+    const fromScope=(stock,market,byDepot)=>next.readOnly
+      ? buildOverviewPosition(stock,market,next,sources.get(stock.ticker) ?? [],byDepot)
+      : buildPosition(stock,market,next.project,next.depot);
+    positions=next.stocks.map(stock=>fromScope(stock,null));
     pending=true;
     paint();
     try {
       const [markets,sync,updates]=await Promise.all([
         Promise.all(next.stocks.map(stock=>marketFor(stock,model))),
-        privateProject(next.project) ? loadPurchaseHistories(next.project,next.depot).catch(()=>({failed:true})) : null,
+        next.readOnly ? fetchOverviewHistories(next.project,next.depots)
+          : privateProject(next.project) ? loadPurchaseHistories(next.project,next.depot).catch(()=>({failed:true})) : null,
         purchases.loadRatingUpdates()
       ]);
       if(generation!==request) return;
@@ -552,7 +595,7 @@
       purchaseSyncFailed=Boolean(sync?.failed);
       positions=next.stocks.map((stock,index)=>{
         const market=model.withLatestQuote(markets[index],stock,next.quoteEUR(stock),next.fxRate);
-        return buildPosition(stock,purchases.mergeMarketRatings(market,updates),next.project,next.depot,model,purchases);
+        return fromScope(stock,purchases.mergeMarketRatings(market,updates),sync?.byDepot);
       });
     } finally {
       if(generation===request) { pending=false; paint(); }
@@ -909,7 +952,7 @@
     const eurReturn=Number.isFinite(fallback?.value) && fallbackYears>0 ? (1+fallback.value/100)**fallbackYears-1 : null;
     const growth=point?.returnRate ?? eurReturn;
     const fromTrades=item.trades.length>0 && Boolean(item.market || !pending);
-    const storedShares=context.currentShares(item.stock);
+    const storedShares=context.readOnly ? item.overviewStoredShares : context.currentShares(item.stock);
     const shares=storedShares ?? (fromTrades ? item.trades.reduce((sum,trade)=>sum+adjustedBuy(trade).shares,0) : null);
     const liveEuro=context.quoteEUR(item.stock)?.value;
     const positionValue=storedShares!==null ? storedShares*(liveEuro ?? item.quotes.at(-1)?.value ?? NaN)
@@ -976,7 +1019,7 @@
   }
 
   function openEntry(item,trigger) {
-    if(!context) return;
+    if(!context || context.readOnly) return;
     entry={item,trigger,project:context.project,depot:context.depot,mode:'single',draft:null};
     const form=$('performance-entry-form');
     form.reset();
@@ -991,6 +1034,7 @@
   }
 
   async function openPurchase(next,ticker,trigger) {
+    if(next.readOnly) return;
     if(!section.hidden && context?.project===next.project && context.depot===next.depot) {
       const current=positions.find(position=>position.stock.ticker===ticker);
       if(current){openEntry(current,trigger);return;}
@@ -1124,7 +1168,7 @@
     });
     form.addEventListener('submit',async event=>{
       event.preventDefault();
-      if(save.disabled || !entry || entry.saving || entry.project!==context?.project || entry.depot!==context?.depot) return;
+      if(save.disabled || !entry || entry.saving || context?.readOnly || entry.project!==context?.project || entry.depot!==context?.depot) return;
       const editing=entry, {project,depot}=editing, ticker=editing.item.stock.ticker;
       try {
         $('performance-entry-error').hidden=true;
@@ -1169,7 +1213,7 @@
         if(privateProject(project) && purchaseHistories)
           purchaseHistories[ticker]={buys:updated.buys,ratings:updated.ratings,revision:updated.revision};
         positions=positions.map(item=>item.stock.ticker===ticker
-          ? buildPosition(item.stock,item.market,context.project,context.depot,model,purchases) : item);
+          ? buildPosition(item.stock,item.market,context.project,context.depot) : item);
         paint();
         if(entry===editing) dialog.close();
       } catch(error) {
@@ -1236,7 +1280,9 @@
     $('performance-buy-reset').hidden=!trade.manual;
     $('performance-buy-error').hidden=true;
     $('performance-buy-form').hidden=true;
-    $('performance-buy-edit').setAttribute('aria-expanded','false');
+    const edit=$('performance-buy-edit');
+    edit.hidden=context.readOnly===true;
+    edit.setAttribute('aria-expanded','false');
   }
 
   function openBuy(trade,group=[trade]) {
@@ -1252,7 +1298,7 @@
   }
 
   async function saveBuyRating(override) {
-    if(!focusedBuy || !context) return;
+    if(!focusedBuy || !context || context.readOnly) return;
     const {ticker,storageId,stockName}=focusedBuy;
     const {project,depot}=context;
     const form=$('performance-buy-form');
@@ -1274,7 +1320,7 @@
       return;
     } finally { buttons.forEach(button=>{button.disabled=false;}); }
     positions=positions.map(item=>item.stock.ticker===ticker
-      ? buildPosition(item.stock,item.market,context.project,context.depot,model,purchases) : item);
+      ? buildPosition(item.stock,item.market,context.project,context.depot) : item);
     const trades=positions.find(item=>item.stock.ticker===ticker).trades;
     availableBuys=availableBuys.map(buy=>({...trades.find(item=>item.storageId===buy.storageId),ticker,stockName}));
     const refreshed=availableBuys.find(buy=>buy.storageId===storageId && buy.date);
@@ -1290,6 +1336,7 @@
     rank.replaceChildren(new Option('Select Rating',''),...purchases.ratedKeys.map(key=>new Option(purchases.ratings[key].label,key)));
     $('performance-buy-select').addEventListener('change',event=>showBuy(availableBuys[Number(event.target.value)]));
     $('performance-buy-edit').addEventListener('click',event=>{
+      if(context?.readOnly) return;
       form.hidden=!form.hidden;
       event.currentTarget.setAttribute('aria-expanded',String(!form.hidden));
       if(!form.hidden) rank.focus();
@@ -1310,7 +1357,7 @@
       }
       const cell=el('td');
       const rating=button(purchases.ratings[trade.key].label,'performance-rating '+trade.key);
-      rating.setAttribute('aria-label','Edit rating · '+trade.stockName+' · '+dateText(trade.date));
+      rating.setAttribute('aria-label',(context.readOnly?'View purchase':'Edit rating')+' · '+trade.stockName+' · '+dateText(trade.date));
       rating.addEventListener('click',()=>openBuy(trade));
       cell.append(rating);
       if(trade.manual?.comment) cell.title=trade.manual.comment;
@@ -1431,7 +1478,7 @@
     $('performance-migration-note').hidden=pending || !privateProject(context.project) || positions.some(item=>item.trades.length);
     const historical=(current ? [current] : positions).flatMap(item=>item.trades.map(trade=>({...trade,stockName:item.stock.name,ticker:item.stock.ticker})))
       .sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
-    $('performance-add-purchase').hidden=!current;
+    $('performance-add-purchase').hidden=!current || context.readOnly===true;
     const metrics=$('performance-graph-metric');
     metrics.hidden=false;
     options(metrics,[['value','Depot Value'],['gain','Return']],current?'gain':graphMetric,
