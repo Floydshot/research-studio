@@ -23,7 +23,7 @@ body[data-studio="performance"] #summary { display: none; }
 }
 
 .performance-graph {
-  padding-inline: calc(var(--position-card-inset) + 1px);
+  padding: calc(var(--position-card-inset) + 1px);
 }
 
 .performance-graph-head {
