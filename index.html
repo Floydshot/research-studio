@@ -871,7 +871,7 @@
               </div>
               <div class="performance-plot">
                 <canvas id="performance-chart" role="img" tabindex="0" aria-label="Historical performance in euros. Use the arrow keys to browse dates."></canvas>
-                <div id="performance-scrub-marker" aria-hidden="true" hidden><time></time></div>
+                <div id="performance-scrub-marker" aria-hidden="true" hidden><time></time><span id="performance-scrub-fear" hidden></span></div>
                 <div id="performance-scrub-range" hidden>
                   <div class="performance-range-band" aria-hidden="true"></div>
                   <div class="performance-range-readout" role="group" aria-label="Selected period comparison">
@@ -899,7 +899,7 @@
               <div id="performance-layers" role="group" aria-label="Additional chart lines" hidden>
                 <button type="button" data-layer="reference" aria-pressed="false">Hist. P/E</button>
                 <button type="button" data-layer="fair" aria-pressed="false">Fair Value</button>
-                <button type="button" data-layer="fear" aria-pressed="false">Fear &amp; Greed</button>
+                <button type="button" data-layer="fear" aria-pressed="false">Fear</button>
                 <button type="button" data-layer="world" aria-pressed="false">MSCI World</button>
                 <button type="button" data-layer="sp500" aria-pressed="false">S&amp;P 500</button>
                 <button type="button" data-layer="nasdaq" aria-pressed="false">Nasdaq 100</button>

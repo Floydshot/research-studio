@@ -147,9 +147,8 @@ body[data-studio="performance"] #summary { display: none; }
   border-left: 1px solid var(--accent-copy-blue);
 }
 
-#performance-scrub-marker time {
+#performance-scrub-marker :where(time, #performance-scrub-fear) {
   position: absolute;
-  top: 0;
   left: clamp(44px, var(--scrub-x), calc(100% - 44px));
   transform: translateX(-50%);
   padding: 1px 5px;
@@ -161,6 +160,13 @@ body[data-studio="performance"] #summary { display: none; }
   font-size: 10px;
   line-height: 16px;
   white-space: nowrap;
+}
+
+#performance-scrub-marker time { top: 0; }
+
+#performance-scrub-marker #performance-scrub-fear {
+  top: calc(var(--scrub-top) + var(--scrub-height) - 4px);
+  transform: translate(-50%, -100%);
 }
 
 #performance-scrub-marker[data-hover]::before {

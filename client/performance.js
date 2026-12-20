@@ -23,9 +23,10 @@
   const layers={
     reference:{label:'Hist. P/E',axis:'reference'},
     fair:{label:'Fair Value',axis:'y'},
-    fear:{label:'Fear & Greed',axis:'fear'},
+    fear:{label:'Fear',axis:'fear'},
     ...benchmarks
   };
+  const fearThreshold = 40;
   let benchmarkSeries={}, benchmarkRequest;
   const enabledLayers=new Set();
   const mobileChart = matchMedia('(max-width: 700px)');
@@ -286,13 +287,18 @@
     node.title = point.displayDate ? 'Price as of · '+quoteDate(point) : '';
   }
 
-  function showScrubMarker({chartArea, scales:{x}}, entry, hover=false) {
+  function showScrubMarker({chartArea, scales:{x}, data}, entry, hover=false) {
     const marker = $('performance-scrub-marker');
     marker.style.setProperty('--scrub-top',chartArea.top+'px');
     marker.style.setProperty('--scrub-height',chartArea.height+'px');
     marker.style.setProperty('--scrub-x',x.getPixelForValue(entry.x)+'px');
     marker.toggleAttribute('data-hover',hover);
     showScrubDate(marker.querySelector('time'),entry.point,hover);
+    const fear = $('performance-scrub-fear');
+    const date = entry.point.displayDate ?? entry.point.date;
+    const score = data.datasets.find(dataset=>dataset.layer==='fear')?.scores.get(date);
+    fear.hidden = score===undefined || score>fearThreshold;
+    fear.textContent = fear.hidden ? '' : 'Fear · '+decimal.format(score);
     marker.hidden = false;
   }
 
@@ -565,7 +571,20 @@
     target.title=readout ? (readout.perShare ? 'Per share · ' : '')+pointDate(readout) : '';
   }
 
-  function extraLines(rows,current,portfolioTrades) {
+  function fearBars(points, market) {
+    const history = new Map((market?.rows ?? []).map(row=>[row.date,row.fear]));
+    const scores = new Map();
+    const data = points.flatMap(point=>{
+      const date = point.displayDate ?? point.date;
+      const score = history.get(date) ?? chartRatingUpdates?.sentiment?.[date]?.[0];
+      if (!Number.isFinite(score) || score<0 || score>100) return [];
+      scores.set(date,score);
+      return score<=fearThreshold ? [{x:xTime(point),y:fearThreshold-score}] : [];
+    });
+    return {data,scores};
+  }
+
+  function extraLines(rows,current,portfolioTrades,chartPoints) {
     const controls=$('performance-layers');
     controls.hidden=!rows.length;
     if(controls.hidden) return [];
@@ -576,23 +595,28 @@
       const isBenchmark=Object.hasOwn(benchmarks,key);
       control.hidden=!isBenchmark && !current;
       if (control.hidden) continue;
-      const data=isBenchmark
+      const fear=key==='fear' ? fearBars(chartPoints,current.market) : null;
+      const data=fear?.data ?? (isBenchmark
         ? current ? model.benchmarkLine(rows,range==='1d' ? [] : benchmarkSeries[key] ?? [])
           : model.benchmarkPortfolioLine(rows,portfolioTrades,benchmarkSeries[key],range,graphMetric)
         : (current.market?.rows ?? []).filter(row=>dates.has(row.date)).map(row=>({
         x:xTime(dates.get(row.date)),y:row[key] ?? null,point:dates.get(row.date),detail:row
-      }));
-      const available=isBenchmark ? data.length>=2 : data.some(row=>Number.isFinite(row.y));
+      })));
+      const available=fear ? fear.scores.size>0 : isBenchmark ? data.length>=2 : data.some(row=>Number.isFinite(row.y));
       control.disabled=!available;
       control.title=available ? (isBenchmark ? layer.label+(current ? ' · normalized to the same starting price' : ' · same recorded purchases in EUR') : layer.label)
         : 'No '+layer.label+' data for this selection.';
       const active=available && enabledLayers.has(key);
       control.setAttribute('aria-pressed',String(active));
-      if(active) series.push({
-        label:layer.label,layer:key,data,yAxisID:layer.axis ?? 'y',
-        borderColor:getComputedStyle(control).getPropertyValue('--layer-ink').trim(),
-        borderWidth:1.15,borderDash:isBenchmark ? [5,3] : [],pointRadius:data.length===1 ? 2 : 0,
-        pointHoverRadius:0,tension:0,spanGaps:false
+      if (!active) continue;
+      const ink=getComputedStyle(control).getPropertyValue('--layer-ink').trim();
+      const dataset={label:layer.label,layer:key,data,yAxisID:layer.axis ?? 'y'};
+      series.push(fear ? {
+        ...dataset,type:'bar',scores:fear.scores,base:0,order:1,clip:0,maxBarThickness:6,
+        backgroundColor:ink+'99',hoverBackgroundColor:ink+'99'
+      } : {
+        ...dataset,borderColor:ink,borderWidth:1.15,borderDash:isBenchmark ? [5,3] : [],
+        pointRadius:data.length===1 ? 2 : 0,pointHoverRadius:0,tension:0,spanGaps:false
       });
     }
     return series;
@@ -637,7 +661,8 @@
     const closing=rows.at(-1);
     showPoint(closing, closing ?? portfolioClose);
     const marketRows=rows.filter(point=>!point.displayDate);
-    const overlays=extraLines(marketRows,current,portfolioTrades);
+    const chartPoints=model.extendChartToToday(rows,range,now);
+    const overlays=extraLines(marketRows,current,portfolioTrades,chartPoints);
     if(canvas.hidden) return;
     const colors=getComputedStyle(document.documentElement);
     const theme=name=>colors.getPropertyValue(name).trim();
@@ -648,7 +673,6 @@
     const keys=Object.keys(purchases.ratings);
     const indexed=new Map(marketRows.map(point=>[point.date,point]));
     const seriesKey=current ? 'value' : graphMetric;
-    const chartPoints=model.extendChartToToday(rows,range,now);
     scrubSeries=chartPoints;
     const bounds=model.performanceBounds(range,now,chartPoints);
     const lines=chartPoints.map(point=>({x:xTime(point),y:point[seriesKey],point}));
@@ -719,7 +743,7 @@
         openBuyAt(event,instance);
       },
       scales:{
-        x:{type:'linear',min:bounds?.min ?? (lines.length>1 ? lines[0].x : undefined),max:bounds?.max ?? (lines.length>1 ? lines.at(-1).x : undefined),
+        x:{type:'linear',offset:false,min:bounds?.min ?? (lines.length>1 ? lines[0].x : undefined),max:bounds?.max ?? (lines.length>1 ? lines.at(-1).x : undefined),
           afterBuildTicks(scale) {
             if(yearTicks.length) scale.ticks=yearTicks;
             else if(bounds) {
@@ -737,7 +761,7 @@
             callback:value=>yearTicks.length ? yearLabel(value) : carry?.x===value && range!=='1d' ? compact.format(value) : dateStyle.format(value)},grid:{display:false}},
         y:{border:{display:false},ticks:{display:false,maxTicksLimit:6},grid:{drawTicks:false,color:theme('--line-soft')}},
         reference:{axis:'y',display:false,beginAtZero:true},
-        fear:{axis:'y',display:false,min:0,max:100}
+        fear:{axis:'y',display:false,min:0,max:fearThreshold*2}
       },
       plugins:{legend:{display:false},tooltip:{enabled:false}}
     }});
