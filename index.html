@@ -573,6 +573,9 @@
     #project-account-email-status:empty, #project-account-status:empty { display:none; }
     .project-account-appearance { display:flex; align-items:start; gap:14px; margin-top:14px; }
     .project-account-appearance > div { flex:1; min-width:0; }
+    .project-account-appearance:has(#project-account-font-field:not([hidden])) {
+      display:grid; grid-template-columns:repeat(3,minmax(max-content,1fr));
+    }
     #project-account-profile fieldset { margin-top:10px; }
     .account-disclosure {
       display:flex; align-items:center; gap:5px; min-height:28px; max-width:100%;
@@ -580,6 +583,7 @@
     }
     .account-disclosure[aria-expanded="true"] .project-menu-chevron { transform:rotate(180deg); }
     button.appearance-selection { padding:0; border:0; background:transparent; }
+    .theme-cycle { min-inline-size:calc(10ch + 20px); justify-content:space-between; white-space:nowrap; }
     .theme-cycle .project-menu-chevron { flex:none; transform:rotate(-90deg); }
     .plain-dropdown { position:relative; display:inline-grid; max-width:100%; }
     .plain-dropdown select {
@@ -592,6 +596,9 @@
     @media(max-width:700px) {
       .plain-dropdown select, .account-disclosure { font-size:16px; }
       .account-disclosure { min-height:36px; }
+      .project-account-appearance:has(#project-account-font-field:not([hidden])) {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+      }
     }
   </style>
   <style id="outlook-scenario-controls">
