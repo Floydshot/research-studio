@@ -369,6 +369,9 @@ try {
   const draftAccount = { username: 'Floyd-2', email: 'floyd@example.test', background: 'taupe', font: 'clove' };
   eq((await call('floyd', 'account', 'GET')).status, 401, 'account data requires a session');
   eq((await call('ts', 'account', 'GET', undefined, fHeaders)).status, 401, 'account isolation');
+  eq((await call('floyd', 'account', 'PATCH', { background: 'taupe' })).status, 401, 'theme saves require a session');
+  eq((await call('ts', 'account', 'PATCH', { background: 'taupe' }, fHeaders)).status, 401, 'theme saves are project scoped');
+  eq((await call('floyd', 'account', 'PATCH', { background: 'taupe' }, { ...fHeaders, Origin: 'https://other.example' })).status, 403, 'theme saves require same origin');
   eq((await (await call('floyd', 'account', 'GET', undefined, fHeaders)).json()).account,
     { username: 'Floyd', email: '', background: null, font: null, emailVerified: false, recoveryAvailable: false },
     'existing account defaults are migrated without reading passwords');
@@ -404,6 +407,18 @@ try {
     const invalidTheme = await call(project, 'account', 'PUT', { ...profile, background: 'invalid' }, headers);
     eq(invalidTheme.status, 400, 'unknown appearance values are rejected');
     eq(await storedBackground(), 'petrol', 'an invalid write leaves the theme intact');
+    for (const invalid of [{}, { background: 'invalid' }, { background: 'taupe', email: 'draft@example.test' }]) {
+      eq((await call(project, 'account', 'PATCH', invalid, headers)).status, 400, 'autosave accepts only a valid theme');
+    }
+    const themeOnly = await call(project, 'account', 'PATCH', { background: 'taupe' }, headers);
+    eq(themeOnly.status, 200, project + ' can autosave its theme');
+    eq(await themeOnly.json(), { background: 'taupe' }, 'only the saved theme is returned');
+    const afterTheme = await call(project, 'account', 'GET', undefined, headers);
+    eq((await afterTheme.json()).account, { ...profile, font: 'clove', background: 'taupe', emailVerified: false, recoveryAvailable: false },
+      'theme changes preserve identity and font');
+    const saveDetails = await call(project, 'account', 'PUT', profile, headers);
+    eq(saveDetails.status, 200, 'profile saves can omit a managed theme');
+    eq((await saveDetails.json()).account.background, 'taupe', 'profile save keeps the autosaved theme');
   }
   eq((await call('', 'login', 'POST', { username:'Floyd', password:'local-test-only-floyd' })).status, 401, 'old login name no longer works');
   eq((await call('ts', 'login', 'POST', { username:'Floyd-2', password:'local-test-only-floyd' })).status, 401, 'fixed route cannot grant another project');

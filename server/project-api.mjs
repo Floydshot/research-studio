@@ -442,21 +442,33 @@ async function updateAccount(request, env, session) {
   const username = cleanUsername(body.username);
   const fontProvided = Object.hasOwn(body, 'font');
   const font = fontProvided ? normalizeAccountFont(body.font) : null;
+  const backgroundProvided = Object.hasOwn(body, 'background');
   const background = normalizeAccountBackground(body.background);
   const allowedFont = fontProvided ? ['treehouse', 'clove'].includes(font) : account.project === 'floyd';
   const email = typeof body.email === 'string' ? body.email.trim() : null;
   if (!username || email === null || email.length > 254 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ||
-      !background || !allowedFont) {
+      (backgroundProvided && !background) || !allowedFont) {
     throw new ApiError(400, 'Please check your name, email and display preferences.');
   }
   if (username !== account.username || email !== account.email) {
     await confirmAccountPassword(request, env, session, body.currentPassword);
   }
-  const saved = await env.DB.prepare(`UPDATE OR IGNORE project_accounts SET username=?,email=?,background=?,font=COALESCE(?,font)
+  const saved = await env.DB.prepare(`UPDATE OR IGNORE project_accounts SET username=?,email=?,background=COALESCE(?,background),font=COALESCE(?,font)
     WHERE project=? AND password_hash IS ? AND username=? COLLATE BINARY AND email=? RETURNING project,username,email,background,font`)
     .bind(username, email, background, font, account.project, account.password_hash, account.username, account.email).first();
   if (!saved) throw new ApiError(409, 'This name is taken or the account has changed. Please reopen your account settings.');
   return json({ account: await publicAccount(env, saved) });
+}
+
+async function updateAccountTheme(request, env, { account }) {
+  const body = await readJson(request);
+  if (!plainObject(body) || Object.keys(body).length !== 1 || !['taupe', 'petrol'].includes(body.background)) {
+    throw new ApiError(400, 'Please choose a valid theme.');
+  }
+  const saved = await env.DB.prepare('UPDATE project_accounts SET background=? WHERE project=? AND password_hash IS ? RETURNING background')
+    .bind(body.background, account.project, account.password_hash).first();
+  if (!saved) throw new ApiError(409, 'The account has changed. Please reopen your account settings.');
+  return json({ background: saved.background });
 }
 
 async function deriveNewCredential(env, project, password) {
@@ -785,13 +797,16 @@ export async function handleProjectApi(request, env, context) {
     const route = /^\/api\/projects\/(floyd|ts)\/(login|session|state|logout|account|password|verify-email)$/.exec(pathname);
     if (!route || !PRIVATE_PROJECTS.has(route[1])) throw new ApiError(404, 'Project not found.');
     const [, project, action] = route;
-    const allowed = ['state', 'account'].includes(action) ? ['GET', 'PUT'] : action === 'session' ? ['GET'] : ['POST'];
+    const allowed = action === 'account' ? ['GET', 'PUT', 'PATCH'] : action === 'state' ? ['GET', 'PUT'] : action === 'session' ? ['GET'] : ['POST'];
     if (!allowed.includes(request.method)) throw new ApiError(405, 'This method is not allowed.', { Allow: allowed.join(', ') });
     if (request.method !== 'GET') assertSameOrigin(request);
     await ensureSchema(env.DB);
     if (action === 'login') return await login(request, env, project);
     const session = await requireSession(request, env, project);
-    if (action === 'account') return request.method === 'GET' ? json({ account: await publicAccount(env, session.account) }) : await updateAccount(request, env, session);
+    if (action === 'account') {
+      if (request.method === 'GET') return json({ account: await publicAccount(env, session.account) });
+      return request.method === 'PATCH' ? await updateAccountTheme(request, env, session) : await updateAccount(request, env, session);
+    }
     if (action === 'verify-email') return await requestEmailVerification(request, env, session);
     if (action === 'password') return await changeAccountPassword(request, env, session);
     if (action === 'session') {

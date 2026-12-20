@@ -2,6 +2,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const fieldError = (field, message) => window.ResearchStudioAppearance?.setFieldError?.(field, message);
+  const themeError = 'Could not save the theme. Please try again.';
   let active = null, applyAppearance;
 
   function status(message) { $('project-account-status').textContent = message; }
@@ -10,7 +11,7 @@
     const response = await fetch('/api/projects/' + context.id + '/' + route, {
       method, body: body === undefined ? undefined : JSON.stringify(body),
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-      credentials: 'same-origin', cache: 'no-store', signal: context.controller.signal
+      credentials: 'same-origin', cache: 'no-store', signal: context.controller.signal, keepalive: method === 'PATCH'
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Could not complete the account action.');
@@ -20,6 +21,41 @@
   function showTheme(background) {
     $('project-account-background').value = background;
     window.ResearchStudioAppearance.labelThemeToggle($('project-account-theme-toggle'), $('project-account-background-value'), background);
+  }
+
+  function applyTheme(background) {
+    showTheme(background);
+    applyAppearance(background, document.documentElement.dataset.font);
+  }
+
+  function toggleTheme() {
+    const context = active;
+    if (!context?.ready || context.busy) return;
+    const background = window.ResearchStudioAppearance.nextBackground($('project-account-background').value);
+    context.pendingTheme = background;
+    context.failedTheme = null;
+    status('');
+    applyTheme(background);
+    context.themeWrite ??= saveThemes(context).finally(() => { context.themeWrite = null; });
+  }
+
+  async function saveThemes(context) {
+    while (active === context && context.pendingTheme) {
+      const background = context.pendingTheme;
+      context.pendingTheme = null;
+      try {
+        const saved = await request(context, 'account', 'PATCH', { background });
+        if (saved.background !== background) throw new Error(themeError);
+        context.savedBackground = background;
+        context.account.background = background;
+      } catch {
+        if (active === context && !context.pendingTheme) {
+          context.failedTheme = background;
+          applyTheme(context.savedBackground);
+          status(themeError);
+        }
+      }
+    }
   }
 
   function disclosePassword(open = false) {
@@ -111,7 +147,8 @@
       if (active !== context) return;
       showAccount(account, context);
       context.ready = true;
-      status('');
+      if (context.failedTheme === context.savedBackground) context.failedTheme = null;
+      status(context.failedTheme ? themeError : '');
     } catch (error) {
       if (active === context) status(error.message);
     } finally {
@@ -128,6 +165,7 @@
     const passwordChange = form.id === 'project-account-password';
     const confirmation = form.id === 'project-account-confirmation';
     const values = Object.fromEntries(new FormData(form));
+    delete values.background;
     if (confirmation && !context.pendingDetails) return;
     if (!passwordChange && !confirmation && (values.username.trim() !== context.account.username ||
         values.email.trim() !== context.account.email)) {
@@ -146,6 +184,8 @@
     availability(context);
     status('');
     try {
+      await context.themeWrite;
+      if (active !== context) return;
       if (passwordChange) {
         await window.ProjectWorkspaces.flush();
         if (active !== context) return;
@@ -193,18 +233,12 @@
   function init(onAppearance) {
     applyAppearance = onAppearance;
     const dialog = $('project-account-dialog');
-    const themeToggle = $('project-account-theme-toggle');
-    themeToggle.addEventListener('click', () => {
-      if (!active?.ready || active.busy) return;
-      const background = window.ResearchStudioAppearance.nextBackground($('project-account-background').value);
-      showTheme(background);
-      applyAppearance(background, document.documentElement.dataset.font);
-    });
+    $('project-account-theme-toggle').addEventListener('click', toggleTheme);
     $('project-password-disclosure').addEventListener('click', () => disclosePassword($('project-account-password').hidden));
     $('project-account-open').addEventListener('click', () => {
       if (!active) return;
       dialog.showModal();
-      if (!active.busy) load(active);
+      if (!active.busy && !active.themeWrite) load(active);
     });
     for (const id of ['project-account-details', 'project-account-confirmation', 'project-account-password']) {
       $(id).addEventListener('submit', submit);
@@ -214,11 +248,6 @@
     $('project-account-close').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => {
       if (active) delete active.pendingDetails;
-      const {background, font} = document.documentElement.dataset;
-      if (active?.savedBackground && active.savedBackground !== background) {
-        showTheme(active.savedBackground);
-        applyAppearance(active.savedBackground, font);
-      }
       disclosePassword();
       $('project-account-confirmation').reset();
       showConfirmation(false);

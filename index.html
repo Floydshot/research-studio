@@ -585,6 +585,12 @@
     button.appearance-selection { padding:0; border:0; background:transparent; }
     .theme-cycle { min-inline-size:calc(10ch + 20px); justify-content:space-between; white-space:nowrap; }
     .theme-cycle .project-menu-chevron { flex:none; transform:rotate(-90deg); }
+    #project-account-theme-toggle {
+      display:inline-grid; grid-template-columns:max-content auto; min-inline-size:0; justify-content:start;
+    }
+    #project-account-theme-toggle::before, #project-account-background-value { grid-area:1/1; justify-self:start; }
+    #project-account-theme-toggle::before { content:"Rainforest"; visibility:hidden; }
+    #project-account-theme-toggle .project-menu-chevron { grid-area:1/2; }
     .plain-dropdown { position:relative; display:inline-grid; max-width:100%; }
     .plain-dropdown select {
       appearance:none; field-sizing:content; max-width:100%; min-height:28px; padding:0 20px 0 0;

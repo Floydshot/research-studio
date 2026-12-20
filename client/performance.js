@@ -533,7 +533,7 @@
         label:layer.label,layer:key,data,yAxisID:layer.axis ?? 'y',
         borderColor:getComputedStyle(control).getPropertyValue('--layer-ink').trim(),
         borderWidth:1.15,borderDash:isBenchmark ? [5,3] : [],pointRadius:data.length===1 ? 2 : 0,
-        pointHoverRadius:3,tension:0,spanGaps:false
+        pointHoverRadius:0,tension:0,spanGaps:false
       });
     }
     return series;
@@ -614,6 +614,8 @@
     }
     const dateStyle=range!=='1d' && rows.length>75 ? months : compact;
     const yearLabel=value=>mobile ? '’'+shortYears.format(value) : months.format(value);
+    const purchaseColor=ctx=>purchases.ratings[keys.includes(ctx.raw?.trade.key)?ctx.raw.trade.key:'missing'].color;
+    let hoverIndex=null;
     chart=new Chart(canvas,{type:'line',data:{datasets:[
       {label:graphLabel,data:lines,borderColor:accent,borderWidth:2,
         backgroundColor:ctx=>{
@@ -624,25 +626,43 @@
           gradient.addColorStop(1,accent+'02');
           return gradient;
         },
-        fill:'origin',pointRadius:lines.length===1 ? 3 : 0,pointHoverRadius:touchChart() ? 0 : 4,pointHitRadius:14},
+        fill:'origin',pointRadius:lines.length===1 ? 3 : 0,pointHoverRadius:0,pointHitRadius:14},
       {type:'scatter',label:'Purchases',data:dots,pointRadius:ctx=>3+3.5*Math.sqrt((ctx.raw?.trade.amount||0)/(maxAmount||1)),
-        pointHoverRadius:6.5,pointHitRadius:8,pointBackgroundColor:ctx=>purchases.ratings[keys.includes(ctx.raw?.trade.key)?ctx.raw.trade.key:'missing'].color,
-        pointBorderColor:theme('--chart-purchase-outline') || '#fff',pointBorderWidth:1,pointHoverBorderWidth:1,order:-1},
+        pointHoverRadius:6.5,pointHitRadius:8,pointBackgroundColor:purchaseColor,pointHoverBackgroundColor:purchaseColor,
+        pointBorderWidth:0,pointHoverBorderWidth:0,order:-1},
       ...overlays
     ]},plugins:[{
-      id:'inside-price-ticks',
-      afterDatasetsDraw:instance=>drawInsidePriceTicks(instance,tickSize,foreground,theme('--surface'))
+      id:'performance-guides',
+      afterEvent(instance,args) {
+        const {event,inChartArea}=args;
+        if(touchChart() || scrubPointers.size || event.native?.pointerType==='touch' || !['mousemove','mouseout'].includes(event.type)) return;
+        const next=inChartArea && event.type==='mousemove'
+          ? closestChartPoint(lines,instance.scales.x.getValueForPixel(event.x)) : null;
+        if(next===hoverIndex) return;
+        hoverIndex=next;
+        args.changed=true;
+        if(next!==null) {
+          pinned=null;
+          showPoint(lines[next].point,undefined,true);
+        }
+      },
+      afterDatasetsDraw(instance) {
+        drawInsidePriceTicks(instance,tickSize,foreground,theme('--surface'));
+        const point=instance.getDatasetMeta(0).data[hoverIndex];
+        if(!point || point.skip) return;
+        const {ctx}=instance;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(point.x,point.y,2.5,0,Math.PI*2);
+        ctx.fillStyle='#fff';
+        ctx.fill();
+        ctx.restore();
+      }
     }],options:{
       responsive:true,maintainAspectRatio:false,animation:false,parsing:false,
       events:touchChart() ? ['click'] : ['mousemove','mouseout','click'],
       layout:{autoPadding:false,padding:{top:tickSize+6}},
       interaction:{mode:'nearest',axis:'x',intersect:false},
-      onHover(event,items,instance){
-        if(touchChart() || scrubPointers.size || event.native?.pointerType==='touch') return;
-        pinned=null;
-        const hit=items[0];
-        if(hit) showPoint(instance.data.datasets[hit.datasetIndex].data[hit.index].point, undefined, true);
-      },
       onClick(event,_items,instance){
         openBuyAt(event,instance);
       },
@@ -657,8 +677,8 @@
             else if(carry) scale.ticks.splice(-1,1,{value:carry.x});
           },
           afterFit(scale) {
-            // Inside-aligned labels can use the full mobile plot width.
-            if(mobile) scale.paddingLeft=scale.paddingRight=0;
+            // Inside-aligned labels can use the full plot width.
+            scale.paddingLeft=scale.paddingRight=0;
           },
           ticks:{maxTicksLimit:Math.max(7,yearTicks.length),autoSkip:mobile || !yearTicks.length,align:'inner',font:{size:tickSize},
             ...(mobile ? {maxRotation:0} : {}),color:foreground,
