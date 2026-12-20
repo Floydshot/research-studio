@@ -131,10 +131,11 @@
     .header-actions .update-copy { min-width: 0; }
     .header-actions .reload { flex-shrink: 0; }
     .shopping-visual {
+      --shopping-visual-gap: clamp(14px,1.5vw,24px);
       display: flex;
       align-items: last baseline;
       justify-content: flex-end;
-      gap: clamp(14px,1.5vw,24px);
+      gap: var(--shopping-visual-gap);
       min-width: 0;
     }
     .fear-greed { --fg-inactive: #29343f; --fg-fear: #e6b4a0; --fg-extreme-fear: #e5a9b2; --fg-neutral: #d7c69e; --fg-greed: #b9d0a6; --fg-extreme-greed: #8bc8b2; min-width: 0; }
@@ -172,13 +173,10 @@
     @media(max-width:700px) {
       .page-heading { grid-template-columns: minmax(0,1fr); gap: 18px; }
       .page-title { grid-column: 1; grid-row: 1; }
-      .shopping-visual .fear-greed { align-self: flex-end; margin-block-end: 0; }
-      .fg-content { grid-template-columns: minmax(0,220px); }
+      .shopping-visual .fear-greed { flex: 0 1 220px; align-self: flex-end; margin-block-end: 0; }
+      .fg-content { grid-template-columns: minmax(0,1fr); }
       .fg-history { display: none; }
       .fg-meta { font-size: 8px; margin-top: 0; }
-    }
-    @media(max-width:500px) {
-      .fg-gauge { width: min(100%,108px); justify-self: end; }
     }
     @media(max-width:700px) {
       .topbar { display: grid; grid-template-columns: minmax(0,1fr) auto; height: auto; min-height: 64px; padding: 12px 0; gap: 12px; }
@@ -315,6 +313,9 @@
     .outlook-photo img{display:block;width:100%;height:100%;object-fit:contain;object-position:right center}
     #shopping-photo { display: block; flex: none; width: calc(var(--studio-visual-height) * 1.5); height: 100%; }
     #shopping-photo img { filter: grayscale(1); }
+    @media(max-width:700px) {
+      #shopping-photo { max-width: calc((100% - var(--shopping-visual-gap)) * .45); height: auto; aspect-ratio: 3 / 2; align-self: flex-end; }
+    }
     @media(max-width:850px){.outlook-photo{grid-column:1;grid-row:2}}
     @media(max-width:700px){.future-settings{width:100%;margin-left:0;margin-right:0}.future-horizon-controls{justify-content:flex-start}.future-input-grid{margin-left:0;margin-right:0}}
   </style>
