@@ -463,7 +463,8 @@
   }
 
   function activateChartPurchase(event,instance) {
-    if (!purchaseVolume) return openBuyAt(event,instance);
+    if (selected && openBuyAt(event,instance)) return true;
+    if (!purchaseVolume) return false;
     const pointer=event.native ? event : Chart.helpers.getRelativePosition(event,instance);
     const group=purchasePeriodAt(instance,pointer);
     const handled=Boolean(group || selectedPurchasePeriod);
@@ -736,7 +737,7 @@
       const key=control.dataset.layer, layer=layers[key];
       const isBenchmark=Object.hasOwn(benchmarks,key);
       const purchaseLayer=key==='purchases';
-      control.hidden=purchaseLayer ? Boolean(current) : !current && !isBenchmark && key!=='fear';
+      control.hidden=!current && !isBenchmark && !purchaseLayer && key!=='fear';
       if (control.hidden) continue;
       const ink=getComputedStyle(control).getPropertyValue('--layer-ink').trim();
       if (purchaseLayer) {
@@ -786,14 +787,14 @@
     return series;
   }
 
-  function drawSelectedPurchaseBars(instance) {
+  function drawSelectedPurchaseBars(instance,{index,meta}) {
     if (!selectedPurchasePeriod) return;
-    const index=instance.data.datasets.findIndex(dataset=>dataset.layer==='purchases');
-    if (index<0) return;
-    const {ctx}=instance, {data,highlightColor}=instance.data.datasets[index];
+    const {data,highlightColor,layer}=instance.data.datasets[index];
+    if (layer!=='purchases') return;
+    const {ctx}=instance;
     ctx.save();
     ctx.fillStyle=highlightColor;
-    instance.getDatasetMeta(index).data.forEach(({x,y,base,width},i)=>{
+    meta.data.forEach(({x,y,base,width},i)=>{
       if (data[i].start===selectedPurchasePeriod.start) ctx.fillRect(x-width/2,y,width,base-y);
     });
     ctx.restore();
@@ -843,7 +844,7 @@
     const min=bounds?.min ?? xTime(chartPoints[0] ?? {});
     const max=bounds?.max ?? xTime(chartPoints.at(-1) ?? {});
     const scoreForDay=sentimentScoreFor(current ? [current] : positions);
-    const volume=current || canvas.hidden ? null : model.purchaseVolumeByPeriod(history,min,max,range,scoreForDay);
+    const volume=canvas.hidden ? null : model.purchaseVolumeByPeriod(history,min,max,range,scoreForDay);
     const overlays=extraLines(marketRows,current,portfolioTrades,chartPoints,scoreForDay,volume,{min,max});
     const showPurchases=overlays.some(dataset=>dataset.layer==='purchases');
     canvas.setAttribute('aria-label',graphLabel+' in euros. Use the arrow keys to navigate by date.'+
@@ -917,8 +918,8 @@
         }
         canvas.style.cursor=next!==null && purchasePeriodAt(instance,event) ? 'pointer' : '';
       },
+      afterDatasetDraw:drawSelectedPurchaseBars,
       afterDatasetsDraw(instance) {
-        drawSelectedPurchaseBars(instance);
         drawInsidePriceTicks(instance,tickSize,foreground,theme('--surface'));
         const point=instance.getDatasetMeta(0).data[hoverIndex];
         if(!point || point.skip) return;
@@ -1010,6 +1011,7 @@
         if(event.target.closest('.position-card-footer, .position-card-disclosure')) return;
         const cardTop = mobileChart.matches ? card.getBoundingClientRect().top : null;
         selected=selected===ticker ? '' : ticker;
+        selectedPurchasePeriod=null;
         $('performance-activity').open=false;
         paint(false);
         if(cardTop!==null) {
@@ -1496,7 +1498,10 @@
       deferredPaint=Boolean(deferredPaint || rebuildCards);
       return;
     }
-    if(!positions.some(item=>item.stock.ticker===selected)) selected='';
+    if(selected && !positions.some(item=>item.stock.ticker===selected)){
+      selected='';
+      selectedPurchasePeriod=null;
+    }
     const current=positions.find(item=>item.stock.ticker===selected);
     const tracked=positions.filter(item=>item.ledger);
     const portfolioLedger=model.combinedLedger(tracked.map(item=>item.ledger));
