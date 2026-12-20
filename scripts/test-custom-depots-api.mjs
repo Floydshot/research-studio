@@ -538,5 +538,61 @@ try {
   eq((await contact(throttled, limitHeaders)).status, 429, 'contact submissions are limited per source');
   eq(Object.keys(db.sqlite.prepare('SELECT * FROM contact_mail_attempts LIMIT 1').get()).sort(),
     ['created_at','ip_hash'], 'admission tracking holds no submitted name or email');
+
+  const actualNow = Date.now;
+  let now;
+  Date.now = () => now;
+  try {
+    const tsCredentials = { username: 'TS', password: 'local-test-only-ts' };
+    for (const [signedIn, midnight] of [
+      ['2026-03-28T20:00:00Z', '2026-03-28T23:00:00Z'],
+      ['2026-03-28T23:00:01Z', '2026-03-29T22:00:00Z'],
+      ['2026-10-24T20:00:00Z', '2026-10-24T22:00:00Z'],
+      ['2026-10-24T22:00:01Z', '2026-10-25T23:00:00Z']
+    ]) {
+      now = Date.parse(signedIn);
+      const expiresAt = Date.parse(midnight);
+      const login = await call('', 'login', 'POST', tsCredentials);
+      eq(login.status, 200);
+      eq(await login.json(), { authenticated: true, project: 'ts', expiresAt, serverTime: now });
+      const setCookie = login.headers.get('set-cookie');
+      assert.doesNotMatch(setCookie, /(?:Max-Age|Expires)=/i); checks++;
+      assert.match(setCookie, /; Path=\/api\/projects\/ts; HttpOnly; Secure; SameSite=Strict$/); checks++;
+      const headers = { Cookie: cookie(login) };
+      now = expiresAt - 1;
+      const session = await call('ts', 'session', 'GET', undefined, headers);
+      eq(session.status, 200);
+      eq(await session.json(), { authenticated: true, project: 'ts', expiresAt, serverTime: now });
+      eq(session.headers.get('set-cookie'), null, 'session checks leave new cookies intact');
+      now = expiresAt;
+      eq((await call('ts', 'state', 'GET', undefined, headers)).status, 401, 'protected state expires at local midnight');
+    }
+    for (const [signedIn, effectiveExpiry] of [
+      ['2026-12-20T09:00:00Z', '2026-12-20T21:00:00Z'],
+      ['2026-12-20T18:00:00Z', '2026-12-20T23:00:00Z']
+    ]) {
+      now = Date.parse(signedIn);
+      const legacy = await call('floyd', 'login', 'POST', { username:'Floyd-2', password:'a-different-long-test-passphrase' });
+      eq(legacy.status, 200);
+      db.sqlite.prepare("UPDATE project_sessions SET expires_at=? WHERE rowid=(SELECT max(rowid) FROM project_sessions WHERE project='floyd')")
+        .run(now + 12 * 60 * 60_000);
+      const expiresAt = Date.parse(effectiveExpiry), headers = { Cookie: cookie(legacy) };
+      now = expiresAt - 1;
+      const session = await call('floyd', 'session', 'GET', undefined, headers);
+      eq(session.status, 200);
+      eq(await session.json(), { authenticated: true, project: 'floyd', expiresAt, serverTime: now });
+      eq(cookie(session), cookie(legacy), 'reissue the existing token as a browser-session cookie');
+      assert.doesNotMatch(session.headers.get('set-cookie'), /(?:Max-Age|Expires)=/i); checks++;
+      now = expiresAt;
+      eq((await call('floyd', 'session', 'GET', undefined, headers)).status, 401, 'legacy expiry is capped at midnight without extension');
+    }
+    const login = await call('ts', 'login', 'POST', tsCredentials);
+    const headers = { Cookie: cookie(login) };
+    eq((await call('ts', 'session')).status, 401, 'protected state requires a cookie in a new browser session');
+    const logout = await call('ts', 'logout', 'POST', {}, headers);
+    eq(logout.status, 200);
+    assert.match(logout.headers.get('set-cookie'), /^__Secure-research-ts=; Path=\/api\/projects\/ts; Max-Age=0;/); checks++;
+    eq((await call('ts', 'session', 'GET', undefined, headers)).status, 401, 'explicit sign-out still revokes the token');
+  } finally { Date.now = actualNow; }
   console.log('PASS', checks, 'custom-depot schema, persistence, backwards compatibility, CAS, input budgets and project isolation checks');
 } finally { db.close(); }

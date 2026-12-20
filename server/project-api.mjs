@@ -23,7 +23,11 @@ import { readResendKey } from './stock-request-mail.mjs';
 const ENCODER = new TextEncoder();
 const MAX_BODY_BYTES = 65536;
 const MAX_SETTINGS_BODY_BYTES = 524288;
-const SESSION_MS = 12 * 60 * 60 * 1000;
+const LEGACY_SESSION_MS = 12 * 60 * 60 * 1000;
+const BERLIN_CLOCK = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+});
 const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
 const RECOVERY_MS = 30 * 60 * 1000;
@@ -287,7 +291,21 @@ async function ensureProfileMembershipMigration(db, project) {
 }
 
 function cookieName(project) { return '__Secure-research-' + project; }
-function sessionCookie(project, token, maxAge) { return cookieName(project) + '=' + token + '; Path=/api/projects/' + project + '; Max-Age=' + maxAge + '; HttpOnly; Secure; SameSite=Strict'; }
+function sessionCookie(project, token) {
+  const expiry = token ? '' : '; Max-Age=0';
+  return cookieName(project) + '=' + token + '; Path=/api/projects/' + project + expiry + '; HttpOnly; Secure; SameSite=Strict';
+}
+function berlinClockParts(timestamp) {
+  return Object.fromEntries(BERLIN_CLOCK.formatToParts(timestamp)
+    .filter(part => part.type !== 'literal').map(part => [part.type, Number(part.value)]));
+}
+function nextBerlinMidnight(now) {
+  const { year, month, day } = berlinClockParts(now);
+  const utcMidnight = Date.UTC(year, month - 1, day + 1);
+  // Berlin's offset at 00:00 UTC is still the offset at the preceding local midnight.
+  const { hour, minute } = berlinClockParts(utcMidnight);
+  return utcMidnight - (hour * 60 + minute) * 60_000;
+}
 function readCookie(request, project) {
   const prefix = cookieName(project) + '=';
   const values = (request.headers.get('Cookie') || '').split(';').map(part => part.trim()).filter(part => part.startsWith(prefix)).map(part => part.slice(prefix.length));
@@ -308,7 +326,13 @@ async function requireSession(request, env, project) {
     await env.DB.prepare('DELETE FROM project_sessions WHERE session_hash=?').bind(sessionHash).run();
     throw new ApiError(401, 'Please sign in again.');
   }
-  return { sessionHash, expiresAt: session.expires_at, account, encoded };
+  // Old rows only stored the twelve-hour expiry. Subtracting that duration
+  // recovers their issue time and also leaves midnight-aligned rows unchanged.
+  const midnight = nextBerlinMidnight(session.expires_at - LEGACY_SESSION_MS);
+  const expiresAt = Math.min(session.expires_at, midnight);
+  const serverTime = Date.now();
+  if (expiresAt <= serverTime) throw new ApiError(401, 'Please sign in.');
+  return { sessionHash, expiresAt, serverTime, legacy: session.expires_at !== midnight, account, encoded };
 }
 
 async function privateFingerprint(env, scope, value) {
@@ -392,7 +416,7 @@ async function login(request, env, requestedProject = null) {
   const encoded = account ? await accountCredential(env, account) : 'pbkdf2-sha256$100000$' + '00'.repeat(16) + '$' + '00'.repeat(32);
   const valid = await verifyViaDurableObject(env, bucket, body.password, encoded);
   if (!valid || !account || (requestedProject && requestedProject !== project)) throw new ApiError(401, 'Name or password is incorrect');
-  const token = bytesToHex(crypto.getRandomValues(new Uint8Array(32))), expiresAt = now + SESSION_MS;
+  const token = bytesToHex(crypto.getRandomValues(new Uint8Array(32))), expiresAt = nextBerlinMidnight(Date.now());
   const oldToken = readCookie(request, project);
   const statements = [
     env.DB.prepare('DELETE FROM project_login_attempts WHERE project=? AND ip_hash=?').bind(bucket, ipHash),
@@ -402,7 +426,7 @@ async function login(request, env, requestedProject = null) {
   ];
   if (oldToken) statements.push(env.DB.prepare('DELETE FROM project_sessions WHERE session_hash=? AND project=?').bind(await digest(oldToken), project));
   await env.DB.batch(statements);
-  return json({ authenticated: true, project, expiresAt }, 200, { 'Set-Cookie': sessionCookie(project, token, SESSION_MS / 1000) });
+  return json({ authenticated: true, project, expiresAt, serverTime: Date.now() }, 200, { 'Set-Cookie': sessionCookie(project, token) });
 }
 
 async function confirmAccountPassword(request, env, session, password) {
@@ -454,7 +478,7 @@ async function changeAccountPassword(request, env, session) {
     .bind(encoded, project, password_hash).first();
   if (!saved) throw new ApiError(409, 'Passwort inzwischen geändert. Please sign in again.');
   // The changed credential version invalidates all existing sessions on their next request.
-  return json({ authenticated: false, project }, 200, { 'Set-Cookie': sessionCookie(project, '', 0) });
+  return json({ authenticated: false, project }, 200, { 'Set-Cookie': sessionCookie(project, '') });
 }
 
 function deliverRecoveryMail(env, from, to, subject, text, idempotencyKey) {
@@ -548,7 +572,7 @@ async function completeRecovery(request, env, context, action, body) {
   })().catch(() => { console.warn('Account recovery notification unavailable'); });
   if (context?.waitUntil) context.waitUntil(notice);
   else await notice;
-  return json({ reset: true }, 200, { 'Set-Cookie': sessionCookie(account.project, '', 0) });
+  return json({ reset: true }, 200, { 'Set-Cookie': sessionCookie(account.project, '') });
 }
 
 async function stateResponse(env, project) {
@@ -770,10 +794,14 @@ export async function handleProjectApi(request, env, context) {
     if (action === 'account') return request.method === 'GET' ? json({ account: await publicAccount(env, session.account) }) : await updateAccount(request, env, session);
     if (action === 'verify-email') return await requestEmailVerification(request, env, session);
     if (action === 'password') return await changeAccountPassword(request, env, session);
-    if (action === 'session') return json({ authenticated: true, project, expiresAt: session.expiresAt });
+    if (action === 'session') {
+      const headers = session.legacy ? { 'Set-Cookie': sessionCookie(project, readCookie(request, project)) } : undefined;
+      const { expiresAt, serverTime } = session;
+      return json({ authenticated: true, project, expiresAt, serverTime }, 200, headers);
+    }
     if (action === 'logout') {
       await env.DB.prepare('DELETE FROM project_sessions WHERE session_hash=? AND project=?').bind(session.sessionHash, project).run();
-      return json({ authenticated: false, project }, 200, { 'Set-Cookie': sessionCookie(project, '', 0) });
+      return json({ authenticated: false, project }, 200, { 'Set-Cookie': sessionCookie(project, '') });
     }
     await ensureProfileMembershipMigration(env.DB, project);
     if (request.method === 'GET') return await stateResponse(env, project);

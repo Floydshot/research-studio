@@ -2,12 +2,15 @@
   'use strict';
 
   const PROJECTS = new Set(['open', 'floyd', 'ts']);
+  const lastMemberKey = 'treehouse-last-member-project';
+  const sessionEnded = 'Your session has ended. Please sign in again.';
   const $ = id => document.getElementById(id);
   const fieldError = (id, message) => window.ResearchStudioAppearance?.setFieldError?.($(id), message);
   let config = null, project = 'open', unlocked = true, revision = null;
   let phase = 'idle', epoch = 0, selection = 0, controller = null;
   let timer = null, pending = null, writing = null, savedJson = null;
   let dialogProject = null, submitting = false, initialized = false, loggingOut = false;
+  let sessionDeadline = null, expiryTimer = null, sessionCheck = null;
   const loginRequired = new Set();
 
   function workspaceError(code) {
@@ -20,6 +23,25 @@
   function clearTimer() { if (timer !== null) clearTimeout(timer); timer = null; }
   function discardQueue() { clearTimer(); pending = null; savedJson = null; }
   function abortRead() { if (controller) controller.abort(); controller = null; }
+  function clearSessionExpiry() {
+    clearTimeout(expiryTimer);
+    expiryTimer = sessionDeadline = null;
+  }
+  function deadlineFor(session, id) {
+    if (session?.authenticated !== true || session.project !== id || !Number.isSafeInteger(session.expiresAt)) {
+      throw workspaceError('session');
+    }
+    const now = Number.isFinite(session.serverTime) ? session.serverTime : Date.now();
+    return performance.now() + Math.max(0,session.expiresAt-now);
+  }
+  function scheduleSessionExpiry(deadline) {
+    clearSessionExpiry();
+    sessionDeadline = deadline;
+    const token = epoch, id = project;
+    expiryTimer = setTimeout(() => {
+      if (isCurrent(token,id) && isPrivate(id) && unlocked) lockPrivate(sessionEnded).catch(() => {});
+    },Math.max(0,deadline-performance.now()));
+  }
   function clearPassword() {
     const input = $('project-login-password');
     if (input) input.value = '';
@@ -84,12 +106,12 @@
   async function lockPrivate(message) {
     if (!isPrivate()) return;
     const id = project;
-    ++epoch; ++selection; abortRead(); discardQueue(); revision = null; unlocked = false;
+    ++epoch; ++selection; abortRead(); discardQueue(); clearSessionExpiry(); revision = null; unlocked = false;
     setPhase('locked');
     await config.onLock(id);
     if (project === id && !unlocked) showLogin(id, message || 'Please sign in again.');
   }
-  async function activatePrivate(id, token, signal) {
+  async function activatePrivate(id, token, signal, deadline = sessionDeadline) {
     const response = await request(id, 'state', { signal });
     if (!isCurrent(token, id)) return false;
     if (response.status === 401) { await lockPrivate('Please sign in again.'); return false; }
@@ -97,13 +119,17 @@
     const data = await json(response);
     if (!isCurrent(token, id)) return false;
     if (!validState(data, id)) throw workspaceError('response');
+    if (performance.now() >= deadline) { await lockPrivate(sessionEnded); return false; }
     const settings = copySettings(data.settings);
     revision = data.revision; savedJson = JSON.stringify(settings);
     unlocked = true;
     try { await config.onActivate(id, settings); }
     catch (error) { if (isCurrent(token, id)) { unlocked = false; await config.onLock(id); } throw error; }
     if (!isCurrent(token, id)) return false;
+    if (performance.now() >= deadline) { await lockPrivate(sessionEnded); return false; }
     unlocked = true; hideLogin(); setPhase('saved');
+    scheduleSessionExpiry(deadline);
+    try { sessionStorage.setItem(lastMemberKey,id); } catch { /* Session checks do not depend on storage. */ }
     return true;
   }
   function showLogin(id, message = '') {
@@ -126,7 +152,7 @@
     }
     if (ticket !== selection) return false;
     const token = ++epoch;
-    abortRead(); discardQueue(); hideLogin();
+    abortRead(); discardQueue(); clearSessionExpiry(); hideLogin();
     project = id; unlocked = id === 'open'; revision = null;
     setPhase(id === 'open' ? 'idle' : 'loading');
     await config.onLock(id);
@@ -145,8 +171,7 @@
       if (!response.ok) throw workspaceError('session');
       const session = await json(response);
       if (!isCurrent(token, id)) return false;
-      if (session.authenticated !== true || session.project !== id) throw workspaceError('session');
-      return await activatePrivate(id, token, controller.signal);
+      return await activatePrivate(id, token, controller.signal, deadlineFor(session,id));
     } catch (error) {
       if (isCurrent(token, id) && error.name !== 'AbortError') {
         setPhase('locked'); showLogin(id, 'Could not connect. Please try again.');
@@ -180,8 +205,7 @@
       }
       const session = await json(response);
       if (!isCurrent(token, id)) return;
-      if (session.authenticated !== true || session.project !== id) throw workspaceError('response');
-      if (await activatePrivate(id, token, controller.signal)) loginRequired.delete(id);
+      if (await activatePrivate(id, token, controller.signal, deadlineFor(session,id))) loginRequired.delete(id);
     } catch (error) {
       if (isCurrent(token, id) && error.name !== 'AbortError') {
         setPhase('locked'); setLoginError('Could not sign in. Please try again.');
@@ -216,7 +240,7 @@
         try {
           const response = await request(job.id, 'state', { method: 'PUT', headers: { 'If-Match': String(revision) }, body: JSON.stringify({ settings: JSON.parse(job.serialized) }) });
           if (!isCurrent(job.token, job.id)) return;
-          if (response.status === 401) { await lockPrivate('Sitzung abgelaufen. Please sign in again.'); throw workspaceError('unauthorized'); }
+          if (response.status === 401) { await lockPrivate(sessionEnded); throw workspaceError('unauthorized'); }
           if (response.status === 409) { pending = pending || job; setPhase('conflict'); throw workspaceError('conflict'); }
           if (!response.ok) throw workspaceError('save');
           const data = await json(response);
@@ -273,12 +297,13 @@
     let token = epoch;
     try {
       try { await flush(); } catch (_) { /* Logout still revokes the sessions when a save failed. */ }
-      token = ++epoch; ++selection; abortRead(); discardQueue(); unlocked = false; revision = null;
+      token = ++epoch; ++selection; abortRead(); discardQueue(); clearSessionExpiry(); unlocked = false; revision = null;
       hideLogin(); setPhase('loading'); await config.onLock(id);
       if (!isCurrent(token, id)) return;
       const results = await Promise.allSettled(['floyd', 'ts'].map(target => request(target, 'logout', { method: 'POST', body: '{}' })));
       if (!isCurrent(token, id)) return;
       if (results.some(result => result.status !== 'fulfilled' || (!result.value.ok && result.value.status !== 401))) throw workspaceError('logout');
+      try { sessionStorage.removeItem(lastMemberKey); } catch { /* Logout is enforced by the server. */ }
       loggingOut = false;
       location.assign('./');
     } catch (_) {
@@ -286,6 +311,21 @@
     } finally {
       loggingOut = false; updateIdentity();
     }
+  }
+  async function checkVisibleSession() {
+    if (!isPrivate() || !unlocked || document.visibilityState === 'hidden') return;
+    if (performance.now() >= sessionDeadline) { await lockPrivate(sessionEnded); return; }
+    if (sessionCheck) return;
+    const token = epoch, id = project;
+    const check = sessionCheck = request(id,'session',{signal:AbortSignal.timeout?.(4000)});
+    try {
+      const response = await check;
+      if (!isCurrent(token,id) || !unlocked) return;
+      if (response.status === 401) { await lockPrivate(sessionEnded); return; }
+      if (!response.ok) return;
+      const session = await json(response);
+      if (isCurrent(token,id) && unlocked) scheduleSessionExpiry(deadlineFor(session,id));
+    } finally { if (sessionCheck === check) sessionCheck = null; }
   }
   function cancelLogin() { hideLogin(); select('open').catch(() => {}); }
   async function init(options) {
@@ -302,6 +342,8 @@
     $('project-logout').addEventListener('click', () => logout().catch(() => {}));
     $('project-sync-reload').addEventListener('click', () => reloadState().catch(() => {}));
     $('project-sync-retry').addEventListener('click', () => flush().catch(() => {}));
+    document.addEventListener('visibilitychange', () => checkVisibleSession().catch(() => {}));
+    window.addEventListener('pageshow', event => { if (event.persisted) checkVisibleSession().catch(() => {}); });
     window.addEventListener('beforeunload', event => { if (isPrivate() && unlocked && (pending || writing || phase === 'conflict' || phase === 'unsaved')) { event.preventDefault(); event.returnValue = ''; } });
     project = 'open'; unlocked = true; revision = null; setPhase('idle');
     if (isPrivate(config.initialProject)) await select(config.initialProject);

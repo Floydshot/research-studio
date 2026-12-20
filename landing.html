@@ -198,6 +198,8 @@
     const contactSubmit = contactForm.querySelector('[type="submit"]');
     const showFieldHint = (field, message) => window.ResearchStudioAppearance.setFieldError(field, message);
     const tooManyAttempts = 'Too many attempts. Please try again later.';
+    const memberProjects = ['floyd','ts'];
+    const lastMemberKey = 'treehouse-last-member-project';
     let loginAttempt, contactAttempt, contactRequestId;
 
     function showLoginPanel(contact) {
@@ -227,7 +229,39 @@
       showLoginPanel(false);
     }
 
-    play.addEventListener('click', openLogin);
+    function openMemberProject(project) {
+      try { sessionStorage.setItem(lastMemberKey,project); } catch { /* The session remains valid without a navigation hint. */ }
+      if (loginDialog.open) loginDialog.close();
+      location.assign('./index.html?project=' + project);
+    }
+
+    async function authenticatedMember(project) {
+      try {
+        const response = await fetch('/api/projects/' + project + '/session', {
+          credentials:'same-origin', cache:'no-store', signal:AbortSignal.timeout?.(4000)
+        });
+        if (!response.ok) return null;
+        const session = await response.json();
+        const now = Number.isFinite(session.serverTime) ? session.serverTime : Date.now();
+        return session.authenticated === true && session.project === project && session.expiresAt > now ? project : null;
+      } catch { return null; }
+    }
+
+    async function openMembers() {
+      if (play.disabled || loginDialog.open) return;
+      play.disabled = true;
+      play.setAttribute('aria-busy','true');
+      let preferred;
+      try { preferred = sessionStorage.getItem(lastMemberKey); } catch { /* No navigation hint available. */ }
+      const projects = memberProjects.includes(preferred) ? [preferred] : memberProjects;
+      const active = (await Promise.all(projects.map(authenticatedMember))).find(Boolean);
+      play.disabled = false;
+      play.removeAttribute('aria-busy');
+      if (active) openMemberProject(active);
+      else openLogin();
+    }
+
+    play.addEventListener('click', openMembers);
     loginClose.addEventListener('click', () => loginDialog.close());
     loginDialog.addEventListener('cancel', event => {
       if (!contactResult.hidden) event.preventDefault();
@@ -328,8 +362,8 @@
           throw new Error(message[response.status] || unavailable);
         }
         const result = await response.json().catch(() => ({}));
-        if (result.authenticated !== true || !['floyd','ts'].includes(result.project)) throw new Error(unavailable);
-        location.assign('./index.html?project=' + result.project);
+        if (result.authenticated !== true || !memberProjects.includes(result.project)) throw new Error(unavailable);
+        openMemberProject(result.project);
       } catch (error) {
         if (error.name !== 'AbortError') {
           loginError.textContent = error instanceof TypeError ? unavailable : error.message;

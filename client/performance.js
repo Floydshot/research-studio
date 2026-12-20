@@ -35,6 +35,7 @@
   const compact = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
   const intraday = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Berlin'});
   const months = new Intl.DateTimeFormat('en-GB',{month:'short',year:'2-digit',timeZone:'UTC'});
+  const shortYears = new Intl.DateTimeFormat('en-GB',{year:'2-digit',timeZone:'UTC'});
   const money = value => Number.isFinite(value) ? amount.format(Math.abs(value)<.5 ? 0 : value) : '—';
   const signedMoney = value => Number.isFinite(value) ? signedAmount.format(Math.abs(value)<.5 ? 0 : value) : '—';
   const dateText = day => calendar.format(new Date(day+'T00:00:00Z'));
@@ -584,7 +585,8 @@
     const theme=name=>colors.getPropertyValue(name).trim();
     const accent=theme('--accent-copy-blue');
     const foreground=theme('--text');
-    const tickSize=mobileChart.matches ? 10 : 12;
+    const mobile=mobileChart.matches;
+    const tickSize=mobile ? 10 : 12;
     const keys=Object.keys(purchases.ratings);
     const indexed=new Map(marketRows.map(point=>[point.date,point]));
     const seriesKey=current ? 'value' : graphMetric;
@@ -611,6 +613,7 @@
       }
     }
     const dateStyle=range!=='1d' && rows.length>75 ? months : compact;
+    const yearLabel=value=>mobile ? '’'+shortYears.format(value) : months.format(value);
     chart=new Chart(canvas,{type:'line',data:{datasets:[
       {label:graphLabel,data:lines,borderColor:accent,borderWidth:2,
         backgroundColor:ctx=>{
@@ -653,8 +656,13 @@
             } else if(lines.length<=2) scale.ticks=lines.map(point=>({value:point.x}));
             else if(carry) scale.ticks.splice(-1,1,{value:carry.x});
           },
-          ticks:{maxTicksLimit:Math.max(7,yearTicks.length),autoSkip:!yearTicks.length,align:'inner',font:{size:tickSize},
-            color:foreground,callback:value=>yearTicks.length ? months.format(value) : carry?.x===value && range!=='1d' ? compact.format(value) : dateStyle.format(value)},grid:{display:false}},
+          afterFit(scale) {
+            // Inside-aligned labels can use the full mobile plot width.
+            if(mobile) scale.paddingLeft=scale.paddingRight=0;
+          },
+          ticks:{maxTicksLimit:Math.max(7,yearTicks.length),autoSkip:mobile || !yearTicks.length,align:'inner',font:{size:tickSize},
+            ...(mobile ? {maxRotation:0} : {}),color:foreground,
+            callback:value=>yearTicks.length ? yearLabel(value) : carry?.x===value && range!=='1d' ? compact.format(value) : dateStyle.format(value)},grid:{display:false}},
         y:{border:{display:false},ticks:{display:false,maxTicksLimit:6},grid:{drawTicks:false,color:theme('--line-soft')}},
         reference:{axis:'y',display:false,beginAtZero:true},
         fear:{axis:'y',display:false,min:0,max:100}
