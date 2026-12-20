@@ -896,20 +896,21 @@
               </div>
               <p id="performance-sync-status" role="status" hidden>Purchase history could not be fully synced.</p>
               <p id="performance-migration-note" role="status" hidden>If you entered purchases on another device, open Performance there to sync them.</p>
-              <div class="performance-volume-date-row"><span id="performance-purchase-volume-date" hidden></span></div>
               <div class="performance-layer-row">
                 <section id="performance-purchase-volume" aria-label="Purchase volume by sentiment" hidden>
                   <div id="performance-purchase-volume-legend"></div>
                   <p id="performance-purchase-volume-coverage" hidden></p>
                 </section>
                 <div id="performance-layers" role="group" aria-label="Chart layers" hidden>
-                  <button type="button" data-layer="reference" aria-pressed="false">Hist. P/E</button>
-                  <button type="button" data-layer="fair" aria-pressed="false">Fair Value</button>
-                  <button type="button" data-layer="world" aria-pressed="false">MSCI World</button>
-                  <button type="button" data-layer="sp500" aria-pressed="false">S&amp;P 500</button>
-                  <button type="button" data-layer="nasdaq" aria-pressed="false">Nasdaq 100</button>
-                  <button type="button" data-layer="fear" aria-pressed="false">Fear</button>
-                  <button type="button" data-layer="purchases" aria-pressed="false" aria-controls="performance-chart performance-purchase-volume">Purchases</button>
+                  <div class="performance-layer-buttons">
+                    <button type="button" data-layer="reference" aria-pressed="false">Hist. P/E</button>
+                    <button type="button" data-layer="fair" aria-pressed="false">Fair Value</button>
+                    <button type="button" data-layer="world" aria-pressed="false">MSCI World</button>
+                    <button type="button" data-layer="sp500" aria-pressed="false">S&amp;P 500</button>
+                    <button type="button" data-layer="nasdaq" aria-pressed="false">Nasdaq 100</button>
+                    <button type="button" data-layer="fear" aria-pressed="false">Fear</button>
+                    <button type="button" data-layer="purchases" aria-pressed="false" aria-controls="performance-chart performance-purchase-volume">Purchases</button>
+                  </div>
                 </div>
               </div>
             </section>

@@ -271,31 +271,13 @@ body[data-studio="performance"] #summary { display: none; }
   font-variant-numeric: tabular-nums;
 }
 
-.performance-volume-date-row {
-  position: relative;
-}
-.performance-volume-date-row:has(> :not([hidden])) {
-  min-height: 18px;
-}
-
-#performance-purchase-volume-date {
-  position: absolute;
-  left: clamp(min(88px, 50%), var(--period-center), max(calc(100% - 88px), 50%));
-  translate: -50%;
-  width: max-content;
-  max-width: 100%;
-  color: var(--text);
-  font-size: 10px;
-  text-align: center;
-}
-
 #performance-purchase-volume-legend {
   display: flex;
   gap: 12px;
   color: var(--muted);
 }
 
-#performance-purchase-volume-coverage { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
+#performance-purchase-volume-coverage { min-height: 1.5em; margin: 4px 0 0; color: var(--muted); font-size: 10px; }
 
 #performance-purchase-volume [data-sentiment="0-10"] { --volume-ink: #f3bece; }
 #performance-purchase-volume [data-sentiment="10-20"] { --volume-ink: #df9fb8; }
@@ -314,11 +296,8 @@ body[data-studio="performance"] #summary { display: none; }
 
 #performance-layers {
   --performance-layer-height: 28.5px;
-  display: flex;
   flex: 1;
-  justify-content: flex-start;
-  justify-content: safe center;
-  gap: 7px;
+  direction: rtl;
   min-width: 0;
   block-size: var(--performance-layer-height);
   overflow: auto hidden;
@@ -326,20 +305,20 @@ body[data-studio="performance"] #summary { display: none; }
   overscroll-behavior-x: contain;
 }
 
-@media (min-width: 701px) {
-  #performance-purchase-volume:not([hidden]) + #performance-layers {
-    flex: 0 1 auto;
-    margin-inline-start: auto;
-  }
+.performance-layer-buttons {
+  display: flex;
+  direction: ltr;
+  gap: 7px;
+  inline-size: max-content;
+  margin-left: auto;
 }
 
 @media (max-width: 700px) {
-  #performance-purchase-volume,
-  .performance-volume-date-row { display: none; }
+  #performance-purchase-volume { display: none; }
 }
 
 #performance-layers[hidden] {
-  display: flex !important;
+  display: block !important;
   visibility: hidden;
 }
 
