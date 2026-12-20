@@ -401,7 +401,7 @@
   :is(.stock-card,.future-card) .metric-cell .metric-label{overflow:hidden;text-overflow:ellipsis}
   .future-card-status{display:flex;align-items:flex-end;gap:8px;min-height:28px;margin-bottom:6px}
   .future-card-status .future-card-warning{flex:1;min-width:0;max-height:28px;margin:0;overflow:auto;overflow-wrap:anywhere}
-  .future-card.excluded > :not(.position-card-footer),
+  .future-card.excluded .position-card-summary > :not(.position-card-footer),
   .future-card.excluded :is(.future-card-status, .position-card-footer-row > :not(.position-card-toggle)){opacity:.58;filter:grayscale(1)}
   @media(max-width:700px){:is(.stock-card,.future-card) .metric-cell{--metric-value-row:27px}}
 </style>
@@ -1693,7 +1693,7 @@
         suggestion:displayTrigger(stock)
       });
     }
-    function positionCardFooter(card, stock, caption, content, status) {
+    function positionCardFooter(card, summary, stock, caption, content, status) {
       const footer = el('div', 'position-card-footer');
       const row = el('div', 'position-card-footer-row');
       const toggle = el('button', 'position-card-toggle');
@@ -1727,8 +1727,9 @@
       }
       panel.append(actions);
       if (status) footer.append(status);
-      footer.append(row, panel);
-      return footer;
+      footer.append(row);
+      summary.append(footer);
+      card.append(panel);
     }
     function shoppingIndicatorCopy(stock, recommendation, evidence) {
       const copy=el('div','shopping-indicator-copy'), trigger=displayTrigger(stock);
@@ -1838,7 +1839,7 @@
         grid.style.removeProperty('--position-card-metric-scale');
         const range = document.createRange();
         let scale = 1;
-        for (const value of grid.querySelectorAll('.position-card-layout:not(.editing) > .metrics .metric-value, .overview-depot-metrics dd')) {
+        for (const value of grid.querySelectorAll('.position-card-layout:not(.editing) .position-card-summary > .metrics .metric-value, .overview-depot-metrics dd')) {
           if (!value.clientWidth) continue;
           range.selectNodeContents(value);
           const textWidth = range.getBoundingClientRect().width;
@@ -1877,10 +1878,13 @@
       for (const [ticker, card] of current) if (!visible.has(ticker)) card.remove();
       const cards = rows.map(row => {
         const card = current.get(tickerFor(row)) ?? el('article');
-        const heading = card.firstElementChild;
+        const summary = card.firstElementChild ?? el('div', 'position-card-summary');
+        if (!card.firstElementChild) card.append(summary);
+        const heading = summary.firstElementChild;
         // Keep the mounted heading and its image while the card metrics change.
-        if (heading) while (card.lastElementChild !== heading) card.lastElementChild.remove();
-        update(card,row,heading);
+        if (heading) while (summary.lastElementChild !== heading) summary.lastElementChild.remove();
+        while (card.lastElementChild !== summary) card.lastElementChild.remove();
+        update(card,summary,row,heading);
         return card;
       });
       orderPositionCards(container,cards);
@@ -1905,7 +1909,7 @@
     function renderCards() {
       const container = $('cards');
       syncShoppingSort();
-      renderPositionCards(container,shoppingCardStocks(),stock=>stock.ticker,(card,stock,heading) => {
+      renderPositionCards(container,shoppingCardStocks(),stock=>stock.ticker,(card,summary,stock,heading) => {
         const etf = isETF(stock), recommendation=shoppingRecommendation(stock);
         const ratingTone = ['buy', 'watch'].includes(recommendation.key) ? recommendation.color : '';
         card.className = 'stock-card position-card-layout' + (etf ? ' fund-card' : '') + (state.selected === stock.ticker ? ' selected' : '');
@@ -1913,7 +1917,7 @@
         const head=heading ?? el('div','shopping-card-head');
         // A sort can move an off-screen logo into view immediately.
         const stockHead=stockCardHead(stock,'h3',head.firstElementChild,true);
-        if (!heading) {head.append(stockHead);card.append(head);}
+        if (!heading) {head.append(stockHead);summary.append(head);}
         const names=stockHead.querySelector('.stock-names');
         let quote=names.querySelector('.shopping-card-quote');
         if (!quote) {
@@ -1957,8 +1961,8 @@
           valuation.append(el('span', '', companion[0] + ' ' + companion[1]));
           evidence = [...items, companion].map(([label, , field]) => shoppingMetricEvidence(stock,label,field));
         }
-        card.append(metrics);
-        card.append(positionCardFooter(card,stock,valuation,shoppingIndicatorCopy(stock,recommendation,evidence)));
+        summary.append(metrics);
+        positionCardFooter(card,summary,stock,valuation,shoppingIndicatorCopy(stock,recommendation,evidence));
       });
       $('empty').hidden = !!state.visible.length;
     }
@@ -3358,7 +3362,7 @@ const PortfolioInput = (() => {
       return stat;
     }
     const shareUnits=new Intl.NumberFormat('en-GB',{maximumFractionDigits:1});
-    function futureCard(card, row, settings, weightTotal, heading) {
+    function futureCard(card, summary, row, settings, weightTotal, heading) {
       const projectId=window.ProjectWorkspaces?.id,portfolioId=state.portfolio,isCurrent=()=>state.projectReady&&state.view==='future'&&!state.overview&&state.portfolio===portfolioId&&window.ProjectWorkspaces?.id===projectId&&futureStudio.settings[portfolioId]===settings;
       const stock = row.stock;
       card.className = 'future-card position-card-layout' + (row.included ? '' : ' excluded') + (row.included && row.problem ? ' problem' : '');
@@ -3372,7 +3376,7 @@ const PortfolioInput = (() => {
       if (!heading) {
         const newHeading = el('div','future-card-heading');
         newHeading.append(head);
-        card.append(newHeading);
+        summary.append(newHeading);
       }
       const rate = el('div','future-card-rate future-card-forecast'), basis = el('div','future-card-return');
       const growthRate = futureNumber(row.totalReturnPct);
@@ -3428,7 +3432,7 @@ const PortfolioInput = (() => {
         position,ytdStat,
         futureCardStat('Allocation',allocation,'future-card-allocation','Effective position weight in the current scenario.')
       );
-      card.append(display);
+      summary.append(display);
       if (futureUsesDividends()) {
         const dividendLabel = stock.asset_type === 'etf' ? 'Gross distribution yield' : 'Gross dividend yield';
         const dividendHint = row.annualDividend !== null ? 'Distributions per share by ex-dividend date over the past 12 months ÷ current price. ' + euroAmount(row.annualDividend,stock.currency,stock.as_of?.slice(0,10)) + ' per share (EUR equivalent). ' + (row.growth?.source_url || '') : provenance(stock,row.yieldField);
@@ -3437,7 +3441,7 @@ const PortfolioInput = (() => {
       }
       const status = el('div','future-card-status');
       if(row.problem&&(row.included||row.quantity>0)){const warning=el('p','future-card-warning',row.problem);warning.title=row.problem;status.append(warning);}
-      card.append(positionCardFooter(card,stock,rate,null,status));
+      positionCardFooter(card,summary,stock,rate,null,status);
       return card;
     }
     function futureChartGeometry(settings) {
@@ -3713,7 +3717,7 @@ const PortfolioInput = (() => {
         window.ResearchStudioAppearance.setFieldError(field);
         delete field.dataset.outlookIssue;
       }
-      renderPositionCards(cards,rows,row=>row.stock.ticker,(card,row,heading)=>futureCard(card,row,settings,total,heading));
+      renderPositionCards(cards,rows,row=>row.stock.ticker,(card,summary,row,heading)=>futureCard(card,summary,row,settings,total,heading));
       $('future-no-cards').hidden=!!rows.length;$('future-no-cards').textContent=basePortfolio()?.custom?'Add shares using search or “Depot input”.':'No positions match the current filter.';
       const inputsShowErrors = syncFutureInputErrors(inputIssues);
       const error = $('future-error');

@@ -737,7 +737,7 @@
     return {item,point,fallback,growth,shares,fromTrades:storedShares===null && fromTrades,positionValue,cagr,latest};
   }
 
-  function positionCard(card,{item,point,fallback,growth,shares,fromTrades,positionValue,cagr,latest},heading) {
+  function positionCard(card,summary,{item,point,fallback,growth,shares,fromTrades,positionValue,cagr,latest},heading) {
     const {ticker,name}=item.stock;
     card.className='stock-card performance-card position-card-layout';
     card.dataset.ticker=ticker;
@@ -754,9 +754,9 @@
     else {
       const newHeading=el('div','performance-card-head');
       newHeading.append(focusButton,holdings);
-      card.append(newHeading);
+      summary.append(newHeading);
       card.addEventListener('click',event=>{
-        if(event.target.closest('.position-card-footer')) return;
+        if(event.target.closest('.position-card-footer, .position-card-disclosure')) return;
         const cardTop = mobileChart.matches ? card.getBoundingClientRect().top : null;
         selected=selected===ticker ? '' : ticker;
         $('performance-activity').open=false;
@@ -790,7 +790,8 @@
       ? perfect+' of '+item.trades.length+' recorded purchases rated Perfect'
       : 'No purchases recorded';
     strike.append('Strike Rate ',el('strong',null,item.trades.length ? share.format(perfect/item.trades.length) : '—'));
-    card.append(stats,context.cardFooter(card,item.stock,strike));
+    summary.append(stats);
+    context.cardFooter(card,summary,item.stock,strike);
   }
 
   function openEntry(item,trigger) {

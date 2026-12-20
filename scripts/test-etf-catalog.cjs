@@ -46,7 +46,9 @@ const context = vm.createContext({
   renderPositionCards:(container, rows, key, update)=>{
     const mounted=new Map(container.children.map(card=>[card.dataset.ticker,card]));
     container.replaceChildren(...rows.map(row=>{
-      const card=mounted.get(key(row))??new Node();card.replaceChildren();update(card,row);return card;
+      const card=mounted.get(key(row))??new Node();
+      const summary=new Node('div','position-card-summary');
+      card.replaceChildren(summary);update(card,summary,row);return card;
     }));
   },
   shoppingIndicatorCopy:(_stock,_recommendation,evidence)=>{const copy=new Node('div','shopping-indicator-copy');copy.evidence=evidence;return copy;},
@@ -86,6 +88,8 @@ equal(findClass(card,'stock-title').textContent,qdve.name,'ETF card uses its act
 equal(findClass(card,'stock-category').textContent,'Technology','ETF card translates the recorded category for display');
 ok(!findClass(card,'shopping-recommendation'),'An ETF without an assessment has no recommendation badge');
 equal(findClass(card,'position-card-disclosure').hidden,true,'Stock actions start collapsed');
+equal(card.children.map(node=>node.className),['position-card-summary','position-card-disclosure'],'Disclosure starts below the shared summary');
+ok(findClass(card.children[0],'position-card-toggle'),'The chevron stays in the summary when details open');
 findClass(card,'position-card-toggle').listeners.click();
 equal(findClass(card,'position-card-disclosure').hidden,false,'Disclosure opens from the shared toggle');
 equal(findClass(card,'position-card-actions').children.map(button=>button.textContent),['Add Shares','Delete Stonk'],'Actions are in their shared order');

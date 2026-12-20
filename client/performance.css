@@ -524,15 +524,19 @@ button.performance-rating { border: 0; cursor: pointer; }
 #app { --position-card-height: 184px; --position-card-inset: 15px; }
 
 .cards > .position-card-layout:not(.editing) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(min-content, 1fr) auto;
-  gap: 0;
+  display: block;
   padding: var(--position-card-inset);
   min-height: var(--position-card-height);
 }
 
-.cards > .position-card-layout:not(.editing) > .metrics {
+.position-card-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(min-content, 1fr) auto;
+  min-height: calc(var(--position-card-height) - 2 * var(--position-card-inset) - 2px);
+}
+
+.position-card-summary > .metrics {
   align-self: center;
   margin: 0;
   padding-block: 7px;
@@ -540,7 +544,7 @@ button.performance-rating { border: 0; cursor: pointer; }
 
 .position-card-layout:not(.editing) .stock-title { font-size: 13px; }
 .position-card-layout:not(.editing) .metric-label { font-size: 10px; }
-.position-card-layout:not(.editing) > .metrics .metric-cell {
+.position-card-summary > .metrics .metric-cell {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 15px 24px auto;
 }
@@ -556,10 +560,10 @@ button.performance-rating { border: 0; cursor: pointer; }
   --shopping-sector-row: 14px;
 }
 
-.position-card-layout > :is(.shopping-card-head, .future-card-heading, .performance-card-head) {
+.position-card-summary > :is(.shopping-card-head, .future-card-heading, .performance-card-head) {
   align-self: start;
 }
-.position-card-layout > :is(.future-card-heading, .performance-card-head) .stock-head {
+.position-card-summary > :is(.future-card-heading, .performance-card-head) .stock-head {
   min-height: 0;
 }
 .shopping-card-head {
@@ -630,7 +634,7 @@ button.performance-rating { border: 0; cursor: pointer; }
 .position-card-disclosure {
   display: grid;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: calc(var(--position-card-inset) + 1px);
   padding-top: 8px;
   border-top: 1px solid var(--line-soft);
 }
@@ -727,19 +731,19 @@ button.performance-rating { border: 0; cursor: pointer; }
 [data-theme="light"] #performance-entry-error { color: #a42e40; }
 #performance-entry-form .performance-buy-actions { justify-content: flex-end; }
 
-.future-card > .future-card-display.has-dividend-yield {
+.future-card-display.has-dividend-yield {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 @container (max-width: 280px) {
-  .future-card > .future-card-display.has-dividend-yield {
+  .future-card-display.has-dividend-yield {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px 5px;
   }
   .future-card-display.has-dividend-yield > .future-card-position {
     grid-column: auto;
   }
-  .future-card > .future-card-display.has-dividend-yield > .metric-cell:nth-child(2n) > :is(.metric-label, .metric-value) {
+  .future-card-display.has-dividend-yield > .metric-cell:nth-child(2n) > :is(.metric-label, .metric-value) {
     border-right: 0;
   }
 }
@@ -771,7 +775,7 @@ button.performance-rating { border: 0; cursor: pointer; }
     justify-self: start;
     row-gap: 0;
   }
-  .cards > .position-card-layout:not(.editing) > .metrics {
+  .position-card-summary > .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 5px;
     padding-block: 5px;
@@ -779,7 +783,7 @@ button.performance-rating { border: 0; cursor: pointer; }
   .overview-depot { min-height: 136px; }
   .overview-depot-heading { margin-bottom: 9px; }
   .overview-depot-metrics { margin-bottom: 10px; }
-  .position-card-layout:not(.editing) > .metrics .metric-cell {
+  .position-card-summary > .metrics .metric-cell {
     grid-template-rows: 14px 21px auto;
   }
   .position-card-layout .future-card-position {
