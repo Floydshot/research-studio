@@ -645,18 +645,15 @@ button.performance-rating { border: 0; cursor: pointer; }
   gap: 8px;
   margin-top: calc(var(--position-card-inset) + 1px);
   padding-top: 8px;
-  border-top: 1px solid var(--line-soft);
 }
 .position-card-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, max-content));
-  justify-content: end;
+  display: flex;
+  justify-content: flex-end;
   gap: 6px;
 }
 .position-card-actions > button {
-  min-width: 0;
   min-height: 32px;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 .position-card-actions .position-card-delete { color: var(--form-validation-color, #ffabb2); }
 .performance-card-head {
@@ -805,6 +802,15 @@ button.performance-rating { border: 0; cursor: pointer; }
     border-right: 0;
   }
   .position-card-layout:not(.editing) .stock-title { font-size: 12px; }
+  .position-card-actions {
+    container-type: inline-size;
+    gap: 4px;
+  }
+  .position-card-actions > button {
+    padding-inline: 3px;
+    /* Reserve space for both labels, their padding and borders, and the gap. */
+    font-size: min(10px, calc((100cqi - 22px) / 13.5));
+  }
 }
 
 @media (max-width: 700px), (hover: none) {
