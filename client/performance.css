@@ -163,6 +163,15 @@ body[data-studio="performance"] #summary { display: none; }
   white-space: nowrap;
 }
 
+#performance-scrub-marker[data-hover]::before {
+  border-left: 1px dashed rgb(255 255 255 / 62%);
+}
+
+#performance-scrub-marker[data-hover] time {
+  top: calc(var(--scrub-top) + 4px);
+  border-color: var(--line);
+}
+
 .performance-range-band {
   position: absolute;
   top: var(--scrub-top);

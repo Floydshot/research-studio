@@ -21,9 +21,9 @@
     nasdaq:{label:'Nasdaq 100',ticker:'SXRV.DE',source:'https://www.ishares.com/de/privatanleger/de/produkte/253741/ishares-nasdaq-100-ucits-etf-sxrv'}
   };
   const layers={
-    reference:{label:'Hist. P/E',axis:'reference',format:multiple},
-    fair:{label:'Fair Value',axis:'y',format:execution.format},
-    fear:{label:'Fear & Greed',axis:'fear',format:value=>decimal.format(value)+' / 100'},
+    reference:{label:'Hist. P/E',axis:'reference'},
+    fair:{label:'Fair Value',axis:'y'},
+    fear:{label:'Fear & Greed',axis:'fear'},
     ...benchmarks
   };
   let benchmarkSeries={}, benchmarkRequest;
@@ -268,10 +268,20 @@
     return left > 0 && x - points[left - 1].x <= points[left].x - x ? left - 1 : left;
   }
 
-  function showScrubDate(node, point) {
+  function showScrubDate(node, point, dateOnly=false) {
     node.dateTime = point.displayDate ?? point.date;
-    node.textContent = pointDate(point);
+    node.textContent = dateOnly ? dateText(node.dateTime) : pointDate(point);
     node.title = point.displayDate ? 'Price as of · '+quoteDate(point) : '';
+  }
+
+  function showScrubMarker({chartArea, scales:{x}}, entry, hover=false) {
+    const marker = $('performance-scrub-marker');
+    marker.style.setProperty('--scrub-top',chartArea.top+'px');
+    marker.style.setProperty('--scrub-height',chartArea.height+'px');
+    marker.style.setProperty('--scrub-x',x.getPixelForValue(entry.x)+'px');
+    marker.toggleAttribute('data-hover',hover);
+    showScrubDate(marker.querySelector('time'),entry.point,hover);
+    marker.hidden = false;
   }
 
   function showScrubNumber(node, value, format) {
@@ -295,16 +305,15 @@
     const marker = $('performance-scrub-marker');
     const selection = $('performance-scrub-range');
     const comparing = last !== undefined;
-    const overlay = comparing ? selection : marker;
-    overlay.style.setProperty('--scrub-top',chartArea.top+'px');
-    overlay.style.setProperty('--scrub-height',chartArea.height+'px');
     let description;
     if (comparing) {
+      selection.style.setProperty('--scrub-top',chartArea.top+'px');
+      selection.style.setProperty('--scrub-height',chartArea.height+'px');
       const end = points[last].point;
       const change = model.comparePerformanceRange(scrubSeries, first, last, Boolean(selected));
       const valueText = selected ? execution.format : money;
-      overlay.style.setProperty('--scrub-start-x',scale.getPixelForValue(points[first].x)+'px');
-      overlay.style.setProperty('--scrub-end-x',scale.getPixelForValue(points[last].x)+'px');
+      selection.style.setProperty('--scrub-start-x',scale.getPixelForValue(points[first].x)+'px');
+      selection.style.setProperty('--scrub-end-x',scale.getPixelForValue(points[last].x)+'px');
       showScrubDate($('performance-range-start-date'),start);
       showScrubDate($('performance-range-end-date'),end);
       $('performance-range-start-value').textContent = Number.isFinite(start.value) ? valueText(start.value) : '—';
@@ -313,8 +322,7 @@
       showScrubNumber($('performance-range-percent'),change?.returnRate,percent.format);
       description = end;
     } else {
-      overlay.style.setProperty('--scrub-x',scale.getPixelForValue(points[first].x)+'px');
-      showScrubDate(marker.querySelector('time'),start);
+      showScrubMarker(chart,points[first]);
       description = start;
     }
     showPoint(description, description, true);
@@ -426,7 +434,9 @@
       if(touchChart() && !event.target.closest('button,a,input,select,textarea')) event.preventDefault();
     });
     canvas.addEventListener('pointerleave',()=>{
-      if (!scrubPointers.size) showPoint(pinned ?? chart?.data.datasets[0]?.data.at(-1)?.point, undefined, Boolean(pinned));
+      if (scrubPointers.size) return;
+      $('performance-scrub-marker').hidden = true;
+      showPoint(pinned ?? chart?.data.datasets[0]?.data.at(-1)?.point, undefined, Boolean(pinned));
     });
     canvas.addEventListener('keydown',event=>{
       const points=chart?.data.datasets[0]?.data;
@@ -566,7 +576,6 @@
     hideScrub();
     const canvas=$('performance-chart');
     const graphLabel=current ? 'Share Price' : graphMetric==='value' ? 'Depot Value' : 'Return';
-    const portfolioLabel={floyd:'Floyd',ts:'TS'}[context.project] ?? 'Depot';
     canvas.setAttribute('aria-label',graphLabel+' in euros. Use the arrow keys to navigate by date.');
     canvas.hidden=rows.length===0 || !window.Chart;
     $('performance-chart-empty').hidden=rows.length>0 && Boolean(window.Chart);
@@ -641,8 +650,12 @@
         if(next===hoverIndex) return;
         hoverIndex=next;
         args.changed=true;
-        if(next!==null) {
+        if(next===null) {
+          $('performance-scrub-marker').hidden = true;
+          showPoint(pinned ?? lines.at(-1).point,undefined,Boolean(pinned));
+        } else {
           pinned=null;
+          showScrubMarker(instance,lines[next],true);
           showPoint(lines[next].point,undefined,true);
         }
       },
@@ -687,29 +700,7 @@
         reference:{axis:'y',display:false,beginAtZero:true},
         fear:{axis:'y',display:false,min:0,max:100}
       },
-      plugins:{legend:{display:false},tooltip:{enabled:!touchChart(),displayColors:false,mode:'nearest',axis:'x',intersect:false,
-        filter:item=>Boolean(current) || item.datasetIndex===0,
-        callbacks:{
-          title:items=>items[0] ? (items[0].raw.trade ? dateText(items[0].raw.trade.date) : pointDate(items[0].raw.point)) : '',
-          label:item=>{
-            const {raw,dataset}=item;
-            if(raw.trade) return 'Purchase '+execution.format(raw.trade.amount)+' · '+purchases.ratings[raw.trade.key].label;
-            if(!current) {
-              const format=(label,rate)=>`${label} · ${Number.isFinite(rate) ? growthPercent.format(rate) : '—'}`;
-              return [format(portfolioLabel,raw.point.returnRate),...overlays.map(overlay=>{
-                const mark=overlay.data.findLast(point=>point.x<=raw.x && raw.x-point.x<=7*86400000);
-                return format(overlay.label,mark?.rate);
-              })];
-            }
-            if(!dataset.layer) {
-              const quote=raw.point.displayDate || (current && raw.point.refreshMark) ? ' · Price as of '+quoteDate(raw.point) : '';
-              const retrieval=range==='1d' && raw.point.retrievedAt ? ' · Refresh '+intraday.format(raw.point.retrievedAt) : '';
-              return money(raw.y)+quote+retrieval;
-            }
-            if(Object.hasOwn(benchmarks,dataset.layer)) return dataset.label+' · '+percent.format(raw.rate);
-            return dataset.label+' · '+(dataset.layer==='fear' ? sentiment(raw.detail) : layers[dataset.layer].format(raw.y));
-          }
-        }}}
+      plugins:{legend:{display:false},tooltip:{enabled:false}}
     }});
   }
 
