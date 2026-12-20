@@ -275,55 +275,11 @@ body[data-studio="performance"] #summary { display: none; }
 .performance-volume-readout > span { color: var(--muted); }
 #performance-purchase-volume-amount { white-space: nowrap; }
 
-#performance-purchase-volume-track {
-  position: relative;
-  height: 132px;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.performance-volume-bucket {
-  position: absolute;
-  inset-block: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 2px;
-  padding: 0;
-  border: 0;
-  border-radius: 4px 4px 0 0;
-  color: var(--text);
-  background: transparent;
-  container-type: inline-size;
-}
-.performance-volume-bucket[data-active] {
-  background: color-mix(in srgb, var(--text) 7%, transparent);
-}
-.performance-volume-bucket[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--text) 13%, transparent);
-}
-
-.performance-volume-stack {
-  display: flex;
-  flex-direction: column-reverse;
-  flex-shrink: 0;
-  width: min(78%, 64px);
-  height: calc((100% - 19px) * var(--volume-ratio));
-  min-height: 2px;
-  overflow: hidden;
-  border-radius: 3px 3px 0 0;
-  background: color-mix(in srgb, var(--text) 12%, transparent);
-}
-
-.performance-volume-percent { font-size: 10px; white-space: nowrap; }
-@container (max-width: 31px) {
-  .performance-volume-percent { display: none; }
-}
-
 .performance-volume-date-row {
   position: relative;
+}
+.performance-volume-date-row:has(> :not([hidden])) {
   min-height: 18px;
-  margin-top: 4px;
 }
 
 #performance-purchase-volume-date {
@@ -354,7 +310,6 @@ body[data-studio="performance"] #summary { display: none; }
 #performance-purchase-volume [data-sentiment="30-40"] { --volume-ink: #a785b7; }
 #performance-purchase-volume [data-sentiment="above-40"] { --volume-ink: #9dc2b8; }
 
-.performance-volume-stack > span { background: var(--volume-ink); }
 #performance-purchase-volume-legend > span { display: inline-flex; align-items: center; gap: 5px; }
 #performance-purchase-volume-legend > span::before {
   content: "";
@@ -397,12 +352,14 @@ body[data-studio="performance"] #summary { display: none; }
 }
 #performance-layers [data-layer="fair"] { --layer-ink: #92dec3; }
 #performance-layers [data-layer="fear"] { --layer-ink: #efb4e1; }
+#performance-layers [data-layer="purchases"] { --layer-ink: #8ce2bf; }
 #performance-layers [data-layer="world"] { --layer-ink: #9bd9f4; }
 #performance-layers [data-layer="sp500"] { --layer-ink: #f4da91; }
 #performance-layers [data-layer="nasdaq"] { --layer-ink: #c69bf5; }
 [data-theme="light"] #performance-layers [data-layer="reference"] { --layer-ink: #5655a2; }
 [data-theme="light"] #performance-layers [data-layer="fair"] { --layer-ink: #196b57; }
 [data-theme="light"] #performance-layers [data-layer="fear"] { --layer-ink: #873773; }
+[data-theme="light"] #performance-layers [data-layer="purchases"] { --layer-ink: #146d51; }
 [data-theme="light"] #performance-layers [data-layer="world"] { --layer-ink: #146f93; }
 [data-theme="light"] #performance-layers [data-layer="sp500"] { --layer-ink: #896418; }
 [data-theme="light"] #performance-layers [data-layer="nasdaq"] { --layer-ink: #6f38a5; }

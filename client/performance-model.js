@@ -269,7 +269,7 @@
   function purchaseVolumeByPeriod(trades, minTime, maxTime, period, scoreForDay) {
     const emptyVolume = () => ({total:0,count:0,classifiedTotal:0,
       breakdown:Object.fromEntries(purchaseSentimentBands.map(({key})=>[key,0]))});
-    const result = {...emptyVolume(),groups:[]};
+    const result = {...emptyVolume(),groups:[],days:[]};
     if (!Number.isFinite(minTime) || !Number.isFinite(maxTime) || maxTime<minTime) return result;
     const end = iso(maxTime);
     const requestedStart = period==='ytd' ? end.slice(0,4)+'-01-01' : periodStart(end,period);
@@ -281,6 +281,7 @@
     let months = weekly ? 0 : monthBuckets[period] ?? 0;
     if (period==='max' && duration>6*365.25*dayMs) months = 12;
     const groups = new Map();
+    const days = new Map();
     for (const trade of trades) {
       if (!Number.isFinite(trade?.amount) || trade.amount<=0) continue;
       const time = stamp(trade.date);
@@ -299,6 +300,8 @@
       finish = Math.min(finish,last);
       if (!groups.has(start)) groups.set(start,{start:iso(start),end:iso(finish),...emptyVolume()});
       const group = groups.get(start), score = purchaseFearScore(trade.date,scoreForDay);
+      if (!days.has(trade.date)) days.set(trade.date,{date:trade.date,total:0,start:group.start,end:group.end});
+      days.get(trade.date).total += trade.amount;
       // 10, 20 and 30 start a new band. Exactly 40 remains in the 30–40 band.
       const band = score===undefined ? null : purchaseSentimentBands[score>40 ? 4 : Math.min(3,Math.floor(score/10))].key;
       for (const volume of [group,result]) {
@@ -311,6 +314,7 @@
       }
     }
     result.groups = [...groups.values()].sort((a,b)=>a.start.localeCompare(b.start));
+    result.days = [...days.values()].sort((a,b)=>a.date.localeCompare(b.date));
     return result;
   }
 

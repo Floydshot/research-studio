@@ -87,6 +87,14 @@ assert.deepEqual(ytdBuys.groups.map(({start,end,total})=>[start,end,total]),[
   ['2026-01-01','2026-01-31',220],['2026-02-01','2026-02-28',80],
   ['2026-04-01','2026-04-30',50],['2026-10-01','2026-10-31',100],['2026-12-01','2026-12-20',55]
 ],'months are chronological and use the exact visible end date');
+assert.deepEqual(ytdBuys.days,[
+  {date:'2026-01-05',total:150,start:'2026-01-01',end:'2026-01-31'},
+  {date:'2026-01-11',total:70,start:'2026-01-01',end:'2026-01-31'},
+  {date:'2026-02-02',total:80,start:'2026-02-01',end:'2026-02-28'},
+  {date:'2026-04-04',total:50,start:'2026-04-01',end:'2026-04-30'},
+  {date:'2026-10-25',total:100,start:'2026-10-01',end:'2026-10-31'},
+  {date:'2026-12-20',total:55,start:'2026-12-01',end:'2026-12-20'}
+],'daily markers sum same-day purchases and retain their containing period, including days without a Fear reading');
 const weeklyBuys=aggregateBuys([['2026-11-19',99],['2026-11-22',42],['2026-11-23',18],['2026-12-20',40]],
   '2026-11-18','2026-12-20','1m',{'2026-11-22':0});
 assert.deepEqual(weeklyBuys.groups.map(({start,end,total})=>[start,end,total]),[
@@ -121,7 +129,7 @@ const onePurchaseWeek=aggregateBuys([['2026-12-14',20],['2026-12-20',30]],
 assert.equal(onePurchaseWeek.groups.length,1);
 assert.equal(onePurchaseWeek.total,50,'the entire visible date counts even when the last quote is intraday');
 assert.deepEqual(aggregateBuys([], '2026-12-21','2026-12-20','max'),
-  {total:0,count:0,classifiedTotal:0,groups:[],breakdown:fearBands});
+  {total:0,count:0,classifiedTotal:0,groups:[],days:[],breakdown:fearBands});
 
 const other=[{date:'2024-08-01',value:10,spent:7}];
 assert.deepEqual(model.combinedLedger([ledger,other]).at(-1),{date:'2024-08-01',value:335,spent:269});
