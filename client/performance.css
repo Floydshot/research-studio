@@ -63,12 +63,30 @@ body[data-studio="performance"] #summary { display: none; }
 }
 
 #performance-portfolio-value {
+  display: flex;
+  align-items: center;
+  min-height: 1.1em;
   font-size: clamp(28px, 3.8vw, 44px);
   line-height: 1.1;
   white-space: nowrap;
 }
 
-#performance-total-value { font-weight: 600; color: #fff; }
+#performance-total-value {
+  display: flex;
+  align-items: center;
+  gap: .22em;
+  min-width: 0;
+  font-weight: 600;
+  color: #fff;
+}
+
+#performance-stock-logo {
+  flex: none;
+  width: min(31px, 1.1em);
+  height: min(31px, 1.1em);
+}
+#performance-stock-logo .stock-symbol { width: 100%; height: 100%; }
+#performance-value-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 .performance-figures {
   display: flex;
@@ -804,8 +822,6 @@ button.performance-rating { border: 0; cursor: pointer; }
   }
   .performance-score-grid { grid-template-columns: minmax(0,1fr); }
   #performance-portfolio-value {
-    display: flex;
-    align-items: center;
     min-height: 32px;
     font-size: clamp(20px, 6.2vw, 28px);
   }

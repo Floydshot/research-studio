@@ -858,7 +858,7 @@
                 <div class="performance-readout">
                   <div id="performance-portfolio-value">
                     <span id="performance-value-label" class="sr-only">Depot value</span>
-                    <strong id="performance-total-value">—</strong>
+                    <strong id="performance-total-value"><span id="performance-stock-logo" aria-hidden="true" hidden></span><span id="performance-value-text">—</span></strong>
                   </div>
                   <div class="performance-figures">
                     <strong id="performance-amount" tabindex="-1">—</strong>
@@ -2127,7 +2127,7 @@
         window.ProjectWorkspaces?.id===project&&futureStudio.settings[depot]===settings;
       return {
         project,depot,stocks:stocks ?? futureScenarioStocks(settings,depot),cardHead:(stock,head)=>stockCardHead(stock,'span',head),
-        logo:(stock,previous)=>companyLogo(stock.ticker,'stock-symbol',previous),renderCards:renderPositionCards,cardFooter:positionCardFooter,
+        logo:(stock,previous)=>companyLogo(stock.ticker,'stock-symbol',previous,true),renderCards:renderPositionCards,cardFooter:positionCardFooter,
         currentShares:stock=>futureNumber(settings.shares?.[stock.ticker]),
         holding(stock) {
           const row=futureStockAssumptions(stock,settings,depot);

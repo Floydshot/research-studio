@@ -209,7 +209,7 @@
   let range = 'max', cardRange = 'max', cardSort = 'positionValue', pinned = null;
   let graphMetric = 'gain';
   let focusedBuy = null, availableBuys = [], entry = null;
-  let selectedReadout = null, selectedLatest = null;
+  let selectedReadout = null;
   const selectedWindow = new Map();
   let purchaseHistories = null, purchaseSyncFailed = false;
   const scrubPointers = new Map();
@@ -222,7 +222,7 @@
     purchaseHistories=null;
     purchaseSyncFailed=false;
     selected='';
-    selectedReadout=selectedLatest=null;
+    selectedReadout=null;
     selectedWindow.clear();
     range=cardRange='max';
     graphMetric='gain';
@@ -239,7 +239,9 @@
     $('performance-benchmarks').hidden=true;
     $('performance-buy-dialog').close();
     $('performance-entry-dialog').close();
-    $('performance-total-value').textContent='—';
+    showReadoutIdentity(null);
+    $('performance-stock-logo').replaceChildren();
+    $('performance-value-text').textContent='—';
     $('performance-total-value').removeAttribute('title');
     $('performance-amount').textContent='—';
     $('performance-percent').textContent='';
@@ -553,6 +555,17 @@
     }
   }
 
+  function showReadoutIdentity(stock) {
+    const logoSlot=$('performance-stock-logo');
+    logoSlot.hidden=!stock;
+    $('performance-value-label').hidden=Boolean(stock);
+    if (!stock) return;
+    const previous=logoSlot.firstElementChild, logo=context.logo(stock,previous);
+    if (logo!==previous) logoSlot.replaceChildren(logo);
+    $('performance-value-text').textContent=stock.name;
+    $('performance-total-value').title=stock.name;
+  }
+
   function showPoint(point, portfolioPoint=point, inspecting=false) {
     const target=$('performance-amount');
     let readout=point;
@@ -562,12 +575,10 @@
     const gain=readout?.gain;
     target.textContent=money(gain);
     target.dataset.sign=gain<0 ? 'negative' : gain>0 ? 'positive' : '';
-    const valuePoint=selected ? readout ?? selectedLatest : portfolioPoint;
-    const displayLabel=selected ? (valuePoint?.perShare ? 'Share price' : 'Position value') : 'Depot value';
-    const value=$('performance-total-value');
-    $('performance-value-label').textContent=displayLabel;
-    value.textContent=money(valuePoint?.value);
-    value.title=valuePoint ? `${displayLabel} · ${quoteDate(valuePoint)}` : '';
+    if (!selected) {
+      $('performance-value-text').textContent=money(portfolioPoint?.value);
+      $('performance-total-value').title=portfolioPoint ? 'Depot value · '+quoteDate(portfolioPoint) : '';
+    }
     const rate=readout?.returnRate;
     $('performance-percent').textContent=rate==null ? '' : growthPercent.format(rate);
     $('performance-percent').dataset.sign=rate<0 ? 'negative' : rate>0 ? 'positive' : '';
@@ -677,6 +688,7 @@
       : selected ? 'Price history is unavailable for this period.'
       : 'The depot chart needs recorded purchases and price history.';
     const closing=rows.at(-1);
+    showReadoutIdentity(current?.stock);
     showPoint(closing, closing ?? portfolioClose);
     const marketRows=rows.filter(point=>!point.displayDate);
     const chartPoints=model.extendChartToToday(rows,range,now);
@@ -1344,8 +1356,6 @@
       : model.performanceWindow(current.ledger,range,false,now)) : [];
     selectedWindow.clear();
     for(const row of stockWindow) selectedWindow.set(row.date,row);
-    const latestQuote=current?.quotes.at(-1);
-    selectedLatest=current?.ledger?.at(-1) ?? (latestQuote ? {...latestQuote,perShare:true} : null);
     selectedReadout=stockWindow.at(-1) ?? (current && closing ? {...closing,perShare:true} : null);
     const portfolioTrades=current ? [] : tracked.flatMap(item=>item.trades).sort((a,b)=>a.date.localeCompare(b.date));
     draw(chartRows,current?historical:[],current,portfolioClose,now,portfolioTrades);
