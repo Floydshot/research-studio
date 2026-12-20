@@ -199,6 +199,24 @@ body[data-studio="performance"] #summary { display: none; }
   line-height: 1.25;
 }
 
+@media (min-width: 701px) {
+  #performance-scrub-range[data-desktop-drag] .performance-range-readout {
+    --scrub-plot-width: calc(var(--scrub-plot-right) - var(--scrub-plot-left));
+    --scrub-readout-width: clamp(
+      min(320px, var(--scrub-plot-width)),
+      calc(var(--scrub-end-x) - var(--scrub-start-x)),
+      var(--scrub-plot-width)
+    );
+    left: clamp(
+      var(--scrub-plot-left),
+      calc((var(--scrub-start-x) + var(--scrub-end-x) - var(--scrub-readout-width)) / 2),
+      calc(var(--scrub-plot-right) - var(--scrub-readout-width))
+    );
+    right: auto;
+    width: var(--scrub-readout-width);
+  }
+}
+
 .performance-range-readout > div {
   display: grid;
   gap: 2px;

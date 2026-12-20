@@ -342,6 +342,11 @@
       const right = scale.getPixelForValue(points[Math.max(first,last)].x);
       selection.style.setProperty('--scrub-start-x',left+'px');
       selection.style.setProperty('--scrub-end-x',right+'px');
+      selection.toggleAttribute('data-desktop-drag',directional);
+      if (directional) {
+        selection.style.setProperty('--scrub-plot-left',chartArea.left+'px');
+        selection.style.setProperty('--scrub-plot-right',chartArea.right+'px');
+      }
       showScrubDate($('performance-range-start-date'),start);
       showScrubDate($('performance-range-end-date'),end);
       $('performance-range-start-value').textContent = Number.isFinite(start.value) ? valueText(start.value) : '—';
