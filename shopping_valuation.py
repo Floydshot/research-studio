@@ -23,7 +23,44 @@ COMPANY_RULES = {
                      period_end="2026-06-30", metric="pe", per_share=2.16 + 3.44 - 0.46,
                      solvency=222, minimum_solvency=190,
                      source_url="https://downloads.asr.nl/files/2026-hy-interim-report-asr.pdf#page=36"),
-
+    "BNP.PA": dict(isin="FR0000131104", currency="EUR", expires="2027-02-25",
+                   period_end="2026-09-30", metric="historical_pe_safety",
+                   check=dict(label="CET1 ratio", value=12.9, minimum=12.5, unit="%"),
+                   source_url="https://invest.bnpparibas/en/document/3q26-pr#page=5"),
+    "G.MI": dict(isin="IT0000062072", currency="EUR", expires="2027-03-20",
+                 period_end="2026-09-30", metric="historical_pe_safety",
+                 check=dict(label="Solvency II ratio", value=211, minimum=180, unit="%"),
+                 source_url="https://www.generali.com/media/press-releases/all/2026/Financial-information-at-30-september-2026"),
+    "NDA-FI.HE": dict(isin="FI4000297767", currency="EUR", expires="2027-02-15",
+                      period_end="2026-09-30", metric="historical_pe_safety",
+                      check=dict(label="CET1 buffer above requirement", value=190, minimum=150, unit="bp"),
+                      source_url="https://www.nordea.com/en/press/2026-10-15/third-quarter-results-2026"),
+    "SAN.PA": dict(isin="FR0000120578", currency="EUR", expires="2027-02-25",
+                   period_end="2026-09-30", metric="historical_pe_safety",
+                   # FY2025 plus 9M2026 less 9M2025, in EUR millions.
+                   check=dict(label="Free cash flow / dividends paid",
+                              value=(8089 + 6993 - 5452) / (4772 + 4923 - 4772), minimum=1, unit="×"),
+                   source_url="https://www.sec.gov/Archives/edgar/data/1121404/000112140426000009/pressreleaseq32026english.htm",
+                   source_urls=["https://www.sanofi.com/en/media-room/press-releases/2026/2026-01-29-06-30-00-3228191",
+                                "https://www.sanofi.com/assets/dotcom/pressreleases/2026/2026-01-29-06-30-00-3228191-en.pdf#page=11"]),
+    "RIO": dict(isin="US7672041008", currency="USD", expires="2027-02-18",
+                period_end="2026-06-30", metric="forward_pe_regular_yield",
+                maximum_multiple=10, minimum_yield=6, regular_distribution=2.54 + 2.11,
+                distribution_basis="Regular cash dividends paid per NYSE ADS in the trailing 12 months. One ADS represents one ordinary share.",
+                forward_basis_verified=True,
+                source_url="https://www.sec.gov/Archives/edgar/data/863064/000162828026050377/rio-20260630_d2.htm"),
+    "TTE.PA": dict(isin="FR0000120271", currency="EUR", expires="2027-02-10",
+                   period_end="2026-09-30", metric="forward_pe_regular_yield",
+                   maximum_multiple=9, minimum_yield=5, regular_distribution=4 * 0.90,
+                   distribution_basis="Latest declared interim dividend per Paris ordinary share annualized. The fiscal-year total is not yet declared.",
+                   forward_basis_verified=False,
+                   source_url="https://totalenergies.com/investors/shares-and-dividends/dividends"),
+    "O": dict(isin="US7561091049", currency="USD", expires="2027-02-15",
+              period_end="2026-09-30", metric="forward_affo", per_share=(4.45 + 4.46) / 2,
+              maximum_multiple=13, payout_ratio=100 * 2.4345 / 3.35, maximum_payout=80,
+              affo_basis="Midpoint of FY2026 issuer guidance per diluted share. Payout uses nine-month paid dividends divided by nine-month diluted AFFO per share.",
+              source_url="https://www.sec.gov/Archives/edgar/data/726728/000072672826000056/o-991q32026.htm",
+              payout_source_url="https://www.realtyincome.com/sites/realty-income/files/2026-11/realty-income-q3-2026-10q.pdf#page=46"),
 }
 # All figures for these BDCs come from the reported quarter on the security.
 BDC_RULES = {"MAIN": (1.50, 1.10), "ARCC": (1.00, 1.05), "CSWC": (1.20, 1), "TRIN": (None, 1)}
@@ -111,7 +148,7 @@ def apply_shopping_valuation(stock, previous=None, payload=None):
     rule = company_rule(stock)
     if rule:
         stock["shopping_company_rule"] = rule
-        stock["buy_trigger_evaluation_policy"] = "Die Regel wird mit aktuellen Kursen und den letzten geprüften Emittentenzahlen derselben Aktienbasis ausgewertet."
+        stock.setdefault("buy_trigger_evaluation_policy", "Die Regel wird mit aktuellen Kursen und den letzten geprüften Emittentenzahlen derselben Aktienbasis ausgewertet.")
         return
     if ticker == QDVE:
         stock["buy_trigger"] = "Fonds-KGV unter dem Median der historischen iShares-Stichtage."

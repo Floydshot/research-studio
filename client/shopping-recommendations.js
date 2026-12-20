@@ -8,6 +8,24 @@
     GOOGL:{wkn:'A14Y6F',isin:'US02079K3059'},
     ANET:{wkn:'A40V33',isin:'US0404132054'}
   };
+  // Structured equivalents of the existing personal indicators in the classic depot.
+  const listedIndicators = Object.freeze({
+    'ADS.DE': {isin:'DE000A1EWWW0',currency:'EUR',forwardMax:20,indicator:'rsi14',limit:45},
+    'VOW3.DE': {isin:'DE0007664039',currency:'EUR',forwardMax:6,indicator:'rsi14',limit:40},
+    JNJ: {isin:'US4781601046',currency:'USD',forwardMax:16,indicator:'div_yield',limit:3},
+    'MTX.DE': {isin:'DE000A0D9PT0',currency:'EUR',forwardMax:22,indicator:'sma200'},
+    'SAP.DE': {isin:'DE0007164600',currency:'EUR',forwardMax:25,indicator:'sma200'},
+    'BMW.DE': {isin:'DE0005190003',currency:'EUR',forwardMax:7,indicator:'sma200'},
+    KO: {isin:'US1912161007',currency:'USD',forwardMax:22,indicator:'div_yield',limit:3},
+    'JUN3.DE': {isin:'DE0006219934',currency:'EUR',forwardMax:12,indicator:'sma200'},
+    'DTE.DE': {isin:'DE0005557508',currency:'EUR',forwardMax:13,indicator:'div_yield',limit:4},
+    'DBK.DE': {isin:'DE0005140008',currency:'EUR',forwardMax:8,indicator:'sma200'},
+    'BAS.DE': {isin:'DE000BASF111',currency:'EUR',forwardMax:12,indicator:'div_yield',limit:5},
+    'EOAN.DE': {isin:'DE000ENAG999',currency:'EUR',forwardMax:13,indicator:'div_yield',limit:4},
+    'CBK.DE': {isin:'DE000CBK1001',currency:'EUR',forwardMax:9,indicator:'div_yield',limit:4},
+    'DTG.DE': {isin:'DE000DTR0CK8',currency:'EUR',forwardMax:10,indicator:'div_yield',limit:4.5},
+    'DHL.DE': {isin:'DE0005552004',currency:'EUR',forwardMax:13,indicator:'div_yield',limit:4.5}
+  });
   const isETF = stock => stock.asset_type === 'etf';
   const hasAction = rating => ['buy','watch'].includes(rating?.key);
   const result = (key, basis, reason='') => ({
@@ -44,6 +62,44 @@
     const refresh=stock.refresh;
     return batchCurrent(batch,now)&&refresh?.version===1&&refresh.batch_id===batch.id&&refresh.status==='live'&&Array.isArray(refresh.missing_fields)&&refresh.missing_fields.length===0;
   }
+  function fieldFromBatch(stock,field,batch) {
+    const time=cnnTime(stock.field_updated_at?.[field]);
+    return stock.field_sources?.[field]==='live' && time>=cnnTime(batch?.started_at) && time<=cnnTime(batch?.completed_at);
+  }
+  function recentValue(value,now,days=4) {
+    const time=Date.parse(value);
+    return Number.isFinite(time)&&time<=now+300000&&now-time<=days*86400000;
+  }
+  function freshListedQuote(stock,batch,now) {
+    return positive(stock.price)!==null && Number.isFinite(cnnTime(stock.as_of)) && recentValue(stock.as_of,now) &&
+      ['price','currency'].every(field=>fieldFromBatch(stock,field,batch));
+  }
+  function verifiedListedForwardPE(stock,rule,batch) {
+    const meta=stock.field_metadata?.forward_pe;
+    const forward=positive(stock.forward_pe), eps=positive(meta?.forward_eps_vendor);
+    if(rule.forward_basis_verified!==true||!fieldFromBatch(stock,'forward_pe',batch)||
+      meta?.quote_currency!==rule.currency||meta.financial_currency!==rule.currency||
+      !stock.share_basis||meta.share_basis!==stock.share_basis||forward===null||eps===null||
+      Math.abs(stock.price/eps-forward)>.01) return null;
+    return forward;
+  }
+
+  function listedIndicator(stock,rule,{batch,now,dataMode,refreshFailed}) {
+    const basis='Personal indicator';
+    const {isin,currency,indicator,limit,forwardMax}=rule;
+    const forward=positive(stock.forward_pe);
+    const measured=indicator==='sma200' ? positive(stock[indicator]) : number(stock[indicator]);
+    if(refreshFailed||!batchCurrent(batch,now)||!['live','partial'].includes(dataMode)||stock.isin!==isin||stock.currency!==currency||
+      !freshListedQuote(stock,batch,now)||![indicator,'forward_pe'].every(field=>fieldFromBatch(stock,field,batch))||
+      forward===null||measured===null||measured<0||(indicator!=='sma200'&&measured>100))
+      return result('unavailable',basis,'This personal indicator requires a verified price, forward P/E and matching indicator data.');
+    const passes=indicator==='sma200' ? stock.price<=measured : indicator==='rsi14' ? measured<=limit : measured>=limit;
+    const comparison=indicator==='sma200' ? 'Price '+fmt(stock.price,2)+' vs. 200-day SMA '+fmt(measured,2)
+      : indicator==='rsi14' ? 'RSI (14) '+fmt(measured)+' vs. maximum '+fmt(limit)
+        : 'Dividend yield '+percent(measured)+' vs. minimum '+percent(limit);
+    return result(forward<=forwardMax&&passes?'buy':'watch',basis,
+      'Forward P/E '+peText(forward)+' vs. maximum '+peText(forwardMax)+' · '+comparison);
+  }
 
   function trancheKey(stock,{individualOnly=false,dividends=false}={}) { if (individualOnly) return 'individual'; if (isETF(stock)) return 'unavailable'; if (['buy', 'dip', 'watch', 'unavailable', 'individual'].includes(stock.tranche_key)) return stock.tranche_key; const f = positive(stock.forward_pe); if (f === null) return 'unavailable'; return !dividends ? f < 24 ? 'buy' : f <= 29 ? 'dip' : 'watch' : f <= 11.3 ? 'buy' : f <= 13 ? 'dip' : 'watch'; }
 
@@ -58,9 +114,9 @@
   function historical(stock, result, {batch, now, dataMode, refreshFailed}) {
     const etf=isETF(stock),basis=etf?'Historical ETF valuation':'Personal indicator';
     const unavailable=reason=>result('unavailable',basis,reason);
-    const recent=(value,days=4)=>{const time=Date.parse(value);return Number.isFinite(time)&&time<=now+300000&&now-time<=days*86400000;};
+    const recent=(value,days)=>recentValue(value,now,days);
     const currentBatch=value=>{const time=cnnTime(value);return time>=Date.parse(batch?.started_at)&&time<=Date.parse(batch?.completed_at);};
-    const freshQuote=()=>['price','currency'].every(field=>stock.field_sources?.[field]==='live'&&currentBatch(stock.field_updated_at?.[field]))&&recent(stock.as_of);
+    const freshQuote=()=>freshListedQuote(stock,batch,now);
     const valuation=stock.shopping_etf_valuation;
     if(etf&&(!Array.isArray(valuation?.observations)||valuation.observations.length<3))
       return unavailable('Historical comparison data is missing or covers too short a period.');
@@ -88,10 +144,47 @@
       const format=fundPE?value=>peText(value):value=>percent(value);
       return result(passed?'buy':'watch',basis,'Current '+format(current.value)+' · Historical median '+format(median)+' · '+count+' observations ('+from+' to '+to+')');
     }
-    const rule=stock.shopping_company_rule,price=positive(stock.price), denominator=positive(rule.per_share);
-    if(rule.isin!==stock.isin||rule.currency!==stock.currency||!(Date.parse(rule.period_end)<=now&&now<Date.parse(rule.expires))||!freshQuote()||price===null||denominator===null)
+    const rule=stock.shopping_company_rule,price=positive(stock.price);
+    if(rule.isin!==stock.isin||rule.currency!==stock.currency||!(Date.parse(rule.period_end)<=now&&now<Date.parse(rule.expires))||!freshQuote())
       return unavailable('The personal rule requires a verified price and company filings.');
+    if(['forward_pe_regular_yield','forward_affo'].includes(rule.metric)&&
+      (stock.issuer_snapshot?.status!=='matched_latest_provider_quarter'||stock.issuer_snapshot.as_of!==rule.period_end))
+      return unavailable('The latest company filing has not yet been matched to this rule.');
+    if(rule.metric==='forward_pe_regular_yield'){
+      const distribution=positive(rule.regular_distribution),minimum=positive(rule.minimum_yield),ceiling=positive(rule.maximum_multiple);
+      if([distribution,minimum,ceiling].includes(null)) return unavailable('The regular distribution or rule thresholds are unverified.');
+      const yieldPct=100*distribution/price;
+      const forward=verifiedListedForwardPE(stock,rule,batch);
+      const yieldText='Regular dividend yield '+percent(yieldPct)+' vs. minimum '+percent(minimum);
+      const reason=yieldText+' · '+(forward===null?'Forward P/E on the matching listing is unverified.':'Forward P/E '+peText(forward)+' vs. maximum '+peText(ceiling));
+      if(yieldPct<minimum || forward!==null&&forward>ceiling) return result('watch',basis,reason);
+      return forward===null ? unavailable(reason) : result('buy',basis,reason);
+    }
+    const denominator=positive(rule.per_share);
+    if(rule.metric==='historical_pe_safety'){
+      const reference=positive(stock.hist_pe), meta=stock.field_metadata?.hist_pe;
+      const issuerSource=typeof rule.source_url==='string' && rule.source_url.startsWith('https://');
+      const trailing=denominator!==null&&issuerSource ? price/denominator
+        : fieldFromBatch(stock,'current_pe',batch) ? positive(stock.current_pe) : null;
+      if(trailing===null||reference===null||meta?.comparable_to_current!==true||meta.currency!==rule.currency||
+        !meta.share_basis||!(Date.parse(meta.verified_at)<=now)) return unavailable('A verified comparable P/E is missing.');
+      const check=rule.check, value=number(check?.value), minimum=number(check?.minimum);
+      const valuation='P/E '+peText(trailing)+' vs. historical median '+peText(reference);
+      const checkAvailable=issuerSource&&typeof check?.label==='string'&&check.label.trim()&&value!==null&&minimum!==null&&['%','bp','×'].includes(check.unit);
+      const format=(amount,unit)=>unit==='%'?percent(amount):unit==='×'?peText(amount):fmt(amount,0)+' bp';
+      const reason=valuation+' · '+(checkAvailable ? check.label+' '+format(value,check.unit)+' vs. minimum '+format(minimum,check.unit)
+        : 'The issuer safety check is unverified.');
+      if(trailing>reference) return result('watch',basis,reason);
+      return checkAvailable ? result(value>=minimum?'buy':'watch',basis,reason) : unavailable(reason);
+    }
+    if(denominator===null) return unavailable('Earnings, NAV or cash flow per share is unverified.');
     const actual=price/denominator;
+    if(rule.metric==='forward_affo'){
+      const ceiling=positive(rule.maximum_multiple),payout=number(rule.payout_ratio),maximum=positive(rule.maximum_payout);
+      if(ceiling===null||payout===null||payout<0||maximum===null) return unavailable('AFFO guidance or payout coverage is unverified.');
+      return result(actual<=ceiling&&payout<=maximum?'buy':'watch',basis,
+        'Forward P/AFFO '+peText(actual)+' vs. maximum '+peText(ceiling)+' · AFFO payout '+percent(payout)+' vs. maximum '+percent(maximum));
+    }
     if(rule.metric==='pe'){
       const reference=positive(stock.hist_pe), meta=stock.field_metadata?.hist_pe;
       if(reference===null||meta?.comparable_to_current!==true||meta.currency!==rule.currency||positive(rule.solvency)===null||positive(rule.minimum_solvency)===null)
@@ -113,6 +206,8 @@
       const rating=!refreshFailed&&shoppingStockFresh(stock,batch,now)&&researchBuyRating(stock,batch,now);
       return rating?result(rating.key,basis):result('unavailable',basis,'Current, complete data is required for this rating.');
     }
+    if(Object.hasOwn(listedIndicators,stock.ticker))
+      return listedIndicator(stock,listedIndicators[stock.ticker],{batch,now,dataMode,refreshFailed});
     if(individualOnly||stock.tranche_policy==='individual_only'||stock.tranche_key==='individual')
       return result('individual','Personal suggestion',suggestion);
     const personal=Object.prototype.hasOwnProperty.call(stock,'buy_indicator'),basis=personal?'Personal indicator':'Forward P/E rule';
@@ -166,11 +261,23 @@
       rule = ['sales',netBuyMax];
     } else if (stock.shopping_company_rule) {
       const configured = stock.shopping_company_rule;
-      rule = ['company',...['metric','currency','isin','per_share','period_end','expires','solvency','minimum_solvency',
-        'maximum_multiple','income_per_share','regular_distribution','minimum_coverage'].map(key=>configured[key] ?? null)];
+      if (configured.metric==='forward_pe_regular_yield') {
+        rule = ['company',configured.metric,configured.currency,configured.isin,configured.maximum_multiple,configured.minimum_yield,configured.forward_basis_verified];
+      } else if (configured.metric==='forward_affo') {
+        rule = ['company',configured.metric,configured.currency,configured.isin,configured.maximum_multiple,configured.maximum_payout];
+      } else if (configured.metric==='historical_pe_safety') {
+        rule = ['company',configured.metric,configured.currency,configured.isin,stock.hist_pe,
+          configured.check?.label,configured.check?.minimum,configured.check?.unit];
+      } else {
+        rule = ['company',...['metric','currency','isin','per_share','period_end','expires','solvency','minimum_solvency',
+          'maximum_multiple','income_per_share','regular_distribution','minimum_coverage'].map(key=>configured[key] ?? null)];
+      }
     } else if (stock.research_rule) {
       const configured = stock.research_rule;
       rule = ['research',configured.currency,configured.maximum_pe,configured.maximum_forward_pe,configured.maximum_ps ?? null];
+    } else if (Object.hasOwn(listedIndicators,stock.ticker)) {
+      const {forwardMax,indicator,limit} = listedIndicators[stock.ticker];
+      rule = ['listed-indicator',forwardMax,indicator,limit ?? null];
     } else if (individualOnly || stock.tranche_policy==='individual_only' || stock.tranche_key==='individual') {
       return null;
     } else if (Object.hasOwn(stock,'buy_indicator')) {
@@ -202,15 +309,20 @@
     return verified && (!previous || cnnTime(verified.asOf)>=stamp) ? verified : previous;
   }
 
+  function pendingDisplay(rating) {
+    return {...rating,label:'Hold',color:'slate',pending:true,
+      reason:[rating.reason,'No confirmed rating is available yet.'].filter(Boolean).join(' ')};
+  }
+
   function display(stock,payload,context={},now=Date.now()) {
     const latest = evaluate(stock,{...context,batch:payload?.refresh_batch,dataMode:payload?.data_mode,now});
     if (hasAction(latest)) return {...latest,asOf:payload.refresh_batch.completed_at};
-    if (latest.key==='individual') return latest;
+    if (latest.key==='individual') return pendingDisplay(latest);
     const identity = ratingIdentity(stock,context);
     const verified = verifiedAt(stock,payload,context,identity,now);
-    if (verified?.key==='individual') return verified;
+    if (verified?.key==='individual') return pendingDisplay(verified);
     const saved = newestRating(verified?.record,payload?.shopping_ratings?.[stock.ticker],identity,now);
-    return saved ? {...result(saved.key,saved.basis,saved.reason),asOf:saved.asOf,retained:true} : latest;
+    return saved ? {...result(saved.key,saved.basis,saved.reason),asOf:saved.asOf,retained:true} : pendingDisplay(latest);
   }
 
   function updateStoredRatings(payload,previousRecords={},now=Date.now()) {

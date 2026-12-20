@@ -48455,6 +48455,19 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "shopping_company_rule": {
+          "isin": "US7672041008",
+          "currency": "USD",
+          "expires": "2027-02-18",
+          "period_end": "2026-06-30",
+          "metric": "forward_pe_regular_yield",
+          "maximum_multiple": 10,
+          "minimum_yield": 6,
+          "regular_distribution": 4.65,
+          "distribution_basis": "Regular cash dividends paid per NYSE ADS in the trailing 12 months. One ADS represents one ordinary share.",
+          "forward_basis_verified": true,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/863064/000162828026050377/rio-20260630_d2.htm"
         }
       },
       {
@@ -54161,6 +54174,20 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "shopping_company_rule": {
+          "isin": "US7561091049",
+          "currency": "USD",
+          "expires": "2027-02-15",
+          "period_end": "2026-09-30",
+          "metric": "forward_affo",
+          "per_share": 4.455,
+          "maximum_multiple": 13,
+          "payout_ratio": 72.67164179104478,
+          "maximum_payout": 80,
+          "affo_basis": "Midpoint of FY2026 issuer guidance per diluted share. Payout uses nine-month paid dividends divided by nine-month diluted AFFO per share.",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/726728/000072672826000056/o-991q32026.htm",
+          "payout_source_url": "https://www.realtyincome.com/sites/realty-income/files/2026-11/realty-income-q3-2026-10q.pdf#page=46"
         }
       },
       {
@@ -55677,6 +55704,19 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "shopping_company_rule": {
+          "isin": "FR0000120271",
+          "currency": "EUR",
+          "expires": "2027-02-10",
+          "period_end": "2026-09-30",
+          "metric": "forward_pe_regular_yield",
+          "maximum_multiple": 9,
+          "minimum_yield": 5,
+          "regular_distribution": 3.6,
+          "distribution_basis": "Latest declared interim dividend per Paris ordinary share annualized. The fiscal-year total is not yet declared.",
+          "forward_basis_verified": false,
+          "source_url": "https://totalenergies.com/investors/shares-and-dividends/dividends"
         }
       },
       {
@@ -61741,6 +61781,20 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "shopping_company_rule": {
+          "isin": "FR0000131104",
+          "currency": "EUR",
+          "expires": "2027-02-25",
+          "period_end": "2026-09-30",
+          "metric": "historical_pe_safety",
+          "check": {
+            "label": "CET1 ratio",
+            "value": 12.9,
+            "minimum": 12.5,
+            "unit": "%"
+          },
+          "source_url": "https://invest.bnpparibas/en/document/3q26-pr#page=5"
         }
       },
       {
@@ -62825,6 +62879,20 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "shopping_company_rule": {
+          "isin": "IT0000062072",
+          "currency": "EUR",
+          "expires": "2027-03-20",
+          "period_end": "2026-09-30",
+          "metric": "historical_pe_safety",
+          "check": {
+            "label": "Solvency II ratio",
+            "value": 211,
+            "minimum": 180,
+            "unit": "%"
+          },
+          "source_url": "https://www.generali.com/media/press-releases/all/2026/Financial-information-at-30-september-2026"
         }
       },
       {
@@ -63912,6 +63980,20 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "shopping_company_rule": {
+          "isin": "FI4000297767",
+          "currency": "EUR",
+          "expires": "2027-02-15",
+          "period_end": "2026-09-30",
+          "metric": "historical_pe_safety",
+          "check": {
+            "label": "CET1 buffer above requirement",
+            "value": 190,
+            "minimum": 150,
+            "unit": "bp"
+          },
+          "source_url": "https://www.nordea.com/en/press/2026-10-15/third-quarter-results-2026"
         }
       },
       {
@@ -64977,6 +65059,24 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "shopping_company_rule": {
+          "isin": "FR0000120578",
+          "currency": "EUR",
+          "expires": "2027-02-25",
+          "period_end": "2026-09-30",
+          "metric": "historical_pe_safety",
+          "check": {
+            "label": "Free cash flow / dividends paid",
+            "value": 1.9561243144424132,
+            "minimum": 1,
+            "unit": "×"
+          },
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1121404/000112140426000009/pressreleaseq32026english.htm",
+          "source_urls": [
+            "https://www.sanofi.com/en/media-room/press-releases/2026/2026-01-29-06-30-00-3228191",
+            "https://www.sanofi.com/assets/dotcom/pressreleases/2026/2026-01-29-06-30-00-3228191-en.pdf#page=11"
+          ]
         }
       },
       {

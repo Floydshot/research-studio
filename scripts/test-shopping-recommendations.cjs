@@ -208,6 +208,70 @@ expectKey(insurer,'buy','the individual valuation and solvency conditions are bo
 expectKey({...insurer,price:70},'watch','a valuation above the company threshold cannot trigger buying');
 expectKey({...insurer,shopping_company_rule:{...insurer.shopping_company_rule,expires:'2026-11-26'}},
   'unavailable','expired issuer disclosure cannot create a purchase signal');
+
+const adidas=stock({ticker:'ADS.DE',isin:'DE000A1EWWW0',currency:'EUR',forward_pe:20,rsi14:45,tranche_key:'individual'});
+expectKey(adidas,'buy','existing forward P/E and RSI thresholds apply on the matching listing');
+expectKey({...adidas,rsi14:45.1},'watch','RSI can independently block an Adidas Buy');
+unavailable({...adidas,isin:'OTHER'},'a mismatched share basis cannot use the listed indicator');
+unavailable({...adidas,field_sources:{...adidas.field_sources,rsi14:'previous'}},'stale named RSI cannot qualify as Buy');
+const partialAdidas={...adidas,refresh:{...adidas.refresh,status:'partial',missing_fields:['div_yield']}};
+expectKey(partialAdidas,'buy','an unrelated missing dividend field does not disable a verified RSI screen');
+const sap=stock({ticker:'SAP.DE',isin:'DE0007164600',currency:'EUR',forward_pe:25,price:80,sma200:80,tranche_key:'individual'});
+expectKey(sap,'buy','the existing SAP rule compares price to the same-basis 200-day SMA');
+expectKey({...sap,sma200:79},'watch','a price above the SMA does not pass');
+const cocaCola=stock({ticker:'KO',isin:'US1912161007',forward_pe:22,div_yield:3,tranche_key:'individual'});
+cocaCola.field_sources.div_yield='live';cocaCola.field_updated_at.div_yield=retrieved;
+expectKey(cocaCola,'buy','the classic dividend rule uses its recorded thresholds');
+expectKey({...cocaCola,div_yield:2.9},'watch','unmet yield threshold is a verified Hold');
+const savedAdidas=shopping.updateStoredRatings({...marketData(),portfolios:[{id:'classic',stocks:[adidas]}]}, {}, now);
+const priorAdidas=shopping.display({...adidas,rsi14:null},{...marketData(),shopping_ratings:savedAdidas},{individualOnly:true},afterWeekend);
+eq([priorAdidas.key,priorAdidas.asOf,priorAdidas.retained],['buy',end,true],'the specific screen retains the previous verified decision and timestamp');
+
+const rio=stock({ticker:'RIO',isin:'US7672041008',price:70,forward_pe:9,tranche_key:'individual',
+  share_basis:'1 listed ADS per ordinary share',
+  field_metadata:{forward_pe:{quote_currency:'USD',financial_currency:'USD',forward_eps_vendor:70/9,share_basis:'1 listed ADS per ordinary share'}},
+  issuer_snapshot:{status:'matched_latest_provider_quarter',as_of:'2026-06-30'},
+  shopping_company_rule:{metric:'forward_pe_regular_yield',isin:'US7672041008',currency:'USD',period_end:'2026-06-30',
+    expires:'2027-03-01',maximum_multiple:10,minimum_yield:6,regular_distribution:4.65,forward_basis_verified:true}});
+expectKey(rio,'buy','Rio uses its verified USD ADS valuation and regular yield');
+expectKey({...rio,price:80},'watch','a regular yield below the existing minimum blocks Buy');
+unavailable({...rio,shopping_company_rule:{...rio.shopping_company_rule,forward_basis_verified:false}},
+  'an unverified analyst listing basis cannot qualify for Buy');
+unavailable({...rio,field_metadata:{forward_pe:{...rio.field_metadata.forward_pe,financial_currency:'GBP'}}},
+  'an FX mismatch in new forward EPS cannot qualify for Buy');
+unavailable({...rio,issuer_snapshot:{status:'review_required',as_of:'2026-09-30'}},'a superseding filing must be verified before producing a fresh rating');
+expectKey({...rio,price:80,forward_pe:null},'watch','verified yield alone can rule out Buy even when forward P/E is unavailable');
+unavailable({...rio,price:80,field_sources:{...rio.field_sources,price:'previous'}},'Hold from a failed yield test still requires a verified price');
+
+const realty=stock({ticker:'O',isin:'US7561091049',price:57,tranche_key:'individual',
+  issuer_snapshot:{status:'matched_latest_provider_quarter',as_of:'2026-09-30'},
+  shopping_company_rule:{metric:'forward_affo',isin:'US7561091049',currency:'USD',period_end:'2026-09-30',
+    expires:'2027-03-01',per_share:4.455,maximum_multiple:13,payout_ratio:72.7,maximum_payout:80}});
+expectKey(realty,'buy','issuer AFFO guidance and payout support an independent REIT assessment');
+expectKey({...realty,price:60},'watch','a price above the AFFO cap is a verified Hold');
+unavailable({...realty,shopping_company_rule:{...realty.shopping_company_rule,payout_ratio:null}},'GAAP P/E cannot substitute for missing AFFO coverage');
+
+const bnp=stock({ticker:'BNP.PA',currency:'EUR',isin:'FR0000131104',current_pe:7,hist_pe:7,tranche_key:'individual',
+  field_metadata:{hist_pe:{currency:'EUR',share_basis:'Paris ordinary share',verified_at:'2026-11-25',comparable_to_current:true}},
+  shopping_company_rule:{metric:'historical_pe_safety',isin:'FR0000131104',currency:'EUR',period_end:'2026-09-30',expires:'2027-02-13',
+    source_url:'https://invest.bnpparibas/en/document/3q26-pr',check:{label:'CET1 ratio',minimum:12.5,value:13,unit:'%'}}});
+expectKey(bnp,'buy','where the existing comparison is inclusive, an equal P/E with a qualifying issuer check passes');
+expectKey({...bnp,current_pe:7.1},'watch','a valuation above its verified same-listing median is Hold');
+const missingSafety={...bnp.shopping_company_rule,check:{...bnp.shopping_company_rule.check,value:null}};
+unavailable({...bnp,shopping_company_rule:missingSafety},'an otherwise qualifying P/E cannot substitute for a missing issuer check');
+expectKey({...bnp,current_pe:7.1,shopping_company_rule:missingSafety},'watch','valid P/E failure can confirm Hold on its own');
+unavailable({...bnp,field_metadata:{hist_pe:{...bnp.field_metadata.hist_pe,currency:'USD'}}},'a noncomparable median cannot be used');
+const bnpRatings=shopping.updateStoredRatings({...marketData(),security_universe:{stocks:[bnp]}}, {}, now);
+const partialBnp={...bnp,shopping_company_rule:missingSafety};
+const priorBnp=shopping.display(partialBnp,{...marketData(),shopping_ratings:bnpRatings},{},afterWeekend);
+eq([priorBnp.key,priorBnp.asOf,priorBnp.retained],['buy',end,true],'a missing current safety measurement can retain a previous confirmed rating');
+
+const noHistory={...etf,shopping_etf_valuation:null};
+const pending=shopping.display(noHistory,marketData(),{},now);
+eq([pending.key,pending.label,pending.color,pending.pending,pending.asOf],['unavailable','Hold','slate',true,undefined],
+  'a visible neutral Hold is distinguished from a verified recommendation');
+eq(shopping.updateStoredRatings({...marketData(),portfolios:[{id:'tech',stocks:[noHistory]}]}, {}, now),{},
+  'the neutral display is never persisted as a confirmed rating');
 // A freshly evidenced GAAP loss makes corporate P/E economically inapplicable;
 // it is not a missing data point and must never inherit a forward-only buy.
 const noMeaningfulPE = stock({ ticker: 'OTHER', current_pe: null, tranche_key: 'buy' });

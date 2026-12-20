@@ -31,6 +31,14 @@
     "asOf": "2026-12-18T17:42:30+01:00",
     "identity": "[\"AAPL\",\"stock\",null,null,\"USD\",null,[\"forward\",\"assigned\"]]"
   },
+  "ADS.DE": {
+    "version": 1,
+    "key": "buy",
+    "basis": "Personal indicator",
+    "reason": "Forward P/E 13.4× vs. maximum 20.0× · RSI (14) 34.5 vs. maximum 45.0",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"ADS.DE\",\"stock\",\"DE000A1EWWW0\",null,\"EUR\",\"Registered ordinary share; German listing; no ADS conversion\",[\"listed-indicator\",20,\"rsi14\",45]]"
+  },
   "AFL": {
     "version": 1,
     "key": "watch",
@@ -95,6 +103,38 @@
     "asOf": "2026-12-18T17:42:30+01:00",
     "identity": "[\"AVGO\",\"stock\",null,null,\"USD\",null,[\"forward\",\"assigned\"]]"
   },
+  "BAS.DE": {
+    "version": 1,
+    "key": "watch",
+    "basis": "Personal indicator",
+    "reason": "Forward P/E 15.4× vs. maximum 12.0× · Dividend yield 4.6% vs. minimum 5.0%",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"BAS.DE\",\"stock\",\"DE000BASF111\",null,\"EUR\",\"BASF SE ordinary registered share, Xetra BAS.DE\",[\"listed-indicator\",12,\"div_yield\",5]]"
+  },
+  "BMW.DE": {
+    "version": 1,
+    "key": "watch",
+    "basis": "Personal indicator",
+    "reason": "Forward P/E 7.6× vs. maximum 7.0× · Price 58.26 vs. 200-day SMA 64.88",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"BMW.DE\",\"stock\",\"DE0005190003\",null,\"EUR\",\"Ordinary share; NOT BMW3.DE preference\",[\"listed-indicator\",7,\"sma200\",null]]"
+  },
+  "BNP.PA": {
+    "version": 1,
+    "key": "watch",
+    "basis": "Personal indicator",
+    "reason": "P/E 8.1× vs. historical median 7.3× · CET1 ratio 12.9% vs. minimum 12.5%",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"BNP.PA\",\"stock\",\"FR0000131104\",null,\"EUR\",\"Eine in EUR in Euronext Paris gehandelte Stammaktie von BNP Paribas (FR0000131104).\",[\"company\",\"historical_pe_safety\",\"EUR\",\"FR0000131104\",7.294871794871796,\"CET1 ratio\",12.5,\"%\"]]"
+  },
+  "CBK.DE": {
+    "version": 1,
+    "key": "watch",
+    "basis": "Personal indicator",
+    "reason": "Forward P/E 8.2× vs. maximum 9.0× · Dividend yield 3.5% vs. minimum 4.0%",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"CBK.DE\",\"stock\",\"DE000CBK1001\",null,\"EUR\",\"Commerzbank AG ordinary bearer share, Xetra CBK.DE, ISINDE000CBK1001\",[\"listed-indicator\",9,\"div_yield\",4]]"
+  },
   "CRWD": {
     "version": 1,
     "key": "watch",
@@ -127,6 +167,46 @@
     "asOf": "2026-12-18T17:42:30+01:00",
     "identity": "[\"D05.SI\",\"stock\",null,null,\"SGD\",null,[\"forward\",\"assigned\"]]"
   },
+  "DBK.DE": {
+    "version": 1,
+    "key": "buy",
+    "basis": "Personal indicator",
+    "reason": "Forward P/E 7.3× vs. maximum 8.0× · Price 29.11 vs. 200-day SMA 30.00",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"DBK.DE\",\"stock\",\"DE0005140008\",null,\"EUR\",\"Deutsche Bank AG ordinary registered share, Xetra DBK.DE\",[\"listed-indicator\",8,\"sma200\",null]]"
+  },
+  "DHL.DE": {
+    "version": 1,
+    "key": "watch",
+    "basis": "Personal indicator",
+    "reason": "Forward P/E 14.1× vs. maximum 13.0× · Dividend yield 3.4% vs. minimum 4.5%",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"DHL.DE\",\"stock\",\"DE0005552004\",null,\"EUR\",\"DHL AG ordinary registered share, Xetra DHL.DE; formerly Deutsche Post AG\",[\"listed-indicator\",13,\"div_yield\",4.5]]"
+  },
+  "DTE.DE": {
+    "version": 1,
+    "key": "watch",
+    "basis": "Personal indicator",
+    "reason": "Forward P/E 10.7× vs. maximum 13.0× · Dividend yield 3.7% vs. minimum 4.0%",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"DTE.DE\",\"stock\",\"DE0005557508\",null,\"EUR\",\"Deutsche Telekom AG ordinary registered share, Xetra DTE.DE\",[\"listed-indicator\",13,\"div_yield\",4]]"
+  },
+  "DTG.DE": {
+    "version": 1,
+    "key": "watch",
+    "basis": "Personal indicator",
+    "reason": "Forward P/E 9.1× vs. maximum 10.0× · Dividend yield 4.4% vs. minimum 4.5%",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"DTG.DE\",\"stock\",\"DE000DTR0CK8\",null,\"EUR\",\"Registered ordinary share after Daimler spin-off; standalone listed from December2021\",[\"listed-indicator\",10,\"div_yield\",4.5]]"
+  },
+  "EOAN.DE": {
+    "version": 1,
+    "key": "watch",
+    "basis": "Personal indicator",
+    "reason": "Forward P/E 15.0× vs. maximum 13.0× · Dividend yield 3.0% vs. minimum 4.0%",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"EOAN.DE\",\"stock\",\"DE000ENAG999\",null,\"EUR\",\"E.ON SE ordinary registered share, Xetra EOAN.DE\",[\"listed-indicator\",13,\"div_yield\",4]]"
+  },
   "EXSH.DE": {
     "version": 1,
     "key": "watch",
@@ -134,6 +214,14 @@
     "reason": "Current 5.4% · Historical median 5.4% · 20 observations (2021-12-30 to 2026-09-30)",
     "asOf": "2026-12-18T17:42:30+01:00",
     "identity": "[\"EXSH.DE\",\"etf\",\"DE0002635299\",\"263529\",\"EUR\",null,[\"etf\",\"distribution_yield\",null,\"EUR\"]]"
+  },
+  "G.MI": {
+    "version": 1,
+    "key": "watch",
+    "basis": "Personal indicator",
+    "reason": "P/E 14.9× vs. historical median 11.5× · Solvency II ratio 211.0% vs. minimum 180.0%",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"G.MI\",\"stock\",\"IT0000062072\",null,\"EUR\",\"Eine in EUR in Euronext Milan gehandelte Stammaktie von Generali (IT0000062072).\",[\"company\",\"historical_pe_safety\",\"EUR\",\"IT0000062072\",11.484649633337213,\"Solvency II ratio\",180,\"%\"]]"
   },
   "GOOGL": {
     "version": 1,
@@ -167,6 +255,14 @@
     "asOf": "2026-12-18T17:42:30+01:00",
     "identity": "[\"JEPQ\",\"etf\",null,null,\"USD\",null,[\"etf\",\"distribution_yield\",null,\"USD\"]]"
   },
+  "JNJ": {
+    "version": 1,
+    "key": "watch",
+    "basis": "Personal indicator",
+    "reason": "Forward P/E 22.5× vs. maximum 16.0× · Dividend yield 2.1% vs. minimum 3.0%",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"JNJ\",\"stock\",\"US4781601046\",null,\"USD\",\"NYSE common stock, USD1 par; no ADS conversion\",[\"listed-indicator\",16,\"div_yield\",3]]"
+  },
   "JPM": {
     "version": 1,
     "key": "watch",
@@ -174,6 +270,22 @@
     "reason": "",
     "asOf": "2026-12-18T17:42:30+01:00",
     "identity": "[\"JPM\",\"stock\",null,null,\"USD\",null,[\"personal\",11.091811]]"
+  },
+  "JUN3.DE": {
+    "version": 1,
+    "key": "buy",
+    "basis": "Personal indicator",
+    "reason": "Forward P/E 7.2× vs. maximum 12.0× · Price 19.59 vs. 200-day SMA 24.35",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"JUN3.DE\",\"stock\",\"DE0006219934\",null,\"EUR\",\"Listed non-voting preference share, ISIN DE0006219934; NOT unlisted ordinary shares\",[\"listed-indicator\",12,\"sma200\",null]]"
+  },
+  "KO": {
+    "version": 1,
+    "key": "watch",
+    "basis": "Personal indicator",
+    "reason": "Forward P/E 26.3× vs. maximum 22.0× · Dividend yield 2.3% vs. minimum 3.0%",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"KO\",\"stock\",\"US1912161007\",null,\"USD\",\"NYSE common stock USD0.25par; 2012split predates all observations\",[\"listed-indicator\",22,\"div_yield\",3]]"
   },
   "MAIN": {
     "version": 1,
@@ -207,6 +319,14 @@
     "asOf": "2026-12-18T17:42:30+01:00",
     "identity": "[\"MSFT\",\"stock\",null,null,\"USD\",null,[\"forward\",\"assigned\"]]"
   },
+  "MTX.DE": {
+    "version": 1,
+    "key": "buy",
+    "basis": "Personal indicator",
+    "reason": "Forward P/E 16.0× vs. maximum 22.0× · Price 331.40 vs. 200-day SMA 337.69",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"MTX.DE\",\"stock\",\"DE000A0D9PT0\",null,\"EUR\",\"Registered ordinary share; official exchange symbol MTX, ISIN DE000A0D9PT0\",[\"listed-indicator\",22,\"sma200\",null]]"
+  },
   "MU": {
     "version": 1,
     "key": "watch",
@@ -222,6 +342,14 @@
     "reason": "",
     "asOf": "2026-12-18T17:42:30+01:00",
     "identity": "[\"MUV2.DE\",\"stock\",null,null,\"EUR\",null,[\"forward\",\"assigned\"]]"
+  },
+  "NDA-FI.HE": {
+    "version": 1,
+    "key": "watch",
+    "basis": "Personal indicator",
+    "reason": "P/E 11.3× vs. historical median 10.7× · CET1 buffer above requirement 190 bp vs. minimum 150 bp",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"NDA-FI.HE\",\"stock\",\"FI4000297767\",null,\"EUR\",\"Eine in EUR in Nasdaq Helsinki gehandelte Stammaktie von Nordea Bank (FI4000297767).\",[\"company\",\"historical_pe_safety\",\"EUR\",\"FI4000297767\",10.670212765957446,\"CET1 buffer above requirement\",150,\"bp\"]]"
   },
   "NET": {
     "version": 1,
@@ -255,6 +383,14 @@
     "asOf": "2026-12-18T17:42:30+01:00",
     "identity": "[\"NVDA\",\"stock\",null,null,\"USD\",null,[\"forward\",\"assigned\"]]"
   },
+  "O": {
+    "version": 1,
+    "key": "watch",
+    "basis": "Personal indicator",
+    "reason": "Forward P/AFFO 13.2× vs. maximum 13.0× · AFFO payout 72.7% vs. maximum 80.0%",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"O\",\"stock\",\"US7561091049\",null,\"USD\",\"1 common share\",[\"company\",\"forward_affo\",\"USD\",\"US7561091049\",13,80]]"
+  },
   "PANW": {
     "version": 1,
     "key": "watch",
@@ -270,6 +406,30 @@
     "reason": "Current 27.9× · Historical median 30.9× · 4 observations (2026-11-18 to 2026-12-11)",
     "asOf": "2026-12-18T17:42:30+01:00",
     "identity": "[\"QDVE.DE\",\"etf\",\"IE00B3WJKG14\",\"A142N1\",\"EUR\",null,[\"etf\",\"fund_pe\",\"IE00B3WJKG14\",\"USD\"]]"
+  },
+  "RIO": {
+    "version": 1,
+    "key": "buy",
+    "basis": "Personal indicator",
+    "reason": "Regular dividend yield 6.1% vs. minimum 6.0% · Forward P/E 9.6× vs. maximum 10.0×",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"RIO\",\"stock\",\"US7672041008\",null,\"USD\",\"1 ADS = 1 ordinary share\",[\"company\",\"forward_pe_regular_yield\",\"USD\",\"US7672041008\",10,6,true]]"
+  },
+  "SAN.PA": {
+    "version": 1,
+    "key": "watch",
+    "basis": "Personal indicator",
+    "reason": "P/E 28.0× vs. historical median 17.2× · Free cash flow / dividends paid 2.0× vs. minimum 1.0×",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"SAN.PA\",\"stock\",\"FR0000120578\",null,\"EUR\",\"Eine in EUR in Euronext Paris gehandelte Stammaktie von Sanofi (FR0000120578).\",[\"company\",\"historical_pe_safety\",\"EUR\",\"FR0000120578\",17.181953979328163,\"Free cash flow / dividends paid\",1,\"×\"]]"
+  },
+  "SAP.DE": {
+    "version": 1,
+    "key": "watch",
+    "basis": "Personal indicator",
+    "reason": "Forward P/E 21.7× vs. maximum 25.0× · Price 183.34 vs. 200-day SMA 168.88",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"SAP.DE\",\"stock\",\"DE0007164600\",null,\"EUR\",\"SAP SE ordinary share, Xetra SAP.DE; EUR per ordinary share, no ADS currency conversion; SAP ADS 1:1 not used for price\",[\"listed-indicator\",25,\"sma200\",null]]"
   },
   "SLHN.SW": {
     "version": 1,
@@ -303,6 +463,14 @@
     "asOf": "2026-12-18T17:42:30+01:00",
     "identity": "[\"TSM\",\"stock\",null,null,\"USD\",null,[\"personal\",null]]"
   },
+  "TTE.PA": {
+    "version": 1,
+    "key": "watch",
+    "basis": "Personal indicator",
+    "reason": "Regular dividend yield 4.8% vs. minimum 5.0% · Forward P/E on the matching listing is unverified.",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"TTE.PA\",\"stock\",\"FR0000120271\",null,\"EUR\",\"1 Paris ordinary share\",[\"company\",\"forward_pe_regular_yield\",\"EUR\",\"FR0000120271\",9,5,false]]"
+  },
   "VDIV.DE": {
     "version": 1,
     "key": "watch",
@@ -310,6 +478,14 @@
     "reason": "Current 3.3% · Historical median 4.2% · 20 observations (2021-12-30 to 2026-09-30)",
     "asOf": "2026-12-18T17:42:30+01:00",
     "identity": "[\"VDIV.DE\",\"etf\",\"NL0011683594\",\"A2JAHJ\",\"EUR\",null,[\"etf\",\"distribution_yield\",null,\"EUR\"]]"
+  },
+  "VOW3.DE": {
+    "version": 1,
+    "key": "watch",
+    "basis": "Personal indicator",
+    "reason": "Forward P/E 3.9× vs. maximum 6.0× · RSI (14) 45.2 vs. maximum 40.0",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"VOW3.DE\",\"stock\",\"DE0007664039\",null,\"EUR\",\"Non-voting preference share; NOT ordinary VOW.DE\",[\"listed-indicator\",6,\"rsi14\",40]]"
   },
   "WINC.DE": {
     "version": 1,

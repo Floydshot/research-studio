@@ -1736,12 +1736,16 @@
       copy.append(el('span','trigger-label',isETF(stock)?'ETF assessment':'Personal buy indicator'),el('p','trigger-text',trigger||'No verified personal rule available.'));
       copy.append(el('p','shopping-indicator-note',recommendation.basis==='Forward P/E rule'?'The rating follows the Forward P/E rule. The personal indicator is a separate suggestion without backtesting.':isETF(stock)?researchText(stock.shopping_etf_valuation?.method)||'The assessment requires verified valuation history.':'Personal suggestion without backtesting.'));
       if(recommendation.reason&&recommendation.reason!==trigger)copy.append(el('p','shopping-indicator-note',recommendation.reason));
+      if(recommendation.retained)copy.append(el('p','shopping-indicator-note','Last confirmed: '+dateText(recommendation.asOf)));
       for (const {label, note} of evidence) {
         if (note) copy.append(el('p','shopping-indicator-note',label+' · '+note));
       }
       const metricSources = evidence.flatMap(({label, urls}) => urls.map(url => ({label:label+' source', url})));
       const urls=new Map();
-      for(const item of [{url:stock.shopping_etf_valuation?.source_url||stock.shopping_company_rule?.source_url,label:'Valuation source'},...(Array.isArray(stock.buy_trigger_sources)?stock.buy_trigger_sources:[]),...(Array.isArray(stock.buy_indicator?.sources)?stock.buy_indicator.sources:[]),...metricSources]){
+      const rule = stock.shopping_company_rule;
+      const valuationSources = [stock.shopping_etf_valuation?.source_url || rule?.source_url, rule?.payout_source_url,
+        ...(Array.isArray(rule?.source_urls) ? rule.source_urls : [])].map(url => ({url,label:'Valuation source'}));
+      for(const item of [...valuationSources,...(Array.isArray(stock.buy_trigger_sources)?stock.buy_trigger_sources:[]),...(Array.isArray(stock.buy_indicator?.sources)?stock.buy_indicator.sources:[]),...metricSources]){
         const url=httpsSource(typeof item==='string'?item:item?.url);if(url&&!urls.has(url))urls.set(url,typeof item==='object'&&typeof item.label==='string'?researchText(item.label):'Company source');
       }
       if(urls.size){const links=el('p','shopping-indicator-sources');for(const[url,label]of urls){const link=el('a','',label+' ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';links.append(link);}copy.append(links);}
@@ -1929,8 +1933,8 @@
         price.title=quoteEURProvenance(stock,eur);
         price.append(el('span','price-value',eur ? moneyAmount(eur.value)+' €' : '—'));
         quote.replaceChildren(price);
-        if (ratingTone) {
-          const badge = el('span','tranche shopping-recommendation '+ratingTone,recommendation.key === 'buy' ? 'BUY' : 'HOLD');
+        if (recommendation.label) {
+          const badge = el('span','tranche shopping-recommendation '+recommendation.color,recommendation.label.toUpperCase());
           const confirmed = recommendation.asOf && dateText(recommendation.asOf);
           badge.title = [recommendation.basis,recommendation.reason,confirmed && 'Last confirmed: '+confirmed].filter(Boolean).join(' · ');
           quote.append(' ',badge);
