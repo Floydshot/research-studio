@@ -134,7 +134,7 @@
       display: flex;
       align-items: last baseline;
       justify-content: flex-end;
-      gap: clamp(8px,1vw,16px);
+      gap: clamp(14px,1.5vw,24px);
       min-width: 0;
     }
     .fear-greed { --fg-inactive: #29343f; --fg-fear: #e6b4a0; --fg-extreme-fear: #e5a9b2; --fg-neutral: #d7c69e; --fg-greed: #b9d0a6; --fg-extreme-greed: #8bc8b2; min-width: 0; }
@@ -159,12 +159,13 @@
     .fg-history dt { font-size: 9px; color: var(--faint); white-space: nowrap; }
     .fg-history dd { margin: 0; display: grid; grid-column: span 2; grid-template-columns: subgrid; align-items: baseline; min-width: 0; }
     .fg-history-rating { color: var(--muted); font-size: 9px; white-space: nowrap; }
-    .fg-history-score { min-width: 25px; text-align: center; font-size: 10px; line-height: 22px; font-weight: 600; font-variant-numeric: tabular-nums; border-radius: 50%; color: var(--text); background: var(--fg-inactive); }
-    .fg-history-score[data-zone="0"] { color: #44222a; background: var(--fg-extreme-fear); }
-    .fg-history-score[data-zone="1"] { color: #48291e; background: var(--fg-fear); }
-    .fg-history-score[data-zone="2"] { color: #3b3423; background: var(--fg-neutral); }
-    .fg-history-score[data-zone="3"] { color: #26331e; background: var(--fg-greed); }
-    .fg-history-score[data-zone="4"] { color: #19372c; background: var(--fg-extreme-greed); }
+    .fg-history-score { min-width: 25px; text-align: center; font-size: 10px; line-height: 22px; font-weight: 600; font-variant-numeric: tabular-nums; color: color-mix(in srgb,var(--fg-score-tone,var(--text)) var(--fg-score-saturation,70%),var(--text)); }
+    .fg-history-score[data-zone="0"] { --fg-score-tone: var(--fg-extreme-fear); }
+    .fg-history-score[data-zone="1"] { --fg-score-tone: var(--fg-fear); }
+    .fg-history-score[data-zone="2"] { --fg-score-tone: var(--fg-neutral); }
+    .fg-history-score[data-zone="3"] { --fg-score-tone: var(--fg-greed); }
+    .fg-history-score[data-zone="4"] { --fg-score-tone: var(--fg-extreme-greed); }
+    [data-theme=light] .fg-history { --fg-score-saturation: 44%; }
     .fg-meta { margin: -2px 0 0; color: var(--faint); font-size: 9px; line-height: 1.4; }
     .fear-greed[data-status=previous] .fg-meta { color: var(--amber); }
     @media(max-width:850px) { .page-heading { grid-template-columns: minmax(0,1fr); gap: 16px; } .page-title { grid-column: 1; grid-row: 1; } }
@@ -1654,7 +1655,7 @@
         const item = available && value.comparisons && value.comparisons[key], exists = item && validScore(item.score);
         const numberNode = $('fg-' + key + '-score'), ratingNode = $('fg-' + key + '-rating');
         const itemRating = exists ? ratingFor(item.rating,item.score) : null;
-        // CNN rounds the headline and truncates its historical comparison badges.
+        // CNN rounds the headline and truncates its historical comparison scores.
         numberNode.textContent = exists ? Math.trunc(item.score).toLocaleString('en-GB') : '—';
         ratingNode.textContent = itemRating || '—';
         if (exists) numberNode.dataset.zone = String(zoneFor(item.score)); else delete numberNode.dataset.zone;
