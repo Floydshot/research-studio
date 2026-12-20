@@ -239,7 +239,7 @@
     {key:'10-20',label:'10–20'},
     {key:'20-30',label:'20–30'},
     {key:'30-40',label:'30–40'},
-    {key:'above-40',label:'40 Plus'}
+    {key:'above-40',label:'40+'}
   ];
 
   function purchaseFearScore(date,scoreForDay) {
