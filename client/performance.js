@@ -211,7 +211,7 @@
   const selectedWindow = new Map();
   let purchaseHistories = null, purchaseSyncFailed = false;
   const scrubPointers = new Map();
-  let scrubSeries = [], scrubFrame = 0, suppressScrubClick = false, deferredPaint = null;
+  let scrubSeries = [], scrubFrame = 0, suppressScrubClick = false, deferredPaint = null, hoverIndex = null;
 
   function reset() {
     request++;
@@ -268,6 +268,18 @@
     return left > 0 && x - points[left - 1].x <= points[left].x - x ? left - 1 : left;
   }
 
+  function chartIndexAtPixel(instance, x) {
+    return closestChartPoint(instance.data.datasets[0].data, instance.scales.x.getValueForPixel(x));
+  }
+
+  function pointerIndexInsidePlot(instance, {clientX,clientY}) {
+    const rect = instance.canvas.getBoundingClientRect();
+    const x = (clientX-rect.left)*instance.width/rect.width;
+    const y = (clientY-rect.top)*instance.height/rect.height;
+    const {left,right,top,bottom} = instance.chartArea;
+    return x>=left && x<=right && y>=top && y<=bottom ? chartIndexAtPixel(instance,x) : null;
+  }
+
   function showScrubDate(node, point, dateOnly=false) {
     node.dateTime = point.displayDate ?? point.date;
     node.textContent = dateOnly ? dateText(node.dateTime) : pointDate(point);
@@ -284,6 +296,19 @@
     marker.hidden = false;
   }
 
+  function updateHover(instance, index) {
+    hoverIndex = index;
+    const points = instance.data.datasets[0].data;
+    if (index===null) {
+      $('performance-scrub-marker').hidden = true;
+      showPoint(pinned ?? points.at(-1).point,undefined,Boolean(pinned));
+      return;
+    }
+    pinned = null;
+    showScrubMarker(instance,points[index],true);
+    showPoint(points[index].point,undefined,true);
+  }
+
   function showScrubNumber(node, value, format) {
     node.textContent = Number.isFinite(value) ? format(value) : '—';
     node.dataset.sign = value > 0 ? 'positive' : value < 0 ? 'negative' : '';
@@ -296,11 +321,12 @@
     const { chartArea, scales:{x:scale}, canvas } = chart;
     const rect = canvas.getBoundingClientRect();
     if (!points.length || !rect.width) return;
-    const pointerIndexes = Array.from(scrubPointers.values()).slice(0,2).map(pointer => {
-      const pixel = (pointer.x - rect.left) * chart.width / rect.width;
-      return closestChartPoint(points, scale.getValueForPixel(pixel));
-    }).sort((a,b) => a-b);
-    const [first, last] = pointerIndexes;
+    const [primary,secondary] = scrubPointers.values();
+    const pointerIndex = pointer => chartIndexAtPixel(chart,(pointer.x-rect.left)*chart.width/rect.width);
+    const current = pointerIndex(primary);
+    const directional = primary.anchor!==null;
+    const [first,last] = directional ? [primary.anchor,current]
+      : secondary ? [current,pointerIndex(secondary)].sort((a,b) => a-b) : [current];
     const start = points[first].point;
     const marker = $('performance-scrub-marker');
     const selection = $('performance-scrub-range');
@@ -310,10 +336,12 @@
       selection.style.setProperty('--scrub-top',chartArea.top+'px');
       selection.style.setProperty('--scrub-height',chartArea.height+'px');
       const end = points[last].point;
-      const change = model.comparePerformanceRange(scrubSeries, first, last, Boolean(selected));
+      const change = model.comparePerformanceRange(scrubSeries, first, last, Boolean(selected), {directional});
       const valueText = selected ? execution.format : money;
-      selection.style.setProperty('--scrub-start-x',scale.getPixelForValue(points[first].x)+'px');
-      selection.style.setProperty('--scrub-end-x',scale.getPixelForValue(points[last].x)+'px');
+      const left = scale.getPixelForValue(points[Math.min(first,last)].x);
+      const right = scale.getPixelForValue(points[Math.max(first,last)].x);
+      selection.style.setProperty('--scrub-start-x',left+'px');
+      selection.style.setProperty('--scrub-end-x',right+'px');
       showScrubDate($('performance-range-start-date'),start);
       showScrubDate($('performance-range-end-date'),end);
       $('performance-range-start-value').textContent = Number.isFinite(start.value) ? valueText(start.value) : '—';
@@ -370,12 +398,21 @@
   function mountScrub(canvas) {
     canvas.addEventListener('pointerdown',event=>{
       if (!scrubPointers.size) suppressScrubClick = false;
-      if (event.button !== 0 || !chart?.chartArea || (event.pointerType !== 'touch' && !touchChart())) return;
-      if (scrubPointers.size && event.pointerType !== 'touch') return;
-      event.preventDefault();
+      if (event.button !== 0 || !chart?.chartArea) return;
+      const mouse = event.pointerType==='mouse' && !touchInput.matches;
+      if (!mouse && event.pointerType!=='touch' && !touchChart()) return;
+      const active = scrubPointers.values().next().value;
+      if (active && (event.pointerType!=='touch' || active.anchor!==null)) return;
+      const anchor = mouse ? pointerIndexInsidePlot(chart,event) : null;
+      if (mouse && anchor===null) return;
+      if (!mouse) event.preventDefault();
       pinned = null;
-      scrubPointers.set(event.pointerId,{x:event.clientX, startX:event.clientX, startY:event.clientY});
+      scrubPointers.set(event.pointerId,{x:event.clientX,startX:event.clientX,startY:event.clientY,anchor});
       if (scrubPointers.size > 1) suppressScrubClick = true;
+      if (hoverIndex!==null) {
+        hoverIndex = null;
+        chart.draw();
+      }
       canvas.setPointerCapture(event.pointerId);
       scheduleScrub();
     });
@@ -387,7 +424,9 @@
       scheduleScrub();
     });
     function finishScrub(event) {
-      if (!scrubPointers.delete(event.pointerId)) return;
+      const pointer = scrubPointers.get(event.pointerId);
+      if (!pointer) return;
+      scrubPointers.delete(event.pointerId);
       if (scrubPointers.size) { scheduleScrub(); return; }
       hideScrub();
       showPoint(chart?.data.datasets[0].data.at(-1)?.point);
@@ -399,6 +438,13 @@
         const rebuild = deferredPaint;
         deferredPaint = null;
         paint(rebuild);
+      }
+      if (pointer.anchor!==null && event.type==='pointerup' && chart && !touchChart() && !section.hidden) {
+        const index = pointerIndexInsidePlot(chart,event);
+        if (index!==null) {
+          updateHover(chart,index);
+          chart.draw();
+        }
       }
     }
     for (const type of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(type,finishScrub);
@@ -572,7 +618,7 @@
     chart?.destroy();
     chart=null;
     scrubSeries=[];
-    pinned=null;
+    pinned=hoverIndex=null;
     hideScrub();
     const canvas=$('performance-chart');
     const graphLabel=current ? 'Share Price' : graphMetric==='value' ? 'Depot Value' : 'Return';
@@ -624,7 +670,6 @@
     const dateStyle=range!=='1d' && rows.length>75 ? months : compact;
     const yearLabel=value=>mobile ? '’'+shortYears.format(value) : months.format(value);
     const purchaseColor=ctx=>purchases.ratings[keys.includes(ctx.raw?.trade.key)?ctx.raw.trade.key:'missing'].color;
-    let hoverIndex=null;
     chart=new Chart(canvas,{type:'line',data:{datasets:[
       {label:graphLabel,data:lines,borderColor:accent,borderWidth:2,
         backgroundColor:ctx=>{
@@ -645,19 +690,10 @@
       afterEvent(instance,args) {
         const {event,inChartArea}=args;
         if(touchChart() || scrubPointers.size || event.native?.pointerType==='touch' || !['mousemove','mouseout'].includes(event.type)) return;
-        const next=inChartArea && event.type==='mousemove'
-          ? closestChartPoint(lines,instance.scales.x.getValueForPixel(event.x)) : null;
+        const next=inChartArea && event.type==='mousemove' ? chartIndexAtPixel(instance,event.x) : null;
         if(next===hoverIndex) return;
-        hoverIndex=next;
+        updateHover(instance,next);
         args.changed=true;
-        if(next===null) {
-          $('performance-scrub-marker').hidden = true;
-          showPoint(pinned ?? lines.at(-1).point,undefined,Boolean(pinned));
-        } else {
-          pinned=null;
-          showScrubMarker(instance,lines[next],true);
-          showPoint(lines[next].point,undefined,true);
-        }
       },
       afterDatasetsDraw(instance) {
         drawInsidePriceTicks(instance,tickSize,foreground,theme('--surface'));

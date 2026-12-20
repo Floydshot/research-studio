@@ -34,11 +34,17 @@ const linkedRange=[
 const comparison=model.comparePerformanceRange(linkedRange,3,0);
 assert.equal(comparison.gain,42,'independently of drag direction, gain excludes the added capital');
 assert.ok(Math.abs(comparison.returnRate-(1.1*(220/210)*1.1-1))<1e-12,'portfolio rates link across changed capital bases');
+const backwardDrag={directional:true};
+const backward=model.comparePerformanceRange(linkedRange,3,0,false,backwardDrag);
+assert.equal(backward.gain,-42,'a backward mouse drag measures the change from its fixed anchor');
+assert.ok(Math.abs(backward.returnRate-(1/(1+comparison.returnRate)-1))<1e-12,'backward rates invert the compounded factor across contributions');
 assert.deepEqual(model.comparePerformanceRange(linkedRange,2,2),{gain:0,returnRate:0});
 assert.deepEqual(model.comparePerformanceRange(linkedRange,2,3,true),{gain:22,returnRate:.1},'share-price comparisons ignore invested capital');
+assert.deepEqual(model.comparePerformanceRange(linkedRange,3,2,true,backwardDrag),{gain:-22,returnRate:-22/242},'the anchor share price is the denominator of a backward drag');
 const sameSession=[{date:'2026-12-19',value:100,spent:60},{date:'2026-12-19',value:90,spent:60}];
 assert.deepEqual(model.comparePerformanceRange(sameSession,0,1),{gain:-10,returnRate:-.1},'separate chart points can have the same quote date');
 assert.deepEqual(model.comparePerformanceRange([{value:100,spent:50},{value:0,spent:50}],0,1),{gain:-100,returnRate:-1});
+assert.deepEqual(model.comparePerformanceRange([{value:100,spent:50},{value:0,spent:50}],1,0,false,backwardDrag),{gain:100,returnRate:null},'a zero anchor value cannot produce a percentage');
 assert.deepEqual(model.comparePerformanceRange([{value:0,spent:0},{value:80,spent:100}],0,1),{gain:-20,returnRate:.8-1});
 assert.deepEqual(model.comparePerformanceRange([{value:0},{value:80}],0,1,true),{gain:80,returnRate:null});
 assert.equal(model.comparePerformanceRange([{value:100},{value:90}],0,1),null,'unknown portfolio contributions are not treated as zero');

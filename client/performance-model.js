@@ -224,18 +224,20 @@
     });
   }
 
-  function comparePerformanceRange(points, firstIndex, lastIndex, priceOnly=false) {
+  function comparePerformanceRange(points, firstIndex, lastIndex, priceOnly=false, {directional=false}={}) {
     const start = Math.min(firstIndex,lastIndex), end = Math.max(firstIndex,lastIndex);
+    const reverse = directional && firstIndex>lastIndex;
     if (!Number.isInteger(start) || !Number.isInteger(end) || start<0 || end>=points.length) return null;
     const first = points[start], last = points[end];
     const validValue = point => Number.isFinite(point?.value) && point.value>=0;
     if (!validValue(first) || !validValue(last)) return null;
     const contributions = priceOnly ? 0 : last.spent-first.spent;
-    const gain = (last.value-first.value)-contributions;
-    if (!Number.isFinite(gain) || contributions<0) return null;
+    const forwardGain = (last.value-first.value)-contributions;
+    if (!Number.isFinite(forwardGain) || contributions<0) return null;
+    const gain = reverse && forwardGain!==0 ? -forwardGain : forwardGain;
     if (start===end) return {gain,returnRate:0};
     if (contributions===0) {
-      const returnRate = gain/first.value;
+      const returnRate = gain/(reverse ? last.value : first.value);
       return {gain,returnRate:Number.isFinite(returnRate) ? returnRate : null};
     }
 
@@ -249,6 +251,7 @@
       if (!Number.isFinite(basis) || paid<0 || (basis===0 && point.value>0)) return {gain,returnRate:null};
       if (basis>0) factor = (factor ?? 1)*(point.value/basis);
     }
+    if (reverse && Number.isFinite(factor)) factor = 1/factor;
     return {gain,returnRate:Number.isFinite(factor) ? factor-1 : null};
   }
 
