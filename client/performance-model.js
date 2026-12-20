@@ -246,9 +246,30 @@
     return scores;
   }
 
-  function purchaseVolumeByPeriod(trades, minTime, maxTime, period, scoreForDay, {fear,extremeFear}) {
-    const breakdown = () => ({extreme:0,fear:0,other:0,unknown:0});
-    const result = {total:0,count:0,groups:[],breakdown:breakdown()};
+  const purchaseSentimentBands = [
+    {key:'0-10',label:'0–10'},
+    {key:'10-20',label:'10–20'},
+    {key:'20-30',label:'20–30'},
+    {key:'30-40',label:'30–40'},
+    {key:'above-40',label:'Above 40'}
+  ];
+
+  function purchaseFearScore(date,scoreForDay) {
+    const time = stamp(date);
+    if (!Number.isFinite(time) || iso(time)!==date) return undefined;
+    // Closed sessions have no daily reading. Use only a recent reading
+    // available on or before the purchase date, including long weekends.
+    for (let offset=0; offset<=3; offset++) {
+      const score = scoreForDay(iso(time-offset*dayMs));
+      if (Number.isFinite(score) && score>=0 && score<=100) return score;
+    }
+    return undefined;
+  }
+
+  function purchaseVolumeByPeriod(trades, minTime, maxTime, period, scoreForDay) {
+    const emptyVolume = () => ({total:0,count:0,classifiedTotal:0,
+      breakdown:Object.fromEntries(purchaseSentimentBands.map(({key})=>[key,0]))});
+    const result = {...emptyVolume(),groups:[]};
     if (!Number.isFinite(minTime) || !Number.isFinite(maxTime) || maxTime<minTime) return result;
     const end = iso(maxTime);
     const requestedStart = period==='ytd' ? end.slice(0,4)+'-01-01' : periodStart(end,period);
@@ -276,14 +297,17 @@
       }
       start = Math.max(start,first);
       finish = Math.min(finish,last);
-      if (!groups.has(start)) groups.set(start,{start:iso(start),end:iso(finish),total:0,count:0,breakdown:breakdown()});
-      const group = groups.get(start), score = scoreForDay(trade.date);
-      const band = !Number.isFinite(score) || score<0 || score>100 ? 'unknown'
-        : score<extremeFear ? 'extreme' : score<=fear ? 'fear' : 'other';
+      if (!groups.has(start)) groups.set(start,{start:iso(start),end:iso(finish),...emptyVolume()});
+      const group = groups.get(start), score = purchaseFearScore(trade.date,scoreForDay);
+      // 10, 20 and 30 start a new band. Exactly 40 remains in the 30–40 band.
+      const band = score===undefined ? null : purchaseSentimentBands[score>40 ? 4 : Math.min(3,Math.floor(score/10))].key;
       for (const volume of [group,result]) {
         volume.total += trade.amount;
         volume.count++;
-        volume.breakdown[band] += trade.amount;
+        if (band) {
+          volume.classifiedTotal += trade.amount;
+          volume.breakdown[band] += trade.amount;
+        }
       }
     }
     result.groups = [...groups.values()].sort((a,b)=>a.start.localeCompare(b.start));
@@ -428,7 +452,7 @@
   }
 
   const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,combinedDailyWindow,refreshWindow,performanceBounds,performanceWindow,extendChartToToday,comparePerformanceRange,
-    weekendFearScores,purchaseVolumeByPeriod,purchaseCagr,benchmarkComparison,benchmarkLine,benchmarkPortfolioLine,sortPositions};
+    weekendFearScores,purchaseSentimentBands,purchaseFearScore,purchaseVolumeByPeriod,purchaseCagr,benchmarkComparison,benchmarkLine,benchmarkPortfolioLine,sortPositions};
   if(typeof module!=='undefined') module.exports=model;
   else window.TreehousePerformanceModel=Object.freeze(model);
 })();
