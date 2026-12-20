@@ -502,5 +502,37 @@
     "reason": "",
     "asOf": "2026-12-18T17:42:30+01:00",
     "identity": "[\"ZURN.SW\",\"stock\",null,null,\"CHF\",null,[\"forward\",\"assigned\"]]"
+  },
+  "classic:AAPL": {
+    "version": 1,
+    "key": "watch",
+    "basis": "Personal indicator",
+    "reason": "Forward P/E 31.1× vs. maximum 26.0× · RSI (14) 35.2 vs. maximum 45.0",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"AAPL\",\"stock\",\"US0378331005\",null,\"USD\",\"NASDAQ-Stammaktie; EPS und Kurse auf der Aktienbasis nach dem 4:1-Split 2020; keine ADS-Umrechnung.\",[\"listed-indicator\",26,\"rsi14\",45]]"
+  },
+  "classic:ALV.DE": {
+    "version": 1,
+    "key": "watch",
+    "basis": "Personal indicator",
+    "reason": "Forward P/E 13.6× vs. maximum 11.5× or Dividend yield 3.8% vs. minimum 5.5%",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"ALV.DE\",\"stock\",\"DE0008404005\",null,\"EUR\",\"Xetra registered ordinary shares, ISINDE0008404005\",[\"listed-indicator\",11.5,\"div_yield\",5.5,\"or\"]]"
+  },
+  "classic:MSFT": {
+    "version": 1,
+    "key": "buy",
+    "basis": "Personal indicator",
+    "reason": "Forward P/E 18.1× vs. maximum 24.0× or Price 439.20 vs. 200-day SMA 449.19",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"MSFT\",\"stock\",\"US5949181045\",null,\"USD\",\"NASDAQ-Stammaktie, Nennwert 0,00000625 USD; keine ADS-Umrechnung; letzter Split 2003 vor dem Beobachtungszeitraum.\",[\"listed-indicator\",24,\"sma200\",null,\"or\"]]"
+  },
+  "classic:MUV2.DE": {
+    "version": 1,
+    "key": "buy",
+    "basis": "Personal indicator",
+    "reason": "Forward P/E 11.0× vs. maximum 11.0× or Dividend yield 4.2% vs. minimum 4.5%",
+    "asOf": "2026-12-18T17:42:30+01:00",
+    "identity": "[\"MUV2.DE\",\"stock\",\"DE0008430026\",null,\"EUR\",\"Xetra registeredordinaryshares; nootherclassorADSconversion\",[\"listed-indicator\",11,\"div_yield\",4.5,\"or\"]]"
   }
 }

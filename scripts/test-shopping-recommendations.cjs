@@ -180,7 +180,7 @@ for (const field of ['current_pe', 'forward_pe', 'price', 'currency']) {
   }
 }
 
-for (const candidate of [stock({ tranche_key: 'individual' }), stock({ tranche_policy: 'individual_only' })]) {
+for (const candidate of [stock({ ticker:'UNLISTED',tranche_key:'individual' }), stock({ ticker:'UNLISTED',tranche_policy:'individual_only' })]) {
   const value = expectKey(candidate, 'individual', 'individually researched rules do not inherit generic portfolio cutoffs');
   eq(value.color, 'slate');
 }
@@ -226,6 +226,40 @@ expectKey({...cocaCola,div_yield:2.9},'watch','unmet yield threshold is a verifi
 const savedAdidas=shopping.updateStoredRatings({...marketData(),portfolios:[{id:'classic',stocks:[adidas]}]}, {}, now);
 const priorAdidas=shopping.display({...adidas,rsi14:null},{...marketData(),shopping_ratings:savedAdidas},{individualOnly:true},afterWeekend);
 eq([priorAdidas.key,priorAdidas.asOf,priorAdidas.retained],['buy',end,true],'the specific screen retains the previous verified decision and timestamp');
+
+const apple=stock({ticker:'AAPL',isin:'US0378331005',forward_pe:26,rsi14:45,tranche_key:'watch'});
+const classicApple={...apple,tranche_key:'individual'};
+expectKey(apple,'watch','the primary Apple listing keeps its assigned rating');
+expectKey(classicApple,'buy','classic Apple uses its own forward P/E and RSI thresholds');
+expectKey({...classicApple,rsi14:45.1},'watch','classic Apple requires both conditions');
+const classicMicrosoft=stock({isin:'US5949181045',forward_pe:24,sma200:70,tranche_key:'individual'});
+expectKey(classicMicrosoft,'buy','classic Microsoft accepts its P/E threshold independently');
+expectKey({...classicMicrosoft,forward_pe:25,sma200:80},'buy','classic Microsoft accepts price at its 200-day SMA independently');
+expectKey({...classicMicrosoft,forward_pe:25},'watch','classic Microsoft holds unless either condition passes');
+for (const [ticker,isin,forwardMax,minimumYield] of [
+  ['MUV2.DE','DE0008430026',11,4.5], ['ALV.DE','DE0008404005',11.5,5.5]
+]) {
+  const insurer=stock({ticker,isin,currency:'EUR',forward_pe:forwardMax,div_yield:minimumYield-.1,tranche_key:'individual'});
+  insurer.field_sources.div_yield='live';
+  insurer.field_updated_at.div_yield=retrieved;
+  expectKey(insurer,'buy',ticker+' classic accepts its P/E threshold independently');
+  expectKey({...insurer,forward_pe:forwardMax+.1,div_yield:minimumYield},'buy',ticker+' classic accepts its yield threshold independently');
+  expectKey({...insurer,forward_pe:forwardMax+.1},'watch',ticker+' classic holds unless either condition passes');
+  expectKey({...insurer,tranche_key:'watch'},'watch',ticker+' primary listing keeps its assigned rating',{portfolio:'value'});
+}
+const duplicateApple={...marketData(),portfolios:[
+  {id:'tech',stocks:[apple]}, {id:'classic',tranche_policy:'individual_only',stocks:[classicApple]}
+]};
+const duplicateRatings=shopping.updateStoredRatings(duplicateApple,{},now);
+eq(Object.keys(duplicateRatings),['AAPL','classic:AAPL'],'both intentional uses of a ticker are stored');
+const partialApple={...duplicateApple,refresh_batch:null,shopping_ratings:duplicateRatings};
+const primaryRating=shopping.display(apple,partialApple,{},afterWeekend);
+const classicRating=shopping.display(classicApple,partialApple,{individualOnly:true},afterWeekend);
+eq([primaryRating.key,classicRating.key,classicRating.asOf],['watch','buy',end],'partial refresh retains each screen independently');
+eq(shopping.updateStoredRatings(partialApple,duplicateRatings,afterWeekend),duplicateRatings,
+  'recording a partial batch preserves both decisions');
+eq(shopping.display(classicApple,{...partialApple,shopping_ratings:{AAPL:duplicateRatings.AAPL}},
+  {individualOnly:true},afterWeekend).pending,true,'the other screen cannot supply a missing classic decision');
 
 const rio=stock({ticker:'RIO',isin:'US7672041008',price:70,forward_pe:9,tranche_key:'individual',
   share_basis:'1 listed ADS per ordinary share',

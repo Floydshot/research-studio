@@ -24,7 +24,11 @@
     'EOAN.DE': {isin:'DE000ENAG999',currency:'EUR',forwardMax:13,indicator:'div_yield',limit:4},
     'CBK.DE': {isin:'DE000CBK1001',currency:'EUR',forwardMax:9,indicator:'div_yield',limit:4},
     'DTG.DE': {isin:'DE000DTR0CK8',currency:'EUR',forwardMax:10,indicator:'div_yield',limit:4.5},
-    'DHL.DE': {isin:'DE0005552004',currency:'EUR',forwardMax:13,indicator:'div_yield',limit:4.5}
+    'DHL.DE': {isin:'DE0005552004',currency:'EUR',forwardMax:13,indicator:'div_yield',limit:4.5},
+    AAPL: {isin:'US0378331005',currency:'USD',forwardMax:26,indicator:'rsi14',limit:45,classicVariant:true},
+    MSFT: {isin:'US5949181045',currency:'USD',forwardMax:24,indicator:'sma200',classicVariant:true,any:true},
+    'MUV2.DE': {isin:'DE0008430026',currency:'EUR',forwardMax:11,indicator:'div_yield',limit:4.5,classicVariant:true,any:true},
+    'ALV.DE': {isin:'DE0008404005',currency:'EUR',forwardMax:11.5,indicator:'div_yield',limit:5.5,classicVariant:true,any:true}
   });
   const isETF = stock => stock.asset_type === 'etf';
   const hasAction = rating => ['buy','watch'].includes(rating?.key);
@@ -84,9 +88,19 @@
     return forward;
   }
 
+  function individualListedRule(stock) {
+    if (!Object.hasOwn(listedIndicators,stock.ticker)) return null;
+    const rule=listedIndicators[stock.ticker];
+    return rule.classicVariant&&stock.tranche_key!=='individual' ? null : rule;
+  }
+
+  function ratingStorageKey(stock) {
+    return individualListedRule(stock)?.classicVariant ? 'classic:'+stock.ticker : stock.ticker;
+  }
+
   function listedIndicator(stock,rule,{batch,now,dataMode,refreshFailed}) {
     const basis='Personal indicator';
-    const {isin,currency,indicator,limit,forwardMax}=rule;
+    const {isin,currency,indicator,limit,forwardMax,any}=rule;
     const forward=positive(stock.forward_pe);
     const measured=indicator==='sma200' ? positive(stock[indicator]) : number(stock[indicator]);
     if(refreshFailed||!batchCurrent(batch,now)||!['live','partial'].includes(dataMode)||stock.isin!==isin||stock.currency!==currency||
@@ -97,8 +111,10 @@
     const comparison=indicator==='sma200' ? 'Price '+fmt(stock.price,2)+' vs. 200-day SMA '+fmt(measured,2)
       : indicator==='rsi14' ? 'RSI (14) '+fmt(measured)+' vs. maximum '+fmt(limit)
         : 'Dividend yield '+percent(measured)+' vs. minimum '+percent(limit);
-    return result(forward<=forwardMax&&passes?'buy':'watch',basis,
-      'Forward P/E '+peText(forward)+' vs. maximum '+peText(forwardMax)+' · '+comparison);
+    const forwardPasses=forward<=forwardMax;
+    const eligible=any ? forwardPasses||passes : forwardPasses&&passes;
+    return result(eligible?'buy':'watch',basis,
+      'Forward P/E '+peText(forward)+' vs. maximum '+peText(forwardMax)+(any?' or ':' · ')+comparison);
   }
 
   function trancheKey(stock,{individualOnly=false,dividends=false}={}) { if (individualOnly) return 'individual'; if (isETF(stock)) return 'unavailable'; if (['buy', 'dip', 'watch', 'unavailable', 'individual'].includes(stock.tranche_key)) return stock.tranche_key; const f = positive(stock.forward_pe); if (f === null) return 'unavailable'; return !dividends ? f < 24 ? 'buy' : f <= 29 ? 'dip' : 'watch' : f <= 11.3 ? 'buy' : f <= 13 ? 'dip' : 'watch'; }
@@ -206,8 +222,8 @@
       const rating=!refreshFailed&&shoppingStockFresh(stock,batch,now)&&researchBuyRating(stock,batch,now);
       return rating?result(rating.key,basis):result('unavailable',basis,'Current, complete data is required for this rating.');
     }
-    if(Object.hasOwn(listedIndicators,stock.ticker))
-      return listedIndicator(stock,listedIndicators[stock.ticker],{batch,now,dataMode,refreshFailed});
+    const listed=individualListedRule(stock);
+    if(listed)return listedIndicator(stock,listed,{batch,now,dataMode,refreshFailed});
     if(individualOnly||stock.tranche_policy==='individual_only'||stock.tranche_key==='individual')
       return result('individual','Personal suggestion',suggestion);
     const personal=Object.prototype.hasOwnProperty.call(stock,'buy_indicator'),basis=personal?'Personal indicator':'Forward P/E rule';
@@ -252,6 +268,7 @@
   function ratingIdentity(stock,{individualOnly,dividends}) {
     if (!stock?.ticker || !stock.currency) return null;
     const basis = stock.field_metadata?.hist_pe?.share_basis ?? null;
+    const listed=individualListedRule(stock);
     let rule;
     if (isETF(stock)) {
       const valuation = stock.shopping_etf_valuation;
@@ -275,9 +292,10 @@
     } else if (stock.research_rule) {
       const configured = stock.research_rule;
       rule = ['research',configured.currency,configured.maximum_pe,configured.maximum_forward_pe,configured.maximum_ps ?? null];
-    } else if (Object.hasOwn(listedIndicators,stock.ticker)) {
-      const {forwardMax,indicator,limit} = listedIndicators[stock.ticker];
+    } else if (listed) {
+      const {forwardMax,indicator,limit,any} = listed;
       rule = ['listed-indicator',forwardMax,indicator,limit ?? null];
+      if (any) rule.push('or');
     } else if (individualOnly || stock.tranche_policy==='individual_only' || stock.tranche_key==='individual') {
       return null;
     } else if (Object.hasOwn(stock,'buy_indicator')) {
@@ -321,7 +339,7 @@
     const identity = ratingIdentity(stock,context);
     const verified = verifiedAt(stock,payload,context,identity,now);
     if (verified?.key==='individual') return pendingDisplay(verified);
-    const saved = newestRating(verified?.record,payload?.shopping_ratings?.[stock.ticker],identity,now);
+    const saved = newestRating(verified?.record,payload?.shopping_ratings?.[ratingStorageKey(stock)],identity,now);
     return saved ? {...result(saved.key,saved.basis,saved.reason),asOf:saved.asOf,retained:true} : pendingDisplay(latest);
   }
 
@@ -331,14 +349,15 @@
     for (const group of [...(payload?.portfolios ?? []),payload?.security_universe]) {
       const context = {individualOnly:group?.tranche_policy==='individual_only',dividends:group?.id==='value'};
       for (const stock of group?.stocks ?? []) {
-        if (processed.has(stock.ticker)) continue;
-        processed.add(stock.ticker);
+        const key=ratingStorageKey(stock);
+        if (processed.has(key)) continue;
+        processed.add(key);
         const identity = ratingIdentity(stock,context);
         if (!identity) continue;
         const verified = verifiedAt(stock,payload,context,identity,now);
         if (verified?.key==='individual') continue;
-        const record = newestRating(verified?.record,previousRecords[stock.ticker],identity,now);
-        if (record) Object.defineProperty(records,stock.ticker,{value:record,enumerable:true});
+        const record = newestRating(verified?.record,previousRecords[key],identity,now);
+        if (record) Object.defineProperty(records,key,{value:record,enumerable:true});
       }
     }
     return records;
