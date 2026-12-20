@@ -246,6 +246,50 @@
     return scores;
   }
 
+  function purchaseVolumeByPeriod(trades, minTime, maxTime, period, scoreForDay, {fear,extremeFear}) {
+    const breakdown = () => ({extreme:0,fear:0,other:0,unknown:0});
+    const result = {total:0,count:0,groups:[],breakdown:breakdown()};
+    if (!Number.isFinite(minTime) || !Number.isFinite(maxTime) || maxTime<minTime) return result;
+    const end = iso(maxTime);
+    const requestedStart = period==='ytd' ? end.slice(0,4)+'-01-01' : periodStart(end,period);
+    const first = Math.max(stamp(iso(minTime)),requestedStart ? stamp(requestedStart) : -Infinity);
+    const last = stamp(end);
+    const duration = last-first;
+    const weekly = ['1m','3m'].includes(period) || period==='ytd' && duration<=90*dayMs;
+    const monthBuckets = {'6m':1,ytd:1,'1y':1,'3y':3,'5y':3,max:3};
+    let months = weekly ? 0 : monthBuckets[period] ?? 0;
+    if (period==='max' && duration>6*365.25*dayMs) months = 12;
+    const groups = new Map();
+    for (const trade of trades) {
+      if (!Number.isFinite(trade?.amount) || trade.amount<=0) continue;
+      const time = stamp(trade.date);
+      if (!Number.isFinite(time) || time<first || time>last || iso(time)!==trade.date) continue;
+      const date = new Date(time);
+      let start = first, finish = last;
+      if (weekly) {
+        start = time-((date.getUTCDay()+6)%7)*dayMs;
+        finish = start+6*dayMs;
+      } else if (months) {
+        const month = Math.floor(date.getUTCMonth()/months)*months, year = date.getUTCFullYear();
+        start = Date.UTC(year,month,1);
+        finish = Date.UTC(year,month+months,0);
+      }
+      start = Math.max(start,first);
+      finish = Math.min(finish,last);
+      if (!groups.has(start)) groups.set(start,{start:iso(start),end:iso(finish),total:0,count:0,breakdown:breakdown()});
+      const group = groups.get(start), score = scoreForDay(trade.date);
+      const band = !Number.isFinite(score) || score<0 || score>100 ? 'unknown'
+        : score<extremeFear ? 'extreme' : score<=fear ? 'fear' : 'other';
+      for (const volume of [group,result]) {
+        volume.total += trade.amount;
+        volume.count++;
+        volume.breakdown[band] += trade.amount;
+      }
+    }
+    result.groups = [...groups.values()].sort((a,b)=>a.start.localeCompare(b.start));
+    return result;
+  }
+
   function windowReturns(rows,opening) {
     const marketValue=opening?.value ?? 0;
     const invested=opening?.spent??0;
@@ -384,7 +428,7 @@
   }
 
   const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,combinedDailyWindow,refreshWindow,performanceBounds,performanceWindow,extendChartToToday,comparePerformanceRange,
-    weekendFearScores,purchaseCagr,benchmarkComparison,benchmarkLine,benchmarkPortfolioLine,sortPositions};
+    weekendFearScores,purchaseVolumeByPeriod,purchaseCagr,benchmarkComparison,benchmarkLine,benchmarkPortfolioLine,sortPositions};
   if(typeof module!=='undefined') module.exports=model;
   else window.TreehousePerformanceModel=Object.freeze(model);
 })();

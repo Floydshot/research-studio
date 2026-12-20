@@ -24,10 +24,13 @@
     reference:{label:'Hist. P/E',axis:'reference'},
     fair:{label:'Fair Value',axis:'y'},
     fear:{label:'Fear',axis:'fear'},
+    purchases:{label:'Purchases'},
     ...benchmarks
   };
   const fearThreshold = 40;
   const extremeFearThreshold = 25;
+  const volumeSentiments = {extreme:'Extreme Fear',fear:'Fear',other:'Above 40',unknown:'No reading'};
+  const dayMs = 86400000;
   let benchmarkSeries={}, benchmarkRequest;
   const enabledLayers=new Set();
   const mobileChart = matchMedia('(max-width: 700px)');
@@ -237,6 +240,7 @@
     if(!section) return;
     for(const id of ['performance-cards','performance-purchases','performance-ratings','performance-benchmark-cards']) $(id).replaceChildren();
     $('performance-benchmarks').hidden=true;
+    renderPurchaseVolume(null);
     $('performance-buy-dialog').close();
     $('performance-entry-dialog').close();
     showReadoutIdentity(null);
@@ -583,18 +587,99 @@
     $('performance-percent').textContent=rate==null ? '' : growthPercent.format(rate);
     $('performance-percent').dataset.sign=rate<0 ? 'negative' : rate>0 ? 'positive' : '';
     target.title=readout ? (readout.perShare ? 'Per share · ' : '')+pointDate(readout) : '';
+    showPurchaseVolumeAt(inspecting ? point?.displayDate ?? point?.date : null);
   }
 
-  function fearBars(points, market) {
-    const history = new Map((market?.rows ?? []).map(row=>[row.date,row.fear]));
-    const scoreForDay = date=>{
-      const score = history.get(date) ?? chartRatingUpdates?.sentiment?.[date]?.[0];
-      return Number.isFinite(score) && score>=0 && score<=100 ? score : null;
+  function showPurchaseVolumeBucket(bucket) {
+    const track=$('performance-purchase-volume-track');
+    const previous=track.querySelector('[data-active]');
+    if (previous===bucket) return;
+    previous?.removeAttribute('data-active');
+    bucket?.setAttribute('data-active','');
+    $('performance-purchase-volume-label').textContent=bucket?.dataset.label ?? 'Recorded purchases';
+    $('performance-purchase-volume-amount').textContent=bucket?.dataset.amount ?? track.dataset.total;
+  }
+
+  function showPurchaseVolumeAt(date) {
+    if ($('performance-purchase-volume').hidden) return;
+    const track=$('performance-purchase-volume-track');
+    const bucket = date ? [...track.children].find(item=>date>=item.dataset.start && date<=item.dataset.end) : null;
+    showPurchaseVolumeBucket(bucket ?? null);
+  }
+
+  function renderPurchaseVolume(volume,instance) {
+    const panel=$('performance-purchase-volume'), track=$('performance-purchase-volume-track');
+    const label=$('performance-purchase-volume-label'), amount=$('performance-purchase-volume-amount');
+    const legend=$('performance-purchase-volume-legend');
+    panel.hidden=!volume?.total;
+    if (panel.hidden) {
+      track.replaceChildren();
+      legend.replaceChildren();
+      label.textContent=amount.textContent='';
+      delete track.dataset.total;
+      return;
+    }
+    const {chartArea,scales:{x}}=instance;
+    const maximum=Math.max(...volume.groups.map(group=>group.total));
+    track.dataset.total=money(volume.total);
+    label.textContent='Recorded purchases';
+    amount.textContent=track.dataset.total;
+    track.replaceChildren(...volume.groups.map(group=>{
+      const start=Date.parse(group.start), end=Date.parse(group.end);
+      const dates=calendar.formatRange(start,end), portion=share.format(group.total/volume.total);
+      const detail=money(group.total)+' · '+portion;
+      const bucket=button(null,'performance-volume-bucket');
+      Object.assign(bucket.dataset,{start:group.start,end:group.end,label:dates,amount:detail});
+      bucket.setAttribute('aria-label',dates+' · '+detail);
+      const left=Math.max(chartArea.left,x.getPixelForValue(start));
+      const right=Math.min(chartArea.right,x.getPixelForValue(end+dayMs));
+      const width=Math.max(5,right-left);
+      bucket.style.left=100*Math.min(left,chartArea.right-width)/instance.width+'%';
+      bucket.style.width=100*width/instance.width+'%';
+      const stack=el('span','performance-volume-stack');
+      stack.style.setProperty('--volume-height',76*group.total/maximum+'%');
+      for (const key of Object.keys(volumeSentiments)) {
+        const value=group.breakdown[key];
+        if (!value) continue;
+        const segment=el('span');
+        segment.dataset.sentiment=key;
+        segment.style.flexGrow=String(value/group.total);
+        stack.append(segment);
+      }
+      bucket.append(el('span','performance-volume-percent',portion),stack);
+      bucket.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')showPurchaseVolumeBucket(bucket);});
+      bucket.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse')showPurchaseVolumeBucket(null);});
+      bucket.addEventListener('focus',()=>showPurchaseVolumeBucket(bucket));
+      bucket.addEventListener('blur',()=>showPurchaseVolumeBucket(null));
+      bucket.addEventListener('click',()=>showPurchaseVolumeBucket(bucket));
+      return bucket;
+    }));
+    legend.replaceChildren(...Object.entries(volumeSentiments).flatMap(([key,name])=>{
+      const value=volume.breakdown[key];
+      if (!value) return [];
+      const item=el('span',null,name+' '+share.format(value/volume.total));
+      item.dataset.sentiment=key;
+      return [item];
+    }));
+  }
+
+  function sentimentScoreFor(items) {
+    const history = new Map();
+    const valid = score=>Number.isFinite(score) && score>=0 && score<=100;
+    for (const {market} of items) {
+      for (const {date,fear} of market?.rows ?? []) if (valid(fear) && !history.has(date)) history.set(date,fear);
+    }
+    return date=>{
+      const score = chartRatingUpdates?.sentiment?.[date]?.[0];
+      return valid(score) ? score : history.get(date);
     };
+  }
+
+  function fearBars(points, scoreForDay) {
     const scores = new Map();
     const data = points.flatMap(point=>{
       const date = point.displayDate ?? point.date, score = scoreForDay(date);
-      if (score===null) return [];
+      if (score===undefined) return [];
       scores.set(date,score);
       return score<=fearThreshold ? [{x:xTime(point),y:fearThreshold-score}] : [];
     });
@@ -608,7 +693,7 @@
     return {data,scores};
   }
 
-  function extraLines(rows,current,portfolioTrades,chartPoints) {
+  function extraLines(rows,current,portfolioTrades,chartPoints,scoreForDay,volume) {
     const controls=$('performance-layers');
     controls.hidden=!rows.length;
     if(controls.hidden) return [];
@@ -617,9 +702,16 @@
     for(const control of controls.querySelectorAll('button')) {
       const key=control.dataset.layer, layer=layers[key];
       const isBenchmark=Object.hasOwn(benchmarks,key);
-      control.hidden=!isBenchmark && !current;
+      const purchaseLayer=key==='purchases';
+      control.hidden=purchaseLayer ? Boolean(current) : !current && !isBenchmark && key!=='fear';
       if (control.hidden) continue;
-      const fear=key==='fear' ? fearBars(chartPoints,current.market) : null;
+      if (purchaseLayer) {
+        control.disabled=!volume?.total;
+        control.title=control.disabled ? 'No recorded purchases for this period.' : 'Recorded purchases by period in EUR';
+        control.setAttribute('aria-pressed',String(!control.disabled && enabledLayers.has(key)));
+        continue;
+      }
+      const fear=key==='fear' ? fearBars(chartPoints,scoreForDay) : null;
       const data=fear?.data ?? (isBenchmark
         ? current ? model.benchmarkLine(rows,range==='1d' ? [] : benchmarkSeries[key] ?? [])
           : model.benchmarkPortfolioLine(rows,portfolioTrades,benchmarkSeries[key],range,graphMetric)
@@ -692,8 +784,13 @@
     showPoint(closing, closing ?? portfolioClose);
     const marketRows=rows.filter(point=>!point.displayDate);
     const chartPoints=model.extendChartToToday(rows,range,now);
-    const overlays=extraLines(marketRows,current,portfolioTrades,chartPoints);
-    if(canvas.hidden) return;
+    const bounds=model.performanceBounds(range,now,chartPoints);
+    const scoreForDay=sentimentScoreFor(current ? [current] : positions);
+    const volume=current || canvas.hidden ? null : model.purchaseVolumeByPeriod(history,
+      bounds?.min ?? xTime(chartPoints[0]),bounds?.max ?? xTime(chartPoints.at(-1)),range,scoreForDay,
+      {fear:fearThreshold,extremeFear:extremeFearThreshold});
+    const overlays=extraLines(marketRows,current,portfolioTrades,chartPoints,scoreForDay,volume);
+    if (canvas.hidden) { renderPurchaseVolume(null); return; }
     const colors=getComputedStyle(document.documentElement);
     const theme=name=>colors.getPropertyValue(name).trim();
     const accent=theme('--accent-copy-blue');
@@ -704,10 +801,9 @@
     const indexed=new Map(marketRows.map(point=>[point.date,point]));
     const seriesKey=current ? 'value' : graphMetric;
     scrubSeries=chartPoints;
-    const bounds=model.performanceBounds(range,now,chartPoints);
     const lines=chartPoints.map(point=>({x:xTime(point),y:point[seriesKey],point}));
     const carry=chartPoints.at(-1).displayDate ? lines.at(-1) : null;
-    const buys=history.filter(trade=>trade.date>=rows[0].date && trade.date<=rows.at(-1).date)
+    const buys=(current ? history : []).filter(trade=>trade.date>=rows[0].date && trade.date<=rows.at(-1).date)
       .map(trade=>({trade,point:indexed.get(trade.date) ?? marketRows.find(point=>point.date>trade.date)}))
       .filter(buy=>buy.point);
     const maxAmount=buys.reduce((max,{trade})=>Math.max(max,trade.amount),0);
@@ -795,6 +891,7 @@
       },
       plugins:{legend:{display:false},tooltip:{enabled:false}}
     }});
+    renderPurchaseVolume(enabledLayers.has('purchases') ? volume : null,chart);
   }
 
   function positionMetrics(item,through,now) {
@@ -1358,7 +1455,7 @@
     for(const row of stockWindow) selectedWindow.set(row.date,row);
     selectedReadout=stockWindow.at(-1) ?? (current && closing ? {...closing,perShare:true} : null);
     const portfolioTrades=current ? [] : tracked.flatMap(item=>item.trades).sort((a,b)=>a.date.localeCompare(b.date));
-    draw(chartRows,current?historical:[],current,portfolioClose,now,portfolioTrades);
+    draw(chartRows,historical,current,portfolioClose,now,portfolioTrades);
     const grid=$('performance-cards');
     if(rebuildCards){
       const cards=positions.map(item=>positionMetrics(item,portfolioClose?.date,now));

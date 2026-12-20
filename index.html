@@ -896,13 +896,22 @@
               </div>
               <p id="performance-sync-status" role="status" hidden>Purchase history could not be fully synced.</p>
               <p id="performance-migration-note" role="status" hidden>If you entered purchases on another device, open Performance there to sync them.</p>
-              <div id="performance-layers" role="group" aria-label="Additional chart lines" hidden>
+              <section id="performance-purchase-volume" aria-label="Purchase volume by period" hidden>
+                <div class="performance-volume-readout">
+                  <span id="performance-purchase-volume-label"></span>
+                  <strong id="performance-purchase-volume-amount"></strong>
+                </div>
+                <div id="performance-purchase-volume-track" aria-label="Purchase periods"></div>
+                <div id="performance-purchase-volume-legend" aria-label="Purchase volume by sentiment"></div>
+              </section>
+              <div id="performance-layers" role="group" aria-label="Chart layers" hidden>
                 <button type="button" data-layer="reference" aria-pressed="false">Hist. P/E</button>
                 <button type="button" data-layer="fair" aria-pressed="false">Fair Value</button>
                 <button type="button" data-layer="fear" aria-pressed="false">Fear</button>
                 <button type="button" data-layer="world" aria-pressed="false">MSCI World</button>
                 <button type="button" data-layer="sp500" aria-pressed="false">S&amp;P 500</button>
                 <button type="button" data-layer="nasdaq" aria-pressed="false">Nasdaq 100</button>
+                <button type="button" data-layer="purchases" aria-pressed="false" aria-controls="performance-purchase-volume">Purchases</button>
               </div>
             </section>
             <section class="performance-positions" aria-label="Positions">
