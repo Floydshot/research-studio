@@ -574,14 +574,13 @@
     .project-account-appearance { display:flex; align-items:start; gap:14px; margin-top:14px; }
     .project-account-appearance > div { flex:1; min-width:0; }
     #project-account-profile fieldset { margin-top:10px; }
-    .account-disclosure, .account-theme-options button {
+    .account-disclosure {
       display:flex; align-items:center; gap:5px; min-height:28px; max-width:100%;
       padding:0; border:0; background:transparent; color:var(--text); font-size:13px; font-weight:600;
     }
     .account-disclosure[aria-expanded="true"] .project-menu-chevron { transform:rotate(180deg); }
-    .account-theme-options { list-style:none; margin:4px 0 0; padding:0 12px 0 0; }
-    .account-theme-options button { width:100%; min-height:32px; text-align:start; font-weight:400; }
-    .account-theme-options button:hover { color:var(--accent-copy-blue); }
+    button.appearance-selection { padding:0; border:0; background:transparent; }
+    .theme-cycle .project-menu-chevron { flex:none; transform:rotate(-90deg); }
     .plain-dropdown { position:relative; display:inline-grid; max-width:100%; }
     .plain-dropdown select {
       appearance:none; field-sizing:content; max-width:100%; min-height:28px; padding:0 20px 0 0;
@@ -591,8 +590,8 @@
 
     .plain-dropdown .project-menu-chevron { position:absolute; inset-inline-end:0; top:50%; translate:0 -50%; pointer-events:none; }
     @media(max-width:700px) {
-      .plain-dropdown select, .account-disclosure, .account-theme-options button { font-size:16px; }
-      .account-disclosure, .account-theme-options button { min-height:36px; }
+      .plain-dropdown select, .account-disclosure { font-size:16px; }
+      .account-disclosure { min-height:36px; }
     }
   </style>
   <style id="outlook-scenario-controls">
@@ -695,17 +694,11 @@
 </div>
         <div class="update-area"><button type="button" id="reload" class="reload" aria-label="Reload data" aria-busy="false" title="Reloads the latest published data."><svg class="reload-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.2 7A6.5 6.5 0 1 0 16 13M16.2 3.5V7H12.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="reload-progress" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="2" opacity=".25"/><path d="M17 10a7 7 0 0 0-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="reload-label">Refresh</span></button></div>
         <div class="appearance-controls">
-          <label for="appearance-background">Background
-            <span class="appearance-selection">
-              <span id="appearance-background-value" aria-hidden="true">Treehouse</span>
+          <label for="appearance-background">Theme
+            <button type="button" class="appearance-selection theme-cycle" id="appearance-background">
+              <span id="appearance-background-value">Rainforest</span>
               <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
-              <select id="appearance-background">
-                <option value="light">Paper</option>
-                <option value="taupe">Redwood</option>
-                <option value="petrol" selected>Treehouse</option>
-                <option value="purple">Purple</option>
-              </select>
-            </span>
+            </button>
           </label>
           <label for="appearance-font">Font
             <span class="appearance-selection">
@@ -1023,12 +1016,11 @@
     <h2 id="project-account-title">Treehouse</h2>
     <div class="project-account-appearance">
       <div>
-        <label id="project-account-background-label" for="project-account-theme-toggle">Background</label>
-        <button id="project-account-theme-toggle" class="account-disclosure" type="button" aria-expanded="false" aria-controls="project-account-theme-options" aria-labelledby="project-account-background-label project-account-background-value" disabled>
-          <span id="project-account-background-value">—</span>
+        <label for="project-account-theme-toggle">Theme</label>
+        <button id="project-account-theme-toggle" class="account-disclosure theme-cycle" type="button" disabled>
+          <span id="project-account-background-value">Rainforest</span>
           <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
         </button>
-        <ul id="project-account-theme-options" class="account-theme-options" aria-labelledby="project-account-background-label" hidden></ul>
       </div>
       <div id="project-account-font-field">
         <label for="project-account-font">Font</label>
@@ -1291,18 +1283,15 @@
       if (window.Chart) Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
     }
     function syncAppearanceLabels() {
-      for (const id of ['appearance-background', 'appearance-font']) {
-        $(id+'-value').textContent = $(id).selectedOptions[0].label;
-      }
+      const {background, font} = document.documentElement.dataset;
+      window.ResearchStudioAppearance.labelThemeToggle($('appearance-background'), $('appearance-background-value'), background);
+      const fontSelect = $('appearance-font');
+      fontSelect.value = font || 'clove';
+      $('appearance-font-value').textContent = fontSelect.selectedOptions[0].label;
     }
     function renderAppearance(background, font, persist = false) {
       window.ResearchStudioAppearance?.[persist ? 'save' : 'apply'](background, font);
-      const applied = document.documentElement.dataset;
-      const appliedFont = applied.font;
-      for (const name of ['background', 'font']) {
-        const select = $('appearance-'+name);
-        if ([...select.options].some(option => option.value === applied[name])) select.value = applied[name];
-      }
+      const appliedFont = document.documentElement.dataset.font;
       syncAppearanceLabels();
       if (state.data && state.projectReady) {
         if (state.view === 'future') renderFutureStudio();
@@ -1316,15 +1305,14 @@
         }
       });
     }
-    function changeAppearance() {
-      renderAppearance($('appearance-background').value, $('appearance-font').value, true);
-    }
-    const appearance = document.documentElement.dataset;
-    $('appearance-background').value = appearance.background || 'petrol';
-    $('appearance-font').value = appearance.font || 'clove';
     syncAppearanceLabels();
-    $('appearance-background').addEventListener('change', changeAppearance);
-    $('appearance-font').addEventListener('change', changeAppearance);
+    $('appearance-background').addEventListener('click', () => {
+      const {background, font} = document.documentElement.dataset;
+      renderAppearance(window.ResearchStudioAppearance.nextBackground(background), font, true);
+    });
+    $('appearance-font').addEventListener('change', event => {
+      renderAppearance(document.documentElement.dataset.background, event.target.value, true);
+    });
 
     function dismissToast() { clearTimeout(toastTimer); toastTimer = null; const toast = $('refresh-toast'), focused = toast.contains(document.activeElement); toast.hidden = true; if (focused) $('reload').focus(); }
     function scheduleToastDismiss() { clearTimeout(toastTimer); const toast = $('refresh-toast'); if (toast.hidden || toast.matches(':hover') || toast.contains(document.activeElement)) return; toastTimer = setTimeout(dismissToast, 10000); }
@@ -3516,7 +3504,7 @@ const PortfolioInput = (() => {
       if(!result||result.error){wrap.hidden=true;fallback.hidden=true;return;}
       const geometry=futureChartGeometry(settings),style=getComputedStyle($('future-panel')),color=key=>style.getPropertyValue(key).trim();
       const years=result.series.filter(row=>row.month%12===0);
-      const sets=[{label:'Depot value',key:'portfolio',color:color('--chart-primary')||color('--teal'),width:2.5}];
+      const sets=[{label:'Depot value',key:'portfolio',color:color('--teal'),width:2.5}];
       if((!futureUsesDividends()||settings.reinvest)&&settings.monthly>0)sets.push({label:'Contributions',key:'contributions',color:color('--muted'),width:1.5,dash:[5,4]});
       const axis=futurePortfolioAxis(result.initial,years.flatMap(row=>sets.map(set=>row[set.key])));
       if(window.Chart){
@@ -4399,7 +4387,7 @@ const PortfolioInput = (() => {
       const settings={years},annual=result.series.filter(row=>row.month%12===0),hasDividends=result.parts.some(part=>futureModelsDividends(part.id));
       const dividends=result.series.filter(row=>row.month>0&&row.month%12===0),style=getComputedStyle($('future-panel')),color=key=>style.getPropertyValue(key).trim(),shadeColor=key=>color(key)||color('--teal');
       $('overview-dividends-panel').hidden=!hasDividends;
-      const sets=[{label:'Depot value',key:'portfolio',color:color('--chart-primary')||color('--teal'),width:2.5}];
+      const sets=[{label:'Depot value',key:'portfolio',color:color('--teal'),width:2.5}];
       if((!hasDividends||result.reinvestMode!=='payout')&&result.monthly>0)sets.push({label:'Contributions',key:'contributions',color:color('--muted'),width:1.5,dash:[5,4]});
       const valueAxis=futurePortfolioAxis(result.initial,annual.flatMap(row=>sets.map(set=>row[set.key])));
       const components=[['From starting capital','annualDividendInitialNet','--dividend-initial-blue'],['From contributions','annualDividendContributionsNet','--dividend-contribution-blue'],['From reinvestment','annualDividendReinvestedNet','--dividend-reinvestment-blue']];

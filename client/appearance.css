@@ -53,49 +53,6 @@
   --card-hover: #eaedf0;
 }
 
-:root:is([data-background="haze"], [data-background="purple"]) {
-  --chart-primary: #ffffff;
-  --dividend-initial-blue: var(--chart-primary);
-  --dividend-contribution-blue: #f0e2ef;
-  --dividend-reinvestment-blue: #e6d3e4;
-}
-
-:root[data-background="haze"] {
-  --surface: #c4aec3;
-  --surface-2: #d3bed1;
-  --card-hover: #b8a0b6;
-  --line: #684f67;
-  --line-soft: #a38aa1;
-  --text: #2b202c;
-  --muted: #37273a;
-  --faint: #3d293e;
-  --accent-blue: #365940;
-  --accent-copy-blue: #1c3225;
-  --sky: var(--accent-copy-blue);
-  --teal: var(--accent-copy-blue);
-  --depot-selected-ink: #fff;
-  --haze-positive-ink: #fff;
-  --haze-hold-ink: #ffe05a;
-  --chart-reference: #603f60;
-  --chart-forward: #60421a;
-  --chart-text: var(--text);
-  --chart-dim: var(--muted);
-  --returns-positive: #819581;
-  --returns-negative: #b77c91;
-  --fresh-green: #28523b;
-  --amber: #573715;
-  --buy-guide: #5d3c6180;
-  --buy-flag: #443349;
-  --buy-flag-ink: #eadce8;
-  --chart-purchase-outline: #3c2b3f;
-  --chart-layer-reference: #5d3c61;
-  --chart-layer-fair: #154d45;
-  --chart-layer-fear: #792e52;
-  --chart-layer-world: #294c5b;
-  --chart-layer-sp500: #59431f;
-  --chart-layer-nasdaq: #4e3d72;
-}
-
 :root[data-background="petrol"] {
   --text: #fcfdff;
   --muted: #fcfdff;
@@ -139,7 +96,7 @@
   --bg: var(--design-background, #495a58);
 }
 
-:root:is([data-background="taupe"],[data-background="petrol"],[data-background="haze"]) {
+:root:is([data-background="taupe"],[data-background="petrol"]) {
   --detail: var(--surface-2);
   --chart-grid: var(--line-soft);
   --chart-border: var(--line);
@@ -148,15 +105,15 @@
   --price: var(--accent-copy-blue);
 }
 
-:root:is([data-background="taupe"],[data-background="petrol"],[data-background="haze"]) .fear-greed {
+:root:is([data-background="taupe"],[data-background="petrol"]) .fear-greed {
   --fg-inactive: var(--surface-2);
 }
 
-:root:is([data-background="taupe"],[data-background="petrol"],[data-background="haze"]) :is(.cluster, .metric-btn)[aria-pressed="true"] {
+:root:is([data-background="taupe"],[data-background="petrol"]) :is(.cluster, .metric-btn)[aria-pressed="true"] {
   background: color-mix(in srgb, var(--accent-blue) 19%, var(--surface-2));
 }
 
-:root:is([data-background="taupe"],[data-background="petrol"],[data-background="haze"]) .future-reinvest-switch:checked::before {
+:root:is([data-background="taupe"],[data-background="petrol"]) .future-reinvest-switch:checked::before {
   background: var(--card-hover);
 }
 
@@ -454,7 +411,7 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
   }
 }
 
-:root:is([data-background="taupe"],[data-background="petrol"],[data-background="haze"]) {
+:root:is([data-background="taupe"],[data-background="petrol"]) {
   accent-color: var(--accent-blue);
   --notice-info: var(--accent-copy-blue);
   --notice-warning: var(--notice-info);
@@ -469,162 +426,43 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
   --notice-warning: #edb8a4;
 }
 
-:root[data-background="haze"] {
-  --notice-warning: #46280e;
-  --notice-error: #691e38;
-  --form-validation-color: var(--notice-error);
-}
-
-:root:is([data-background="taupe"],[data-background="petrol"],[data-background="haze"]) .fallback-table tr.selected {
+:root:is([data-background="taupe"],[data-background="petrol"]) .fallback-table tr.selected {
   background: var(--surface-2);
   border-color: var(--accent-blue);
   box-shadow: none;
 }
 
-:root:is([data-background="taupe"],[data-background="petrol"],[data-background="haze"]) :is(.refresh-toast, .notice, .error-panel) {
+:root:is([data-background="taupe"],[data-background="petrol"]) :is(.refresh-toast, .notice, .error-panel) {
   --notice-tone: var(--notice-info);
   background: color-mix(in srgb, var(--surface) 85%, var(--notice-tone));
   border-color: color-mix(in srgb, var(--line) 65%, var(--notice-tone));
   color: var(--text);
 }
 
-:root:is([data-background="taupe"],[data-background="petrol"],[data-background="haze"]) :is(.refresh-toast[data-tone="warning"], .notice) {
+:root:is([data-background="taupe"],[data-background="petrol"]) :is(.refresh-toast[data-tone="warning"], .notice) {
   --notice-tone: var(--notice-warning);
 }
 
-:root:is([data-background="taupe"],[data-background="petrol"],[data-background="haze"]) :is(.refresh-toast[data-tone="error"], .error-panel) {
+:root:is([data-background="taupe"],[data-background="petrol"]) :is(.refresh-toast[data-tone="error"], .error-panel) {
   --notice-tone: var(--notice-error);
 }
 
-:root:is([data-background="taupe"],[data-background="petrol"],[data-background="haze"]) :is(.refresh-toast[data-tone] .toast-icon, .error-panel h2) {
+:root:is([data-background="taupe"],[data-background="petrol"]) :is(.refresh-toast[data-tone] .toast-icon, .error-panel h2) {
   color: var(--notice-tone);
 }
 
-:root:is([data-background="taupe"],[data-background="petrol"],[data-background="haze"]) .error-panel :is(p, pre) {
+:root:is([data-background="taupe"],[data-background="petrol"]) .error-panel :is(p, pre) {
   color: var(--text);
 }
 
-:root:is([data-background="taupe"],[data-background="petrol"],[data-background="haze"]) .error-panel pre {
+:root:is([data-background="taupe"],[data-background="petrol"]) .error-panel pre {
   background: var(--card-hover);
   border-color: var(--line);
 }
 
-:root:is([data-background="taupe"],[data-background="petrol"],[data-background="haze"]) :is(.project-login-error, .field-error strong) {
+:root:is([data-background="taupe"],[data-background="petrol"]) :is(.project-login-error, .field-error strong) {
   color: var(--notice-error);
 }
-
-:root[data-background="haze"] :is(.brand-mark, .stock-symbol, .company-logo.has-logo) {
-  background: var(--surface-2);
-  border-color: var(--line-soft);
-  color: var(--text);
-}
-
-:root[data-background="haze"] :is(.tab-number, .volbar) { background: var(--surface); }
-:root[data-background="haze"] .tab[aria-selected="true"] .tab-number { background: var(--surface-2); }
-
-:root[data-background="haze"] :is(.cluster, .metric-btn)[aria-pressed="true"],
-:root[data-background="haze"] :is(.clear-selection, .reload.loading) {
-  color: var(--accent-copy-blue);
-  border-color: var(--line);
-}
-
-:root[data-background="haze"] option {
-  background: var(--surface-2);
-  color: var(--text);
-}
-
-:root[data-background="haze"] .skeleton {
-  background: linear-gradient(100deg, var(--surface) 20%, var(--surface-2) 40%, var(--surface) 60%);
-  background-size: 200% 100%;
-}
-
-:root[data-background="haze"] :is(.chart-scroll, .table-wrap) { scrollbar-color: var(--line) transparent; }
-:root[data-background="haze"] .returns-category { color: var(--faint); }
-:root[data-background="haze"] .dividend-calendar { --dividend-calendar-rule: var(--line); }
-
-:root[data-background="haze"] :is(.source-status.live, .metric-source.fresh, .spread.discount) {
-  color: var(--accent-copy-blue);
-}
-
-:root[data-background="haze"] :is(.metric-source.fallback, .spread.premium),
-:root[data-background="haze"] .stock-card .shopping-recommendation.orange {
-  color: var(--notice-warning);
-}
-
-:root[data-background="haze"] #cards :is(.shopping-recommendation, .metric-value).emerald {
-  color: var(--haze-positive-ink);
-}
-
-:root[data-background="haze"] #cards :is(.shopping-recommendation, .metric-value).amber {
-  color: var(--haze-hold-ink);
-}
-
-:root[data-background="haze"] .tranche.sky { color: var(--chart-layer-reference); }
-:root[data-background="haze"] .status-dot.stale { background: var(--notice-error); }
-:root[data-background="haze"] :is(#project-account-dialog #project-account-logout, #performance-entry-error) {
-  color: var(--notice-error);
-}
-
-:root[data-background="haze"] #performance-panel {
-  --performance-positive: var(--haze-positive-ink);
-  --performance-negative: var(--notice-error);
-}
-
-:root[data-background="haze"] :is(.future-card-ytd, .overview-depot-ytd).is-positive > :is(.metric-value, dd) {
-  color: var(--haze-positive-ink);
-}
-
-:root[data-background="haze"] :is(.future-card-ytd, .overview-depot-ytd).is-negative > :is(.metric-value, dd) {
-  color: var(--notice-error);
-}
-
-:root[data-background="haze"] #performance-layers [data-layer="reference"] { --layer-ink: var(--chart-layer-reference); }
-:root[data-background="haze"] #performance-layers [data-layer="fair"] { --layer-ink: var(--chart-layer-fair); }
-:root[data-background="haze"] #performance-layers [data-layer="fear"] { --layer-ink: var(--chart-layer-fear); }
-:root[data-background="haze"] #performance-layers [data-layer="world"] { --layer-ink: var(--chart-layer-world); }
-:root[data-background="haze"] #performance-layers [data-layer="sp500"] { --layer-ink: var(--chart-layer-sp500); }
-:root[data-background="haze"] #performance-layers [data-layer="nasdaq"] { --layer-ink: var(--chart-layer-nasdaq); }
-
-:root[data-background="haze"] :is(.performance-rating, .pill).perfect {
-  background: #adbea4;
-  color: var(--accent-copy-blue);
-}
-
-:root[data-background="haze"] :is(.performance-rating, .pill).good {
-  background: #d3bf99;
-  color: var(--notice-warning);
-}
-
-:root[data-background="haze"] :is(.performance-rating, .pill).not-cool {
-  background: #d8adb9;
-  color: var(--notice-error);
-}
-
-:root[data-background="haze"] :is(.table-wrap thead, .detail .pill:not(.perfect, .good, .not-cool), .table-wrap tbody tr:hover) {
-  background: var(--surface-2);
-}
-
-:root[data-background="haze"] .page-heading .tab:focus-visible {
-  background-image: none;
-}
-
-@media (hover: hover) {
-  :root[data-background="haze"] .page-heading .tab[aria-selected="false"]:hover {
-    color: var(--text);
-  }
-}
-
-:root[data-background="haze"] :is(dialog, #performance-entry-dialog, #performance-buy-dialog)::backdrop {
-  background: rgb(43 32 44 / 55%);
-}
-
-:root[data-background="haze"] #load-error.error {
-  color: var(--notice-error);
-  background: color-mix(in srgb, var(--surface-2) 85%, var(--notice-error));
-}
-
-:root[data-background="haze"] .volbar i { background: var(--accent-blue); }
-:root[data-background="haze"] .button.primary { color: var(--surface-2); }
 
 @media (max-width: 700px) {
   .future-year-table {

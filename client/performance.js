@@ -577,13 +577,8 @@
     if(canvas.hidden) return;
     const colors=getComputedStyle(document.documentElement);
     const theme=name=>colors.getPropertyValue(name).trim();
-    const haze=document.documentElement.dataset.background==='haze';
-    const accent=theme('--chart-primary') || theme('--accent-copy-blue');
+    const accent=theme('--accent-copy-blue');
     const foreground=theme('--text');
-    const tooltipPalette=haze ? {
-      backgroundColor:theme('--chart-tooltip-bg'),borderColor:theme('--chart-tooltip-border'),borderWidth:1,
-      titleColor:foreground,bodyColor:foreground
-    } : {};
     const tickSize=mobileChart.matches ? 10 : 12;
     const keys=Object.keys(purchases.ratings);
     const indexed=new Map(marketRows.map(point=>[point.date,point]));
@@ -659,7 +654,7 @@
         reference:{axis:'y',display:false,beginAtZero:true},
         fear:{axis:'y',display:false,min:0,max:100}
       },
-      plugins:{legend:{display:false},tooltip:{...tooltipPalette,enabled:!touchChart(),displayColors:false,mode:'nearest',axis:'x',intersect:false,
+      plugins:{legend:{display:false},tooltip:{enabled:!touchChart(),displayColors:false,mode:'nearest',axis:'x',intersect:false,
         filter:item=>Boolean(current) || item.datasetIndex===0,
         callbacks:{
           title:items=>items[0] ? (items[0].raw.trade ? dateText(items[0].raw.trade.date) : pointDate(items[0].raw.point)) : '',

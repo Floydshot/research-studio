@@ -58,8 +58,7 @@ async function init() {
     const theme=params.get('theme');
     const appearance=window.ResearchStudioAppearance;
     if (appearance) {
-      const background=params.get('background') || theme;
-      appearance.apply(project==='floyd' ? appearance.backgroundForProject(background,project) : background,params.get('font'));
+      appearance.apply(params.get('background') || theme,params.get('font'));
     } else {
       document.documentElement.dataset.theme=theme==='dark' ? 'dark' : 'light';
     }
@@ -228,15 +227,10 @@ async function init() {
     // Include a nearby close on either edge to keep the curve continuous while panning.
     const displayed = values.filter(row=>row.x>=min-7*UTC_DAY && row.x<=max+7*UTC_DAY);
     const price=layerOn('price'), pe=hasPE && layerOn('pe'), fair=hasFair && layerOn('fair'), fear=layerOn('fear');
-    const haze=document.documentElement.dataset.background==='haze';
-    const priceInk=color('--chart-primary') || color('--price');
-    const referenceInk=color('--chart-layer-reference') || color('--hist-pe') || '#c39057';
-    const fairInk=color('--chart-layer-fair') || color('--fair');
-    const fearInk=color('--chart-layer-fear') || color('--fear');
-    const tooltipPalette=haze ? {
-      backgroundColor:color('--chart-tooltip-bg'),borderColor:color('--chart-tooltip-border'),borderWidth:1,
-      titleColor:color('--text'),bodyColor:color('--text')
-    } : {};
+    const priceInk=color('--price');
+    const referenceInk=color('--hist-pe') || '#c39057';
+    const fairInk=color('--fair');
+    const fearInk=color('--fear');
     const line=(key,label,color,axis='price',hidden=false,dash=[])=>({
       type:'line',label,data:displayed.map(row=>({x:row.x,y:row[key]})),yAxisID:axis,
       borderColor:color,borderDash:dash,borderWidth:1.75,pointRadius:0,pointHoverRadius:0,pointHitRadius:0,
@@ -266,7 +260,7 @@ async function init() {
         valuation:{type:'linear',position:'right',display:pe,grid:{drawOnChartArea:false},border:{color:color('--line')},ticks:{color:referenceInk,maxTicksLimit:8,callback:value=>whole.format(value)+'×'}},
         sentiment:{type:'linear',position:'right',min:0,max:100,display:fear,grid:{drawOnChartArea:false},border:{color:color('--line')},ticks:{color:color('--muted'),font:axisFont,stepSize:25}}
       },
-      plugins:{legend:{display:false},tooltip:{...tooltipPalette,filter:item=>item.dataset.id==='buys',usePointStyle:true,callbacks:{
+      plugins:{legend:{display:false},tooltip:{filter:item=>item.dataset.id==='buys',usePointStyle:true,callbacks:{
         title:items=>showDate(items[0]?.raw.date),
         label:item=>showMoney(item.raw.amount),
         labelPointStyle:()=>({pointStyle:'circle',rotation:0}),

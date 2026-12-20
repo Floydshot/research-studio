@@ -1,35 +1,39 @@
 (() => {
   const backgrounds = {
-    taupe: '#453e3c',
-    light: '#E3DCD9',
-    petrol: '#495a58',
-    purple: '#A791A6',
-    haze: '#A791A6'
+    taupe: { label: 'Redwood', color: '#453e3c' },
+    petrol: { label: 'Rainforest', color: '#495a58' }
   };
   const fonts = ['treehouse', 'clove'];
   const backgroundKey = 'floyd-projects-background-v2';
   const fontKey = 'floyd-projects-font-v2';
 
-  function backgroundForProject(background, project) {
-    if (project === 'floyd') {
-      if (background === 'purple') return 'haze';
-      return ['taupe', 'petrol', 'haze'].includes(background) ? background : 'petrol';
-    }
-    if (background === 'haze') return 'purple';
-    return Object.hasOwn(backgrounds, background) ? background : 'petrol';
+  function normalizeBackground(value) {
+    return Object.hasOwn(backgrounds, value) ? value : 'petrol';
+  }
+
+  function nextBackground(value) {
+    return normalizeBackground(value) === 'taupe' ? 'petrol' : 'taupe';
+  }
+
+  function labelThemeToggle(button, label, background) {
+    const current = backgrounds[normalizeBackground(background)].label;
+    const next = backgrounds[nextBackground(background)].label;
+    label.textContent = current;
+    button.title = 'Switch to ' + next;
+    button.setAttribute('aria-label', current + ' theme. ' + button.title);
   }
 
   function apply(background, font) {
     const root = document.documentElement;
-    background = Object.hasOwn(backgrounds, background) ? background : 'petrol';
-    const theme = ['light', 'purple', 'haze'].includes(background) ? 'light' : 'dark';
+    background = normalizeBackground(background);
+    const {color} = backgrounds[background];
     root.dataset.background = background;
     if (font === 'blackstone' || font === 'eulerpool') font = 'treehouse';
     root.dataset.font = fonts.includes(font) ? font : 'clove';
-    root.dataset.theme = theme;
-    root.style.setProperty('--design-background', backgrounds[background]);
-    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', backgrounds[background]);
+    root.dataset.theme = 'dark';
+    root.style.setProperty('--design-background', color);
+    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
   }
 
   function restore() {
@@ -224,5 +228,5 @@
     },true);
   }
 
-  window.ResearchStudioAppearance = {apply, restore, save, backgroundForProject, setFieldError};
+  window.ResearchStudioAppearance = {apply, restore, save, normalizeBackground, nextBackground, labelThemeToggle, setFieldError};
 })();

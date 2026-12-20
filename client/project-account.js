@@ -2,8 +2,6 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const fieldError = (field, message) => window.ResearchStudioAppearance?.setFieldError?.(field, message);
-  const floydThemes = [['taupe', 'Redwood'], ['petrol', 'Tree'], ['haze', 'Haze']];
-  const defaultBackgrounds = [['light', 'Paper'], ['taupe', 'Redwood'], ['petrol', 'Treehouse'], ['purple', 'Purple']];
   let active = null, applyAppearance;
 
   function status(message) { $('project-account-status').textContent = message; }
@@ -19,35 +17,16 @@
     return data;
   }
 
-  function configureAppearance(project) {
-    const floyd = project === 'floyd';
-    $('project-account-background-label').textContent = floyd ? 'Theme' : 'Background';
-    $('project-account-font-field').hidden = floyd;
+  function showTheme(background) {
+    $('project-account-background').value = background;
+    window.ResearchStudioAppearance.labelThemeToggle($('project-account-theme-toggle'), $('project-account-background-value'), background);
   }
 
-  function showTheme(project, selected) {
-    const themes = project === 'floyd' ? floydThemes : defaultBackgrounds;
-    $('project-account-background').value = selected;
-    $('project-account-background-value').textContent = themes.find(([value]) => value === selected)?.[1] ?? '—';
-    $('project-account-theme-options').replaceChildren(...themes.filter(([value]) => value !== selected).map(([value, label]) => {
-      const option = document.createElement('li');
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.dataset.theme = value;
-      button.textContent = label;
-      option.append(button);
-      return option;
-    }));
-  }
-
-  function disclose(section) {
-    const themeOptions = $('project-account-theme-options');
+  function disclosePassword(open = false) {
     const passwordForm = $('project-account-password');
-    if (section !== 'password' && !passwordForm.hidden) passwordForm.reset();
-    themeOptions.hidden = section !== 'theme';
-    passwordForm.hidden = section !== 'password';
-    $('project-account-theme-toggle').setAttribute('aria-expanded', String(!themeOptions.hidden));
-    $('project-password-disclosure').setAttribute('aria-expanded', String(!passwordForm.hidden));
+    if (!open && !passwordForm.hidden) passwordForm.reset();
+    passwordForm.hidden = !open;
+    $('project-password-disclosure').setAttribute('aria-expanded', String(open));
   }
 
   function showAccount(account, context) {
@@ -57,16 +36,17 @@
     if (username) username.textContent = account.username;
     $('project-account-title').textContent = account.username + "'s Treehouse";
     const defaults = document.documentElement.dataset;
-    const background = window.ResearchStudioAppearance.backgroundForProject(account.background || defaults.background, project);
+    const background = window.ResearchStudioAppearance.normalizeBackground(account.background || defaults.background);
     const font = account.font || (project === 'floyd' ? 'clove' : defaults.font);
     $('project-account-username').value = account.username;
     $('project-account-email').value = account.email;
     $('project-account-font').value = font;
-    showTheme(project, background);
+    context.savedBackground = background;
+    showTheme(background);
     $('project-account-email-status').textContent = account.emailVerified ? 'Email verified' :
       account.recoveryAvailable && account.email ? 'Email unverified' : '';
     $('project-account-verify-actions').hidden = !account.recoveryAvailable || !account.email || account.emailVerified;
-    if (project === 'floyd' || account.background && account.font) applyAppearance(background, font);
+    applyAppearance(background, font);
   }
 
   function availability(context) {
@@ -75,7 +55,6 @@
       fieldset.disabled = disabled;
     });
     for (const id of ['project-account-theme-toggle', 'project-password-disclosure']) $(id).disabled = disabled;
-    $('project-account-theme-options').querySelectorAll('button').forEach(button => { button.disabled = disabled; });
     $('project-account-font').disabled = disabled || context.id === 'floyd';
     $('project-account-save').disabled = disabled;
   }
@@ -99,8 +78,8 @@
     const dialog = $('project-account-dialog');
     if (dialog.open) dialog.close();
     $('project-account-details').reset();
-    disclose();
-    showTheme(null, '');
+    disclosePassword();
+    showTheme('petrol');
     $('project-account-email-status').textContent = '';
     $('project-account-verify-actions').hidden = true;
     availability(null);
@@ -111,9 +90,9 @@
     const appearance = window.ResearchStudioAppearance;
     appearance.restore();
     const {background, font} = document.documentElement.dataset;
-    applyAppearance(appearance.backgroundForProject(background, id), id === 'floyd' ? 'clove' : font);
+    applyAppearance(background, id === 'floyd' ? 'clove' : font);
     if (id === 'open') return;
-    configureAppearance(id);
+    $('project-account-font-field').hidden = id === 'floyd';
     const context = { id, controller: new AbortController(), ready: false, busy: false };
     active = context;
     document.body.dataset.privateProject = id;
@@ -153,7 +132,7 @@
     if (!passwordChange && !confirmation && (values.username.trim() !== context.account.username ||
         values.email.trim() !== context.account.email)) {
       context.pendingDetails = values;
-      disclose();
+      disclosePassword();
       showConfirmation(true);
       return;
     }
@@ -215,16 +194,13 @@
     applyAppearance = onAppearance;
     const dialog = $('project-account-dialog');
     const themeToggle = $('project-account-theme-toggle');
-    const themeOptions = $('project-account-theme-options');
-    themeToggle.addEventListener('click', () => disclose(themeOptions.hidden ? 'theme' : undefined));
-    $('project-password-disclosure').addEventListener('click', () => disclose($('project-account-password').hidden ? 'password' : undefined));
-    themeOptions.addEventListener('click', event => {
-      const option = event.target.closest('button[data-theme]');
-      if (!option || !active?.ready || active.busy) return;
-      showTheme(active.id, option.dataset.theme);
-      disclose();
-      themeToggle.focus({ preventScroll: true });
+    themeToggle.addEventListener('click', () => {
+      if (!active?.ready || active.busy) return;
+      const background = window.ResearchStudioAppearance.nextBackground($('project-account-background').value);
+      showTheme(background);
+      applyAppearance(background, document.documentElement.dataset.font);
     });
+    $('project-password-disclosure').addEventListener('click', () => disclosePassword($('project-account-password').hidden));
     $('project-account-open').addEventListener('click', () => {
       if (!active) return;
       dialog.showModal();
@@ -238,7 +214,12 @@
     $('project-account-close').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => {
       if (active) delete active.pendingDetails;
-      disclose();
+      const {background, font} = document.documentElement.dataset;
+      if (active?.savedBackground && active.savedBackground !== background) {
+        showTheme(active.savedBackground);
+        applyAppearance(active.savedBackground, font);
+      }
+      disclosePassword();
       $('project-account-confirmation').reset();
       showConfirmation(false);
     });
