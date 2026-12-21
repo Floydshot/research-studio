@@ -1008,6 +1008,7 @@
     const latest=aligned.at(-1);
     const refreshed=cardRange==='1d' ? model.refreshWindow(context.refreshes,[item],context.fxRate,now,!item.ledger) : [];
     const rows=refreshed.length ? refreshed
+      : cardRange==='1d' && model.hasEURListing([item],now) ? []
       : model.performanceWindow(item.ledger || cardRange!=='max' ? aligned : [],cardRange,!item.ledger,now);
     const point=rows.at(-1);
     const fallback=['max','1d','1w'].includes(cardRange) || point || returns?.source_status!=='live' || returns.currency!=='EUR'
@@ -1560,8 +1561,10 @@
     options($('performance-card-sort'),[['positionValue','Size'],['growth','Return'],['cagr','CAGR']],cardSort,
       'Sort positions',value=>{cardSort=value;paint();});
     const now=Date.now();
-    const refreshed=range==='1d' ? model.refreshWindow(context.refreshes,current ? [current] : tracked,context.fxRate,now,Boolean(current)) : [];
-    const chartRows=refreshed.length ? refreshed : range==='1d' && !current
+    const chartPositions=current ? [current] : tracked;
+    const refreshed=range==='1d' ? model.refreshWindow(context.refreshes,chartPositions,context.fxRate,now,Boolean(current)) : [];
+    const comparableEUR=range==='1d' && model.hasEURListing(chartPositions,now);
+    const chartRows=refreshed.length ? refreshed : comparableEUR ? [] : range==='1d' && !current
       ? model.combinedDailyWindow(tracked.map(item=>item.ledger),now) : model.performanceWindow(ledger,range,Boolean(current),now);
     const closing=chartRows.at(-1);
     const matchingRefreshes=refreshed.length ? context.refreshes.filter(snapshot=>chartRows.some(row=>row.date===snapshot.date)) : [];

@@ -21,6 +21,7 @@
   }
 
   const {normalizeMarket} = typeof module!=='undefined' ? require('./purchase-trades.js') : window.TreehousePurchases;
+  const eurMarket = typeof module!=='undefined' ? require('./eur-market.js') : window.TreehouseEurMarket;
 
   function withLatestQuote(market,stock,quote,fxRate) {
     const returns=stock.price_returns;
@@ -42,18 +43,30 @@
         updated=true;
       }
     }
-    if (!byDate.size) return market;
+    const eurListing=quote?.eurQuote;
+    if (eurListing) {
+      for (const row of eurMarket.listingHistory(stock)) {
+        if (row.date>quote.date || !byDate.has(row.date) && bundledEnd && row.date<bundledEnd) continue;
+        const existing=byDate.get(row.date), fx=fxRate?.(stock.currency,row.date)?.rate;
+        // A daily close carries date precision, never a made-up trade time.
+        const {observedAt,retrievedAt,...daily}=existing ?? {};
+        byDate.set(row.date,{...daily,...row,fx:fx ?? daily.fx});
+        updated=true;
+      }
+    }
+    if (!byDate.size && !eurListing) return market;
     const lastDate=[...byDate.keys()].sort().at(-1), last=byDate.get(lastDate);
-    if ((quote?.intraday || stock.field_sources?.price==='live') && quote && Number.isFinite(stamp(quote.date)) && quote.date>=lastDate) {
-      const asOf=quote.intraday?.as_of || stock.as_of;
-      const observedAt=Date.parse(asOf), retrievedAt=Date.parse(quote.intraday?.retrieved_at || stock.field_updated_at?.price);
-      if (quote.date!==lastDate || !last.observedAt || !Number.isFinite(observedAt) || observedAt>=last.observedAt) {
-        const mark={...byDate.get(quote.date),date:quote.date,close:quote.value,fx:quote.fx.rate,
+    if ((eurListing || quote?.intraday || stock.field_sources?.price==='live') && quote && Number.isFinite(stamp(quote.date)) && (!lastDate || quote.date>=lastDate)) {
+      const asOf=eurListing?.as_of || quote.intraday?.as_of || stock.as_of;
+      const observedAt=Date.parse(asOf), retrievedAt=Date.parse(eurListing?.retrieved_at || quote.intraday?.retrieved_at || stock.field_updated_at?.price);
+      if (eurListing || quote.date!==lastDate || !last?.observedAt || !Number.isFinite(observedAt) || observedAt>=last.observedAt) {
+        const mark={...byDate.get(quote.date),date:quote.date,close:quote.value,fx:quote.fx?.rate,
+          ...(eurListing?{quoteSymbol:eurListing.symbol,quoteCurrency:'EUR'}:{}),
           ...(Number.isFinite(observedAt) && asOf.slice(0,10)===quote.date?{observedAt}:{}),
           ...(Number.isFinite(retrievedAt)?{retrievedAt}:{})};
         // Earlier feeds can bridge a single missing close from their verified return.
         const day=returns?.periods?.['1d'];
-        if (returns?.source_status==='live' && returns.currency===stock.currency &&
+        if (!eurListing && returns?.source_status==='live' && returns.currency===stock.currency &&
             day?.annualized===false && day.start===lastDate && day.end===returns.as_of && day.end>lastDate && day.end<quote.date &&
             Number.isFinite(day.value) && day.value>-100) {
           const startFx=fxRate?.(stock.currency,lastDate), endFx=fxRate?.(stock.currency,day.end);
@@ -149,6 +162,7 @@
   }
 
   function refreshWindow(snapshots,positions,fxRate,now,priceOnly=false) {
+    if(hasEURListing(positions,now)) return eurRefreshWindow(snapshots,positions,fxRate,now,priceOnly);
     if(!positions.length || !snapshots?.length) return [];
     const points=snapshots.filter(snapshot=>Date.parse(snapshot.retrieved_at)<=now).map(snapshot=>{
       let value=0,spent=0,observedAt=0;
@@ -174,6 +188,62 @@
     const prior=points.findLast(point=>point && Math.abs((latest.value-point.value)-(latest.spent-point.spent))>1e-8)
       ?? points.findLast(Boolean);
     return dailyWindow(prior,latest,latest.date);
+  }
+
+  function hasEURListing(positions,now=Date.now()) {
+    return positions.some(({stock})=>Boolean(eurMarket.listingQuote(stock,now)));
+  }
+
+  function eurRefreshWindow(snapshots,positions,fxRate,now,priceOnly) {
+    const today=berlinDay.format(now);
+    const runs=(snapshots ?? []).filter(row=>Number.isFinite(Date.parse(row.retrieved_at)) && Date.parse(row.retrieved_at)<=now)
+      .sort((a,b)=>Date.parse(a.retrieved_at)-Date.parse(b.retrieved_at));
+    const latestRun=runs.at(-1), previous=[], latest=[];
+    const snapshotQuote=(snapshot,stock,listing)=>{
+      const [price,currency,asOf,symbol]=(listing?snapshot.eur_quotes:snapshot.quotes)?.[stock.ticker] ?? [];
+      const observedAt=Date.parse(asOf), date=asOf?.slice(0,10);
+      if (!(Number.isFinite(price) && price>0) || !Number.isFinite(observedAt) || observedAt>now
+          || (listing ? currency!=='EUR' || symbol!==listing.symbol : currency!==stock.currency)) return null;
+      const rate=currency==='EUR' ? 1 : snapshot.fx_as_of===date
+        ? snapshot.fx_rates?.[currency] : fxRate?.(currency,date)?.rate;
+      if (!(Number.isFinite(rate) && rate>0)) return null;
+      return {date,priceEUR:price/rate,observedAt,retrievedAt:Date.parse(snapshot.retrieved_at)};
+    };
+    const valueMark=(position,mark)=>{
+      if (priceOnly) return {...mark,value:mark.priceEUR,spent:0};
+      const holding=position.ledger?.findLast(row=>row.date<=mark.date);
+      if (!holding) return {...mark,value:0,spent:0};
+      const close=position.market?.rows.findLast(row=>row.date===holding.date)?.close;
+      if (!(Number.isFinite(close) && close>0)) return null;
+      return {...mark,value:holding.value/close*mark.priceEUR,spent:holding.spent};
+    };
+    for (const position of positions) {
+      const {stock}=position, listing=eurMarket.listingQuote(stock,now);
+      // Only a current verified listing authorizes use of its old snapshots.
+      // An absent or changed listing must never inherit an old EUR identity.
+      const current=listing ? {date:listing.as_of.slice(0,10),priceEUR:listing.price,
+        observedAt:Date.parse(listing.as_of),retrievedAt:Date.parse(listing.retrieved_at)}
+        : latestRun && snapshotQuote(latestRun,stock,null);
+      if (!current) return [];
+      let prior;
+      for (const run of runs) {
+        if (run.date>=today) continue;
+        const candidate=snapshotQuote(run,stock,listing);
+        if (candidate && candidate.date<today && candidate.date<=current.date) prior=candidate;
+      }
+      if (listing) {
+        const daily=eurMarket.listingHistory(stock,now).findLast(row=>row.date<today && row.date<=current.date);
+        if (daily && (!prior || daily.date>=prior.date)) prior={date:daily.date,priceEUR:daily.close};
+      }
+      if (!prior) return [];
+      const before=valueMark(position,prior), after=valueMark(position,current);
+      if (!before || !after) return [];
+      previous.push(before); latest.push(after);
+    }
+    const total=(marks,date)=>({date,value:marks.reduce((sum,row)=>sum+row.value,0),spent:marks.reduce((sum,row)=>sum+row.spent,0),
+      ...(marks.every(row=>Number.isFinite(row.observedAt)) ? {observedAt:Math.max(...marks.map(row=>row.observedAt))} : {}),
+      ...(marks.some(row=>Number.isFinite(row.retrievedAt)) ? {retrievedAt:Math.max(...marks.map(row=>row.retrievedAt || 0))} : {}),refreshMark:true});
+    return dailyWindow(total(previous,previous.map(row=>row.date).sort().at(-1)),total(latest,today),today);
   }
 
   function performanceWindow(rows,period,priceOnly=false,now) {
@@ -448,7 +518,7 @@
     return [...positions].sort((a,b)=>value(a)>value(b) ? -1 : value(a)<value(b) ? 1 : 0);
   }
 
-  const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,combinedDailyWindow,refreshWindow,performanceBounds,performanceWindow,extendChartToToday,comparePerformanceRange,
+  const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,combinedDailyWindow,refreshWindow,hasEURListing,performanceBounds,performanceWindow,extendChartToToday,comparePerformanceRange,
     fearBars,purchaseSentimentBands,purchaseFearScore,purchaseVolumeByPeriod,purchaseCagr,benchmarkComparison,benchmarkLine,benchmarkPortfolioLine,sortPositions};
   if(typeof module!=='undefined') module.exports=model;
   else window.TreehousePerformanceModel=Object.freeze(model);

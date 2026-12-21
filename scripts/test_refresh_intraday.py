@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime
 
-from refresh_intraday import confirmed_quote, market_due, merge_quotes
+from refresh_intraday import confirmed_quote, market_due, merge_quotes, verified_eur_listing
 
 
 def instant(value):
@@ -53,6 +53,37 @@ class IntradayRefreshTest(unittest.TestCase):
         third = packet('14:32:00')
         merge_quotes(third, second, {}, instant('14:33:00'))
         self.assertNotIn('intraday_quote', third['portfolios'][0]['stocks'][0])
+
+    def test_eur_listing_keeps_native_stock_data_and_survives_daily_refresh(self):
+        listing = dict(symbol='ABEA.DE', exchange='GER', venue='Xetra', isin='US02079K3059')
+        meta = {'symbol': listing['symbol'], 'currency': 'EUR', 'instrumentType': 'EQUITY',
+                'exchangeName': 'GER', 'regularMarketPrice': 273.25,
+                'regularMarketTime': instant('09:12:00'),
+                'currentTradingPeriod': {'regular': {'start': instant('08:00:00'), 'end': instant('16:30:00')}}}
+        now = instant('09:20:00')
+        closes = [(datetime.fromisoformat('2026-12-17'), 264.2), (instant('00:00:00'), 273.25)]
+        fetched = verified_eur_listing(listing, meta, closes, now)
+        self.assertEqual(fetched['eur_price_history']['rows'], [{'date': '2026-12-17', 'close': 264.2}])
+        self.assertIsNone(verified_eur_listing(listing, dict(meta, exchangeName='FRA'), closes, now))
+        self.assertIsNone(verified_eur_listing(listing, dict(meta, currency='USD'), closes, now))
+
+        def native_packet(batch):
+            data = packet(batch)
+            data['portfolios'][0]['stocks'][0].update(ticker='GOOGL', currency='USD', price=282.49)
+            return data
+
+        first = native_packet('07:30:00')
+        self.assertTrue(merge_quotes(first, {}, {}, now, {'GOOGL': listing}, {'GOOGL': fetched}))
+        stock = first['portfolios'][0]['stocks'][0]
+        self.assertEqual((stock['price'], stock['currency']), (282.49, 'USD'))
+        self.assertEqual((stock['eur_quote']['price'], stock['eur_quote']['isin']), (273.25, listing['isin']))
+        self.assertEqual(first['performance_refreshes'][0]['eur_quotes']['GOOGL'], [273.25, 'EUR', stock['eur_quote']['as_of'], 'ABEA.DE'])
+
+        second = native_packet('14:32:00')
+        self.assertFalse(merge_quotes(second, first, {}, instant('14:33:00'), {'GOOGL': listing}))
+        self.assertEqual(second['portfolios'][0]['stocks'][0]['eur_quote'], stock['eur_quote'])
+        self.assertFalse(merge_quotes(second, first, {}, instant('14:33:00'), {'GOOGL': dict(listing, symbol='ABEA.F')}))
+        self.assertNotIn('eur_quote', second['portfolios'][0]['stocks'][0])
 
 
 if __name__ == '__main__':

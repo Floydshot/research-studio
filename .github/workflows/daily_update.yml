@@ -46,6 +46,7 @@ on:
       - requirements.txt
       - scripts/refresh_due.py
       - scripts/refresh_intraday.py
+      - scripts/eur-listings.json
       - scripts/record-shopping-recommendations.mjs
       - scripts/research_stock_requests.py
       - scripts/issuer_stock_reports.py

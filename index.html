@@ -1152,7 +1152,7 @@
   <script src="client/dividend-calendar.js"></script>
   <script src="client/portfolio-composition.js?v=scenario-timeline"></script>
   <script src="client/security-countries.js"></script>
-  <script src="client/scenario-card-display.js"></script>
+  <script src="client/scenario-card-display.js?v=eur-listings"></script>
   <script src="client/depot-actions.js"></script>
   <script src="client/custom-depots.js"></script>
   <script src="client/project-removal.js"></script>
@@ -1162,9 +1162,9 @@
   <script src="purchase-history/markets.js"></script>
   <script src="client/purchase-trades.js?v=20261218-holdings"></script>
   <script src="client/inline-date-picker.js" defer></script>
-  <script src="client/eur-market.js?v=intraday"></script>
-  <script src="client/performance-model.js?v=intraday"></script>
-  <script src="client/performance.js?v=shared-depot-search"></script>
+  <script src="client/eur-market.js?v=eur-listings"></script>
+  <script src="client/performance-model.js?v=eur-listings"></script>
+  <script src="client/performance.js?v=eur-listings"></script>
   <script>
   'use strict';
   (() => {
@@ -3186,6 +3186,8 @@ const PortfolioInput = (() => {
     }
     function quoteEURProvenance(stock,quote) {
       if(!quote) return 'No verified EUR price available.';
+      if(quote.eurQuote) return ['Yahoo Finance',quote.eurQuote.symbol,quote.eurQuote.venue,
+        'EUR listing price', 'Quote as of: '+dateText(quote.eurQuote.as_of)+' (Berlin)'].filter(Boolean).join(' · ');
       const observedAt = quote.intraday?.as_of || stock.field_as_of?.price || stock.as_of;
       const date = observedAt && dateText(observedAt);
       const source = quote.intraday ? 'Yahoo Finance' : fieldSourceText(stock,'price') || 'Yahoo Finance';
@@ -3222,14 +3224,16 @@ const PortfolioInput = (() => {
       const growth = stock.dividend_growth, growthCurrencyMatches = growth && growth.currency === stock.currency;
       const annualDividend = growthCurrencyMatches && futureNumber(stock.dividend_annual) !== null && stock.dividend_annual >= 0 ? stock.dividend_annual : null;
       const yieldField = stock.asset_type === 'etf' ? 'distribution_yield_ttm' : 'div_yield', yieldSource = stock.field_sources && stock.field_sources[yieldField];
-      const providedYield = number(stock[yieldField]), price = positive(stock.price);
-      const dividendYieldPct = !dividends ? 0 : annualDividend !== null && price !== null ? annualDividend / price * 100 : ['live','previous'].includes(yieldSource) && providedYield !== null && providedYield >= 0 ? providedYield : null;
+      const providedYield = number(stock[yieldField]), price = positive(stock.price), euro = quoteEUR(stock), fx = euro?.fx;
+      const dividendYieldPct = !dividends ? 0 : annualDividend !== null && euro?.eurQuote
+        ? positive(fx?.rate) !== null ? annualDividend / fx.rate / euro.value * 100 : null
+        : annualDividend !== null && price !== null ? annualDividend / price * 100 : ['live','previous'].includes(yieldSource) && providedYield !== null && providedYield >= 0 ? providedYield : null;
       const customReturn=Object.prototype.hasOwnProperty.call(settings.returnOverrides||{},stock.ticker);
       const details = customReturn||settings.source === 'manual' ? null : historicEuroRate(stock, settings.source, dividends?'price_returns':'returns');
       const period = details?.period ?? (!dividends && !customReturn && settings.source !== 'manual' ? returnPeriod(stock, settings.source) : null);
       const totalReturnPct = customReturn?futureNumber(settings.returnOverrides[stock.ticker]):settings.source === 'manual' ? settings.manual : details?.ratePct ?? null;
       const priceReturnPct = dividends ? totalReturnPct : null;
-      const shares = Object.prototype.hasOwnProperty.call(settings.shares, stock.ticker) ? settings.shares[stock.ticker] : 0, euro = quoteEUR(stock), fx = euro?.fx;
+      const shares = Object.prototype.hasOwnProperty.call(settings.shares, stock.ticker) ? settings.shares[stock.ticker] : 0;
       const valueEUR = futureNumber(shares) !== null && shares >= 0 && euro ? shares * euro.value : null;
       const weightPct = Object.prototype.hasOwnProperty.call(settings.weights, stock.ticker) ? settings.weights[stock.ticker] : 100 / Math.max(1,futureScenarioStocks(settings,portfolioId).length);
       const weight = settings.allocationMode === 'shares' ? valueEUR : weightPct;
@@ -3237,14 +3241,14 @@ const PortfolioInput = (() => {
       const included = selected && (futureNumber(quantity) === null || quantity > 0);
       let problem = null, problemField = null;
       if (settings.allocationMode === 'shares' && (futureNumber(shares) === null || shares < 0 || shares > 1e9)) { problem = 'Check the share count'; problemField = 'quantity'; }
-      else if (settings.allocationMode === 'shares' && (price === null || !fx)) problem = 'Valuing the shares requires a verified price and EUR exchange rate.';
+      else if (settings.allocationMode === 'shares' && !euro) problem = 'Valuing the shares requires a verified EUR price.';
       else if (futureNumber(weight) === null || weight < 0 || settings.allocationMode === 'weights' && weight > 100) { problem = 'Check the weight'; problemField = 'quantity'; }
       else if (dividendYieldPct === null || dividendYieldPct < 0 || dividendYieldPct > 100) problem = 'No verified dividend basis available.';
       else if (customReturn&&!futureValidInput(totalReturnPct,-99,1000)) { problem='Adjust the growth rate';problemField='return'; }
       else if (!customReturn&&settings.source === 'manual' && !futureValidInput(settings.manual,-99,1000)) problem = null;
       else if (futureNumber(totalReturnPct) === null) { problem = 'No verified ' + ({'5y':'5-year ','10y':'10-year ',all:'all-time '}[settings.source] || '') + (dividends?'price return':'return') + ' available.'; problemField = 'source'; }
       else if (totalReturnPct <= -100) { problem = (dividends?'Price return':'Total return') + ' must be above −100%.'; problemField = 'source'; }
-      return { stock, id: stock.ticker, weight, weightPct, shares, valueEUR, fx, quantity, totalReturnPct, customReturn, dividendYieldPct, annualDividend, priceBased:dividends, priceReturnPct, growth, yieldField, yieldSource, period, details, estimated: !!(details && details.estimated), problem, problemField, selected, included };
+      return { stock, id: stock.ticker, weight, weightPct, shares, valueEUR, unitPriceEUR:euro?.value, fx, quantity, totalReturnPct, customReturn, dividendYieldPct, annualDividend, priceBased:dividends, priceReturnPct, growth, yieldField, yieldSource, period, details, estimated: !!(details && details.estimated), problem, problemField, selected, included };
     }
     function initFutureStudio() {
       if (futureStudio.initialized) return; futureStudio.initialized = true; loadFutureSettings();initFutureCatalogSearch();

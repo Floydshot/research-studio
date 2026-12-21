@@ -39,8 +39,10 @@
     const initial = nonnegative(settings.initial);
     if (initial === null || result.allocationPct === null) return result;
     result.valueEUR = nonnegative(initial * (result.allocationPct / 100));
-    const rate = row.fx?.rate, price = row.stock?.price;
-    if (result.valueEUR !== null && finite(rate) && rate > 0 && finite(price) && price > 0) {
+    const rate = row.fx?.rate, price = row.stock?.price, unitPriceEUR = row.unitPriceEUR;
+    if (result.valueEUR !== null && finite(unitPriceEUR) && unitPriceEUR > 0) {
+      result.shares = nonnegative(result.valueEUR / unitPriceEUR);
+    } else if (result.valueEUR !== null && finite(rate) && rate > 0 && finite(price) && price > 0) {
       // Divide before multiplying when possible to avoid an unnecessary
       // intermediate overflow for very large, otherwise valid values.
       result.shares = nonnegative(result.valueEUR * (rate / price));

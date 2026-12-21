@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 from refresh_due import BERLIN, instant
 
 PAGES_DATA = 'https://floydshot.github.io/research-studio/data.json'
+EUR_LISTINGS = Path(__file__).with_name('eur-listings.json')
 SESSIONS = {
     'EUR': ('Europe/Berlin', time(9), time(17, 45)),
     'CHF': ('Europe/Zurich', time(9), time(17, 45)),
@@ -74,6 +75,61 @@ def fetch_quote(ticker, currency):
         return None
 
 
+def fetch_eur_listing(listing):
+    import yfinance as yf
+
+    symbol = listing['symbol']
+    try:
+        ticker = yf.Ticker(symbol)
+        history = ticker.history(period='5d', interval='1d', auto_adjust=False, timeout=12)
+        meta = ticker.get_history_metadata()
+        now = datetime.now(timezone.utc)
+        return verified_eur_listing(listing, meta, history['Close'].items(), now)
+    except Exception as exc:
+        print(f'{symbol}: EUR-Kursabruf fehlgeschlagen ({type(exc).__name__})')
+        return None
+
+
+def verified_eur_listing(listing, meta, closes, now):
+    if (meta.get('exchangeName') != listing['exchange']
+            or meta.get('instrumentType') not in {'EQUITY', 'ETF'}):
+        return None
+    mark = confirmed_quote(meta, listing['symbol'], 'EUR', now)
+    if not mark:
+        return None
+    quote = {**mark, **{key: listing[key] for key in ('symbol', 'venue', 'isin')}}
+    quote_day = instant(mark['as_of']).astimezone(BERLIN).date()
+    points = [dict(date=day.date().isoformat(), close=round(float(close), 4))
+              for day, close in closes if day.date() < quote_day and 0 < close < float('inf')]
+    return {'eur_quote': quote, 'eur_price_history': {'symbol': listing['symbol'],
+            'currency': 'EUR', 'rows': points}}
+
+
+def merge_eur_listing(stock, previous, fetched, listing, now):
+    if not listing or stock.get('currency') == 'EUR' or (stock.get('isin') and stock['isin'] != listing['isin']):
+        stock.pop('eur_quote', None)
+        stock.pop('eur_price_history', None)
+        return False
+    prior = previous.get('eur_quote') or {}
+    old_observation = instant(prior.get('as_of'))
+    if ((prior.get('symbol'), prior.get('isin'), prior.get('currency')) != (listing['symbol'], listing['isin'], 'EUR')
+            or not old_observation or old_observation > now
+            or type(prior.get('price')) not in (int, float) or not 0 < prior['price'] < float('inf')):
+        prior = {}
+        old_observation = None
+    current = (fetched or {}).get('eur_quote') or {}
+    new_observation = instant(current.get('as_of'))
+    changed = bool(new_observation and (old_observation is None or new_observation > old_observation
+                   or (new_observation == old_observation and current['price'] != prior['price'])))
+    source = fetched if changed else previous if prior else {}
+    for key in ('eur_quote', 'eur_price_history'):
+        if key in source:
+            stock[key] = source[key]
+        else:
+            stock.pop(key, None)
+    return changed
+
+
 def previous_public_data(now):
     url = f'{PAGES_DATA}?intraday={int(now.timestamp())}'
     request = Request(url, headers={'Accept': 'application/json', 'Cache-Control': 'no-cache'})
@@ -88,7 +144,7 @@ def newer(quote, stock):
             and (last is None or observed > last))
 
 
-def merge_quotes(base, published, fetched, now):
+def merge_quotes(base, published, fetched, now, listings=None, fetched_eur=None):
     batch = base['refresh_batch']
     old_batch = published.get('refresh_batch') or {}
     same_batch = batch.get('id') == old_batch.get('id')
@@ -99,9 +155,12 @@ def merge_quotes(base, published, fetched, now):
     else:
         prior = {}
     changed = False
-    quotes = {}
+    quotes, eur_quotes = {}, {}
+    old_stocks = {stock['ticker']: stock for stock in stocks(published)}
     for stock in stocks(base):
         key = stock['ticker']
+        if listings is not None:
+            changed |= merge_eur_listing(stock, old_stocks.get(key, {}), (fetched_eur or {}).get(key), listings.get(key), now)
         candidate = fetched.get(key)
         last = prior.get(key)
         if candidate and newer(candidate, last or stock):
@@ -115,6 +174,8 @@ def merge_quotes(base, published, fetched, now):
         if mark.get('price') and mark.get('currency') and instant(mark.get('as_of')):
             if stock.get('intraday_quote') or stock.get('field_sources', {}).get('price') == 'live':
                 quotes[key] = [mark['price'], mark['currency'], mark['as_of']]
+        if eur := stock.get('eur_quote'):
+            eur_quotes[key] = [eur['price'], 'EUR', eur['as_of'], eur['symbol']]
 
     snapshots = {item['date']: item for item in base.get('performance_refreshes', [])}
     for item in published.get('performance_refreshes', []):
@@ -127,6 +188,8 @@ def merge_quotes(base, published, fetched, now):
         fx = base.get('fx_rates') or {}
         snapshots[day] = dict(date=day, retrieved_at=stamp, quotes=quotes,
                               fx_as_of=fx.get('as_of'), fx_rates=fx.get('rates') or {})
+        if eur_quotes:
+            snapshots[day]['eur_quotes'] = eur_quotes
         base['intraday_updated_at'] = stamp
     elif same_batch and published.get('intraday_updated_at'):
         base['intraday_updated_at'] = published['intraday_updated_at']
@@ -141,11 +204,19 @@ def main():
     args = parser.parse_args()
     now = datetime.now(timezone.utc)
     base = json.loads(args.data.read_text(encoding='utf-8'))
+    listings = json.loads(EUR_LISTINGS.read_text(encoding='utf-8'))
     eligible = {stock['ticker']: stock['currency'] for stock in stocks(base)
                 if market_due(stock.get('currency'), now)} if args.fetch else {}
+    eur_eligible = {}
+    if args.fetch and market_due('EUR', now):
+        eur_eligible = {
+            stock['ticker']: listing for stock in stocks(base)
+            if (listing := listings.get(stock['ticker'])) and stock.get('currency') != 'EUR'
+            and stock.get('isin') in (None, '', listing['isin'])
+        }
     # On a quote-only run never replace the live feed if reading it failed.
     try:
-        published = previous_public_data(now) if eligible or not args.fetch else {}
+        published = previous_public_data(now) if eligible or eur_eligible or not args.fetch else {}
     except (OSError, ValueError) as exc:
         print(f'Veröffentlichter Stand vorübergehend nicht erreichbar ({type(exc).__name__})')
         if args.fetch:
@@ -163,9 +234,15 @@ def main():
         fetched = {ticker: mark for ticker, mark in zip(eligible, marks) if mark}
     else:
         fetched = {}
+    fetched_eur = {}
+    if eur_eligible:
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            results = pool.map(fetch_eur_listing, eur_eligible.values())
+            fetched_eur = {ticker: result for ticker, result in zip(eur_eligible, results) if result}
     if args.fetch:
         print(f'Reguläre Börsensitzung: {len(fetched)} von {len(eligible)} abgerufenen Kursen bestätigt.')
-    changed = merge_quotes(base, published, fetched, datetime.now(timezone.utc))
+        print(f'EUR-Notierungen: {len(fetched_eur)} von {len(eur_eligible)} abgerufenen Kursen bestätigt.')
+    changed = merge_quotes(base, published, fetched, datetime.now(timezone.utc), listings, fetched_eur)
     if changed or not args.fetch:
         args.data.write_text(json.dumps(base, ensure_ascii=False, allow_nan=False) + '\n', encoding='utf-8')
     print('true' if changed else 'false')

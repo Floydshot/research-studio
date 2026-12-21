@@ -33,7 +33,35 @@
     };
   }
 
+  function listingQuote(stock, now=Date.now()) {
+    const listing=stock?.eur_quote;
+    if (listing?.currency!=='EUR' || !positive(listing.price) || typeof listing.symbol!=='string' || !listing.symbol.trim()
+        || !Number.isFinite(Date.parse(listing.as_of)) || Date.parse(listing.as_of)>now
+        || !Number.isFinite(Date.parse(listing.retrieved_at)) || Date.parse(listing.retrieved_at)>now
+        || stock.isin && listing.isin && stock.isin!==listing.isin) return null;
+    return listing;
+  }
+
+  function listingHistory(stock, now=Date.now()) {
+    const listing=listingQuote(stock,now), history=stock?.eur_price_history;
+    if (!listing || history?.currency!=='EUR' || history.symbol!==listing.symbol || !Array.isArray(history.rows)) return [];
+    const through=new Date(now).toISOString().slice(0,10), rows=new Map();
+    for (const row of history.rows) {
+      if (!Number.isFinite(date(row?.date)) || new Date(date(row.date)).toISOString().slice(0,10)!==row.date
+          || row.date>through || !positive(row.close)) continue;
+      rows.set(row.date,{date:row.date,close:row.close,quoteSymbol:listing.symbol,quoteCurrency:'EUR'});
+    }
+    return [...rows.values()].sort((a,b)=>a.date.localeCompare(b.date));
+  }
+
   function quote(stock, lookup) {
+    const listing=listingQuote(stock);
+    if (listing) {
+      const day=listing.as_of.slice(0,10);
+      // The listing price is already EUR. Keep the native-currency FX rate
+      // separate for dividends and projections; it is not the price converter.
+      return {date:day,value:listing.price,fx:lookup(stock.currency,day),eurQuote:listing};
+    }
     const intraday=stock.intraday_quote;
     if (intraday?.currency===stock.currency && positive(intraday.price) &&
         Date.parse(intraday.as_of)<=Date.now() && Date.parse(intraday.retrieved_at)<=Date.now()) {
@@ -68,7 +96,7 @@
         ? {...period(input.available_history,input.currency,lookup),currency:'EUR'} : input.available_history};
   }
 
-  const model={source,parseHistory,rates,quote,period,historyInEuro};
+  const model={source,parseHistory,rates,listingQuote,listingHistory,quote,period,historyInEuro};
   if (typeof module!=='undefined') module.exports=model;
   else window.TreehouseEurMarket=Object.freeze(model);
 })();
