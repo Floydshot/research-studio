@@ -84,6 +84,10 @@ assert.equal(merged.rows.at(-1).quoteSymbol,'SYN.DE');
 const laterNative={rows:[{date:'2026-12-21',close:999,observedAt:Date.parse('2026-12-21T09:30:00Z')}]};
 assert.equal(model.withLatestQuote(laterNative,stock,quote,fx).rows.at(-1).close,110,
   'The chosen EUR venue takes precedence even if a different native venue traded later on the same day');
+const localHoliday={...stock,eur_quote:{...listing,as_of:'2026-12-18T16:30:00Z'}};
+const holidayMarket=model.withLatestQuote(laterNative,localHoliday,eur.quote(localHoliday,fx),fx);
+assert.equal(holidayMarket.rows.at(-1).date,'2026-12-18');
+assert.equal(holidayMarket.rows.at(-1).close,110,'A later native session cannot replace a closed EUR venue');
 
 const held=(security,shares)=>{
   const market=model.withLatestQuote(null,security,eur.quote(security,fx),fx);

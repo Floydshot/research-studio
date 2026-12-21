@@ -45,6 +45,9 @@
     }
     const eurListing=quote?.eurQuote;
     if (eurListing) {
+      // A newer session on another venue cannot silently become the current
+      // mark of the selected EUR listing (for example during a local holiday).
+      for (const date of byDate.keys()) if (date>quote.date) {byDate.delete(date);updated=true;}
       for (const row of eurMarket.listingHistory(stock)) {
         if (row.date>quote.date || !byDate.has(row.date) && bundledEnd && row.date<bundledEnd) continue;
         const existing=byDate.get(row.date), fx=fxRate?.(stock.currency,row.date)?.rate;
