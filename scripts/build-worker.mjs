@@ -140,8 +140,10 @@ export default {
    if(url.pathname==='/performance-benchmarks.json'||url.pathname==='/purchase-history-updates.json') {
     try {
      const benchmark=url.pathname==='/performance-benchmarks.json';
-     const ttl=benchmark?(url.searchParams.has('_refresh')?0:60):300;
-     const upstream=await fetch('https://floydshot.github.io/research-studio'+url.pathname,{headers:{Accept:'application/json'},cf:{cacheTtl:ttl}});
+     const refresh=benchmark&&url.searchParams.has('_refresh');
+     const ttl=benchmark?(refresh?0:60):300;
+     const source='https://floydshot.github.io/research-studio'+url.pathname+(refresh?'?_refresh='+Date.now():'');
+     const upstream=await fetch(source,{headers:{Accept:'application/json'},cf:{cacheTtl:ttl}});
      if(upstream.ok)return new Response(request.method==='HEAD'?null:upstream.body,{headers:publicHeaders('application/json; charset=utf-8',ttl?'public, max-age='+ttl:'no-store')});
     } catch (_) {
      // Keep the dated release snapshot available during a Pages outage.
