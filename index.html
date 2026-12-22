@@ -1163,8 +1163,8 @@
   <script src="client/purchase-trades.js?v=20261218-holdings"></script>
   <script src="client/inline-date-picker.js" defer></script>
   <script src="client/eur-market.js?v=eur-listings"></script>
-  <script src="client/performance-model.js?v=eur-listings"></script>
-  <script src="client/performance.js?v=eur-listings"></script>
+  <script src="client/performance-model.js?v=benchmark-refresh"></script>
+  <script src="client/performance.js?v=benchmark-refresh"></script>
   <script>
   'use strict';
   (() => {
@@ -1756,7 +1756,7 @@
       const actions = el('div', 'position-card-actions');
       for (const [label, kind, dialog, activate] of [
         ['Add Shares', 'add', 'performance-entry-dialog', button => openCatalogPurchase(stock, button)],
-        ['Delete Stonk', 'delete', 'project-removal-dialog', button => window.ProjectRemoval?.open(stock.ticker, button)]
+        [state.view === 'research' ? 'Kickout Stonks' : 'Delete Stonk', 'delete', 'project-removal-dialog', button => window.ProjectRemoval?.open(stock.ticker, button)]
       ]) {
         const action = el('button', 'performance-entry-trigger position-card-' + kind, label);
         action.type = 'button';

@@ -1,5 +1,13 @@
-import unittest
+import json
+from contextlib import redirect_stdout
 from datetime import datetime
+from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+import refresh_intraday
 
 from refresh_intraday import confirmed_quote, market_due, merge_quotes, verified_eur_listing
 
@@ -53,6 +61,25 @@ class IntradayRefreshTest(unittest.TestCase):
         third = packet('14:32:00')
         merge_quotes(third, second, {}, instant('14:33:00'))
         self.assertNotIn('intraday_quote', third['portfolios'][0]['stocks'][0])
+
+    def test_benchmark_only_publish_preserves_current_stock_overlays(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'data.json'
+            base = packet()
+            base['refresh_batch']['completed_at'] = instant('07:31:00').isoformat()
+            path.write_text(json.dumps(base), encoding='utf-8')
+            published = json.loads(path.read_text(encoding='utf-8'))
+            latest = quote_at('14:10:00')
+            merge_quotes(published, {}, {'SAP.DE': latest}, instant('14:21:00'))
+            with patch('sys.argv', ['refresh_intraday.py', str(path), '--fetch']), \
+                    patch.object(refresh_intraday, 'market_due', return_value=False), \
+                    patch.object(refresh_intraday, 'previous_public_data', return_value=published), \
+                    redirect_stdout(StringIO()) as output:
+                refresh_intraday.main()
+            self.assertEqual(output.getvalue().splitlines()[-1], 'false')
+            staged = json.loads(path.read_text(encoding='utf-8'))
+            self.assertEqual(staged['portfolios'][0]['stocks'][0]['intraday_quote'], latest)
+            self.assertEqual(staged['performance_refreshes'], published['performance_refreshes'])
 
     def test_eur_listing_keeps_native_stock_data_and_survives_daily_refresh(self):
         listing = dict(symbol='ABEA.DE', exchange='GER', venue='Xetra', isin='US02079K3059')

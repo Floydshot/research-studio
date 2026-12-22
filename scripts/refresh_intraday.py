@@ -216,17 +216,17 @@ def main():
         }
     # On a quote-only run never replace the live feed if reading it failed.
     try:
-        published = previous_public_data(now) if eligible or eur_eligible or not args.fetch else {}
+        published = previous_public_data(now)
     except (OSError, ValueError) as exc:
         print(f'Veröffentlichter Stand vorübergehend nicht erreichbar ({type(exc).__name__})')
         if args.fetch:
-            print('false')
+            print('unavailable')
             return
         published = {}
     old_batch = (published.get('refresh_batch') or {}).get('completed_at')
     base_batch = base['refresh_batch']['completed_at']
     if args.fetch and old_batch and instant(old_batch) > instant(base_batch):
-        print('false')
+        print('unavailable')
         return
     if eligible:
         with ThreadPoolExecutor(max_workers=4) as pool:
@@ -243,8 +243,8 @@ def main():
         print(f'Reguläre Börsensitzung: {len(fetched)} von {len(eligible)} abgerufenen Kursen bestätigt.')
         print(f'EUR-Notierungen: {len(fetched_eur)} von {len(eur_eligible)} abgerufenen Kursen bestätigt.')
     changed = merge_quotes(base, published, fetched, datetime.now(timezone.utc), listings, fetched_eur)
-    if changed or not args.fetch:
-        args.data.write_text(json.dumps(base, ensure_ascii=False, allow_nan=False) + '\n', encoding='utf-8')
+    # A benchmark-only publish still needs the validated carry-forward stock snapshot.
+    args.data.write_text(json.dumps(base, ensure_ascii=False, allow_nan=False) + '\n', encoding='utf-8')
     print('true' if changed else 'false')
 
 

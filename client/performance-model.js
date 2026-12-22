@@ -443,9 +443,18 @@
     return Number.isFinite(rate) && rate>-1 ? rate : null;
   }
 
+  function benchmarkIntradayQuote(item,now=Date.now()) {
+    const quote=item?.intraday_quote;
+    if (quote?.currency!=='EUR' || !Number.isFinite(quote.price) || quote.price<=0) return null;
+    const observedAt=Date.parse(quote.as_of), retrievedAt=Date.parse(quote.retrieved_at);
+    if (!(observedAt<=retrievedAt && retrievedAt<=now) || quote.date!==berlinDay.format(observedAt)
+        || !(quote.date>item.rows?.at(-1)?.[0])) return null;
+    return {date:quote.date,price:quote.price,observedAt};
+  }
+
   // Both portfolios receive the same dated EUR cash flows. On a non-trading
   // day the ETF order executes at the next recorded Xetra close.
-  function benchmarkLedger(trades,quotes,through) {
+  function benchmarkLedger(trades,quotes,through,mark) {
     if (!trades.length || !quotes?.length || trades[0].date<quotes[0][0]) return [];
     let offset=0, units=0, spent=0;
     const rows=[];
@@ -458,6 +467,14 @@
         spent+=trade.amount;
       }
       if (spent>0) rows.push({date,value:units*close,spent});
+    }
+    if (mark && mark.date<=through && mark.date>quotes.at(-1)[0]) {
+      // Cash paid since the last confirmed close remains uninvested until the
+      // next close. The live quote marks the existing units at market value.
+      const pending=trades.slice(offset).filter(trade=>trade.date<=mark.date);
+      if (pending.some(trade=>!(trade.amount>0))) return [];
+      const cash=pending.reduce((total,trade)=>total+trade.amount,0);
+      if (spent+cash>0) rows.push({date:mark.date,value:units*mark.price+cash,spent:spent+cash});
     }
     return rows;
   }
@@ -492,27 +509,32 @@
     };
   }
 
-  function benchmarkLine(rows,quotes) {
+  const benchmarkDay=point=>point.displayDate ?? point.date;
+
+  function benchmarkLine(rows,quotes,mark) {
     const closes=new Map(quotes);
-    const start=rows.find(point=>closes.has(point.date));
+    if (mark) closes.set(mark.date,mark.price);
+    const start=rows.find(point=>closes.has(benchmarkDay(point)));
     if (!start) return [];
-    const base=closes.get(start.date);
-    return rows.filter(point=>point.date>=start.date && closes.has(point.date)).map(point=>{
-      const factor=closes.get(point.date)/base;
-      return {x:point.xTime ?? stamp(point.date),y:start.value*factor,point,rate:factor-1};
+    const base=closes.get(benchmarkDay(start));
+    return rows.filter(point=>closes.has(benchmarkDay(point))).map(point=>{
+      const date=benchmarkDay(point), factor=closes.get(date)/base;
+      return {x:point.xTime ?? stamp(date),y:start.value*factor,point,rate:factor-1,
+        quoteDate:date,observedAt:date===mark?.date ? mark.observedAt : undefined};
     });
   }
 
-  function benchmarkPortfolioLine(rows,trades,quotes,period,metric) {
+  function benchmarkPortfolioLine(rows,trades,quotes,period,metric,mark) {
     if (!rows.length) return [];
-    const valuations=new Map(benchmarkLedger(trades,quotes,rows.at(-1).date).map(row=>[row.date,row]));
+    const valuations=new Map(benchmarkLedger(trades,quotes,benchmarkDay(rows.at(-1)),mark).map(row=>[row.date,row]));
     const matched=rows.flatMap(point=>{
-      const row=valuations.get(point.date);
+      const row=valuations.get(benchmarkDay(point));
       return row && Math.abs(row.spent-point.spent)<.01 ? [{...row,point}] : [];
     });
     if (matched.length<2) return [];
     return windowReturns(matched,period==='max' ? null : matched[0]).map(row=>({
-      x:row.point.xTime ?? stamp(row.date), y:row[metric], point:row.point, rate:row.returnRate
+      x:row.point.xTime ?? stamp(row.date), y:row[metric], point:row.point, rate:row.returnRate,
+      quoteDate:row.date,observedAt:row.date===mark?.date ? mark.observedAt : undefined
     }));
   }
 
@@ -522,7 +544,7 @@
   }
 
   const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,combinedDailyWindow,refreshWindow,hasEURListing,performanceBounds,performanceWindow,extendChartToToday,comparePerformanceRange,
-    fearBars,purchaseSentimentBands,purchaseFearScore,purchaseVolumeByPeriod,purchaseCagr,benchmarkComparison,benchmarkLine,benchmarkPortfolioLine,sortPositions};
+    fearBars,purchaseSentimentBands,purchaseFearScore,purchaseVolumeByPeriod,purchaseCagr,benchmarkComparison,benchmarkIntradayQuote,benchmarkLine,benchmarkPortfolioLine,sortPositions};
   if(typeof module!=='undefined') module.exports=model;
   else window.TreehousePerformanceModel=Object.freeze(model);
 })();

@@ -139,8 +139,10 @@ export default {
    }
    if(url.pathname==='/performance-benchmarks.json'||url.pathname==='/purchase-history-updates.json') {
     try {
-     const upstream=await fetch('https://floydshot.github.io/research-studio'+url.pathname,{headers:{Accept:'application/json'},cf:{cacheTtl:300}});
-     if(upstream.ok)return new Response(request.method==='HEAD'?null:upstream.body,{headers:publicHeaders('application/json; charset=utf-8','public, max-age=300')});
+     const benchmark=url.pathname==='/performance-benchmarks.json';
+     const ttl=benchmark?(url.searchParams.has('_refresh')?0:60):300;
+     const upstream=await fetch('https://floydshot.github.io/research-studio'+url.pathname,{headers:{Accept:'application/json'},cf:{cacheTtl:ttl}});
+     if(upstream.ok)return new Response(request.method==='HEAD'?null:upstream.body,{headers:publicHeaders('application/json; charset=utf-8',ttl?'public, max-age='+ttl:'no-store')});
     } catch (_) {
      // Keep the dated release snapshot available during a Pages outage.
     }

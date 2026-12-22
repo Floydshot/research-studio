@@ -210,9 +210,17 @@ jobs:
           publish=true
           if [[ "$QUOTES_ONLY" == true ]]; then
             python scripts/refresh_intraday.py _site/data.json --fetch | tee "$RUNNER_TEMP/quote-refresh.log"
-            publish=$(tail -n 1 "$RUNNER_TEMP/quote-refresh.log")
+            stock_status=$(tail -n 1 "$RUNNER_TEMP/quote-refresh.log")
+            publish=false
+            if [[ "$stock_status" != unavailable ]]; then
+              python scripts/refresh-benchmarks.py --output _site/performance-benchmarks.json --stage --fetch | tee "$RUNNER_TEMP/benchmark-refresh.log"
+              if [[ "$stock_status" == true || "$(tail -n 1 "$RUNNER_TEMP/benchmark-refresh.log")" == true ]]; then
+                publish=true
+              fi
+            fi
           else
             python scripts/refresh_intraday.py _site/data.json
+            python scripts/refresh-benchmarks.py --output _site/performance-benchmarks.json --stage
           fi
           echo "publish=$publish" >> "$GITHUB_OUTPUT"
 

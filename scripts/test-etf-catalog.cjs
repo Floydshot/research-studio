@@ -92,7 +92,7 @@ equal(card.children.map(node=>node.className),['position-card-summary','position
 ok(findClass(card.children[0],'position-card-toggle'),'The chevron stays in the summary when details open');
 findClass(card,'position-card-toggle').listeners.click();
 equal(findClass(card,'position-card-disclosure').hidden,false,'Disclosure opens from the shared toggle');
-equal(findClass(card,'position-card-actions').children.map(button=>button.textContent),['Add Shares','Delete Stonk'],'Actions are in their shared order');
+equal(findClass(card,'position-card-actions').children.map(button=>button.textContent),['Add Shares','Kickout Stonks'],'Shopping uses the requested labels in their shared order');
 context.renderCards();
 equal(findClass($('cards').children[0],'position-card-disclosure').hidden,false,'An open Shopping card keeps its controls visible after a refresh');
 context.state.visible=[jepq]; context.renderCards();

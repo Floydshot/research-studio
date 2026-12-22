@@ -32,7 +32,7 @@
   const extremeFearThreshold = 25;
   const purchaseBarLimit = fearThreshold*0.85;
   const dayMs = 86400000;
-  let benchmarkSeries={}, benchmarkRequest;
+  let benchmarkSeries={}, benchmarkRequest, benchmarkLoadedAt=0, benchmarkRefresh;
   const enabledLayers=new Set();
   const mobileChart = matchMedia('(max-width: 700px)');
   const touchInput = matchMedia('(hover: none)');
@@ -86,25 +86,30 @@
     return marketCache.get(stock.ticker);
   }
 
-  function loadBenchmarks() {
-    if (benchmarkRequest) return;
-    benchmarkRequest=fetch('/performance-benchmarks.json')
+  function loadBenchmarks(refresh) {
+    const now=Date.now();
+    if (benchmarkRequest || (refresh===benchmarkRefresh && now-benchmarkLoadedAt<60*1000)) return;
+    benchmarkRequest=fetch('/performance-benchmarks.json?_refresh='+now,{cache:'no-store'})
       .then(response=>{
         if (!response.ok) throw new Error('Benchmark prices are unavailable');
         return response.json();
       })
       .then(data=>{
         if (data.version!==1) throw new Error('Unsupported benchmark price format');
-        benchmarkSeries=Object.fromEntries(Object.entries(benchmarks).flatMap(([key,{ticker}])=>{
+        const series=Object.fromEntries(Object.entries(benchmarks).flatMap(([key,{ticker}])=>{
           const item=data.series?.[key], rows=item?.rows;
           if (item?.ticker!==ticker || item.currency!=='EUR' || !Array.isArray(rows) || !rows.length ||
-              !rows.every(([date,price],i)=>/^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(price) &&
-                price>0 && (!i || date>rows[i-1][0]))) return [];
-          return [[key,rows]];
+              !rows.every((row,i)=>Array.isArray(row) && /^\d{4}-\d{2}-\d{2}$/.test(row[0]) && Number.isFinite(row[1]) &&
+                row[1]>0 && (!i || row[0]>rows[i-1][0]))) return [];
+          return [[key,item]];
         }));
+        benchmarkSeries={...benchmarkSeries,...series};
+        benchmarkRefresh=refresh;
+        benchmarkLoadedAt=Date.now();
         paint(false);
       })
-      .catch(()=>{benchmarkRequest=null;paint(false);});
+      .catch(()=>{})
+      .finally(()=>{benchmarkRequest=null;});
   }
 
   const privateProject = project => project === 'floyd' || project === 'ts';
@@ -646,7 +651,7 @@
     }
     if(change) purchaseHistories=null;
     context=next;
-    loadBenchmarks();
+    loadBenchmarks(next.refreshes?.at(-1)?.retrieved_at);
     purchaseSyncFailed=false;
     const generation=++request;
     const sources=new Map();
@@ -774,9 +779,9 @@
     };
   }
 
-  function extraLines(rows,current,portfolioTrades,chartPoints,scoreForDay,volume,max) {
+  function extraLines(rows,current,portfolioTrades,chartPoints,scoreForDay,volume,max,now) {
     const controls=$('performance-layers');
-    controls.hidden=!rows.length;
+    controls.hidden=!chartPoints.length;
     if(controls.hidden) return [];
     const dates=new Map(rows.map(point=>[point.date,point]));
     const series=[];
@@ -803,16 +808,19 @@
         continue;
       }
       const fear=key==='fear' ? model.fearBars(chartPoints,scoreForDay,fearThreshold,max) : null;
+      const benchmark=benchmarkSeries[key], mark=model.benchmarkIntradayQuote(benchmark,now);
       const data=fear?.data ?? (isBenchmark
-        ? current ? model.benchmarkLine(rows,range==='1d' ? [] : benchmarkSeries[key] ?? [])
-          : model.benchmarkPortfolioLine(rows,portfolioTrades,benchmarkSeries[key],range,graphMetric)
+        ? current ? model.benchmarkLine(chartPoints,benchmark?.rows,mark)
+          : model.benchmarkPortfolioLine(chartPoints,portfolioTrades,benchmark?.rows,range,graphMetric,mark)
         : (current.market?.rows ?? []).filter(row=>dates.has(row.date)).map(row=>({
         x:xTime(dates.get(row.date)),y:row[key] ?? null,point:dates.get(row.date),detail:row
       })));
       const available=fear ? fear.scores.size>0 || data.length>0 : isBenchmark ? data.length>=2 : data.some(row=>Number.isFinite(row.y));
       control.disabled=!available;
-      control.title=available ? (isBenchmark ? layer.label+(current ? ' · normalized to the same starting price' : ' · same recorded purchases in EUR') : layer.label)
-        : 'No '+layer.label+' data for this selection.';
+      const last=data.at(-1);
+      const benchmarkAsOf=isBenchmark && available ? (last.observedAt ? intraday.format(last.observedAt) : dateText(last.quoteDate)) : '';
+      control.title=available ? (isBenchmark ? layer.label+(current ? ' · normalized to the same starting price' : ' · same recorded purchases in EUR')+
+        ' · as of '+benchmarkAsOf : layer.label) : 'No '+layer.label+' data for this selection.';
       const active=available && enabledLayers.has(key);
       control.setAttribute('aria-pressed',String(active));
       if (!active) continue;
@@ -878,7 +886,7 @@
     const max=bounds?.max ?? xTime(chartPoints.at(-1) ?? {});
     const scoreForDay=sentimentScoreFor(current ? [current] : positions);
     const volume=canvas.hidden ? null : model.purchaseVolumeByPeriod(history,min,max,range,scoreForDay);
-    const overlays=extraLines(marketRows,current,portfolioTrades,chartPoints,scoreForDay,volume,max);
+    const overlays=extraLines(marketRows,current,portfolioTrades,chartPoints,scoreForDay,volume,max,now);
     const showPurchases=overlays.some(dataset=>dataset.layer==='purchases');
     canvas.setAttribute('aria-label',graphLabel+' in euros. Use the arrow keys to navigate by date.'+
       (showPurchases ? ' Press Enter to select a purchase period.' : ''));
@@ -1477,7 +1485,7 @@
       name.title=ticker+' · Xetra, EUR';
       summary.append(name);
       card.append(summary);
-      const comparison=model.benchmarkComparison(current.ledger,current.trades,benchmarkSeries[key]);
+      const comparison=model.benchmarkComparison(current.ledger,current.trades,benchmarkSeries[key]?.rows);
       if (!comparison) {
         summary.append(el('small',null,pending ? 'Loading data …'
           : !current.trades.length ? 'No purchases yet.' : 'No overlapping price history for these purchases.'));

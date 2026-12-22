@@ -188,6 +188,36 @@ assert.deepEqual(portfolioBenchmark(benchmarkStock,'max','gain'),[0,10,20,62.5])
 assert.deepEqual(portfolioBenchmark(benchmarkStock.slice(1),'3y','gain'),[0,10,52.5]);
 assert.deepEqual(portfolioBenchmark(benchmarkStock.slice(3),'1d','value'),[]);
 
+const benchmarkNow=Date.parse('2024-12-31T12:00:00Z');
+const benchmarkLiveQuote={date:'2024-12-31',price:16,currency:'EUR',as_of:'2024-12-31T10:00:00Z',retrieved_at:'2024-12-31T10:10:00Z'};
+const benchmarkItem={rows:benchmarkQuotes,intraday_quote:benchmarkLiveQuote};
+const liveBenchmark=model.benchmarkIntradayQuote(benchmarkItem,benchmarkNow);
+assert.equal(liveBenchmark.observedAt,Date.parse(benchmarkLiveQuote.as_of));
+for (const bad of [{currency:'USD'},{date:'2024-12-30'},{price:0},{as_of:'2024-12-31T13:00:00Z'},
+    {retrieved_at:'2024-12-31T13:00:00Z'}]) {
+  assert.equal(model.benchmarkIntradayQuote({...benchmarkItem,intraday_quote:{...benchmarkLiveQuote,...bad}},benchmarkNow),null);
+}
+assert.equal(model.benchmarkIntradayQuote({...benchmarkItem,rows:[...benchmarkQuotes,['2024-12-31',17]]},benchmarkNow),null);
+
+const liveBenchmarkDay=benchmarkStock.slice(-2);
+const stockDayLine=model.benchmarkLine(liveBenchmarkDay,benchmarkQuotes,liveBenchmark);
+assert.equal(stockDayLine.length,2);
+assert.ok(Math.abs(stockDayLine.at(-1).rate-(16/15-1))<1e-12);
+assert.equal(stockDayLine.at(-1).quoteDate,'2024-12-31');
+const depotDayLine=model.benchmarkPortfolioLine(liveBenchmarkDay,benchmarkBuys,benchmarkQuotes,'1d','value',liveBenchmark);
+assert.equal(depotDayLine.length,2);
+assert.ok(Math.abs(depotDayLine.at(-1).y-(212.5*16/15+40))<1e-12,
+  'New orders show as cash until their next verified ETF close');
+const depotWeekLine=model.benchmarkPortfolioLine(liveBenchmarkDay,benchmarkBuys,benchmarkQuotes,'1w','gain',liveBenchmark);
+assert.ok(Math.abs(depotWeekLine.at(-1).y-(212.5*16/15-212.5))<1e-12);
+
+const carriedStockWeek=model.extendChartToToday(benchmarkStock.slice(0,-1),'1w',benchmarkNow);
+assert.equal(carriedStockWeek.at(-1).displayDate,'2024-12-31');
+assert.equal(model.benchmarkLine(carriedStockWeek,benchmarkQuotes).at(-1).quoteDate,'2024-12-30');
+assert.equal(model.benchmarkLine(carriedStockWeek,benchmarkQuotes,liveBenchmark).at(-1).quoteDate,'2024-12-31');
+assert.equal(model.benchmarkLine(carriedStockWeek,benchmarkQuotes,liveBenchmark).at(-1).x,Date.parse('2024-12-31'));
+
+
 const prose='Am 28.05.2024 8 Stück zu 64,38 €';
 const markdown='| price | amount | value | date | profit | growth |\n| --- | --- | --- | --- | --- | --- |\n| 64,38 € | 8 | 515,04 € | 28.05.2024 | 20 € | 10% |';
 const expected=[{date:'2024-05-28',shares:8,price:64.38,amount:515.04}];
