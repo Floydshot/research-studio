@@ -39,6 +39,7 @@ on:
       - shopping-ratings.json
       - update_data.py
       - refresh_repair.py
+      - history_corrections.py
       - issuer_dbs.py
       - issuer_qdve.py
       - shopping_valuation.py

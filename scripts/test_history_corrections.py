@@ -592,6 +592,38 @@ class OfficialXetraCloseTests(unittest.TestCase):
         self.assertEqual(repair(frame, {**metadata, "currency": "USD"})[1], [])
 
 
+    def test_recovers_both_missing_etf_sessions_on_the_verified_euro_basis(self):
+        observations = {
+            "QDVE.DE": ([39.225, 39.335, 41.745], [42.685, 42.96]),
+            "LDGL.DE": ([9.65, 9.573, 9.689], [9.835, 9.81]),
+            "WINC.DE": ([4.9325, 4.9125, 4.985], [5.068, 5.062]),
+            "VDIV.DE": ([54.47, 53.93, 54.36], [55.11, 55.49]),
+            "EXSH.DE": ([25.38, 25.215, 25.465], [25.815, 26.05]),
+        }
+        sessions = pd.date_range("2026-12-15", "2026-12-21", freq="B", tz="Europe/Berlin")
+        for ticker, (overlap, expected) in observations.items():
+            with self.subTest(ticker=ticker):
+                frame = pd.DataFrame({"Close": [*overlap, float("nan"), float("nan")],
+                                      "Dividends": 0.0, "Stock Splits": 0.0}, index=sessions)
+                metadata = dict(symbol=ticker, exchangeName="GER", fullExchangeName="XETRA",
+                                exchangeTimezoneName="Europe/Berlin", currency="EUR",
+                                dataGranularity="1d", instrumentType="ETF")
+                early, _ = c.repair_verified_xetra_close(
+                    frame, ticker, history_metadata=metadata, retrieved_at="2026-12-21T23:59:00+01:00")
+                self.assertTrue(early["Close"].iloc[-2:].isna().all())
+                retrieved = "2026-12-22T09:55:00+01:00"
+                fixed, records = c.repair_verified_xetra_close(
+                    frame, ticker, history_metadata=metadata, retrieved_at=retrieved)
+                self.assertEqual(list(fixed["Close"].iloc[-2:]), expected)
+                self.assertEqual([r["source_as_of"] for r in records], ["2026-12-18", "2026-12-21"])
+                self.assertTrue(all(r["evidence_retrieved_on"] == "2026-12-22" for r in records))
+                self.assertTrue(frame["Close"].iloc[-2:].isna().all())
+                for key in ("returns", "price_returns"):
+                    price_only = key == "price_returns"
+                    result = m.calculate_period_returns(fixed, ticker, metadata, retrieved, price_only=price_only)
+                    self.assertEqual(result["as_of"], "2026-12-21")
+                    self.assertAlmostEqual(result["periods"]["1d"]["value"], (expected[1] / expected[0] - 1) * 100, places=5)
+
     def test_repairs_consecutive_benchmark_gaps_only_after_the_official_close(self):
         frame = pd.DataFrame(
             {"Close": [126.945, 126.635, 126.275, float("nan"), float("nan"), float("nan")],

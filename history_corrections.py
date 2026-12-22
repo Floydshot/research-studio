@@ -368,8 +368,18 @@ def repair_yahoo_dated_close(history: pd.DataFrame, ticker: str, *, history_meta
 # Deutsche Börse raw Xetra closes and three preceding same-basis observations.
 _XETRA_HISTORY = "https://live.deutsche-boerse.com/en/etf/{}/price-history/historical-prices-and-volumes?currency=EUR"
 _XETRA_CLOSES = {
-    "WINC.DE": ("IE000KJPDY61", "ishares-world-equity-high-income-ucits-etf-usd-dist", {15: (4.9325, (5.046, 5.024, 5.017))}),
-    "EXSH.DE": ("DE0002635299", "ishares-stoxx-europe-select-dividend-30-ucits-etf-de", {15: (25.38, (25.935, 25.58, 25.65))}),
+    "QDVE.DE": ("IE00B3WJKG14", "ishares-s-p-500-information-technology-sector-ucits-etf-usd-acc", {
+        18: (42.685, (39.225, 39.335, 41.745)), 21: (42.96, (39.225, 39.335, 41.745))}),
+    "LDGL.DE": ("IE0005AJA0P1", "l-g-global-quality-dividends-ucits-etf-usd-distributing", {
+        18: (9.835, (9.65, 9.573, 9.689)), 21: (9.81, (9.65, 9.573, 9.689))}),
+    "WINC.DE": ("IE000KJPDY61", "ishares-world-equity-high-income-ucits-etf-usd-dist", {
+        15: (4.9325, (5.046, 5.024, 5.017)),
+        18: (5.068, (4.9325, 4.9125, 4.985)), 21: (5.062, (4.9325, 4.9125, 4.985))}),
+    "VDIV.DE": ("NL0011683594", "vaneck-morningstar-developed-markets-dividend-leaders-ucits-etf", {
+        18: (55.11, (54.47, 53.93, 54.36)), 21: (55.49, (54.47, 53.93, 54.36))}),
+    "EXSH.DE": ("DE0002635299", "ishares-stoxx-europe-select-dividend-30-ucits-etf-de", {
+        15: (25.38, (25.935, 25.58, 25.65)),
+        18: (25.815, (25.38, 25.215, 25.465)), 21: (26.05, (25.38, 25.215, 25.465))}),
     "EUNL.DE": ("IE00B4L5Y983", "ishares-core-msci-world-ucits-etf", {
         15: (124.33, (126.945, 126.635, 126.275)), 16: (124.045, (126.635, 126.275, 124.33)),
         17: (127.705, (126.275, 124.33, 124.045))}),
@@ -380,7 +390,9 @@ _XETRA_CLOSES = {
         15: (1391.80, (1403.20, 1410.40, 1412.40)), 16: (1393.00, (1410.40, 1412.40, 1391.80)),
         17: (1461.20, (1412.40, 1391.80, 1393.00))}),
 }
-_XETRA_REFERENCE_DAYS = {15: (10, 11, 14), 16: (11, 14, 15), 17: (14, 15, 16)}
+_XETRA_REFERENCE_DAYS = {15: (10, 11, 14), 16: (11, 14, 15), 17: (14, 15, 16),
+                         18: (15, 16, 17), 21: (15, 16, 17)}
+_XETRA_EVIDENCE_DAYS = {18: 22, 21: 22}
 
 
 def repair_verified_xetra_close(history: pd.DataFrame, ticker: str, *, history_metadata: Mapping,
@@ -402,7 +414,7 @@ def repair_verified_xetra_close(history: pd.DataFrame, ticker: str, *, history_m
     corrected, records = history, []
     for day, (value, prior_closes) in observations.items():
         session = date(2026, 12, day)
-        evidence_date = session + timedelta(days=1)
+        evidence_date = session.replace(day=_XETRA_EVIDENCE_DAYS.get(day, day + 1))
         if retrieved.astimezone(BERLIN).date() < evidence_date:
             continue
         target = sessions.get(session.isoformat())
