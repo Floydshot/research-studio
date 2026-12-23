@@ -142,7 +142,7 @@
     if (demo) {
       let background;
       try { background = localStorage.getItem(demoThemeKey); } catch { /* Use Rainforest if storage is unavailable. */ }
-      showAccount({ username: 'Budenheim', background: appearance.normalizeBackground(background), font: 'clove', email: '' }, context);
+      showAccount({ username: 'Budenheim', background: appearance.normalizeBackground(background), font: 'treehouse', email: '' }, context);
       context.ready = true;
       availability(context);
       return;
