@@ -5,17 +5,17 @@ const normalizeScenario = require('../client/scenario-validation.js');
 const {parseTrades} = require('../client/purchase-trades.js');
 
 const composition = [
-  ['Bazooka', ['AMD', 'AAPL'], false],
-  ['Greenfield', ['MSFT', 'AMZN'], false],
-  ['Retirement', ['QDVE.DE', 'VDIV.DE'], false],
-  ['Dividends', ['ALV.DE', 'MUV2.DE'], true],
-  ['Mixed', ['SAP.DE', 'KO'], true]
+  ['Bazooka', ['NVDA', 'GOOGL', 'MSFT', 'AMZN', 'AMD', 'AVGO', 'AAPL', 'META', 'ANET', 'CRWD', 'NOW', 'NET'], false],
+  ['Greenfield', ['AMZN', 'SAP.DE', 'NOW', 'JNJ', 'MUV2.DE'], false],
+  ['Retirement', ['MSFT', 'JNJ'], false],
+  ['Dividends', ['ALV.DE', 'MUV2.DE', 'O', 'TTE.PA', 'KO', 'JNJ', 'JPM', 'RIO', 'DTE.DE', 'MAIN', 'CS.PA', 'EOAN.DE'], true],
+  ['Mixed', ['SAP.DE', 'KO', 'AVGO', 'O', 'TTE.PA'], true]
 ];
-const tickers = composition.flatMap(([, positions]) => positions);
+const tickers = [...new Set(composition.flatMap(([, positions]) => positions))];
 const catalog = tickers.map((ticker, index) => Object.freeze({ticker, dummyPriceEUR: 40.12 + index * 12.31}));
 const quote = stock => ({value: stock.dummyPriceEUR});
 
-test('public demo creates five stable scenarios of exactly two catalogue positions', () => {
+test('demo creates five stable scenarios with distinct catalogue positions', () => {
   const state = settings(catalog, quote);
   assert.deepEqual(state.customDepots.map(depot => [depot.name, depot.settings.extraTickers, depot.dividends]), composition);
   const ids = state.customDepots.map(depot => depot.id);
@@ -26,24 +26,30 @@ test('public demo creates five stable scenarios of exactly two catalogue positio
   assert.deepEqual(state.overview, {years: 5});
 });
 
-test('each scenario uses an illustrative €100,000 share allocation and valid projection settings', () => {
-  for (const depot of settings(catalog, quote).customDepots) {
+test('each scenario has a distinct initial value around €100,000 and valid whole-share allocations', () => {
+  const depots = settings(catalog, quote).customDepots;
+  assert.deepEqual(depots.map(depot => depot.settings.initial), [104000, 99000, 100700, 101400, 99600]);
+  for (const depot of depots) {
     const scenario = depot.settings;
     const validated = normalizeScenario(scenario, () => assert.fail('Invalid scenario settings'), true);
     assert.deepEqual(validated, scenario);
     assert.equal(scenario.years, 5);
-    assert.equal(scenario.initial, 100000);
     assert.equal(scenario.source, 'manual');
     assert.equal(scenario.allocationMode, 'shares');
     assert.deepEqual(Object.keys(scenario.shares), scenario.extraTickers);
-    for (const [index, ticker] of scenario.extraTickers.entries()) {
+    let value = 0;
+    let roundingLimit = 0;
+    const positionValues = [];
+    for (const ticker of scenario.extraTickers) {
       const price = catalog.find(stock => stock.ticker === ticker).dummyPriceEUR;
-      const target = index === 0 ? 55000 : 45000;
       const quantity = scenario.shares[ticker];
-      assert.equal(quantity, Number((target / price).toFixed(3)));
-      assert.ok(quantity > 0);
-      assert.ok(Math.abs(quantity * price - target) <= 0.0005 * price);
+      assert.ok(Number.isInteger(quantity) && quantity > 0);
+      value += quantity * price;
+      roundingLimit += price / 2;
+      positionValues.push(quantity * price);
     }
+    assert.ok(Math.max(...positionValues) / Math.min(...positionValues) > 1.15);
+    assert.ok(Math.abs(value - scenario.initial) <= roundingLimit);
   }
 });
 
@@ -64,7 +70,7 @@ test('does not persist changes to one illustrative workspace in another', () => 
   state.overview.years = 30;
   const fresh = settings(catalog, quote);
   assert.notEqual(fresh.customDepots[0].settings.shares.AMD, 1);
-  assert.deepEqual(fresh.customDepots[0].settings.extraTickers, ['AMD', 'AAPL']);
+  assert.deepEqual(fresh.customDepots[0].settings.extraTickers, composition[0][1]);
   assert.equal(fresh.depotMeta.tech.deleted, true);
   assert.equal(fresh.overview.years, 5);
 });

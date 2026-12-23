@@ -3,6 +3,7 @@
   const $ = id => document.getElementById(id);
   const fieldError = (field, message) => window.ResearchStudioAppearance?.setFieldError?.(field, message);
   const themeError = 'Could not save the theme. Please try again.';
+  const demoThemeKey = 'treehouse-budenheim-theme';
   let active = null, applyAppearance;
 
   function status(message) { $('project-account-status').textContent = message; }
@@ -32,10 +33,14 @@
     const context = active;
     if (!context?.ready || context.busy) return;
     const background = window.ResearchStudioAppearance.nextBackground($('project-account-background').value);
-    context.pendingTheme = background;
-    context.failedTheme = null;
     status('');
     applyTheme(background);
+    if (context.id === 'open') {
+      try { localStorage.setItem(demoThemeKey, background); } catch { /* The theme is still applied for this page. */ }
+      return;
+    }
+    context.pendingTheme = background;
+    context.failedTheme = null;
     context.themeWrite ??= saveThemes(context).finally(() => { context.themeWrite = null; });
   }
 
@@ -87,12 +92,15 @@
 
   function availability(context) {
     const disabled = !context?.ready || context.busy;
+    const demo = context?.id === 'open';
     $('project-account-dialog').querySelectorAll('fieldset').forEach(fieldset => {
-      fieldset.disabled = disabled;
+      fieldset.disabled = disabled || demo;
     });
-    for (const id of ['project-account-theme-toggle', 'project-password-disclosure']) $(id).disabled = disabled;
-    $('project-account-font').disabled = disabled || context.id === 'floyd';
-    $('project-account-save').disabled = disabled;
+    $('project-account-theme-toggle').disabled = disabled;
+    $('project-password-disclosure').disabled = disabled || demo;
+    $('project-account-font').disabled = disabled || demo || context.id === 'floyd';
+    $('project-account-save').disabled = disabled || demo;
+    $('project-account-logout').disabled = demo && context.busy;
   }
 
   function showConfirmation(confirming) {
@@ -106,7 +114,7 @@
   function reset() {
     active?.controller.abort();
     active = null;
-    delete document.body.dataset.privateProject;
+    delete document.body.dataset.projectAccount;
     const username = $('project-identity-username');
     if (username) username.textContent = '';
     $('project-account-title').textContent = 'Treehouse';
@@ -124,15 +132,24 @@
 
   async function activate(id) {
     const appearance = window.ResearchStudioAppearance;
+    const demo = id === 'open';
+    $('project-account-font-field').hidden = demo || id === 'floyd';
+    for (const field of ['project-account-security-field', 'project-account-details', 'project-account-save']) $(field).hidden = demo;
+    const context = { id, controller: new AbortController(), ready: false, busy: false };
+    active = context;
+    document.body.dataset.projectAccount = id;
+    $('project-account-open').hidden = false;
+    if (demo) {
+      let background;
+      try { background = localStorage.getItem(demoThemeKey); } catch { /* Use Rainforest if storage is unavailable. */ }
+      showAccount({ username: 'Budenheim', background: appearance.normalizeBackground(background), font: 'clove', email: '' }, context);
+      context.ready = true;
+      availability(context);
+      return;
+    }
     appearance.restore();
     const {background, font} = document.documentElement.dataset;
     applyAppearance(background, id === 'floyd' ? 'clove' : font);
-    if (id === 'open') return;
-    $('project-account-font-field').hidden = id === 'floyd';
-    const context = { id, controller: new AbortController(), ready: false, busy: false };
-    active = context;
-    document.body.dataset.privateProject = id;
-    $('project-account-open').hidden = false;
     await load(context);
   }
 
@@ -160,7 +177,7 @@
   async function submit(event) {
     event.preventDefault();
     const context = active;
-    if (!context?.ready || context.busy) return;
+    if (!context?.ready || context.busy || context.id === 'open') return;
     const form = event.currentTarget;
     const passwordChange = form.id === 'project-account-password';
     const confirmation = form.id === 'project-account-confirmation';
@@ -213,13 +230,38 @@
 
   async function sendVerification() {
     const context = active;
-    if (!context?.ready || context.busy) return;
+    if (!context?.ready || context.busy || context.id === 'open') return;
     context.busy = true;
     availability(context);
     status('Requesting verification link …');
     try {
       await request(context, 'verify-email', 'POST', {});
       if (active === context) status('Check your inbox for the verification link.');
+    } catch (error) {
+      if (active === context) status(error.message);
+    } finally {
+      if (active === context) {
+        context.busy = false;
+        availability(context);
+      }
+    }
+  }
+
+  async function logout() {
+    const context = active;
+    if (context?.id !== 'open') return window.ProjectWorkspaces.logout();
+    if (context.busy) return;
+    context.busy = true;
+    availability(context);
+    status('');
+    try {
+      await request(context, 'logout', 'POST', {});
+      try {
+        if (sessionStorage.getItem('treehouse-last-member-project') === 'open') {
+          sessionStorage.removeItem('treehouse-last-member-project');
+        }
+      } catch { /* Logout is enforced by the server. */ }
+      location.assign('./');
     } catch (error) {
       if (active === context) status(error.message);
     } finally {
@@ -238,13 +280,13 @@
     $('project-account-open').addEventListener('click', () => {
       if (!active) return;
       dialog.showModal();
-      if (!active.busy && !active.themeWrite) load(active);
+      if (active.id !== 'open' && !active.busy && !active.themeWrite) load(active);
     });
     for (const id of ['project-account-details', 'project-account-confirmation', 'project-account-password']) {
       $(id).addEventListener('submit', submit);
     }
     $('project-account-verify').addEventListener('click', sendVerification);
-    $('project-account-logout').addEventListener('click', () => window.ProjectWorkspaces.logout());
+    $('project-account-logout').addEventListener('click', logout);
     $('project-account-close').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => {
       if (active) delete active.pendingDetails;

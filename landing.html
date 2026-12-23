@@ -106,14 +106,6 @@
     .form-link { padding: 4px 0; border: 0; background: transparent; text-align: left; }
     .form-link:hover { color: var(--accent); }
     :is(#landing-contact-open, #landing-contact-back) { font-size: .8rem; text-decoration: underline; text-underline-offset: .2em; }
-    #landing-open-projects {
-      display: block;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid color-mix(in srgb, var(--paper), transparent 75%);
-      text-align: center;
-      text-underline-offset: .2em;
-    }
     .landing-login p { margin: 8px 0; font-size: .875rem; }
     .landing-login p:empty { display: none; }
     #landing-contact-result { margin: 0; padding: 8px 26px 8px 0; font-size: 1rem; line-height: 1.45; }
@@ -154,10 +146,9 @@
       <div class="landing-login-actions">
         <button id="landing-contact-open" class="form-link" type="button">Get to Know Us</button>
         <button id="landing-password-forgot" class="form-link" type="button" hidden>Forgot password?</button>
-        <button type="submit">Sign in</button>
+        <button type="submit">Login</button>
       </div>
       <p id="landing-login-error" role="alert" hidden></p>
-      <a id="landing-open-projects" class="form-link" href="./index.html?project=open">Open Projects</a>
     </form>
     <form id="landing-contact-form" method="post" hidden>
       <label for="landing-contact-name">Name</label>
@@ -208,6 +199,7 @@
     const showFieldHint = (field, message) => window.ResearchStudioAppearance.setFieldError(field, message);
     const tooManyAttempts = 'Too many attempts. Please try again later.';
     const memberProjects = ['floyd','ts'];
+    const loginProjects = [...memberProjects, 'open'];
     const lastMemberKey = 'treehouse-last-member-project';
     let loginAttempt, contactAttempt, contactRequestId;
 
@@ -262,7 +254,7 @@
       play.setAttribute('aria-busy','true');
       let preferred;
       try { preferred = sessionStorage.getItem(lastMemberKey); } catch { /* No navigation hint available. */ }
-      const projects = memberProjects.includes(preferred) ? [preferred] : memberProjects;
+      const projects = loginProjects.includes(preferred) ? [preferred] : memberProjects;
       const active = (await Promise.all(projects.map(authenticatedMember))).find(Boolean);
       play.disabled = false;
       play.removeAttribute('aria-busy');
@@ -371,7 +363,7 @@
           throw new Error(message[response.status] || unavailable);
         }
         const result = await response.json().catch(() => ({}));
-        if (result.authenticated !== true || !memberProjects.includes(result.project)) throw new Error(unavailable);
+        if (result.authenticated !== true || !loginProjects.includes(result.project)) throw new Error(unavailable);
         openMemberProject(result.project);
       } catch (error) {
         if (error.name !== 'AbortError') {
@@ -464,6 +456,13 @@
     if (recoveryLink || location.hash === '#forgot') {
       history.replaceState(null, '', location.pathname + location.search);
       openRecovery(recoveryLink?.[1] || 'forgot', recoveryLink?.[2]);
+    } else {
+      const url = new URL(location.href);
+      if (url.searchParams.get('login') === '1') {
+        url.searchParams.delete('login');
+        history.replaceState(history.state, '', url);
+        openLogin();
+      }
     }
   </script>
 </body>

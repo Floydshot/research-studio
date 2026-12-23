@@ -17,7 +17,7 @@ import { readResendKey } from './stock-request-mail.mjs';
  *
  * PUT /api/projects/:project/state accepts {settings:{tech,value,overview?,customDepots?,depotMeta?}} and requires
  * If-Match: <revision>. Numeric nulls are allowed as unfinished input drafts.
- * Public market data and the public Open Projects scenario are not stored here.
+ * Demo portfolios are synthetic and stored in the user's browser.
  */
 
 const ENCODER = new TextEncoder();
@@ -39,6 +39,10 @@ const RESERVED_DEPOT_NAMES = new Set(['overview', 'a24']);
 const BUILTIN_DEPOT_NAMES = Object.freeze({ tech: 'Tech Stonks', value: 'Value Stonks' });
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const PRIVATE_PROJECTS = new Set(['floyd', 'ts']);
+const DEMO_PROJECT = 'open';
+const DEMO_USERNAME = 'budenheim';
+// This shared demo PIN never authenticates a member account.
+const DEMO_PIN = '0000';
 const INITIAL_SETTINGS = '{"tech":{},"value":{}}';
 const schemaPromises = new WeakMap();
 const MEMBERSHIP_MIGRATION = 'project-membership-2026-11-21-v1';
@@ -50,10 +54,6 @@ const MEMBERSHIP_REMOVALS = Object.freeze({
   }),
   ts: Object.freeze({ tech: Object.freeze({ NET: true, NOW: true }) })
 });
-
-export const PROJECT_CATALOG = Object.freeze([
-  Object.freeze({ id: 'open', name: 'Open Project', emoji: '🌐', protected: false })
-]);
 
 class ApiError extends Error {
   constructor(status, message, headers = {}) { super(message); this.status = status; this.headers = headers; }
@@ -253,6 +253,8 @@ async function ensureSchema(db) {
       db.prepare("CREATE TABLE IF NOT EXISTS project_purchases (project TEXT NOT NULL CHECK(project IN ('floyd','ts')), ticker TEXT NOT NULL, revision INTEGER NOT NULL, history TEXT NOT NULL, PRIMARY KEY(project,ticker))"),
       db.prepare("CREATE TABLE IF NOT EXISTS project_sessions (session_hash TEXT PRIMARY KEY, project TEXT NOT NULL CHECK(project IN ('floyd','ts')), credential_version TEXT NOT NULL, expires_at INTEGER NOT NULL)"),
       db.prepare('CREATE INDEX IF NOT EXISTS project_sessions_expiry ON project_sessions(expires_at)'),
+      db.prepare('CREATE TABLE IF NOT EXISTS demo_sessions (session_hash TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)'),
+      db.prepare('CREATE INDEX IF NOT EXISTS demo_sessions_expiry ON demo_sessions(expires_at)'),
       db.prepare("CREATE TABLE IF NOT EXISTS project_login_attempts (project TEXT NOT NULL CHECK(project IN ('floyd','ts')), ip_hash TEXT NOT NULL, failures INTEGER NOT NULL, window_start INTEGER NOT NULL, PRIMARY KEY(project,ip_hash))"),
       db.prepare("CREATE TABLE IF NOT EXISTS project_state_migrations (project TEXT NOT NULL CHECK(project IN ('floyd','ts')), migration TEXT NOT NULL, applied_at INTEGER NOT NULL, PRIMARY KEY(project,migration))"),
       db.prepare('INSERT OR IGNORE INTO project_states(project,revision,settings,updated_at) VALUES(?,0,?,?)').bind('floyd', INITIAL_SETTINGS, Date.now()),
@@ -404,14 +406,52 @@ async function countAttempt(request, env, project, scope) {
   return { ipHash, now, threshold };
 }
 
+async function loginDemo(request, env, password) {
+  const bucket = 'floyd';
+  const { ipHash, now } = await countAttempt(request, env, bucket, 'demo-login');
+  if (password !== DEMO_PIN) throw new ApiError(401, 'Name or password is incorrect');
+  const token = bytesToHex(crypto.getRandomValues(new Uint8Array(32)));
+  const expiresAt = nextBerlinMidnight(now);
+  const oldToken = readCookie(request, DEMO_PROJECT);
+  const statements = [
+    env.DB.prepare('DELETE FROM project_login_attempts WHERE project=? AND ip_hash=?').bind(bucket, ipHash),
+    env.DB.prepare('DELETE FROM demo_sessions WHERE expires_at<=?').bind(now),
+    env.DB.prepare('INSERT INTO demo_sessions(session_hash,expires_at) VALUES(?,?)').bind(await digest(token), expiresAt)
+  ];
+  if (oldToken) statements.push(env.DB.prepare('DELETE FROM demo_sessions WHERE session_hash=?').bind(await digest(oldToken)));
+  await env.DB.batch(statements);
+  return json({ authenticated: true, project: DEMO_PROJECT, expiresAt, serverTime: Date.now() }, 200, { 'Set-Cookie': sessionCookie(DEMO_PROJECT, token) });
+}
+
+async function handleDemoSession(request, env, action) {
+  const method = action === 'session' ? 'GET' : 'POST';
+  if (request.method !== method) throw new ApiError(405, 'This method is not allowed.', { Allow: method });
+  if (method === 'POST') assertSameOrigin(request);
+  if (request.headers.get('Sec-Fetch-Site') === 'cross-site') throw new ApiError(403, 'This request is not allowed.');
+  const token = readCookie(request, DEMO_PROJECT);
+  if (!token && action === 'session') throw new ApiError(401, 'Please sign in.');
+  if (token) await ensureSchema(env.DB);
+  if (action === 'logout') {
+    if (token) await env.DB.prepare('DELETE FROM demo_sessions WHERE session_hash=?').bind(await digest(token)).run();
+    return json({ authenticated: false, project: DEMO_PROJECT }, 200, { 'Set-Cookie': sessionCookie(DEMO_PROJECT, '') });
+  }
+  const now = Date.now();
+  const session = await env.DB.prepare('SELECT expires_at FROM demo_sessions WHERE session_hash=? AND expires_at>?')
+    .bind(await digest(token), now).first();
+  if (!session) throw new ApiError(401, 'Please sign in.');
+  return json({ authenticated: true, project: DEMO_PROJECT, expiresAt: session.expires_at, serverTime: now });
+}
+
 async function login(request, env, requestedProject = null) {
   const body = await readJson(request);
-  if (!plainObject(body) || !cleanUsername(body.username) || !validPassword(body.password)) {
+  const username = plainObject(body) ? cleanUsername(body.username) : null;
+  if (!username || !validPassword(body.password)) {
     throw new ApiError(400, 'Please enter your name and password.');
   }
+  if (!requestedProject && username.toLowerCase() === DEMO_USERNAME) return loginDemo(request, env, body.password);
   const bucket = 'floyd';
   const { ipHash, now, threshold } = await countAttempt(request, env, bucket, 'login');
-  const account = await env.DB.prepare('SELECT * FROM project_accounts WHERE username=?').bind(cleanUsername(body.username)).first();
+  const account = await env.DB.prepare('SELECT * FROM project_accounts WHERE username=?').bind(username).first();
   const project = account?.project;
   const encoded = account ? await accountCredential(env, account) : 'pbkdf2-sha256$100000$' + '00'.repeat(16) + '$' + '00'.repeat(32);
   const valid = await verifyViaDurableObject(env, bucket, body.password, encoded);
@@ -446,7 +486,7 @@ async function updateAccount(request, env, session) {
   const background = normalizeAccountBackground(body.background);
   const allowedFont = fontProvided ? ['treehouse', 'clove'].includes(font) : account.project === 'floyd';
   const email = typeof body.email === 'string' ? body.email.trim() : null;
-  if (!username || email === null || email.length > 254 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ||
+  if (!username || username.toLowerCase() === DEMO_USERNAME || email === null || email.length > 254 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ||
       (backgroundProvided && !background) || !allowedFont) {
     throw new ApiError(400, 'Please check your name, email and display preferences.');
   }
@@ -749,9 +789,11 @@ export async function handleProjectApi(request, env, context) {
   try {
     if (pathname === '/api/projects' || pathname === '/api/projects/') {
       if (request.method !== 'GET') throw new ApiError(405, 'This method is not allowed.', { Allow: 'GET' });
-      return json({ projects: PROJECT_CATALOG });
+      return json({ projects: [] });
     }
     if (pathname === '/api/projects/stock-research') return await handleStockResearch(request, env);
+    const demoRoute = /^\/api\/projects\/open\/(session|logout)$/.exec(pathname);
+    if (demoRoute) return await handleDemoSession(request, env, demoRoute[1]);
     const stockRequestRoute = /^\/api\/projects\/(open|floyd|ts)\/stock-requests$/.exec(pathname);
     if (stockRequestRoute) {
       const project = stockRequestRoute[1];

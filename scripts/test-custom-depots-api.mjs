@@ -183,6 +183,29 @@ try {
   const tsLogin = await call('ts', 'login', 'POST', { username: 'TS', password: 'local-test-only-ts' });
   eq(floydLogin.status, 200); eq(tsLogin.status, 200);
   const floydCookie = cookie(floydLogin), tsCookie = cookie(tsLogin);
+  eq((await call('open', 'session')).status, 401, 'direct demo access needs a session');
+  eq((await call('', 'login', 'POST', { username: 'Budenheim', password: '0001' })).status, 401);
+  eq((await call('floyd', 'login', 'POST', { username: 'Budenheim', password: '0000' })).status, 401);
+  const demoLogin = await call('', 'login', 'POST', { username: 'Budenheim', password: '0000' });
+  eq(demoLogin.status, 200);
+  const demoCookie = cookie(demoLogin);
+  const demoSession = await demoLogin.json();
+  eq(demoSession.project, 'open');
+  assert.match(demoLogin.headers.get('set-cookie'), /^__Secure-research-open=[a-f0-9]{64}; Path=\/api\/projects\/open; HttpOnly; Secure; SameSite=Strict$/); checks++;
+  const demoHeaders = { Cookie: demoCookie };
+  const activeDemo = await (await call('open', 'session', 'GET', undefined, demoHeaders)).json();
+  eq(activeDemo.authenticated, true);
+  eq(activeDemo.expiresAt, demoSession.expiresAt);
+  for (const project of ['floyd', 'ts']) {
+    for (const route of ['session', 'state', 'account', 'purchases']) {
+      eq((await call(project, route, 'GET', undefined, demoHeaders)).status, 401);
+    }
+  }
+  eq((await call('open', 'account', 'GET', undefined, demoHeaders)).status, 404);
+  eq((await call('open', 'logout', 'POST', {}, { ...demoHeaders, Origin: 'https://other.example' })).status, 403);
+  eq((await call('open', 'logout', 'POST', {}, demoHeaders)).status, 200);
+  eq((await call('open', 'session', 'GET', undefined, demoHeaders)).status, 401, 'logout revokes the demo token');
+  eq((await call('floyd', 'session', 'GET', undefined, { Cookie: floydCookie })).status, 200, 'demo logout leaves member sessions alone');
   const floydInitial = await (await call('floyd', 'state', 'GET', undefined, { Cookie: floydCookie })).json();
   const tsInitial = await (await call('ts', 'state', 'GET', undefined, { Cookie: tsCookie })).json();
   let response = await save('floyd', floydCookie, floydInitial.revision, original);

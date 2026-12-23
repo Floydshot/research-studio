@@ -570,8 +570,7 @@
 <style>
 </style>
   <style>
-    body[data-private-project] .header-actions .appearance-controls,
-    body[data-private-project] #reload { display:none; }
+    body[data-project-account] .header-actions :is(.appearance-controls,.update-area) { display:none; }
     .project-identity { display:inline-flex; align-items:center; gap:10px; min-width:0; max-width:100%; }
     .project-identity a { display:grid; place-items:center; flex:none; width:40px; height:40px; color:var(--text); border-radius:4px; }
 
@@ -580,7 +579,6 @@
     .project-header-name { display:inline-flex; align-items:baseline; gap:6px; min-width:0; font-weight:650; }
     .project-account-open { min-width:0; min-height:40px; padding:0; font-weight:inherit; background:transparent; border:0; border-radius:4px; }
     .project-account-open span { display:block; }
-    body[data-private-project] :is(.project-public-name,.header-actions .update-area) { display:none; }
     @media(max-width:700px) {
       .topbar .project-header-name { grid-column:2; grid-row:1; justify-self:end; }
       #project-identity-username { max-width:min(55vw,235px); }
@@ -747,7 +745,6 @@
         </div>
         <div class="project-header-name">
           <button id="project-account-open" class="project-account-open" type="button" aria-haspopup="dialog" hidden><span id="project-identity-username">My account</span></button>
-          <span class="project-public-name">Open Projects · Demo</span>
         </div>
       </div>
     </header>
@@ -1080,7 +1077,7 @@
           <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
         </span>
       </div>
-      <div>
+      <div id="project-account-security-field">
         <label id="project-account-security-label" for="project-password-disclosure">Security</label>
         <button id="project-password-disclosure" class="account-disclosure" type="button" aria-expanded="false" aria-controls="project-account-password" aria-labelledby="project-account-security-label project-account-security-value" disabled>
           <span id="project-account-security-value">Password</span>
@@ -1146,8 +1143,8 @@
   <style>.metrics-glossary{display:grid;gap:10px;margin:0}.metrics-glossary dt{font-weight:600;color:var(--text)}.metrics-glossary dd{margin:1px 0 0;line-height:1.5}</style>
   <div id="refresh-toast" class="refresh-toast" role="status" aria-live="polite" aria-atomic="true" data-tone="success" hidden><span id="toast-icon" class="toast-icon" aria-hidden="true">✓</span><div><strong id="toast-title" class="toast-title"></strong><p id="toast-message" class="toast-message"></p></div><button type="button" id="toast-close" class="toast-close" aria-label="Dismiss notification">×</button></div>
   <script src="client/research-copy.js"></script>
-  <script src="client/project-workspaces.js?v=20261218-holdings"></script>
-  <script src="client/project-account.js"></script>
+  <script src="client/project-workspaces.js?v=budenheim"></script>
+  <script src="client/project-account.js?v=budenheim"></script>
   <script src="client/overview-model.js"></script>
   <script src="client/dividend-calendar.js"></script>
   <script src="client/portfolio-composition.js?v=scenario-timeline"></script>
@@ -1163,7 +1160,7 @@
   <script src="client/purchase-trades.js?v=20261218-holdings"></script>
   <script src="client/inline-date-picker.js" defer></script>
   <script src="client/eur-market.js?v=eur-listings"></script>
-  <script src="client/open-project-demo.js?v=1"></script>
+  <script src="client/open-project-demo.js?v=2"></script>
   <script src="client/performance-model.js?v=benchmark-refresh"></script>
   <script src="client/performance.js?v=open-project-demo"></script>
   <script>
@@ -2846,7 +2843,7 @@ const PortfolioInput = (() => {
 })();
 
     const futureStudio = { settings: {}, customDepots: [], depotMeta: {}, chart: null, dividendChart: null, initialized: false, importResult: null };
-    const FUTURE_STORAGE = 'research-studio-open-demo-v1';
+    const FUTURE_STORAGE = 'research-studio-open-demo-v2';
     const futureNumber = value => typeof value === 'number' && Number.isFinite(value) ? value : null;
     const futureMoney = (value, compact = true) => futureNumber(value) === null ? '—' : new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0, ...(Math.abs(value) >= 1e12 ? { notation: 'scientific', maximumFractionDigits: 2 } : compact && Math.abs(value) >= 1e9 ? { notation: 'compact', maximumFractionDigits: 2 } : {}) }).format(value);
     const futureAxisMoney = value => futureNumber(value) === null ? '—' : new Intl.NumberFormat('en-GB',{notation:Math.abs(value)>=1e12?'scientific':'compact',maximumFractionDigits:1}).format(value)+' €';
@@ -3908,7 +3905,7 @@ const PortfolioInput = (() => {
         overviewAfterTabs:()=>state.view==='research',
         onCreate:createCustomDepot
       });
-      window.StockRequests?.init({getContext:()=>({projectId:window.ProjectWorkspaces.id,ready:state.projectReady&&(!window.ProjectWorkspaces.private||window.ProjectWorkspaces.unlocked)})});
+      window.StockRequests?.init({getContext:()=>({projectId:window.ProjectWorkspaces.id,ready:state.projectReady&&window.ProjectWorkspaces.private&&window.ProjectWorkspaces.unlocked})});
       window.ProjectRemoval?.init({getContext:()=>({
         projectId:window.ProjectWorkspaces.id, portfolioId:state.portfolio, era:futureStudio.settings[state.portfolio],
         portfolioName:basePortfolio()?.name,
