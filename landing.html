@@ -106,6 +106,14 @@
     .form-link { padding: 4px 0; border: 0; background: transparent; text-align: left; }
     .form-link:hover { color: var(--accent); }
     :is(#landing-contact-open, #landing-contact-back) { font-size: .8rem; text-decoration: underline; text-underline-offset: .2em; }
+    #landing-open-projects {
+      display: block;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid color-mix(in srgb, var(--paper), transparent 75%);
+      text-align: center;
+      text-underline-offset: .2em;
+    }
     .landing-login p { margin: 8px 0; font-size: .875rem; }
     .landing-login p:empty { display: none; }
     #landing-contact-result { margin: 0; padding: 8px 26px 8px 0; font-size: 1rem; line-height: 1.45; }
@@ -149,6 +157,7 @@
         <button type="submit">Sign in</button>
       </div>
       <p id="landing-login-error" role="alert" hidden></p>
+      <a id="landing-open-projects" class="form-link" href="./index.html?project=open">Open Projects</a>
     </form>
     <form id="landing-contact-form" method="post" hidden>
       <label for="landing-contact-name">Name</label>

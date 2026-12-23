@@ -118,7 +118,8 @@
     const read = key => readStored(purchases.purchaseStorageKey(project,ticker,key,depot));
     let ratings;
     try { ratings = JSON.parse(read('ratings') || '{}'); } catch { ratings = {}; }
-    return {revision:0,buys:read('buys') || '',ratings:ratings || {}};
+    const demoBuys=project==='open' && context?.project==='open' ? context.demoPurchases?.[depot]?.[ticker] : undefined;
+    return {revision:0,buys:read('buys') ?? demoBuys ?? '',ratings:ratings || {}};
   }
 
   async function purchaseRequest(project,depot,ticker='',options={}) {
@@ -668,8 +669,8 @@
     try {
       const [markets,sync,updates]=await Promise.all([
         Promise.all(next.stocks.map(stock=>marketFor(stock,model))),
-        next.readOnly ? fetchOverviewHistories(next.project,next.depots)
-          : privateProject(next.project) ? loadPurchaseHistories(next.project,next.depot).catch(()=>({failed:true})) : null,
+        privateProject(next.project) ? (next.readOnly ? fetchOverviewHistories(next.project,next.depots)
+          : loadPurchaseHistories(next.project,next.depot).catch(()=>({failed:true}))) : null,
         purchases.loadRatingUpdates()
       ]);
       if(generation!==request) return;
