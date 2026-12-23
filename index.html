@@ -589,6 +589,15 @@
     #project-account-dialog fieldset { border:0; margin:16px 0 0; padding:0; min-width:0; }
     #project-account-dialog .project-login-actions { margin-top:10px; }
     #project-account-dialog .project-account-footer { justify-content:space-between; }
+    [data-project-account="open"] #project-account-dialog { width:min(280px,calc(100vw - 32px)); }
+    [data-project-account="open"] #project-account-profile {
+      display:grid; grid-template-columns:minmax(0,1fr) max-content; align-items:end; column-gap:16px;
+    }
+    [data-project-account="open"] #project-account-title { grid-column:1/-1; }
+    [data-project-account="open"] #project-account-dialog .project-account-footer { margin-top:0; }
+    [data-project-account="open"] #project-account-logout {
+      display:flex; align-items:center; min-height:28px; padding:0; font-size:13px; font-weight:600;
+    }
     #project-account-email-status:empty, #project-account-status:empty { display:none; }
     .project-account-appearance { display:flex; align-items:start; gap:14px; margin-top:14px; }
     .project-account-appearance > div { flex:1; min-width:0; }
@@ -621,6 +630,7 @@
     @media(max-width:700px) {
       .plain-dropdown select, .account-disclosure { font-size:16px; }
       .account-disclosure { min-height:36px; }
+      [data-project-account="open"] #project-account-logout { min-height:36px; font-size:16px; }
       .project-account-appearance:has(#project-account-font-field:not([hidden])) {
         grid-template-columns:repeat(2,minmax(0,1fr));
       }
