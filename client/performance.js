@@ -2,6 +2,7 @@
 
 (() => {
   const marketCache = new Map();
+  const demoHistoryCache = new Map();
   const amount = new Intl.NumberFormat('en-GB',{style:'currency',currency:'EUR',maximumFractionDigits:0});
   const signedAmount = new Intl.NumberFormat('en-GB',{style:'currency',currency:'EUR',maximumFractionDigits:0,signDisplay:'exceptZero'});
   const execution = new Intl.NumberFormat('en-GB',{style:'currency',currency:'EUR'});
@@ -118,8 +119,76 @@
     const read = key => readStored(purchases.purchaseStorageKey(project,ticker,key,depot));
     let ratings;
     try { ratings = JSON.parse(read('ratings') || '{}'); } catch { ratings = {}; }
-    const demoBuys=project==='open' && context?.project==='open' ? context.demoPurchases?.[depot]?.[ticker] : undefined;
-    return {revision:0,buys:read('buys') ?? demoBuys ?? '',ratings:ratings || {}};
+    const stored = read('buys');
+    const demo = project==='open' ? demoHistoryCache.get(purchases.purchaseStorageKey(project,ticker,'buys',depot)) : undefined;
+    return {revision:0,buys:(demo?.stored === stored ? demo.buys : stored) ?? '',ratings:ratings || {}};
+  }
+
+  function migrateDemoOpeningLot(demo, next, stock, depot, market, stored, shares) {
+    const [opening, ...later] = stored.split('\n');
+    const old = /^(\d+,\d{4});(\d+,\d{3});(\d+,\d{2});(\d{4}-\d{2}-\d{2})$/.exec(opening);
+    if (!old) return null;
+    const [, unitPrice, quantity, total, date] = old;
+    const oldShares = purchases.parseMoney(quantity);
+    if (demo.legacyOpeningPurchase(stock, oldShares, next.fxRate, date) !== opening) {
+      const close = market.rows.find(row=>row.date===date)?.close;
+      const price = Number(close?.toFixed(4));
+      if (price !== purchases.parseMoney(unitPrice) || Number((price * oldShares).toFixed(2)) !== purchases.parseMoney(total)) return null;
+    }
+    const {ratings} = localHistory(next.project, stock.ticker, depot);
+    const buys = later.join('\n');
+    try {
+      if (purchases.reviewTrades(opening, market, ratings)[0]?.manual) return null;
+      const remainder = shares - purchases.parseTrades(buys).reduce((sum, trade) => {
+        const chartPrice = purchases.splitAdjustedPurchasePrice(trade, market);
+        return sum + (chartPrice > 0 ? trade.shares * trade.price / chartPrice : trade.shares);
+      }, 0);
+      return remainder > 0 ? {shares: remainder, buys} : null;
+    } catch { return null; }
+  }
+
+  function seedDemoPurchases(next, markets, sources) {
+    if (next.project !== 'open' || !next.demoPositions) return;
+    const demo = window.OpenProjectDemo;
+    const pending = new Map();
+    for (const stock of next.stocks) {
+      const market = markets.get(stock.ticker);
+      if (!market) continue;
+      const members = next.readOnly ? sources.get(stock.ticker) ?? [] : [{id: next.depot, stock}];
+      for (const {id, stock: member} of members) {
+        const {ticker} = member;
+        if (!next.demoPositions.get(id)?.has(ticker)) continue;
+        const key = purchases.purchaseStorageKey(next.project, ticker, 'buys', id);
+        const version = purchases.purchaseStorageKey(next.project, ticker, 'demo-lots', id);
+        if (readStored(version) === '2' || demoHistoryCache.has(key)) continue;
+        const shares = next.readOnly ? next.currentShares(member, id) : next.currentShares(member);
+        if (!(shares > 0)) continue;
+        const stored = readStored(key);
+        const lots = stored === null ? {shares, buys: ''} : migrateDemoOpeningLot(demo, next, member, id, market, stored, shares);
+        if (!lots) continue;
+        if (!pending.has(id)) pending.set(id, new Map());
+        pending.get(id).set(ticker, {...lots, key, version, stored});
+      }
+    }
+    if (!pending.size) return;
+    const customDepots = [...pending].map(([id, entries]) => ({id, settings: {
+      shares: Object.fromEntries([...entries].map(([ticker, entry]) => [ticker, entry.shares]))
+    }}));
+    const today = new Date().toISOString().slice(0, 10);
+    const asOf = [...markets.values()].reduce((latest, market) =>
+      market?.through <= today && market.through > latest ? market.through : latest, '');
+    const generated = demo.openingPurchases({customDepots}, markets, asOf);
+    for (const [id, positions] of Object.entries(generated ?? {})) {
+      for (const [ticker, history] of Object.entries(positions)) {
+        const entry = pending.get(id)?.get(ticker);
+        if (!entry || !history) continue;
+        const buys = [history, entry.buys].filter(Boolean).join('\n');
+        try {
+          localStorage.setItem(entry.key, buys);
+          localStorage.setItem(entry.version, '2');
+        } catch { demoHistoryCache.set(entry.key, {stored: entry.stored, buys}); }
+      }
+    }
   }
 
   async function purchaseRequest(project,depot,ticker='',options={}) {
@@ -667,11 +736,12 @@
     pending=true;
     paint();
     try {
-      const [markets,sync,updates]=await Promise.all([
+      const [markets,sync,updates,demoMarkets]=await Promise.all([
         Promise.all(next.stocks.map(stock=>marketFor(stock,model))),
         privateProject(next.project) ? (next.readOnly ? fetchOverviewHistories(next.project,next.depots)
           : loadPurchaseHistories(next.project,next.depot).catch(()=>({failed:true}))) : null,
-        purchases.loadRatingUpdates()
+        purchases.loadRatingUpdates(),
+        next.project==='open' && next.demoPositions ? window.OpenProjectDemo.loadMarkets() : null
       ]);
       if(generation!==request) return;
       chartRatingUpdates=updates;
@@ -682,10 +752,15 @@
         purchaseHistories=sync.histories;
       }
       purchaseSyncFailed=Boolean(sync?.failed);
-      positions=next.stocks.map((stock,index)=>{
-        const market=model.withLatestQuote(markets[index],stock,next.quoteEUR(stock),next.fxRate);
-        return fromScope(stock,purchases.mergeMarketRatings(market,updates),sync?.byDepot);
-      });
+      const byTicker=new Map(next.stocks.map((stock,index)=>{
+        const supplemental = demoMarkets?.get(stock.ticker);
+        const source = markets[index] ?? (supplemental?.currency === stock.currency && supplemental?.priceCurrency === 'EUR'
+          ? purchases.normalizeMarket(supplemental) : null);
+        const market=model.withLatestQuote(source,stock,next.quoteEUR(stock),next.fxRate);
+        return [stock.ticker,purchases.mergeMarketRatings(market,updates)];
+      }));
+      seedDemoPurchases(next,byTicker,sources);
+      positions=next.stocks.map(stock=>fromScope(stock,byTicker.get(stock.ticker),sync?.byDepot));
     } finally {
       if(generation===request) { pending=false; paint(); }
     }
@@ -1111,7 +1186,7 @@
 
   async function openPurchase(next,ticker,trigger) {
     if(next.readOnly) return;
-    if(!section.hidden && context?.project===next.project && context.depot===next.depot) {
+    if(!section.hidden && (next.project!=='open' || !pending) && context?.project===next.project && context.depot===next.depot) {
       const current=positions.find(position=>position.stock.ticker===ticker);
       if(current){openEntry(current,trigger);return;}
     }

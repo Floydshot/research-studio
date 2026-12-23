@@ -1160,9 +1160,9 @@
   <script src="client/purchase-trades.js?v=20261218-holdings"></script>
   <script src="client/inline-date-picker.js" defer></script>
   <script src="client/eur-market.js?v=eur-listings"></script>
-  <script src="client/open-project-demo.js?v=2"></script>
+  <script src="client/open-project-demo.js?v=3"></script>
   <script src="client/performance-model.js?v=benchmark-refresh"></script>
-  <script src="client/performance.js?v=open-project-demo"></script>
+  <script src="client/performance.js?v=demo-historical-purchases"></script>
   <script>
   'use strict';
   (() => {
@@ -2165,7 +2165,7 @@
         logo:(stock,previous)=>companyLogo(stock.ticker,'stock-symbol',previous,true),
         renderCards:renderPositionCards,cardFooter:positionCardFooter,
         quoteEUR,fxRate:eurRates,refreshes:state.data.performance_refreshes,marketReturns:stock=>eurHistory(stock,'price_returns'),
-        demoPurchases:project==='open'?state.demoPurchases:undefined
+        demoPositions:project==='open'?state.demoPositions:undefined
       };
       if(state.overview){
         const depots=projectDepotStocks();
@@ -3841,7 +3841,7 @@ const PortfolioInput = (() => {
       window.ProjectRemoval?.reset();
       window.CustomDepots?.reset();window.DepotActions?.reset();
       state.projectReady=false;state.overview=false;state.portfolio='tech';state.cluster='Alle';state.search='';state.selected=null;
-      state.openDemoReady=false;state.demoPurchases=undefined;
+      state.openDemoReady=false;state.demoPositions=undefined;
       futureStudio.settings={};futureStudio.customDepots=[];futureStudio.depotMeta={};futureStudio.overviewYears=20;futureStudio.importResult=null;
       document.querySelectorAll('[data-custom-depot]').forEach(tab=>tab.remove());for(const id of Object.keys(returnsSort))if(id.startsWith('depot-'))delete returnsSort[id];
       for(const chart of [futureStudio.chart,futureStudio.dividendChart,...overviewState.charts])if(chart)chart.destroy();
@@ -3875,23 +3875,14 @@ const PortfolioInput = (() => {
       if(!demo) return;
       let saved;
       try { saved=JSON.parse(localStorage.getItem(FUTURE_STORAGE) || 'null'); } catch (_) {}
-      const existing=Array.isArray(saved?.customDepots) && demo.customDepots.every(depot=>saved.customDepots.some(item=>item?.id===depot.id));
-      const configured=existing?{
-        ...demo,
-        overview:saved.overview,
-        customDepots:demo.customDepots.map(depot=>({...depot,settings:saved.customDepots.find(item=>item.id===depot.id).settings}))
-      }:demo;
+      const existing=Array.isArray(saved?.customDepots);
+      const configured=existing?{...demo,...saved}:demo;
       futureStudio.settings={};
       loadFutureSettings(configured,true);
       state.openDemoReady=true;
       state.overview=true;
-      state.portfolio=projectDepotIds()[0];
-      const openingDate=new Date(Date.now()-70*86400000).toISOString().slice(0,10);
-      state.demoPurchases=window.OpenProjectDemo.openingPurchases(demo,catalog,eurRates,openingDate) ?? {};
-      for(const [depot,positions] of Object.entries(state.demoPurchases)) for(const [ticker,buys] of Object.entries(positions)) {
-        const key=window.TreehousePurchases.purchaseStorageKey('open',ticker,'buys',depot);
-        try { if(localStorage.getItem(key)===null) localStorage.setItem(key,buys); } catch (_) {}
-      }
+      state.portfolio=projectDepotIds()[0] ?? 'tech';
+      state.demoPositions=new Map(demo.customDepots.map(({id,settings})=>[id,new Set(settings.extraTickers)]));
       if(!existing)saveFutureSettings();
       syncStudioView();
     }

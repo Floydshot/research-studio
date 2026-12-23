@@ -1,8 +1,9 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const {settings, openingPurchases} = require('../client/open-project-demo.js');
+const {settings, legacyOpeningPurchase, openingPurchases} = require('../client/open-project-demo.js');
 const normalizeScenario = require('../client/scenario-validation.js');
-const {parseTrades} = require('../client/purchase-trades.js');
+const {normalizeMarket, parseTrades, reviewTrades} = require('../client/purchase-trades.js');
+const {ledger} = require('../client/performance-model.js');
 
 const composition = [
   ['Bazooka', ['NVDA', 'GOOGL', 'MSFT', 'AMZN', 'AMD', 'AVGO', 'AAPL', 'META', 'ANET', 'CRWD', 'NOW', 'NET'], false],
@@ -84,43 +85,84 @@ const catalogueWithHistory = catalog.map(stock => {
   }};
 });
 
-test('opening lots use the first in-range closes and the seeded share counts', () => {
-  const demo = settings(catalogueWithHistory, quote);
+test('the legacy fingerprint matches the old stored price, volume and share count', () => {
   const fx = (currency, day) => {
     assert.equal(currency, 'USD');
     assert.equal(day, '2026-10-13');
     return {rate: 1.24};
   };
-  const result = openingPurchases(demo, catalogueWithHistory, fx, '2026-10-10');
-  assert.equal(Object.keys(result).length, 5);
-  for (const {id, settings: scenario} of demo.customDepots) {
-    assert.deepEqual(Object.keys(result[id]), scenario.extraTickers);
-    for (const [ticker, lot] of Object.entries(result[id])) {
-      assert.match(lot, /^\d+,\d{4};\d+,\d{3};\d+,\d{2};2026-10-13$/);
-      const trades = parseTrades(lot);
-      assert.equal(trades.length, 1);
-      const [trade] = trades;
-      const price = ticker.includes('.') ? 124.55 : Number((124.55 / 1.24).toFixed(4));
-      assert.equal(trade.price, price);
-      assert.equal(trade.shares, scenario.shares[ticker]);
-      assert.equal(trade.amount, Number((price * trade.shares).toFixed(2)));
-    }
-  }
+  const found = catalogueWithHistory.find(stock => stock.ticker === 'KO');
+  const lot = legacyOpeningPurchase(found, 17, fx, '2026-10-13');
+  assert.equal(lot, '100,4435;17,000;1707,54;2026-10-13');
+  assert.equal(legacyOpeningPurchase(found, 17, fx, '2026-10-10'), null);
 });
 
-test('no simulated opening prices or lots are made up when the evidence is incomplete', () => {
-  const demo = settings(catalogueWithHistory, quote);
-  const fx = () => ({rate: 1.24});
-  for (const invalid of ['2026-02-31', '2026-10-01', '2026-10-25']) {
-    assert.equal(openingPurchases(demo, catalogueWithHistory, fx, invalid), null);
+const dates = Array.from({length: 60}, (_, index) => new Date(Date.UTC(2022, index, 15)).toISOString().slice(0, 10));
+const markets = new Map(tickers.map((ticker, index) => [ticker, {
+  from: dates[0], through:dates.at(-1),
+  rows: dates.map((date, offset) => ({date, close: 10 + index + offset / 4})),
+  splits: ticker === 'NVDA' ? [{date:'2024-06-10', factor:10}] : []
+}]));
+const asOf = '2026-12-23';
+
+test('multi-year demo purchases price actual market days and exhaust holdings on the current split basis', () => {
+  const demo = settings(catalog, quote);
+  const result = openingPurchases(demo, markets, asOf);
+  assert.deepEqual(result, openingPurchases(demo, markets, asOf));
+  const firstDates = new Set();
+  for (const {id, settings: scenario} of demo.customDepots) {
+    assert.deepEqual(Object.keys(result[id]), scenario.extraTickers);
+    for (const [ticker, lots] of Object.entries(result[id])) {
+      const market = markets.get(ticker);
+      const trades = reviewTrades(lots, market);
+      assert.ok(trades.length >= 5 && trades.length <= 6);
+      firstDates.add(trades[0].date);
+      assert.ok(Date.parse(trades.at(-1).date) - Date.parse(trades[0].date) > 3 * 365 * 86400000);
+      assert.equal(new Set(trades.map(trade => trade.date)).size, trades.length);
+      let totalShares = 0;
+      for (const trade of trades) {
+        assert.equal(trade.chartPrice, market.rows.find(row => row.date === trade.date).close);
+        assert.equal(trade.amount, Number((trade.price * trade.shares).toFixed(2)));
+        totalShares += trade.shares * trade.price / trade.chartPrice;
+      }
+      assert.ok(Math.abs(totalShares - scenario.shares[ticker]) < 1e-8);
+      const curve = ledger(market, trades);
+      assert.ok(Math.abs(curve.at(-1).value - scenario.shares[ticker] * market.rows.at(-1).close) < 1e-8);
+    }
   }
-  const altered = change => catalogueWithHistory.map(stock => stock.ticker === 'KO'
-    ? {...stock, price_returns: {...stock.price_returns, ...change}} : stock);
-  for (const change of [{currency:'EUR'}, {source_status:'initial'}, {as_of:'2026-10-06'},
-    {recent_closes:[['2026-10-13', 0]]}, {recent_closes:[['2026-10-13', 12], ['2026-10-13', 13]]}]) {
-    assert.equal(openingPurchases(demo, altered(change), fx, '2026-10-10'), null);
+  assert.ok(firstDates.size > 2);
+});
+
+test('missing history does not affect other stocks or create synthetic price points', () => {
+  const demo = {customDepots:[{id:'sample', settings:{shares:{MSFT:7.245, KO:8, AMD:0}}}]};
+  const mixed = new Map(markets);
+  mixed.set('KO', {rows:[{date:'2026-12-15',close:14},{date:'2026-12-16',close:15}]});
+  const lots = openingPurchases(demo, mixed, asOf).sample;
+  assert.deepEqual(Object.keys(lots), ['MSFT']);
+  assert.ok(Math.abs(parseTrades(lots.MSFT).reduce((sum, trade) => sum + trade.shares, 0) - 7.245) < 1e-8);
+  assert.equal(openingPurchases(demo, mixed, '2026-02-31'), null);
+});
+
+test('the published EUR archives provide multi-year purchase dates for every demo position', () => {
+  const supplemental = require('../purchase-timing/budenheim-price-history.json').series;
+  const archived = [...require('../purchase-timing/growth-market.json'), require('../purchase-timing/amd-market.json')];
+  for (const market of supplemental) {
+    assert.equal(market.priceCurrency, 'EUR');
+    assert.equal(market.rows[0][0], market.from);
+    assert.equal(market.rows.at(-1)[0], market.through);
+    assert.ok(market.rows.every(([date, close], index) => close > 0 && (!index || date > market.rows[index - 1][0])));
   }
-  assert.equal(openingPurchases(demo, catalogueWithHistory, () => null, '2026-10-10'), null);
-  demo.customDepots.at(-1).settings.shares.KO = 0;
-  assert.equal(openingPurchases(demo, catalogueWithHistory, fx, '2026-10-10'), null);
+  const published = new Map([...archived, ...supplemental].map(market => [market.ticker, normalizeMarket(market)]));
+  const demo = settings(catalog, quote);
+  const histories = openingPurchases(demo, published, asOf);
+  for (const {id, settings: scenario} of demo.customDepots) {
+    assert.deepEqual(Object.keys(histories[id]), scenario.extraTickers);
+    for (const [ticker, text] of Object.entries(histories[id])) {
+      const market = published.get(ticker);
+      const trades = reviewTrades(text, market);
+      assert.ok(Date.parse(trades.at(-1).date) - Date.parse(trades[0].date) > 3 * 365 * 86400000);
+      const final = ledger(market, trades).at(-1);
+      assert.ok(Math.abs(final.value - scenario.shares[ticker] * market.rows.at(-1).close) < 1e-6);
+    }
+  }
 });

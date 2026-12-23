@@ -3,6 +3,8 @@
 
   const years = 5;
   const dayMs = 86400000;
+  const purchaseOffsets = [1630, 1260, 920, 530, 205, 70];
+  let marketRequest;
   const examples = [
     {
       id: 'depot-d16a9800-062d-4ed1-8c74-f642583a9811', name: 'Bazooka', dividends: false, manual: 9, initial: 104000,
@@ -72,36 +74,81 @@
     return {customDepots, depotMeta: {tech: {deleted: true}, value: {deleted: true}}, overview: {years}};
   }
 
-  // One simulated opening lot per position, using the recorded session close and EUR FX.
-  function openingPurchases(demoSettings, catalog, fxRate, date) {
-    const start = dateStamp(date);
-    if (!Number.isFinite(start) || !Array.isArray(demoSettings?.customDepots) ||
-        !Array.isArray(catalog) || typeof fxRate !== 'function') return null;
-    const stocks = new Map(catalog.map(stock => [stock?.ticker, stock]));
-    const depots = new Map(demoSettings.customDepots.map(depot => [depot?.id, depot?.settings]));
+  const decimal = (value, digits) => value.toFixed(digits).replace('.', ',');
+  function purchaseLine(price, shares, amount, day, digits = 3) {
+    return [decimal(price, 4), decimal(shares, digits), decimal(amount, 2), day].join(';');
+  }
+
+  // Match the exact single lot used in the original demo, for browser-local migration.
+  function legacyOpeningPurchase(stock, shares, fxRate, date) {
+    const time = dateStamp(date);
+    const row = historicalClose(stock, time, time);
+    if (!row || !Number.isFinite(shares) || shares < 0.001 || shares > 1e9) return null;
+    const rate = stock.currency === 'EUR' ? 1 : fxRate(stock.currency, date)?.rate;
+    if (!Number.isFinite(rate) || rate <= 0) return null;
+    const price = Number((row[1] / rate).toFixed(4));
+    const amount = Number((price * shares).toFixed(2));
+    return amount > 0 ? purchaseLine(price, shares, amount, date) : null;
+  }
+
+  function positionPurchases(id, ticker, holding, market, end) {
+    if (!market?.rows?.length || !Number.isFinite(holding) || holding < 0.001 || holding > 1e9) return null;
+    const precision = Number.isInteger(holding) ? 1 : 1000;
+    const units = Math.round(holding * precision);
+    if (Math.abs(units / precision - holding) > 1e-8) return null;
+    const seed = [...id + ticker].reduce((value, char) => (value * 31 + char.charCodeAt(0)) % 997, 0);
+    const rows = market.rows.filter(({date, close}) => dateStamp(date) <= end && Number.isFinite(close) && close > 0);
+    const dates = new Map();
+    for (const [index, offset] of purchaseOffsets.entries()) {
+      if (index === 2 && seed % 3 === 0) continue;
+      const target = new Date(end - (offset + ((seed + index * 31) % 89) - 44) * dayMs).toISOString().slice(0, 10);
+      const row = rows.find(({date}) => date >= target);
+      if (row) dates.set(row.date, row);
+    }
+    const fills = [...dates.values()].slice(0, units);
+    if (fills.length < Math.min(3, units)) return null;
+    const weights = fills.map((_, index) => 11 + (seed + index * 17) % 21);
+    let remaining = units, totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+    const lines = fills.map(({date, close}, index) => {
+      const slotsLeft = fills.length - index - 1;
+      const weight = weights[index];
+      const count = Math.max(1, Math.min(remaining - slotsLeft, Math.round(remaining * weight / totalWeight)));
+      remaining -= count;
+      totalWeight -= weight;
+      // The purchase ledger expects units and price as traded. It normalizes
+      // them through the market's splits back to the current share basis.
+      const factor = (market.splits ?? []).reduce((product, split) => split.date > date ? product * split.factor : product, 1);
+      const shares = count / precision;
+      if (!Number.isFinite(factor) || factor <= 0 || close * shares < 0.005) return null;
+      return purchaseLine(close * factor, shares / factor, close * shares, date, 12);
+    });
+    return lines.every(Boolean) ? lines.join('\n') : null;
+  }
+
+  function openingPurchases(demoSettings, markets, asOfDate) {
+    const end = dateStamp(asOfDate);
+    if (!Number.isFinite(end) || !Array.isArray(demoSettings?.customDepots) || !(markets instanceof Map)) return null;
     const purchases = {};
-    const decimal = (value, digits) => value.toFixed(digits).replace('.', ',');
-    for (const {id, weights} of examples) {
-      const lots = {};
-      for (const ticker of Object.keys(weights)) {
-        const stock = stocks.get(ticker);
-        const shares = depots.get(id)?.shares?.[ticker];
-        const row = historicalClose(stock, start, start + 5 * dayMs);
-        if (!row || !Number.isFinite(shares) || shares < 0.001 || shares > 1e9) return null;
-        const [day, close] = row;
-        const rate = stock.currency === 'EUR' ? 1 : fxRate(stock.currency, day)?.rate;
-        if (!Number.isFinite(rate) || rate <= 0) return null;
-        const price = Number((close / rate).toFixed(4));
-        const amount = Number((price * shares).toFixed(2));
-        if (!Number.isFinite(amount) || amount <= 0) return null;
-        lots[ticker] = [decimal(price, 4), decimal(shares, 3), decimal(amount, 2), day].join(';');
-      }
-      purchases[id] = lots;
+    for (const {id, settings: depot} of demoSettings.customDepots) {
+      purchases[id] = Object.fromEntries(Object.entries(depot?.shares ?? {}).flatMap(([ticker, quantity]) => {
+        const fills = positionPurchases(id, ticker, quantity, markets.get(ticker), end);
+        return fills ? [[ticker, fills]] : [];
+      }));
     }
     return purchases;
   }
 
-  const api = Object.freeze({settings, openingPurchases});
+  function loadMarkets() {
+    return marketRequest ??= fetch('/budenheim-price-history.json')
+      .then(response => {
+        if (!response.ok) throw new Error('Demo price history is unavailable');
+        return response.json();
+      })
+      .then(({series}) => new Map(series.map(market => [market.ticker, market])))
+      .catch(() => { marketRequest = undefined; return new Map(); });
+  }
+
+  const api = Object.freeze({settings, legacyOpeningPurchase, openingPurchases, loadMarkets});
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.OpenProjectDemo = api;
 })();

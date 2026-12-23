@@ -64,6 +64,10 @@ assets[benchmarksPath]={
   type:'application/json; charset=utf-8',
   body:await readFile(root+'/purchase-timing/benchmarks.json','utf8')
 };
+assets['/budenheim-price-history.json'] = {
+  type:'application/json; charset=utf-8',
+  body:await readFile(root+'/purchase-timing/budenheim-price-history.json','utf8')
+};
 assets['/purchase-history-updates.json'] = {
   type:'application/json; charset=utf-8',
   body:safeJSON(purchaseRatingUpdates(amdMarket,growthMarkets,filedEarnings,JSON.parse(ratingSources)))
