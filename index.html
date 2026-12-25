@@ -4577,7 +4577,7 @@ const PortfolioInput = (() => {
       if(!state.projectReady||!state.data||!state.overview||!projectHasOverview())return;
       const years=futureStudio.overviewYears||20,entries=projectDepotIds().map(id=>calculateProjectDepot(id,years)),result=window.aggregateOverview(entries,years);
       const {combined:holdings} = window.aggregateComposition(entries,{combine:true});
-      const composition = window.aggregateComposition(entries);
+      const composition = window.aggregateComposition(entries,{growthYieldBelow:1.5});
       const growthPositions = new Map(composition.growth.positions.map(position=>[position.ticker,position]));
       const sectorForPosition = position => {
         const growthPosition = growthPositions.get(position.ticker);

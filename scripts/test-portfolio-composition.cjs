@@ -43,6 +43,32 @@ near(result.dividends.positions.reduce((sum,position)=>sum+position.allocationPc
 near(result.dividends.positions.reduce((sum,position)=>sum+position.payoutPct,0),100,'Payout contributions sum to 100%');
 equal(entries,before,'The function never mutates entries, rows or stock records');
 
+const yieldSplit = {growthYieldBelow:1.5};
+const mixedDividends = depot('mixed-dividends',true,80000,[
+  row('MSFT','Microsoft',3,.81),
+  row('LOW','Low-dividend equity',1,1.499),
+  row('ZERO','No dividend',1,0),
+  row('EDGE','At the threshold',1,1.5),
+  row('INCOME','Income equity',1,4),
+  row('FUND','ETF',1,0,{stock:{ticker:'FUND',name:'ETF',asset_type:'etf'}})
+]);
+const hiddenGrowth = {...growthA,includeInOverview:false};
+const split = aggregateComposition([hiddenGrowth,mixedDividends],yieldSplit);
+equal(split.growth.positions.map(position=>position.ticker),['MSFT','LOW','ZERO'],'Only strict sub-threshold equities move to Growth, even with no included growth depots');
+equal(split.dividends.positions.map(position=>position.ticker),['EDGE','FUND','INCOME'],'Exactly 1.5%, dividend stocks and funds retain their classification');
+near(split.growth.totalValue,50000,'Growth uses the original mixed depot weights');
+near(split.dividends.totalValue,30000,'Dividend allocation retains each holding’s original EUR value');
+near(split.growth.annualNet+split.dividends.annualNet,aggregateComposition([mixedDividends]).dividends.annualNet,'Classification preserves the dividend income attributed to the depot');
+equal(aggregateComposition([mixedDividends],{...yieldSplit,combine:true}),aggregateComposition([mixedDividends],{combine:true}),'The combined holdings view is independent of the threshold');
+const duplicateMicrosoft = depot('growth-microsoft',false,12000,[row('MSFT','Microsoft',100)]);
+near(aggregateComposition([mixedDividends,duplicateMicrosoft],yieldSplit).growth.positions[0].value,42000,'The same ticker merges across growth and dividend depots');
+const unknownYield = depot('unknown-yield',true,10000,[row('MSFT','Microsoft',1,.81),row('UNKNOWN','Unknown yield',1,null)]);
+const partialSplit = aggregateComposition([unknownYield],yieldSplit);
+near(partialSplit.growth.totalValue,5000,'Unverified yield elsewhere cannot hide a verified low-yield holding');
+equal(partialSplit.dividends.invalidPortfolios,['unknown-yield'],'Unknown yield remains unverified');
+const missingWeight = depot('missing-weight',true,10000,[row('MSFT','Microsoft',1,.81),row('UNKNOWN','Unknown weight',null,4)]);
+equal(aggregateComposition([missingWeight],yieldSplit).growth.invalidPortfolios,['missing-weight'],'An incomplete mixed depot cannot report a partial Growth allocation');
+
 const mixedIncome = depot('mixed-income',true,50000,[
   row('A','Alpha',3,null),row('O','Realty Income',1,null),row('NO','Excluded',4,5,{included:false})
 ],{currentValue:50000,result:{error:'Missing future growth and dividend yield'}});

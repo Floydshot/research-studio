@@ -1,7 +1,10 @@
 /* Current EUR composition. The combined view groups by ticker across depot types
  * and only needs market values, so it remains usable without dividend inputs. */
-function aggregateComposition(entries, {combine = false} = {}) {
+function aggregateComposition(entries, {combine = false, growthYieldBelow = null} = {}) {
   const finite = value => typeof value === 'number' && Number.isFinite(value);
+  const validYield = value => finite(value) && value >= 0 && value <= 100;
+  const isLowYieldShare = row => row.stock?.asset_type !== 'etf' &&
+    validYield(row.dividendYieldPct) && row.dividendYieldPct < growthYieldBelow;
   const compare = (a,b) => a === b ? 0 : a < b ? -1 : 1;
   const netFactor = 1 - .26375;
   const createGroup = kind => ({kind,totalValue:0,annualNet:0,depotCount:0,companyCount:0,positions:[],empty:true});
@@ -27,13 +30,21 @@ function aggregateComposition(entries, {combine = false} = {}) {
     ids.add(entry.id);
     const kind = combine ? 'combined' : entry.dividends ? 'dividends' : 'growth';
     const group = result[kind], countIncome = kind === 'dividends';
+    const splitByYield = countIncome && finite(growthYieldBelow);
+    const rejectDepot = () => {
+      reject(kind,entry.id,entry.name);
+      if (splitByYield && Array.isArray(entry.rows) &&
+          entry.rows.some(row=>row?.included === true && row.weight !== 0 && isLowYieldShare(row))) {
+        reject('growth',entry.id,entry.name);
+      }
+    };
     group.depotCount++;
     const initial = Object.prototype.hasOwnProperty.call(entry,'currentValue') ? entry.currentValue : entry.result?.initial;
     if (entry.includeInOverview !== undefined && typeof entry.includeInOverview !== 'boolean'
         || entry.settings?.includeInOverview !== undefined && typeof entry.settings.includeInOverview !== 'boolean'
         || !finite(initial) || initial < 0
         || !Array.isArray(entry.rows)) {
-      reject(kind,entry.id,entry.name); continue;
+      rejectDepot(); continue;
     }
     const active = [];
     let valid = true;
@@ -49,36 +60,39 @@ function aggregateComposition(entries, {combine = false} = {}) {
       const ticker = symbol.trim().toUpperCase();
       if (!/^[A-Z0-9.^=-]{1,24}$/.test(ticker)
           || row.stock?.ticker !== undefined && row.ticker !== undefined
-             && String(row.stock.ticker).trim().toUpperCase() !== String(row.ticker).trim().toUpperCase()
-          || countIncome && (!finite(row.dividendYieldPct) || row.dividendYieldPct < 0 || row.dividendYieldPct > 100)) {
+             && String(row.stock.ticker).trim().toUpperCase() !== String(row.ticker).trim().toUpperCase()) {
         valid=false; break;
       }
       const name = typeof row.stock?.name === 'string' && row.stock.name.trim() ? row.stock.name.trim()
         : typeof row.name === 'string' && row.name.trim() ? row.name.trim() : ticker;
-      active.push({ticker,name,stock:row.stock,weight:row.weight,dividendYieldPct:countIncome?row.dividendYieldPct:0});
+      const positionKind = splitByYield && isLowYieldShare(row) ? 'growth' : kind;
+      const dividendYieldPct = countIncome ? (validYield(row.dividendYieldPct) ? row.dividendYieldPct : null) : 0;
+      active.push({ticker,name,stock:row.stock,weight:row.weight,dividendYieldPct,positionKind});
     }
-    if (!valid || initial > 0 && !active.length) { reject(kind,entry.id,entry.name); continue; }
+    if (!valid || initial > 0 && !active.length) { rejectDepot(); continue; }
     if (!active.length) continue;
     active.sort((a,b)=>compare(a.ticker,b.ticker)||compare(a.name,b.name)||compare(a.weight,b.weight)||compare(a.dividendYieldPct,b.dividendYieldPct));
     // In Shares mode the UI has already converted position values and the
     // depot's initial total to EUR. Normalize those same weights exactly once.
     const maxWeight = Math.max(...active.map(row=>row.weight));
     const scaledWeight = active.reduce((sum,row)=>sum+row.weight/maxWeight,0);
-    if (!finite(scaledWeight) || scaledWeight <= 0) { reject(kind,entry.id,entry.name); continue; }
+    if (!finite(scaledWeight) || scaledWeight <= 0) { rejectDepot(); continue; }
     for (const row of active) {
+      if (row.dividendYieldPct === null) { reject(kind,entry.id,entry.name); continue; }
       const value = initial * (row.weight/maxWeight/scaledWeight);
-      const annualNet = countIncome ? value * (row.dividendYieldPct/100) * netFactor : 0;
-      if (!finite(value) || !finite(annualNet)) { reject(kind,entry.id,entry.name); break; }
+      const annualNet = value * (row.dividendYieldPct/100) * netFactor;
+      if (!finite(value) || !finite(annualNet)) { reject(row.positionKind,entry.id,entry.name); continue; }
       // Planned positions with no current capital are not current holdings.
       if (value === 0) continue;
-      const previous = totals[kind].get(row.ticker);
+      const positionTotals = totals[row.positionKind];
+      const previous = positionTotals.get(row.ticker);
       if (previous) {
         previous.value += value;
         previous.annualNet += annualNet;
         // A deterministic representative name also makes reversed depot input
         // order produce the same displayed company name.
         if (compare(row.name,previous.name) < 0) { previous.name=row.name; previous.stock=row.stock; }
-      } else totals[kind].set(row.ticker,{ticker:row.ticker,name:row.name,stock:row.stock,value,annualNet});
+      } else positionTotals.set(row.ticker,{ticker:row.ticker,name:row.name,stock:row.stock,value,annualNet});
     }
   }
   for (const kind of kinds) {
