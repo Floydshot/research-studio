@@ -227,5 +227,367 @@
       "roe_pct": 104.47607642704
     },
     "logo_kind": "symbol_monogram"
+  },
+  {
+    "ticker": "MBG.DE",
+    "name": "Mercedes-Benz Group",
+    "cluster": "Automotive & Commercial Vehicles",
+    "asset_type": "stock",
+    "instrument_subtype": "registered_ordinary_share",
+    "exchange": "Xetra",
+    "currency": "EUR",
+    "quote_currency": "EUR",
+    "financial_currency": "EUR",
+    "share_basis": "Xetra MBG · Mercedes-Benz Group AG registered ordinary share · DE0007100000 · EUR",
+    "isin": "DE0007100000",
+    "wkn": "710000",
+    "country": "Deutschland",
+    "identity_sources": [
+      "https://group.mercedes-benz.com/investors/share/",
+      "https://live.deutsche-boerse.com/equity/mercedes-benz-group"
+    ],
+    "hist_pe": 5.279686,
+    "hist_ps": 0.434939,
+    "hist_div": 8.228336,
+    "field_metadata": {
+      "hist_pe": {
+        "reference_version": 1,
+        "provider": "Mercedes-Benz Group IR / Yahoo Finance",
+        "source_label": "IFRS and Xetra year-end closes",
+        "source_url": "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2025.pdf#page=3",
+        "history_source_url": "https://finance.yahoo.com/quote/MBG.DE/history/",
+        "period": "FY2021–FY2025",
+        "share_basis": "Xetra MBG · Mercedes-Benz Group AG registered ordinary share · DE0007100000 · EUR",
+        "currency": "EUR",
+        "verified_at": "2026-12-25",
+        "basis_note": "The year-end observations use the post-spin-off share. FY2021 earnings and revenue cover continuing operations. FY2023 uses the FY2024 comparative IFRS restatement. Earlier Daimler years are not pooled with Mercedes-Benz Group.",
+        "sample_count": 5,
+        "observations": [
+          {
+            "fiscal_end": "2021-12-31",
+            "eps": 10.0,
+            "revenue": 133893000000,
+            "shares": 1069800000,
+            "sources": [
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2022-final.pdf#page=3",
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2022-final.pdf#page=4"
+            ],
+            "as_of": "2021-12-30",
+            "close": 67.59,
+            "pe": 6.759,
+            "ps": 0.5400415406331922,
+            "div_yield_pct": 0.0
+          },
+          {
+            "fiscal_end": "2022-12-31",
+            "eps": 13.55,
+            "revenue": 150017000000,
+            "shares": 1069800000,
+            "sources": [
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2022-final.pdf#page=3",
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2022-final.pdf#page=4"
+            ],
+            "as_of": "2022-12-30",
+            "close": 61.4,
+            "pe": 4.531365313653136,
+            "ps": 0.4378551764133398,
+            "div_yield_pct": 8.143322475570033
+          },
+          {
+            "fiscal_end": "2023-12-31",
+            "eps": 13.46,
+            "revenue": 152390000000,
+            "shares": 1041000000,
+            "sources": [
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2024.pdf#page=3",
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2024.pdf#page=4"
+            ],
+            "as_of": "2023-12-29",
+            "close": 62.55,
+            "pe": 4.647102526002971,
+            "ps": 0.42728886409869415,
+            "div_yield_pct": 8.313349320543566
+          },
+          {
+            "fiscal_end": "2024-12-31",
+            "eps": 10.19,
+            "revenue": 145594000000,
+            "shares": 962900000,
+            "sources": [
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2024.pdf#page=3",
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2024.pdf#page=4"
+            ],
+            "as_of": "2024-12-30",
+            "close": 53.8,
+            "pe": 5.279685966633955,
+            "ps": 0.3558115032212866,
+            "div_yield_pct": 9.851301115241636
+          },
+          {
+            "fiscal_end": "2025-12-31",
+            "eps": 5.34,
+            "revenue": 132214000000,
+            "shares": 957300000,
+            "sources": [
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2025.pdf#page=3",
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2025.pdf#page=4"
+            ],
+            "as_of": "2025-12-30",
+            "close": 60.07,
+            "pe": 11.249063670411985,
+            "ps": 0.43493889451949114,
+            "div_yield_pct": 7.158315298818046
+          }
+        ],
+        "method": "Median of five Xetra fiscal year-end closes divided by diluted IFRS earnings per share. FY2021 uses continuing operations. Fiscal-year earnings were published after the price date.",
+        "comparable_to_current": true
+      },
+      "hist_ps": {
+        "reference_version": 1,
+        "provider": "Mercedes-Benz Group IR / Yahoo Finance",
+        "source_label": "IFRS and Xetra year-end closes",
+        "source_url": "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2025.pdf#page=3",
+        "history_source_url": "https://finance.yahoo.com/quote/MBG.DE/history/",
+        "period": "FY2021–FY2025",
+        "share_basis": "Xetra MBG · Mercedes-Benz Group AG registered ordinary share · DE0007100000 · EUR",
+        "currency": "EUR",
+        "verified_at": "2026-12-25",
+        "basis_note": "The year-end observations use the post-spin-off share. FY2021 earnings and revenue cover continuing operations. FY2023 uses the FY2024 comparative IFRS restatement. Earlier Daimler years are not pooled with Mercedes-Benz Group.",
+        "sample_count": 5,
+        "observations": [
+          {
+            "fiscal_end": "2021-12-31",
+            "eps": 10.0,
+            "revenue": 133893000000,
+            "shares": 1069800000,
+            "sources": [
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2022-final.pdf#page=3",
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2022-final.pdf#page=4"
+            ],
+            "as_of": "2021-12-30",
+            "close": 67.59,
+            "pe": 6.759,
+            "ps": 0.5400415406331922,
+            "div_yield_pct": 0.0
+          },
+          {
+            "fiscal_end": "2022-12-31",
+            "eps": 13.55,
+            "revenue": 150017000000,
+            "shares": 1069800000,
+            "sources": [
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2022-final.pdf#page=3",
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2022-final.pdf#page=4"
+            ],
+            "as_of": "2022-12-30",
+            "close": 61.4,
+            "pe": 4.531365313653136,
+            "ps": 0.4378551764133398,
+            "div_yield_pct": 8.143322475570033
+          },
+          {
+            "fiscal_end": "2023-12-31",
+            "eps": 13.46,
+            "revenue": 152390000000,
+            "shares": 1041000000,
+            "sources": [
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2024.pdf#page=3",
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2024.pdf#page=4"
+            ],
+            "as_of": "2023-12-29",
+            "close": 62.55,
+            "pe": 4.647102526002971,
+            "ps": 0.42728886409869415,
+            "div_yield_pct": 8.313349320543566
+          },
+          {
+            "fiscal_end": "2024-12-31",
+            "eps": 10.19,
+            "revenue": 145594000000,
+            "shares": 962900000,
+            "sources": [
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2024.pdf#page=3",
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2024.pdf#page=4"
+            ],
+            "as_of": "2024-12-30",
+            "close": 53.8,
+            "pe": 5.279685966633955,
+            "ps": 0.3558115032212866,
+            "div_yield_pct": 9.851301115241636
+          },
+          {
+            "fiscal_end": "2025-12-31",
+            "eps": 5.34,
+            "revenue": 132214000000,
+            "shares": 957300000,
+            "sources": [
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2025.pdf#page=3",
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2025.pdf#page=4"
+            ],
+            "as_of": "2025-12-30",
+            "close": 60.07,
+            "pe": 11.249063670411985,
+            "ps": 0.43493889451949114,
+            "div_yield_pct": 7.158315298818046
+          }
+        ],
+        "method": "Median of five fiscal year-end Xetra closes times issuer-reported period-end shares outstanding, divided by IFRS revenue."
+      },
+      "hist_div": {
+        "reference_version": 1,
+        "provider": "Mercedes-Benz Group IR / Yahoo Finance",
+        "source_label": "Mercedes-Benz Group cash dividends",
+        "source_url": "https://group.mercedes-benz.com/investors/share/dividend/",
+        "history_source_url": "https://finance.yahoo.com/quote/MBG.DE/history/",
+        "period": "FY2022–FY2025",
+        "share_basis": "Xetra MBG · Mercedes-Benz Group AG registered ordinary share · DE0007100000 · EUR",
+        "currency": "EUR",
+        "verified_at": "2026-12-25",
+        "basis_note": "The year-end observations use the post-spin-off share. FY2021 earnings and revenue cover continuing operations. FY2023 uses the FY2024 comparative IFRS restatement. Earlier Daimler years are not pooled with Mercedes-Benz Group.",
+        "sample_count": 4,
+        "observations": [
+          {
+            "fiscal_end": "2022-12-31",
+            "eps": 13.55,
+            "revenue": 150017000000,
+            "shares": 1069800000,
+            "sources": [
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2022-final.pdf#page=3",
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2022-final.pdf#page=4"
+            ],
+            "as_of": "2022-12-30",
+            "close": 61.4,
+            "pe": 4.531365313653136,
+            "ps": 0.4378551764133398,
+            "div_yield_pct": 8.143322475570033
+          },
+          {
+            "fiscal_end": "2023-12-31",
+            "eps": 13.46,
+            "revenue": 152390000000,
+            "shares": 1041000000,
+            "sources": [
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2024.pdf#page=3",
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2024.pdf#page=4"
+            ],
+            "as_of": "2023-12-29",
+            "close": 62.55,
+            "pe": 4.647102526002971,
+            "ps": 0.42728886409869415,
+            "div_yield_pct": 8.313349320543566
+          },
+          {
+            "fiscal_end": "2024-12-31",
+            "eps": 10.19,
+            "revenue": 145594000000,
+            "shares": 962900000,
+            "sources": [
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2024.pdf#page=3",
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2024.pdf#page=4"
+            ],
+            "as_of": "2024-12-30",
+            "close": 53.8,
+            "pe": 5.279685966633955,
+            "ps": 0.3558115032212866,
+            "div_yield_pct": 9.851301115241636
+          },
+          {
+            "fiscal_end": "2025-12-31",
+            "eps": 5.34,
+            "revenue": 132214000000,
+            "shares": 957300000,
+            "sources": [
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2025.pdf#page=3",
+              "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2025.pdf#page=4"
+            ],
+            "as_of": "2025-12-30",
+            "close": 60.07,
+            "pe": 11.249063670411985,
+            "ps": 0.43493889451949114,
+            "div_yield_pct": 7.158315298818046
+          }
+        ],
+        "method": "Median of four historical trailing cash dividend yields, using cash ex-dates and each Xetra year-end close."
+      }
+    },
+    "buy_trigger": "Proposed: P/E up to 4.22×, forward P/E up to 5.28× and P/S up to 0.435×.",
+    "buy_trigger_rationale": "Proposed valuation thresholds for a cyclical carmaker. Require a 20% discount to its post-spin-off P/E median and cap forward P/E and P/S at their historical reference levels. These are suggested thresholds rather than backtested signals. Industrial free cash flow and net liquidity are additional factors when assessing dividend coverage.",
+    "buy_trigger_sources": [
+      "https://group.mercedes-benz.com/documents/investors/reports/interim-reports/q3/mercedes-benz-interim-report-q3-2026.pdf#page=41",
+      "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2022-final.pdf#page=3",
+      "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2024.pdf#page=3",
+      "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2025.pdf#page=3",
+      "https://finance.yahoo.com/quote/MBG.DE/history/"
+    ],
+    "research_rule": {
+      "currency": "EUR",
+      "maximum_pe": 4.223749,
+      "maximum_forward_pe": 5.279686,
+      "maximum_ps": 0.434939
+    },
+    "logo": {
+      "data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAABg2lDQ1BJQ0MgcHJvZmlsZQAAKJF9kT1Iw0AcxV9bpVJaHMwg4pChOrWLijiWKhbBQmkrtOpgcukXNGlIUlwcBdeCgx+LVQcXZ10dXAVB8APEXXBSdJES/5cUWsR4cNyPd/ced+8Af7vOVHMgAaiaZWRTSbFQXBWDrwggghBiECRm6uncYh6e4+sePr7exXmW97k/R0QpmQzwicQJphsW8Qbx7Kalc94nFlhVUojPiWMGXZD4keuyy2+cKw77eaZg5LPzxAKxWOljuY9Z1VCJZ4ijiqpRvr/gssJ5i7Nab7LuPfkLwyVtJcd1muNIYQlpZCBCRhM11GEhTqtGioks7Sc9/GOOP0MumVw1MHIsoAEVkuMH/4Pf3Zrl6Sk3KZwEBl9s+2MCCO4CnZZtfx/bducECDwDV1rP32gDc5+kt3pa9AgY3gYurnuavAdc7gCjT7pkSI4UoOkvl4H3M/qmIjByC4TW3N66+zh9APLU1fINcHAITFYoe93j3UP9vf17ptvfD6Ebcrni/qUDAAAACXBIWXMAAAsTAAALEwEAmpwYAAAXe0lEQVR42u2deVBTV9vAswAKEhQQCW4RKC7VYbFRiyIjWosdsVWLUheWFjtOR0SmY2dQUGsRXpeRsa3CjNtQcAHBDWsIVIUE6owgM4HgxhAwIQJBICEJJDHJ5fuD73V44d6bm+QmuYHz+8uJJPe55z73nOc851lIJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+H/IE/O2qVQqjUZzdXV1dXWdNGnSlClTnJ2dHRwcSCSSTqdTqVQDAwMajUapVCqVSoVCodfrgXKMW2bMmLF161Ymk+nu7j579mw3N7fJkyfTaLRp06ZRqVTYr+h0uv7+foVCoVar5XK5WCyWSqV1dXV3797t7u4GymHfJCQkMJnMwMDA2bNnz5kzh0KhUCgUM38TgiAIgkQikVgs5vP5z58/z8vLA8phH4SGhn711Vdr1qxZvHgxjUZzdHS06OW0Wq1CoWhqaqqqqnry5AmHwwGWCsEUnEwODg4+c+ZMQ0NDf3//kI1QKBQ8Hu/cuXPBwcFkMhk8Fxvj5OSUkpJSU1NjQ50YS39/f01NzYEDB5ycnMAzsgEMBiM3N1cgEEAQNERIIAhqbW3NycmZM2cOeF5WYuXKlQUFBb29vYRVi1Eq0tfXl5+fHxoaCp6dBQkODi4oKJDJZHg9OZ1Op1arVSqVTqcb9blKpVKr1aM+NweZTJafnx8cHAx2Kzjj4eGRkZERHR09Y8YM035h+CXu7Ozs6uqSSCRtbW0KhaKzs7OlpaWtre3+/fvz58//+MfNzc3ffPONn5+fv7+/j48PjUbz9fX19vam0+k+Pj4UCsVke7O7u7ukpCQ9PV0qlYK3HQeSk5Obm5tNe1+lUimPxyssLExPT/f19UW6hFwuH/ktuVyO9Jd+fn7p6emFhYU8Hk8qlZomVXNz8/79+8GTNQsmk8lms42d2/V6fXt7O5vNTkpKmjdvnkHH19KlS1Uq1chfUKlUS5cuRf8WhULx9fVNSkpis9nt7e16vd7YFY3NZn/22WfgKZtCampqd3e3UaZfT09PWVlZbGysl5cX9gslJSWNtTmSkpKw/4KXl1dsbOzDhw/fv39vlJnc3d2dlpYGnrUR+Pv7l5eXa7VajEOs1WobGxszMzNnzpxpwuVOnTo19jdPnTplwk/NmjXr+PHjjY2NRglfXl7u5+cHnrthYmNjBQIBxpFVq9WVlZU//PCDOVfMy8sb+8tmnpgkJiZWVlaq1WqMNyIQCHbv3g2ePhpZWVkKhQKjWnA4nI0bN5rvqOZyuWN/n8vlmrsPJJM3btzI4XBGGTQo3vf//Oc/QAdgmDx5cklJCZbZWKfT1dfXb9++Ha/zCx6PN/YqPB4PH1cBmbx9+/b6+nost6bVaouLi4HT/X+YP39+dXU1FlNOJBKlpqbie6zV1dU19kJdXV14epPI5NTU1Pb2dixmNZfLDQgIAFpBIpFIQUFBTU1NBkdNo9EUFRXNnTsX36t7eXnBbpV1Ot306dPxvRaDwSgqKsJiiPD5/MDAwImuGeHh4W1tbVjsNTOtTiS2b98O66LQ6/Xbt2+3xBUTExOxWNytra2rV6+euJqxfv16oVBocBlmsVgMBsNCMvz+++9Ilz537pyFLspgMFgslkErRCgUrl+/foLOGQY1Q6FQ/PbbbxYV49q1a0hXv3btmkUvnZGRYXBrJhQKw8PDJ5ydYXA1EYlEO3futLQkjx49QhLg0aNHlr767t27RSKRwfUlKChoomjGggULDFqgjY2Ny5cvt7QkFAoFRZKmpibzA5INwmQy+Xw++mg0NTVNiP2Lk5NTdXU1+lhwuVxvb28rCOPu7v727VskMd6+fevu7m4FMby9vbGMyeTJk8e5cpSUlKD4MyAIevjwoaenp3WECQgIGBwcRBJmcHDQau+rh4cHi8VCH5ni4uLxrBknT55EOX+HIKi0tNTNzc1q8qxbtw79fV27dq3VhJk6der9+/dR9EOr1WZlZY1PzYiLi0M3zlks1rRp06wpUlpaGrpyHD582JryuLm5sVgs9O3bODyf8/f3b21tRV9TPTw8rCxVcXExunJYfyb38PCAPQgc6Q8cb+f7FRUV6HsT61igRkk1NDRUUVFhfanodDr6/oXNZo8fzUhPT0fxBgqFQltFy7148cLgHtImgjGZTBT/h1arPXTo0HjQjGXLlr1//x5lEbWCpwuWKVOmvHv3Dl05xGKxi4uLTcTbtWsXionW3d1tMMrVDigvL0d5AyztHUchJCSkr68PXTn6+vpsmGmSkZGBMuPa/eKSkpKCEpb98OFDG8q2efNmgxEkEARt3rzZhkKibF50Op0d5zd4eHig5JsIBALLnbViYd++fVii9/bt22dDIRkMBsr5fnNzs3V8uPiTm5uLErljofgM7Fy5cgWLcly+fNm2ciYmJmo0GiTxzp8/b3+aERISgpJ1UlRUZHMJUc5jrXw2a5CioiIk8SQSiX3l35JIJFJBQQHS/bS3t+Me7WcC9fX1WJTj+fPnNheVwWCgxJ/m5+fbk2asWrUKKReeOHt0iUSCRTkkEgkRpE1NTUU6lpLJZPZU3wFl2qivrydCSSRfX99RydNIyOXyefPm2VxgMpmMMtXZzeTBYDB6e3th70GlUsXExBBByJiYGBQrb1T2lIUijU2QGSlyvbe31z7qB+Xm5iL5DzgcDkEqqR06dAh7unNqaioRZCaTyRwOB8kfk5OTg/sVcQ6Dc3JyioyMhNUAjUZz+vTpoaEhIgy0Ued8NjkUHMvQ0NCZM2c0Gg2s3mzYsIHoqXIpKSlI00ZlZSVxCjCWlZVhnznKysoIIjaZTK6qqkKaPJKTk4k7c5DJ5OjoaFgN0Ol0+fn5BJk2SCSSUbEjxPFCDidM6HQ62MHHMX8Yf4KDg5HqgTY2NhJKVCxpdiOTAwglPFK0R39/P75JDHjOHPHx8bARoENDQ/fu3SPU+Pr4+GD/Y9NqwliOe/fuwc7Bbm5ucXFxBJ05GhoaYDX6/fv3hNporVu3DnvlnWHHnTUjjbE4C3p6emBFxatyBM4zx+rVq5HK9dXV1bW3txNncMPCwpDaaMBCpVLDwsKII79QKKyrq4P9Lz8/v1WrVhFOOb744gsajTb2cwiCbt68SbQ1xSjDjUwmG7UMWYGbN29CEDT2cxqNhmPuNW7KERERAft5Z2cn0WKWTKh0a3JxXAtRXl7e2dlp1IOwpXIsXrwY9vOmpqb3798TamRNOBMmwjHySCQSyYsXL2D/a8mSJcRSjoSEBNg1hUQi2TYWcCwODg6urq7GfsvV1dUoM8UKsFgs2M9pNBpeexZ8lIPJZML2RJLJZA8ePCDUmDo7O9PpdGO/RafTbRWGjkRpaalMJhv7uaOj47JlywikHEgFrEQikUgkItSYzps3z4R03KlTpxJtZUEZW7zqieGjHLNmzYL9/NWrV7BGtQ1ZtWqVCT5mMpmM4xYRF/R6/atXr4x6HDZQDm9vb9i3yoYZYyisWLHCtC9+/vnnRLuXly9fwrpKGQwGLmUscFCOLVu2wFbAgSDI0mW1TMDkRH4CJgFcv34ddmKmUChbtmwhhHIwmUxY5ejs7Hz79i3RBtRkd5YJZqylEQgEsMV0KRSKyRMkzsqB9ErhWwQYF5ycnIzqtjGSGTNmWLpLrQkgDTIu8xwOyjF79mzYzwkStz2SmTNnmrwjdXFxIdrxLMogIz0UqyoHlUpF2hm2tbURUDlMLlrt6emJ1y4AR5AG2c3NzXyvnbnKQaPRkKrcKRQKog0lg8FwcHAw7buOjo5Ec3WQSCSkdnTOzs5IPmvrKYerqyusEHq9HulkyFasW7fu6NGj5vzCsWPHiFZvWiKR6PV62OdiwikBzixcuBA2cEaj0WzcuJE4g/jLL7+g1JDBTk9Pz8GDB4lzX1FRUbAJOFqtdsGCBTYWLigoCCl/CcfjQTO5fPnyhw8f8Gof/OHDh6tXrxLk1gIDA5E6Qdm+KcfKlSuRKrwSwWsUFBT077//GtvXE0t30qdPnxKhJPn06dOR6uzaPoF27dq1SMph84GLiYlBqV5tPkKhcMeOHTa/TSTlwDHqx0Q2bNgAK9nAwIANpSKTyVlZWUh5Ejgil8tPnjxp22yRgYEBWNkiIyOBcozG3d399u3buC8lKEvM3bt3bbiGElc5kJYVWynHmjVrGhsbjWoLbT4QBPH5fFulLxB3WSGUQbpv3z6jOpzjS3d3t/XL+xHaICXIVnbSpEkXL15E6Y9hHVQq1cWLF52dncFWlihOMH9//8ePHw8RhsrKSqs1atm0aZPlnGDmus8HBgb6+/vHfk6lUq1T3D86OrqiooJQ6Ypr1qwpLy+Pjo62wrX8/PxgD9hkMpn5Zp+5yqFQKGAP2KhUqhWyxI4dO3blyhUCtpjw9fW9evXqr7/+aukL0el0WOVQKpXmH3zioBxqtRr2v8w/FUQ3xIqLi9PS0qzZ2ckoaDTa4cOHS0pKLJothzTIKpVKqVTaWDn0ej3SqbHlivCFhoay2ezo6GgChmaNxNHR8dtvvy0rK7NccDJS8rpcLoc9rbWqcpBIJLFYjDTjWWI4fvzxx9u3b9uqRYsJLF269M6dOz/99JMlfhypXhnSQ7E2ly9fRqpUjPu1zp07h7RzIzhqtfqPP/7AfUDEYjHs5S5dukQI5di7dy+sr1qn0/n7++Nolv/zzz8ozSXNR6PRIBX6xAWdTvfo0SMcd7nz58+HHRC9Xr9nzx5CKIeXlxesqwOCoLS0NLx2869fv7ac87urq6uwsHDLli1RUVHXr1/v6uqynAO+ubk5KioKl2E5evQorJxardb63RQRQeoJgkt3hEOHDiGVRDY/bKe+vj4rK2tUBU8nJ6fMzMza2lqMVY6Npbe3Nz093fyRQeqm0NLSQiCbC6myLo/HM6cdvLOzc0FBgVH1uzAikUgePHgQGRmJst+hUqlr1qwpLS3t6uqyxBJTUFBgTgdyCoWCVIStqqqKQMpx/vx5WCmlUqnJG9qlS5fW1tbiO71rNJqXL19mZGQsWrQIuyQBAQEZGRl8Ph9fiwSCoNra2uXLl5u8iUVqTfHnn38SSDkSEhKQgjSTkpJM+MH4+HiUDiMmPIa+vr579+7t2rXLnNuMiYm5e/duT08PjiorFou///57E4RJSUlBWisJV3ASySwwtiAYhULJzs7G2O8CSyROY2Pj2bNnTc6CHIuLi8vp06cbGxvxiidSKBTZ2dnGrr9IbTd7e3sJ5+pBMjva29ux+499fHxKS0txeS97e3srKiq2bdtmoXJNVCp127ZtLBYLqSSosXPb33//jT3dkk6nI3k4OBwO4ZTj+PHjSO9ubGwsll+IjIx8+fKlmZrx4cOHN2/eZGdnf/rpp9a58YULF546derNmzfmZz+8evUKY2xffHw80kAdO3aMcMoRFhaGtBZg6Trw888/m/kKyuXyioqKhIQEW41AbGwsi8UyM6q5t7cXS9IUUtcHuVy+cuVKIh4imFbe2sXFJS8vz2SnuF6vf/369YULF4iQRTLstbxw4cLr169NtkjUanVeXh5KMuPcuXOtU94aT7Kzs5EWVKS25IsXL0YyVgzS399fVVVF2K7Me/fuffz4MdJu0yA1NTVIcX4nTpxAWlPOnj1LUOVAaanB5/PH/v2OHTtMSDrS6/UCgeDSpUuLFi0ibnuRERbJxYsXW1paTJhIhEIh7N4bqaWGTCYjyPQJA5lMrqmpQWo8MKoFdWZmpkKhMGqwlEoll8tNTEycOnUqya6YOnVqXFwch8NRKpXG3nJWVtbIn9qzZw+Sy7i6uprQbwuWNl50Ov3+/fvYneJ6vV4oFF66dCk8PJxk54SHh+fm5gqFQuwTiVarLS0tHQ6OsXIbL5xxcnJqbW1FsrOioqIiIiJ4PB7GcRkcHORwOIQqeYAXBw8erKqqwp5LwePxIiIivv76ayQXvkAgIHoDQBJq69CGhgaMfaDb2tpu3LixYsUK4lsV5qzCwcHB169fx9hTTCKRIO0HIQi6cOGCHdzz3LlzTT5hVyqVtbW1KSkpBOnWaR28vb1TUlJqa2uNNcI+0tPTg0uFOGuA0q4cyaro6Oi4ceOG7XN/bcq6desKCgo6OjqM3drYTbtyEom0cuVKjPv7Dx8+PHv27MiRIyTACNLS0p4+fYox1Egqldo+LRbfyaOjo6OkpIRQmWpEIywsrLCwsKOjY/xMG8OEhISg2J5PnjyZUFaFmRZJZWUlipVKXMcXCjk5OSgRWaN8YgAkEhMTUdaX8+fP2+VdeXh4NDc3I92VQCBgMBjg2aPDYDCQgreHA9kJ2MsBKwcOHEDJNEHqUgb4CIvFQglRJuyhI1aQotmGHcMZGRlAA5A4ceIEyiEDligZosNkMlFKBysUip07dwI9GMuuXbtQfGLd3d0hISHjZNeO8gaIRCK8uhmOG5hMpkgkQplxDx06NH7utqKiAmWnzufzCdgHyVbQ6XSkiA3TAvqJjp+fH9Jp7cdYBFx61tk7Hh4eXC4XZaAEAgEBKxmZS1xcHPrBEovFsn0XCJvi5uaGFDn80UQzMy+LuGRlZaEYHxAElZaWEraMk6VxdXVFz9nRarWjosLGG8XFxSj3D0EQi8WagOuLh4cHi8VCH5lbt26N81FwcnKqrq5GP0nicrkT6uSFTqcbHBMOh0PwAmj4MH/+fHRrfHj/YkdVv8zctTY1NRkcDatVvbU9QUFB6JuXYf/HuDW+/svu3bsNFhNobW21faFqK7N69WqhUGgw/Xwc+9dPnDhhMC5QKBSGhYVNRPv8yy+/NKgfWq22rKwMqdqmncJgMFgslsHkDKFQSLRmlNaePwyuL8Oen8TExPFxy3v27EE5hR+5mkzQOWOU/WHQIhuODyoqKrLrEJB58+YVFRVhiQzl8/kTzs5AIiAggMvlYqnMIRKJUlNT7S6ZhUwmp6amYilkBUEQh8OZQHsTLEyaNKm4uBhLjqRWq62vr4+JibELFSGTyd999119fT3GW7t169aE8GeYQFZWFsbEHrVazeFwNm3aRFgVIZPJmzZt4nK5GGsQKhSKzMxMoAMGtv5Y7LWPKlJVVUWUUs7/a3VWVVVhL00pEAjGvVMHH/z8/NhsNvY0fK1Wy+fzMzIy5s6da/M96okTJ5qamowSfvzt1S3O4cOHjWr1CEFQT09PWVlZXFycFZpEjcTT0zMuLo7NZhtborS7uzs1NRU8a1MIDg5ms9nGdkrQ6/Xv3r0rLy8/cOCAr6+v5UpN+vr6pqSklJeXi8ViY7NbdTpdWVnZBDk/siDJycko+S8G80gbGhqKioqOHj2KS3+PTz755NixY0VFRQ0NDVKp1DSp3rx5YxdZBfbhMHB3d8/IyNi2bZvJ/dKG/ts6o6urSyKRtLW1KRSKrq4ugUAgEonevXs3svCvp6fnrFmzGAyGn58fnU6n0Wi+vr7e3t4+Pj7e3t4UCsXkLZJEIikpKTly5IhUKgWvPc6rTH5+vsnvK+zcrtFoVCrV4ODg4ODgwMDAwMDA8L9VKpVGo8Gx949UKv3rr7/sMq/VjggNDc3Pz8e3Or3lGK7Jn5+fb7kegIDRzJkzJycnp6WlhbAqAkFQa2vrhQsXZs2aBZ6XDXB0dExOTuZyuSbXgrUEMpmspqZm//79dlDBbdxDJpODgoJOnz7N4/HMLD1uZmcMHo937ty5oKCg8VHnbrzV6gsNDY2MjIyIiFiyZAmNRrP0IZZWq1UoFE1NTU+ePKmqqiJiOwugHLDEx8czmczAwMDhfSmFQjGn4dwwEARBECQUCsViMZ/Pr6urs7+qS0A5RuHp6bl169bly5e7u7vPnj3bzc3N2dnZ1dV12rRpDg4OsF/R6XQymUypVKpUKrlcLhaLpVLps2fP7ty509fXNyHW64lpplCpVBqN5urqOmXKlEmTJk2ZMsXZ2Xl4DdJqtSqVamBgQKPRDAwMKJVKhUJhfl94AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACwa/4Pvg1kpC4lhKcAAAAASUVORK5CYII=",
+      "source_url": "https://group.mercedes-benz.com/system/img/apple-touch/apple-touch-icon.png",
+      "mime_type": "image/png"
+    },
+    "research_verified_at": "2026-12-25",
+    "issuer_snapshot": {
+      "as_of": "2026-09-30",
+      "verified_at": "2026-12-25",
+      "currency": "EUR",
+      "source_urls": [
+        "https://group.mercedes-benz.com/documents/investors/reports/interim-reports/q3/mercedes-benz-interim-report-q3-2026.pdf#page=41"
+      ],
+      "metrics": {
+        "revenue_ttm": {
+          "value": 128051,
+          "unit": "EUR million",
+          "period": "TTM through September 2026",
+          "source_url": "https://group.mercedes-benz.com/documents/investors/reports/interim-reports/q3/mercedes-benz-interim-report-q3-2026.pdf#page=41"
+        },
+        "industrial_net_liquidity": {
+          "value": 31025,
+          "unit": "EUR million",
+          "period": "2026-09-30",
+          "source_url": "https://group.mercedes-benz.com/documents/investors/reports/interim-reports/q3/mercedes-benz-interim-report-q3-2026.pdf#page=41"
+        },
+        "industrial_free_cash_flow_ttm": {
+          "value": 2956,
+          "unit": "EUR million",
+          "period": "TTM through September 2026",
+          "source_url": "https://group.mercedes-benz.com/documents/investors/reports/interim-reports/q3/mercedes-benz-interim-report-q3-2026.pdf#page=41",
+          "note": "Includes EUR 1 billion from the sale of a Daimler Truck stake in Q3 2026."
+        }
+      }
+    },
+    "current_primary_ttm": {
+      "currency": "EUR",
+      "period_end": "2026-09-30",
+      "diluted_eps": 5.7,
+      "source_urls": [
+        "https://group.mercedes-benz.com/dokumente/investoren/berichte/geschaeftsberichte/mercedes-benz/mercedes-benz-factsheet-q4-2025.pdf#page=3",
+        "https://group.mercedes-benz.com/documents/investors/reports/interim-reports/q3/mercedes-benz-interim-report-q3-2026.pdf#page=41"
+      ],
+      "formula": "FY2025 diluted EPS EUR 5.34 plus 9M2026 EUR 4.27 less 9M2025 EUR 3.91.",
+      "rounding_caveat": "Calculated from issuer-reported rounded period EPS."
+    },
+    "regular_dividend_reference": {
+      "currency": "EUR",
+      "value": 3.5,
+      "fiscal_year": 2025,
+      "ex_date": "2026-04-17",
+      "pay_date": "2026-04-21",
+      "source_url": "https://group.mercedes-benz.com/investors/share/dividend/",
+      "note": "Declared gross ordinary cash dividend per registered ordinary share."
+    },
+    "initial_research_rating": {
+      "key": "watch",
+      "label": "Hold",
+      "missed": [
+        "current_pe",
+        "forward_pe"
+      ],
+      "as_of": "2026-12-23T16:35:11+00:00"
+    }
   }
 ]

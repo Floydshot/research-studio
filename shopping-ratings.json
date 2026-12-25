@@ -295,6 +295,14 @@
     "asOf": "2026-12-25T13:33:14+01:00",
     "identity": "[\"MAIN\",\"stock\",\"US56035L1044\",null,\"USD\",\"Eine an der US-Heimatbörse notierte Common Share; keine ADR-/ADS-Umrechnung.\",[\"company\",\"nav\",\"USD\",\"US56035L1044\",34.22,\"2026-09-30\",\"2027-02-12\",null,null,1.5,0.96,0.795,1.1]]"
   },
+  "MBG.DE": {
+    "version": 1,
+    "key": "watch",
+    "basis": "Personal indicator",
+    "reason": "",
+    "asOf": "2026-12-25T14:14:31+01:00",
+    "identity": "[\"MBG.DE\",\"stock\",\"DE0007100000\",\"710000\",\"EUR\",\"Xetra MBG · Mercedes-Benz Group AG registered ordinary share · DE0007100000 · EUR\",[\"research\",\"EUR\",4.223749,5.279686,0.434939]]"
+  },
   "META": {
     "version": 1,
     "key": "buy",
