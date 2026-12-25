@@ -1183,7 +1183,7 @@
     const signed=value=>value<0 ? 'negative' : value>0 ? 'positive' : null;
     for (const [label,value,sign,title] of [
       ['Total Value',money(positionValue),null,latest ? 'EUR price as of · '+dateText(latest.date) : 'Market value in EUR'],
-      [useLedger?'Return':'Price Return (EUR)',growth==null?'—':percent.format(growth),signed(growth),
+      [useLedger?'Return':'Price Return',growth==null?'—':percent.format(growth),signed(growth),
         (useLedger?'Return on recorded purchases':'Change in share price in EUR')+priceDates+archiveBasis],
       [useLedger?'Value Change':'Price Change',signedMoney(valueChange),signed(valueChange),
         (useLedger?'Gain on recorded purchases':'Price change in EUR at current share count')+priceDates],
