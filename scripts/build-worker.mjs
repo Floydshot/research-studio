@@ -1,6 +1,6 @@
 import {fairValueRows} from '../purchase-timing/fair-value.mjs';
 import {purchaseRatingUpdates} from './build-purchase-rating-updates.mjs';
-import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,stat,readdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const assets={};
@@ -97,9 +97,23 @@ for (const snapshot of growthMarkets) {
   for(const url of filing?.releases ?? []) sources.push(['Investor Relations · Quarterly results',url]);
   addPurchaseChart({...snapshot,rows,sources});
 }
+const priceArchiveCurrencies = {};
+const priceArchiveDirectory = root+'public/performance-prices';
+for (const file of await readdir(priceArchiveDirectory)) {
+  if (!file.endsWith('.json')) continue;
+  const {ticker,currency,priceCurrency,rows,splits,from,through} = JSON.parse(await readFile(priceArchiveDirectory+'/'+file,'utf8'));
+  if (file!==ticker+'.json' || !/^[A-Z][A-Z0-9.]{0,14}$/.test(ticker) || currency!=='EUR' || priceCurrency!=='EUR' ||
+      !Array.isArray(rows) || !rows.length || rows[0][0]!==from || rows.at(-1)[0]!==through ||
+      rows.some(([date,close],i)=>!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(close) || close<=0 || (i>0 && date<=rows[i-1][0])) ||
+      !Array.isArray(splits) || splits.some(({date,factor})=>!/^\d{4}-\d{2}-\d{2}$/.test(date) || !(Number.isFinite(factor) && factor>0))) {
+    throw new Error('Invalid public price archive: '+file);
+  }
+  priceArchiveCurrencies[ticker]=currency;
+}
 assets['/purchase-history/markets.js'] = {
   type:'text/javascript; charset=utf-8',
-  body:'window.PurchaseHistoryMarkets = Object.freeze('+safeJSON(chartCurrencies)+');'
+  body:'window.PurchaseHistoryMarkets = Object.freeze('+safeJSON(chartCurrencies)+');'+
+    'window.PerformancePriceArchives = Object.freeze('+safeJSON(priceArchiveCurrencies)+');'
 };
 const api="import {handleProjectApi} from '../server/project-api.mjs';\nimport {withStockRequestMailer} from '../server/stock-request-mail.mjs';\nimport {INTRADAY_CRON,runIntradayScheduler,runRefreshScheduler} from '../server/refresh-scheduler.mjs';\nimport {retryStockResearch} from '../server/stock-research.mjs';\nexport {ProjectPasswordVerifier} from '../server/password-verifier.mjs';\n";
 const firmVideoPaths=['/media/our-firm.mp4','/media/our-firm-portrait.mp4','/media/our-firm-mobile-wide.mp4'];

@@ -40,6 +40,9 @@ assert.deepEqual(heldHistory,[
 ],'the current holdings chart uses only prices available for every position on the same session');
 const heldChange=model.performanceWindow(heldHistory,'max',true);
 assert.equal(heldChange.at(-1).returnRate,105/410);
+assert.ok(Math.abs(model.priceCagr({date:'2021-12-23',value:100},{date:'2026-12-23',value:150})-Math.expm1(Math.log(1.5)*365.2425/1826))<1e-12);
+assert.equal(model.priceCagr(heldHistory[0],heldHistory[0]),null);
+assert.equal(model.priceCagr(null,heldHistory[1]),null);
 const heldDay=model.performanceWindow(heldHistory,'1d',true);
 assert.deepEqual(heldDay.map(row=>new Date(row.xTime).toISOString().slice(0,10)),['2024-06-03','2024-08-02']);
 assert.deepEqual(model.currentHoldingsHistory([{shares:2,quotes:quoteRows},{shares:null,quotes:quoteRows}]),[]);

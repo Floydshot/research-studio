@@ -411,6 +411,13 @@
     });
   }
 
+  function priceCagr(opening,closing) {
+    if (!(opening?.value>0 && closing?.value>0)) return null;
+    const years=(stamp(closing.date)-stamp(opening.date))/(365.2425*dayMs);
+    if (!(years>0)) return null;
+    return Math.expm1(Math.log(closing.value/opening.value)/years);
+  }
+
   function comparePerformanceRange(points, firstIndex, lastIndex, priceOnly=false) {
     const start = Math.min(firstIndex,lastIndex), end = Math.max(firstIndex,lastIndex);
     if (!Number.isInteger(start) || !Number.isInteger(end) || start<0 || end>=points.length) return null;
@@ -560,7 +567,7 @@
     return [...positions].sort((a,b)=>value(a)>value(b) ? -1 : value(a)<value(b) ? 1 : 0);
   }
 
-  const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,currentHoldingsHistory,combinedDailyWindow,refreshWindow,hasEURListing,performanceBounds,performanceWindow,extendChartToToday,comparePerformanceRange,
+  const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,currentHoldingsHistory,combinedDailyWindow,refreshWindow,hasEURListing,performanceBounds,performanceWindow,extendChartToToday,comparePerformanceRange,priceCagr,
     fearBars,purchaseSentimentBands,purchaseFearScore,purchaseVolumeByPeriod,purchaseCagr,benchmarkComparison,benchmarkIntradayQuote,benchmarkLine,benchmarkPortfolioLine,sortPositions};
   if(typeof module!=='undefined') module.exports=model;
   else window.TreehousePerformanceModel=Object.freeze(model);
