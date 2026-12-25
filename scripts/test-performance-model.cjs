@@ -25,6 +25,25 @@ assert.equal(model.ledger(market,[{...first,date:'2023-12-01'}]),null);
 const quoteRows=market.rows.map(row=>({date:row.date,value:row.close,spent:0}));
 assert.equal(model.performanceWindow(quoteRows,'1d',true).at(-1).returnRate,5/65);
 assert.deepEqual(model.performanceWindow(quoteRows,'1y',true),[]);
+const heldHistory=model.currentHoldingsHistory([
+  {shares:2,quotes:quoteRows},
+  {shares:3,quotes:[
+    {date:'2024-06-03',value:100},
+    {date:'2024-07-01',value:0},
+    {date:'2024-08-02',value:125}
+  ]},
+  {shares:0,quotes:[]}
+]);
+assert.deepEqual(heldHistory,[
+  {date:'2024-06-03',value:410,spent:0},
+  {date:'2024-08-02',value:515,spent:0}
+],'the current holdings chart uses only prices available for every position on the same session');
+const heldChange=model.performanceWindow(heldHistory,'max',true);
+assert.equal(heldChange.at(-1).returnRate,105/410);
+const heldDay=model.performanceWindow(heldHistory,'1d',true);
+assert.deepEqual(heldDay.map(row=>new Date(row.xTime).toISOString().slice(0,10)),['2024-06-03','2024-08-02']);
+assert.deepEqual(model.currentHoldingsHistory([{shares:2,quotes:quoteRows},{shares:null,quotes:quoteRows}]),[]);
+assert.deepEqual(model.currentHoldingsHistory([{shares:2,quotes:quoteRows},{shares:1,quotes:quoteRows.slice(-1)}]),[]);
 const linkedRange=[
   {date:'2024-01-02',value:100,spent:80},
   {date:'2024-06-03',value:110,spent:80},

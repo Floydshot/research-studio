@@ -803,7 +803,7 @@
     target.dataset.sign=gain<0 ? 'negative' : gain>0 ? 'positive' : '';
     if (!selected) {
       $('performance-value-text').textContent=money(portfolioPoint?.value);
-      $('performance-total-value').title=portfolioPoint ? 'Depot value · '+quoteDate(portfolioPoint) : '';
+      $('performance-total-value').title=portfolioPoint ? $('performance-value-label').textContent+' · '+quoteDate(portfolioPoint) : '';
     }
     const rate=readout?.returnRate;
     $('performance-percent').textContent=rate==null ? '' : growthPercent.format(rate);
@@ -951,27 +951,29 @@
     ctx.restore();
   }
 
-  function draw(rows,history,current,portfolioClose,now,portfolioTrades) {
+  function draw(rows,history,current,portfolioClose,now,portfolioTrades,priceHistory) {
     chart?.destroy();
     chart=null;
     scrubSeries=[];
     pinned=hoverIndex=null;
     hideScrub();
     const canvas=$('performance-chart');
-    const graphLabel=current ? 'Share Price' : graphMetric==='value' ? 'Depot Value' : 'Return';
+    const graphLabel=current ? 'Share Price' : graphMetric==='value' ? 'Depot Value' : priceHistory ? 'Price Change' : 'Return';
     canvas.hidden=rows.length===0 || !window.Chart;
     $('performance-chart-empty').hidden=rows.length>0 && Boolean(window.Chart);
     $('performance-sync-status').hidden=!purchaseSyncFailed;
     $('performance-chart-empty').textContent=pending ? 'Loading price history …'
       : !window.Chart ? 'Could not load the chart.'
+      : priceHistory ? 'Comparable EUR prices for every holding are needed for this period.'
       : range==='1d' && (current?.quotes.length || portfolioClose) ? 'Two comparable price snapshots are needed for the 1D view.'
       : selected ? 'Price history is unavailable for this period.'
       : 'The depot chart needs recorded purchases and price history.';
     const closing=rows.at(-1);
+    $('performance-value-label').textContent=priceHistory ? 'Value of current holdings' : 'Depot value';
     showReadoutIdentity(current?.stock);
     showPoint(closing, closing ?? portfolioClose);
     const marketRows=rows.filter(point=>!point.displayDate);
-    const chartPoints=model.extendChartToToday(rows,range,now);
+    const chartPoints=priceHistory ? rows : model.extendChartToToday(rows,range,now);
     const bounds=model.performanceBounds(range,now,chartPoints);
     const min=bounds?.min ?? xTime(chartPoints[0] ?? {});
     const max=bounds?.max ?? xTime(chartPoints.at(-1) ?? {});
@@ -1668,10 +1670,15 @@
     }
     const current=positions.find(item=>item.stock.ticker===selected);
     const tracked=positions.filter(item=>item.ledger);
-    const incompleteDepot=positions.some(item=>item.historical && !item.ledger);
-    const portfolioLedger=incompleteDepot ? [] : model.combinedLedger(tracked.map(item=>item.ledger));
+    const priceHistory=!current && positions.some(item=>item.historical && !item.ledger);
+    const holdingsHistory=priceHistory ? model.currentHoldingsHistory(positions.map(item=>({
+      shares:context.readOnly ? item.overviewStoredShares : context.currentShares(item.stock),
+      quotes:item.quotes
+    }))) : [];
+    const portfolioLedger=priceHistory ? holdingsHistory : model.combinedLedger(tracked.map(item=>item.ledger));
     const portfolioClose=portfolioLedger.at(-1);
     const ledger=current ? current.quotes : portfolioLedger;
+    $('performance-holdings-note').hidden=!priceHistory || !holdingsHistory.length;
     $('performance-migration-note').hidden=pending || !privateProject(context.project) || positions.some(item=>item.trades.length);
     const historical=(current ? [current] : positions).flatMap(item=>item.trades.map(trade=>({...trade,stockName:item.stock.name,ticker:item.stock.ticker})))
       .sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
@@ -1682,17 +1689,20 @@
     options(metrics,[['value','Depot Value'],['gain','Return']],current?'gain':graphMetric,
       'Chart metric',value=>{graphMetric=value;paint(false);});
     metrics.querySelector('[data-option="value"]').hidden=Boolean(current);
-    metrics.querySelector('[data-option="gain"]').setAttribute('aria-disabled',String(Boolean(current)));
+    const changeMetric=metrics.querySelector('[data-option="gain"]');
+    changeMetric.textContent=priceHistory ? 'Price Change' : 'Return';
+    changeMetric.setAttribute('aria-disabled',String(Boolean(current)));
     options($('performance-periods'),model.periods,range,'Chart time period',value=>{range=value;paint(false);});
     options($('performance-card-periods'),model.periods,cardRange,'Position time period',value=>{cardRange=value;paint();});
     options($('performance-card-sort'),[['positionValue','Size'],['growth','Return'],['cagr','CAGR']],cardSort,
       'Sort positions',value=>{cardSort=value;paint();});
     const now=Date.now();
-    const chartPositions=current ? [current] : incompleteDepot ? [] : tracked;
+    const chartPositions=current ? [current] : priceHistory ? [] : tracked;
     const refreshed=range==='1d' ? model.refreshWindow(context.refreshes,chartPositions,context.fxRate,now,Boolean(current)) : [];
     const comparableEUR=range==='1d' && model.hasEURListing(chartPositions,now);
-    const chartRows=refreshed.length ? refreshed : comparableEUR || !current && incompleteDepot ? [] : range==='1d' && !current
-      ? model.combinedDailyWindow(tracked.map(item=>item.ledger),now) : model.performanceWindow(ledger,range,Boolean(current),now);
+    const chartTime=priceHistory && range==='1d' ? undefined : now;
+    const chartRows=refreshed.length ? refreshed : comparableEUR ? [] : range==='1d' && !current && !priceHistory
+      ? model.combinedDailyWindow(tracked.map(item=>item.ledger),now) : model.performanceWindow(ledger,range,Boolean(current) || priceHistory,chartTime);
     const closing=chartRows.at(-1);
     const matchingRefreshes=refreshed.length ? context.refreshes.filter(snapshot=>chartRows.some(row=>row.date===snapshot.date)) : [];
     const stockWindow=current?.ledger ? (refreshed.length
@@ -1701,14 +1711,11 @@
     selectedWindow.clear();
     for(const row of stockWindow) selectedWindow.set(row.date,row);
     selectedReadout=stockWindow.at(-1) ?? (current && closing ? {...closing,perShare:true} : null);
-    const portfolioTrades=current ? [] : tracked.flatMap(item=>item.trades).sort((a,b)=>a.date.localeCompare(b.date));
-    draw(chartRows,recordedPurchases,current,portfolioClose,now,portfolioTrades);
-    if(!current && incompleteDepot && !pending) {
-      $('performance-chart-empty').textContent='The depot chart needs complete purchase dates, costs and price history.';
-    }
+    const portfolioTrades=current || priceHistory ? [] : tracked.flatMap(item=>item.trades).sort((a,b)=>a.date.localeCompare(b.date));
+    draw(chartRows,priceHistory ? [] : recordedPurchases,current,portfolioClose,now,portfolioTrades,priceHistory);
     const grid=$('performance-cards');
     if(rebuildCards){
-      const cards=positions.map(item=>positionMetrics(item,portfolioClose?.date,now));
+      const cards=positions.map(item=>positionMetrics(item,priceHistory ? undefined : portfolioClose?.date,now));
       context.renderCards(grid,model.sortPositions(cards,cardSort),card=>card.item.stock.ticker,positionCard);
     } else for(const card of grid.children){
       const active=card.dataset.ticker===selected;

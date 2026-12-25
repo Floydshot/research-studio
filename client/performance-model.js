@@ -128,6 +128,25 @@
     return combined;
   }
 
+  function currentHoldingsHistory(positions) {
+    if (positions.some(({shares})=>!Number.isFinite(shares) || shares<0)) return [];
+    const holdings=positions.filter(({shares})=>shares>0);
+    if (!holdings.length) return [];
+    const prices=holdings.map(({shares,quotes})=>new Map(quotes
+      .filter(({value})=>Number.isFinite(value) && value>0)
+      .map(row=>[row.date,{...row,value:row.value*shares}])));
+    const values=[...prices[0].keys()].flatMap(date=>{
+      const marks=prices.map(series=>series.get(date));
+      if (marks.some(row=>!row)) return [];
+      const value=marks.reduce((sum,row)=>sum+row.value,0);
+      if (!Number.isFinite(value)) return [];
+      const observedAt=Math.max(...marks.map(row=>row.observedAt ?? 0));
+      const retrievedAt=Math.max(...marks.map(row=>row.retrievedAt ?? 0));
+      return [{date,value,spent:0,...(observedAt?{observedAt}:{}),...(retrievedAt?{retrievedAt}:{})}];
+    });
+    return values.length>=2 ? values : [];
+  }
+
   function performanceBounds(period, now, rows=[]) {
     if (period==='1d' && rows.length===2) return {min:rows[0].xTime,max:rows[1].xTime};
     if (period==='1w') {
@@ -258,6 +277,7 @@
       const today=berlinDay.format(now);
       return dailyWindow(...dailyMarks(rows,today,now),today);
     }
+    if (period==='1d') return dailyWindow(rows.at(-2),rows.at(-1),rows.at(-1).date);
     const bounds=Number.isFinite(now) ? performanceBounds(period,now) : null;
     if (bounds) {
       const time=row=>stamp(row.date);
@@ -269,17 +289,11 @@
       return windowReturns(points.map(row=>({...row,xTime:row.xTime ?? time(row)})),opening);
     }
     let baseline;
-    const end=rows.at(-1).date;
-    if (period==='1d') {
-      if (rows.length<2) return [];
-      baseline=rows.length-2;
-    } else {
-      const start=periodStart(end,period);
-      baseline=start===null ? -1 : rows.findLastIndex(row=>row.date<=start);
-      if (baseline<0 && priceOnly && start!==null) {
-        if (stamp(rows[0].date)-stamp(start)>7*dayMs) return [];
-        baseline=0;
-      }
+    const start=periodStart(rows.at(-1).date,period);
+    baseline=start===null ? -1 : rows.findLastIndex(row=>row.date<=start);
+    if (baseline<0 && priceOnly && start!==null) {
+      if (stamp(rows[0].date)-stamp(start)>7*dayMs) return [];
+      baseline=0;
     }
     return windowReturns(rows.slice(Math.max(0,baseline)),rows[baseline] ?? (priceOnly?rows[0]:null));
   }
@@ -546,7 +560,7 @@
     return [...positions].sort((a,b)=>value(a)>value(b) ? -1 : value(a)<value(b) ? 1 : 0);
   }
 
-  const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,combinedDailyWindow,refreshWindow,hasEURListing,performanceBounds,performanceWindow,extendChartToToday,comparePerformanceRange,
+  const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,currentHoldingsHistory,combinedDailyWindow,refreshWindow,hasEURListing,performanceBounds,performanceWindow,extendChartToToday,comparePerformanceRange,
     fearBars,purchaseSentimentBands,purchaseFearScore,purchaseVolumeByPeriod,purchaseCagr,benchmarkComparison,benchmarkIntradayQuote,benchmarkLine,benchmarkPortfolioLine,sortPositions};
   if(typeof module!=='undefined') module.exports=model;
   else window.TreehousePerformanceModel=Object.freeze(model);
