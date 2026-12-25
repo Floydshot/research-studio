@@ -90,10 +90,21 @@
 
   function historyInEuro(input, lookup) {
     if (!input || !input.currency || input.currency==='EUR') return input;
-    return {...input,currency:'EUR',
-      periods:Object.fromEntries(Object.entries(input.periods || {}).map(([key,row]) => [key,period(row,input.currency,lookup)])),
-      available_history: input.available_history
-        ? {...period(input.available_history,input.currency,lookup),currency:'EUR'} : input.available_history};
+    const periods = Object.fromEntries(Object.entries(input.periods || {}).map(([key,row]) => [key,period(row,input.currency,lookup)]));
+    const covered = input.eur_covered_all;
+    const available = input.available_history
+      ? {...period(input.available_history,input.currency,lookup),currency:'EUR'} : input.available_history;
+    if (periods.all?.value === null && covered?.end === input.as_of && covered?.start >= '1999-01-04' &&
+        input.since < covered.start && Number.isFinite(covered.value) && covered.value > -100 &&
+        covered.annualized === ((date(covered.end) - date(covered.start))/dayMs >= 365.2425) &&
+        !(input.quality_notes || []).some(note => note.date > covered.start && note.date <= covered.end)) {
+      const converted = period(covered,input.currency,lookup);
+      if (Number.isFinite(converted.value)) {
+        periods.all = {...converted,limitedToEcbHistory:true};
+        return {...input,currency:'EUR',since:covered.start,periods,available_history:available};
+      }
+    }
+    return {...input,currency:'EUR',periods,available_history:available};
   }
 
   const model={source,parseHistory,rates,listingQuote,listingHistory,quote,period,historyInEuro};

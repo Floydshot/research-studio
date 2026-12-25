@@ -67,7 +67,7 @@
     try { return localStorage.getItem(key); } catch { return null; }
   };
 
-  function marketFor(stock, model) {
+  function marketFor(stock, model, quoteEUR) {
     const purchaseChart=window.PurchaseHistoryMarkets?.[stock.ticker]===stock.currency;
     const archive=window.PerformancePriceArchives?.[stock.ticker]===stock.currency;
     if (!purchaseChart && !archive) return Promise.resolve(null);
@@ -86,6 +86,13 @@
             market=JSON.parse(doc.getElementById('market-data')?.textContent || 'null');
           }
           if (market?.ticker!==stock.ticker || market.currency!==stock.currency) throw new Error('Price history does not match this security');
+          if (!purchaseChart && stock.currency!=='EUR') {
+            const listing=quoteEUR(stock)?.eurQuote;
+            if (market.priceCurrency!=='EUR' || market.quoteSymbol!==listing?.symbol ||
+                market.isin!==listing?.isin || stock.isin && market.isin!==stock.isin) {
+              throw new Error('Price archive does not match the EUR listing');
+            }
+          }
           return model.normalizeMarket(market);
         }).catch(()=>{
           marketCache.delete(stock.ticker);
@@ -759,7 +766,7 @@
     paint();
     try {
       const [markets,sync,updates,demoMarkets]=await Promise.all([
-        Promise.all(next.stocks.map(stock=>marketFor(stock,model))),
+        Promise.all(next.stocks.map(stock=>marketFor(stock,model,next.quoteEUR))),
         privateProject(next.project) ? (next.readOnly ? fetchOverviewHistories(next.project,next.depots)
           : loadPurchaseHistories(next.project,next.depot).catch(()=>({failed:true}))) : null,
         purchases.loadRatingUpdates(),

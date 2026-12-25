@@ -101,8 +101,9 @@ const priceArchiveCurrencies = {};
 const priceArchiveDirectory = root+'public/performance-prices';
 for (const file of await readdir(priceArchiveDirectory)) {
   if (!file.endsWith('.json')) continue;
-  const {ticker,currency,priceCurrency,rows,splits,from,through} = JSON.parse(await readFile(priceArchiveDirectory+'/'+file,'utf8'));
-  if (file!==ticker+'.json' || !/^[A-Z][A-Z0-9.]{0,14}$/.test(ticker) || currency!=='EUR' || priceCurrency!=='EUR' ||
+  const {ticker,currency,priceCurrency,rows,splits,from,through,quoteSymbol,isin} = JSON.parse(await readFile(priceArchiveDirectory+'/'+file,'utf8'));
+  if (file!==ticker+'.json' || !/^[A-Z][A-Z0-9.]{0,14}$/.test(ticker) || !/^[A-Z]{3}$/.test(currency) || priceCurrency!=='EUR' ||
+      (currency!=='EUR' && (!/^[A-Z0-9.]+$/.test(quoteSymbol ?? '') || !/^[A-Z]{2}[A-Z0-9]{10}$/.test(isin ?? ''))) ||
       !Array.isArray(rows) || !rows.length || rows[0][0]!==from || rows.at(-1)[0]!==through ||
       rows.some(([date,close],i)=>!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(close) || close<=0 || (i>0 && date<=rows[i-1][0])) ||
       !Array.isArray(splits) || splits.some(({date,factor})=>!/^\d{4}-\d{2}-\d{2}$/.test(date) || !(Number.isFinite(factor) && factor>0))) {

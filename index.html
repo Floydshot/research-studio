@@ -2065,7 +2065,8 @@
       const parts = ['Total return including reinvested dividends and distributions', 'Calculation currency: EUR'];
       if (period && period.start && period.end) parts.push('Period: ' + period.start + ' to ' + period.end);
       if (period && value !== null) parts.push(period.annualized ? 'Annualised (per year)' : 'Total change over the period');
-      if (data && data.since && key === 'all') parts.push('First available price: ' + data.since);
+      if (period?.limitedToEcbHistory) parts.push('First price covered by ECB rates: ' + period.start);
+      else if (data && data.since && key === 'all') parts.push('First available price: ' + data.since);
       if (data && data.as_of) parts.push('Price as of: ' + data.as_of);
       if (data && data.retrieved_at && dateText(data.retrieved_at)) parts.push('Retrieved: ' + dateText(data.retrieved_at) + ' (Berlin)');
       if (returnStatus(stock) === 'previous') parts.push('Previous data. A new refresh has yet to be verified.');

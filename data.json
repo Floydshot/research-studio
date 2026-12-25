@@ -4271,6 +4271,12 @@
               "excluded_through": null,
               "method": "Längster zusammenhängender Zeitraum ohne erkannte Datenbrüche; Gesamtrendite in Handelswährung aus splitbereinigten Schlusskursen und tatsächlichen Barausschüttungen mit Wiederanlage am Ex-Tag. Ab einem Jahr mit tatsächlichen Tagen / 365,2425 annualisiert. Keine rückwirkend ergänzte 5J-/10J- oder All-Time-Historie.",
               "reason": "Nutzt die vollständige verfügbare Kurshistorie; fehlende Jahre vor deren Beginn werden nicht ergänzt."
+            },
+            "eur_covered_all": {
+              "value": 11.649428,
+              "start": "1999-01-04",
+              "end": "2026-12-24",
+              "annualized": true
             }
           },
           "price_returns": {
@@ -4684,7 +4690,13 @@
               "method": "split_adjusted_price_return_excluding_distributions",
               "reason": "Kursentwicklung ohne Dividenden oder Ausschüttungen im längsten verfügbaren Zeitraum ohne erkannten Datenbruch; fehlende Jahre werden nicht ergänzt."
             },
-            "type": "price_return"
+            "type": "price_return",
+            "eur_covered_all": {
+              "value": 9.674859,
+              "start": "1999-01-04",
+              "end": "2026-12-24",
+              "annualized": true
+            }
           },
           "dividend_growth": {
             "version": 1,
@@ -5909,6 +5921,12 @@
               "excluded_through": null,
               "method": "Längster zusammenhängender Zeitraum ohne erkannte Datenbrüche; Gesamtrendite in Handelswährung aus splitbereinigten Schlusskursen und tatsächlichen Barausschüttungen mit Wiederanlage am Ex-Tag. Ab einem Jahr mit tatsächlichen Tagen / 365,2425 annualisiert. Keine rückwirkend ergänzte 5J-/10J- oder All-Time-Historie.",
               "reason": "Nutzt die vollständige verfügbare Kurshistorie; fehlende Jahre vor deren Beginn werden nicht ergänzt."
+            },
+            "eur_covered_all": {
+              "value": 28.539835,
+              "start": "1999-01-04",
+              "end": "2026-12-24",
+              "annualized": true
             }
           },
           "price_returns": {
@@ -6322,7 +6340,13 @@
               "method": "split_adjusted_price_return_excluding_distributions",
               "reason": "Kursentwicklung ohne Dividenden oder Ausschüttungen im längsten verfügbaren Zeitraum ohne erkannten Datenbruch; fehlende Jahre werden nicht ergänzt."
             },
-            "type": "price_return"
+            "type": "price_return",
+            "eur_covered_all": {
+              "value": 27.723626,
+              "start": "1999-01-04",
+              "end": "2026-12-24",
+              "annualized": true
+            }
           },
           "dividend_growth": {
             "version": 1,
@@ -29265,6 +29289,12 @@
               "excluded_through": null,
               "method": "Längster zusammenhängender Zeitraum ohne erkannte Datenbrüche; Gesamtrendite in Handelswährung aus splitbereinigten Schlusskursen und tatsächlichen Barausschüttungen mit Wiederanlage am Ex-Tag. Ab einem Jahr mit tatsächlichen Tagen / 365,2425 annualisiert. Keine rückwirkend ergänzte 5J-/10J- oder All-Time-Historie.",
               "reason": "Nutzt die vollständige verfügbare Kurshistorie; fehlende Jahre vor deren Beginn werden nicht ergänzt."
+            },
+            "eur_covered_all": {
+              "value": 11.649428,
+              "start": "1999-01-04",
+              "end": "2026-12-24",
+              "annualized": true
             }
           },
           "price_returns": {
@@ -29678,7 +29708,13 @@
               "method": "split_adjusted_price_return_excluding_distributions",
               "reason": "Kursentwicklung ohne Dividenden oder Ausschüttungen im längsten verfügbaren Zeitraum ohne erkannten Datenbruch; fehlende Jahre werden nicht ergänzt."
             },
-            "type": "price_return"
+            "type": "price_return",
+            "eur_covered_all": {
+              "value": 9.674859,
+              "start": "1999-01-04",
+              "end": "2026-12-24",
+              "annualized": true
+            }
           },
           "dividend_growth": {
             "version": 1,
@@ -33323,6 +33359,12 @@
               "excluded_through": null,
               "method": "Längster zusammenhängender Zeitraum ohne erkannte Datenbrüche; Gesamtrendite in Handelswährung aus splitbereinigten Schlusskursen und tatsächlichen Barausschüttungen mit Wiederanlage am Ex-Tag. Ab einem Jahr mit tatsächlichen Tagen / 365,2425 annualisiert. Keine rückwirkend ergänzte 5J-/10J- oder All-Time-Historie.",
               "reason": "Nutzt die vollständige verfügbare Kurshistorie; fehlende Jahre vor deren Beginn werden nicht ergänzt."
+            },
+            "eur_covered_all": {
+              "value": 9.501985,
+              "start": "1999-01-04",
+              "end": "2026-12-24",
+              "annualized": true
             }
           },
           "price_returns": {
@@ -33736,7 +33778,13 @@
               "method": "split_adjusted_price_return_excluding_distributions",
               "reason": "Kursentwicklung ohne Dividenden oder Ausschüttungen im längsten verfügbaren Zeitraum ohne erkannten Datenbruch; fehlende Jahre werden nicht ergänzt."
             },
-            "type": "price_return"
+            "type": "price_return",
+            "eur_covered_all": {
+              "value": 6.761803,
+              "start": "1999-01-04",
+              "end": "2026-12-24",
+              "annualized": true
+            }
           },
           "dividend_growth": {
             "version": 1,
@@ -37400,6 +37448,12 @@
               "excluded_through": null,
               "method": "Längster zusammenhängender Zeitraum ohne erkannte Datenbrüche; Gesamtrendite in Handelswährung aus splitbereinigten Schlusskursen und tatsächlichen Barausschüttungen mit Wiederanlage am Ex-Tag. Ab einem Jahr mit tatsächlichen Tagen / 365,2425 annualisiert. Keine rückwirkend ergänzte 5J-/10J- oder All-Time-Historie.",
               "reason": "Nutzt die vollständige verfügbare Kurshistorie; fehlende Jahre vor deren Beginn werden nicht ergänzt."
+            },
+            "eur_covered_all": {
+              "value": 28.539835,
+              "start": "1999-01-04",
+              "end": "2026-12-24",
+              "annualized": true
             }
           },
           "price_returns": {
@@ -37813,7 +37867,13 @@
               "method": "split_adjusted_price_return_excluding_distributions",
               "reason": "Kursentwicklung ohne Dividenden oder Ausschüttungen im längsten verfügbaren Zeitraum ohne erkannten Datenbruch; fehlende Jahre werden nicht ergänzt."
             },
-            "type": "price_return"
+            "type": "price_return",
+            "eur_covered_all": {
+              "value": 27.723626,
+              "start": "1999-01-04",
+              "end": "2026-12-24",
+              "annualized": true
+            }
           },
           "dividend_growth": {
             "version": 1,
@@ -39535,6 +39595,12 @@
               "excluded_through": null,
               "method": "Längster zusammenhängender Zeitraum ohne erkannte Datenbrüche; Gesamtrendite in Handelswährung aus splitbereinigten Schlusskursen und tatsächlichen Barausschüttungen mit Wiederanlage am Ex-Tag. Ab einem Jahr mit tatsächlichen Tagen / 365,2425 annualisiert. Keine rückwirkend ergänzte 5J-/10J- oder All-Time-Historie.",
               "reason": "Nutzt die vollständige verfügbare Kurshistorie; fehlende Jahre vor deren Beginn werden nicht ergänzt."
+            },
+            "eur_covered_all": {
+              "value": 6.614679,
+              "start": "1999-01-04",
+              "end": "2026-12-24",
+              "annualized": true
             }
           },
           "price_returns": {
@@ -39948,7 +40014,13 @@
               "method": "split_adjusted_price_return_excluding_distributions",
               "reason": "Kursentwicklung ohne Dividenden oder Ausschüttungen im längsten verfügbaren Zeitraum ohne erkannten Datenbruch; fehlende Jahre werden nicht ergänzt."
             },
-            "type": "price_return"
+            "type": "price_return",
+            "eur_covered_all": {
+              "value": 3.749983,
+              "start": "1999-01-04",
+              "end": "2026-12-24",
+              "annualized": true
+            }
           },
           "dividend_growth": {
             "version": 1,

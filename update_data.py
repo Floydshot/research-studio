@@ -8066,6 +8066,8 @@ def _completed_return_history(history: Any, info: dict[str, Any], now: datetime)
 # Outlook dividend and currency inputs. All cash histories use ex dates.
 DIVIDEND_GROWTH_VERSION = 1
 ECB_FX_SOURCE = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+ECB_DAILY_HISTORY_START = "1999-01-04"
+ECB_BUNDLED_CURRENCIES = {"USD", "JPY", "CHF", "SGD"}
 DIVIDEND_GROWTH_METHOD = (
     "Geometrisches jährliches Wachstum (CAGR) der rollierenden 12-Monats-Barausschüttung je Aktie: "
     "(Enddividende / Anfangsdividende)^(1 / Jahre) − 1. Der reguläre Zeitraum sind zehn Kalenderjahre "
@@ -8743,6 +8745,24 @@ def calculate_period_returns(history: Any, ticker: str, info: dict[str, Any] | N
         else:
             available["value"] = round(rate, 6)
     result["available_history"] = available
+    # Keep the native all-time return. Also retain the longest clean period
+    # within the supported ECB series when the first quote predates the euro.
+    fx_start = pd.Timestamp(ECB_DAILY_HISTORY_START)
+    if (result["currency"] in ECB_BUNDLED_CURRENCIES and
+            clean_date is not None and clean_date < fx_start < end):
+        first_fx_index = dates.searchsorted(fx_start)
+        start = dates[first_fx_index]
+        elapsed = (end - start).days
+        growth = finite_number(factors.iloc[first_fx_index + 1:].prod(skipna=False))
+        if elapsed > 0 and growth is not None and growth > 0:
+            try:
+                annualized = elapsed >= 365.2425
+                value = finite_number((growth ** (365.2425 / elapsed) - 1 if annualized else growth - 1) * 100)
+            except OverflowError:
+                value = None
+            if value is not None and value > -100:
+                result["eur_covered_all"] = dict(value=round(value, 6), start=start.date().isoformat(),
+                                                 end=result["as_of"], annualized=annualized)
     return result
 
 
