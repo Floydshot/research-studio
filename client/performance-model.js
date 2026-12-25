@@ -95,7 +95,7 @@
       while (offset < trades.length && trades[offset].date <= quote.date) {
         const trade = trades[offset++];
         if (!(trade.chartPrice > 0 && trade.amount > 0)) return null;
-        shares += trade.shares * (trade.price / trade.chartPrice);
+        shares += trade.historical ? trade.shares : trade.shares * (trade.price / trade.chartPrice);
         spent += trade.amount;
       }
       if (shares) rows.push({date:quote.date, value:shares * quote.close, spent,
@@ -418,6 +418,27 @@
     return Math.expm1(Math.log(closing.value/opening.value)/years);
   }
 
+  function holdingCost(lots, heldShares, price) {
+    if (!(Number.isFinite(heldShares) && heldShares>0)) return null;
+    let recordedShares=0, knownShares=0, invested=0;
+    for (const {shares,amount} of lots) {
+      if (!(Number.isFinite(shares) && shares>0)) return null;
+      recordedShares+=shares;
+      if (amount===null) continue;
+      if (!(Number.isFinite(amount) && amount>0)) return null;
+      knownShares+=shares;
+      invested+=amount;
+    }
+    // Recorded lots can represent a subset of a holding, but without a sale
+    // history they cannot identify remaining lots when more shares are recorded.
+    const tolerance=Math.max(1e-8,heldShares*Number.EPSILON*lots.length);
+    if (!(invested>0) || recordedShares-heldShares>tolerance) return null;
+    const value=Number.isFinite(price) && price>0 ? knownShares*price : null;
+    const gain=value===null ? null : value-invested;
+    return {invested,knownShares,complete:heldShares-knownShares<=tolerance,average:invested/knownShares,
+      value,gain,returnRate:gain===null ? null : gain/invested};
+  }
+
   function comparePerformanceRange(points, firstIndex, lastIndex, priceOnly=false) {
     const start = Math.min(firstIndex,lastIndex), end = Math.max(firstIndex,lastIndex);
     if (!Number.isInteger(start) || !Number.isInteger(end) || start<0 || end>=points.length) return null;
@@ -567,7 +588,7 @@
     return [...positions].sort((a,b)=>value(a)>value(b) ? -1 : value(a)<value(b) ? 1 : 0);
   }
 
-  const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,currentHoldingsHistory,combinedDailyWindow,refreshWindow,hasEURListing,performanceBounds,performanceWindow,extendChartToToday,comparePerformanceRange,priceCagr,
+  const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,currentHoldingsHistory,combinedDailyWindow,refreshWindow,hasEURListing,performanceBounds,performanceWindow,extendChartToToday,comparePerformanceRange,priceCagr,holdingCost,
     fearBars,purchaseSentimentBands,purchaseFearScore,purchaseVolumeByPeriod,purchaseCagr,benchmarkComparison,benchmarkIntradayQuote,benchmarkLine,benchmarkPortfolioLine,sortPositions};
   if(typeof module!=='undefined') module.exports=model;
   else window.TreehousePerformanceModel=Object.freeze(model);

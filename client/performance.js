@@ -1129,9 +1129,15 @@
     const fromTrades=item.trades.length>0 && Boolean(item.market || !pending);
     const storedShares=context.readOnly ? item.overviewStoredShares : context.currentShares(item.stock);
     const shares=storedShares ?? (fromTrades ? item.trades.reduce((sum,trade)=>sum+adjustedBuy(trade).shares,0) : null);
-    const liveEuro=context.quoteEUR(item.stock)?.value;
-    const positionValue=storedShares!==null ? storedShares*(liveEuro ?? item.quotes.at(-1)?.value ?? NaN)
+    const liveQuote=context.quoteEUR(item.stock);
+    const liveEuro=liveQuote?.value;
+    const latestQuote=item.quotes.at(-1);
+    const markPrice=liveEuro ?? latestQuote?.value;
+    const positionValue=storedShares!==null ? storedShares*(markPrice ?? NaN)
       : item.ledger ? latest?.value : Number.isFinite(shares) ? shares*(latest?.value ?? liveEuro ?? NaN) : null;
+    const cost=!context.readOnly && item.historical && !item.damaged && !purchaseSyncFailed && !pending
+      ? model.holdingCost(item.trades.map(trade=>({shares:adjustedBuy(trade).shares,amount:trade.amount})),storedShares,markPrice)
+      : null;
     const valueChange=useLedger ? point?.gain : Number.isFinite(shares) && Number.isFinite(point?.gain) ? shares*point.gain : null;
     const annualPeriod=['1y','3y','5y','max'].includes(cardRange) ? cardRange : '1y';
     const annualRows=useLedger ? [] : annualPeriod===cardRange ? rows : model.performanceWindow(aligned,annualPeriod,true,now);
@@ -1139,11 +1145,24 @@
       : model.priceCagr(annualRows[0],annualRows.at(-1));
     const changeStart=rows[0]?.date ?? fallback?.start;
     const changeEnd=point?.date ?? fallback?.end;
-    return {item,useLedger,growth,shares,fromTrades:storedShares===null && fromTrades,positionValue,valueChange,cagr,latest,
+    return {item,useLedger,growth,shares,fromTrades:storedShares===null && fromTrades,positionValue,valueChange,cagr,latest,cost,
+      markPrice,markDate:liveQuote?.date ?? latestQuote?.date,
       annualPeriod,annualStart:annualRows[0]?.date,annualEnd:annualRows.at(-1)?.date,changeStart,changeEnd};
   }
 
-  function positionCard(card,summary,{item,useLedger,growth,shares,fromTrades,positionValue,valueChange,cagr,latest,
+  function appendCardMetrics(group,metrics) {
+    for (const [label,value,sign,title] of metrics) {
+      const stat=el('span','metric-cell');
+      const caption=el('span','metric-label',label);
+      const number=el('span','metric-value',value);
+      if(sign) number.dataset.sign=sign;
+      stat.title=title;
+      stat.append(caption,number);
+      group.append(stat);
+    }
+  }
+
+  function positionCard(card,summary,{item,useLedger,growth,shares,fromTrades,positionValue,valueChange,cagr,latest,cost,markPrice,markDate,
     annualPeriod,annualStart,annualEnd,changeStart,changeEnd},heading) {
     const {ticker,name}=item.stock;
     card.className='stock-card performance-card position-card-layout';
@@ -1181,7 +1200,7 @@
     const priceDates=dates(changeStart,changeEnd);
     const archiveBasis=cardRange==='max' && item.market?.priceHistoryArchive ? ' · '+item.market.basis : '';
     const signed=value=>value<0 ? 'negative' : value>0 ? 'positive' : null;
-    for (const [label,value,sign,title] of [
+    appendCardMetrics(stats,[
       ['Total Value',money(positionValue),null,latest ? 'EUR price as of · '+dateText(latest.date) : 'Market value in EUR'],
       [useLedger?'Return':'Price Return',growth==null?'—':percent.format(growth),signed(growth),
         (useLedger?'Return on recorded purchases':'Change in share price in EUR')+priceDates+archiveBasis],
@@ -1189,14 +1208,26 @@
         (useLedger?'Gain on recorded purchases':'Price change in EUR at current share count')+priceDates],
       [useLedger?'CAGR':annualPeriod!==cardRange?'1Y Price CAGR':'Price CAGR',cagr==null?'—':percent.format(cagr),signed(cagr),
         useLedger?'Annualized money-weighted return (XIRR) from recorded purchases.':'Annualized price return in EUR'+dates(annualStart,annualEnd)]
-    ]) {
-      const stat=el('span','metric-cell');
-      const caption=el('span','metric-label',label);
-      const number=el('span','metric-value',value);
-      if(sign) number.dataset.sign=sign;
-      stat.title=title;
-      stat.append(caption,number);
-      stats.append(stat);
+    ]);
+    summary.append(stats);
+    if(cost) {
+      const basis=el('span','metrics performance-cost-stats');
+      const scope=cost.complete ? lotQuantity.format(shares) : lotQuantity.format(cost.knownShares)+' of '+lotQuantity.format(shares);
+      const mark=cost.value===null ? '' : ' · '+execution.format(markPrice)+' per share'+(markDate ? ' · '+dateText(markDate) : '');
+      appendCardMetrics(basis,[
+        ['Cost Basis',execution.format(cost.invested),null,'Sum of recorded acquisition costs for '+scope+' shares'],
+        ['Avg. Cost',execution.format(cost.average),null,costPerShare.format(cost.average)+' per share including recorded acquisition costs'],
+        ['Open P/L',cost.gain===null?'—':signedExecution.format(cost.gain),signed(cost.gain),'Market value of shares with known cost minus recorded cost'+mark],
+        ['Open Return',cost.returnRate===null?'—':percent.format(cost.returnRate),signed(cost.returnRate),'Price gain or loss on shares with known cost, relative to their cost'+mark]
+      ]);
+      const scopeNote=el('p','performance-cost-scope');
+      scopeNote.append(el('span',null,'Basis for '+scope+' shares'));
+      if(cost.value!==null) {
+        const quote=el('span',null,'Quote '+execution.format(markPrice));
+        if(markDate) quote.title=dateText(markDate);
+        scopeNote.append(quote);
+      }
+      summary.append(scopeNote,basis);
     }
     const recordedPurchases=item.trades.filter(trade=>trade.type!=='transfer');
     const perfect=recordedPurchases.filter(trade=>trade.key==='perfect').length;
@@ -1205,7 +1236,6 @@
       ? perfect+' of '+recordedPurchases.length+' recorded purchases rated Perfect'
       : 'No purchases recorded';
     strike.append('Strike Rate ',el('strong',null,recordedPurchases.length ? share.format(perfect/recordedPurchases.length) : '—'));
-    summary.append(stats);
     context.cardFooter(card,summary,item.stock,strike);
   }
 
@@ -1323,7 +1353,7 @@
     const listing=el('ul');
     for(const trade of rows) listing.append(el('li',null,
       [historical ? (trade.type==='transfer' ? 'Transfer' : 'Purchase') : null, dateText(trade.date),(historical ? lotQuantity : quantity).format(trade.shares)+' shares',
-        trade.amount===null ? 'Cost unavailable' : (historical ? costPerShare : execution).format(trade.price)+' per share · '+execution.format(trade.amount)].filter(Boolean).join(' · ')
+        trade.amount===null ? 'Cost unavailable' : execution.format(trade.amount)+' total · '+(historical ? costPerShare.format(purchases.unitCost(trade)) : execution.format(trade.price))+' per share'].filter(Boolean).join(' · ')
     ));
     root.replaceChildren(el('strong',null,summary),listing);
     $('performance-entry-save').textContent=historical ? 'Save history only' : 'Import Purchases';
@@ -1433,7 +1463,7 @@
   }
 
   function adjustedBuy(trade) {
-    if(trade.historical) return {price:trade.price,shares:trade.shares};
+    if(trade.historical) return {price:purchases.unitCost(trade),shares:trade.shares};
     const price=trade.chartPrice>0 ? trade.chartPrice : trade.price;
     return {price,shares:trade.shares*(trade.price/price)};
   }
@@ -1561,8 +1591,8 @@
       const transfer=trade.type==='transfer';
       for(const value of [trade.stockName,dateText(trade.date),transfer ? 'Transfer' : 'Purchase',
         (trade.historical ? lotQuantity : quantity).format(shares),
-        price===null ? '—' : (trade.historical ? costPerShare : execution).format(price),
-        trade.amount===null ? '—' : execution.format(trade.amount)]) {
+        trade.amount===null ? '—' : execution.format(trade.amount),
+        price===null ? '—' : (trade.historical ? costPerShare : execution).format(price)]) {
         row.append(el('td',null,value));
       }
       if(transfer) {

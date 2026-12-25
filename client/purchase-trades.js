@@ -114,6 +114,10 @@ function positive(value) {
   return Number.isFinite(value) && value>0;
 }
 
+function unitCost(trade) {
+  return positive(trade.amount) && positive(trade.shares) ? trade.amount/trade.shares : null;
+}
+
 const importDate=/\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}\.\d{1,2}\.\d{4})\b/g;
 const importNumber='[0-9]+(?:[.,][0-9]+)*';
 const importQuantity='(?:Stück(?:zahl)?|Stk|shares?|Aktien|Anteile|amount|quantity)\\b';
@@ -192,7 +196,8 @@ function parseImportRows(text) {
 }
 
 function splitAdjustedPurchasePrice(trade, market) {
-  if (trade.historical || !market.splits) return trade.price;
+  if (trade.historical) return unitCost(trade);
+  if (!market.splits) return trade.price;
   if (trade.date < market.from) return null;
   return market.splits.reduce((price,split)=>split.date>trade.date ? price/split.factor : price,trade.price);
 }
@@ -270,7 +275,7 @@ function addHoldingShares(settings,ticker,added,initial=0) {
   return shares;
 }
 
-const api={ratings,ratedKeys,parseMoney,parseDate,parseTrades,parseImportRows,normalizeMarket,loadRatingUpdates,mergeMarketRatings,assessTrade,purchasePerformance,
+const api={ratings,ratedKeys,parseMoney,parseDate,parseTrades,parseImportRows,unitCost,normalizeMarket,loadRatingUpdates,mergeMarketRatings,assessTrade,purchasePerformance,
   purchaseRanking,splitAdjustedPurchasePrice,reviewTrades,purchaseStorageKey,addHoldingShares};
 if(typeof module!=='undefined') module.exports=api;
 else window.TreehousePurchases=Object.freeze(api);

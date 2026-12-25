@@ -43,6 +43,27 @@ assert.equal(heldChange.at(-1).returnRate,105/410);
 assert.ok(Math.abs(model.priceCagr({date:'2021-12-23',value:100},{date:'2026-12-23',value:150})-Math.expm1(Math.log(1.5)*365.2425/1826))<1e-12);
 assert.equal(model.priceCagr(heldHistory[0],heldHistory[0]),null);
 assert.equal(model.priceCagr(null,heldHistory[1]),null);
+const basis=purchases.reviewTrades([
+  '58,8496;100;5884,96;2016-02-25;historical',
+  '66,52;150;9978,45;2021-08-27;historical',
+  '58,473;150;8770,95;2021-12-03;historical'
+].join('\n'),{rows:[]});
+assert.equal(basis[1].chartPrice.toFixed(3),'66.523','the total controls the effective price on an imported lot');
+const basisMarket=model.normalizeMarket({rows:[['2016-02-25',50],['2021-12-03',50]]});
+const basisPoint=model.ledger(basisMarket,basis).at(-1);
+assert.equal(basisPoint.value,20000,'the rounded source price cannot change broker-reported quantity');
+const cost=model.holdingCost(basis,400,50.25);
+assert.equal(cost.complete,true);
+assert.equal(cost.invested.toFixed(2),'24634.36');
+assert.equal(cost.average.toFixed(4),'61.5859');
+assert.equal(cost.gain.toFixed(2),'-4534.36');
+assert.equal(cost.returnRate.toFixed(4),'-0.1841');
+const partial=model.holdingCost([{shares:201,amount:null},{shares:200,amount:11491.89}],401,39.785);
+assert.equal(partial.complete,false);
+assert.equal(partial.knownShares,200);
+assert.equal(partial.gain.toFixed(2),'-3534.89');
+assert.equal(model.holdingCost(basis,350,50.25),null);
+assert.equal(model.holdingCost([{shares:350,amount:null}],350,50.25),null);
 const heldDay=model.performanceWindow(heldHistory,'1d',true);
 assert.deepEqual(heldDay.map(row=>new Date(row.xTime).toISOString().slice(0,10)),['2024-06-03','2024-08-02']);
 assert.deepEqual(model.currentHoldingsHistory([{shares:2,quotes:quoteRows},{shares:null,quotes:quoteRows}]),[]);
