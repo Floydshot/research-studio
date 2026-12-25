@@ -1140,11 +1140,11 @@
     const changeStart=rows[0]?.date ?? fallback?.start;
     const changeEnd=point?.date ?? fallback?.end;
     return {item,useLedger,growth,shares,fromTrades:storedShares===null && fromTrades,positionValue,valueChange,cagr,latest,
-      annualPeriod,annualStart:annualRows[0]?.date,annualEnd:annualRows.at(-1)?.date,changeStart,changeEnd};
+      annualStart:annualRows[0]?.date,annualEnd:annualRows.at(-1)?.date,changeStart,changeEnd};
   }
 
   function positionCard(card,summary,{item,useLedger,growth,shares,fromTrades,positionValue,valueChange,cagr,latest,
-    annualPeriod,annualStart,annualEnd,changeStart,changeEnd},heading) {
+    annualStart,annualEnd,changeStart,changeEnd},heading) {
     const {ticker,name}=item.stock;
     card.className='stock-card performance-card position-card-layout';
     card.dataset.ticker=ticker;
@@ -1183,11 +1183,11 @@
     const signed=value=>value<0 ? 'negative' : value>0 ? 'positive' : null;
     for (const [label,value,sign,title] of [
       ['Total Value',money(positionValue),null,latest ? 'EUR price as of · '+dateText(latest.date) : 'Market value in EUR'],
-      [useLedger?'Return':'Price Return',growth==null?'—':percent.format(growth),signed(growth),
+      ['Return',growth==null?'—':percent.format(growth),signed(growth),
         (useLedger?'Return on recorded purchases':'Change in share price in EUR')+priceDates+archiveBasis],
-      [useLedger?'Value Change':'Price Change',signedMoney(valueChange),signed(valueChange),
+      ['Value Change',signedMoney(valueChange),signed(valueChange),
         (useLedger?'Gain on recorded purchases':'Price change in EUR at current share count')+priceDates],
-      [useLedger?'CAGR':annualPeriod!==cardRange?'1Y Price CAGR':'Price CAGR',cagr==null?'—':percent.format(cagr),signed(cagr),
+      ['CAGR',cagr==null?'—':percent.format(cagr),signed(cagr),
         useLedger?'Annualized money-weighted return (XIRR) from recorded purchases.':'Annualized price return in EUR'+dates(annualStart,annualEnd)]
     ]) {
       const stat=el('span','metric-cell');
