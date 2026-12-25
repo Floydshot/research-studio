@@ -60,6 +60,18 @@ class ReturnsRejectionTests(unittest.TestCase):
         self.assertEqual(len(result["recent_closes"]), 6)
         self.assertEqual(m.valid_price_returns(result, "AMD", stamp), result)
 
+    def test_price_feed_retains_year_end_baseline_beyond_the_last_64_sessions(self):
+        sessions = pd.bdate_range("2025-12-01", "2026-07-31", tz="Europe/Berlin")
+        closes = pd.Series(100.0, index=sessions)
+        now = m.datetime.fromisoformat("2026-08-01T10:00:00+02:00")
+        rows = m._recent_price_closes(closes, {}, {"exchangeTimezoneName": "Europe/Berlin"}, now)
+        self.assertEqual(rows[0], ["2025-12-31", 100.0, "2025-12-31T16:30:00+00:00"])
+        self.assertEqual(rows[-1][0], "2026-07-31")
+        self.assertGreater(len(rows), 64)
+        early_year = closes.loc[:"2026-01-08"]
+        rows = m._recent_price_closes(early_year, {}, {}, now)
+        self.assertEqual(len(rows), len(early_year))
+
     def test_rejected_first_response_never_creates_observed_returns(self):
         stock = {"ticker": "CS.PA"}
         m.apply_period_returns(stock, {}, {"returns": {}}, self.stamp)

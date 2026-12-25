@@ -8928,7 +8928,7 @@ def calculate_reserve_history_payload(history: Any, ticker: str, info: dict[str,
 
 
 def _recent_price_closes(close: Any, bad_dates: dict, info: dict, now: datetime) -> list:
-    """Keep actual daily closes from the same history used for price returns."""
+    """Keep the YTD baseline and closes, with at least the usual 64 sessions."""
     zone_name = info.get("exchangeTimezoneName") or str(close.index.tz)
     closes = {"America/New_York": (16, 0), "US/Eastern": (16, 0),
               "America/Toronto": (16, 0), "Europe/Berlin": (17, 30),
@@ -8945,8 +8945,13 @@ def _recent_price_closes(close: Any, bad_dates: dict, info: dict, now: datetime)
         confirmed_end = datetime.fromtimestamp(end, zone) if end and zone else None
     except (OverflowError, OSError, ValueError):
         confirmed_end = None
+    years = close.index.year
+    before_current_year = int((years < years[-1]).sum())
+    # Include the last available close before the year began. Early in the
+    # year, retain more prior sessions for the rolling chart periods as well.
+    start = min(max(0, before_current_year - 1), max(0, len(close) - 64))
     recent = []
-    for index, value in close.tail(64).items():
+    for index, value in close.iloc[start:].items():
         day = index.date()
         if day in bad_dates:
             continue
