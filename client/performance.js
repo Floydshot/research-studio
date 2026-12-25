@@ -1731,7 +1731,6 @@
     const portfolioLedger=priceHistory ? holdingsHistory : model.combinedLedger(tracked.map(item=>item.ledger));
     const portfolioClose=portfolioLedger.at(-1);
     const ledger=current ? current.quotes : portfolioLedger;
-    $('performance-holdings-note').hidden=!priceHistory || !holdingsHistory.length;
     $('performance-migration-note').hidden=pending || !privateProject(context.project) || positions.some(item=>item.trades.length);
     const historical=(current ? [current] : positions).flatMap(item=>item.trades.map(trade=>({...trade,stockName:item.stock.name,ticker:item.stock.ticker})))
       .sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
