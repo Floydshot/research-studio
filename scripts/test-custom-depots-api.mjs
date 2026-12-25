@@ -227,7 +227,36 @@ try {
   eq(await (await call('floyd','purchases','GET',undefined,{Cookie:floydCookie})).json(),{histories:{}},'legacy Tech history remains separate');
   eq(Object.keys((await (await call('floyd','purchases?depot='+depotId(1),'GET',undefined,{Cookie:floydCookie})).json()).histories),['MSFT']);
   eq((await call('ts',purchasePath,'PUT',{buys:'50;10;500;2026-12-17',ratings:{},depotRevision:0},purchaseHeaders)).status,401);
-  response=await save('floyd',floydCookie,receipt.state.revision,original);
+  const firstBuy='50;10;500;2026-12-17';
+  const historicalBuy='30,1234;5;150,62;2020-05-04;historical';
+  const transfer=';7,5;;2003-12-31;transfer';
+  const detailedBuys=[firstBuy,historicalBuy,transfer].join('\n');
+  const historyHeaders={Cookie:floydCookie,'If-Match':'1'};
+  const historyImport={buys:detailedBuys,ratings:{},historyOnly:true};
+  eq((await call('floyd',purchasePath,'PUT',{...historyImport,depotRevision:receipt.state.revision},historyHeaders)).status,400,'the two import modes are exclusive');
+  eq((await call('floyd',purchasePath,'PUT',{buys:detailedBuys,ratings:{},depotRevision:receipt.state.revision},historyHeaders)).status,400,'historical lots cannot change current holdings');
+  eq((await call('floyd',purchasePath,'PUT',{...historyImport,buys:detailedBuys+'\n;11;;2003-12-31;transfer'},historyHeaders)).status,400,'historical lots cannot exceed current holdings');
+  eq((await call('floyd','purchases/AAPL?depot='+depotId(1),'PUT',{...historyImport,buys:transfer},purchaseHeaders)).status,400,'history import requires an existing position in the selected depot');
+  eq((await call('floyd',purchasePath,'PUT',{...historyImport,buys:[firstBuy,historicalBuy,'15;1;15;2022-01-03'].join('\n')},historyHeaders)).status,400,'ordinary purchases cannot be added through historical import');
+  const imported=await call('floyd',purchasePath,'PUT',historyImport,historyHeaders);
+  eq(imported.status,200,'history-only import saves a purchase and an unknown-basis transfer');
+  eq(await imported.json(),{revision:2,buys:detailedBuys,ratings:{}},'the import preserves original source values and returns no state update');
+  eq(await (await call('floyd','state','GET',undefined,{Cookie:floydCookie})).json(),receipt.state,'the import leaves the entire project state and revision unchanged');
+  eq((await call('floyd',purchasePath,'PUT',historyImport,historyHeaders)).status,409,'history imports honor history revisions');
+  const ratingHeaders={Cookie:floydCookie,'If-Match':'2'};
+  const firstBuyRating={key:'perfect',comment:'Existing purchase'};
+  const rated=await call('floyd',purchasePath,'PUT',{buys:detailedBuys,ratings:{'["2026-12-17",50,10,500]#1':firstBuyRating}},ratingHeaders);
+  eq(rated.status,200,'existing purchases remain rateable');
+  eq((await rated.json()).ratings,{'["2026-12-17",50,10,500]#1':firstBuyRating});
+  const nextPurchaseHeaders={Cookie:floydCookie,'If-Match':'3'};
+  eq((await call('floyd',purchasePath,'PUT',{buys:firstBuy,ratings:{}},nextPurchaseHeaders)).status,400,'rating saves cannot lose historical lots');
+  const nextPurchase=await call('floyd',purchasePath,'PUT',{
+    buys:detailedBuys+'\n60;1;60;2026-12-18',ratings:{'["2026-12-17",50,10,500]#1':firstBuyRating},depotRevision:receipt.state.revision
+  },nextPurchaseHeaders);
+  eq(nextPurchase.status,200,'regular purchases remain available after a historical import');
+  const nextReceipt=await nextPurchase.json();
+  eq(nextReceipt.state.settings.customDepots[0].settings.shares.MSFT,23.5,'an ordinary purchase adds only the new shares');
+  response=await save('floyd',floydCookie,nextReceipt.state.revision,original);
   state=await response.json();
   eq((await call('ts', 'state', 'GET', undefined, { Cookie: floydCookie })).status, 401, 'Floyd session cannot read TS');
   eq((await save('ts', floydCookie, tsInitial.revision, original)).status, 401, 'Floyd session cannot write TS');

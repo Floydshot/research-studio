@@ -645,32 +645,56 @@ async function handleProjectPurchases(request, db, project, ticker, depot) {
   if (!/^\d+$/.test(header) || !Number.isSafeInteger(revision)) throw new ApiError(428, 'Please reload your purchase history.');
   const history = await readJson(request, MAX_SETTINGS_BODY_BYTES);
   if (!plainObject(history) || typeof history.buys !== 'string' || !plainObject(history.ratings)) inputError();
+  const historyOnly = history.historyOnly === true;
+  const changesHolding = history.depotRevision !== undefined;
+  if ((history.historyOnly !== undefined && !historyOnly) || (historyOnly && changesHolding)) inputError();
   let trades;
   try { trades = purchaseTools.reviewTrades(history.buys, { rows: [] }); }
   catch (_) { inputError(); }
   if (trades.length > 10000) inputError();
-  const tradeIds = new Set(trades.map(trade=>trade.storageId));
+  const tradeIds = new Set(trades.filter(trade=>trade.type!=='transfer').map(trade=>trade.storageId));
   const ratings = Object.fromEntries(Object.entries(history.ratings).filter(([id, rating])=>
     tradeIds.has(id) && plainObject(rating) && purchaseTools.ratedKeys.includes(rating.key) &&
     typeof rating.comment === 'string' && rating.comment.length <= 1000
   ).map(([id,{ key, comment }])=>[id,{ key, comment }]));
-  const payload = JSON.stringify({ buys:history.buys, ratings });
   const key=prefix+ticker;
-  if (history.depotRevision !== undefined) {
-    if (!Number.isSafeInteger(history.depotRevision) || history.depotRevision<0) inputError();
+  const previous=await db.prepare('SELECT revision,history FROM project_purchases WHERE project=? AND ticker=?').bind(project,key).first();
+  if((previous?.revision ?? 0)!==revision) throw new ApiError(409,'The purchase history has changed.');
+  const previousHistory=previous ? JSON.parse(previous.history) : {buys:'',ratings:{}};
+  const saved=previousHistory.buys.trim();
+  const payload=JSON.stringify({buys:history.buys,ratings:historyOnly ? previousHistory.ratings : ratings});
+
+  if (historyOnly || changesHolding) {
+    if (changesHolding && (!Number.isSafeInteger(history.depotRevision) || history.depotRevision<0)) inputError();
     const state=await db.prepare('SELECT revision,settings FROM project_states WHERE project=?').bind(project).first();
-    if(state?.revision!==history.depotRevision) throw new ApiError(409,'This depot has changed. Please reload it.');
-    const previous=await db.prepare('SELECT revision,history FROM project_purchases WHERE project=? AND ticker=?').bind(project,key).first();
-    if((previous?.revision ?? 0)!==revision) throw new ApiError(409,'The purchase history has changed.');
-    const saved=(previous ? JSON.parse(previous.history).buys : '').trim();
+    if(!state || (changesHolding && state.revision!==history.depotRevision)) throw new ApiError(409,'This depot has changed. Please reload it.');
     if(saved && !history.buys.startsWith(saved+'\n')) inputError();
-    const additions=purchaseTools.parseTrades(history.buys.slice(saved ? saved.length+1 : 0));
-    if(!additions.length) inputError();
+    let additions;
+    try { additions=purchaseTools.parseTrades(history.buys.slice(saved ? saved.length+1 : 0)); }
+    catch (_) { inputError(); }
+    if(!additions.length || additions.some(trade=>Boolean(trade.historical)!==historyOnly)) inputError();
     const settings=JSON.parse(state.settings);
     const scenario=depot==='tech'||depot==='value'
       ? settings.depotMeta?.[depot]?.deleted ? null : settings[depot]
       : settings.customDepots?.find(item=>item.id===depot)?.settings;
     if(!scenario) throw new ApiError(404,'Depot not found.');
+    const purchase=revision===0
+      ? db.prepare('INSERT OR IGNORE INTO project_purchases(project,ticker,revision,history) SELECT ?,?,1,? FROM project_states WHERE project=? AND revision=?')
+        .bind(project,key,payload,project,state.revision)
+      : db.prepare('UPDATE project_purchases SET history=?,revision=revision+1 WHERE project=? AND ticker=? AND revision=? AND EXISTS(SELECT 1 FROM project_states WHERE project=? AND revision=?)')
+        .bind(payload,project,key,revision,project,state.revision);
+    if (historyOnly) {
+      const currentShares=scenario.shares?.[ticker];
+      if(!(currentShares>0) || scenario.removed?.[ticker]) throw new ApiError(400,'Enter current shares for this position before importing its history.');
+      // Only imported lots are guaranteed to use the current share basis.
+      const recordedShares=trades.reduce((sum,trade)=>sum+(trade.historical ? trade.shares : 0),0);
+      if(recordedShares-currentShares>Math.max(1e-8,currentShares*Number.EPSILON*trades.length)) {
+        throw new ApiError(400,'The share count in the history exceeds the current position.');
+      }
+      const written=await purchase.run();
+      if(!written.meta.changes) throw new ApiError(409,'This depot or purchase history has changed. Please reload it.');
+      return json({revision:revision+1,...JSON.parse(payload)});
+    }
     try {
       const initial=purchaseTools.parseTrades(saved).reduce((sum,trade)=>sum+trade.shares,0);
       purchaseTools.addHoldingShares(scenario,ticker,additions.reduce((sum,trade)=>sum+trade.shares,0),initial);
@@ -678,16 +702,15 @@ async function handleProjectPurchases(request, db, project, ticker, depot) {
     } catch { inputError(); }
     // Both statements run in the same D1 transaction. The state CAS guards
     // the purchase write, and the state changes only after that write succeeds.
-    const purchase=revision===0
-      ? db.prepare('INSERT OR IGNORE INTO project_purchases(project,ticker,revision,history) SELECT ?,?,1,? FROM project_states WHERE project=? AND revision=?')
-        .bind(project,key,payload,project,state.revision)
-      : db.prepare('UPDATE project_purchases SET history=?,revision=revision+1 WHERE project=? AND ticker=? AND revision=? AND EXISTS(SELECT 1 FROM project_states WHERE project=? AND revision=?)')
-        .bind(payload,project,key,revision,project,state.revision);
     const [written,holding]=await db.batch([purchase,db.prepare('UPDATE project_states SET settings=?,revision=revision+1,updated_at=? WHERE project=? AND revision=? AND changes()=1')
       .bind(JSON.stringify(settings),Date.now(),project,state.revision)]);
     if(!written.meta.changes || !holding.meta.changes) throw new ApiError(409,'This depot has changed. Please reload it.');
     return json({ revision:revision+1,...JSON.parse(payload),state:{project,settings,revision:state.revision+1} });
   }
+  // Rating updates and legacy imports may retain historical rows. Changing
+  // those rows is available only through the holding-checked import above.
+  const historicalIds=rows=>rows.filter(trade=>trade.historical).map(trade=>trade.storageId).sort();
+  if(JSON.stringify(historicalIds(trades))!==JSON.stringify(historicalIds(purchaseTools.reviewTrades(saved,{rows:[]})))) inputError();
   const result = revision === 0
     ? await db.prepare('INSERT OR IGNORE INTO project_purchases(project,ticker,revision,history) VALUES(?,?,1,?)').bind(project,key,payload).run()
     : await db.prepare('UPDATE project_purchases SET history=?,revision=revision+1 WHERE project=? AND ticker=? AND revision=?').bind(payload,project,key,revision).run();

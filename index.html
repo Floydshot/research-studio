@@ -957,10 +957,10 @@
             <details id="performance-activity" class="performance-block">
               <summary class="performance-disclosure"><span class="dashboard-section-title">Purchase history</span><span id="performance-purchase-count"></span><svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg></summary>
               <button id="performance-add-purchase" type="button" hidden>Add shares</button>
-              <p id="performance-purchase-empty" class="performance-note">This browser has no purchases saved for the selected positions yet.</p>
+              <p id="performance-purchase-empty" class="performance-note">No purchases or transfers saved for the selected positions yet.</p>
               <div id="performance-purchase-table" class="performance-activity-scroll" hidden>
                 <table>
-                  <thead><tr><th scope="col">Position</th><th scope="col">Date</th><th scope="col">Shares</th><th scope="col">Purchase price</th><th scope="col">Amount</th><th scope="col">Rating</th></tr></thead>
+                  <thead><tr><th scope="col">Position</th><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Shares</th><th scope="col">Cost per share</th><th scope="col">Total cost</th><th scope="col">Rating</th></tr></thead>
                   <tbody id="performance-purchases"></tbody>
                 </table>
               </div>
@@ -976,6 +976,7 @@
                   <button type="button" class="metric-btn" id="performance-entry-one" aria-pressed="true">Single purchase</button>
                   <button type="button" class="metric-btn" id="performance-entry-many" aria-pressed="false">Multiple purchases</button>
                   <button type="button" class="metric-btn" id="performance-entry-holding-mode" aria-pressed="false">Holdings</button>
+                  <button type="button" class="metric-btn" id="performance-entry-history" aria-pressed="false" hidden>Import history</button>
                 </div>
                 <div id="performance-entry-single" class="purchase-entry-fields">
                   <div class="inline-date-field">
@@ -986,6 +987,7 @@
                   <label>Price per share (€) <input id="performance-entry-price" type="number" step="any" inputmode="decimal"></label>
                 </div>
                 <div id="performance-entry-bulk" hidden>
+                  <p id="performance-entry-history-help" class="performance-note" hidden>Records acquisition dates and costs for shares already held. Share count stays the same. Add a Type column for transfers. Leave both costs blank when unknown.</p>
                   <label>Text or table <textarea id="performance-entry-text" rows="5" spellcheck="false" maxlength="160000" placeholder="2026-01-12: 10 shares at €123.45"></textarea></label>
                 </div>
                 <div id="performance-entry-holding" hidden>

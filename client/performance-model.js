@@ -4,6 +4,7 @@
   const dayMs = 86400000;
   const stamp = date => Date.parse(date + 'T00:00:00Z');
   const iso = time => new Date(time).toISOString().slice(0, 10);
+  const isTransfer = trade => trade?.type==='transfer';
   const berlinDay = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'});
   const periods = [['1d','1D'],['1w','1W'],['1m','1M'],['3m','3M'],['6m','6M'],['ytd','YTD'],['1y','1Y'],['3y','3Y'],['5y','5Y'],['max','MAX']];
 
@@ -85,14 +86,16 @@
   }
 
   function ledger(market,trades) {
-    if (!market || !trades.length || trades[0].date < market.rows[0].date) return null;
+    // A transfer's reported basis date and cost do not establish when the
+    // shares entered this depot or the value of that contribution.
+    if (!market?.rows.length || !trades.length || trades.some(isTransfer) || trades[0].date < market.rows[0].date) return null;
     let offset = 0, shares = 0, spent = 0;
     const rows = [];
     for (const quote of market.rows) {
       while (offset < trades.length && trades[offset].date <= quote.date) {
         const trade = trades[offset++];
-        if (!(trade.chartPrice > 0)) return null;
-        shares += trade.shares * trade.price / trade.chartPrice;
+        if (!(trade.chartPrice > 0 && trade.amount > 0)) return null;
+        shares += trade.shares * (trade.price / trade.chartPrice);
         spent += trade.amount;
       }
       if (shares) rows.push({date:quote.date, value:shares * quote.close, spent,
@@ -344,7 +347,7 @@
     const groups = new Map();
     const days = new Map();
     for (const trade of trades) {
-      if (!Number.isFinite(trade?.amount) || trade.amount<=0) continue;
+      if (isTransfer(trade) || !Number.isFinite(trade?.amount) || trade.amount<=0) continue;
       const time = stamp(trade.date);
       if (!Number.isFinite(time) || time<first || time>last || iso(time)!==trade.date) continue;
       const date = new Date(time);
@@ -425,7 +428,7 @@
   // Solve the future value of dated purchases for the log of the annual factor.
   // With purchase-only cash flows the equation is monotone and has at most one root.
   function purchaseCagr(trades,closing) {
-    if(!closing || !Number.isFinite(closing.value) || closing.value<=0) return null;
+    if(!closing || !Number.isFinite(closing.value) || closing.value<=0 || trades.some(isTransfer)) return null;
     const end=stamp(closing.date);
     const cash=trades.filter(trade=>trade.date<=closing.date).map(trade=>({
       amount:trade.amount, years:(end-stamp(trade.date))/(365*dayMs)
@@ -455,7 +458,7 @@
   // Both portfolios receive the same dated EUR cash flows. On a non-trading
   // day the ETF order executes at the next recorded Xetra close.
   function benchmarkLedger(trades,quotes,through,mark) {
-    if (!trades.length || !quotes?.length || trades[0].date<quotes[0][0]) return [];
+    if (!trades.length || !quotes?.length || trades.some(isTransfer) || trades[0].date<quotes[0][0]) return [];
     let offset=0, units=0, spent=0;
     const rows=[];
     for (const [date,close] of quotes) {

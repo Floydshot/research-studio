@@ -78,22 +78,40 @@ function mergeMarketRatings(market, updates) {
 }
 
 function parseTrades(source) {
-  const tokens = source.trim().split(/[;\t\n\\]+/).map(token=>token.trim()).filter(Boolean);
+  const typedRow = /^([^;]*);([^;]*);([^;]*);([^;]*);(historical|transfer)$/;
+  const tokens = source.trim().split(/\r?\n/).flatMap(line=>{
+    const row=typedRow.exec(line.trim());
+    return row ? [row.slice(1).map(field=>field.trim())] : line.split(/[;\t\\]+/).map(field=>field.trim()).filter(Boolean);
+  });
   if (!tokens.length) return [];
   const headers = ['price','amount','value','date'];
-  if (tokens.slice(0,4).every((token,index)=>token.toLowerCase()===headers[index])
+  if (tokens.slice(0,4).every((token,index)=>typeof token==='string' && token.toLowerCase()===headers[index])
       || /^preis$/i.test(tokens[0]) && /datum/i.test(tokens[3])) tokens.splice(0,4);
-  if (tokens.length%4) throw new Error('Every purchase needs a price, share count, total amount, and date.');
   const trades = [];
-  for (let i=0;i<tokens.length;i+=4) {
-    const [price,shares,amount] = tokens.slice(i,i+3).map(parseMoney);
-    const date = parseDate(tokens[i+3]);
-    if (date === null || ![price,shares,amount].every(value=>Number.isFinite(value)&&value>0)) {
-      throw new Error('Check the price, share count, total amount, and date in purchase '+(i/4+1)+'.');
+  for (let i=0;i<tokens.length;) {
+    const typed=Array.isArray(tokens[i]);
+    const row=typed ? tokens[i] : tokens.slice(i,i+4);
+    if(row.length<4 || row.some(field=>typeof field!=='string')) {
+      throw new Error('Every purchase needs a price, share count, total amount, and date.');
     }
-    trades.push({id:i/4+1,date,price,shares,amount});
+    i+=typed ? 1 : 4;
+    const [priceText,sharesText,amountText,dateText,type]=row;
+    const transfer=type==='transfer';
+    const missingBasis=transfer && !priceText && !amountText;
+    const price=missingBasis ? null : parseMoney(priceText);
+    const amount=missingBasis ? null : parseMoney(amountText);
+    const shares=parseMoney(sharesText), date=parseDate(dateText);
+    const id=trades.length+1;
+    if(!date || !positive(shares) || (!missingBasis && (!positive(price) || !positive(amount)))) {
+      throw new Error('Check the price, share count, total amount, and date in purchase '+id+'.');
+    }
+    trades.push({id,date,price,shares,amount,...(typed ? {historical:true} : {}),...(transfer ? {type} : {})});
   }
   return trades.sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);
+}
+
+function positive(value) {
+  return Number.isFinite(value) && value>0;
 }
 
 const importDate=/\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}\.\d{1,2}\.\d{4})\b/g;
@@ -118,7 +136,8 @@ function parseImportRows(text) {
     const shares=names.findIndex(name=>['stück','stückzahl','aktien','anteile','shares','amount','quantity','anzahl'].includes(name));
     const price=names.findIndex(name=>['preis','kurs','kaufpreis','kaufpreisjeaktie','stückpreis','price','pricepershare'].includes(name));
     const amount=names.findIndex(name=>['betrag','kaufbetrag','gesamt','summe','wert','value','total','totalvalue'].includes(name));
-    return date>=0 && shares>=0 && price>=0 ? {date,shares,price,amount} : null;
+    const type=names.findIndex(name=>['type','typ','transactiontype','bewegungsart','depottext'].includes(name));
+    return date>=0 && shares>=0 && price>=0 ? {date,shares,price,amount,type} : null;
   };
   for (const [index, raw] of lines.entries()) {
     const line=raw.trim();
@@ -132,11 +151,20 @@ function parseImportRows(text) {
     const dates=[...line.matchAll(importDate)];
     if(dates.length!==1) throw fail();
     const date=parseDate(dates[0][0]);
-    let shares,price,amount;
+    let shares,price,amount,transfer=false;
     if(columns) {
+      const type=(cells[columns.type] ?? '').toLowerCase();
+      transfer=['transfer','einlieferung'].includes(type);
+      if(type && !transfer && !['purchase','buy','kauf'].includes(type)) throw new Error('Row '+(index+1)+': Enter Purchase or Transfer as the type.');
       shares=euroValue(cells[columns.shares]);
-      price=euroValue(cells[columns.price]);
-      if(columns.amount>=0 && cells[columns.amount]) amount=euroValue(cells[columns.amount]);
+      const priceCell=cells[columns.price] ?? '', amountCell=cells[columns.amount] ?? '';
+      if(transfer && /^[—–-]?$/.test(priceCell) && /^[—–-]?$/.test(amountCell)) {
+        if(!date || !positive(shares)) throw fail();
+        rows.push({date,shares,price:null,amount:null,type:'transfer'});
+        continue;
+      }
+      price=euroValue(priceCell);
+      if(amountCell) amount=euroValue(amountCell);
     } else if(cells.length>=3) {
       const dateIndex=cells.findIndex(cell=>cell===dates[0][0]);
       const fields=dateIndex===0 ? [cells[1],cells[2],cells[3]] : dateIndex===3 ? [cells[1],cells[0],cells[2]] : [];
@@ -156,20 +184,21 @@ function parseImportRows(text) {
         if(bare) [shares,price]=bare.slice(1).map(euroValue);
       }
     }
-    if(!date || ![shares,price,amount??price*shares].every(value=>Number.isFinite(value)&&value>0)) throw fail();
-    rows.push({date,shares,price,amount:amount??price*shares});
+    if(!date || ![shares,price,amount??price*shares].every(positive)) throw fail();
+    rows.push({date,shares,price,amount:amount??price*shares,...(transfer ? {type:'transfer'} : {})});
   }
   if(!rows.length) throw new Error('Enter at least one purchase.');
   return rows;
 }
 
 function splitAdjustedPurchasePrice(trade, market) {
-  if (!market.splits) return trade.price;
+  if (trade.historical || !market.splits) return trade.price;
   if (trade.date < market.from) return null;
   return market.splits.reduce((price,split)=>split.date>trade.date ? price/split.factor : price,trade.price);
 }
 
 function assessTrade(trade, byDate, chartPrice=trade.price, day=byDate.get(trade.date)) {
+  if (trade.type==='transfer') return {...trade,chartPrice,day,pe:null,gap:null,key:'missing'};
   const purchasePE = day?.eps > 0 && day.fx > 0 ? chartPrice*day.fx/day.eps : NaN;
   const pe = Number.isFinite(purchasePE) && purchasePE > 0 ? purchasePE : null;
   const fair = day?.fair;
@@ -191,6 +220,7 @@ function purchaseRanking(trades) {
   const groups=Object.fromEntries(Object.keys(ratings).map(key=>[key,{count:0,volume:0}]));
   let total=0;
   for (const trade of trades) {
+    if(trade.type==='transfer') continue;
     groups[trade.key].count++;
     groups[trade.key].volume+=trade.amount;
     total+=trade.amount;
@@ -215,12 +245,14 @@ function reviewTrades(text, market, overrides={}, sentiment) {
       }
       observation=withPurchaseSentiment(observation,observation?.date ?? trade.date,sentiment);
       const result=assessTrade(trade,byDate,splitAdjustedPurchasePrice(trade,market),observation);
-      const identity=JSON.stringify([trade.date,trade.price,trade.shares,trade.amount]);
+      const fields=[trade.date,trade.price,trade.shares,trade.amount];
+      if(trade.type==='transfer') fields.push(trade.type);
+      const identity=JSON.stringify(fields);
       const occurrence=(occurrences.get(identity)||0)+1;
       occurrences.set(identity,occurrence);
       const storageId=identity+'#'+occurrence;
       const override=overrides[storageId];
-      const manual=ratedKeys.includes(override?.key) && typeof override.comment==='string' ? override : null;
+      const manual=trade.type!=='transfer' && ratedKeys.includes(override?.key) && typeof override.comment==='string' ? override : null;
       return {...result,storageId,automaticKey:result.key,manual,key:manual?.key??result.key};
     });
 }

@@ -6,11 +6,13 @@
   const amount = new Intl.NumberFormat('en-GB',{style:'currency',currency:'EUR',maximumFractionDigits:0});
   const signedAmount = new Intl.NumberFormat('en-GB',{style:'currency',currency:'EUR',maximumFractionDigits:0,signDisplay:'exceptZero'});
   const execution = new Intl.NumberFormat('en-GB',{style:'currency',currency:'EUR'});
+  const costPerShare = new Intl.NumberFormat('en-GB',{style:'currency',currency:'EUR',maximumFractionDigits:8});
   const signedExecution = new Intl.NumberFormat('en-GB',{style:'currency',currency:'EUR',signDisplay:'exceptZero'});
   const percent = new Intl.NumberFormat('en-GB',{style:'percent',maximumFractionDigits:2,signDisplay:'exceptZero'});
   const growthPercent = new Intl.NumberFormat('en-GB',{style:'percent',maximumFractionDigits:2});
   const share = new Intl.NumberFormat('en-GB',{style:'percent',maximumFractionDigits:1});
   const quantity = new Intl.NumberFormat('en-GB',{maximumFractionDigits:1});
+  const lotQuantity = new Intl.NumberFormat('en-GB',{maximumFractionDigits:8});
   const decimal = new Intl.NumberFormat('en-GB',{maximumFractionDigits:1});
   const axisAmount = new Intl.NumberFormat('en-GB',{notation:'compact',maximumFractionDigits:2});
   const multiple=value=>Number.isFinite(value) ? decimal.format(value)+'×' : '—';
@@ -219,6 +221,10 @@
         method:'PUT', headers:{'Content-Type':'application/json','If-Match':String(history.revision)}, body:JSON.stringify(workspace ? {...next,depotRevision:workspace.revision} : next)
       });
       if(response.ok) return response.json();
+      if(next.historyOnly && response.status===400) {
+        const {error}=await response.json();
+        if(error) throw new Error(error);
+      }
       if(response.status!==409 || workspace) break;
       history=(await fetchHistories(project,depot))[ticker] ?? emptyHistory();
     }
@@ -227,7 +233,12 @@
 
   const purchaseDecimal=new Intl.NumberFormat('de-DE',{useGrouping:false,maximumSignificantDigits:21});
   function appendPurchases(saved, additions) {
-    const rows=additions.map(({price,shares,amount,date})=>[purchaseDecimal.format(price),purchaseDecimal.format(shares),purchaseDecimal.format(amount),date].join(';'));
+    const decimalOrBlank=value=>value===null ? '' : purchaseDecimal.format(value);
+    const rows=additions.map(({price,shares,amount,date,type,historical})=>{
+      const fields=[decimalOrBlank(price),purchaseDecimal.format(shares),decimalOrBlank(amount),date];
+      if(historical) fields.push(type==='transfer' ? 'transfer' : 'historical');
+      return fields.join(';');
+    });
     return [saved.trim(),...rows].filter(Boolean).join('\n');
   }
 
@@ -283,16 +294,19 @@
     catch { return {trades:[],damaged:true}; }
   }
 
-  function summarizePosition(stock,market,{trades,damaged}) {
-    const ledger=model.ledger(market,trades);
+  function summarizePosition(stock,market,{trades,damaged},storedShares) {
+    const historical=trades.some(trade=>trade.historical);
+    const covered=trades.reduce((sum,trade)=>sum+adjustedBuy(trade).shares,0);
+    const fullHistory=!historical || Number.isFinite(storedShares) && Math.abs(covered-storedShares)<1e-8;
+    const ledger=fullHistory ? model.ledger(market,trades) : null;
     const quotes=market?.rows.map(({date,close,observedAt,retrievedAt})=>({date,value:close,spent:0,observedAt,retrievedAt})) || [];
-    return {stock,market,trades,ledger,quotes,damaged,cagr:model.purchaseCagr(trades,ledger?.at(-1))};
+    return {stock,market,trades,ledger,quotes,damaged,historical,cagr:model.purchaseCagr(trades,ledger?.at(-1))};
   }
 
   function buildPosition(stock,market,project,depot) {
     const history=privateProject(project) && purchaseHistories
       ? purchaseHistories[stock.ticker] ?? emptyHistory() : localHistory(project,stock.ticker,depot);
-    return summarizePosition(stock,market,reviewHistory(history,market));
+    return summarizePosition(stock,market,reviewHistory(history,market),context.currentShares(stock));
   }
 
   function buildOverviewPosition(stock,market,next,sources,byDepot) {
@@ -309,7 +323,8 @@
       shares+=storedShares ?? source.trades.reduce((sum,trade)=>sum+adjustedBuy(trade).shares,0);
     }
     trades.sort((a,b)=>a.date.localeCompare(b.date));
-    return {...summarizePosition(stock,market,{trades,damaged}),overviewStoredShares:hasStoredShares ? shares : null};
+    const storedShares=hasStoredShares ? shares : null;
+    return {...summarizePosition(stock,market,{trades,damaged},storedShares),overviewStoredShares:storedShares};
   }
 
   const model = window.TreehousePerformanceModel;
@@ -1159,12 +1174,13 @@
       stat.append(caption,number);
       stats.append(stat);
     }
-    const perfect=item.trades.filter(trade=>trade.key==='perfect').length;
+    const recordedPurchases=item.trades.filter(trade=>trade.type!=='transfer');
+    const perfect=recordedPurchases.filter(trade=>trade.key==='perfect').length;
     const strike=el('span','performance-strike-rate');
-    strike.title=item.trades.length
-      ? perfect+' of '+item.trades.length+' recorded purchases rated Perfect'
+    strike.title=recordedPurchases.length
+      ? perfect+' of '+recordedPurchases.length+' recorded purchases rated Perfect'
       : 'No purchases recorded';
-    strike.append('Strike Rate ',el('strong',null,item.trades.length ? share.format(perfect/item.trades.length) : '—'));
+    strike.append('Strike Rate ',el('strong',null,recordedPurchases.length ? share.format(perfect/recordedPurchases.length) : '—'));
     summary.append(stats);
     context.cardFooter(card,summary,item.stock,strike);
   }
@@ -1180,6 +1196,7 @@
     $('performance-holding-allocation').value=holding.allocation ?? '';
     $('performance-holding-allocation').parentElement.hidden=!holding.showAllocation;
     $('performance-holding-included').checked=holding.included;
+    $('performance-entry-history').hidden=!privateProject(context.project) || !(context.currentShares(item.stock)>0);
     setEntryMode(trigger.classList.contains('position-card-add')?'holding':'single');
     $('performance-entry-dialog').showModal();
   }
@@ -1199,11 +1216,16 @@
   function setEntryMode(mode) {
     if(!entry||entry.saving)return;
     entry.mode=mode;
-    for(const [key,button] of [['single','one'],['bulk','many'],['holding','holding-mode']]){
-      $('performance-entry-'+key).hidden=mode!==key;
+    for(const [key,button] of [['single','one'],['bulk','many'],['holding','holding-mode'],['history','history']]){
       $('performance-entry-'+button).setAttribute('aria-pressed',String(mode===key));
     }
-    $('performance-entry-split').parentElement.hidden=mode==='holding'||!entry.item.market?.splits?.length;
+    const historical=mode==='history';
+    $('performance-entry-single').hidden=mode!=='single';
+    $('performance-entry-bulk').hidden=mode!=='bulk' && !historical;
+    $('performance-entry-holding').hidden=mode!=='holding';
+    $('performance-entry-history-help').hidden=!historical;
+    $('performance-entry-text').placeholder=historical ? 'date;shares;price;value;type' : '2026-01-12: 10 shares at €123.45';
+    $('performance-entry-split').parentElement.hidden=historical || mode==='holding' || !entry.item.market?.splits?.length;
     for (const field of $('performance-entry-form').querySelectorAll('[data-form-hint]')) window.ResearchStudioAppearance.setFieldError(field);
     clearEntryPreview();
   }
@@ -1215,7 +1237,7 @@
     $('performance-entry-error').hidden=true;
     const save=$('performance-entry-save');
     save.disabled=false;
-    save.textContent=entry.mode==='bulk' ? 'Preview' : 'Save';
+    save.textContent=['history','bulk'].includes(entry.mode) ? 'Preview' : 'Save';
   }
 
   function asExecution(trade) {
@@ -1226,7 +1248,7 @@
   }
 
   function excludeImported(trades,saved) {
-    const key=trade=>[trade.date,Math.round(trade.shares*1e8),Math.round(trade.amount*100)].join(':');
+    const key=trade=>[trade.date,Math.round(trade.shares*1e8),trade.amount===null ? '' : Math.round(trade.amount*100),trade.type ?? 'purchase'].join(':');
     const seen=new Map();
     for(const trade of purchases.parseTrades(saved)) seen.set(key(trade),(seen.get(key(trade))??0)+1);
     return trades.filter(trade=>{
@@ -1238,11 +1260,12 @@
 
   function readEntryRows() {
     const {setFieldError}=window.ResearchStudioAppearance;
-    if(entry.mode==='bulk') {
+    if(entry.mode==='bulk' || entry.mode==='history') {
       const field=$('performance-entry-text');
       try {
         const rows=purchases.parseImportRows(field.value);
         if(rows.length>1500) throw new Error('You can import up to 1,500 purchases at a time.');
+        if(entry.mode==='bulk' && rows.some(trade=>trade.type==='transfer')) throw new Error('Use Import history to record transfers.');
         setFieldError(field);
         return rows;
       } catch(error) {
@@ -1268,15 +1291,18 @@
 
   function previewEntry(rows,matched,saved) {
     entry.draft={saved};
+    const historical=entry.mode==='history';
     const root=$('performance-entry-preview');
     const skipped=rows.length-matched.length;
-    const summary=matched.length+(matched.length===1 ? ' new purchase' : ' new purchases')+(skipped ? ' · '+skipped+' already recorded' : '');
+    const label=historical ? ['history entry','history entries'] : ['purchase','purchases'];
+    const summary=matched.length+' new '+label[matched.length===1 ? 0 : 1]+(skipped ? ' · '+skipped+' already recorded' : '');
     const listing=el('ul');
     for(const trade of rows) listing.append(el('li',null,
-      [dateText(trade.date),quantity.format(trade.shares)+' shares',execution.format(trade.price)+' per share',execution.format(trade.amount)].join(' · ')
+      [historical ? (trade.type==='transfer' ? 'Transfer' : 'Purchase') : null, dateText(trade.date),(historical ? lotQuantity : quantity).format(trade.shares)+' shares',
+        trade.amount===null ? 'Cost unavailable' : (historical ? costPerShare : execution).format(trade.price)+' per share · '+execution.format(trade.amount)].filter(Boolean).join(' · ')
     ));
     root.replaceChildren(el('strong',null,summary),listing);
-    $('performance-entry-save').textContent='Import Purchases';
+    $('performance-entry-save').textContent=historical ? 'Save history only' : 'Import Purchases';
     $('performance-entry-save').disabled=!matched.length;
   }
 
@@ -1301,6 +1327,7 @@
     $('performance-entry-many').addEventListener('click',()=>{
       setEntryMode('bulk');
     });
+    $('performance-entry-history').addEventListener('click',()=>setEntryMode('history'));
     $('performance-entry-holding-mode').addEventListener('click',()=>setEntryMode('holding'));
     form.addEventListener('input',clearEntryPreview);
     dialog.addEventListener('close',()=>{
@@ -1336,28 +1363,31 @@
         if(!rows) return;
         if(privateProject(project) && (pending || purchaseSyncFailed || !purchaseHistories)) throw new Error('Wait for purchase history to load.');
         const saved=(privateProject(project) ? purchaseHistories[ticker] : localHistory(project,ticker,depot))?.buys ?? '';
-        const incoming=rows.map(asExecution);
-        const additions=editing.mode==='bulk' ? excludeImported(incoming,saved) : incoming;
-        if(editing.mode==='bulk' && (!editing.draft || editing.draft.saved!==saved)) {
+        const historical=editing.mode==='history';
+        const importing=historical || editing.mode==='bulk';
+        const incoming=historical ? rows.map(trade=>({...trade,historical:true})) : rows.map(asExecution);
+        const additions=importing ? excludeImported(incoming,saved) : incoming;
+        if(importing && (!editing.draft || editing.draft.saved!==saved)) {
           previewEntry(rows,additions,saved);
           return;
         }
         if(!additions.length) return;
         editing.saving=true;
         save.disabled=true;
-        const workspace=privateProject(project) ? await window.ProjectWorkspaces.purchaseState(project) : null;
+        if(historical) await window.ProjectWorkspaces.flush();
+        const workspace=privateProject(project) && !historical ? await window.ProjectWorkspaces.purchaseState(project) : null;
         const updated=await saveHistory(project,depot,ticker,current=>{
-          const toAdd=editing.mode==='bulk' ? excludeImported(incoming,current.buys) : additions;
+          const toAdd=importing ? excludeImported(incoming,current.buys) : additions;
           if(!toAdd.length) return null;
           const buys=appendPurchases(current.buys,toAdd);
           purchases.parseTrades(buys);
-          return {...current,buys};
+          return {...current,buys,...(historical ? {historyOnly:true} : {})};
         },workspace);
         if(context?.project!==project || context?.depot!==depot) return;
         if(workspace && updated.state) {
           if(!workspace.accept(updated.state)) throw new Error('The depot has changed. Please reload.');
           context.applyPurchase(ticker,updated.state.settings);
-        } else if(!workspace) {
+        } else if(!historical && !workspace) {
           context.applyPurchase(ticker,null,additions.reduce((sum,trade)=>sum+trade.shares,0),
             purchases.parseTrades(saved).reduce((sum,trade)=>sum+trade.shares,0));
         }
@@ -1379,6 +1409,7 @@
   }
 
   function adjustedBuy(trade) {
+    if(trade.historical) return {price:trade.price,shares:trade.shares};
     const price=trade.chartPrice>0 ? trade.chartPrice : trade.price;
     return {price,shares:trade.shares*(trade.price/price)};
   }
@@ -1503,8 +1534,17 @@
     $('performance-purchases').replaceChildren(...history.map(trade=>{
       const row=el('tr');
       const {price,shares}=adjustedBuy(trade);
-      for(const value of [trade.stockName,dateText(trade.date),quantity.format(shares),execution.format(price),execution.format(trade.amount)]) {
+      const transfer=trade.type==='transfer';
+      for(const value of [trade.stockName,dateText(trade.date),transfer ? 'Transfer' : 'Purchase',
+        (trade.historical ? lotQuantity : quantity).format(shares),
+        price===null ? '—' : (trade.historical ? costPerShare : execution).format(price),
+        trade.amount===null ? '—' : execution.format(trade.amount)]) {
         row.append(el('td',null,value));
+      }
+      if(transfer) {
+        row.children[1].title='Acquisition date recorded by the broker';
+        row.append(el('td',null,'—'));
+        return row;
       }
       const cell=el('td');
       const rating=button(purchases.ratings[trade.key].label,'performance-rating '+trade.key);
@@ -1564,6 +1604,7 @@
       const comparison=model.benchmarkComparison(current.ledger,current.trades,benchmarkSeries[key]?.rows);
       if (!comparison) {
         summary.append(el('small',null,pending ? 'Loading data …'
+          : current.trades.some(trade=>trade.type==='transfer') ? 'Comparison needs dated purchase cash flows.'
           : !current.trades.length ? 'No purchases yet.' : 'No overlapping price history for these purchases.'));
         return card;
       }
@@ -1627,12 +1668,14 @@
     }
     const current=positions.find(item=>item.stock.ticker===selected);
     const tracked=positions.filter(item=>item.ledger);
-    const portfolioLedger=model.combinedLedger(tracked.map(item=>item.ledger));
+    const incompleteDepot=positions.some(item=>item.historical && !item.ledger);
+    const portfolioLedger=incompleteDepot ? [] : model.combinedLedger(tracked.map(item=>item.ledger));
     const portfolioClose=portfolioLedger.at(-1);
     const ledger=current ? current.quotes : portfolioLedger;
     $('performance-migration-note').hidden=pending || !privateProject(context.project) || positions.some(item=>item.trades.length);
     const historical=(current ? [current] : positions).flatMap(item=>item.trades.map(trade=>({...trade,stockName:item.stock.name,ticker:item.stock.ticker})))
       .sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+    const recordedPurchases=historical.filter(trade=>trade.type!=='transfer');
     $('performance-add-purchase').hidden=!current || context.readOnly===true;
     const metrics=$('performance-graph-metric');
     metrics.hidden=false;
@@ -1645,10 +1688,10 @@
     options($('performance-card-sort'),[['positionValue','Size'],['growth','Return'],['cagr','CAGR']],cardSort,
       'Sort positions',value=>{cardSort=value;paint();});
     const now=Date.now();
-    const chartPositions=current ? [current] : tracked;
+    const chartPositions=current ? [current] : incompleteDepot ? [] : tracked;
     const refreshed=range==='1d' ? model.refreshWindow(context.refreshes,chartPositions,context.fxRate,now,Boolean(current)) : [];
     const comparableEUR=range==='1d' && model.hasEURListing(chartPositions,now);
-    const chartRows=refreshed.length ? refreshed : comparableEUR ? [] : range==='1d' && !current
+    const chartRows=refreshed.length ? refreshed : comparableEUR || !current && incompleteDepot ? [] : range==='1d' && !current
       ? model.combinedDailyWindow(tracked.map(item=>item.ledger),now) : model.performanceWindow(ledger,range,Boolean(current),now);
     const closing=chartRows.at(-1);
     const matchingRefreshes=refreshed.length ? context.refreshes.filter(snapshot=>chartRows.some(row=>row.date===snapshot.date)) : [];
@@ -1659,7 +1702,10 @@
     for(const row of stockWindow) selectedWindow.set(row.date,row);
     selectedReadout=stockWindow.at(-1) ?? (current && closing ? {...closing,perShare:true} : null);
     const portfolioTrades=current ? [] : tracked.flatMap(item=>item.trades).sort((a,b)=>a.date.localeCompare(b.date));
-    draw(chartRows,historical,current,portfolioClose,now,portfolioTrades);
+    draw(chartRows,recordedPurchases,current,portfolioClose,now,portfolioTrades);
+    if(!current && incompleteDepot && !pending) {
+      $('performance-chart-empty').textContent='The depot chart needs complete purchase dates, costs and price history.';
+    }
     const grid=$('performance-cards');
     if(rebuildCards){
       const cards=positions.map(item=>positionMetrics(item,portfolioClose?.date,now));
@@ -1670,7 +1716,7 @@
       card.querySelector('.performance-position-trigger').setAttribute('aria-pressed',String(active));
     }
     renderPurchases(historical);
-    renderRatings(historical);
+    renderRatings(recordedPurchases);
     renderBenchmarks(current);
   }
 
