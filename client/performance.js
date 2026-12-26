@@ -208,9 +208,8 @@
   }
 
   async function purchaseRequest(project,depot,ticker='',options={}) {
-    return fetch('/api/projects/'+project+'/purchases'+(ticker?'/'+encodeURIComponent(ticker):'')+'?depot='+encodeURIComponent(depot),{
-      cache:'no-store', mode:'same-origin', credentials:'same-origin', redirect:'error', ...options
-    });
+    const route='purchases'+(ticker?'/'+encodeURIComponent(ticker):'')+'?depot='+encodeURIComponent(depot);
+    return window.ProjectWorkspaces.authenticatedRequest(project, route, options);
   }
 
   async function fetchHistories(project,depot) {

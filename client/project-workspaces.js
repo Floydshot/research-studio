@@ -112,6 +112,15 @@
     if (id === 'open') location.replace('./?login=1');
     else showLogin(id, message || 'Please sign in again.');
   }
+  async function authenticatedRequest(id, route, options) {
+    if (!isPrivate(id) || id !== project || !unlocked) throw workspaceError('unauthorized');
+    const token = epoch;
+    const response = await request(id, route, options);
+    if (response.status === 401 && isCurrent(token, id) && unlocked) {
+      await lockWorkspace(sessionEnded);
+    }
+    return response;
+  }
   async function activatePrivate(id, token, signal, deadline = sessionDeadline) {
     const response = await request(id, 'state', { signal });
     if (!isCurrent(token, id)) return false;
@@ -354,7 +363,7 @@
     await select(PROJECTS.has(config.initialProject) ? config.initialProject : 'open');
     return api;
   }
-  const api = Object.freeze({ init, save, flush, purchaseState, select, logout,
+  const api = Object.freeze({ init, save, flush, purchaseState, authenticatedRequest, select, logout,
     get id() { return project; }, get private() { return isPrivate(); },
     get unlocked() { return unlocked; }, get status() { return phase; }
   });
