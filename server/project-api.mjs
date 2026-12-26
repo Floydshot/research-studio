@@ -633,6 +633,49 @@ async function stateResponse(env, project) {
   return json({ project, revision: row.revision, settings: JSON.parse(row.settings) }, 200, { ETag: '"' + row.revision + '"' });
 }
 
+const purchaseDecimal = new Intl.NumberFormat('de-DE', { useGrouping: false, maximumSignificantDigits: 21 });
+
+function convertTransferPurchases(previous, trades, replacements) {
+  const transfers = trades.filter(trade => trade.type === 'transfer').sort((a, b) => a.id - b.id);
+  const transfersById = new Map(transfers.map(trade => [trade.id, trade]));
+  const conversions = new Map();
+  for (const replacement of replacements) {
+    if (!plainObject(replacement)) inputError();
+    const {id, date, amount} = replacement;
+    const original = transfersById.get(id);
+    if (!original || conversions.has(id) || typeof date !== 'string' || purchaseTools.parseDate(date) !== date ||
+        date > new Date().toISOString().slice(0, 10) || !Number.isFinite(amount) || amount <= 0 ||
+        original.amount !== null && amount !== original.amount) inputError();
+    conversions.set(id, {date, amount});
+  }
+  let nextTransfer = 0;
+  const buys = previous.buys.replace(/^[^\r\n]*;transfer[^\S\r\n]*$/gm, line => {
+    const original = transfers[nextTransfer++];
+    if (!original) inputError();
+    const replacement = conversions.get(original.id);
+    if (!replacement) return line;
+    const [originalPrice, shares, originalAmount] = line.trim().split(';');
+    const cost = original.amount === null ? purchaseDecimal.format(replacement.amount) : originalAmount;
+    const price = original.price === null ? purchaseDecimal.format(replacement.amount / original.shares) : originalPrice;
+    return [price, shares, cost, replacement.date, 'historical'].join(';');
+  });
+  if (nextTransfer !== transfers.length) inputError();
+  let updated;
+  try { updated = purchaseTools.reviewTrades(buys, { rows: [] }); }
+  catch (_) { inputError(); }
+  const byId = new Map(updated.map(trade => [trade.id, trade]));
+  const purchaseIds = new Map(trades.map(trade => [trade.storageId, byId.get(trade.id).storageId]));
+  const ratings = Object.fromEntries(Object.entries(previous.ratings).map(([id, value]) => [purchaseIds.get(id) ?? id, value]));
+  const transferOrigins = (previous.transferOrigins ?? []).map(origin => ({
+    ...origin, purchaseId: purchaseIds.get(origin.purchaseId) ?? origin.purchaseId
+  }));
+  for (const id of conversions.keys()) {
+    const {date, shares, price, amount} = transfersById.get(id);
+    transferOrigins.push({purchaseId: byId.get(id).storageId, date, shares, price, amount});
+  }
+  return {buys, ratings, transferOrigins};
+}
+
 async function handleProjectPurchases(request, db, project, ticker, depot) {
   const prefix=depot==='tech' ? '' : depot+':';
   if (request.method === 'GET') {
@@ -647,7 +690,10 @@ async function handleProjectPurchases(request, db, project, ticker, depot) {
   if (!plainObject(history) || typeof history.buys !== 'string' || !plainObject(history.ratings)) inputError();
   const historyOnly = history.historyOnly === true;
   const changesHolding = history.depotRevision !== undefined;
+  const convertsTransfers = history.transferPurchases !== undefined;
   if ((history.historyOnly !== undefined && !historyOnly) || (historyOnly && changesHolding)) inputError();
+  if (convertsTransfers && (historyOnly || changesHolding || !Array.isArray(history.transferPurchases) ||
+      !history.transferPurchases.length || history.transferPurchases.length > 10000)) inputError();
   let trades;
   try { trades = purchaseTools.reviewTrades(history.buys, { rows: [] }); }
   catch (_) { inputError(); }
@@ -662,27 +708,46 @@ async function handleProjectPurchases(request, db, project, ticker, depot) {
   if((previous?.revision ?? 0)!==revision) throw new ApiError(409,'The purchase history has changed.');
   const previousHistory=previous ? JSON.parse(previous.history) : {buys:'',ratings:{}};
   const saved=previousHistory.buys.trim();
-  const payload=JSON.stringify({buys:history.buys,ratings:historyOnly ? previousHistory.ratings : ratings});
+  let storedHistory={buys:history.buys,ratings:historyOnly ? previousHistory.ratings : ratings,
+    ...(previousHistory.transferOrigins ? {transferOrigins:previousHistory.transferOrigins} : {})};
 
-  if (historyOnly || changesHolding) {
+  if (historyOnly || changesHolding || convertsTransfers) {
     if (changesHolding && (!Number.isSafeInteger(history.depotRevision) || history.depotRevision<0)) inputError();
     const state=await db.prepare('SELECT revision,settings FROM project_states WHERE project=?').bind(project).first();
     if(!state || (changesHolding && state.revision!==history.depotRevision)) throw new ApiError(409,'This depot has changed. Please reload it.');
-    if(saved && !history.buys.startsWith(saved+'\n')) inputError();
-    let additions;
-    try { additions=purchaseTools.parseTrades(history.buys.slice(saved ? saved.length+1 : 0)); }
-    catch (_) { inputError(); }
-    if(!additions.length || additions.some(trade=>Boolean(trade.historical)!==historyOnly)) inputError();
     const settings=JSON.parse(state.settings);
     const scenario=depot==='tech'||depot==='value'
       ? settings.depotMeta?.[depot]?.deleted ? null : settings[depot]
       : settings.customDepots?.find(item=>item.id===depot)?.settings;
     if(!scenario) throw new ApiError(404,'Depot not found.');
+    let additions;
+    if (convertsTransfers) {
+      if (!previous || history.buys !== previousHistory.buys) throw new ApiError(409,'The purchase history has changed.');
+      const currentShares=scenario.shares?.[ticker];
+      const recordedShares=trades.reduce((sum,trade)=>sum+trade.shares,0);
+      if (!(currentShares>0) || scenario.removed?.[ticker] || scenario.allocationMode!=='shares' ||
+          trades.some(trade=>!trade.historical) ||
+          Math.abs(recordedShares-currentShares)>Math.max(1e-8,currentShares*Number.EPSILON*trades.length)) {
+        throw new ApiError(400,'Enter current shares matching this position’s entire imported history before converting transfers.');
+      }
+      storedHistory = convertTransferPurchases(previousHistory, trades, history.transferPurchases);
+    } else {
+      if(saved && !history.buys.startsWith(saved+'\n')) inputError();
+      try { additions=purchaseTools.parseTrades(history.buys.slice(saved ? saved.length+1 : 0)); }
+      catch (_) { inputError(); }
+      if(!additions.length || additions.some(trade=>Boolean(trade.historical)!==historyOnly)) inputError();
+    }
+    const payload=JSON.stringify(storedHistory);
     const purchase=revision===0
       ? db.prepare('INSERT OR IGNORE INTO project_purchases(project,ticker,revision,history) SELECT ?,?,1,? FROM project_states WHERE project=? AND revision=?')
         .bind(project,key,payload,project,state.revision)
       : db.prepare('UPDATE project_purchases SET history=?,revision=revision+1 WHERE project=? AND ticker=? AND revision=? AND EXISTS(SELECT 1 FROM project_states WHERE project=? AND revision=?)')
         .bind(payload,project,key,revision,project,state.revision);
+    if (convertsTransfers) {
+      const written=await purchase.run();
+      if(!written.meta.changes) throw new ApiError(409,'This depot or purchase history has changed. Please reload it.');
+      return json({revision:revision+1,...storedHistory});
+    }
     if (historyOnly) {
       const currentShares=scenario.shares?.[ticker];
       if(!(currentShares>0) || scenario.removed?.[ticker]) throw new ApiError(400,'Enter current shares for this position before importing its history.');
@@ -707,10 +772,10 @@ async function handleProjectPurchases(request, db, project, ticker, depot) {
     if(!written.meta.changes || !holding.meta.changes) throw new ApiError(409,'This depot has changed. Please reload it.');
     return json({ revision:revision+1,...JSON.parse(payload),state:{project,settings,revision:state.revision+1} });
   }
-  // Rating updates and legacy imports may retain historical rows. Changing
-  // those rows is available only through the holding-checked import above.
+  // Rating updates and legacy imports must retain the existing historical rows.
   const historicalIds=rows=>rows.filter(trade=>trade.historical).map(trade=>trade.storageId).sort();
   if(JSON.stringify(historicalIds(trades))!==JSON.stringify(historicalIds(purchaseTools.reviewTrades(saved,{rows:[]})))) inputError();
+  const payload=JSON.stringify(storedHistory);
   const result = revision === 0
     ? await db.prepare('INSERT OR IGNORE INTO project_purchases(project,ticker,revision,history) VALUES(?,?,1,?)').bind(project,key,payload).run()
     : await db.prepare('UPDATE project_purchases SET history=?,revision=revision+1 WHERE project=? AND ticker=? AND revision=?').bind(payload,project,key,revision).run();

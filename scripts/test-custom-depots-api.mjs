@@ -256,6 +256,53 @@ try {
   eq(nextPurchase.status,200,'regular purchases remain available after a historical import');
   const nextReceipt=await nextPurchase.json();
   eq(nextReceipt.state.settings.customDepots[0].settings.shares.MSFT,23.5,'an ordinary purchase adds only the new shares');
+
+  const transferPath='purchases/AAPL?depot=tech';
+  const putTransferHistory=(revision,body)=>call('floyd',transferPath,'PUT',body,{Cookie:floydCookie,'If-Match':String(revision)});
+  const genuine='40,00;2;80,00;2020-05-04;historical';
+  const unpriced=';2;;2003-12-31;transfer';
+  const priced='10,00;3;30,00;2016-02-24;transfer';
+  const partial=[genuine,unpriced].join('\n');
+  const raw=[genuine,unpriced,priced].join('\n');
+  eq((await putTransferHistory(0,{buys:partial,ratings:{},historyOnly:true})).status,200);
+  const firstReplacement={id:2,date:'2022-01-03',amount:150};
+  eq((await putTransferHistory(1,{buys:partial,ratings:{},transferPurchases:[firstReplacement]})).status,400,
+    'transfer conversions require the imported share count to match the actual holding');
+  eq((await putTransferHistory(1,{buys:raw,ratings:{},historyOnly:true})).status,200);
+  const purchaseRating={'["2020-05-04",40,2,80]#1':{key:'good',comment:'Historical purchase'}};
+  eq((await putTransferHistory(2,{buys:raw,ratings:purchaseRating})).status,200);
+  const secondReplacement={id:3,date:'2021-08-11',amount:30};
+  const conversion={buys:raw,ratings:{},transferPurchases:[firstReplacement,secondReplacement]};
+  for (const invalid of [
+    { ...conversion, transferPurchases:[{...firstReplacement,id:1}] },
+    { ...conversion, transferPurchases:[firstReplacement,firstReplacement] },
+    { ...conversion, transferPurchases:[{...secondReplacement,amount:31}] },
+    { ...conversion, transferPurchases:[{...firstReplacement,date:'2022-02-30'}] },
+    { ...conversion, transferPurchases:[{...firstReplacement,amount:0}] },
+    { ...conversion, historyOnly:true },
+    { ...conversion, depotRevision:nextReceipt.state.revision }
+  ]) eq((await putTransferHistory(3,invalid)).status,400,'the conversion cannot mutate other lots, basis or holdings');
+  eq((await putTransferHistory(3,{...conversion,buys:raw+'\n'})).status,409,'conversion rejects a changed history snapshot');
+  eq((await putTransferHistory(2,conversion)).status,409,'conversion honors the purchase revision');
+  const converted=await putTransferHistory(3,conversion);
+  eq(converted.status,200);
+  const convertedHistory=await converted.json();
+  eq(convertedHistory,{
+    revision:4,
+    buys:[genuine,'75;2;150;2022-01-03;historical','10,00;3;30,00;2021-08-11;historical'].join('\n'),
+    ratings:purchaseRating,
+    transferOrigins:[
+      {purchaseId:'["2022-01-03",75,2,150]#1',date:'2003-12-31',shares:2,price:null,amount:null},
+      {purchaseId:'["2021-08-11",10,3,30]#1',date:'2016-02-24',shares:3,price:10,amount:30}
+    ]
+  },'the transfer rows alone become purchases and their original data remains recoverable');
+  eq(await (await call('floyd','state','GET',undefined,{Cookie:floydCookie})).json(),nextReceipt.state,
+    'conversion changes neither the share count nor the project state revision');
+  eq((await putTransferHistory(4,{...conversion,buys:convertedHistory.buys})).status,400,'converted lots cannot be converted twice');
+  const rerating=await putTransferHistory(4,{buys:convertedHistory.buys,ratings:{}});
+  eq(rerating.status,200);
+  eq((await rerating.json()).transferOrigins,convertedHistory.transferOrigins,'later rating changes retain original transfer details');
+
   response=await save('floyd',floydCookie,nextReceipt.state.revision,original);
   state=await response.json();
   eq((await call('ts', 'state', 'GET', undefined, { Cookie: floydCookie })).status, 401, 'Floyd session cannot read TS');

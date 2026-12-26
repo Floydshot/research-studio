@@ -234,11 +234,11 @@
         method:'PUT', headers:{'Content-Type':'application/json','If-Match':String(history.revision)}, body:JSON.stringify(workspace ? {...next,depotRevision:workspace.revision} : next)
       });
       if(response.ok) return response.json();
-      if(next.historyOnly && response.status===400) {
+      if((next.historyOnly || next.transferPurchases) && response.status===400) {
         const {error}=await response.json();
         if(error) throw new Error(error);
       }
-      if(response.status!==409 || workspace) break;
+      if(response.status!==409 || workspace || next.transferPurchases) break;
       history=(await fetchHistories(project,depot))[ticker] ?? emptyHistory();
     }
     throw new Error('Could not save purchase history. Please try again.');
@@ -303,7 +303,11 @@
   }
 
   function reviewHistory(history,market) {
-    try { return {trades:history.buys.trim() ? purchases.reviewTrades(history.buys,market || {rows:[]},history.ratings,chartRatingUpdates?.sentiment) : [],damaged:false}; }
+    try {
+      const trades=history.buys.trim() ? purchases.reviewTrades(history.buys,market || {rows:[]},history.ratings,chartRatingUpdates?.sentiment) : [];
+      const origins=new Map((history.transferOrigins ?? []).map(origin=>[origin.purchaseId,origin]));
+      return {trades:trades.map(trade=>origins.has(trade.storageId) ? {...trade,transferOrigin:origins.get(trade.storageId)} : trade),damaged:false};
+    }
     catch { return {trades:[],damaged:true}; }
   }
 
@@ -1239,6 +1243,8 @@
     $('performance-holding-allocation').parentElement.hidden=!holding.showAllocation;
     $('performance-holding-included').checked=holding.included;
     $('performance-entry-history').hidden=!privateProject(context.project) || !(context.currentShares(item.stock)>0);
+    $('performance-entry-convert').hidden=$('performance-entry-history').hidden || pending || purchaseSyncFailed ||
+      !item.trades.some(trade=>trade.type==='transfer');
     setEntryMode(trigger.classList.contains('position-card-add')?'holding':'single');
     $('performance-entry-dialog').showModal();
   }
@@ -1258,16 +1264,27 @@
   function setEntryMode(mode) {
     if(!entry||entry.saving)return;
     entry.mode=mode;
-    for(const [key,button] of [['single','one'],['bulk','many'],['holding','holding-mode'],['history','history']]){
+    for(const [key,button] of [['single','one'],['bulk','many'],['holding','holding-mode'],['history','history'],['convert','convert']]){
       $('performance-entry-'+button).setAttribute('aria-pressed',String(mode===key));
     }
-    const historical=mode==='history';
+    const historical=mode==='history', converting=mode==='convert';
     $('performance-entry-single').hidden=mode!=='single';
-    $('performance-entry-bulk').hidden=mode!=='bulk' && !historical;
+    $('performance-entry-bulk').hidden=mode!=='bulk' && !historical && !converting;
     $('performance-entry-holding').hidden=mode!=='holding';
     $('performance-entry-history-help').hidden=!historical;
-    $('performance-entry-text').placeholder=historical ? 'date;shares;price;value;type' : '2026-01-12: 10 shares at €123.45';
-    $('performance-entry-split').parentElement.hidden=historical || mode==='holding' || !entry.item.market?.splits?.length;
+    $('performance-entry-convert-help').hidden=!converting;
+    $('performance-entry-text').placeholder=historical ? 'date;shares;price;value;type'
+      : converting ? 'date;shares;price;value' : '2026-01-12: 10 shares at €123.45';
+    if(converting) {
+      const from=entry.item.market?.from;
+      const transfers=entry.item.trades.filter(trade=>trade.type==='transfer').map(trade=>[
+        from && trade.date<from ? from : trade.date,purchaseDecimal.format(trade.shares),
+        trade.amount===null ? '' : purchaseDecimal.format(trade.amount/trade.shares),
+        trade.amount===null ? '' : purchaseDecimal.format(trade.amount)
+      ].join(';'));
+      $('performance-entry-text').value=['date;shares;price;value',...transfers].join('\n');
+    }
+    $('performance-entry-split').parentElement.hidden=historical || converting || mode==='holding' || !entry.item.market?.splits?.length;
     for (const field of $('performance-entry-form').querySelectorAll('[data-form-hint]')) window.ResearchStudioAppearance.setFieldError(field);
     clearEntryPreview();
   }
@@ -1279,7 +1296,7 @@
     $('performance-entry-error').hidden=true;
     const save=$('performance-entry-save');
     save.disabled=false;
-    save.textContent=['history','bulk'].includes(entry.mode) ? 'Preview' : 'Save';
+    save.textContent=['history','bulk','convert'].includes(entry.mode) ? 'Preview' : 'Save';
   }
 
   function asExecution(trade) {
@@ -1302,12 +1319,13 @@
 
   function readEntryRows() {
     const {setFieldError}=window.ResearchStudioAppearance;
-    if(entry.mode==='bulk' || entry.mode==='history') {
+    if(entry.mode==='bulk' || entry.mode==='history' || entry.mode==='convert') {
       const field=$('performance-entry-text');
       try {
         const rows=purchases.parseImportRows(field.value);
         if(rows.length>1500) throw new Error('You can import up to 1,500 purchases at a time.');
-        if(entry.mode==='bulk' && rows.some(trade=>trade.type==='transfer')) throw new Error('Use Import history to record transfers.');
+        if(entry.mode!=='history' && rows.some(trade=>trade.type==='transfer')) throw new Error(entry.mode==='bulk'
+          ? 'Use Import history to record transfers.' : 'Enter purchases in this mode.');
         setFieldError(field);
         return rows;
       } catch(error) {
@@ -1333,18 +1351,19 @@
 
   function previewEntry(rows,matched,saved) {
     entry.draft={saved};
-    const historical=entry.mode==='history';
+    const converting=entry.mode==='convert', historical=entry.mode==='history' || converting;
     const root=$('performance-entry-preview');
     const skipped=rows.length-matched.length;
     const label=historical ? ['history entry','history entries'] : ['purchase','purchases'];
-    const summary=matched.length+' new '+label[matched.length===1 ? 0 : 1]+(skipped ? ' · '+skipped+' already recorded' : '');
+    const summary=converting ? matched.length+(matched.length===1 ? ' modeled purchase' : ' modeled purchases')
+      : matched.length+' new '+label[matched.length===1 ? 0 : 1]+(skipped ? ' · '+skipped+' already recorded' : '');
     const listing=el('ul');
     for(const trade of rows) listing.append(el('li',null,
       [historical ? (trade.type==='transfer' ? 'Transfer' : 'Purchase') : null, dateText(trade.date),(historical ? lotQuantity : quantity).format(trade.shares)+' shares',
         trade.amount===null ? 'Cost unavailable' : execution.format(trade.amount)+' total · '+(historical ? costPerShare.format(purchases.unitCost(trade)) : execution.format(trade.price))+' per share'].filter(Boolean).join(' · ')
     ));
     root.replaceChildren(el('strong',null,summary),listing);
-    $('performance-entry-save').textContent=historical ? 'Save history only' : 'Import Purchases';
+    $('performance-entry-save').textContent=converting ? 'Save modeled purchases' : historical ? 'Save history only' : 'Import Purchases';
     $('performance-entry-save').disabled=!matched.length;
   }
 
@@ -1370,6 +1389,7 @@
       setEntryMode('bulk');
     });
     $('performance-entry-history').addEventListener('click',()=>setEntryMode('history'));
+    $('performance-entry-convert').addEventListener('click',()=>setEntryMode('convert'));
     $('performance-entry-holding-mode').addEventListener('click',()=>setEntryMode('holding'));
     form.addEventListener('input',clearEntryPreview);
     dialog.addEventListener('close',()=>{
@@ -1405,20 +1425,42 @@
         if(!rows) return;
         if(privateProject(project) && (pending || purchaseSyncFailed || !purchaseHistories)) throw new Error('Wait for purchase history to load.');
         const saved=(privateProject(project) ? purchaseHistories[ticker] : localHistory(project,ticker,depot))?.buys ?? '';
+        const converting=editing.mode==='convert';
+        let transferPurchases;
+        if(converting) {
+          const transfers=purchases.parseTrades(saved).filter(trade=>trade.type==='transfer');
+          if(!transfers.length || transfers.length!==rows.length || transfers.some((trade,index)=>trade.shares!==rows[index].shares)) {
+            throw new Error('Enter one purchase in the same order and with the same share count as each transfer.');
+          }
+          if(transfers.some((trade,index)=>trade.amount!==null && Math.round(trade.amount*100)!==Math.round(rows[index].amount*100))) {
+            throw new Error('Keep each documented transfer cost.');
+          }
+          const firstQuote=editing.item.market?.from;
+          if(!firstQuote || rows.some(row=>row.date<firstQuote)) throw new Error('Use dates within the available EUR price history.');
+          transferPurchases=transfers.map((trade,index)=>({id:trade.id,date:rows[index].date,amount:rows[index].amount}));
+          if(!editing.draft || editing.draft.saved!==saved) {
+            previewEntry(rows,rows,saved);
+            return;
+          }
+        }
         const historical=editing.mode==='history';
         const importing=historical || editing.mode==='bulk';
-        const incoming=historical ? rows.map(trade=>({...trade,historical:true})) : rows.map(asExecution);
+        const incoming=converting ? [] : historical ? rows.map(trade=>({...trade,historical:true})) : rows.map(asExecution);
         const additions=importing ? excludeImported(incoming,saved) : incoming;
         if(importing && (!editing.draft || editing.draft.saved!==saved)) {
           previewEntry(rows,additions,saved);
           return;
         }
-        if(!additions.length) return;
+        if(!converting && !additions.length) return;
         editing.saving=true;
         save.disabled=true;
-        if(historical) await window.ProjectWorkspaces.flush();
-        const workspace=privateProject(project) && !historical ? await window.ProjectWorkspaces.purchaseState(project) : null;
+        if(historical || converting) await window.ProjectWorkspaces.flush();
+        const workspace=privateProject(project) && !historical && !converting ? await window.ProjectWorkspaces.purchaseState(project) : null;
         const updated=await saveHistory(project,depot,ticker,current=>{
+          if(converting) {
+            if(current.buys!==saved) throw new Error('The purchase history has changed. Reopen the form and preview again.');
+            return {...current,transferPurchases};
+          }
           const toAdd=importing ? excludeImported(incoming,current.buys) : additions;
           if(!toAdd.length) return null;
           const buys=appendPurchases(current.buys,toAdd);
@@ -1429,12 +1471,12 @@
         if(workspace && updated.state) {
           if(!workspace.accept(updated.state)) throw new Error('The depot has changed. Please reload.');
           context.applyPurchase(ticker,updated.state.settings);
-        } else if(!historical && !workspace) {
+        } else if(!historical && !converting && !workspace) {
           context.applyPurchase(ticker,null,additions.reduce((sum,trade)=>sum+trade.shares,0),
             purchases.parseTrades(saved).reduce((sum,trade)=>sum+trade.shares,0));
         }
         if(privateProject(project) && purchaseHistories)
-          purchaseHistories[ticker]={buys:updated.buys,ratings:updated.ratings,revision:updated.revision};
+          purchaseHistories[ticker]={buys:updated.buys,ratings:updated.ratings,revision:updated.revision,transferOrigins:updated.transferOrigins};
         positions=positions.map(item=>item.stock.ticker===ticker
           ? buildPosition(item.stock,item.market,context.project,context.depot) : item);
         paint();
@@ -1588,6 +1630,7 @@
         row.append(el('td',null,'—'));
         return row;
       }
+      if(trade.transferOrigin) row.children[2].title='Modeled purchase from a transfer';
       const cell=el('td');
       const rating=button(purchases.ratings[trade.key].label,'performance-rating '+trade.key);
       rating.setAttribute('aria-label',(context.readOnly?'View purchase':'Edit rating')+' · '+trade.stockName+' · '+dateText(trade.date));
