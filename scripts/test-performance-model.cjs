@@ -1,6 +1,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const {readFileSync} = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
 const model = require('../client/performance-model.js');
 const purchases = require('../client/purchase-trades.js');
 
@@ -56,6 +59,47 @@ const heldDay=model.performanceWindow(heldHistory,'1d',true);
 assert.deepEqual(heldDay.map(row=>new Date(row.xTime).toISOString().slice(0,10)),['2024-06-03','2024-08-02']);
 assert.deepEqual(model.currentHoldingsHistory([{shares:2,quotes:quoteRows},{shares:null,quotes:quoteRows}]),[]);
 assert.deepEqual(model.currentHoldingsHistory([{shares:2,quotes:quoteRows},{shares:1,quotes:quoteRows.slice(-1)}]),[]);
+
+// Use the browser's real position-to-chart mapping as well as the pure
+// aggregation model so an unrecorded watchlist slot cannot mask actual holdings.
+const performanceScript = readFileSync(path.join(__dirname,'../client/performance.js'),'utf8');
+const performanceExport = '  window.TreehousePerformance=';
+assert.ok(performanceScript.includes(performanceExport));
+const browser = {window:{TreehousePerformanceModel:model,TreehousePurchases:purchases},matchMedia:()=>({matches:false})};
+vm.runInNewContext(performanceScript.replace(performanceExport,`
+  window.holdingChart = (fixtures, {loading = false, failed = false, overview = true} = {}) => {
+    context = {readOnly:overview,currentShares:stock=>stock.testShares};
+    pending = loading;
+    purchaseSyncFailed = failed;
+    return model.currentHoldingsHistory(fixtures.map(({
+      shares = null, market = null, trades = [], damaged = false
+    }, index) => {
+      const stock = {ticker:'FIXTURE'+index,testShares:shares};
+      const item = summarizePosition(stock,market,{trades,damaged},shares);
+      return currentHoldingQuotes({...item,overviewStoredShares:shares});
+    }));
+  };
+` + performanceExport),browser);
+const holdingChart = browser.window.holdingChart;
+const explicitHolding = {shares:2,market};
+const recordedHolding = {market,trades:[first,second]};
+const watchlist = {};
+const mixedHoldings = [explicitHolding,recordedHolding,watchlist];
+for(const overview of [true,false]) {
+  const rows = holdingChart(mixedHoldings,{overview});
+  assert.equal(rows.at(-1)?.value,490,'the priced chart includes five split-adjusted recorded shares plus two explicit shares');
+  assert.equal(holdingChart([explicitHolding,{shares:0,...recordedHolding}],{overview}).at(-1)?.value,140,
+    'an explicit zero takes precedence over recorded shares');
+  assert.equal(holdingChart([explicitHolding,{shares:1}],{overview}).length,0,
+    'a positive holding without quotes blocks incomplete portfolio totals');
+  assert.equal(holdingChart([explicitHolding,{damaged:true}],{overview}).length,0,
+    'damaged purchase history cannot be counted as an empty position');
+  assert.equal(holdingChart(mixedHoldings,{overview,loading:true}).length,0,
+    'pending purchase history cannot be counted as an empty position');
+  assert.equal(holdingChart(mixedHoldings,{overview,failed:true}).length,0,
+    'an unsuccessful purchase sync cannot be counted as an empty position');
+}
+
 const linkedRange=[
   {date:'2024-01-02',value:100,spent:80},
   {date:'2024-06-03',value:110,spent:80},

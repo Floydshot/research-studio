@@ -309,11 +309,11 @@
 
   function summarizePosition(stock,market,{trades,damaged},storedShares) {
     const historical=trades.some(trade=>trade.historical);
-    const covered=trades.reduce((sum,trade)=>sum+adjustedBuy(trade).shares,0);
-    const fullHistory=!historical || Number.isFinite(storedShares) && Math.abs(covered-storedShares)<1e-8;
+    const recordedShares=trades.reduce((sum,trade)=>sum+adjustedBuy(trade).shares,0);
+    const fullHistory=!historical || Number.isFinite(storedShares) && Math.abs(recordedShares-storedShares)<1e-8;
     const ledger=fullHistory ? model.ledger(market,trades) : null;
     const quotes=market?.rows.map(({date,close,observedAt,retrievedAt})=>({date,value:close,spent:0,observedAt,retrievedAt})) || [];
-    return {stock,market,trades,ledger,quotes,damaged,historical,cagr:model.purchaseCagr(trades,ledger?.at(-1))};
+    return {stock,market,trades,ledger,quotes,damaged,historical,recordedShares,cagr:model.purchaseCagr(trades,ledger?.at(-1))};
   }
 
   function buildPosition(stock,market,project,depot) {
@@ -1115,6 +1115,20 @@
     renderPurchaseVolume(volume,showPurchases);
   }
 
+  function positionHoldings(item) {
+    const storedShares=context.readOnly ? item.overviewStoredShares : context.currentShares(item.stock);
+    const fromTrades=storedShares===null && item.trades.length>0 && Boolean(item.market || !pending);
+    return {shares:fromTrades ? item.recordedShares : storedShares,storedShares,fromTrades};
+  }
+
+  function currentHoldingQuotes(item) {
+    const {shares}=positionHoldings(item);
+    // A watchlist or allocation-only position becomes an empty holding only
+    // after its purchase history has been checked.
+    const empty=shares===null && !pending && !purchaseSyncFailed && !item.damaged && !item.trades.length;
+    return {shares:empty ? 0 : shares,quotes:item.quotes};
+  }
+
   function positionMetrics(item,through,now,depotPriceOnly) {
     const returns=context.marketReturns(item.stock);
     const useLedger=Boolean(item.ledger && !depotPriceOnly);
@@ -1132,9 +1146,7 @@
     const fallbackYears=fallback?.annualized ? (Date.parse(fallback.end)-Date.parse(fallback.start))/86400000/365.2425 : 1;
     const eurReturn=Number.isFinite(fallback?.value) && fallbackYears>0 ? (1+fallback.value/100)**fallbackYears-1 : null;
     const growth=point?.returnRate ?? eurReturn;
-    const fromTrades=item.trades.length>0 && Boolean(item.market || !pending);
-    const storedShares=context.readOnly ? item.overviewStoredShares : context.currentShares(item.stock);
-    const shares=storedShares ?? (fromTrades ? item.trades.reduce((sum,trade)=>sum+adjustedBuy(trade).shares,0) : null);
+    const {shares,storedShares,fromTrades}=positionHoldings(item);
     const liveEuro=context.quoteEUR(item.stock)?.value;
     const positionValue=storedShares!==null ? storedShares*(liveEuro ?? item.quotes.at(-1)?.value ?? NaN)
       : item.ledger ? latest?.value : Number.isFinite(shares) ? shares*(latest?.value ?? liveEuro ?? NaN) : null;
@@ -1145,7 +1157,7 @@
       : model.priceCagr(annualRows[0],annualRows.at(-1));
     const changeStart=rows[0]?.date ?? fallback?.start;
     const changeEnd=point?.date ?? fallback?.end;
-    return {item,useLedger,growth,shares,fromTrades:storedShares===null && fromTrades,positionValue,valueChange,cagr,latest,
+    return {item,useLedger,growth,shares,fromTrades,positionValue,valueChange,cagr,latest,
       annualStart:annualRows[0]?.date,annualEnd:annualRows.at(-1)?.date,changeStart,changeEnd};
   }
 
@@ -1700,10 +1712,7 @@
     const tracked=positions.filter(item=>item.ledger);
     const depotPriceOnly=positions.some(item=>item.historical && !item.ledger);
     const priceHistory=!current && depotPriceOnly;
-    const holdingsHistory=priceHistory ? model.currentHoldingsHistory(positions.map(item=>({
-      shares:context.readOnly ? item.overviewStoredShares : context.currentShares(item.stock),
-      quotes:item.quotes
-    }))) : [];
+    const holdingsHistory=priceHistory ? model.currentHoldingsHistory(positions.map(currentHoldingQuotes)) : [];
     const portfolioLedger=priceHistory ? holdingsHistory : model.combinedLedger(tracked.map(item=>item.ledger));
     const portfolioClose=portfolioLedger.at(-1);
     const ledger=current ? current.quotes : portfolioLedger;
