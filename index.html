@@ -4435,8 +4435,9 @@ const PortfolioInput = (() => {
 
       const sectorName = sectorForPosition || (position=>window.compositionSectorName(position,valueSectors));
       const byYear = new Map([[0,today]]);
+      const todayWeights = new Map(today.positions.map(position=>[position.ticker,position.allocationPct]));
       const readoutLogos = new Map();
-      let holdings = today, projections, activeLogo;
+      let holdings = today, projections, activeLogo, sameWeights = false;
       function holdingsAt(year) {
         if (!byYear.has(year)) {
           projections ??= entries.filter(entry=>entry.includeInOverview!==false && entry.settings?.includeInOverview!==false)
@@ -4471,6 +4472,7 @@ const PortfolioInput = (() => {
             allocation.append(document.createTextNode(futurePercent(position.allocationPct)),el('small','','Depot allocation'));
           } else {
             positionCount.textContent = holdings.error || holdings.companyCount + (holdings.companyCount === 1 ? ' position' : ' positions');
+            if (sameWeights) positionCount.append(el('small','','Same weights as today'));
           }
         }});
       selector.addEventListener('change',()=>ring.choose(selector.value));
@@ -4501,22 +4503,28 @@ const PortfolioInput = (() => {
         sectorLegend.hidden = !sectors.length;
         sectorLegend.replaceChildren(...(sectors.length ? [overviewAllocationLegend(sectors,'Sector shares of depot value',overviewSectorColor)] : []));
       }
-      function showYear() {
-        const year = Number(slider.value);
+      function showYear(year) {
         slider.setAttribute('aria-valuetext',year===0 ? 'Today' : year+' years');
         currentYear.textContent = year>0 && year<FutureModel.MAX_YEARS ? year+'Y' : '';
-        overviewState.holdingsYears.set(scope,year);
         holdings = holdingsAt(year);
+        sameWeights = year>0 && !holdings.error && todayWeights.size>1 && holdings.positions.length===todayWeights.size
+          && holdings.positions.every(position=>Math.abs(position.allocationPct-todayWeights.get(position.ticker))<1e-8);
         showPositions(true);
       }
       let frame = null;
-      slider.addEventListener('input',()=>{
+      function queueYear() {
+        const year = Number(slider.value);
+        if (year === overviewState.holdingsYears.get(scope)) return;
+        // A refresh may replace this slider before the next animation frame.
+        overviewState.holdingsYears.set(scope,year);
         if (frame !== null) return;
         frame = requestAnimationFrame(()=>{
           frame = null;
-          if (slider.isConnected) showYear();
+          if (slider.isConnected) showYear(overviewState.holdingsYears.get(scope));
         });
-      });
+      }
+      slider.addEventListener('input',queueYear);
+      slider.addEventListener('change',queueYear);
       controls.append(selector,ringSwitch('X Ray',overviewState.xRay,ring.overlay.id,enabled=>{
         overviewState.xRay = enabled;
         ring.setXRay(enabled);
@@ -4526,7 +4534,7 @@ const PortfolioInput = (() => {
       }));
       head.append(heading,controls);
       root.replaceChildren(head,ring.frame,sectorLegend);
-      showYear();
+      showYear(Number(slider.value));
     }
     function overviewCharts(result,years) {
       for(const chart of overviewState.charts)chart.destroy();overviewState.charts=[];
