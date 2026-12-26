@@ -1,21 +1,7 @@
 @font-face {
-  font-family: "Source Serif 4";
-  src: url("../vendor/fonts/source-serif-4.woff2") format("woff2");
-  font-weight: 200 900;
-  font-display: swap;
-}
-
-@font-face {
   font-family: "Google Sans";
   src: url("../vendor/fonts/google-sans.woff2?v=grade") format("woff2");
   font-weight: 400 700;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Instrument Serif";
-  src: url("../vendor/fonts/instrument-serif.woff2") format("woff2");
-  font-weight: 400;
   font-display: swap;
 }
 
@@ -166,26 +152,25 @@ main:has(> #app[hidden]) .page-heading > :is(.tabs, .custom-depot-tabs) { displa
   .page-heading > .studio-visual { margin-bottom: 18px; }
 }
 
-:root[data-font="treehouse"] {
-  --font: "Google Sans", system-ui, sans-serif;
-  --display-font: "Source Serif 4", Georgia, serif;
-  --display-weight: 300;
+:root { --heading-font: "Google Sans", system-ui, sans-serif; }
+:root[data-font="treehouse"] { --font: var(--heading-font); }
+:root[data-font="clove"] { --font: Cousine, ui-monospace, monospace; }
+
+:is(
+  h1, h2, h3, h4, h5, h6, [role="heading"],
+  .section-title, .stock-title, .trigger-label, .overview-sector-caption, .toast-title
+),
+#studio-subtitle {
+  font-family: var(--heading-font);
 }
 
-:root[data-font="clove"] {
-  --font: Cousine, ui-monospace, monospace;
-  --display-font: "Instrument Serif", Georgia, serif;
-  --display-weight: 400;
-}
-
-:root:is([data-font="treehouse"],[data-font="clove"]) :is(
+:root[data-font] :is(
   #studio-title, .section-title,
   .details-heading h2, .future-positions-heading h2,
   #future-title, #future-year-title,
   .heading h1, .panel-heading h2, .purchase-history-heading h2
 ) {
-  font-family: var(--display-font);
-  font-weight: var(--display-weight);
+  font-weight: 400;
   letter-spacing: normal;
 }
 
@@ -664,7 +649,7 @@ body:is([data-studio="research"], [data-studio="future"]) .custom-depot-tabs > .
 .dashboard-section-title {
   margin: 0;
   color: var(--text);
-  font: 600 13px/1.5 var(--display-font, var(--font));
+  font: 600 13px/1.5 var(--heading-font);
   letter-spacing: normal;
 }
 
@@ -783,7 +768,7 @@ body:is([data-studio="research"], [data-studio="future"]) .custom-depot-tabs > .
   border-bottom: 1px solid var(--dividend-calendar-rule);
   font-size: clamp(17px, 1.65vw, 22px);
 }
-.dividend-calendar-quarter-head h3 { font: inherit; font-weight: 650; }
+.dividend-calendar-quarter-head h3 { font-size: inherit; line-height: inherit; font-weight: 650; }
 .dividend-calendar-month { margin-top: 18px; }
 .dividend-calendar-month-head {
   padding-bottom: 5px;

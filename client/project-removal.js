@@ -63,7 +63,7 @@
     style.textContent = `
       .project-removal-dialog{box-sizing:border-box;width:min(330px,calc(100vw - 32px));max-width:100%;padding:22px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text)}
       .project-removal-dialog::backdrop{background:#0007}
-      .project-removal-dialog h2{margin:0;font-family:var(--font);font-size:18px;font-weight:600;letter-spacing:-.25px}
+      .project-removal-dialog h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.25px}
       .project-removal-stock{margin:8px 0 0;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
       .project-removal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
       .project-removal-actions button{min-height:33px;padding:5px 13px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--text);font-size:12px;font-weight:400}

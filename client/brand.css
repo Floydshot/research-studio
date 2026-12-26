@@ -2,8 +2,7 @@
   --paper: #fcfdff;
   --treehouse: #495a58;
   --accent: #efb69b;
-  --brand-display-font: "Sanomat", "Source Serif 4", Georgia, serif;
-  --brand-display-weight: 300;
+  --brand-display-weight: 400;
   --brand-display-tracking: .002em;
   --gutter: clamp(24px, 5vw, 100px);
   --vertical: clamp(22px, 5vh, 58px);
