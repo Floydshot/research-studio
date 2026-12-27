@@ -172,10 +172,13 @@
 }
 
 :root[data-background="blackforest"] :is(
-  .fg-history, .overview-holdings-viewport, .overview-sector-swatch,
-  .performance-graph, .performance-rating, .performance-sentiment
+  .fg-history, .performance-plot, .performance-layer-row, .performance-rating, .performance-sentiment
 ) {
   filter: grayscale(1);
+}
+
+:root[data-background="blackforest"] :is(#future-add-overview, [data-overview-membership]):checked {
+  background: #24774d;
 }
 
 :root[data-background="blackforest"] #performance-panel {
@@ -220,44 +223,103 @@
   background: var(--surface-2);
 }
 
-.page-heading {
-  grid-template-areas: "title visual" "depots depots";
-  grid-template-rows: 144px auto;
-  align-items: center;
-  row-gap: 56px;
-  padding-block: 56px 0;
-}
-
-.page-heading > .page-title {
-  grid-area: title;
-  align-self: start;
+.topbar {
   display: grid;
-  justify-items: start;
+  grid-template-areas: "brand studio actions";
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-items: center;
+  height: auto;
+  min-height: 58px;
+  padding-block: 8px;
+  gap: 4px clamp(10px, 1.8vw, 24px);
 }
 
-.page-title > .studio-toggle { margin-inline-start: -5px; }
-.page-heading > .studio-visual { grid-area: visual; }
-@media (min-width: 851px) {
-  body[data-studio="research"] .page-heading {
-    grid-template-columns: minmax(0,1fr) minmax(0,min(58%,590px));
+.topbar > .brand { grid-area: brand; }
+.topbar > .header-actions {
+  grid-area: actions;
+  display: flex;
+  justify-content: flex-end;
+  gap: clamp(8px, 1.5vw, 18px);
+  margin: 0;
+}
+
+.studio-nav {
+  grid-area: studio;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2.2vw, 30px);
+  min-width: 0;
+}
+
+.studio-nav-link {
+  display: grid;
+  align-items: center;
+  min-block-size: 40px;
+  color: var(--muted);
+  font-family: var(--heading-font);
+  font-size: clamp(13px, 1.2vw, 16px);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.studio-nav-link:is(:hover, [aria-current="page"]) { color: var(--text); }
+.studio-nav-link[aria-current="page"] { text-decoration: underline; text-underline-offset: .35em; }
+
+@media (max-width: 900px) {
+  body:not([data-project-account]) .topbar {
+    grid-template-areas: "brand studio" "actions actions";
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  body:not([data-project-account]) .topbar > .header-actions { flex-wrap: wrap; }
+  .topbar .header-actions > .update-area { width: auto; }
+  body:not([data-project-account]) .header-actions > .appearance-controls {
+    flex-basis: clamp(190px, 42vw, 240px);
+    width: auto;
   }
 }
+
+@media (max-width: 600px) {
+  .topbar {
+    grid-template-areas: "brand actions" "studio studio";
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  .studio-nav { justify-content: space-between; gap: 6px; }
+  .studio-nav-link { min-block-size: 44px; }
+  body:not([data-project-account]) .topbar { grid-template-areas: "brand brand" "studio studio" "actions actions"; }
+  body:not([data-project-account]) .topbar > .header-actions { justify-content: flex-start; }
+}
+
+.shell { --studio-header-inset: clamp(10px, 1.5vw, 22px); }
+
+.page-heading {
+  grid-template-areas: "visual" "depots";
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+  align-items: start;
+  gap: clamp(8px, 1.3vw, 18px);
+  padding-block: var(--studio-header-inset) 0;
+  margin-block-end: clamp(10px, 1.2vw, 16px);
+}
+
+.page-heading > .studio-visual { grid-area: visual; justify-self: end; }
+.page-heading > .shopping-visual { width: min(100%, 590px); }
+.page-heading:not(:has(> .studio-visual:not([hidden]))) {
+  grid-template-areas: "depots";
+}
+
 .page-heading > :is(.tabs, .custom-depot-tabs) {
   grid-area: depots;
   min-width: 0;
+  margin-block: 0;
 }
 
 main:has(> #app[hidden]) .page-heading > :is(.tabs, .custom-depot-tabs) { display: none; }
 
 @media (max-width: 850px) {
-  .page-heading {
-    grid-template-areas: "title" "depots" "visual";
-    grid-template-rows: auto;
-    row-gap: 0;
-  }
-
-  .page-heading > :is(.tabs, .custom-depot-tabs) { margin-top: 30px; }
-  .page-heading > .studio-visual { margin-bottom: 18px; }
+  .page-heading:has(> .studio-visual:not([hidden])) { grid-template-areas: "depots" "visual"; }
 }
 
 :root { --heading-font: "Google Sans", system-ui, sans-serif; }
@@ -267,13 +329,12 @@ main:has(> #app[hidden]) .page-heading > :is(.tabs, .custom-depot-tabs) { displa
 :is(
   h1, h2, h3, h4, h5, h6, [role="heading"],
   .section-title, .stock-title, .trigger-label, .overview-sector-caption, .toast-title
-),
-#studio-subtitle {
+) {
   font-family: var(--heading-font);
 }
 
 :root[data-font] :is(
-  #studio-title, .section-title,
+  .section-title,
   .details-heading h2, .future-positions-heading h2,
   #future-title, #future-year-title,
   .heading h1, .panel-heading h2, .purchase-history-heading h2
@@ -284,13 +345,6 @@ main:has(> #app[hidden]) .page-heading > :is(.tabs, .custom-depot-tabs) { displa
 
 .heading-line {
   gap: 5px;
-}
-
-#studio-title {
-  flex: none;
-  font-size: clamp(50px, 6vw, 62px);
-  line-height: 1.05;
-  white-space: nowrap;
 }
 
 :root { -webkit-tap-highlight-color: transparent; }
@@ -485,18 +539,7 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
 }
 
 @media (max-width: 700px) {
-  #studio-title {
-    font-size: clamp(38px, 12.5vw, 54px);
-  }
-
-  .page-heading { padding-top: 40px; }
   .page-heading > .studio-visual { --studio-visual-height: 118px; }
-
-  .header-actions > .appearance-controls {
-    grid-column: 1 / -1;
-    grid-row: 4;
-    width: 100%;
-  }
 
   .appearance-selection select {
     font-size: 16px;
@@ -811,8 +854,6 @@ body:is([data-studio="research"], [data-studio="future"]) .custom-depot-tabs > .
 }
 
 /* Shared dimensions for dashboard filters and selected buttons. */
-.studio-toggle svg { transform: rotate(-90deg); }
-
 #app .dashboard-toggle-group {
   display: flex;
   align-items: center;

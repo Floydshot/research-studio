@@ -1,11 +1,4 @@
-body[data-studio="deep-research"] .page-heading {
-  grid-template-areas: "title";
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto;
-  margin-bottom: clamp(30px, 5vw, 52px);
-}
-
-body[data-studio="deep-research"] .page-heading > :is(.tabs, .custom-depot-tabs) { display: none; }
+body[data-studio="deep-research"] .page-heading { display: none; }
 
 #deep-research-search {
   position: relative;
@@ -19,7 +12,7 @@ body[data-studio="deep-research"] .page-heading > :is(.tabs, .custom-depot-tabs)
   grid-template-columns: minmax(0, 1fr) min(34%, 300px);
   align-items: start;
   gap: 12px 24px;
-  padding-bottom: 24px;
+  padding-block: var(--studio-header-inset) 24px;
 }
 
 #deep-research-panel.has-stock .deep-research-top { grid-template-columns: minmax(0, 1fr); }

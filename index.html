@@ -125,7 +125,6 @@
     [data-theme=light] .returns-category { color: #6b7280; }
 
     .page-heading { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,460px); gap: 24px; }
-    .page-title { min-width: 0; }
     .studio-visual { --studio-visual-height: 144px; height: var(--studio-visual-height); }
     .header-actions { display: flex; align-items: center; gap: 18px; margin-left: auto; min-width: 0; }
     .header-actions .update-copy { min-width: 0; }
@@ -169,10 +168,9 @@
     [data-theme=light] .fg-history { --fg-score-saturation: 44%; }
     .fg-meta { margin: -2px 0 0; color: var(--faint); font-size: 9px; line-height: 1.4; }
     .fear-greed[data-status=previous] .fg-meta { color: var(--amber); }
-    @media(max-width:850px) { .page-heading { grid-template-columns: minmax(0,1fr); gap: 16px; } .page-title { grid-column: 1; grid-row: 1; } }
+    @media(max-width:850px) { .page-heading { grid-template-columns: minmax(0,1fr); gap: 16px; } }
     @media(max-width:700px) {
       .page-heading { grid-template-columns: minmax(0,1fr); gap: 18px; }
-      .page-title { grid-column: 1; grid-row: 1; }
       .shopping-visual .fear-greed { flex: 0 1 220px; align-self: flex-end; margin-block-end: 0; }
       .fg-content { grid-template-columns: minmax(0,1fr); }
       .fg-history { display: none; }
@@ -188,9 +186,6 @@
     }
 
 
-    .studio-toggle { display: inline-grid; place-items: center; align-self: center; flex: none; width: 31px; height: 31px; padding: 0; border: 0; background: transparent; color: var(--muted); }
-    .studio-toggle:hover { color: var(--text); background: transparent; }
-    .studio-toggle svg { width: 15px; height: 15px; }
 
     .future-panel{margin-top:0}.future-settings{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:17px 19px;margin-bottom:17px}.future-positions-heading h2{margin:0;font-size:13px;font-weight:600;letter-spacing:-.1px}.future-positions-heading p{margin:3px 0 0;font-size:10px;color:var(--faint)}.future-scenario-tag{font-size:9px;color:var(--teal);border:1px solid var(--line);padding:2px 7px;border-radius:4px;white-space:nowrap}.future-input-grid{display:grid;grid-template-columns:1fr 1fr 1.4fr 1fr;gap:14px}.future-field{display:flex;min-width:0;flex-direction:column;gap:6px;font-size:10px;color:var(--muted)}.future-field select,.future-input-unit{width:100%;min-width:0;height:36px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text)}.future-field select{padding:0 9px;font-size:11px}.future-input-unit{display:flex;align-items:center;overflow:hidden}.future-input-unit input{width:100%;min-width:0;height:100%;border:0;background:transparent;color:var(--text);padding:0 10px;font-size:12px;font-variant-numeric:tabular-nums}.future-input-unit>span{padding-right:10px;color:var(--faint);font-size:11px}.future-options-row{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:17px;padding-top:14px;border-top:1px solid var(--line-soft)}.future-horizon{display:flex;align-items:center;flex-wrap:wrap;gap:10px 13px;border:0;padding:0;margin:0;min-width:0}.future-horizon legend{float:left;font-size:10px;color:var(--muted);padding:6px 0;margin-right:3px}.future-year-buttons{display:flex;gap:4px}.future-year-buttons button{padding:5px 10px;font-size:10px;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:5px}.future-year-buttons button[aria-pressed=true]{background:var(--surface-2);border-color:var(--teal);color:var(--text)}.future-check{display:inline-flex;align-items:center;gap:7px;font-size:10px;color:var(--muted);cursor:pointer}.future-check input{accent-color:var(--teal);width:14px;height:14px;margin:0;flex:none}.future-dividend-mode{flex:none}.future-reinvest-label{color:var(--text);font-weight:500}.future-dividend-mode p{margin:4px 0 0;font-size:9px;color:var(--faint)}.future-assumption-note{margin:13px 0 0;font-size:10px;color:var(--muted);line-height:1.6}.future-chart-panel{margin-bottom:20px}.future-rate-pill{font-size:10px;color:var(--teal);white-space:nowrap;padding-top:1px;font-variant-numeric:tabular-nums}.future-chart-wrap{position:relative;height:330px;margin:17px 19px 9px}.future-chart-caption{display:flex;justify-content:space-between;gap:16px;padding:10px 19px 12px;border-top:1px solid var(--line-soft);font-size:9px;line-height:1.6;color:var(--faint)}.future-chart-caption>span:last-child{white-space:nowrap}.future-error{margin:15px 19px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:5px;background:var(--surface-2);color:var(--text);font-size:11px;line-height:1.7}.future-error strong{display:block;font-weight:600;margin-bottom:3px}.future-error p{margin:3px 0;color:var(--muted)}.future-error ul{margin:5px 0 0;padding-left:17px;color:var(--muted)}.future-year-details{border-top:1px solid var(--line-soft);padding:10px 19px 13px;font-size:10px;color:var(--muted)}.future-year-details>summary,.future-method>summary{cursor:pointer;width:max-content;max-width:100%;color:var(--muted)}.future-year-scroll{overflow:auto;max-width:100%;margin-top:10px}.future-year-table{width:100%;min-width:650px;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;font-size:10px}.future-year-table th,.future-year-table td{padding:9px 10px;border-bottom:1px solid var(--line-soft);white-space:nowrap}.future-year-table th{font-weight:500;color:var(--faint)}.future-year-table th:first-child,.future-year-table td:first-child{text-align:left}.future-year-table tbody tr:last-child td{color:var(--text);font-weight:550;border-bottom:0}.future-positions-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:0 0 12px}.future-selection-actions{display:flex;gap:7px;flex-shrink:0}.future-selection-actions>button{border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:10px;padding:5px 8px}.future-selection-actions>button:hover{color:var(--text);border-color:var(--faint)}.future-card.excluded{background:var(--surface-2);border-style:dashed}.future-card.problem{border-color:var(--amber)}.future-card-rate{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:9px 0 8px;color:var(--text);font-size:13px;font-weight:550;font-variant-numeric:tabular-nums}.future-card-rate small{font-size:9px;font-weight:400;color:var(--faint);text-align:right}.future-card-fields{display:grid;grid-template-columns:1fr 1.25fr;gap:9px;border-top:1px solid var(--line-soft);padding-top:8px}.future-card-fields label{font-size:8px;color:var(--faint);display:block;min-width:0}.future-small-input{display:flex;align-items:center;gap:3px;margin-top:4px}.future-small-input input{width:100%;min-width:0;height:25px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:10px;font-variant-numeric:tabular-nums}.future-small-input>span{font-size:8px;color:var(--muted);white-space:nowrap}.future-card-input-note{font-size:8px;color:var(--faint);margin:5px 0 0;line-height:1.4;min-height:12px}.future-card-warning{margin:6px 0 0;font-size:9px;line-height:1.5;color:var(--amber)}.future-card.excluded input{opacity:.7}.future-no-cards{font-size:11px;color:var(--muted);padding:20px 0}.future-method{font-size:10px;color:var(--muted);padding-top:17px;margin-top:17px;border-top:1px solid var(--line);line-height:1.8}.future-method p{margin:8px 0}.future-method ul{padding-left:17px;margin:7px 0}.future-method a{color:var(--muted);text-underline-offset:3px}.future-chart-fallback{padding:15px 19px;color:var(--muted);font-size:10px}.future-chart-fallback svg{display:block;width:100%;height:auto;max-height:330px}.future-chart-fallback p{margin:5px 0}.future-chart-fallback .future-svg-text{fill:var(--muted);font-size:11px}.future-chart-fallback .future-svg-axis{stroke:var(--line);stroke-width:1}.future-panel input:disabled{opacity:.45}.future-input-unit:has(input:disabled){opacity:.55}
 @media(max-width:1100px){.future-input-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.future-options-row{align-items:flex-start;flex-direction:column;gap:13px}.future-rate-pill{white-space:normal;text-align:right}}@media(max-width:700px){.future-settings{padding:14px 13px}.future-input-grid{gap:12px}.future-field{font-size:9px}.future-field select{font-size:10px}.future-horizon{gap:9px}.future-horizon legend{float:none;width:100%;padding:0}.future-year-buttons button{padding:5px 9px}.future-check{font-size:9px}.future-scenario-tag{font-size:8px}.future-chart-wrap{height:280px;margin:14px 12px 6px}.future-chart-caption{padding:9px 13px;flex-direction:column;gap:3px}.future-chart-caption>span:last-child{white-space:normal}.future-year-details{padding:10px 13px}.future-positions-heading{align-items:flex-start;flex-direction:column;gap:9px}.future-positions-heading p{font-size:9px}.future-card-fields{gap:6px;grid-template-columns:1fr}.future-card-rate{font-size:12px;align-items:flex-start;flex-direction:column;gap:1px}.future-card-rate small{text-align:left}.future-card-input-note{min-height:0}.future-chart-panel .panel-top{flex-wrap:wrap}.future-rate-pill{text-align:left;font-size:9px}.future-method{font-size:9px}.future-error{margin:12px 13px;font-size:10px}}@media(max-width:360px){.future-input-grid{grid-template-columns:minmax(0,1fr)}.future-selection-actions{gap:5px}.future-selection-actions>button{font-size:9px;padding:5px 6px}}@media(prefers-reduced-motion:reduce){.future-card{transition:none}}
@@ -201,7 +196,7 @@
     .status-dot,.status-dot.stale,[data-theme=light] .status-dot.stale { background: var(--amber); }
     .status-dot.live { background: var(--teal); }
     .summary,.summary-item,.chart-panel,.stock-card:not(.selected),.returns-panel,
-    .search,.sort,.reload,.studio-toggle,.metric-switch,.cluster,
+    .search,.sort,.reload,.metric-switch,.cluster,
     .future-settings,.future-card:not(.problem),.future-field select,.future-input-unit,
     .future-small-input input,.future-year-buttons button:not([aria-pressed=true]),
     .future-selection-actions>button,.future-scenario-tag { border-color: transparent !important; }
@@ -688,9 +683,9 @@
       .future-scenario-number .future-forecast-step { width:24px; min-height:36px; }
     }
   </style>
-  <link rel="stylesheet" href="client/appearance.css?v=blackforest">
+  <link rel="stylesheet" href="client/appearance.css?v=studio-menu">
   <link rel="stylesheet" href="client/performance.css?v=mobile-rating-position">
-  <link rel="stylesheet" href="client/deep-research.css?v=research-alignment">
+  <link rel="stylesheet" href="client/deep-research.css?v=studio-menu">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=research-alignment">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-alignment">
 </head>
@@ -730,7 +725,13 @@
             </svg>
           </a>
         </div>
-</div>
+      </div>
+      <nav id="studio-nav" class="studio-nav" aria-label="Studio">
+        <a class="studio-nav-link" data-studio-view="performance" href="?view=performance">Performance</a>
+        <a class="studio-nav-link" data-studio-view="future" href="?view=future">Outlook</a>
+        <a class="studio-nav-link" data-studio-view="deep-research" href="?view=deep-research">Research</a>
+        <a class="studio-nav-link" data-studio-view="research" href="?" aria-current="page">Shopping</a>
+      </nav>
       <div class="header-actions">
 <div id="project-cloud-controls" class="project-cloud-controls" hidden>
   
@@ -767,12 +768,8 @@
   <button id="project-sync-reload" type="button" hidden>Reload</button>
   <button id="project-sync-retry" type="button" hidden>Retry save</button>
 </div>
+      <h1 id="studio-title" class="sr-only">shopping</h1>
       <div class="page-heading">
-        <div class="page-title">
-          <button type="button" id="studio-toggle" class="studio-toggle" aria-label="Switch view"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg></button>
-          <h1 id="studio-title">shopping</h1>
-          <p id="studio-subtitle" class="subtitle">buy, hold &amp; butter</p>
-        </div>
         <div id="shopping-visual" class="shopping-visual studio-visual">
           <section id="fear-greed" class="fear-greed" aria-labelledby="fg-heading" data-status="unavailable">
             <h2 id="fg-heading" class="sr-only">Fear &amp; Greed</h2>
@@ -2159,32 +2156,27 @@
       $('returns-scroll').hidden = !rows.length; $('returns-empty').hidden = !!rows.length;
     }
 
-    const studioViews = ['research','performance','future','deep-research'];
-    const studioNames = {research:'Shopping',performance:'Performance',future:'Outlook','deep-research':'Research'};
-    const studioSubtitles = {
-      research: 'buy, hold & butter',
-      performance: 'a look in the mirror',
-      future: 'stonks only go up',
-      'deep-research': 'get the full picture'
-    };
+    const studioLinks = new Map(Array.from($('studio-nav').querySelectorAll('[data-studio-view]'), link => [link.dataset.studioView, link]));
     function studioViewFromUrl() {
       const view = new URLSearchParams(location.search).get('view');
-      return studioViews.includes(view) ? view : 'research';
+      return studioLinks.has(view) ? view : 'research';
     }
     function renderStudioHeader(view) {
-      $('studio-title').textContent=studioNames[view].toLowerCase();
-      $('studio-subtitle').textContent=studioSubtitles[view].trim().toLowerCase().replace(/[.!?]+$/, '');
-    }
-    function nextStudioView() {
-      return studioViews[(studioViews.indexOf(state.view)+1)%studioViews.length];
+      $('studio-title').textContent = studioLinks.get(view).textContent.toLowerCase();
+      const url = new URL(location.href);
+      url.searchParams.delete('stock');
+      for (const [destination, link] of studioLinks) {
+        if (destination === 'research') url.searchParams.delete('view');
+        else url.searchParams.set('view', destination);
+        link.href = url.href;
+        if (destination === view) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      }
     }
     function syncStudioView() {
       const future=state.view==='future', shopping=state.view==='research', performance=state.view==='performance';
       if(!future){state.cluster='Alle';state.search='';$('search').value='';}
       renderStudioHeader(state.view);
-      const nextName=studioNames[nextStudioView()];
-      $('studio-toggle').setAttribute('aria-label','Switch view to '+nextName);
-      $('studio-toggle').title=nextName+' anzeigen';
       $('research-content').hidden=!shopping;
       $('future-panel').hidden=!future;
       $('performance-panel').hidden=!performance;
@@ -2426,14 +2418,14 @@
       if(view!=='performance'&&view!=='deep-research')renderFilters();
       render();
     }
-    $('studio-toggle').addEventListener('click',()=>{
-      const view=nextStudioView();
-      const url=new URL(location.href);
-      if(view==='research')url.searchParams.delete('view');
-      else url.searchParams.set('view',view);
-      if(view!=='deep-research')url.searchParams.delete('stock');
-      history.pushState(history.state,'',url);
-      changeStudioView(view);
+    $('studio-nav').addEventListener('click', event => {
+      const link = event.target.closest('[data-studio-view]');
+      if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const destination = link.dataset.studioView;
+      const changesUrl = link.href !== location.href;
+      if (changesUrl) history.pushState(history.state, '', link.href);
+      if (changesUrl || destination !== state.view) changeStudioView(destination);
     });
     window.addEventListener('popstate',()=>{
       const view=studioViewFromUrl();
@@ -3933,6 +3925,7 @@ const PortfolioInput = (() => {
       if (currentUrl.searchParams.has('project') && currentUrl.searchParams.get('project') !== id) {
         currentUrl.searchParams.set('project', id);
         history.replaceState(history.state, '', currentUrl);
+        renderStudioHeader(state.view);
       }
     }
     function initializeOpenDemo() {
@@ -4103,7 +4096,15 @@ const PortfolioInput = (() => {
         if (entry.dividends) controls.push(['reinvest','Reinvest dividends',entry.settings.reinvest]);
         if (etfs.length) controls.push(['includeEtfCosts','Include ETF costs',entry.settings.includeEtfCosts]);
         for(const [key,caption,checked]of controls){
-          const label=el('label','future-check future-reinvest-label'),toggle=el('input','future-reinvest-switch');toggle.type='checkbox';toggle.setAttribute('role','switch');toggle.setAttribute('aria-label',entry.name+' '+caption);toggle.checked=checked;toggle.addEventListener('change',()=>{futureSettings(entry.id)[key]=toggle.checked;saveFutureSettings();renderOverview();});label.append(toggle,document.createTextNode(caption));options.append(label);
+          const label=el('label','future-check future-reinvest-label'),toggle=el('input','future-reinvest-switch');
+          toggle.type='checkbox';
+          toggle.setAttribute('role','switch');
+          toggle.setAttribute('aria-label',entry.name+' '+caption);
+          toggle.checked=checked;
+          if(key==='includeInOverview')toggle.dataset.overviewMembership='';
+          toggle.addEventListener('change',()=>{futureSettings(entry.id)[key]=toggle.checked;saveFutureSettings();renderOverview();});
+          label.append(toggle,document.createTextNode(caption));
+          options.append(label);
         }
         card.append(options);
         const costsNote = outlookEtfCostsNote(entry.settings, etfs);
