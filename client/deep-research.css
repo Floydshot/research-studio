@@ -171,6 +171,7 @@ body[data-studio="deep-research"] .page-heading > :is(.tabs, .custom-depot-tabs)
 
 .deep-research-module {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   min-width: 0;
   padding: clamp(15px, 2.1vw, 24px);

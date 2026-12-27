@@ -425,13 +425,16 @@
       const value = el('strong','',finite(stars) ? stars + ' / 5' : '—');
       if (provider?.rating?.date) value.title = 'Eulerpool · ' + provider.rating.date;
       box.append(title,value);
-      if (canRequest(stock)) {
-        const text = providerState==='loading' ? 'Loading…' : providerState==='not-configured' ? 'Connect Eulerpool API' : providerState ? 'Refresh Eulerpool' : 'Load Eulerpool data';
+      if (providerState==='not-configured') {
+        box.append(sourceLink('Eulerpool developer portal','https://eulerpool.com/developers'));
+      } else {
+        const text = providerState==='loading' ? 'Loading…' : providerState ? 'Refresh Eulerpool' : 'Load Eulerpool data';
         const action = button(text,()=>requestProvider(stock),'deep-research-action');
-        action.disabled = providerState==='loading' || providerState==='not-configured' || providerState==='rate-limited';
+        action.disabled = providerState==='loading' || providerState==='rate-limited';
         box.append(action);
       }
-      if (!finite(stars) && messages[providerState] && providerState!=='loading') box.append(el('span','deep-research-muted',messages[providerState]));
+      const message = messages[provider?.sections?.rating==='rate-limited' ? 'rate-limited' : providerState];
+      if (!finite(stars) && message && providerState!=='loading') box.append(el('span','deep-research-muted',message));
       const quota = provider?.quota;
       if (Number.isInteger(quota?.remaining)) box.append(el('span','deep-research-muted',integer.format(quota.remaining) + ' requests left'));
       if (Number.isInteger(quota?.remainingToday)) box.append(el('span','deep-research-muted',integer.format(quota.remainingToday) + ' left today'));
