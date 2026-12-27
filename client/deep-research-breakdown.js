@@ -78,7 +78,8 @@
 
   function render({ rows, years, currency, title, detail, options, enlarge = false }) {
     const dataSets = options?.length ? options : [{ rows }];
-    const periods = [...years].filter(item => Number.isInteger(item.year)).sort((a, b) => a.year - b.year);
+    const periods = years.filter(item => Number.isInteger(item.year) &&
+      dataSets.some(set=>set.rows.some(row=>finite(row.values?.[item.year])))).sort((a, b) => a.year - b.year);
     const section = element('div', 'deep-research-revenue');
     if (!periods.length) return section;
     let selectedSet = 0;
@@ -123,11 +124,11 @@
       for (const [index,row] of dataSets[selectedSet].rows.entries()) {
         const value = row.values?.[year];
         if (!finite(value) || !finite(total) || total<=0) continue;
-        const share = Math.max(0,100*value/total);
+        const share = 100*value/total;
         const barRow = element('div');
         const track = element('span','deep-research-region-track');
         const fill = element('span');
-        fill.style.inlineSize = share + '%';
+        fill.style.inlineSize = Math.max(0, Math.min(100,share)) + '%';
         fill.style.background = segmentColors[index % segmentColors.length];
         track.setAttribute('aria-hidden','true');
         track.append(fill);
@@ -167,8 +168,9 @@
         let visibleTotal = 0;
         data.forEach((row, index) => {
           const value = row.values?.[year];
-          if (!finite(value) || value <= 0 || !visibleRows.has(index)) return;
+          if (!finite(value) || !visibleRows.has(index)) return;
           visibleTotal += value;
+          if (value <= 0) return;
           const slice = element('span', 'deep-research-revenue-slice');
           slice.style.blockSize = value / max * 100 + '%';
           slice.style.setProperty('--revenue-series-color', segmentColors[index % segmentColors.length]);

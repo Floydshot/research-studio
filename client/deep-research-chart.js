@@ -2,7 +2,7 @@
   'use strict';
 
   const metrics = {
-    revenue: ['Umsatz'], grossProfit: ['Bruttogewinn'], operatingIncome: ['EBIT'], netIncome: ['Gewinn'],
+    revenue: ['Umsatz'], subscriptionRevenue: ['Abonnementumsatz'], grossProfit: ['Bruttogewinn'], operatingIncome: ['EBIT'], netIncome: ['Gewinn'],
     totalCosts: ['Gesamtkosten'], ebitda: ['EBITDA'], operatingCashFlow: ['Operativer Cashflow'],
     freeCashFlow: ['Free Cashflow'], capitalExpenditures: ['Investitionen'],
     capexWithLeases: ['Investitionen inkl. Leasingtilgung'], investingCashFlow: ['Investitionscashflow'],
@@ -130,7 +130,7 @@
   }
   function metricCatalog(filing) {
     const catalog = { ...metrics };
-    for (const [key, label] of [['segments','Segment'], ['revenueSources','Produkt'], ['geography','Region']]) {
+    for (const [key, label] of [['segments','Segment'], ['revenueSources',filing?.revenueSourceLabel ?? 'Produkt'], ['geography','Region']]) {
       (filing?.[key] ?? []).forEach((item,index) => { catalog[key + ':' + index] = [label + ' · ' + item.name, 'money']; });
     }
     return catalog;
@@ -152,7 +152,7 @@
       range = components[1].map(value => components[0] + value);
     }
     if (!Array.isArray(range) || range.length !== 2 || !range.every(valid)) return null;
-    return { date:guidance.year + '-12-31', label:guidance.year + 'E', range, source:guidance.sourceUrl };
+    return { date:guidance.periodEnd ?? guidance.year + '-12-31', label:guidance.year + 'E', range, source:guidance.sourceUrl };
   }
   function formatValue(value, unit, currency, short = false) {
     if (!valid(value)) return '—';

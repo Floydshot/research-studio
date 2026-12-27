@@ -1,0 +1,332 @@
+{
+  "CRWD": {
+    "ticker": "CRWD",
+    "isin": "US22788C1053",
+    "wkn": "A2PK2R",
+    "profile": {
+      "name": "CrowdStrike",
+      "legalName": "CrowdStrike Holdings, Inc.",
+      "description": "CrowdStrike verkauft Abonnements für die Falcon-Plattform. Sie schützt unter anderem Endgeräte, Cloud-Workloads, Identitäten und Daten. Zusätzlich bietet CrowdStrike Beratung und Unterstützung bei Sicherheitsvorfällen an. Die Abonnements machen den größten Teil des Umsatzes aus.",
+      "headquarters": "Austin, Texas, USA",
+      "ceo": "George Kurtz",
+      "employees": 10698,
+      "employeesAsOf": "2026-01-31",
+      "founded": "2011",
+      "exchange": "Nasdaq Global Select Market",
+      "fiscalYearEnd": "31. Januar",
+      "website": "https://ir.crowdstrike.com/"
+    },
+    "segments": [
+      {
+        "name": "CrowdStrike gesamt",
+        "values": {
+          "2024": 3055555000,
+          "2025": 3953624000,
+          "2026": 4812005000
+        }
+      }
+    ],
+    "revenueSources": [
+      {
+        "name": "Abonnements",
+        "values": {
+          "2024": 2870557000,
+          "2025": 3761480000,
+          "2026": 4564683000
+        }
+      },
+      {
+        "name": "Professionelle Dienstleistungen",
+        "values": {
+          "2024": 184998000,
+          "2025": 192144000,
+          "2026": 247322000
+        }
+      }
+    ],
+    "revenueSourceLabel": "Umsatzarten",
+    "geography": [
+      {
+        "name": "USA",
+        "values": {
+          "2024": 2088054000,
+          "2025": 2682942000,
+          "2026": 3216654000
+        }
+      },
+      {
+        "name": "Europa, Nahost und Afrika",
+        "values": {
+          "2024": 467928000,
+          "2025": 619483000,
+          "2026": 782666000
+        }
+      },
+      {
+        "name": "Asien-Pazifik",
+        "values": {
+          "2024": 315524000,
+          "2025": 402453000,
+          "2026": 495701000
+        }
+      },
+      {
+        "name": "Übrige Regionen",
+        "values": {
+          "2024": 184049000,
+          "2025": 248746000,
+          "2026": 316984000
+        }
+      }
+    ],
+    "methods": {
+      "segments": "CrowdStrike weist im Form 10-K ein einziges berichtspflichtiges Segment auf Konzernebene aus.",
+      "revenueSources": "Die konsolidierte Gewinn- und Verlustrechnung teilt die Umsätze in Abonnements und professionelle Dienstleistungen auf.",
+      "geography": "Zuordnung nach Lieferadresse der Kunden, die CrowdStrikes Plattform oder Dienste vertraglich nutzen. Beträge in USD aus dem Form 10-K."
+    },
+    "sources": [
+      {
+        "label": "CrowdStrike Geschäftsbericht GJ 2026",
+        "url": "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000010/crwd-20260131.htm"
+      },
+      {
+        "label": "CrowdStrike Q3 GJ 2027, Aktien-Split und Jahresausblick",
+        "url": "https://ir.crowdstrike.com/news-releases/news-release-details/crowdstrike-reports-third-quarter-fiscal-year-2027-financial/"
+      },
+      {
+        "label": "Börse Düsseldorf · CrowdStrike Class A",
+        "url": "https://www.boerse-duesseldorf.de/aktien/US22788C1053/crowdstrike-holdings-inc-registered-shs-cl-a-dl-0005/"
+      }
+    ],
+    "annualGuidance": {
+      "year": 2027,
+      "periodEnd": "2027-01-31",
+      "asOf": "2026-11-23",
+      "sourceUrl": "https://ir.crowdstrike.com/news-releases/news-release-details/crowdstrike-reports-third-quarter-fiscal-year-2027-financial/",
+      "revenue": [
+        6078100000,
+        6084100000
+      ]
+    }
+  },
+  "NET": {
+    "ticker": "NET",
+    "isin": "US18915M1071",
+    "wkn": "A2PQMN",
+    "profile": {
+      "name": "Cloudflare",
+      "legalName": "Cloudflare, Inc.",
+      "description": "Cloudflare betreibt ein globales Netzwerk für Web-Performance, Cybersicherheit und die Ausführung von Anwendungen. Unternehmen bezahlen für Zugriff auf Netzwerk und Produkte, Support und nutzungsabhängige Dienste. Die Angebote reichen von selbst gebuchten Tarifen bis zu Verträgen mit Unternehmen.",
+      "headquarters": "San Francisco, Kalifornien, USA",
+      "ceo": "Matthew Prince",
+      "employees": 5156,
+      "employeesAsOf": "2025-12-31",
+      "founded": "2009",
+      "exchange": "New York Stock Exchange",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://cloudflare.net/"
+    },
+    "segments": [
+      {
+        "name": "Cloudflare gesamt",
+        "values": {
+          "2023": 1296745000,
+          "2024": 1669626000,
+          "2025": 2167937000
+        }
+      }
+    ],
+    "revenueSources": [
+      {
+        "name": "Direktkunden",
+        "values": {
+          "2023": 1094341000,
+          "2024": 1332232000,
+          "2025": 1599070000
+        }
+      },
+      {
+        "name": "Vertriebspartner",
+        "values": {
+          "2023": 202404000,
+          "2024": 337394000,
+          "2025": 568867000
+        }
+      }
+    ],
+    "revenueSourceLabel": "Vertriebskanäle",
+    "geography": [
+      {
+        "name": "USA",
+        "values": {
+          "2023": 678184000,
+          "2024": 849500000,
+          "2025": 1072996000
+        }
+      },
+      {
+        "name": "Europa, Nahost und Afrika",
+        "values": {
+          "2023": 356569000,
+          "2024": 466499000,
+          "2025": 598624000
+        }
+      },
+      {
+        "name": "Asien-Pazifik",
+        "values": {
+          "2023": 168826000,
+          "2024": 223234000,
+          "2025": 329760000
+        }
+      },
+      {
+        "name": "Übrige Regionen",
+        "values": {
+          "2023": 93166000,
+          "2024": 130393000,
+          "2025": 166557000
+        }
+      }
+    ],
+    "methods": {
+      "segments": "Cloudflare berichtet ein einziges operatives Segment auf Konzernebene.",
+      "revenueSources": "Die ausgewiesene Aufteilung folgt der Vertragsart Direktkunde oder Vertriebspartner. Ein Umsatz je Einzelprodukt wird im Geschäftsbericht nicht ausgewiesen.",
+      "geography": "Zuordnung nach Rechnungsadresse der Kunden. Beträge in USD aus Note 3 des Form 10-K."
+    },
+    "sources": [
+      {
+        "label": "Cloudflare Geschäftsbericht 2025",
+        "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000016/cloud-20251231.htm"
+      },
+      {
+        "label": "Cloudflare Jahresausblick 2026, aktualisiert am 14. Dezember",
+        "url": "https://www.cloudflare.com/press/press-releases/2026/cloudflare-announces-86-billion-agreement-with-leading-ai-company/"
+      },
+      {
+        "label": "Börse Düsseldorf · Cloudflare Class A",
+        "url": "https://www.boerse-duesseldorf.de/aktien/US18915M1071/cloudflare-inc-registered-shs-cl-a-dl-001/"
+      }
+    ],
+    "annualGuidance": {
+      "year": 2026,
+      "periodEnd": "2026-12-31",
+      "asOf": "2026-12-14",
+      "sourceUrl": "https://www.cloudflare.com/press/press-releases/2026/cloudflare-announces-86-billion-agreement-with-leading-ai-company/",
+      "revenue": [
+        2993000000,
+        2994000000
+      ]
+    }
+  },
+  "NOW": {
+    "ticker": "NOW",
+    "isin": "US81762P1021",
+    "wkn": "A1JX4P",
+    "profile": {
+      "name": "ServiceNow",
+      "legalName": "ServiceNow, Inc.",
+      "description": "ServiceNow betreibt eine Cloud-Plattform, mit der Unternehmen Arbeitsabläufe in der IT, im Kundenservice und in weiteren Fachbereichen automatisieren. Die Erlöse stammen vor allem aus Software-Abonnements. Dazu kommen Beratungs- und Trainingsleistungen.",
+      "headquarters": "Santa Clara, Kalifornien, USA",
+      "ceo": "Bill McDermott",
+      "employees": 29187,
+      "employeesAsOf": "2025-12-31",
+      "founded": "2004",
+      "exchange": "New York Stock Exchange",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://investors.servicenow.com/"
+    },
+    "segments": [
+      {
+        "name": "ServiceNow gesamt",
+        "values": {
+          "2023": 8971000000,
+          "2024": 10984000000,
+          "2025": 13278000000
+        }
+      }
+    ],
+    "revenueSources": [
+      {
+        "name": "Abonnements",
+        "values": {
+          "2023": 8680000000,
+          "2024": 10646000000,
+          "2025": 12883000000
+        }
+      },
+      {
+        "name": "Professionelle Dienstleistungen und Sonstiges",
+        "values": {
+          "2023": 291000000,
+          "2024": 338000000,
+          "2025": 395000000
+        }
+      }
+    ],
+    "revenueSourceLabel": "Umsatzarten",
+    "geography": [
+      {
+        "name": "Nordamerika",
+        "values": {
+          "2023": 5702000000,
+          "2024": 6909000000,
+          "2025": 8348000000
+        }
+      },
+      {
+        "name": "Europa, Nahost und Afrika",
+        "values": {
+          "2023": 2298000000,
+          "2024": 2834000000,
+          "2025": 3402000000
+        }
+      },
+      {
+        "name": "Asien-Pazifik und übrige Regionen",
+        "values": {
+          "2023": 971000000,
+          "2024": 1241000000,
+          "2025": 1528000000
+        }
+      }
+    ],
+    "methods": {
+      "segments": "ServiceNow berichtet ein einziges operatives Segment auf Konzernebene.",
+      "revenueSources": "Die konsolidierte Gewinn- und Verlustrechnung unterscheidet Abonnementumsätze von professionellen Dienstleistungen und Sonstigem.",
+      "geography": "Zuordnung nach Standort der Nutzer. Auf die USA entfielen in allen drei gezeigten Jahren 94 % des Nordamerika-Umsatzes; die Angabe ist gerundet."
+    },
+    "sources": [
+      {
+        "label": "ServiceNow Geschäftsbericht 2025",
+        "url": "https://www.sec.gov/Archives/edgar/data/1373715/000137371526000007/now-20251231.htm"
+      },
+      {
+        "label": "ServiceNow Q3 2026 und Jahresausblick",
+        "url": "https://newsroom.servicenow.com/press-releases/details/2026/ServiceNow-Reports-Third-Quarter-2026-Financial-Results/default.aspx"
+      },
+      {
+        "label": "Börse Hamburg · ServiceNow",
+        "url": "https://www.boerse-hamburg.de/aktien/US81762P1021/servicenow-inc-registered-shares-dl-001/"
+      },
+      {
+        "label": "Wiener Börse · ServiceNow Aktien-Split",
+        "url": "https://www.wienerborse.at/en/news/vienna-stock-exchange-news/servicenow-trading-resumption-stock-split-12192025/"
+      },
+      {
+        "label": "ServiceNow · Unternehmensgründung",
+        "url": "https://www.servicenow.com/company/leadership/frederic-luddy.html"
+      }
+    ],
+    "annualGuidance": {
+      "year": 2026,
+      "periodEnd": "2026-12-31",
+      "asOf": "2026-10-28",
+      "sourceUrl": "https://newsroom.servicenow.com/press-releases/details/2026/ServiceNow-Reports-Third-Quarter-2026-Financial-Results/default.aspx",
+      "subscriptionRevenue": [
+        15780000000,
+        15790000000
+      ]
+    }
+  }
+}

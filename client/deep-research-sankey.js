@@ -82,7 +82,7 @@
     return { columns, links, series };
   }
 
-  function cashFlow(row) {
+  function cashFlow(row, subtractFinanceLeases) {
     const { netIncome, operatingCashFlow, capitalExpenditures, financeLeasePrincipal } = row;
     if (![netIncome, operatingCashFlow, capitalExpenditures].every(finite)) return null;
     const adjustments = [
@@ -94,7 +94,7 @@
     const deductions = hasDisposals
       ? [['Nettoinvestitionen in Sachanlagen', capitalExpenditures - row.propertyAndEquipmentProceeds]]
       : [['Investitionen', capitalExpenditures]];
-    const subtractLeasePrincipal = !hasDisposals && finite(financeLeasePrincipal);
+    const subtractLeasePrincipal = subtractFinanceLeases && !hasDisposals && finite(financeLeasePrincipal);
     if (subtractLeasePrincipal) deductions.push(['Tilgung von Finanzierungsleasing', financeLeasePrincipal]);
     const freeCashFlow = operatingCashFlow - deductions.reduce((total, [, value]) => total + value, 0);
     const freeCashFlowLabel = hasDisposals ? 'Freier Cashflow laut Unternehmen'
@@ -274,12 +274,12 @@
     return details;
   }
 
-  function render({ years = [], quarters = [], currency, initialPeriod }) {
+  function render({ years = [], quarters = [], currency, initialPeriod, subtractFinanceLeases = true }) {
     const root = el('div', 'research-flow');
     const toolBar = el('div', 'research-flow-controls');
     const figure = el('div', 'research-flow-content');
     const name = row => String(row.period ?? row.year);
-    const models = { Gewinn: profit, Cashflow: cashFlow };
+    const models = { Gewinn: profit, Cashflow: row => cashFlow(row,subtractFinanceLeases) };
     const periodRows = {
       Jahr: [...years].sort((a, b) => a.year - b.year),
       Quartal: [...quarters].sort((a, b) => String(a.periodEnd ?? '').localeCompare(String(b.periodEnd ?? '')))

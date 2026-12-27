@@ -438,7 +438,18 @@
       "dilutedEps": 6.43,
       "grossProfit": 34742000000,
       "freeCashFlowBeforeFinanceLeases": 11085000000,
-      "freeCashFlow": 10334000000
+      "freeCashFlow": 10334000000,
+      "cashAndEquivalents": 28750000000,
+      "accountsReceivable": 14514000000,
+      "currentAssets": 90227000000,
+      "goodwill": 20654000000,
+      "totalAssets": 280213000000,
+      "currentLiabilities": 33890000000,
+      "longTermDebt": 28829000000,
+      "totalLiabilities": 95184000000,
+      "equity": 185029000000,
+      "marketableSecurities": 41480000000,
+      "balanceSourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000132680125000054/0001326801-25-000054-index.html"
     },
     {
       "period": "Q2 2025",
@@ -474,7 +485,18 @@
       "basicShares": 2518000000,
       "dilutedShares": 2570000000,
       "grossProfit": 39025000000,
-      "freeCashFlowBeforeFinanceLeases": 9023000000
+      "freeCashFlowBeforeFinanceLeases": 9023000000,
+      "cashAndEquivalents": 12005000000,
+      "accountsReceivable": 16561000000,
+      "currentAssets": 73613000000,
+      "goodwill": 20654000000,
+      "totalAssets": 294744000000,
+      "currentLiabilities": 37305000000,
+      "longTermDebt": 28832000000,
+      "totalLiabilities": 99674000000,
+      "equity": 195070000000,
+      "marketableSecurities": 35066000000,
+      "balanceSourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000162828025036791/0001628280-25-036791-index.html"
     },
     {
       "period": "Q3 2025",
@@ -510,7 +532,18 @@
       "basicShares": 2517000000,
       "dilutedShares": 2572000000,
       "grossProfit": 42036000000,
-      "freeCashFlowBeforeFinanceLeases": 11170000000
+      "freeCashFlowBeforeFinanceLeases": 11170000000,
+      "cashAndEquivalents": 10187000000,
+      "accountsReceivable": 17297000000,
+      "currentAssets": 73118000000,
+      "goodwill": 21158000000,
+      "totalAssets": 303844000000,
+      "currentLiabilities": 36958000000,
+      "longTermDebt": 28834000000,
+      "totalLiabilities": 109778000000,
+      "equity": 194066000000,
+      "marketableSecurities": 34261000000,
+      "balanceSourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000162828025047240/0001628280-25-047240-index.html"
     },
     {
       "period": "Q4 2025",
@@ -553,7 +586,8 @@
       "dilutedEps": 8.88,
       "grossProfit": 48988000000,
       "freeCashFlowBeforeFinanceLeases": 14831000000,
-      "freeCashFlow": 14077000000
+      "freeCashFlow": 14077000000,
+      "balanceSourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/0001628280-26-003942-index.html"
     },
     {
       "period": "Q1 2026",
@@ -598,7 +632,8 @@
       "dilutedEps": 10.44,
       "grossProfit": 46093000000,
       "freeCashFlowBeforeFinanceLeases": 13229000000,
-      "freeCashFlow": 12386000000
+      "freeCashFlow": 12386000000,
+      "balanceSourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026028526/0001628280-26-028526-index.html"
     },
     {
       "period": "Q2 2026",
@@ -634,7 +669,19 @@
       "basicShares": 2543000000,
       "dilutedShares": 2566000000,
       "grossProfit": 49471000000,
-      "freeCashFlowBeforeFinanceLeases": 1746000000
+      "freeCashFlowBeforeFinanceLeases": 1746000000,
+      "cashAndEquivalents": 15462000000,
+      "accountsReceivable": 21752000000,
+      "currentAssets": 125475000000,
+      "goodwill": 23406000000,
+      "totalAssets": 449956000000,
+      "accountsPayable": 15889000000,
+      "currentLiabilities": 56379000000,
+      "longTermDebt": 83664000000,
+      "totalLiabilities": 188735000000,
+      "equity": 261221000000,
+      "marketableSecurities": 74798000000,
+      "balanceSourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026050705/0001628280-26-050705-index.html"
     },
     {
       "period": "Q3 2026",
@@ -670,7 +717,21 @@
       "basicShares": 2552000000,
       "dilutedShares": 2573000000,
       "grossProfit": 51232000000,
-      "freeCashFlowBeforeFinanceLeases": -1156000000
+      "freeCashFlowBeforeFinanceLeases": -1156000000,
+      "cashAndEquivalents": 11222000000,
+      "accountsReceivable": 22716000000,
+      "currentAssets": 119900000000,
+      "goodwill": 23421000000,
+      "totalAssets": 478836000000,
+      "accountsPayable": 19097000000,
+      "currentLiabilities": 63011000000,
+      "shortTermDebt": 2747000000,
+      "longTermDebt": 80922000000,
+      "totalLiabilities": 206450000000,
+      "equity": 272386000000,
+      "marketableSecurities": 71227000000,
+      "totalDebt": 83669000000,
+      "balanceSourceUrl": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/0001628280-26-066773-index.html"
     }
   ]
 }

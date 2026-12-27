@@ -22,7 +22,10 @@ body[data-studio="deep-research"] .page-heading > :is(.tabs, .custom-depot-tabs)
   padding-bottom: 24px;
 }
 
-#deep-research-panel.has-stock .deep-research-top { border-bottom: 1px solid var(--line); }
+#deep-research-panel.has-stock .deep-research-top {
+  grid-template-columns: minmax(0, 1fr);
+  border-bottom: 1px solid var(--line);
+}
 
 #deep-research-query {
   inline-size: 100%;
@@ -253,8 +256,6 @@ body[data-studio="deep-research"] .page-heading > :is(.tabs, .custom-depot-tabs)
 
 @media (max-width: 660px) {
   .deep-research-top { grid-template-columns: minmax(0, 1fr) min(44%, 230px); }
-  #deep-research-panel.has-stock .deep-research-top { grid-template-columns: minmax(0, 1fr); }
-  #deep-research-panel.has-stock #deep-research-search { width: min(100%, 230px); }
   .deep-research-company { column-gap: 13px; }
   .deep-research-identity { flex: 1 0 100%; }
   .deep-research-back { margin-inline-start: 0; }

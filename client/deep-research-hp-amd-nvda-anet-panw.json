@@ -1,0 +1,547 @@
+{
+  "AMD": {
+    "ticker": "AMD",
+    "isin": "US0079031078",
+    "wkn": "863186",
+    "currency": "USD",
+    "profile": {
+      "name": "AMD",
+      "legalName": "Advanced Micro Devices, Inc.",
+      "description": "AMD entwickelt Prozessoren, Grafikchips und Beschleuniger für Rechenzentren, PCs und Spielkonsolen. Im Rechenzentrum verkauft AMD unter anderem EPYC-Serverprozessoren und Instinct-Beschleuniger. Embedded umfasst Spezialchips und programmierbare Bausteine für Industrie, Kommunikation und weitere Anwendungen.",
+      "headquarters": "Santa Clara, Kalifornien, USA",
+      "ceo": "Lisa Su",
+      "employees": 31000,
+      "employeesAsOf": "2025-12-27",
+      "founded": "1969",
+      "exchange": "Nasdaq Global Select Market",
+      "fiscalYearEnd": "Letzter Samstag im Dezember",
+      "website": "https://ir.amd.com/"
+    },
+    "segments": [
+      {
+        "name": "Data Center",
+        "values": {
+          "2023": 6496000000,
+          "2024": 12579000000,
+          "2025": 16635000000
+        }
+      },
+      {
+        "name": "Client und Gaming",
+        "values": {
+          "2023": 10863000000,
+          "2024": 9649000000,
+          "2025": 14550000000
+        }
+      },
+      {
+        "name": "Embedded",
+        "values": {
+          "2023": 5321000000,
+          "2024": 3557000000,
+          "2025": 3454000000
+        }
+      }
+    ],
+    "revenueSources": [
+      {
+        "name": "Data Center",
+        "values": {
+          "2023": 6496000000,
+          "2024": 12579000000,
+          "2025": 16635000000
+        }
+      },
+      {
+        "name": "Client",
+        "values": {
+          "2023": 4651000000,
+          "2024": 7054000000,
+          "2025": 10640000000
+        }
+      },
+      {
+        "name": "Gaming",
+        "values": {
+          "2023": 6212000000,
+          "2024": 2595000000,
+          "2025": 3910000000
+        }
+      },
+      {
+        "name": "Embedded",
+        "values": {
+          "2023": 5321000000,
+          "2024": 3557000000,
+          "2025": 3454000000
+        }
+      }
+    ],
+    "geography": [
+      {
+        "name": "USA",
+        "values": {
+          "2023": 7837000000,
+          "2024": 8693000000,
+          "2025": 11363000000
+        }
+      },
+      {
+        "name": "China einschließlich Hongkong",
+        "values": {
+          "2023": 3417000000,
+          "2024": 6231000000,
+          "2025": 7751000000
+        }
+      },
+      {
+        "name": "Taiwan",
+        "values": {
+          "2023": 1841000000,
+          "2024": 3301000000,
+          "2025": 5186000000
+        }
+      },
+      {
+        "name": "Singapur",
+        "values": {
+          "2023": 2231000000,
+          "2024": 3614000000,
+          "2025": 4284000000
+        }
+      },
+      {
+        "name": "Übrige Regionen",
+        "values": {
+          "2023": 7354000000,
+          "2024": 3946000000,
+          "2025": 6055000000
+        }
+      }
+    ],
+    "methods": {
+      "segments": "AMD fasst Client und Gaming seit dem ersten Quartal 2025 in einem Segment zusammen und hat die Vorjahreszahlen entsprechend angepasst. Quelle ist Anhang 4 des Form 10-K 2025.",
+      "revenueSources": "AMD weist den Umsatz der Bereiche Client und Gaming im kombinierten Segment separat aus. Data Center und Embedded werden in derselben Tabelle auf Segmentebene gezeigt.",
+      "geography": "AMD ordnet den Umsatz dem Rechnungsstandort des Kunden zu. In den Geschäftsjahren 2024 und 2025 erreichte kein Kunde 10 % des Konzernumsatzes."
+    },
+    "sources": [
+      {
+        "label": "AMD Form 10-K FY2025",
+        "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000018/amd-20251227.htm"
+      },
+      {
+        "label": "AMD Q3 2026 und Ausblick",
+        "url": "https://ir.amd.com/news-events/press-releases/detail/1303/amd-reports-third-quarter-2026-financial-results"
+      },
+      {
+        "label": "Börse Frankfurt · ISIN und WKN",
+        "url": "https://live.deutsche-boerse.com/equity/advanced-micro-devices-inc"
+      }
+    ],
+    "annualGuidance": {
+      "year": 2026,
+      "asOf": "2026-11-03",
+      "sourceUrl": "https://ir.amd.com/news-events/press-releases/detail/1303/amd-reports-third-quarter-2026-financial-results",
+      "nineMonthRevenue": 35166000000,
+      "q4Revenue": [
+        16490000000,
+        17510000000
+      ]
+    }
+  },
+  "NVDA": {
+    "ticker": "NVDA",
+    "isin": "US67066G1040",
+    "wkn": "918422",
+    "currency": "USD",
+    "profile": {
+      "name": "NVIDIA",
+      "legalName": "NVIDIA Corporation",
+      "description": "NVIDIA verkauft Beschleuniger, Serverkomponenten, Netzwerktechnik und Software für KI und Hochleistungsrechnen. Das Unternehmen entwickelt außerdem GeForce-Grafikchips für Spiele, professionelle Grafiklösungen und Rechenplattformen für Fahrzeuge.",
+      "headquarters": "Santa Clara, Kalifornien, USA",
+      "ceo": "Jensen Huang",
+      "employees": 42000,
+      "employeesAsOf": "2026-01-25",
+      "founded": "1993",
+      "ipo": "22. Januar 1999",
+      "exchange": "Nasdaq Global Select Market",
+      "fiscalYearEnd": "Letzter Sonntag im Januar",
+      "website": "https://investor.nvidia.com/"
+    },
+    "segments": [
+      {
+        "name": "Compute und Networking",
+        "values": {
+          "2024": 47405000000,
+          "2025": 116193000000,
+          "2026": 193479000000
+        }
+      },
+      {
+        "name": "Graphics",
+        "values": {
+          "2024": 13517000000,
+          "2025": 14304000000,
+          "2026": 22459000000
+        }
+      }
+    ],
+    "revenueSources": [
+      {
+        "name": "Rechenzentren · Compute",
+        "values": {
+          "2024": 38950000000,
+          "2025": 102196000000,
+          "2026": 162361000000
+        }
+      },
+      {
+        "name": "Rechenzentren · Networking",
+        "values": {
+          "2024": 8575000000,
+          "2025": 12990000000,
+          "2026": 31376000000
+        }
+      },
+      {
+        "name": "Gaming",
+        "values": {
+          "2024": 10447000000,
+          "2025": 11350000000,
+          "2026": 16042000000
+        }
+      },
+      {
+        "name": "Professionelle Visualisierung",
+        "values": {
+          "2024": 1553000000,
+          "2025": 1878000000,
+          "2026": 3191000000
+        }
+      },
+      {
+        "name": "Automobil",
+        "values": {
+          "2024": 1091000000,
+          "2025": 1694000000,
+          "2026": 2349000000
+        }
+      },
+      {
+        "name": "OEM und Sonstiges",
+        "values": {
+          "2024": 306000000,
+          "2025": 389000000,
+          "2026": 619000000
+        }
+      }
+    ],
+    "geography": [
+      {
+        "name": "USA",
+        "values": {
+          "2024": 31533000000,
+          "2025": 77482000000,
+          "2026": 149617000000
+        }
+      },
+      {
+        "name": "Taiwan",
+        "values": {
+          "2024": 14912000000,
+          "2025": 23600000000,
+          "2026": 42345000000
+        }
+      },
+      {
+        "name": "China einschließlich Hongkong",
+        "values": {
+          "2024": 12330000000,
+          "2025": 25048000000,
+          "2026": 19677000000
+        }
+      },
+      {
+        "name": "Übrige Länder",
+        "values": {
+          "2024": 2147000000,
+          "2025": 4367000000,
+          "2026": 4299000000
+        }
+      }
+    ],
+    "methods": {
+      "segments": "NVIDIA berichtet zwei operative Segmente. Die Umsatzanteile der Endmärkte weichen von dieser Segmentstruktur ab.",
+      "revenueSources": "NVIDIA gliedert den Konzernumsatz nach Endmärkten und unterteilt den Rechenzentrumsmarkt in Compute und Networking.",
+      "geography": "Seit Q3 FY2026 ordnet NVIDIA den Umsatz dem Hauptsitz des direkten Kunden zu und hat FY2024 und FY2025 rückwirkend angepasst. Zwei direkte Kunden standen in FY2026 für 22 % und 14 % des Konzernumsatzes."
+    },
+    "sources": [
+      {
+        "label": "NVIDIA Form 10-K FY2026",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm"
+      },
+      {
+        "label": "NVIDIA Segmentberichterstattung und Regionen (FY2026)",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/R42.htm"
+      },
+      {
+        "label": "NVIDIA Q3 FY2027 und Ausblick",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm"
+      },
+      {
+        "label": "NVIDIA Form 8-K · Geschäftsführung Dezember 2026",
+        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.htm"
+      },
+      {
+        "label": "Börse Frankfurt · ISIN und WKN",
+        "url": "https://live.deutsche-boerse.com/equity/nvidia-corp"
+      }
+    ],
+    "annualGuidance": {
+      "year": 2027,
+      "asOf": "2026-11-17",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm",
+      "nineMonthRevenue": 293681000000,
+      "q4Revenue": [
+        126100000000,
+        133900000000
+      ]
+    }
+  },
+  "ANET": {
+    "ticker": "ANET",
+    "isin": "US0404132054",
+    "wkn": "A40V33",
+    "currency": "USD",
+    "profile": {
+      "name": "Arista Networks",
+      "legalName": "Arista Networks, Inc.",
+      "description": "Arista liefert Ethernet-Switches, Router und Netzwerksoftware für Cloud-Rechenzentren, KI-Cluster und Unternehmensnetze. Neben Hardware und Software verdient Arista an Supportverträgen und deren Verlängerungen.",
+      "headquarters": "Santa Clara, Kalifornien, USA",
+      "ceo": "Jayshree Ullal",
+      "employees": 5115,
+      "employeesAsOf": "2025-12-31",
+      "founded": "2008 (Vorgänger Arastra 2004)",
+      "ipo": "2014",
+      "exchange": "New York Stock Exchange",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://investors.arista.com/"
+    },
+    "segments": [
+      {
+        "name": "Konzernsegment",
+        "values": {
+          "2023": 5860200000,
+          "2024": 7003100000,
+          "2025": 9005700000
+        }
+      }
+    ],
+    "revenueSources": [
+      {
+        "name": "Produkte",
+        "values": {
+          "2023": 5029500000,
+          "2024": 5884000000,
+          "2025": 7576900000
+        }
+      },
+      {
+        "name": "Dienstleistungen",
+        "values": {
+          "2023": 830700000,
+          "2024": 1119100000,
+          "2025": 1428800000
+        }
+      }
+    ],
+    "geography": [
+      {
+        "name": "USA",
+        "values": {
+          "2023": 4541500000,
+          "2024": 5663000000,
+          "2025": 7063800000
+        }
+      },
+      {
+        "name": "Übriges Amerika",
+        "values": {
+          "2023": 109700000,
+          "2024": 66000000,
+          "2025": 58300000
+        }
+      },
+      {
+        "name": "Europa, Nahost und Afrika",
+        "values": {
+          "2023": 671000000,
+          "2024": 713200000,
+          "2025": 1070300000
+        }
+      },
+      {
+        "name": "Asien-Pazifik",
+        "values": {
+          "2023": 538000000,
+          "2024": 560900000,
+          "2025": 813300000
+        }
+      }
+    ],
+    "methods": {
+      "segments": "Arista berichtet ein einziges Segment auf Konzernebene.",
+      "revenueSources": "Produkte enthalten vor allem Netzwerkgeräte und zugehörige Anwendungen. Dienstleistungen enthalten überwiegend Erlöse aus Supportverträgen.",
+      "geography": "Arista ordnet Umsätze nach Lieferadresse zu. Übriges Amerika ergibt sich als Amerika abzüglich des im Anhang veröffentlichten US-Umsatzes. Zwei Endkunden standen 2025 für 26 % und 16 % des Konzernumsatzes."
+    },
+    "sources": [
+      {
+        "label": "Arista Networks Form 10-K FY2025",
+        "url": "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000013/anet-20251231.htm"
+      },
+      {
+        "label": "Arista Networks Q3 2026 und Ausblick",
+        "url": "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000252/ex991q326-earningsrelease.htm"
+      },
+      {
+        "label": "Arista · Unternehmensgeschichte",
+        "url": "https://www.arista.com/en/company/quick-facts"
+      },
+      {
+        "label": "Börse Frankfurt · ISIN und WKN",
+        "url": "https://live.deutsche-boerse.com/equity/arista-net-inc-new-o-n"
+      }
+    ],
+    "annualGuidance": {
+      "year": 2026,
+      "asOf": "2026-11-03",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000252/ex991q326-earningsrelease.htm",
+      "nineMonthRevenue": 9402300000,
+      "q4Revenue": [
+        3900000000,
+        4000000000
+      ]
+    }
+  },
+  "PANW": {
+    "ticker": "PANW",
+    "isin": "US6974351057",
+    "wkn": "A1JZ0Q",
+    "currency": "USD",
+    "profile": {
+      "name": "Palo Alto Networks",
+      "legalName": "Palo Alto Networks, Inc.",
+      "description": "Palo Alto Networks bietet Sicherheitssoftware und -geräte für Unternehmensnetze, Cloud-Umgebungen und Sicherheitszentralen an. Das Portfolio umfasst Firewalls, Cloud-Sicherheitsdienste und automatisierte Bedrohungserkennung. Wiederkehrende Abonnements und Support machen den größten Umsatzanteil aus.",
+      "headquarters": "Santa Clara, Kalifornien, USA",
+      "ceo": "Nikesh Arora",
+      "employees": 21921,
+      "employeesAsOf": "2026-07-31",
+      "founded": "2005",
+      "exchange": "Nasdaq Global Select Market",
+      "fiscalYearEnd": "31. Juli",
+      "website": "https://investors.paloaltonetworks.com/"
+    },
+    "segments": [
+      {
+        "name": "Konzernsegment",
+        "values": {
+          "2024": 8027000000,
+          "2025": 9221000000,
+          "2026": 11480000000
+        }
+      }
+    ],
+    "revenueSources": [
+      {
+        "name": "Produkte",
+        "values": {
+          "2024": 1603000000,
+          "2025": 1802000000,
+          "2026": 2280000000
+        }
+      },
+      {
+        "name": "Abonnements",
+        "values": {
+          "2024": 4188000000,
+          "2025": 4974000000,
+          "2026": 6239000000
+        }
+      },
+      {
+        "name": "Support",
+        "values": {
+          "2024": 2236000000,
+          "2025": 2445000000,
+          "2026": 2961000000
+        }
+      }
+    ],
+    "geography": [
+      {
+        "name": "USA",
+        "values": {
+          "2024": 5134000000,
+          "2025": 5786000000,
+          "2026": 7108000000
+        }
+      },
+      {
+        "name": "Übriges Amerika",
+        "values": {
+          "2024": 349000000,
+          "2025": 419000000,
+          "2026": 571000000
+        }
+      },
+      {
+        "name": "Europa, Nahost und Afrika",
+        "values": {
+          "2024": 1602000000,
+          "2025": 1917000000,
+          "2026": 2428000000
+        }
+      },
+      {
+        "name": "Asien-Pazifik und Japan",
+        "values": {
+          "2024": 942000000,
+          "2025": 1099000000,
+          "2026": 1373000000
+        }
+      }
+    ],
+    "methods": {
+      "segments": "Palo Alto Networks plant und berichtet mit einem einzigen operativen Segment.",
+      "revenueSources": "Der Geschäftsbericht unterscheidet Produktumsatz, Abonnements und Support.",
+      "geography": "Die Regionen entsprechen der Umsatzaufteilung aus Anhang 2. In FY2026 entfielen auf zwei Vertriebspartner jeweils 15 % des Konzernumsatzes. Kein Endkunde überschritt in FY2024 bis FY2026 die Schwelle von 10 %."
+    },
+    "sources": [
+      {
+        "label": "Palo Alto Networks Form 10-K FY2026",
+        "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000023/panw-20260731.htm"
+      },
+      {
+        "label": "Palo Alto Networks Q1 FY2027 und Ausblick",
+        "url": "https://investors.paloaltonetworks.com/news-releases/news-release-details/palo-alto-networks-reports-fiscal-first-quarter-2027-financial"
+      },
+      {
+        "label": "Palo Alto Networks · Unternehmensprofil",
+        "url": "https://www.paloaltonetworks.com/company/press/2025/palo-alto-networks-announces-retirement-of-nir-zuk--founder-and-cto"
+      },
+      {
+        "label": "Tradegate · ISIN und WKN",
+        "url": "https://www.tradegatebsx.com/orderbuch.php?isin=US6974351057"
+      }
+    ],
+    "annualGuidance": {
+      "year": 2027,
+      "asOf": "2026-11-18",
+      "sourceUrl": "https://investors.paloaltonetworks.com/news-releases/news-release-details/palo-alto-networks-reports-fiscal-first-quarter-2027-financial",
+      "revenue": [
+        14520000000,
+        14570000000
+      ]
+    }
+  }
+}

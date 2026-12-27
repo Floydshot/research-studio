@@ -39,6 +39,22 @@ for (const [path, type, file=path] of [
 ]) {
   assets[path] = {type, body: await readFile(root + file, 'utf8')};
 }
+const hpFilings=JSON.parse(await readFile(root+'/client/deep-research-hp-filings.json','utf8'));
+const hpSectionFiles=['aapl-msft-googl','amd-nvda-anet-panw','crwd-net-now'];
+const hpProfiles=new Map();
+for (const group of hpSectionFiles) {
+  const profiles=JSON.parse(await readFile(root+'/client/deep-research-hp-'+group+'.json','utf8'));
+  for (const [ticker,profile] of Object.entries(profiles)) {
+    if (!Object.hasOwn(hpFilings,ticker) || hpProfiles.has(ticker) || profile.ticker!==ticker) throw new Error('Invalid HP Bazooka profile: '+ticker);
+    hpProfiles.set(ticker,profile);
+  }
+}
+for (const [ticker,filing] of Object.entries(hpFilings)) {
+  const overlay=hpProfiles.get(ticker);
+  if (!overlay || !overlay.profile?.name || !filing.annual?.length || !filing.quarters?.length) throw new Error('Missing HP Bazooka filing: '+ticker);
+  const report={...filing,...overlay,methods:{...filing.methods,...overlay.methods},sources:[...(overlay.sources ?? []),...filing.sources]};
+  assets['/client/deep-research-filing/'+ticker+'.json']={type:'application/json; charset=utf-8',body:JSON.stringify(report)};
+}
 for (const family of ['google-sans','cousine']) {
   const license = '/vendor/fonts/' + family + '.OFL.txt';
   assets[license] = {type:'text/plain; charset=utf-8',body:await readFile(root + license,'utf8')};

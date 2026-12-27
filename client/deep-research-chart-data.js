@@ -1,7 +1,12 @@
 'use strict';
 
 (() => {
-  const filings = Object.freeze({META:'/client/deep-research-meta.json',AMZN:'/client/deep-research-amazon.json'});
+  const filings = Object.freeze({
+    META:'/client/deep-research-meta.json',
+    AMZN:'/client/deep-research-amazon.json',
+    ...Object.fromEntries(['AAPL','AMD','ANET','CRWD','GOOGL','MSFT','NET','NOW','NVDA','PANW']
+      .map(ticker=>[ticker,'/client/deep-research-filing/'+ticker+'.json']))
+  });
   const filingRequests = new Map();
   const quarterEnd = new Intl.DateTimeFormat('de-DE',{timeZone:'UTC',dateStyle:'medium'});
   let earningsRequest;

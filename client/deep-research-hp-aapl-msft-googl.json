@@ -1,0 +1,509 @@
+{
+  "AAPL": {
+    "ticker": "AAPL",
+    "isin": "US0378331005",
+    "wkn": "865985",
+    "profile": {
+      "name": "Apple",
+      "legalName": "Apple Inc.",
+      "description": "Apple verkauft iPhones, Macs, iPads und Zubehör wie Apple Watch und AirPods. Zum Dienstleistungsgeschäft zählen der App Store, iCloud, AppleCare, Werbung, Zahlungsdienste und Abonnements wie Apple Music und Apple TV.",
+      "headquarters": "Cupertino, Kalifornien, USA",
+      "ceo": "John Ternus",
+      "employees": 167000,
+      "employeesAsOf": "2026-09-26",
+      "founded": "1976",
+      "exchange": "Nasdaq Global Select Market",
+      "fiscalYearEnd": "Letzter Samstag im September",
+      "website": "https://www.apple.com/"
+    },
+    "segments": [
+      {
+        "name": "Amerika",
+        "values": {
+          "2024": 167045000000,
+          "2025": 178353000000,
+          "2026": 198083000000
+        }
+      },
+      {
+        "name": "Europa",
+        "values": {
+          "2024": 101328000000,
+          "2025": 111032000000,
+          "2026": 127604000000
+        }
+      },
+      {
+        "name": "Großchina",
+        "values": {
+          "2024": 66952000000,
+          "2025": 64377000000,
+          "2026": 82378000000
+        }
+      },
+      {
+        "name": "Japan",
+        "values": {
+          "2024": 25052000000,
+          "2025": 28703000000,
+          "2026": 30908000000
+        }
+      },
+      {
+        "name": "Übriger Asien-Pazifik-Raum",
+        "values": {
+          "2024": 30658000000,
+          "2025": 33696000000,
+          "2026": 39861000000
+        }
+      }
+    ],
+    "revenueSources": [
+      {
+        "name": "iPhone",
+        "values": {
+          "2024": 201183000000,
+          "2025": 209586000000,
+          "2026": 254098000000
+        }
+      },
+      {
+        "name": "Mac",
+        "values": {
+          "2024": 29984000000,
+          "2025": 33708000000,
+          "2026": 37929000000
+        }
+      },
+      {
+        "name": "iPad",
+        "values": {
+          "2024": 26694000000,
+          "2025": 28023000000,
+          "2026": 27929000000
+        }
+      },
+      {
+        "name": "Wearables, Home und Zubehör",
+        "values": {
+          "2024": 37005000000,
+          "2025": 35686000000,
+          "2026": 35577000000
+        }
+      },
+      {
+        "name": "Dienste",
+        "values": {
+          "2024": 96169000000,
+          "2025": 109158000000,
+          "2026": 123301000000
+        }
+      }
+    ],
+    "geography": [
+      {
+        "name": "USA",
+        "values": {
+          "2024": 142196000000,
+          "2025": 151790000000,
+          "2026": 167746000000
+        }
+      },
+      {
+        "name": "Großchina",
+        "values": {
+          "2024": 66952000000,
+          "2025": 64377000000,
+          "2026": 82378000000
+        }
+      },
+      {
+        "name": "Übrige Länder",
+        "values": {
+          "2024": 181887000000,
+          "2025": 199994000000,
+          "2026": 228710000000
+        }
+      }
+    ],
+    "methods": {
+      "segments": "Geografische Berichtssegmente nach Note 14 des Form 10-K 2026. Europa umfasst auch Indien, den Nahen Osten und Afrika.",
+      "revenueSources": "Nettoerlöse nach Produktkategorien aus Note 2 des Form 10-K 2026. Dienste enthalten Erlöse aus Diensten, die im Verkaufspreis bestimmter Geräte enthalten sind.",
+      "geography": "Zuordnung nach Kundenstandort und Verkäufen in örtlichen Apple Stores gemäß Note 14 des Form 10-K 2026. Großchina umfasst Festlandchina, Hongkong und Taiwan. Übrige Länder sind zusammengefasst."
+    },
+    "sources": [
+      {
+        "label": "Apple Form 10-K FY2026",
+        "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm"
+      },
+      {
+        "label": "Apple Ergebnisse für Q4 FY2026",
+        "url": "https://www.apple.com/newsroom/2026/11/apple-reports-fourth-quarter-results/"
+      },
+      {
+        "label": "Apple Unternehmensgeschichte",
+        "url": "https://www.apple.com/newsroom/2026/03/apple-to-celebrate-50-years-of-thinking-different/"
+      },
+      {
+        "label": "Deutsche Börse · Apple Stammdaten",
+        "url": "https://live.deutsche-boerse.com/equity/apple-inc"
+      }
+    ]
+  },
+  "MSFT": {
+    "ticker": "MSFT",
+    "isin": "US5949181045",
+    "wkn": "870747",
+    "profile": {
+      "name": "Microsoft",
+      "legalName": "Microsoft Corporation",
+      "description": "Microsoft erzielt Erlöse mit Azure, Serverprodukten, Microsoft 365 und weiteren Cloud-Diensten sowie mit Softwarelizenzen. Dazu kommen LinkedIn, Dynamics, Windows, Surface, Xbox und Suchwerbung.",
+      "headquarters": "Redmond, Washington, USA",
+      "ceo": "Satya Nadella",
+      "employees": 223000,
+      "employeesAsOf": "2026-06-30",
+      "founded": "1975",
+      "exchange": "Nasdaq",
+      "fiscalYearEnd": "30. Juni",
+      "website": "https://www.microsoft.com/"
+    },
+    "segments": [
+      {
+        "name": "Productivity and Business Processes",
+        "values": {
+          "2024": 106820000000,
+          "2025": 120810000000,
+          "2026": 139996000000
+        }
+      },
+      {
+        "name": "Intelligent Cloud",
+        "values": {
+          "2024": 87464000000,
+          "2025": 106265000000,
+          "2026": 137791000000
+        }
+      },
+      {
+        "name": "More Personal Computing",
+        "values": {
+          "2024": 50838000000,
+          "2025": 54649000000,
+          "2026": 54052000000
+        }
+      }
+    ],
+    "revenueSources": [
+      {
+        "name": "Serverprodukte und Cloud-Dienste",
+        "values": {
+          "2024": 79828000000,
+          "2025": 98435000000,
+          "2026": 129425000000
+        }
+      },
+      {
+        "name": "Microsoft 365 für Unternehmen",
+        "values": {
+          "2024": 76969000000,
+          "2025": 87767000000,
+          "2026": 101997000000
+        }
+      },
+      {
+        "name": "Xbox",
+        "values": {
+          "2024": 21503000000,
+          "2025": 23455000000,
+          "2026": 21790000000
+        }
+      },
+      {
+        "name": "LinkedIn",
+        "values": {
+          "2024": 16372000000,
+          "2025": 17812000000,
+          "2026": 19817000000
+        }
+      },
+      {
+        "name": "Windows und Geräte",
+        "values": {
+          "2024": 17026000000,
+          "2025": 17314000000,
+          "2026": 17084000000
+        }
+      },
+      {
+        "name": "Suchwerbung",
+        "values": {
+          "2024": 12306000000,
+          "2025": 13878000000,
+          "2026": 15176000000
+        }
+      },
+      {
+        "name": "Microsoft 365 für Privatkunden",
+        "values": {
+          "2024": 6648000000,
+          "2025": 7404000000,
+          "2026": 9175000000
+        }
+      },
+      {
+        "name": "Dynamics-Produkte und Cloud-Dienste",
+        "values": {
+          "2024": 6831000000,
+          "2025": 7827000000,
+          "2026": 9006000000
+        }
+      },
+      {
+        "name": "Unternehmens- und Partnerdienste",
+        "values": {
+          "2024": 7594000000,
+          "2025": 7760000000,
+          "2026": 8260000000
+        }
+      },
+      {
+        "name": "Sonstiges",
+        "values": {
+          "2024": 45000000,
+          "2025": 72000000,
+          "2026": 109000000
+        }
+      }
+    ],
+    "geography": [
+      {
+        "name": "USA",
+        "values": {
+          "2024": 124704000000,
+          "2025": 144546000000,
+          "2026": 170794000000
+        }
+      },
+      {
+        "name": "Übrige Länder",
+        "values": {
+          "2024": 120418000000,
+          "2025": 137178000000,
+          "2026": 161045000000
+        }
+      }
+    ],
+    "methods": {
+      "segments": "Berichtssegmente und vergleichbare Vorjahre nach Note 18 des Form 10-K 2026.",
+      "revenueSources": "Produkt- und Dienstleistungsgruppen nach Note 18. Microsoft Cloud ist eine übergreifende Kennzahl, deren Erlöse bereits in mehreren Gruppen enthalten sind.",
+      "geography": "Kundenstandort nach Note 18 des Form 10-K 2026. Die USA-Zeile enthält auch Abrechnungen mit OEMs und bestimmten multinationalen Kunden, deren Umsätze sich geografisch nicht eindeutig zuordnen lassen. Zwischen FY2024 und FY2026 entfielen auf keinen einzelnen Kunden mehr als 10 % des Umsatzes."
+    },
+    "sources": [
+      {
+        "label": "Microsoft Form 10-K FY2026",
+        "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+      },
+      {
+        "label": "Microsoft Geschäftsbericht FY2026 · Segment- und Regionaldaten",
+        "url": "https://www.microsoft.com/investor/reports/ar26/"
+      },
+      {
+        "label": "Microsoft Unternehmensgeschichte",
+        "url": "https://news.microsoft.com/facts-about-microsoft/"
+      },
+      {
+        "label": "Deutsche Börse · Microsoft Stammdaten",
+        "url": "https://live.deutsche-boerse.com/aktie/microsoft-corp"
+      }
+    ]
+  },
+  "GOOGL": {
+    "ticker": "GOOGL",
+    "isin": "US02079K3059",
+    "wkn": "A14Y6F",
+    "profile": {
+      "name": "Alphabet Class A",
+      "legalName": "Alphabet Inc.",
+      "description": "Alphabet erzielt den größten Teil seines Umsatzes mit Werbung in der Google-Suche, auf YouTube und im Werbenetzwerk. Weitere Erlöse kommen aus Google Cloud, Abonnements, Plattformen und Geräten. Other Bets bündelt kleinere Geschäfte wie Waymo.",
+      "headquarters": "Mountain View, Kalifornien, USA",
+      "ceo": "Sundar Pichai",
+      "employees": 204757,
+      "employeesAsOf": "2026-09-30",
+      "founded": "2015 (Google 1998)",
+      "exchange": "Nasdaq Global Select Market",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://abc.xyz/"
+    },
+    "segments": [
+      {
+        "name": "Google Services",
+        "values": {
+          "2023": 272543000000,
+          "2024": 304930000000,
+          "2025": 342721000000
+        }
+      },
+      {
+        "name": "Google Cloud",
+        "values": {
+          "2023": 33088000000,
+          "2024": 43229000000,
+          "2025": 58705000000
+        }
+      },
+      {
+        "name": "Other Bets",
+        "values": {
+          "2023": 1527000000,
+          "2024": 1648000000,
+          "2025": 1537000000
+        }
+      },
+      {
+        "name": "Währungssicherung",
+        "values": {
+          "2023": 236000000,
+          "2024": 211000000,
+          "2025": -127000000
+        }
+      }
+    ],
+    "revenueSources": [
+      {
+        "name": "Google-Suche und weitere Angebote",
+        "values": {
+          "2023": 175033000000,
+          "2024": 198084000000,
+          "2025": 224532000000
+        }
+      },
+      {
+        "name": "YouTube-Werbung",
+        "values": {
+          "2023": 31510000000,
+          "2024": 36147000000,
+          "2025": 40367000000
+        }
+      },
+      {
+        "name": "Google-Werbenetzwerk",
+        "values": {
+          "2023": 31312000000,
+          "2024": 30359000000,
+          "2025": 29792000000
+        }
+      },
+      {
+        "name": "Abonnements, Plattformen und Geräte",
+        "values": {
+          "2023": 34688000000,
+          "2024": 40340000000,
+          "2025": 48030000000
+        }
+      },
+      {
+        "name": "Google Cloud",
+        "values": {
+          "2023": 33088000000,
+          "2024": 43229000000,
+          "2025": 58705000000
+        }
+      },
+      {
+        "name": "Other Bets",
+        "values": {
+          "2023": 1527000000,
+          "2024": 1648000000,
+          "2025": 1537000000
+        }
+      },
+      {
+        "name": "Währungssicherung",
+        "values": {
+          "2023": 236000000,
+          "2024": 211000000,
+          "2025": -127000000
+        }
+      }
+    ],
+    "geography": [
+      {
+        "name": "USA",
+        "values": {
+          "2023": 146286000000,
+          "2024": 170447000000,
+          "2025": 194229000000
+        }
+      },
+      {
+        "name": "Europa, Nahost und Afrika",
+        "values": {
+          "2023": 91038000000,
+          "2024": 102127000000,
+          "2025": 117152000000
+        }
+      },
+      {
+        "name": "Asien-Pazifik",
+        "values": {
+          "2023": 51514000000,
+          "2024": 56815000000,
+          "2025": 67680000000
+        }
+      },
+      {
+        "name": "Übriges Amerika",
+        "values": {
+          "2023": 18320000000,
+          "2024": 20418000000,
+          "2025": 23902000000
+        }
+      },
+      {
+        "name": "Währungssicherung",
+        "values": {
+          "2023": 236000000,
+          "2024": 211000000,
+          "2025": -127000000
+        }
+      }
+    ],
+    "methods": {
+      "segments": "Berichtssegmente nach Notes 2 und 15 des Form 10-K 2025. Währungssicherung ist eine gesonderte Überleitung zum Konzernumsatz.",
+      "revenueSources": "Umsatzarten nach Note 2. Die Währungssicherung wird auf Konzernebene erfasst.",
+      "geography": "Umsatz nach Anschrift der Kunden gemäß Note 2 des Form 10-K 2025. Übriges Amerika umfasst Kanada und Lateinamerika. Die Währungssicherung bleibt separat. Negative Beträge stehen in der Tabelle. Von 2023 bis 2025 erreichte kein Kunde oder verbundener Kundenkreis mehr als 10 % des Umsatzes.",
+      "freeCashFlow": "Alphabet definiert den freien Cashflow als operativen Cashflow abzüglich der Ausgaben für Sachanlagen."
+    },
+    "annualGuidance": {
+      "year": 2026,
+      "asOf": "2026-10-28",
+      "sourceUrl": "https://abc.xyz/investor/events/event-details/2026/2026-Q3-Earnings-Call-2026-Ujou16CTw9/default.aspx",
+      "capitalExpenditures": [
+        195000000000,
+        205000000000
+      ]
+    },
+    "sources": [
+      {
+        "label": "Alphabet Form 10-K FY2025",
+        "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm"
+      },
+      {
+        "label": "Alphabet Ergebnisse für Q3 2026",
+        "url": "https://s206.q4cdn.com/479360582/files/doc_news/2026/Oct/28/attachments/2026q3-alphabet-earnings-release.pdf"
+      },
+      {
+        "label": "Alphabet Earnings Call Q3 2026 · Investitionsausblick",
+        "url": "https://abc.xyz/investor/events/event-details/2026/2026-Q3-Earnings-Call-2026-Ujou16CTw9/default.aspx"
+      },
+      {
+        "label": "Alphabet Gründungsurkunde",
+        "url": "https://abc.xyz/investor/board-and-governance/certificate-of-incorporation/default.aspx"
+      },
+      {
+        "label": "Deutsche Börse · Alphabet Class A Stammdaten",
+        "url": "https://live.deutsche-boerse.com/equity/alphabet-inc-class-a"
+      }
+    ]
+  }
+}
