@@ -170,6 +170,12 @@
   --performance-chart-ink: #087c65;
 }
 
+:root[data-background="blackforest"] body[data-studio="future"] :is(#future-panel, #overview-panel, #summary) {
+  --outlook-value-blue: #087c65;
+  --outlook-copy-blue: #326fa8;
+  --teal: var(--outlook-value-blue);
+}
+
 :root:is([data-background="taupe"],[data-background="petrol"]) {
   --detail: var(--surface-2);
   --chart-grid: var(--line-soft);
