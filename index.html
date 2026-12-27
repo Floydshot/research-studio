@@ -569,7 +569,7 @@
     .project-identity { display:inline-flex; align-items:center; gap:10px; min-width:0; max-width:100%; }
     .project-identity a { display:grid; place-items:center; flex:none; width:40px; height:40px; color:var(--text); border-radius:4px; }
 
-    .project-identity svg { width:32px; height:auto; }
+    .project-identity svg { width:36px; height:auto; }
     #project-identity-username { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .project-header-name { display:inline-flex; align-items:baseline; gap:6px; min-width:0; font-weight:650; }
     .project-account-open { min-width:0; min-height:40px; padding:0; font-weight:inherit; letter-spacing:inherit; background:transparent; border:0; border-radius:4px; }
@@ -688,7 +688,7 @@
   <link rel="stylesheet" href="client/deep-research.css?v=research-chart-workspace">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=research-alignment">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-workspace">
-  <link rel="stylesheet" href="client/depot-trees.css?v=oak-compact">
+  <link rel="stylesheet" href="client/depot-trees.css?v=depot-settings">
 </head>
 <body>
   <div class="shell">
@@ -1191,7 +1191,7 @@
   <script src="client/security-countries.js"></script>
   <script src="client/scenario-card-display.js?v=eur-listings"></script>
   <script src="client/depot-trees.js?v=oak-compact"></script>
-  <script src="client/depot-actions.js?v=compact-rename"></script>
+  <script src="client/depot-actions.js?v=depot-settings"></script>
   <script src="client/custom-depots.js"></script>
   <script src="client/project-removal.js"></script>
   <script src="client/research-buy-rating.js"></script>
@@ -4142,7 +4142,7 @@ const PortfolioInput = (() => {
       for(const entry of entries){
         const card=el('section','overview-depot'),head=el('div','overview-depot-heading'),title=el('h3'),open=el('button','overview-depot-open',entry.name),edit=el('button','overview-depot-edit');
         open.type='button';open.addEventListener('click',()=>changePortfolio(entry.id));title.append(open);
-        edit.type='button';edit.setAttribute('aria-label','Rename '+entry.name);edit.title='Rename depot';edit.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></svg>';
+        edit.type='button';edit.setAttribute('aria-label','Settings for '+entry.name);edit.title='Settings';edit.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></svg>';
         edit.addEventListener('click',()=>window.DepotActions?.rename(entry.id,edit));head.append(title);if(window.ProjectWorkspaces?.private)head.append(edit);card.append(head);
         const details=el('dl','overview-depot-metrics');
         const composition=window.aggregateComposition([{...entry,includeInOverview:true,settings:{...entry.settings,includeInOverview:true}}]);
