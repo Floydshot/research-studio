@@ -443,7 +443,7 @@
 <style id="custom-depot-integration">
   .future-depot-options{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;min-height:31px;min-width:0}
   .future-depot-options .future-reinvest-label{white-space:nowrap;min-height:31px;margin:0}
-  .overview-depot.overview-excluded>.overview-depot-heading h3,.overview-depot.overview-excluded>dl{opacity:.5}
+  .overview-depot.overview-excluded>.overview-depot-heading h3,.overview-depot.overview-excluded .overview-depot-metrics{opacity:.5}
   @media(max-width:700px){.future-depot-options{gap:8px 16px}.future-depot-options .future-reinvest-label{font-size:10px}}
 </style>
 
@@ -569,7 +569,7 @@
     .project-identity { display:inline-flex; align-items:center; gap:10px; min-width:0; max-width:100%; }
     .project-identity a { display:grid; place-items:center; flex:none; width:40px; height:40px; color:var(--text); border-radius:4px; }
 
-    .project-identity svg { width:36px; height:auto; }
+    .project-identity svg { width:38px; height:auto; }
     #project-identity-username { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .project-header-name { display:inline-flex; align-items:baseline; gap:6px; min-width:0; font-weight:650; }
     .project-account-open { min-width:0; min-height:40px; padding:0; font-weight:inherit; letter-spacing:inherit; background:transparent; border:0; border-radius:4px; }
@@ -688,7 +688,7 @@
   <link rel="stylesheet" href="client/deep-research.css?v=research-chart-workspace">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=research-alignment">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-workspace">
-  <link rel="stylesheet" href="client/depot-trees.css?v=depot-settings">
+  <link rel="stylesheet" href="client/depot-trees.css?v=depot-tree-grid">
 </head>
 <body>
   <div class="shell">
@@ -4169,14 +4169,14 @@ const PortfolioInput = (() => {
           item.append(el('dt','','Year to Date'),el('dd','',signedPercent(ytd)));
           details.append(item);
         }
-        card.append(details);
         const tree=window.DepotTrees?.get(trees[entry.id]);
         if(tree){
+          const content=el('div','overview-depot-content');
           const art=el('div','overview-depot-tree'),mark=el('span','depot-tree-mark');
           art.setAttribute('role','img');art.setAttribute('aria-label',tree.name);
           mark.style.setProperty('--depot-tree-image','url("'+tree.src+'")');
-          art.append(mark);card.append(art);
-        }
+          art.append(mark);content.append(details,art);card.append(content);
+        }else card.append(details);
         const options=el('div','future-depot-options');
         const etfs = entry.rows.filter(row=>row.included && row.stock.asset_type === 'etf');
         const controls = [['includeInOverview','Add to Overview',entry.includeInOverview]];
