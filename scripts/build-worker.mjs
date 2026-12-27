@@ -1,5 +1,6 @@
 import {fairValueRows} from '../purchase-timing/fair-value.mjs';
 import {purchaseRatingUpdates} from './build-purchase-rating-updates.mjs';
+import DepotTrees from '../client/depot-trees.js';
 import {readFile,writeFile,mkdir,stat,readdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -10,6 +11,9 @@ for (const [path, type, file=path] of [
   ['/client/brand.css', 'text/css; charset=utf-8'],
   ['/client/firm-matte.js', 'text/javascript; charset=utf-8'],
   ['/client/tree.svg', 'image/svg+xml'],
+  ['/client/depot-trees.js', 'text/javascript; charset=utf-8'],
+  ['/client/depot-trees.css', 'text/css; charset=utf-8'],
+  ...DepotTrees.options.map(({src})=>[src,'image/svg+xml']),
   ['/client/appearance.js', 'text/javascript; charset=utf-8'],
   ['/client/project-account.js', 'text/javascript; charset=utf-8'],
   ['/client/appearance.css', 'text/css; charset=utf-8'],

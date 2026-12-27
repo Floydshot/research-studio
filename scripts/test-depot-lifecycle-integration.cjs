@@ -21,7 +21,7 @@ function constant(name) {
 }
 const functions = [
   'projectDepotIds', 'futureRetirementDepotId', 'futureIsRetirementDepot', 'basePortfolio', 'futureModelsDividends', 'futureDefaults', 'futureSettings',
-  'projectSettingsSnapshot', 'saveFutureSettings', 'setFutureHorizon',
+  'projectDepotTrees', 'projectSettingsSnapshot', 'saveFutureSettings', 'setFutureHorizon',
   'loadFutureSettings', 'resetProjectView', 'depotActionContext',
   'commitDepotChange', 'renameProjectDepot', 'dropProjectDepot'
 ];
@@ -30,7 +30,7 @@ const otherId = 'depot-22222222-1234-4567-89ab-0123456789ab';
 const scenario = overrides => ({
   schemaVersion: 2, allocationMode: 'shares', initial: 5000, monthly: 100,
   source: 'manual', manual: 7, years: 15, extend: true, reinvest: true,
-  includeInOverview: true, excluded: {}, removed: {}, weights: {},
+  includeInOverview: true, includeEtfCosts: false, excluded: {}, removed: {}, weights: {},
   shares: {}, returnOverrides: {}, extraTickers: [], migrated: true, ...overrides
 });
 const saved = {
@@ -54,7 +54,7 @@ const clone = value => JSON.parse(JSON.stringify(value));
 const nodes = new Map(), renders = [], saves = [], localWrites = [], resetCalls = [];
 let epoch = 1, gate = null, saveAccepted = true;
 const $ = id => {
-  if (!nodes.has(id)) nodes.set(id, { id, value: 'private draft', textContent: '', hidden: false,
+  if (!nodes.has(id)) nodes.set(id, { id, value: 'private draft', textContent: '', hidden: false, dataset: {},
     replaceChildren() { this.cleared = true; }, close() { this.closed = true; }, remove() { this.removed = true; } });
   return nodes.get(id);
 };
@@ -79,7 +79,7 @@ const context = vm.createContext({
 });
 vm.runInContext(`
 const state={data:fixture,projectReady:true,portfolio:'tech',view:'future',overview:false,cluster:'Alle',search:'',selected:null,chart:null};
-const returnsSort={};const overviewState={charts:[],request:0};
+const returnsSort={};const overviewState={charts:[],request:0,holdingsYears:new Map()};
 ${['futureStudio', 'FUTURE_STORAGE', 'futureNumber'].map(constant).join('\n')}
 ${functions.map(declaration).join('\n')}
 `, context);
@@ -168,7 +168,7 @@ function activate(id, settings) {
   eq(renders.length, renderCount);
 
   saveCount = saves.length; saveAccepted = false; context.actionJob = job();
-  await rejects(run('renameProjectDepot("value","Rejected Builtin",actionJob)'), /erneut versuchen/);
+  await rejects(run('renameProjectDepot("value","Rejected Builtin",actionJob)'), /Please try again/);
   saveAccepted = true;
   eq(json('projectSettingsSnapshot()'), before, 'save rejection never applies renamed metadata');
   eq(saves.length, saveCount + 2);
@@ -202,11 +202,11 @@ function activate(id, settings) {
 
   activate('floyd', saved); before = json('projectSettingsSnapshot()'); saveCount = saves.length;
   context.actionJob = job(); epoch++;
-  await rejects(run('renameProjectDepot("tech","Stale",actionJob)'), /anmelden/);
+  await rejects(run('renameProjectDepot("tech","Stale",actionJob)'), /Sign in again/);
   eq(saves.length, saveCount, 'already-stale action does not save');
   eq(json('projectSettingsSnapshot()'), before);
   context.actionJob = { projectId: 'ts', isCurrent: () => true };
-  await rejects(run('dropProjectDepot("tech",actionJob)'), /anmelden/);
+  await rejects(run('dropProjectDepot("tech",actionJob)'), /Sign in again/);
   eq(saves.length, saveCount, 'wrong project identity never saves');
 
   const tsSaved = { tech: scenario({ shares: { TS_ONLY: 77 } }), value: scenario({ shares: { TS_VALUE: 88 } }),
@@ -273,9 +273,28 @@ function activate(id, settings) {
   eq(run('depotActionContext().private'), false);
   const privateSaveCount = saves.length;
   context.actionJob = job();
-  await rejects(run('dropProjectDepot("tech",actionJob)'), /anmelden/);
+  await rejects(run('dropProjectDepot("tech",actionJob)'), /Sign in again/);
   eq(saves.length, privateSaveCount, 'Open cannot write private deletion state');
   eq(localWrites.length, 0, 'private rename/delete never enters Open local storage');
   eq(json('state.data'), beforePublic, 'public market data unchanged by all lifecycle actions');
+
+  context.window.DepotTrees = require('../client/depot-trees.js');
+  activate('floyd', saved);
+  const defaultTrees = json('projectSettingsSnapshot().depotTrees');
+  eq(new Set(Object.values(defaultTrees)).size, 4, 'initial selection distributes distinct trees across the first depots');
+  activate('floyd', saved);
+  eq(json('projectSettingsSnapshot().depotTrees'), defaultTrees, 'initial trees are stable across reloads');
+  context.actionJob = job();
+  await run(`renameProjectDepot('${customId}','Private Custom Growth',actionJob,'scots-pine')`);
+  const customTreeSnapshot = json('projectSettingsSnapshot()');
+  eq(customTreeSnapshot.depotTrees, {...defaultTrees, [customId]:'scots-pine'}, 'only the edited depot changes tree');
+  eq(customTreeSnapshot.customDepots, saved.customDepots, 'changing the tree preserves the name and scenario');
+  activate('floyd', customTreeSnapshot);
+  eq(run(`depotActionContext().depots.find(depot=>depot.id==='${customId}').tree`), 'scots-pine', 'saved tree reaches the dialog after reload');
+  context.actionJob = job();
+  await run(`dropProjectDepot('${customId}',actionJob)`);
+  eq(Object.hasOwn(saves.at(-1).settings.depotTrees, customId), false, 'deletion removes the tree assignment');
+  activate('ts', tsSaved);
+  eq(Object.hasOwn(json('projectSettingsSnapshot().depotTrees'), customId), false, 'assignments stay scoped to the current project');
   console.log('PASS', checks, 'actual depot metadata round-trips, rename/delete persistence, failure recovery and stale-project isolation checks');
 })().catch(error => { console.error(error); process.exit(1); });

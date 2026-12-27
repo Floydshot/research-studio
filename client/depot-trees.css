@@ -1,0 +1,52 @@
+.depot-tree-mark {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 96 / 88;
+  background-color: var(--depot-tree-ink, var(--text, currentColor));
+  -webkit-mask: var(--depot-tree-image, linear-gradient(transparent, transparent)) center / contain no-repeat;
+  mask: var(--depot-tree-image, linear-gradient(transparent, transparent)) center / contain no-repeat;
+}
+
+.overview-depot-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(72px, 31cqi, 180px);
+  align-items: center;
+  column-gap: clamp(8px, 3cqi, 18px);
+  margin-block-end: 14px;
+}
+
+.overview-depot-content > .overview-depot-metrics {
+  inline-size: min(100%, 308px);
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 4px clamp(8px, 2.2cqi, 16px);
+  margin: 0;
+}
+
+.overview-depot > .overview-depot-content > .overview-depot-metrics > div {
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+
+.overview-depot > .overview-depot-content > .overview-depot-metrics > div:nth-child(n + 3) {
+  padding-block-start: 8px;
+}
+
+.overview-depot-content .overview-depot-metrics dd {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.overview-depot-tree {
+  min-inline-size: 0;
+}
+
+.overview-depot.overview-excluded > .overview-depot-content > .overview-depot-metrics {
+  opacity: .5;
+}
+
+@container (max-width: 290px) {
+  .overview-depot-content .overview-depot-metrics dt {
+    font-size: 11px;
+  }
+}

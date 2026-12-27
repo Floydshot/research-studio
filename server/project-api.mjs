@@ -1,5 +1,6 @@
 import purchaseTools from '../client/purchase-trades.js';
 import normalizeScenario from '../client/scenario-validation.js';
+import DepotTrees from '../client/depot-trees.js';
 import { handleStockRequests } from './stock-requests.mjs';
 import { handleStockResearch } from './stock-research.mjs';
 import { readResendKey } from './stock-request-mail.mjs';
@@ -18,7 +19,7 @@ import { buildFairValuePilotEntries } from './fair-value-priority.mjs';
  * Regional Sites secrets use SECRET_<NAME>.get(); their presence takes
  * precedence and an unavailable regional binding always fails closed.
  *
- * PUT /api/projects/:project/state accepts {settings:{tech,value,overview?,customDepots?,depotMeta?}} and requires
+ * PUT /api/projects/:project/state accepts {settings:{tech,value,overview?,customDepots?,depotMeta?,depotTrees?}} and requires
  * If-Match: <revision>. Numeric nulls are allowed as unfinished input drafts.
  * Demo portfolios are synthetic and stored in the user's browser.
  */
@@ -196,6 +197,15 @@ function sanitizeDepotMeta(input) {
   return result;
 }
 
+function sanitizeDepotTrees(input) {
+  if (!plainObject(input)) inputError();
+  const entries = Object.entries(input);
+  if (entries.length > 22 || entries.some(([depot, tree]) =>
+    (!Object.hasOwn(BUILTIN_DEPOT_NAMES, depot) && !CUSTOM_DEPOT_ID.test(depot)) ||
+    typeof tree !== 'string' || !DepotTrees.has(tree))) inputError();
+  return Object.fromEntries(entries);
+}
+
 function sanitizeScenario(input) { return normalizeScenario(input, inputError); }
 
 export function sanitizeProjectSettings(input, existingMetadata = {}) {
@@ -209,6 +219,7 @@ export function sanitizeProjectSettings(input, existingMetadata = {}) {
     result.overview = { years: input.overview.years };
   }
   if (input.depotMeta !== undefined) result.depotMeta = sanitizeDepotMeta(input.depotMeta);
+  if (input.depotTrees !== undefined) result.depotTrees = sanitizeDepotTrees(input.depotTrees);
   const effectiveMeta = result.depotMeta || sanitizeDepotMeta(existingMetadata.depotMeta || {});
   const names = new Set(RESERVED_DEPOT_NAMES);
   for (const [id, fallback] of Object.entries(BUILTIN_DEPOT_NAMES)) {
@@ -1005,6 +1016,7 @@ export async function handleProjectApi(request, env, context) {
     const settings = sanitizeProjectSettings(body.settings, existingMetadata);
     // Preserve optional settings omitted by older clients in the CAS UPDATE.
     // Explicitly supplied settings still replace their existing values.
+    const depotTreesProvided = Object.hasOwn(settings, 'depotTrees');
     const techRemovedProvided = plainObject(body.settings.tech) && Object.prototype.hasOwnProperty.call(body.settings.tech, 'removed');
     const valueRemovedProvided = plainObject(body.settings.value) && Object.prototype.hasOwnProperty.call(body.settings.value, 'removed');
     const techReturnsProvided = plainObject(body.settings.tech) && Object.prototype.hasOwnProperty.call(body.settings.tech, 'returnOverrides');
@@ -1023,6 +1035,7 @@ export async function handleProjectApi(request, env, context) {
     const valueDividendReturnBasisProvided = Object.hasOwn(settings.value, 'dividendReturnBasis');
     const update = await env.DB.prepare(`UPDATE project_states SET settings=json_set(
       json_patch(?,CASE WHEN ? THEN '{}' WHEN json_type(settings,'$.depotMeta')='object' THEN json_object('depotMeta',json_extract(settings,'$.depotMeta')) ELSE '{}' END),
+      CASE WHEN NOT ? AND json_type(settings,'$.depotTrees')='object' THEN '$.depotTrees' END,json_extract(settings,'$.depotTrees'),
       '$.tech.removed',json(CASE WHEN ? THEN ? ELSE COALESCE(json_extract(settings,'$.tech.removed'),'{}') END),
       '$.value.removed',json(CASE WHEN ? THEN ? ELSE COALESCE(json_extract(settings,'$.value.removed'),'{}') END),
       '$.tech.returnOverrides',json(CASE WHEN ? THEN ? ELSE COALESCE(json_extract(settings,'$.tech.returnOverrides'),'{}') END),
@@ -1041,7 +1054,8 @@ export async function handleProjectApi(request, env, context) {
       CASE WHEN NOT ? AND json_extract(settings,'$.value.dividendReturnBasis') IN ('price','total') THEN '$.value.dividendReturnBasis' END,json_extract(settings,'$.value.dividendReturnBasis'),
       '$.customDepots',json(CASE WHEN ? THEN ? ELSE COALESCE(json_extract(settings,'$.customDepots'),'[]') END)
       ),revision=revision+1,updated_at=? WHERE project=? AND revision=? RETURNING revision,settings`).bind(
-      JSON.stringify(settings), depotMetaProvided ? 1 : 0, techRemovedProvided ? 1 : 0, JSON.stringify(settings.tech.removed || {}),
+      JSON.stringify(settings), depotMetaProvided ? 1 : 0, depotTreesProvided ? 1 : 0,
+      techRemovedProvided ? 1 : 0, JSON.stringify(settings.tech.removed || {}),
       valueRemovedProvided ? 1 : 0, JSON.stringify(settings.value.removed || {}),
       techReturnsProvided ? 1 : 0, JSON.stringify(settings.tech.returnOverrides || {}),
       valueReturnsProvided ? 1 : 0, JSON.stringify(settings.value.returnOverrides || {}),

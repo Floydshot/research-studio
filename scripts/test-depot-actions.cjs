@@ -12,7 +12,11 @@ function eq(actual, expected, message) { checks++; assert.deepEqual(actual, expe
 function dom() {
   const ids = new Map(), document = {activeElement:null};
   class Element {
-    constructor(tag) { this.tagName=tag.toUpperCase();this.children=[];this.parentNode=null;this.listeners=new Map();this.attributes=new Map();this._id='';this.value='';this.textContent='';this.hidden=false;this.disabled=false;this.open=false;this.className='';this.selection=false; }
+    constructor(tag) {
+      this.tagName=tag.toUpperCase();this.children=[];this.parentNode=null;this.listeners=new Map();this.attributes=new Map();this._id='';this.value='';this.textContent='';this.hidden=false;this.disabled=false;this.open=false;this.className='';this.selection=false;
+      const style=new Map();
+      this.style={setProperty:style.set.bind(style),removeProperty:style.delete.bind(style),getPropertyValue:key=>style.get(key)||''};
+    }
     set id(value) { if(this._id)ids.delete(this._id);this._id=value;if(value)ids.set(value,this); }
     get id() { return this._id; }
     get isConnected() { let node=this;while(node){if(node===document.body||node===document.head)return true;node=node.parentNode;}return false; }
@@ -40,7 +44,7 @@ function dom() {
   document.querySelector=selector=>selector==='.tabs [role="tab"][aria-selected="true"]'?selected:null;
   return {document,selected,pencil,get:id=>ids.get(id)};
 }
-function fixture(start={}, {mobile=false}={}) {
+function fixture(start={}, {mobile=false,trees}={}) {
   const html=dom(),window={
     matchMedia: () => ({matches:mobile}),
     ResearchStudioAppearance: {setFieldError(field,error) {
@@ -52,7 +56,7 @@ function fixture(start={}, {mobile=false}={}) {
   let view={ready:true,projectId:'floyd',private:true,unlocked:true,view:'future',overview:true,portfolioId:'overview',depots:[{id:'tech',name:'Tech Stonks'},{id:'value',name:'Value Stonks'},{id:CUSTOM,name:'Income'}],...start};
   const calls=[];let onRename=async()=>{},onDrop=async()=>{};
   vm.runInNewContext(source,{document:html.document,window,console});
-  window.DepotActions.init({getContext:()=>view,onRename:async(id,name,job)=>{calls.push({kind:'rename',id,name,job});return onRename(id,name,job);},onDrop:async(id,job)=>{calls.push({kind:'drop',id,job});return onDrop(id,job);}});
+  window.DepotActions.init({getContext:()=>view,trees,onRename:async(id,name,job,tree)=>{calls.push({kind:'rename',id,name,job,tree});return onRename(id,name,job,tree);},onDrop:async(id,job)=>{calls.push({kind:'drop',id,job});return onDrop(id,job);}});
   return {...html,window,calls,view:()=>view,setView:value=>{view=value;},renameWith:fn=>{onRename=fn;},dropWith:fn=>{onDrop=fn;}};
 }
 function type(f,value) { f.get('depot-rename-name').value=value;f.get('depot-rename-name').dispatch('input'); }
@@ -119,6 +123,44 @@ const visible = node => node.getClientRects().length > 0;
   eq(mobile.document.activeElement,mobile.get('depot-rename-title'),'mobile opening leaves the keyboard closed');
   eq(mobile.get('depot-rename-title').getAttribute('autofocus'),'','native modal focuses the title first');
   eq(mobile.get('depot-rename-name').selection,false,'mobile input is not automatically selected');
+
+  const trees=[{id:'redwood',name:'Redwood',src:'/redwood.svg'},{id:'birch',name:'Silver Birch',src:'/silver-birch.svg'},{id:'oak',name:'Oak',src:'/oak.svg'}];
+  const picker=fixture({depots:[{id:'tech',name:'Tech Stonks',tree:'birch'},{id:'value',name:'Value Stonks'}]},{mobile:true,trees});
+  const caption=picker.get('depot-tree-caption'), group=picker.get('depot-tree-picker'), preview=picker.get('depot-tree-preview');
+  eq(picker.window.DepotActions.rename('tech',picker.pencil),true);
+  eq(picker.document.activeElement,picker.get('depot-rename-title'),'tree picker keeps existing mobile focus');
+  eq(caption.textContent,'Silver Birch','editor opens with the saved tree');
+  eq(picker.get('depot-tree-mark').style.getPropertyValue('--depot-tree-image'),'url("/silver-birch.svg")');
+  picker.get('depot-tree-next').click();eq(caption.textContent,'Oak');
+  picker.get('depot-tree-next').click();eq(caption.textContent,'Redwood','next wraps to the first tree');
+  picker.get('depot-tree-previous').click();eq(caption.textContent,'Oak','previous wraps to the last tree');
+  eq(group.dispatch('keydown',{key:'ArrowLeft'}).defaultPrevented,true);
+  eq(caption.textContent,'Silver Birch','arrow key changes the tree');
+  const swipe=(endX,endY)=>{
+    preview.dispatch('pointerdown',{pointerId:1,pointerType:'touch',isPrimary:true,clientX:80,clientY:45});
+    preview.dispatch('pointerup',{pointerId:1,pointerType:'touch',isPrimary:true,clientX:endX,clientY:endY});
+  };
+  swipe(40,100);eq(caption.textContent,'Silver Birch','vertical gestures leave the tree alone');
+  swipe(40,45);eq(caption.textContent,'Oak','left swipe advances the carousel');
+  swipe(120,45);eq(caption.textContent,'Silver Birch','right swipe goes back');
+  picker.get('depot-tree-next').click();picker.get('depot-rename-cancel').click();
+  eq(picker.calls.length,0,'cancel does not save the selected tree');
+  eq(picker.window.DepotActions.rename('tech',picker.pencil),true);
+  eq(caption.textContent,'Silver Birch','reopening restores the saved selection');
+  picker.get('depot-tree-next').click();type(picker,'Growth');
+  let finishRename;
+  picker.renameWith(()=>new Promise(resolve=>{finishRename=resolve;}));
+  await save(picker);
+  const {id:editedDepot,name:editedName,tree:editedTree,job:editScope}=picker.calls[0];
+  eq([editedDepot,editedName,editedTree],['tech','Growth','oak'],'one callback submits the name and tree');
+  eq(editScope.portfolioId,'tech','the third argument stays the persistence scope');
+  eq(picker.get('depot-tree-next').disabled,true);
+  eq(picker.get('depot-tree-previous').disabled,true);
+  group.dispatch('keydown',{key:'ArrowRight'});eq(caption.textContent,'Oak','keyboard cannot change the pending choice');
+  finishRename();await next();
+  eq(picker.window.DepotActions.rename('value',picker.pencil),true);
+  eq(caption.textContent,'Redwood','first tree is the default when no tree is saved');
+
   f.window.DepotActions.rename('tech');type(f,'  Mein   Wachstum  ');const event=await save(f);
   eq(event.defaultPrevented,true,'form never navigates');
   eq({kind:f.calls.at(-1).kind,id:f.calls.at(-1).id,name:f.calls.at(-1).name},{kind:'rename',id:'tech',name:'Mein Wachstum'});

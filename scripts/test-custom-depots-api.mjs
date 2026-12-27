@@ -139,6 +139,22 @@ assert.throws(() => sanitizeProjectSettings({ depotMeta: { tech: { name: 'Income
 reject(JSON.parse('{"depotMeta":{"__proto__":{"name":"Injected"}}}'));
 reject(JSON.parse('{"depotMeta":{"tech":{"constructor":"Injected"}}}'));
 
+const depotTrees = { tech: 'giant-sequoia', value: 'african-baobab', [depotId(1)]: 'cedar-of-lebanon' };
+eq(Object.hasOwn(sanitizeProjectSettings(original), 'depotTrees'), false, 'legacy callers can omit tree assignments');
+eq(sanitizeProjectSettings({ depotTrees }).depotTrees, depotTrees);
+eq(sanitizeProjectSettings({ depotTrees: {} }).depotTrees, {}, 'an empty tree map is an explicit reset');
+const maxDepotTrees = Object.fromEntries([
+  ['tech', 'giant-sequoia'], ['value', 'african-baobab'],
+  ...Array.from({ length: 20 }, (_, i) => [depotId(i + 1), i % 2 ? 'scots-pine' : 'montezuma-cypress'])
+]);
+eq(sanitizeProjectSettings({ depotTrees: maxDepotTrees }).depotTrees, maxDepotTrees);
+for (const invalid of [
+  null, [], 'invalid', { overview: 'scots-pine' }, { 'Depot 1': 'scots-pine' },
+  { 'depot-not-a-uuid': 'scots-pine' }, { tech: 'constructor' }, { tech: 'retired-tree' },
+  { value: null }, { value: ['scots-pine'] }, { ...maxDepotTrees, [depotId(21)]: 'scots-pine' },
+  JSON.parse('{"__proto__":"scots-pine"}')
+]) reject({ depotTrees: invalid }, 'tree assignments accept only bounded depot IDs and catalog values');
+
 class LocalD1 {
   constructor() { this.sqlite = new DatabaseSync(':memory:'); }
   prepare(sql) { return new Statement(this, sql, []); }
@@ -258,6 +274,10 @@ try {
   eq(state.settings.customDepots[0].settings.includeInOverview, false, 'custom disabled flag preserved');
   const reread = await (await call('floyd', 'state', 'GET', undefined, { Cookie: floydCookie })).json();
   eq(reread, state, 'separate device read returns complete custom depots');
+  response = await save('floyd', floydCookie, state.revision, { ...state.settings, depotTrees });
+  eq(response.status, 200);
+  state = await response.json();
+  eq(state.settings.depotTrees, depotTrees);
   const purchasePath='purchases/MSFT?depot='+depotId(1);
   const purchaseHeaders={Cookie:floydCookie,'If-Match':'0'};
   const buy=await call('floyd',purchasePath,'PUT',{buys:'50;10;500;2026-12-17',ratings:{},depotRevision:state.revision},purchaseHeaders);
@@ -265,6 +285,7 @@ try {
   const receipt=await buy.json();
   eq(receipt.state.settings.customDepots[0].settings.shares.MSFT,22.5);
   eq(receipt.state.settings.tech.shares.MSFT,21,'the same ticker in a different depot is untouched');
+  eq(receipt.state.settings.depotTrees, depotTrees, 'recording a purchase preserves tree assignments');
   eq(await (await call('floyd','state','GET',undefined,{Cookie:floydCookie})).json(),receipt.state);
   eq((await call('floyd',purchasePath,'PUT',{buys:'50;10;500;2026-12-17',ratings:{},depotRevision:state.revision},purchaseHeaders)).status,409);
   eq(await (await call('floyd','purchases','GET',undefined,{Cookie:floydCookie})).json(),{histories:{}},'legacy Tech history remains separate');
@@ -370,7 +391,7 @@ try {
   configured.customDepots[0].settings.dividendReturnBasis = 'price';
   response = await save('floyd', floydCookie, state.revision, configured);
   eq(response.status, 200); state = await response.json();
-  eq(state.settings, configured, 'settings persist for built-in and custom depots');
+  eq(state.settings, { ...configured, depotTrees }, 'settings persist for built-in and custom depots with legacy tree preservation');
   const legacy = structuredClone(original);
   delete legacy.customDepots;
   delete legacy.tech.includeInOverview; delete legacy.value.includeInOverview;
@@ -480,6 +501,20 @@ try {
   eq((await response.json()).settings.depotMeta, { tech: { name: 'TS Growth' }, value: { deleted: true } });
   eq((await (await call('floyd', 'state', 'GET', undefined, { Cookie: floydCookie })).json()).settings,
     state.settings, 'TS name/deletion changes cannot affect Floyd');
+
+  eq(state.settings.depotTrees, depotTrees, 'legacy saves preserve the entire tree map');
+  const tsSettings = (await (await call('ts', 'state', 'GET', undefined, { Cookie: tsCookie })).json()).settings;
+  eq(Object.hasOwn(tsSettings, 'depotTrees'), false, 'Floyd tree assignments do not reach TS');
+  response = await save('floyd', floydCookie, state.revision, { ...state.settings, depotTrees: { tech: 'scots-pine' } });
+  eq(response.status, 200);
+  state = await response.json();
+  eq(state.settings.depotTrees, { tech: 'scots-pine' }, 'submitted tree maps replace existing assignments');
+  eq((await save('floyd', floydCookie, state.revision - 1, { ...state.settings, depotTrees: {} })).status, 409);
+  response = await save('floyd', floydCookie, state.revision, { ...state.settings, depotTrees: {} });
+  eq(response.status, 200);
+  state = await response.json();
+  eq(state.settings.depotTrees, {}, 'explicit empty tree map clears all assignments');
+  eq(state.settings.tech.shares, original.tech.shares, 'changes to tree assignments preserve shares');
 
   const populated = Array.from({ length: 20 }, (_, n) => custom(n + 1, { settings: {
     schemaVersion: 2, includeInOverview: n % 2 === 0, extraTickers: Array.from({ length: 100 }, (_, i) => 'TEST' + i),

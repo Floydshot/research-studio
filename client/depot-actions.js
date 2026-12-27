@@ -6,6 +6,7 @@
   const FORBIDDEN = new Set(['__proto__', 'constructor', 'prototype']);
   const RESERVED_NAMES = new Set(['overview', 'a24']);
   let config = null, initialized = false, generation = 0, active = null, saving = false;
+  let trees = [], treePicker = null;
 
   function context() {
     try {
@@ -38,11 +39,24 @@
     if (kind !== 'rename') return;
     window.ResearchStudioAppearance?.setFieldError?.($('depot-rename-name'), invalidName ? text : '');
   }
+  function renderTree() {
+    if (!treePicker) return;
+    const tree = trees[active?.treeIndex];
+    treePicker.caption.textContent = tree?.name || '';
+    if (tree) treePicker.mark.style.setProperty('--depot-tree-image', `url(${JSON.stringify(tree.src)})`);
+    else treePicker.mark.style.removeProperty('--depot-tree-image');
+  }
+  function changeTree(step) {
+    if (saving || active?.kind !== 'rename' || !current(active) || trees.length < 2) return;
+    active.treeIndex = (active.treeIndex + step + trees.length) % trees.length;
+    renderTree();
+  }
   function busy() {
     if (!initialized) return;
     $('depot-rename-name').disabled = saving;
     $('depot-rename-save').disabled = saving;
     $('depot-rename-cancel').disabled = saving;
+    if (treePicker) treePicker.previous.disabled = treePicker.next.disabled = saving || trees.length < 2;
     $('depot-drop-yes').disabled = saving;
     $('depot-drop-no').disabled = saving;
     $('drop-depot').disabled = saving || !available(context());
@@ -54,7 +68,7 @@
     ++generation; active = null; saving = false;
     if (!initialized) return;
     $('depot-rename-name').value = ''; $('depot-drop-name').textContent = '';
-    message('rename'); message('drop'); busy();
+    message('rename'); message('drop'); renderTree(); busy();
     for (const kind of ['rename', 'drop']) if ($('depot-' + kind + '-dialog').open) $('depot-' + kind + '-dialog').close();
   }
   function focusAfter(job, changed = false) {
@@ -90,9 +104,10 @@
   function rename(id, trigger) {
     const value = context(), target = depot(value, id);
     if (!initialized || active || saving || !isOverview(value) || !available(value) || !target) return false;
-    active = {kind:'rename', id, projectId:value.projectId, token:++generation, trigger:trigger || document.activeElement};
+    const treeIndex = Math.max(0, trees.findIndex(tree => tree.id === target.tree));
+    active = {kind:'rename', id, treeIndex, projectId:value.projectId, token:++generation, trigger:trigger || document.activeElement};
     const input = $('depot-rename-name'), title = $('depot-rename-title');
-    input.value = target.name; message('rename'); busy();
+    input.value = target.name; message('rename'); renderTree(); busy();
     const mobile = window.matchMedia?.('(pointer: coarse), (max-width: 700px)').matches;
     if (mobile) title.setAttribute('autofocus', '');
     else title.removeAttribute('autofocus');
@@ -125,7 +140,7 @@
     saving = true; message(kind); busy();
     const scope = Object.freeze({ projectId: job.projectId, portfolioId: job.id, isCurrent: () => current(job) });
     try {
-      if (kind === 'rename') await config.onRename(job.id, name, scope);
+      if (kind === 'rename') await config.onRename(job.id, name, scope, trees[job.treeIndex]?.id);
       else await config.onDrop(job.id, scope);
       if (!current(job)) return;
       reset(); sync(); focusAfter(job, true);
@@ -139,6 +154,47 @@
   }
   function button(id, text, type = 'button') {
     const node = document.createElement('button'); node.id = id; node.type = type; node.textContent = text; return node;
+  }
+  function buildTreePicker() {
+    const group = document.createElement('div'), heading = document.createElement('p');
+    group.id = 'depot-tree-picker'; group.className = 'depot-tree-picker'; group.setAttribute('role', 'group');
+    heading.id = 'depot-tree-heading'; heading.textContent = 'Choose Tree';
+    group.setAttribute('aria-labelledby', heading.id);
+    const carousel = document.createElement('div'), preview = document.createElement('div');
+    carousel.className = 'depot-tree-carousel';
+    preview.id = 'depot-tree-preview'; preview.className = 'depot-tree-preview';
+    const mark = document.createElement('div'), caption = document.createElement('p');
+    mark.id = 'depot-tree-mark'; mark.className = 'depot-tree-mark'; mark.setAttribute('aria-hidden', 'true');
+    caption.id = 'depot-tree-caption'; caption.className = 'depot-tree-caption'; caption.setAttribute('role', 'status');
+    preview.append(mark, caption);
+    const previous = button('depot-tree-previous', '‹'), next = button('depot-tree-next', '›');
+    previous.setAttribute('aria-label', 'Previous tree'); next.setAttribute('aria-label', 'Next tree');
+    previous.addEventListener('click', () => changeTree(-1));
+    next.addEventListener('click', () => changeTree(1));
+    group.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      changeTree(event.key === 'ArrowLeft' ? -1 : 1);
+    });
+    let swipe;
+    preview.addEventListener('pointerdown', event => {
+      if (event.pointerType === 'touch' && event.isPrimary && active?.kind === 'rename' && !saving) {
+        swipe = {pointerId: event.pointerId, x: event.clientX, y: event.clientY, job: active};
+      }
+    });
+    preview.addEventListener('pointercancel', event => { if (swipe?.pointerId === event.pointerId) swipe = null; });
+    preview.addEventListener('pointerup', event => {
+      if (!swipe || swipe.pointerId !== event.pointerId) return;
+      const {x, y, job} = swipe;
+      swipe = null;
+      const horizontal = event.clientX - x, vertical = event.clientY - y;
+      if (job === active && Math.abs(horizontal) >= 30 && Math.abs(horizontal) > Math.abs(vertical)) {
+        changeTree(horizontal < 0 ? 1 : -1);
+      }
+    });
+    carousel.append(previous, preview, next); group.append(heading, carousel);
+    treePicker = {mark, caption, previous, next};
+    return group;
   }
   function dialog(kind, titleText) {
     const node = document.createElement('dialog'); node.id = 'depot-' + kind + '-dialog'; node.className = 'depot-action-dialog'; node.setAttribute('aria-labelledby', 'depot-' + kind + '-title');
@@ -158,6 +214,15 @@
       .depot-action-dialog h2{font-size:18px;font-weight:600;letter-spacing:-.25px;margin:0 0 18px}
       .depot-action-dialog label{display:block;margin-bottom:5px;font-size:11px;color:var(--muted)}
       .depot-rename-name{box-sizing:border-box;display:block;width:100%;height:38px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font:inherit;font-size:14px}
+      .depot-tree-picker{margin-top:16px}
+      #depot-tree-heading{margin:0 0 5px;font-size:11px;color:var(--muted)}
+      .depot-tree-carousel{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;max-width:250px;margin-inline:auto}
+      .depot-tree-preview{display:grid;justify-items:center;min-width:0;gap:5px;text-align:center;touch-action:pan-y pinch-zoom;user-select:none}
+      .depot-tree-preview > .depot-tree-mark{inline-size:min(100%,86px)}
+      .depot-tree-caption{min-height:2lh;margin:0;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+      .depot-tree-carousel button{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:inherit;font:inherit;font-size:23px;line-height:1;cursor:pointer}
+      .depot-tree-carousel button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+      .depot-tree-carousel button:disabled{opacity:.5;cursor:default}
       .depot-drop-name{margin:0;color:var(--muted);overflow-wrap:anywhere}
       .depot-action-error{color:var(--form-validation-color,#ffabb2);font-size:11px;margin:12px 0 0}
       .depot-action-buttons{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:22px}
@@ -181,7 +246,10 @@
     noRename.addEventListener('click', () => cancel('rename')); form.addEventListener('submit', event => { commit('rename', event).catch(() => {}); });
     input.addEventListener('input', () => message('rename'));
     renameDialog.title.tabIndex = -1;
-    renameDialog.actions.append(dropButton, noRename, save); form.append(renameDialog.title, label, input, renameDialog.error, renameDialog.actions); renameDialog.node.append(form);
+    renameDialog.actions.append(dropButton, noRename, save);
+    form.append(renameDialog.title, label, input);
+    if (trees.length) form.append(buildTreePicker());
+    form.append(renameDialog.error, renameDialog.actions); renameDialog.node.append(form);
     const dropDialog = dialog('drop', 'Are you sure?'), name = document.createElement('p'); name.id = 'depot-drop-name'; name.className = 'depot-drop-name';
     dropDialog.node.setAttribute('aria-describedby', 'depot-drop-name depot-drop-error');
     const noDrop = button('depot-drop-no', 'No'), yesDrop = button('depot-drop-yes', 'Yes');
@@ -191,7 +259,8 @@
   function init(options) {
     if (initialized) return api;
     if (!options || typeof options.getContext !== 'function' || typeof options.onRename !== 'function' || typeof options.onDrop !== 'function') throw new Error('Depot controls are not configured.');
-    config = options; build(); initialized = true; busy(); sync(); return api;
+    config = options; trees = Array.isArray(options.trees) ? options.trees : [];
+    build(); initialized = true; busy(); sync(); return api;
   }
   const api = Object.freeze({ init, rename, reset, sync });
   window.DepotActions = api;

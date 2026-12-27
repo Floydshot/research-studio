@@ -688,6 +688,7 @@
   <link rel="stylesheet" href="client/deep-research.css?v=research-chart-workspace">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=research-alignment">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-workspace">
+  <link rel="stylesheet" href="client/depot-trees.css?v=depot-trees">
 </head>
 <body>
   <div class="shell">
@@ -1189,7 +1190,8 @@
   <script src="client/portfolio-composition.js?v=research-sections"></script>
   <script src="client/security-countries.js"></script>
   <script src="client/scenario-card-display.js?v=eur-listings"></script>
-  <script src="client/depot-actions.js"></script>
+  <script src="client/depot-trees.js?v=depot-trees"></script>
+  <script src="client/depot-actions.js?v=depot-trees"></script>
   <script src="client/custom-depots.js"></script>
   <script src="client/project-removal.js"></script>
   <script src="client/research-buy-rating.js"></script>
@@ -2960,7 +2962,7 @@ const PortfolioInput = (() => {
   return Object.freeze({parse});
 })();
 
-    const futureStudio = { settings: {}, customDepots: [], depotMeta: {}, chart: null, dividendChart: null, initialized: false, importResult: null };
+    const futureStudio = { settings: {}, customDepots: [], depotMeta: {}, depotTrees: {}, chart: null, dividendChart: null, initialized: false, importResult: null };
     const FUTURE_STORAGE = 'research-studio-open-demo-v2';
     const GROWTH_YIELD_BELOW = 1.5;
     const futureNumber = value => typeof value === 'number' && Number.isFinite(value) ? value : null;
@@ -3020,6 +3022,9 @@ const PortfolioInput = (() => {
       }
       return settings;
     }
+    function projectDepotTrees(saved = futureStudio.depotTrees) {
+      return window.DepotTrees?.assign(window.ProjectWorkspaces?.id ?? 'open', projectDepotIds(), saved) ?? {};
+    }
     function projectSettingsSnapshot() {
       const hydrating=futureStudio.hydrating;futureStudio.hydrating=true;
       try{if(state.data)for(const id of ['tech','value',...(futureStudio.customDepots||[]).map(item=>item.id)])futureSettings(id);}finally{futureStudio.hydrating=hydrating;}
@@ -3027,6 +3032,7 @@ const PortfolioInput = (() => {
       const settings={};for(const id of ['tech','value'])if(futureStudio.settings[id])settings[id]=structuredClone(futureStudio.settings[id]);
       settings.customDepots=(futureStudio.customDepots||[]).map(depot=>({...depot,...(depot.id===retirementId?{retirement:true}:{}),settings:structuredClone(futureStudio.settings[depot.id]||futureSettings(depot.id))}));
       if(Object.keys(futureStudio.depotMeta||{}).length)settings.depotMeta=structuredClone(futureStudio.depotMeta);
+      if(window.DepotTrees)settings.depotTrees=projectDepotTrees();
       if (retirementId === 'tech' || retirementId === 'value') {
         settings.depotMeta ||= {};
         settings.depotMeta[retirementId] = { ...settings.depotMeta[retirementId], retirement: true };
@@ -3046,7 +3052,7 @@ const PortfolioInput = (() => {
     }
     function loadFutureSettings(provided,openDemo=false) {
       let years = window.ProjectWorkspaces?.private || openDemo ? 5 : 20;
-      futureStudio.customDepots=[];futureStudio.depotMeta={};
+      futureStudio.customDepots=[];futureStudio.depotMeta={};futureStudio.depotTrees={};
       try {
         const saved = provided===undefined?JSON.parse(localStorage.getItem(FUTURE_STORAGE) || '{}'):(provided||{});
         years = [saved?.overview?.years,saved?.tech?.years,saved?.value?.years].find(value=>[5,10,15,20,30].includes(value)) ?? years;
@@ -3058,6 +3064,7 @@ const PortfolioInput = (() => {
           if(!name||[...name].length>48||/[\p{Cc}\p{Cf}\p{Cs}<>]/u.test(name)||names.has(key))continue;
           names.add(key);futureStudio.customDepots.push({id:depot.id,name,dividends:depot.dividends,...(depot.retirement===true?{retirement:true}:{})});values[depot.id]=depot.settings||{};
         }
+        if(window.DepotTrees)futureStudio.depotTrees=projectDepotTrees(saved.depotTrees);
         for (const id of ['tech','value',...futureStudio.customDepots.map(item=>item.id)]) {
           const value = values[id]; if (!value || typeof value !== 'object') continue;
           const settings = {...futureDefaults(id),...(basePortfolio(id)?.custom?{initial:0,migrated:true}:{})}; settings.schemaVersion = value.schemaVersion === 2 || Object.keys(value).length === 0 ? 2 : 1;
@@ -3106,6 +3113,7 @@ const PortfolioInput = (() => {
       if(!name||[...name].length>48||/[\p{Cc}\p{Cf}\p{Cs}<>]/u.test(name)||names.includes(name.toLocaleLowerCase('de-DE'))||['overview','a24'].includes(name.toLocaleLowerCase('de-DE'))||typeof input.dividends!=='boolean')throw new Error('Choose a valid, unique depot name.');
       if(futureStudio.customDepots.length>=20)throw new Error('You can create up to 20 custom depots.');
       const id='depot-'+crypto.randomUUID();futureStudio.customDepots.push({id,name,dividends:input.dividends});
+      if(window.DepotTrees)futureStudio.depotTrees=projectDepotTrees();
       futureStudio.settings[id]={...futureDefaults(id),initial:0,monthly:0,years:futureStudio.overviewYears||5,migrated:true};
       state.view='future';state.overview=false;state.portfolio=id;state.cluster='Alle';state.selected=null;
       saveFutureSettings();syncStudioView();syncProjectPanels();renderFilters();render();
@@ -3968,7 +3976,7 @@ const PortfolioInput = (() => {
       window.CustomDepots?.reset();window.DepotActions?.reset();
       state.projectReady=false;state.overview=false;state.portfolio='tech';state.cluster='Alle';state.search='';state.selected=null;
       state.openDemoReady=false;state.demoPositions=undefined;
-      futureStudio.settings={};futureStudio.customDepots=[];futureStudio.depotMeta={};futureStudio.overviewYears=20;futureStudio.importResult=null;
+      futureStudio.settings={};futureStudio.customDepots=[];futureStudio.depotMeta={};futureStudio.depotTrees={};futureStudio.overviewYears=20;futureStudio.importResult=null;
       document.querySelectorAll('[data-custom-depot]').forEach(tab=>tab.remove());for(const id of Object.keys(returnsSort))if(id.startsWith('depot-'))delete returnsSort[id];
       for(const chart of [futureStudio.chart,futureStudio.dividendChart,...overviewState.charts])if(chart)chart.destroy();
       futureStudio.chart=null;futureStudio.dividendChart=null;overviewState.charts=[];
@@ -4016,7 +4024,7 @@ const PortfolioInput = (() => {
       for(const pair of [['overview-chart-wrap','overview-dividends-wrap'],['overview-chart-fallback','overview-dividends-fallback']])for(const[sourceId,targetId]of[pair,[...pair].reverse()])$(sourceId).addEventListener('scroll',()=>{const source=$(sourceId),target=$(targetId);if(Math.abs(source.scrollLeft-target.scrollLeft)>.5)target.scrollLeft=source.scrollLeft;},{passive:true});
       $('overview-years').addEventListener('click',event=>{const button=event.target.closest('[data-years]');if(!button)return;setFutureHorizon(Number(button.dataset.years));renderOverview();});
       if(!window.ProjectWorkspaces){$('loading').hidden=true;$('error').hidden=false;$('error').textContent='Could not load the project selector.';return;}
-      window.DepotActions?.init({getContext:depotActionContext,onRename:renameProjectDepot,onDrop:dropProjectDepot});
+      window.DepotActions?.init({getContext:depotActionContext,onRename:renameProjectDepot,onDrop:dropProjectDepot,trees:window.DepotTrees?.options});
       window.CustomDepots?.init({
         getContext:()=>({projectId:window.ProjectWorkspaces.id,private:window.ProjectWorkspaces.private,unlocked:window.ProjectWorkspaces.unlocked,ready:state.projectReady,depots:['tech','value',...futureStudio.customDepots.map(item=>item.id)].map(id=>({id,name:basePortfolio(id)?.name}))}),
         overviewAfterTabs:()=>state.view==='research',
@@ -4097,7 +4105,8 @@ const PortfolioInput = (() => {
       for(const [label,value]of [['Depot value',futureMoney(currentValue,false)],['Current net dividends',good?futureMoney(result.initialDividendNetAnnual,false):'—'],['Depot value after '+years+' years',good?futureMoney(result.final.portfolio):'—'],['Net payout in year '+years,good?futureMoney(futureAnnualNetPayout(result,years),false):'—']]){const tile=el('div','summary-item');tile.append(el('p','summary-label',label),el('div','summary-value',value));root.append(tile);}
     }
     function depotActionContext() {
-      return {projectId:window.ProjectWorkspaces?.id,private:window.ProjectWorkspaces?.private,unlocked:window.ProjectWorkspaces?.unlocked,ready:state.projectReady&&!!window.ProjectWorkspaces?.private,view:state.view,portfolioId:state.overview?'overview':state.portfolio,overview:state.overview,depots:['tech','value',...(futureStudio.customDepots||[]).map(item=>item.id)].map(id=>({id,name:basePortfolio(id)?.name||(id==='tech'?'Tech Stonks':'Value Stonks')}))};
+      const trees=window.DepotTrees ? projectDepotTrees() : {};
+      return {projectId:window.ProjectWorkspaces?.id,private:window.ProjectWorkspaces?.private,unlocked:window.ProjectWorkspaces?.unlocked,ready:state.projectReady&&!!window.ProjectWorkspaces?.private,view:state.view,portfolioId:state.overview?'overview':state.portfolio,overview:state.overview,depots:['tech','value',...(futureStudio.customDepots||[]).map(item=>item.id)].map(id=>({id,name:basePortfolio(id)?.name||(id==='tech'?'Tech Stonks':'Value Stonks'),tree:trees[id]}))};
     }
     async function commitDepotChange(next,job) {
       if(!job.isCurrent()||!state.projectReady||!window.ProjectWorkspaces?.private||!window.ProjectWorkspaces.unlocked||job.projectId!==window.ProjectWorkspaces.id)throw new Error('Sign in again.');
@@ -4109,11 +4118,13 @@ const PortfolioInput = (() => {
       if(!projectDepotIds().includes(state.portfolio)){state.portfolio=projectDepotIds()[0]||'tech';state.overview=true;state.view='future';}
       state.cluster='Alle';state.selected=null;syncStudioView();syncProjectPanels();renderFilters();render();
     }
-    function renameProjectDepot(id,name,job) {
+    function renameProjectDepot(id,name,job,tree) {
       if(!projectDepotIds().includes(id))throw new Error('Depot unavailable.');
+      if(tree!==undefined&&!window.DepotTrees?.has(tree))throw new Error('Invalid tree.');
       const next=projectSettingsSnapshot();
       if(['tech','value'].includes(id)){next.depotMeta||={};next.depotMeta[id]={...next.depotMeta[id],name};}
       else {const depot=next.customDepots.find(item=>item.id===id);if(!depot)throw new Error('Depot unavailable.');depot.name=name;}
+      if(tree!==undefined){next.depotTrees||={};next.depotTrees[id]=tree;}
       return commitDepotChange(next,job);
     }
     function dropProjectDepot(id,job) {
@@ -4121,10 +4132,12 @@ const PortfolioInput = (() => {
       const next=projectSettingsSnapshot();
       if(['tech','value'].includes(id)){next.depotMeta||={};next.depotMeta[id]={...next.depotMeta[id],deleted:true};}
       else next.customDepots=next.customDepots.filter(item=>item.id!==id);
+      if(next.depotTrees)delete next.depotTrees[id];
       return commitDepotChange(next,job);
     }
     function overviewDepotCards(entries) {
       const root=$('overview-depots');root.replaceChildren();
+      const trees=window.DepotTrees ? projectDepotTrees() : {};
       const columns=[false,true].map(dividends=>{const column=el('div','overview-depot-column');column.setAttribute('aria-label',dividends?'Dividend depots':'Growth depots');root.append(column);return column;});
       for(const entry of entries){
         const card=el('section','overview-depot'),head=el('div','overview-depot-heading'),title=el('h3'),open=el('button','overview-depot-open',entry.name),edit=el('button','overview-depot-edit');
@@ -4156,7 +4169,15 @@ const PortfolioInput = (() => {
           item.append(el('dt','','Year to Date'),el('dd','',signedPercent(ytd)));
           details.append(item);
         }
-        card.append(details);
+        const content=el('div','overview-depot-content'),tree=window.DepotTrees?.get(trees[entry.id]);
+        content.append(details);
+        if(tree){
+          const art=el('div','overview-depot-tree'),mark=el('span','depot-tree-mark');
+          art.setAttribute('role','img');art.setAttribute('aria-label',tree.name);
+          mark.style.setProperty('--depot-tree-image','url("'+tree.src+'")');
+          art.append(mark);content.append(art);
+        }
+        card.append(content);
         const options=el('div','future-depot-options');
         const etfs = entry.rows.filter(row=>row.included && row.stock.asset_type === 'etf');
         const controls = [['includeInOverview','Add to Overview',entry.includeInOverview]];
