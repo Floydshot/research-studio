@@ -210,6 +210,7 @@
     const style = document.createElement('style'); style.id = 'depot-actions-style';
     style.textContent = `
       .depot-action-dialog{box-sizing:border-box;width:350px;padding:22px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-family:var(--font)}
+      #depot-rename-dialog{width:280px;padding-inline:16px}
       .depot-action-dialog::backdrop{background:#0007}
       .depot-action-dialog h2{font-size:18px;font-weight:600;letter-spacing:-.25px;margin:0 0 18px}
       #depot-rename-title{margin-block-end:8px}
