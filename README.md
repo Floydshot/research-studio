@@ -17,7 +17,7 @@ Account recovery uses the Worker secret `RESEND_API_KEY` and an `ACCOUNT_MAIL_FR
 
 ## Private Research pilot
 
-Research uses the local catalog for name, ticker, ISIN and WKN searches. Charting compares securities from the active project's depots. The twelve HP Bazooka securities have issuer profiles, reported segment and geography breakdowns, and SEC or company-reported financial statements. Other titles use available historical prices and SEC earnings series. EUR price comparisons rebase on a common observed close. Eulerpool is optional and available to the signed-in Floyd workspace for the 12 HP Bazooka securities only.
+Research uses the local catalog for name, ticker, ISIN and WKN searches. Charting compares securities from the active project's depots. The Floyd depot securities have issuer profiles, published financial statements or fund figures, and segment or geographic data where available. Other titles use available historical prices and SEC earnings series. EUR price comparisons rebase on a common observed close. Eulerpool is optional and available to the signed-in Floyd workspace for the 12 HP Bazooka securities only.
 
 `scripts/build-hp-filings.py <companyfacts-directory>` generates the consolidated statements from SEC EDGAR Company Facts JSON files named by ticker. The three `client/deep-research-hp-*.json` profile overlays capture issuer-reported revenue breakdowns and guidance with their document links. The Worker build merges them and exposes each company's report individually.
 
@@ -27,7 +27,7 @@ Create a key in the [Eulerpool developer dashboard](https://eulerpool.com/develo
 pnpm exec wrangler secret put EULERPOOL_API_KEY --profile research-studio
 ```
 
-**Load Fair Value** requests the Eulerpool star rating for one ISIN. A single shared claim per Berlin calendar day covers manual and scheduled requests across the pilot. Search, opening a stock and reading its refresh timestamp do not call the provider. The worker stores request timestamps and quota metadata. The browser keeps a new rating in memory while the project stays open.
+**Load Fair Value** requests the Eulerpool star rating for one ISIN. A single shared claim per Berlin calendar day covers manual and scheduled requests across the pilot. Search, opening a stock and reading its refresh timestamp do not call the provider. The worker stores request timestamps and quota metadata. The browser keeps the latest successful rating in the authenticated tab's session so a reload can restore it. The API continues to return the recorded date and quota independently of the tab.
 
 Enable `FAIR_VALUE_STORAGE_ALLOWED=true` only when the account terms permit persistent caching. That enables storing the latest rating and the 22:00 Berlin fallback. The fallback prioritizes Shopping BUY positions without a successful refresh in the last seven Berlin calendar days, then picks the oldest or unrefreshed pilot position. The existing market refresh schedule is independent. [Data licensing](https://eulerpool.com/financial-data-api/licensing)
 

@@ -3,7 +3,7 @@
 
   const metrics = {
     revenue: ['Umsatz'], subscriptionRevenue: ['Abonnementumsatz'], grossProfit: ['Bruttogewinn'], operatingIncome: ['EBIT'], netIncome: ['Gewinn'],
-    totalCosts: ['Gesamtkosten'], ebitda: ['EBITDA'], operatingCashFlow: ['Operativer Cashflow'],
+    totalCosts: ['Gesamtkosten'], incomeBeforeTax: ['Ergebnis vor Steuern'], ebitda: ['EBITDA'], operatingCashFlow: ['Operativer Cashflow'],
     freeCashFlow: ['Free Cashflow'], capitalExpenditures: ['Investitionen'],
     capexWithLeases: ['Investitionen inkl. Leasingtilgung'], investingCashFlow: ['Investitionscashflow'],
     financingCashFlow: ['Finanzierungscashflow'], repurchases: ['Aktienrückkäufe'], dividendsPaid: ['Dividenden'],
@@ -90,14 +90,16 @@
     const reported = [...(source ?? [])].filter(row => Number.isFinite(day(row.periodEnd))).sort((a,b) => a.periodEnd.localeCompare(b.periodEnd));
     let rows = reported.map(row => ({ ...row, date:row.periodEnd, label:interval === 'annual' ? String(row.year) : row.period }));
     if (interval === 'ttm') {
+      const catalogue = metricCatalog(filing);
       rows = rows.flatMap((last,index,all) => {
         const window = all.slice(index - 3, index + 1);
         if (window.length !== 4 || window.some((row,i) => i && (day(row.date) - day(window[i-1].date) < 70*86400000 || day(row.date) - day(window[i-1].date) > 110*86400000))) return [];
         const ttm = { date:last.date, label:'TTM bis ' + last.label };
         for (const key of Object.keys(last)) {
-          if (!valid(last[key]) || metrics[key]?.[1] === 'percent') continue;
-          const rule = metrics[key]?.[2];
-          if (rule === 'closing') ttm[key] = last[key];
+          const field = catalogue[key];
+          if (!valid(last[key]) || ['percent','multiple'].includes(field?.[1])) continue;
+          const rule = field?.[2];
+          if (rule === 'closing' || ['customerLoans','customerDeposits','riskWeightedAssets','contractualServiceMargin','equityAttributable'].includes(key)) ttm[key] = last[key];
           else {
             const total = sum(window.map(row => row[key]));
             ttm[key] = rule === 'average' && total !== null ? total / 4 : total;
@@ -129,7 +131,8 @@
     });
   }
   function metricCatalog(filing) {
-    const catalog = { ...metrics };
+    const custom = window.TreehouseResearchChartData?.reportMetrics(filing) ?? {};
+    const catalog = { ...metrics,...Object.fromEntries(Object.entries(custom).map(([key,{label,unit}])=>[key,[label,unit]])) };
     for (const [key, label] of [['segments','Segment'], ['revenueSources',filing?.revenueSourceLabel ?? 'Produkt'], ['geography','Region']]) {
       (filing?.[key] ?? []).forEach((item,index) => { catalog[key + ':' + index] = [label + ' · ' + item.name, 'money']; });
     }
@@ -276,12 +279,17 @@
     const failed = new Set();
     const filings = new Map([[stock.ticker,financials ?? null]]);
     const prices = new Map();
-    const initial = () => ({
-      mode:financials?.annual?.length || financials?.quarters?.length ? 'financials' : 'price',
-      interval:financials?.annual?.length ? 'annual' : 'quarter', years:'5', range:'1y', view:'combined',
-      priceType:'line', keys:['revenue','operatingIncome','netIncome'], peers:[], estimates:false,
-      bounds:null, formula:null, overrides:{}
-    });
+    const initial = () => {
+      const history = financials?.annual?.length || financials?.quarters?.length;
+      const custom = Object.keys(window.TreehouseResearchChartData?.reportMetrics(financials) ?? {});
+      const latest = (financials?.annual?.at(-1) ?? financials?.quarters?.at(-1)) ?? {};
+      const headline = ['revenue','operatingIncome','netIncome'];
+      const preferred = headline.every(key=>valid(latest[key])) ? headline : [...custom,...headline,'incomeBeforeTax','dilutedEps'];
+      const keys = [...new Set(preferred)].filter(key=>valid(latest[key])).slice(0,3);
+      return {mode:history?'financials':'price',interval:financials?.annual?.length?'annual':'quarter',
+        years:'5',range:'1y', view:'combined',priceType:'line',keys:keys.length?keys:['revenue','operatingIncome','netIncome'],
+        peers:[],estimates:false,bounds:null,formula:null,overrides:{}};
+    };
     const key = 'treehouse-chart:' + project + ':' + stock.ticker;
     let settings = initial();
     const safeSettings = raw => {
@@ -291,6 +299,7 @@
         mode:['price','financials'],interval:['annual','quarter','ttm'],years:['5','10','20','max'],
         range:['1d','1w','1m','3m','6m','ytd','1y','3y','5y','10y','max'],view:['combined','separate'],priceType:['line','bar']
       })) if (options.includes(raw[field])) next[field] = raw[field];
+      if (financials?.fund) next.mode='price';
       next.peers = [...new Set(Array.isArray(raw.peers) ? raw.peers.filter(item=>peerIndex.has(item)) : [])].slice(0,4);
       const catalog = metricCatalog(financials);
       if (Array.isArray(raw.keys) && raw.keys.length) next.keys = [...new Set(raw.keys.filter(item=>Object.hasOwn(catalog,item)))].slice(0,8);
@@ -618,7 +627,8 @@
       }
     }
     function controls() {
-      searchPanel.replaceChildren(
+      searchPanel.replaceChildren();
+      if (!financials?.fund) searchPanel.append(
         toggles('Chart-Daten',[['financials','Fundamentaldaten'],['price','Aktienkurs']],settings.mode, mode=>{
           const report = filings.get(stock.ticker);
           if (mode === 'financials' && report?.partial && report.quarters?.length) {
@@ -627,8 +637,13 @@
         })
       );
       if (settings.mode==='financials') {
+        const report = filings.get(stock.ticker);
+        const cumulative = window.TreehouseResearchChartData?.interimPeriods(report);
+        const periods = [['annual','Jahre'],['quarter',cumulative?'Zwischenberichte':'Quartale']];
+        if (!cumulative) periods.push(['ttm','TTM']);
+        if (cumulative && settings.interval==='ttm') settings.interval='quarter';
         searchPanel.append(
-          toggles('Berichtsperiode',[['annual','Jahre'],['quarter','Quartale'],['ttm','TTM']],settings.interval,interval=>change({interval})),
+          toggles('Berichtsperiode',periods,settings.interval,interval=>change({interval})),
           toggles('Jahreszeitraum',[['5','5J'],['10','10J'],['20','20J'],['max','MAX']],settings.years,years=>change({years})),
           toggles('Diagramme',[['combined','Kombiniert'],['separate','Getrennt']],settings.view,view=>change({view},false))
         );

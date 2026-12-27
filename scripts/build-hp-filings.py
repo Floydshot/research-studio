@@ -137,7 +137,9 @@ def find_periods(index):
             if age > 140:
                 continue
             if anchor['form'].startswith('10-K') and anchor.get('fp') == 'FY' and 345 <= length <= 390:
-                selected, key = annual, date.fromisoformat(end).year
+                at = date.fromisoformat(end)
+                prior_fiscal_year = at.month == 1 and at.day <= 7 and anchor.get('fy') == at.year-1
+                selected, key = annual, at.year - int(prior_fiscal_year)
             elif (anchor['form'].startswith('10-Q') and anchor.get('fp') in ('Q1', 'Q2', 'Q3')
                   and 75 <= length <= 110 and age <= 100):
                 selected, key = reported_quarters, end
@@ -292,7 +294,7 @@ def apply_score(row, previous, index, anchor, ticker):
     row['fScoreFactors'] = [{'label': label, 'passed': passed} for label, passed in score]
 
 
-def report(document, ticker, as_of, splits, eps_archive):
+def report(document, ticker, as_of, splits, eps_archive, required_fields=None):
     cik = document['cik']
     index = fact_index(document['facts']['us-gaap'],as_of)
     annual_anchors, quarter_anchors = find_periods(index)
@@ -336,7 +338,7 @@ def report(document, ticker, as_of, splits, eps_archive):
             quarter_anchors[year,4] = anchor
     for (year,quarter), anchor in sorted(quarter_anchors.items())[-28:]:
         quarters.append(series_row(anchor, year, quarter))
-    required = {'revenue', 'netIncome', 'operatingIncome', 'operatingCashFlow', 'totalAssets', 'equity'}
+    required = required_fields or {'revenue', 'netIncome', 'operatingIncome', 'operatingCashFlow', 'totalAssets', 'equity'}
     for row in [*annual[-3:], *quarters[-7:]]:
         if not required <= row.keys():
             raise ValueError(f'{ticker} {row["periodEnd"]}: missing {required-row.keys()}')

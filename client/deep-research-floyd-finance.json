@@ -1,0 +1,2150 @@
+{
+  "CS.PA": {
+    "ticker": "CS.PA",
+    "isin": "FR0000120628",
+    "currency": "EUR",
+    "profile": {
+      "name": "AXA",
+      "legalName": "AXA S.A.",
+      "description": "AXA versichert Privat- und Firmenkunden in den Bereichen Schaden und Unfall, Leben und Gesundheit. AXA XL konzentriert sich auf gewerbliche und Spezialrisiken. Die Veräußerung von AXA Investment Managers wurde im Juli 2025 vollzogen.",
+      "headquarters": "Paris, Frankreich",
+      "ceo": "Thomas Buberl",
+      "exchange": "Euronext Paris",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://www.axa.com/en"
+    },
+    "breakdownBase": "grossWrittenPremiumsAndOtherRevenue",
+    "breakdownLabel": "Beiträge und übrige Erträge",
+    "industryMetrics": {
+      "grossWrittenPremiumsAndOtherRevenue": {
+        "label": "Gebuchte Bruttobeiträge und übrige Erträge",
+        "unit": "money"
+      },
+      "solvencyRatio": {
+        "label": "Solvabilitätsquote (Solvency II)",
+        "unit": "percent"
+      },
+      "underlyingEarnings": {
+        "label": "Bereinigtes Ergebnis",
+        "unit": "money"
+      },
+      "equityAttributable": {
+        "label": "Eigenkapital der Anteilseigner",
+        "unit": "money"
+      },
+      "financingDebt": {
+        "label": "Finanzierungsschulden",
+        "unit": "money"
+      },
+      "assetPurchases": {
+        "label": "Käufe von Sachanlagen und immateriellen Vermögenswerten",
+        "unit": "money"
+      }
+    },
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "sourceUrl": "https://www.axa.com/en/press/press-releases/2024-full-year-earnings",
+        "grossWrittenPremiumsAndOtherRevenue": 102733000000,
+        "underlyingEarnings": 7604000000,
+        "netIncome": 7189000000,
+        "solvencyRatio": 227,
+        "equityAttributable": 49500000000,
+        "dividendsPerShare": 1.98
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "sourceUrl": "https://www-axa-com.cdn.prismic.io/www-axa-com/aZ_Ib8FoBIGEg123_AXA_PR_20260226.pdf",
+        "grossWrittenPremiumsAndOtherRevenue": 110316000000,
+        "underlyingEarnings": 8078000000,
+        "netIncome": 7886000000,
+        "solvencyRatio": 216,
+        "equityAttributable": 49900000000,
+        "dividendsPerShare": 2.15,
+        "totalAssets": 653762000000,
+        "equity": 52478000000,
+        "cashAndEquivalents": 18988000000,
+        "goodwill": 18141000000,
+        "incomeBeforeTax": 9978000000,
+        "operatingCashFlow": 12467000000,
+        "investingCashFlow": -11249000000,
+        "financingCashFlow": -7335000000,
+        "dividendsPaid": 4455000000,
+        "totalLiabilities": 601284000000,
+        "balanceSourceUrl": "https://www-axa-com.cdn.prismic.io/www-axa-com/aeigScBOoF08xM_E_axa_urd2025_accessibleb_va.pdf#page=350",
+        "financingDebt": 14416000000,
+        "assetPurchases": 476000000
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://www-axa-com.cdn.prismic.io/www-axa-com/aZ_Ib8FoBIGEg123_AXA_PR_20260226.pdf",
+        "grossWrittenPremiumsAndOtherRevenue": 115524000000,
+        "underlyingEarnings": 8368000000,
+        "netIncome": 9797000000,
+        "solvencyRatio": 224,
+        "equityAttributable": 47200000000,
+        "dividendsPerShare": 2.32,
+        "totalAssets": 635539000000,
+        "equity": 49557000000,
+        "cashAndEquivalents": 22249000000,
+        "goodwill": 17799000000,
+        "incomeBeforeTax": 9999000000,
+        "operatingCashFlow": 22352000000,
+        "investingCashFlow": -10948000000,
+        "financingCashFlow": -8994000000,
+        "dividendsPaid": 4728000000,
+        "totalLiabilities": 585982000000,
+        "balanceSourceUrl": "https://www-axa-com.cdn.prismic.io/www-axa-com/aeigScBOoF08xM_E_axa_urd2025_accessibleb_va.pdf#page=350",
+        "financingDebt": 15789000000,
+        "assetPurchases": 428000000
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2026,
+        "period": "H1 2026",
+        "periodEnd": "2026-06-30",
+        "periodType": "half-year",
+        "sourceUrl": "https://www.axa.com/en/press/press-releases/half-year-2026-earnings",
+        "grossWrittenPremiumsAndOtherRevenue": 66300000000,
+        "solvencyRatio": 218
+      },
+      {
+        "year": 2026,
+        "period": "9M 2026",
+        "periodEnd": "2026-09-30",
+        "periodType": "nine-months",
+        "sourceUrl": "https://www.axa.com/en/press/press-releases/9m26-activity-indicators",
+        "grossWrittenPremiumsAndOtherRevenue": 93000000000,
+        "solvencyRatio": 213
+      }
+    ],
+    "segments": [
+      {
+        "name": "Frankreich",
+        "values": {
+          "2023": 27243000000,
+          "2024": 28996000000,
+          "2025": 30598000000
+        }
+      },
+      {
+        "name": "Europa ohne Frankreich",
+        "values": {
+          "2023": 36617000000,
+          "2024": 39298000000,
+          "2025": 43005000000
+        }
+      },
+      {
+        "name": "AXA XL",
+        "values": {
+          "2023": 18417000000,
+          "2024": 19383000000,
+          "2025": 19277000000
+        }
+      },
+      {
+        "name": "Asien, Afrika, Schwellenländer und Lateinamerika",
+        "values": {
+          "2023": 16990000000,
+          "2024": 19083000000,
+          "2025": 19925000000
+        }
+      },
+      {
+        "name": "Querschnittsgeschäfte",
+        "values": {
+          "2023": 1912000000,
+          "2024": 1856000000,
+          "2025": 1844000000
+        }
+      },
+      {
+        "name": "AXA Investment Managers",
+        "values": {
+          "2023": 1555000000,
+          "2024": 1701000000,
+          "2025": 875000000
+        }
+      }
+    ],
+    "geography": [
+      {
+        "name": "Frankreich",
+        "values": {
+          "2023": 27243000000,
+          "2024": 28996000000,
+          "2025": 30598000000
+        }
+      },
+      {
+        "name": "Europa ohne Frankreich",
+        "values": {
+          "2023": 36617000000,
+          "2024": 39298000000,
+          "2025": 43005000000
+        }
+      },
+      {
+        "name": "Asien, Afrika, Schwellenländer und Lateinamerika",
+        "values": {
+          "2023": 16990000000,
+          "2024": 19083000000,
+          "2025": 19925000000
+        }
+      },
+      {
+        "name": "Global geführte Einheiten",
+        "values": {
+          "2023": 21883000000,
+          "2024": 22939000000,
+          "2025": 21996000000
+        }
+      }
+    ],
+    "methods": {
+      "financials": "Gebuchte Bruttobeiträge und übrige Erträge sind AXAs veröffentlichte Aktivitätskennzahl. Sie unterscheiden sich vom Versicherungsumsatz nach IFRS 17. AXA IM ging 2025 nur bis zur Veräußerung ein.",
+      "segments": "Geschäftsregionen und global geführte Einheiten gemäß Anhang der AXA-Ergebnisveröffentlichung. AXA XL, Querschnittsgeschäfte und AXA IM sind keine einzelnen geografischen Regionen.",
+      "geography": "Die Regionen entsprechen der Berichtsstruktur von AXA. Der Restposten vereint global geführte Einheiten und lässt sich geografisch nicht weiter zuordnen.",
+      "cashFlow": "Kapitalflussrechnung des Konzerns laut Universal Registration Document 2025, Abschnitt 6.5."
+    },
+    "sources": [
+      {
+        "label": "AXA · Konzernabschluss 2025",
+        "url": "https://www-axa-com.cdn.prismic.io/www-axa-com/aeigScBOoF08xM_E_axa_urd2025_accessibleb_va.pdf#page=350"
+      },
+      {
+        "label": "AXA · Konzernzahlen Geschäftsjahr 2025",
+        "url": "https://www-axa-com.cdn.prismic.io/www-axa-com/aZ_Ib8FoBIGEg123_AXA_PR_20260226.pdf"
+      },
+      {
+        "label": "AXA · Konzernzahlen Geschäftsjahr 2024",
+        "url": "https://www.axa.com/en/press/press-releases/2024-full-year-earnings"
+      },
+      {
+        "label": "AXA · Aktivitätsindikatoren 9M 2026",
+        "url": "https://www.axa.com/en/press/press-releases/9m26-activity-indicators"
+      },
+      {
+        "label": "AXA · Konzernzahlen und Segmenttabellen 2024",
+        "url": "https://s.clientmail.axa.com/6369/www/2025-02-27%20-%20AXA%20-%20Press%20release%20-%20FY24%20Earnings.pdf"
+      },
+      {
+        "label": "AXA · Halbjahresergebnis 2026",
+        "url": "https://www.axa.com/en/press/press-releases/half-year-2026-earnings"
+      }
+    ],
+    "wkn": "855705",
+    "revenueSources": [
+      {
+        "name": "Schaden und Unfall",
+        "values": {
+          "2023": 53027000000,
+          "2024": 56514000000,
+          "2025": 58038000000
+        }
+      },
+      {
+        "name": "Leben und Gesundheit",
+        "values": {
+          "2023": 48058000000,
+          "2024": 51983000000,
+          "2025": 56512000000
+        }
+      },
+      {
+        "name": "Vermögensverwaltung",
+        "values": {
+          "2023": 1555000000,
+          "2024": 1701000000,
+          "2025": 875000000
+        }
+      },
+      {
+        "name": "Bankerträge",
+        "values": {
+          "2023": 93000000,
+          "2024": 118000000,
+          "2025": 99000000
+        }
+      }
+    ],
+    "annualGuidance": {
+      "year": 2026,
+      "sourceUrl": "https://www.axa.com/en/press/press-releases/9m26-activity-indicators",
+      "underlyingEarnings": [
+        8600000000,
+        8600000000
+      ]
+    }
+  },
+  "MUV2.DE": {
+    "ticker": "MUV2.DE",
+    "isin": "DE0008430026",
+    "currency": "EUR",
+    "profile": {
+      "name": "Munich Re",
+      "legalName": "Münchener Rückversicherungs-Gesellschaft AG",
+      "description": "Munich Re übernimmt Risiken von Erstversicherern in der Schaden-, Unfall-, Lebens- und Gesundheitsrückversicherung. Außerdem betreibt der Konzern Spezialversicherungsgeschäft und das Erstversicherungsgeschäft der ERGO.",
+      "headquarters": "München, Deutschland",
+      "ceo": "Christoph Jurecka",
+      "exchange": "Xetra",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://www.munichre.com/",
+      "employees": 43982,
+      "employeesAsOf": "2025-12-31"
+    },
+    "breakdownBase": "insuranceRevenue",
+    "breakdownLabel": "Versicherungsumsatz",
+    "industryMetrics": {
+      "operatingResult": {
+        "label": "Operatives Ergebnis",
+        "unit": "money"
+      },
+      "insuranceRevenue": {
+        "label": "Versicherungsumsatz",
+        "unit": "money"
+      },
+      "technicalResult": {
+        "label": "Versicherungstechnisches Gesamtergebnis",
+        "unit": "money"
+      },
+      "claimsExpenses": {
+        "label": "Aufwendungen für Versicherungsfälle",
+        "unit": "money"
+      },
+      "insuranceAcquisitionExpenses": {
+        "label": "Abschluss- und Verwaltungskosten",
+        "unit": "money"
+      },
+      "solvencyRatio": {
+        "label": "Solvabilitätsquote (Solvency II)",
+        "unit": "percent"
+      },
+      "returnOnEquity": {
+        "label": "Eigenkapitalrendite",
+        "unit": "percent"
+      },
+      "investmentReturn": {
+        "label": "Kapitalanlagerendite",
+        "unit": "percent"
+      }
+    },
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "sourceUrl": "https://www.munichre.com/content/dam/munichre/mrwebsiteslaunches/2025-annual-report/MunichRe-Group-Annual-Report-2025-en.pdf",
+        "insuranceRevenue": 57884000000,
+        "technicalResult": 7545000000,
+        "operatingResult": 5702000000,
+        "taxProvision": 936000000,
+        "netIncome": 4597000000,
+        "basicEps": 33.88,
+        "returnOnEquity": 15.8,
+        "investmentReturn": 2.5,
+        "dividendsPerShare": 15,
+        "totalAssets": 273793000000,
+        "equity": 29772000000,
+        "claimsExpenses": 41481000000,
+        "insuranceAcquisitionExpenses": 8617000000
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "sourceUrl": "https://www.munichre.com/content/dam/munichre/mrwebsiteslaunches/2025-annual-report/MunichRe-Group-Annual-Report-2025-en.pdf",
+        "insuranceRevenue": 60830000000,
+        "technicalResult": 8701000000,
+        "operatingResult": 7998000000,
+        "taxProvision": 2100000000,
+        "netIncome": 5690000000,
+        "basicEps": 42.93,
+        "returnOnEquity": 18.2,
+        "investmentReturn": 3.1,
+        "dividendsPerShare": 20,
+        "totalAssets": 286442000000,
+        "equity": 32901000000,
+        "claimsExpenses": 43014000000,
+        "insuranceAcquisitionExpenses": 8962000000,
+        "operatingCashFlow": 3143000000,
+        "investingCashFlow": -505000000,
+        "financingCashFlow": -2228000000
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://www.munichre.com/content/dam/munichre/mrwebsiteslaunches/2025-annual-report/MunichRe-Group-Annual-Report-2025-en.pdf",
+        "insuranceRevenue": 60412000000,
+        "technicalResult": 9800000000,
+        "operatingResult": 8876000000,
+        "taxProvision": 2507000000,
+        "netIncome": 6121000000,
+        "basicEps": 47.15,
+        "returnOnEquity": 18.3,
+        "investmentReturn": 3.2,
+        "dividendsPerShare": 24,
+        "totalAssets": 279934000000,
+        "equity": 33421000000,
+        "claimsExpenses": 41294000000,
+        "insuranceAcquisitionExpenses": 9330000000,
+        "solvencyRatio": 298,
+        "operatingCashFlow": 4906000000,
+        "investingCashFlow": -1457000000,
+        "financingCashFlow": -3820000000
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2025,
+        "period": "Q3 2025",
+        "periodEnd": "2025-09-30",
+        "periodType": "quarter",
+        "sourceUrl": "https://www.munichre.com/content/dam/munichre/mrwebsiteslaunches/2026-q3/MunichRe-Quarterly-Statement-Q3-2026_EN.pdf",
+        "insuranceRevenue": 14575000000,
+        "operatingResult": 3036000000,
+        "netIncome": 1997000000,
+        "technicalResult": 2822000000,
+        "returnOnEquity": 24.2
+      },
+      {
+        "year": 2026,
+        "period": "Q3 2026",
+        "periodEnd": "2026-09-30",
+        "periodType": "quarter",
+        "sourceUrl": "https://www.munichre.com/content/dam/munichre/mrwebsiteslaunches/2026-q3/MunichRe-Quarterly-Statement-Q3-2026_EN.pdf",
+        "insuranceRevenue": 16626000000,
+        "operatingResult": 2472000000,
+        "netIncome": 1742000000,
+        "technicalResult": 2375000000,
+        "returnOnEquity": 20.2,
+        "equity": 33368000000,
+        "solvencyRatio": 301
+      }
+    ],
+    "segments": [
+      {
+        "name": "Rückversicherung und Spezialversicherung",
+        "values": {
+          "2023": 37786000000,
+          "2024": 40034000000,
+          "2025": 38731000000
+        }
+      },
+      {
+        "name": "ERGO",
+        "values": {
+          "2023": 20098000000,
+          "2024": 20796000000,
+          "2025": 21681000000
+        }
+      }
+    ],
+    "revenueSources": [],
+    "geography": [],
+    "methods": {
+      "financials": "Konzernzahlen nach IFRS. Versicherungsumsatz aus abgeschlossenen Versicherungsverträgen. Der Ergebnisbegriff folgt dem Konzernergebnis laut Munich Re.",
+      "segments": "Konzernzahlen nach IFRS. Versicherungsumsatz aus abgeschlossenen Versicherungsverträgen. Der Ergebnisbegriff folgt dem Konzernergebnis laut Munich Re.",
+      "geography": "Konzernzahlen nach IFRS. Versicherungsumsatz aus abgeschlossenen Versicherungsverträgen. Der Ergebnisbegriff folgt dem Konzernergebnis laut Munich Re.",
+      "cashflow": "Konsolidierte Kapitalflussrechnung des Emittenten. Die Klassifikation der Zahlungsströme richtet sich nach dem jeweiligen Geschäftsmodell."
+    },
+    "sources": [
+      {
+        "label": "Munich Re · Geschäftsbericht 2025",
+        "url": "https://www.munichre.com/content/dam/munichre/mrwebsiteslaunches/2025-annual-report/MunichRe-Group-Annual-Report-2025-en.pdf"
+      },
+      {
+        "label": "Munich Re · Quartalsmitteilung Q3 2026",
+        "url": "https://www.munichre.com/content/dam/munichre/mrwebsiteslaunches/2026-q3/MunichRe-Quarterly-Statement-Q3-2026_EN.pdf"
+      }
+    ],
+    "wkn": "843002",
+    "annualGuidance": {
+      "year": 2026,
+      "sourceUrl": "https://www.munichre.com/content/dam/munichre/mrwebsiteslaunches/2026-q3/MunichRe-Quarterly-Statement-Q3-2026_EN.pdf",
+      "netIncome": [
+        6600000000,
+        6600000000
+      ]
+    }
+  },
+  "HNR1.DE": {
+    "ticker": "HNR1.DE",
+    "isin": "DE0008402215",
+    "currency": "EUR",
+    "profile": {
+      "name": "Hannover Rück",
+      "legalName": "Hannover Rück SE",
+      "description": "Hannover Rück deckt Risiken von Erstversicherern weltweit ab. Die beiden Geschäftsbereiche sind Schaden-Rückversicherung und Personen-Rückversicherung.",
+      "headquarters": "Hannover, Deutschland",
+      "ceo": "Clemens Jungsthöfel",
+      "exchange": "Xetra",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://www.hannover-re.com/"
+    },
+    "breakdownBase": "reinsuranceRevenue",
+    "breakdownLabel": "Brutto-Rückversicherungsumsatz",
+    "industryMetrics": {
+      "operatingResult": {
+        "label": "Operatives Ergebnis",
+        "unit": "money"
+      },
+      "reinsuranceRevenue": {
+        "label": "Rückversicherungsumsatz (brutto)",
+        "unit": "money"
+      },
+      "insuranceServiceResult": {
+        "label": "Versicherungstechnisches Serviceergebnis",
+        "unit": "money"
+      },
+      "investmentIncome": {
+        "label": "Kapitalanlageergebnis",
+        "unit": "money"
+      },
+      "insuranceFinanceResult": {
+        "label": "Versicherungstechnisches Finanzergebnis",
+        "unit": "money"
+      },
+      "solvencyRatio": {
+        "label": "Solvabilitätsquote (Solvency II)",
+        "unit": "percent"
+      },
+      "combinedRatio": {
+        "label": "Schaden-Kosten-Quote",
+        "unit": "percent"
+      },
+      "returnOnEquity": {
+        "label": "Eigenkapitalrendite",
+        "unit": "percent"
+      },
+      "equityAttributable": {
+        "label": "Eigenkapital der Anteilseigner",
+        "unit": "money"
+      },
+      "contractualServiceMargin": {
+        "label": "Vertragliche Servicemarge",
+        "unit": "money"
+      },
+      "investmentReturn": {
+        "label": "Kapitalanlagerendite",
+        "unit": "percent"
+      }
+    },
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "sourceUrl": "https://assets.hannover-re.com/asset/533267266226/document_8ist4dju117jl8constv1le70l/AGM%20invitation%202026.pdf?content-disposition=inline",
+        "reinsuranceRevenue": 24456500000,
+        "insuranceServiceResult": 1658300000,
+        "insuranceFinanceResult": -880200000,
+        "investmentIncome": 1588200000,
+        "operatingResult": 1971200000,
+        "netIncome": 1824800000,
+        "equityAttributable": 10126800000,
+        "contractualServiceMargin": 7699100000,
+        "totalAssets": 65665100000,
+        "combinedRatio": 94.0,
+        "investmentReturn": 2.8,
+        "returnOnEquity": 19.0,
+        "solvencyRatio": 269
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "sourceUrl": "https://assets.hannover-re.com/asset/533267266226/document_8ist4dju117jl8constv1le70l/AGM%20invitation%202026.pdf?content-disposition=inline",
+        "reinsuranceRevenue": 26379300000,
+        "insuranceServiceResult": 3018500000,
+        "insuranceFinanceResult": -1115000000,
+        "investmentIncome": 2005100000,
+        "operatingResult": 3317600000,
+        "netIncome": 2328700000,
+        "equityAttributable": 11794500000,
+        "contractualServiceMargin": 8162400000,
+        "totalAssets": 72127300000,
+        "combinedRatio": 86.6,
+        "investmentReturn": 3.2,
+        "returnOnEquity": 21.2,
+        "solvencyRatio": 261,
+        "operatingCashFlow": 5681900000,
+        "investingCashFlow": -4412100000,
+        "financingCashFlow": -1105000000,
+        "cashAndEquivalents": 1253100000
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://assets.hannover-re.com/asset/533267266226/document_8ist4dju117jl8constv1le70l/AGM%20invitation%202026.pdf?content-disposition=inline",
+        "reinsuranceRevenue": 26786000000,
+        "insuranceServiceResult": 3496100000,
+        "insuranceFinanceResult": -1363300000,
+        "investmentIncome": 1672900000,
+        "operatingResult": 3507700000,
+        "netIncome": 2641500000,
+        "equityAttributable": 12928700000,
+        "contractualServiceMargin": 7907700000,
+        "totalAssets": 71327100000,
+        "combinedRatio": 84.0,
+        "investmentReturn": 2.5,
+        "returnOnEquity": 21.4,
+        "solvencyRatio": 256,
+        "dividendsPerShare": 12.5,
+        "operatingCashFlow": 5686900000,
+        "investingCashFlow": -4030200000,
+        "financingCashFlow": -1746300000,
+        "cashAndEquivalents": 1051500000
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2025,
+        "period": "Q3 2025",
+        "periodEnd": "2025-09-30",
+        "periodType": "quarter",
+        "sourceUrl": "https://assets.hannover-re.com/asset/533267266226/document_rmd70fdh2l0ut2au2qber6pl1g/2026_QB3_E.pdf?content-disposition=inline",
+        "reinsuranceRevenue": 6372200000,
+        "insuranceServiceResult": 968600000,
+        "insuranceFinanceResult": -340200000,
+        "investmentIncome": 299600000,
+        "operatingResult": 738300000,
+        "netIncome": 650800000,
+        "equityAttributable": 12000200000
+      },
+      {
+        "year": 2026,
+        "period": "Q3 2026",
+        "periodEnd": "2026-09-30",
+        "periodType": "quarter",
+        "sourceUrl": "https://assets.hannover-re.com/asset/533267266226/document_rmd70fdh2l0ut2au2qber6pl1g/2026_QB3_E.pdf?content-disposition=inline",
+        "reinsuranceRevenue": 6597500000,
+        "insuranceServiceResult": 839900000,
+        "insuranceFinanceResult": -358800000,
+        "investmentIncome": 635800000,
+        "operatingResult": 979700000,
+        "netIncome": 694700000,
+        "equityAttributable": 13688100000,
+        "solvencyRatio": 242
+      }
+    ],
+    "segments": [
+      {
+        "name": "Schaden-Rückversicherung",
+        "values": {
+          "2024": 18665000000,
+          "2025": 18770000000
+        }
+      },
+      {
+        "name": "Personen-Rückversicherung",
+        "values": {
+          "2024": 7715000000,
+          "2025": 8015000000
+        }
+      }
+    ],
+    "revenueSources": [
+      {
+        "name": "Amerika",
+        "values": {
+          "2025": 5066000000
+        }
+      },
+      {
+        "name": "Asien-Pazifik",
+        "values": {
+          "2025": 1668000000
+        }
+      },
+      {
+        "name": "Europa, Nahost und Afrika",
+        "values": {
+          "2025": 4318000000
+        }
+      },
+      {
+        "name": "Spezialsparten",
+        "values": {
+          "2025": 3479000000
+        }
+      },
+      {
+        "name": "Strukturierte Rückversicherung und ILS",
+        "values": {
+          "2025": 4240000000
+        }
+      },
+      {
+        "name": "Finanzlösungen",
+        "values": {
+          "2025": 1198000000
+        }
+      },
+      {
+        "name": "Langlebigkeit",
+        "values": {
+          "2025": 1819000000
+        }
+      },
+      {
+        "name": "Übrige Rückversicherung",
+        "values": {
+          "2025": 4998000000
+        }
+      }
+    ],
+    "geography": [
+      {
+        "name": "Nordamerika",
+        "values": {
+          "2024": 11027000000,
+          "2025": 12536000000
+        }
+      },
+      {
+        "name": "Vereinigtes Königreich",
+        "values": {
+          "2024": 4326000000,
+          "2025": 3804000000
+        }
+      },
+      {
+        "name": "Asien",
+        "values": {
+          "2024": 3086000000,
+          "2025": 2893000000
+        }
+      },
+      {
+        "name": "Übriges Europa",
+        "values": {
+          "2024": 3218000000,
+          "2025": 2116000000
+        }
+      },
+      {
+        "name": "Deutschland",
+        "values": {
+          "2024": 1583000000,
+          "2025": 1500000000
+        }
+      },
+      {
+        "name": "Australien",
+        "values": {
+          "2024": 1504000000,
+          "2025": 1473000000
+        }
+      },
+      {
+        "name": "Lateinamerika",
+        "values": {
+          "2024": 1161000000,
+          "2025": 1313000000
+        }
+      },
+      {
+        "name": "Afrika",
+        "values": {
+          "2024": 475000000,
+          "2025": 1152000000
+        }
+      }
+    ],
+    "methods": {
+      "financials": "Brutto-Rückversicherungsumsatz gemäß Konzernberichterstattung. Die Schaden-Kosten-Quote gilt ausschließlich für die Schaden-Rückversicherung. Für 2026 bestätigt das Unternehmen einen Konzerngewinn von mindestens 2,7 Mrd. EUR.",
+      "segments": "Schaden- und Personen-Rückversicherung aus der Segmentrechnung. In der Aufschlüsselung nach Geschäftsfeld ist der Rest zum Konzernwert separat ausgewiesen.",
+      "geography": "Die Unternehmenspräsentation veröffentlicht gerundete Prozentanteile. Die daraus berechneten Beträge sind auf volle Mio. EUR gerundete Näherungswerte.",
+      "cashflow": "Konsolidierte Kapitalflussrechnung des Emittenten. Die Klassifikation der Zahlungsströme richtet sich nach dem jeweiligen Geschäftsmodell."
+    },
+    "sources": [
+      {
+        "label": "Hannover Rück · Geschäftsbericht 2025",
+        "url": "https://www.hannover-re.com/en/investors/results-and-reports/annual-Report"
+      },
+      {
+        "label": "Hannover Rück · Konzernkennzahlen 2023 bis 2025",
+        "url": "https://assets.hannover-re.com/asset/533267266226/document_8ist4dju117jl8constv1le70l/AGM%20invitation%202026.pdf?content-disposition=inline"
+      },
+      {
+        "label": "Hannover Rück · Quartalsmitteilung Q3 2026",
+        "url": "https://assets.hannover-re.com/asset/533267266226/document_rmd70fdh2l0ut2au2qber6pl1g/2026_QB3_E.pdf?content-disposition=inline"
+      },
+      {
+        "label": "Hannover Rück · Segmentergebnisse 2024 und 2025",
+        "url": "https://assets.hannover-re.com/asset/533267266226/document_90b60f6v0d3mr5k053t5ipo90c/ConCall_25Q4.pdf?content-disposition=inline"
+      },
+      {
+        "label": "Hannover Rück · Geschäftsfelder und Regionen",
+        "url": "https://assets.hannover-re.com/asset/533267266226/document_80nuds00cl2nb2157a9humfv7g#page=18"
+      },
+      {
+        "label": "Hannover Rück · Kapitalflussrechnung im Geschäftsbericht 2025",
+        "url": "https://cdn.prod.nntech.io/company-events/reports/9d21f548-18b2-3765-867b-a0b59d7d7abd/report.pdf#page=24"
+      }
+    ],
+    "wkn": "840221"
+  },
+  "D05.SI": {
+    "ticker": "D05.SI",
+    "isin": "SG1L01001701",
+    "currency": "SGD",
+    "profile": {
+      "name": "DBS Group",
+      "legalName": "DBS Group Holdings Ltd",
+      "description": "DBS betreut Privatkunden, vermögende Kunden und Unternehmen in Asien. Die Gruppe bietet Einlagen, Kredite, Zahlungsverkehr, Vermögensverwaltung und Kapitalmarktprodukte an.",
+      "headquarters": "Singapur",
+      "ceo": "Tan Su Shan",
+      "exchange": "Singapore Exchange",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://www.dbs.com/"
+    },
+    "breakdownBase": "bankTotalIncome",
+    "breakdownLabel": "Bankerträge",
+    "industryMetrics": {
+      "bankTotalIncome": {
+        "label": "Bankerträge",
+        "unit": "money"
+      },
+      "netInterestIncome": {
+        "label": "Zinsüberschuss",
+        "unit": "money"
+      },
+      "feeIncome": {
+        "label": "Provisionsüberschuss",
+        "unit": "money"
+      },
+      "cet1Ratio": {
+        "label": "Harte Kernkapitalquote (CET1)",
+        "unit": "percent"
+      },
+      "returnOnEquity": {
+        "label": "Eigenkapitalrendite",
+        "unit": "percent"
+      },
+      "returnOnTangibleEquity": {
+        "label": "Rendite auf materielles Eigenkapital (RoTE)",
+        "unit": "percent"
+      },
+      "costIncomeRatio": {
+        "label": "Aufwands-Ertrags-Quote",
+        "unit": "percent"
+      },
+      "netInterestMargin": {
+        "label": "Nettozinsmarge",
+        "unit": "percent"
+      },
+      "preProvisionProfit": {
+        "label": "Ergebnis vor Risikovorsorge",
+        "unit": "money"
+      },
+      "operatingExpenses": {
+        "label": "Betriebliche Aufwendungen",
+        "unit": "money"
+      },
+      "creditLossProvision": {
+        "label": "Kreditrisikovorsorge",
+        "unit": "money"
+      },
+      "customerLoans": {
+        "label": "Kundenkredite",
+        "unit": "money"
+      },
+      "customerDeposits": {
+        "label": "Kundeneinlagen",
+        "unit": "money"
+      },
+      "equityAttributable": {
+        "label": "Eigenkapital der Anteilseigner",
+        "unit": "money"
+      },
+      "netIncomeAdjusted": {
+        "label": "Bereinigter Nettogewinn",
+        "unit": "money"
+      }
+    },
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "sourceUrl": "https://www.dbs.com/iwov-resources/images/investors/annual-report/dbs-annual-report-2025.pdf",
+        "bankTotalIncome": 20180000000,
+        "preProvisionProfit": 12124000000,
+        "creditLossProvision": 590000000,
+        "incomeBeforeTax": 11739000000,
+        "netIncome": 10062000000,
+        "netIncomeAdjusted": 10286000000,
+        "totalAssets": 739301000000,
+        "customerLoans": 416163000000,
+        "totalLiabilities": 677054000000,
+        "customerDeposits": 535103000000,
+        "equityAttributable": 62065000000,
+        "dilutedEps": 3.52,
+        "dividendsPerShare": 1.75,
+        "netInterestMargin": 2.15,
+        "costIncomeRatio": 39.9,
+        "returnOnEquity": 18.0,
+        "returnOnTangibleEquity": 20.0,
+        "netInterestIncome": 13642000000,
+        "feeIncome": 3384000000
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "sourceUrl": "https://www.dbs.com/iwov-resources/images/investors/annual-report/dbs-annual-report-2025.pdf",
+        "bankTotalIncome": 22297000000,
+        "preProvisionProfit": 13402000000,
+        "creditLossProvision": 622000000,
+        "incomeBeforeTax": 13007000000,
+        "netIncome": 11289000000,
+        "netIncomeAdjusted": 11408000000,
+        "totalAssets": 827219000000,
+        "customerLoans": 430594000000,
+        "totalLiabilities": 758386000000,
+        "customerDeposits": 561730000000,
+        "equityAttributable": 68786000000,
+        "dilutedEps": 3.94,
+        "dividendsPerShare": 2.22,
+        "netInterestMargin": 2.13,
+        "costIncomeRatio": 39.9,
+        "returnOnEquity": 18.0,
+        "returnOnTangibleEquity": 20.0,
+        "netInterestIncome": 14424000000,
+        "feeIncome": 4168000000,
+        "operatingCashFlow": 15341000000,
+        "investingCashFlow": -1243000000,
+        "financingCashFlow": -6604000000,
+        "cashAndEquivalents": 47352000000
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://www.dbs.com/iwov-resources/images/investors/annual-report/dbs-annual-report-2025.pdf",
+        "bankTotalIncome": 22900000000,
+        "preProvisionProfit": 13651000000,
+        "creditLossProvision": 791000000,
+        "incomeBeforeTax": 13099000000,
+        "netIncome": 10933000000,
+        "netIncomeAdjusted": 11033000000,
+        "totalAssets": 897488000000,
+        "customerLoans": 445011000000,
+        "totalLiabilities": 828572000000,
+        "customerDeposits": 610023000000,
+        "equityAttributable": 68867000000,
+        "dilutedEps": 3.82,
+        "dividendsPerShare": 3.06,
+        "netInterestMargin": 2.01,
+        "costIncomeRatio": 40.4,
+        "returnOnEquity": 16.2,
+        "returnOnTangibleEquity": 17.8,
+        "netInterestIncome": 14500000000,
+        "feeIncome": 4898000000,
+        "operatingCashFlow": 11024000000,
+        "investingCashFlow": -708000000,
+        "financingCashFlow": -11180000000,
+        "cashAndEquivalents": 46382000000
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2025,
+        "period": "Q3 2025",
+        "periodEnd": "2025-09-30",
+        "periodType": "quarter",
+        "sourceUrl": "https://www.dbs.com/iwov-resources/images/investors/quarterly-financials/2025/3Q25_CFO_presentation.pdf",
+        "bankTotalIncome": 5932000000,
+        "netIncomeAdjusted": 2954000000,
+        "costIncomeRatio": 40
+      },
+      {
+        "year": 2026,
+        "period": "Q1 2026",
+        "periodEnd": "2026-03-31",
+        "periodType": "quarter",
+        "sourceUrl": "https://www.dbs.com/iwov-resources/images/investors/quarterly-financials/2026/1Q26_CFO_presentation.pdf",
+        "bankTotalIncome": 5948000000,
+        "netIncomeAdjusted": 2930000000,
+        "netInterestIncome": 3494000000,
+        "returnOnEquity": 17.0,
+        "cet1Ratio": 16.9
+      },
+      {
+        "year": 2026,
+        "period": "Q2 2026",
+        "periodEnd": "2026-06-30",
+        "periodType": "quarter",
+        "sourceUrl": "https://www.dbs.com/NewsPrinter.page?locale=en&newsId=msd3p34i",
+        "bankTotalIncome": 6090000000,
+        "netIncomeAdjusted": 3080000000,
+        "costIncomeRatio": 39
+      },
+      {
+        "year": 2026,
+        "period": "Q3 2026",
+        "periodEnd": "2026-09-30",
+        "periodType": "quarter",
+        "sourceUrl": "https://www.dbs.com/iwov-resources/images/investors/quarterly-financials/2026/3Q26_CFO_presentation.pdf",
+        "bankTotalIncome": 5845000000,
+        "netIncomeAdjusted": 2813000000,
+        "netInterestIncome": 3711000000,
+        "feeIncome": 1430000000,
+        "operatingExpenses": 2373000000,
+        "preProvisionProfit": 3472000000,
+        "creditLossProvision": 175000000,
+        "netInterestMargin": 1.87,
+        "costIncomeRatio": 41,
+        "cet1Ratio": 15.9
+      }
+    ],
+    "segments": [
+      {
+        "name": "Privatkunden und Vermögensberatung",
+        "values": {
+          "2023": 8957000000,
+          "2024": 10155000000,
+          "2025": 10541000000
+        }
+      },
+      {
+        "name": "Firmen- und institutionelle Kunden",
+        "values": {
+          "2023": 9388000000,
+          "2024": 9159000000,
+          "2025": 8906000000
+        }
+      },
+      {
+        "name": "Handelsgeschäft",
+        "values": {
+          "2023": 725000000,
+          "2024": 922000000,
+          "2025": 1374000000
+        }
+      },
+      {
+        "name": "Übriges Geschäft",
+        "values": {
+          "2023": 1110000000,
+          "2024": 2061000000,
+          "2025": 2079000000
+        }
+      }
+    ],
+    "revenueSources": [
+      {
+        "name": "Zinsüberschuss",
+        "values": {
+          "2023": 13642000000,
+          "2024": 14424000000,
+          "2025": 14500000000
+        }
+      },
+      {
+        "name": "Provisionsüberschuss",
+        "values": {
+          "2023": 3384000000,
+          "2024": 4168000000,
+          "2025": 4898000000
+        }
+      },
+      {
+        "name": "Sonstige zinsunabhängige Erträge",
+        "values": {
+          "2023": 3154000000,
+          "2024": 3705000000,
+          "2025": 3502000000
+        }
+      }
+    ],
+    "geography": [],
+    "methods": {
+      "financials": "Konzernzahlen in SGD. Ausgewiesener Gewinn und Gewinn vor separat berichteten Sondereffekten werden getrennt geführt. Die Eigenkapitalrendite und Aufwand-Ertrags-Quote folgen der Managementdefinition. Die Q3-2026-CET1-Quote nutzt Übergangsregeln.",
+      "segments": "Konzernsegmentierung laut Geschäftsberichten. Das Handelsgeschäft wird gesondert geführt. Die Zuordnung für 2023 entspricht der im Bericht 2024 angepassten Segmentstruktur.",
+      "geography": "Konzernzahlen in SGD. Ausgewiesener Gewinn und Gewinn vor separat berichteten Sondereffekten werden getrennt geführt. Die Eigenkapitalrendite und Aufwand-Ertrags-Quote folgen der Managementdefinition. Die Q3-2026-CET1-Quote nutzt Übergangsregeln.",
+      "cashflow": "Konsolidierte Kapitalflussrechnung des Emittenten. Die Klassifikation der Zahlungsströme richtet sich nach dem jeweiligen Geschäftsmodell."
+    },
+    "sources": [
+      {
+        "label": "DBS Group · Geschäftsbericht 2025",
+        "url": "https://www.dbs.com/iwov-resources/images/investors/annual-report/dbs-annual-report-2025.pdf"
+      },
+      {
+        "label": "DBS Group · Q3 2026 Präsentation",
+        "url": "https://www.dbs.com/iwov-resources/images/investors/quarterly-financials/2026/3Q26_CFO_presentation.pdf"
+      },
+      {
+        "label": "DBS Group · Q3 2026 Pressemitteilung",
+        "url": "https://www.dbs.com/NewsPrinter.page?locale=en&newsId=mu8oho2k"
+      },
+      {
+        "label": "DBS Group · Geschäftsbericht 2024",
+        "url": "https://www.dbs.com/annualreports/2024/i/pdf/dbs-annual-report-2024.pdf"
+      },
+      {
+        "label": "DBS Group · Q3 2025 Präsentation",
+        "url": "https://www.dbs.com/iwov-resources/images/investors/quarterly-financials/2025/3Q25_CFO_presentation.pdf"
+      },
+      {
+        "label": "DBS Group · Q1 2026 Präsentation",
+        "url": "https://www.dbs.com/iwov-resources/images/investors/quarterly-financials/2026/1Q26_CFO_presentation.pdf"
+      },
+      {
+        "label": "DBS Group · Ergebnis Q2 2026",
+        "url": "https://www.dbs.com/NewsPrinter.page?locale=en&newsId=msd3p34i"
+      },
+      {
+        "label": "Börse Frankfurt · ISIN und WKN",
+        "url": "https://live.deutsche-boerse.com/equity/dbs-group-holdings-ltd"
+      }
+    ],
+    "wkn": "880105"
+  },
+  "NN.AS": {
+    "ticker": "NN.AS",
+    "isin": "NL0010773842",
+    "currency": "EUR",
+    "profile": {
+      "name": "NN Group",
+      "legalName": "NN Group N.V.",
+      "description": "NN Group bietet Lebensversicherungen, Altersvorsorge und Schadenversicherungen an. Das Geschäft konzentriert sich auf die Niederlande, weitere europäische Märkte und Japan.",
+      "headquarters": "Den Haag, Niederlande",
+      "ceo": "David Knibbe",
+      "exchange": "Euronext Amsterdam",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://www.nn-group.com/"
+    },
+    "breakdownBase": "operatingCapitalGeneration",
+    "breakdownLabel": "Operative Kapitalgenerierung",
+    "industryMetrics": {
+      "operatingResult": {
+        "label": "Operatives Ergebnis",
+        "unit": "money"
+      },
+      "operatingCapitalGeneration": {
+        "label": "Operative Kapitalgenerierung",
+        "unit": "money"
+      },
+      "solvencyRatio": {
+        "label": "Solvabilitätsquote (Solvency II)",
+        "unit": "percent"
+      },
+      "combinedRatio": {
+        "label": "Schaden-Kosten-Quote",
+        "unit": "percent"
+      },
+      "adjustedFreeCashFlow": {
+        "label": "Freier Cashflow nach Unternehmensdefinition",
+        "unit": "money"
+      }
+    },
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "sourceUrl": "https://www.nn-group.com/news/download/122e4c44-bc4f-4614-b2ea-6d217e19d4db/nngrouppressrelease2h24.pdf",
+        "operatingCapitalGeneration": 1902000000,
+        "operatingResult": 2528000000,
+        "netIncome": 1172000000,
+        "adjustedFreeCashFlow": 1403000000,
+        "solvencyRatio": 197,
+        "dividendsPerShare": 3.2
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "sourceUrl": "https://www.nn-group.com/site/binaries/content/assets/nn-group/financial-results/2025/nn-group-press-release-fy25.pdf",
+        "operatingCapitalGeneration": 1922000000,
+        "operatingResult": 2574000000,
+        "netIncome": 1583000000,
+        "adjustedFreeCashFlow": 1519000000,
+        "solvencyRatio": 194,
+        "incomeBeforeTax": 1936000000,
+        "combinedRatio": 93.1,
+        "dividendsPerShare": 3.44,
+        "totalAssets": 210375000000,
+        "totalLiabilities": 188723000000,
+        "equity": 21652000000,
+        "cashAndEquivalents": 6929000000,
+        "operatingCashFlow": -401000000,
+        "investingCashFlow": 2565000000,
+        "financingCashFlow": -3411000000
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://www.nn-group.com/site/binaries/content/assets/nn-group/financial-results/2025/nn-group-press-release-fy25.pdf",
+        "operatingCapitalGeneration": 2089000000,
+        "operatingResult": 3002000000,
+        "netIncome": 1188000000,
+        "adjustedFreeCashFlow": 1620000000,
+        "solvencyRatio": 220,
+        "incomeBeforeTax": 1509000000,
+        "combinedRatio": 92.9,
+        "totalAssets": 204912000000,
+        "totalLiabilities": 183757000000,
+        "equity": 21155000000,
+        "cashAndEquivalents": 6404000000,
+        "operatingCashFlow": -2346000000,
+        "investingCashFlow": 1100000000,
+        "financingCashFlow": 794000000
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2025,
+        "period": "H1 2025",
+        "periodEnd": "2025-06-30",
+        "periodType": "half-year",
+        "sourceUrl": "https://www.nn-group.com/site/binaries/content/assets/nn-group/financial-results/2025/nn-group-financial-supplement-1h25.pdf",
+        "operatingResult": 1443000000,
+        "netIncome": 391000000
+      },
+      {
+        "year": 2026,
+        "period": "H1 2026",
+        "periodEnd": "2026-06-30",
+        "periodType": "half-year",
+        "sourceUrl": "https://www.nn-group.com/news/continued-strong-commercial-performance-in-the-first-half-of-2026-resulting-in-5-growth-in-operating-capital-generation/",
+        "operatingCapitalGeneration": 1073000000,
+        "operatingResult": 1507000000,
+        "netIncome": 1066000000,
+        "adjustedFreeCashFlow": 922000000,
+        "solvencyRatio": 224,
+        "combinedRatio": 90.5,
+        "dividendsPerShare": 1.55
+      }
+    ],
+    "segments": [
+      {
+        "name": "Leben Niederlande",
+        "values": {
+          "2023": 1025000000,
+          "2024": 1049000000,
+          "2025": 1185000000
+        }
+      },
+      {
+        "name": "Nichtleben Niederlande",
+        "values": {
+          "2023": 416000000,
+          "2024": 406000000,
+          "2025": 442000000
+        }
+      },
+      {
+        "name": "Versicherungsgeschäft Europa",
+        "values": {
+          "2023": 422000000,
+          "2024": 461000000,
+          "2025": 520000000
+        }
+      },
+      {
+        "name": "Leben Japan",
+        "values": {
+          "2023": 107000000,
+          "2024": 108000000,
+          "2025": 116000000
+        }
+      },
+      {
+        "name": "Bankgeschäft",
+        "values": {
+          "2023": 133000000,
+          "2024": 119000000,
+          "2025": 91000000
+        }
+      },
+      {
+        "name": "Übrige Einheiten und Holding",
+        "values": {
+          "2023": -201000000,
+          "2024": -221000000,
+          "2025": -265000000
+        }
+      }
+    ],
+    "revenueSources": [],
+    "geography": [],
+    "methods": {
+      "financials": "Operative Kapitalgenerierung und operatives Ergebnis sind Unternehmenskennzahlen. Der ausgewiesene freie Cashflow folgt der Definition von NN Group. Die Schaden-Kosten-Quote bezieht sich auf das niederländische Nichtlebengeschäft. Für den Solvency-II-Wert von Juni 2026 änderte sich der Konsolidierungskreis durch den Ausschluss von NN Bank.",
+      "segments": "Operative Kapitalgenerierung nach Geschäftsbereichen. Es handelt sich um eine Kapital- und keine Umsatzgröße.",
+      "geography": "Operative Kapitalgenerierung und operatives Ergebnis sind Unternehmenskennzahlen. Der ausgewiesene freie Cashflow folgt der Definition von NN Group. Die Schaden-Kosten-Quote bezieht sich auf das niederländische Nichtlebengeschäft. Für den Solvency-II-Wert von Juni 2026 änderte sich der Konsolidierungskreis durch den Ausschluss von NN Bank.",
+      "cashflow": "Konsolidierte Kapitalflussrechnung des Emittenten. Die Klassifikation der Zahlungsströme richtet sich nach dem jeweiligen Geschäftsmodell."
+    },
+    "sources": [
+      {
+        "label": "NN Group · Jahresergebnis 2025",
+        "url": "https://www.nn-group.com/site/binaries/content/assets/nn-group/financial-results/2025/nn-group-press-release-fy25.pdf"
+      },
+      {
+        "label": "NN Group · Jahresergebnis 2024",
+        "url": "https://www.nn-group.com/news/download/122e4c44-bc4f-4614-b2ea-6d217e19d4db/nngrouppressrelease2h24.pdf"
+      },
+      {
+        "label": "NN Group · Halbjahresergebnis 2026",
+        "url": "https://www.nn-group.com/news/continued-strong-commercial-performance-in-the-first-half-of-2026-resulting-in-5-growth-in-operating-capital-generation/"
+      },
+      {
+        "label": "NN Group · Geprüfter Geschäftsbericht 2025",
+        "url": "https://www.nn-group.com/site/binaries/content/assets/nn-group/annual-reports/2025/nn-group-annual-report-2025.pdf"
+      },
+      {
+        "label": "NN Group · Finanzsupplement H1 2025",
+        "url": "https://www.nn-group.com/site/binaries/content/assets/nn-group/financial-results/2025/nn-group-financial-supplement-1h25.pdf"
+      }
+    ],
+    "wkn": "A115DY"
+  },
+  "ALV.DE": {
+    "ticker": "ALV.DE",
+    "isin": "DE0008404005",
+    "currency": "EUR",
+    "profile": {
+      "name": "Allianz",
+      "legalName": "Allianz SE",
+      "description": "Die Allianz bietet Schaden- und Unfallversicherungen sowie Lebens- und Krankenversicherungen an. Allianz Global Investors und PIMCO verwalten Vermögen für Dritte.",
+      "headquarters": "München, Deutschland",
+      "ceo": "Oliver Bäte",
+      "exchange": "Xetra",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://www.allianz.com/"
+    },
+    "breakdownBase": "businessVolume",
+    "breakdownLabel": "Geschäftsvolumen",
+    "industryMetrics": {
+      "operatingResult": {
+        "label": "Operatives Ergebnis",
+        "unit": "money"
+      },
+      "solvencyRatio": {
+        "label": "Solvabilitätsquote (Solvency II)",
+        "unit": "percent"
+      },
+      "combinedRatio": {
+        "label": "Schaden-Kosten-Quote",
+        "unit": "percent"
+      },
+      "returnOnEquity": {
+        "label": "Eigenkapitalrendite",
+        "unit": "percent"
+      },
+      "businessVolume": {
+        "label": "Geschäftsvolumen",
+        "unit": "money"
+      },
+      "equityAttributable": {
+        "label": "Eigenkapital der Anteilseigner",
+        "unit": "money"
+      },
+      "coreEps": {
+        "label": "Bereinigtes Ergebnis je Aktie",
+        "unit": "per-share"
+      },
+      "netIncomeAttributable": {
+        "label": "Anteilseignern zurechenbarer Gewinn",
+        "unit": "money"
+      },
+      "netIncomeAdjusted": {
+        "label": "Bereinigter Nettogewinn",
+        "unit": "money"
+      }
+    },
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "sourceUrl": "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results-reports/annual-report/ar-2025/en-allianz-group-annual-report-2025.pdf",
+        "businessVolume": 161700000000,
+        "operatingResult": 14746000000,
+        "netIncome": 9032000000,
+        "netIncomeAttributable": 8541000000,
+        "netIncomeAdjusted": 9101000000,
+        "totalAssets": 983000000000,
+        "equityAttributable": 58200000000,
+        "solvencyRatio": 206,
+        "coreEps": 22.61,
+        "returnOnEquity": 16.1,
+        "combinedRatio": 93.8,
+        "dividendsPerShare": 13.8
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "sourceUrl": "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results-reports/annual-report/ar-2025/en-allianz-group-annual-report-2025.pdf",
+        "businessVolume": 179778000000,
+        "operatingResult": 16023000000,
+        "netIncome": 10540000000,
+        "netIncomeAttributable": 9931000000,
+        "netIncomeAdjusted": 10017000000,
+        "totalAssets": 1045000000000,
+        "equityAttributable": 60300000000,
+        "solvencyRatio": 209,
+        "coreEps": 25.42,
+        "returnOnEquity": 16.9,
+        "combinedRatio": 93.4,
+        "dividendsPerShare": 15.4,
+        "operatingCashFlow": 31903000000,
+        "investingCashFlow": -25675000000,
+        "financingCashFlow": -4364000000,
+        "cashAndEquivalents": 31637000000
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results-reports/annual-report/ar-2025/en-allianz-group-annual-report-2025.pdf",
+        "businessVolume": 186938000000,
+        "operatingResult": 17374000000,
+        "netIncome": 11430000000,
+        "netIncomeAttributable": 10775000000,
+        "netIncomeAdjusted": 11113000000,
+        "totalAssets": 1024000000000,
+        "equityAttributable": 62700000000,
+        "solvencyRatio": 218,
+        "coreEps": 28.61,
+        "returnOnEquity": 18.1,
+        "combinedRatio": 92.2,
+        "operatingCashFlow": 33209000000,
+        "investingCashFlow": -26897000000,
+        "financingCashFlow": -6778000000,
+        "cashAndEquivalents": 29854000000
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2025,
+        "period": "Q3 2025",
+        "periodEnd": "2025-09-30",
+        "periodType": "quarter",
+        "sourceUrl": "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/press/document/results/2026-3q/3q-2026-earnings-release-allianz.pdf",
+        "businessVolume": 42800000000,
+        "operatingResult": 4433000000,
+        "netIncome": 3010000000,
+        "netIncomeAdjusted": 2855000000,
+        "combinedRatio": 91.9,
+        "coreEps": 7.44
+      },
+      {
+        "year": 2026,
+        "period": "Q3 2026",
+        "periodEnd": "2026-09-30",
+        "periodType": "quarter",
+        "sourceUrl": "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/press/document/results/2026-3q/3q-2026-earnings-release-allianz.pdf",
+        "businessVolume": 44400000000,
+        "operatingResult": 4709000000,
+        "netIncome": 2960000000,
+        "netIncomeAdjusted": 2889000000,
+        "combinedRatio": 93.8,
+        "coreEps": 7.7,
+        "solvencyRatio": 219,
+        "equityAttributable": 60600000000
+      }
+    ],
+    "segments": [
+      {
+        "name": "Schaden und Unfall",
+        "values": {
+          "2023": 76500000000,
+          "2024": 82883000000,
+          "2025": 86741000000
+        }
+      },
+      {
+        "name": "Leben und Gesundheit",
+        "values": {
+          "2023": 77900000000,
+          "2024": 89317000000,
+          "2025": 92314000000
+        }
+      },
+      {
+        "name": "Vermögensverwaltung",
+        "values": {
+          "2023": 8100000000,
+          "2024": 8324000000,
+          "2025": 8507000000
+        }
+      },
+      {
+        "name": "Konsolidierung",
+        "values": {
+          "2023": -800000000,
+          "2024": -746000000,
+          "2025": -623000000
+        }
+      }
+    ],
+    "revenueSources": [],
+    "geography": [],
+    "methods": {
+      "financials": "Das Geschäftsvolumen kombiniert je nach Segment Beitragseinnahmen sowie Gebühren und Provisionen nach Allianz-Definition. Die Eigenkapitalrendite ist die bereinigte Allianz-Kennzahl. Die Schaden-Kosten-Quote betrifft das Schaden-Unfall-Geschäft. Die Solvency-II-Werte beziehen sich auf die Kapitalquote ohne zusätzliche frühere Übergangsmaßnahmen.",
+      "segments": "Geschäftsvolumen nach Geschäftsbereichen. Die in der Ergebnisveröffentlichung 2024 genannten Vorjahreswerte für 2023 sind auf 0,1 Mrd. EUR gerundet. Segmentverschiebungen ab 2025 betreffen österreichisches Kranken- und deutsches Unfallgeschäft.",
+      "geography": "Das Geschäftsvolumen kombiniert je nach Segment Beitragseinnahmen sowie Gebühren und Provisionen nach Allianz-Definition. Die Eigenkapitalrendite ist die bereinigte Allianz-Kennzahl. Die Schaden-Kosten-Quote betrifft das Schaden-Unfall-Geschäft.",
+      "cashflow": "Konsolidierte Kapitalflussrechnung des Emittenten. Die Klassifikation der Zahlungsströme richtet sich nach dem jeweiligen Geschäftsmodell."
+    },
+    "sources": [
+      {
+        "label": "Allianz · Geschäftsbericht 2025",
+        "url": "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results-reports/annual-report/ar-2025/en-allianz-group-annual-report-2025.pdf"
+      },
+      {
+        "label": "Allianz · Mehrjahresübersicht",
+        "url": "https://www.allianz.com/en/investor_relations/results-reports/key-figures.html"
+      },
+      {
+        "label": "Allianz · Ergebnis Q3 2026",
+        "url": "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/press/document/results/2026-3q/3q-2026-earnings-release-allianz.pdf"
+      },
+      {
+        "label": "Allianz · Mehrjahresvergleich Segmentgrößen",
+        "url": "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results-reports/annual-report/ar-2025/en-allianz-group-annual-report-2025.pdf#page=214"
+      },
+      {
+        "label": "Allianz · Ergebnis 2024 mit Vergleichsjahr 2023",
+        "url": "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results/2024-fy/Allianz-keyfigures-fy-2024.pdf"
+      }
+    ],
+    "wkn": "840400"
+  },
+  "DBK.DE": {
+    "ticker": "DBK.DE",
+    "isin": "DE0005140008",
+    "currency": "EUR",
+    "profile": {
+      "name": "Deutsche Bank",
+      "legalName": "Deutsche Bank AG",
+      "description": "Die Deutsche Bank bietet Firmenkundengeschäft, Investmentbanking, Privatkunden- und Vermögensberatung sowie Vermögensverwaltung über DWS.",
+      "headquarters": "Frankfurt am Main, Deutschland",
+      "ceo": "Christian Sewing",
+      "exchange": "Xetra",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://www.db.com/"
+    },
+    "breakdownBase": "bankTotalIncome",
+    "breakdownLabel": "Nettoerträge",
+    "industryMetrics": {
+      "bankTotalIncome": {
+        "label": "Bankerträge",
+        "unit": "money"
+      },
+      "netInterestIncome": {
+        "label": "Zinsüberschuss",
+        "unit": "money"
+      },
+      "feeIncome": {
+        "label": "Provisionsüberschuss",
+        "unit": "money"
+      },
+      "cet1Ratio": {
+        "label": "Harte Kernkapitalquote (CET1)",
+        "unit": "percent"
+      },
+      "returnOnTangibleEquity": {
+        "label": "Rendite auf materielles Eigenkapital (RoTE)",
+        "unit": "percent"
+      },
+      "costIncomeRatio": {
+        "label": "Aufwands-Ertrags-Quote",
+        "unit": "percent"
+      },
+      "operatingExpenses": {
+        "label": "Betriebliche Aufwendungen",
+        "unit": "money"
+      },
+      "creditLossProvision": {
+        "label": "Kreditrisikovorsorge",
+        "unit": "money"
+      },
+      "equityAttributable": {
+        "label": "Eigenkapital der Anteilseigner",
+        "unit": "money"
+      },
+      "riskWeightedAssets": {
+        "label": "Risikogewichtete Aktiva",
+        "unit": "money"
+      },
+      "netIncomeAttributable": {
+        "label": "Anteilseignern zurechenbarer Gewinn",
+        "unit": "money"
+      }
+    },
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "sourceUrl": "https://investor-relations.db.com/files/documents/other-presentations-and-events/2025/Annual-Report-2025.pdf",
+        "bankTotalIncome": 28879000000,
+        "netInterestIncome": 13602000000,
+        "feeIncome": 9206000000,
+        "operatingExpenses": 21695000000,
+        "creditLossProvision": 1505000000,
+        "incomeBeforeTax": 5678000000,
+        "taxProvision": 787000000,
+        "netIncome": 4892000000,
+        "netIncomeAttributable": 4212000000,
+        "cet1Ratio": 13.7,
+        "operatingCashFlow": 5606000000,
+        "investingCashFlow": -2576000000,
+        "financingCashFlow": -2852000000,
+        "cashAndEquivalents": 163768000000
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "sourceUrl": "https://investor-relations.db.com/files/documents/other-presentations-and-events/2025/Annual-Report-2025.pdf",
+        "bankTotalIncome": 30092000000,
+        "netInterestIncome": 13065000000,
+        "feeIncome": 10372000000,
+        "operatingExpenses": 22971000000,
+        "creditLossProvision": 1830000000,
+        "incomeBeforeTax": 5291000000,
+        "taxProvision": 1786000000,
+        "netIncome": 3505000000,
+        "netIncomeAttributable": 2698000000,
+        "cet1Ratio": 13.8,
+        "costIncomeRatio": 76.3,
+        "returnOnTangibleEquity": 4.7,
+        "totalAssets": 1387177000000,
+        "totalLiabilities": 1307745000000,
+        "equity": 79432000000,
+        "equityAttributable": 66276000000,
+        "operatingCashFlow": -28584000000,
+        "investingCashFlow": -6781000000,
+        "financingCashFlow": -646000000,
+        "cashAndEquivalents": 130666000000
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://investor-relations.db.com/files/documents/other-presentations-and-events/2025/Annual-Report-2025.pdf",
+        "bankTotalIncome": 32096000000,
+        "netInterestIncome": 15691000000,
+        "feeIncome": 10891000000,
+        "operatingExpenses": 20658000000,
+        "creditLossProvision": 1707000000,
+        "incomeBeforeTax": 9731000000,
+        "taxProvision": 2592000000,
+        "netIncome": 7139000000,
+        "netIncomeAttributable": 6122000000,
+        "cet1Ratio": 14.2,
+        "costIncomeRatio": 64.4,
+        "returnOnTangibleEquity": 10.3,
+        "totalAssets": 1435067000000,
+        "totalLiabilities": 1354863000000,
+        "equity": 80203000000,
+        "equityAttributable": 66933000000,
+        "operatingCashFlow": 47064000000,
+        "investingCashFlow": -26311000000,
+        "financingCashFlow": -6834000000,
+        "cashAndEquivalents": 138277000000
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2025,
+        "period": "Q3 2025",
+        "periodEnd": "2025-09-30",
+        "periodType": "quarter",
+        "sourceUrl": "https://investor-relations.db.com/files/documents/other-presentations-and-events/2026/Form-6-K-for-Earnings-Report-as-of-September-30-2026.pdf",
+        "bankTotalIncome": 7699000000,
+        "netInterestIncome": 3911000000,
+        "feeIncome": 2654000000,
+        "operatingExpenses": 5180000000,
+        "creditLossProvision": 417000000,
+        "incomeBeforeTax": 2102000000,
+        "taxProvision": 403000000,
+        "netIncome": 1699000000,
+        "netIncomeAttributable": 1443000000,
+        "cet1Ratio": 14.5,
+        "costIncomeRatio": 67.3,
+        "returnOnTangibleEquity": 9.5,
+        "riskWeightedAssets": 340000000000
+      },
+      {
+        "year": 2026,
+        "period": "Q3 2026",
+        "periodEnd": "2026-09-30",
+        "periodType": "quarter",
+        "sourceUrl": "https://investor-relations.db.com/files/documents/other-presentations-and-events/2026/Form-6-K-for-Earnings-Report-as-of-September-30-2026.pdf",
+        "bankTotalIncome": 5299000000,
+        "netInterestIncome": 4161000000,
+        "feeIncome": 2857000000,
+        "operatingExpenses": 5203000000,
+        "creditLossProvision": 501000000,
+        "incomeBeforeTax": -405000000,
+        "taxProvision": -82000000,
+        "netIncome": -323000000,
+        "netIncomeAttributable": -587000000,
+        "cet1Ratio": 14.0,
+        "costIncomeRatio": 98.2,
+        "returnOnTangibleEquity": -3.9,
+        "riskWeightedAssets": 365000000000,
+        "totalAssets": 1587763000000,
+        "totalLiabilities": 1507099000000,
+        "equity": 80664000000,
+        "equityAttributable": 66877000000
+      }
+    ],
+    "segments": [
+      {
+        "name": "Firmenkundenbank",
+        "values": {
+          "2023": 7718000000,
+          "2024": 7506000000,
+          "2025": 7400000000
+        }
+      },
+      {
+        "name": "Investmentbank",
+        "values": {
+          "2023": 9160000000,
+          "2024": 10557000000,
+          "2025": 11541000000
+        }
+      },
+      {
+        "name": "Privatkundenbank",
+        "values": {
+          "2023": 9571000000,
+          "2024": 9386000000,
+          "2025": 9665000000
+        }
+      },
+      {
+        "name": "Vermögensverwaltung",
+        "values": {
+          "2023": 2383000000,
+          "2024": 2649000000,
+          "2025": 3077000000
+        }
+      },
+      {
+        "name": "Konzern und Sonstiges",
+        "values": {
+          "2023": 47000000,
+          "2024": -6000000,
+          "2025": 413000000
+        }
+      }
+    ],
+    "revenueSources": [
+      {
+        "name": "Zinsüberschuss",
+        "values": {
+          "2023": 13602000000,
+          "2024": 13065000000,
+          "2025": 15691000000
+        }
+      },
+      {
+        "name": "Provisionsüberschuss",
+        "values": {
+          "2023": 9206000000,
+          "2024": 10372000000,
+          "2025": 10891000000
+        }
+      },
+      {
+        "name": "Übrige Nettoerträge",
+        "values": {
+          "2023": 6071000000,
+          "2024": 6655000000,
+          "2025": 5514000000
+        }
+      }
+    ],
+    "geography": [],
+    "methods": {
+      "financials": "Nettoerträge vor Kreditrisikovorsorge. Konzerngewinn und der den Deutsche-Bank-Aktionären zurechenbare Anteil werden getrennt geführt.",
+      "segments": "Nettoerträge nach berichtspflichtigen Segmenten. Konzern und Sonstiges enthält den Restbetrag zur Konzernsumme einschließlich Rundungsdifferenzen.",
+      "geography": "Nettoerträge vor Kreditrisikovorsorge. Konzerngewinn und der den Deutsche-Bank-Aktionären zurechenbare Anteil werden getrennt geführt.",
+      "cashflow": "Konsolidierte Kapitalflussrechnung des Emittenten. Die Klassifikation der Zahlungsströme richtet sich nach dem jeweiligen Geschäftsmodell."
+    },
+    "sources": [
+      {
+        "label": "Deutsche Bank · Geschäftsbericht 2025",
+        "url": "https://investor-relations.db.com/files/documents/other-presentations-and-events/2025/Annual-Report-2025.pdf"
+      },
+      {
+        "label": "Deutsche Bank · Ergebnisbericht Q3 2026",
+        "url": "https://investor-relations.db.com/files/documents/other-presentations-and-events/2026/Form-6-K-for-Earnings-Report-as-of-September-30-2026.pdf"
+      }
+    ],
+    "wkn": "514000"
+  },
+  "CBK.DE": {
+    "ticker": "CBK.DE",
+    "isin": "DE000CBK1001",
+    "currency": "EUR",
+    "profile": {
+      "name": "Commerzbank",
+      "legalName": "Commerzbank AG",
+      "description": "Die Commerzbank betreut Firmenkunden sowie Privat- und Unternehmerkunden. Der Konzern ist vor allem in Deutschland aktiv und über mBank auch in Polen.",
+      "headquarters": "Frankfurt am Main, Deutschland",
+      "ceo": "Bettina Orlopp",
+      "exchange": "Xetra",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://www.commerzbank.com/"
+    },
+    "breakdownBase": "bankTotalIncome",
+    "breakdownLabel": "Bankerträge",
+    "industryMetrics": {
+      "bankTotalIncome": {
+        "label": "Bankerträge",
+        "unit": "money"
+      },
+      "netInterestIncome": {
+        "label": "Zinsüberschuss",
+        "unit": "money"
+      },
+      "feeIncome": {
+        "label": "Provisionsüberschuss",
+        "unit": "money"
+      },
+      "operatingResult": {
+        "label": "Operatives Ergebnis",
+        "unit": "money"
+      },
+      "cet1Ratio": {
+        "label": "Harte Kernkapitalquote (CET1)",
+        "unit": "percent"
+      },
+      "returnOnEquity": {
+        "label": "Eigenkapitalrendite",
+        "unit": "percent"
+      },
+      "returnOnTangibleEquity": {
+        "label": "Rendite auf materielles Eigenkapital (RoTE)",
+        "unit": "percent"
+      },
+      "costIncomeRatio": {
+        "label": "Aufwands-Ertrags-Quote",
+        "unit": "percent"
+      },
+      "creditLossProvision": {
+        "label": "Kreditrisikovorsorge",
+        "unit": "money"
+      },
+      "customerLoans": {
+        "label": "Kundenkredite",
+        "unit": "money"
+      },
+      "customerDeposits": {
+        "label": "Kundeneinlagen",
+        "unit": "money"
+      },
+      "riskWeightedAssets": {
+        "label": "Risikogewichtete Aktiva",
+        "unit": "money"
+      }
+    },
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "sourceUrl": "https://investor-relations.commerzbank.com/media/document/5ff718a1-4462-4291-9eef-7ef59d5e69f1/assets/2023_Q4_Analysts_Presentation_Final.pdf?disposition=inline",
+        "bankTotalIncome": 10461000000,
+        "operatingResult": 3421000000,
+        "netIncome": 2224000000,
+        "totalAssets": 517166000000,
+        "customerLoans": 268935000000,
+        "customerDeposits": 379311000000,
+        "riskWeightedAssets": 175114000000,
+        "cet1Ratio": 14.7,
+        "costIncomeRatio": 61.4,
+        "returnOnEquity": 7.4,
+        "returnOnTangibleEquity": 7.7,
+        "basicEps": 1.63,
+        "netInterestIncome": 8368000000,
+        "feeIncome": 3386000000,
+        "creditLossProvision": 618000000,
+        "taxProvision": 1188000000
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "sourceUrl": "https://investor-relations.commerzbank.com/media/document/f9ee6b2d-6b81-45b1-b773-9d38407b3b1f/assets/Commerzbank_Group_Annual_Report_2025.pdf?disposition=inline",
+        "bankTotalIncome": 11106000000,
+        "operatingResult": 3837000000,
+        "netIncome": 2677000000,
+        "totalAssets": 554646000000,
+        "customerLoans": 278990000000,
+        "customerDeposits": 395598000000,
+        "riskWeightedAssets": 173378000000,
+        "cet1Ratio": 15.1,
+        "costIncomeRatio": 58.8,
+        "returnOnEquity": 8.8,
+        "returnOnTangibleEquity": 9.2,
+        "basicEps": 2.06,
+        "netInterestIncome": 8331000000,
+        "feeIncome": 3762000000,
+        "creditLossProvision": 743000000,
+        "operatingCashFlow": -20296000000,
+        "investingCashFlow": -1313000000,
+        "financingCashFlow": 546000000,
+        "cashAndEquivalents": 73001000000
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://investor-relations.commerzbank.com/media/document/f9ee6b2d-6b81-45b1-b773-9d38407b3b1f/assets/Commerzbank_Group_Annual_Report_2025.pdf?disposition=inline",
+        "bankTotalIncome": 12171000000,
+        "operatingResult": 4509000000,
+        "netIncome": 2625000000,
+        "totalAssets": 590092000000,
+        "customerLoans": 296835000000,
+        "customerDeposits": 413614000000,
+        "riskWeightedAssets": 175769000000,
+        "cet1Ratio": 14.7,
+        "costIncomeRatio": 57,
+        "returnOnEquity": 8.3,
+        "returnOnTangibleEquity": 8.7,
+        "basicEps": 2.06,
+        "netInterestIncome": 8226000000,
+        "feeIncome": 4029000000,
+        "creditLossProvision": 722000000,
+        "operatingCashFlow": -6727000000,
+        "investingCashFlow": -999000000,
+        "financingCashFlow": -3469000000,
+        "cashAndEquivalents": 60430000000
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2024,
+        "period": "Q1 2024",
+        "periodEnd": "2024-03-31",
+        "periodType": "quarter",
+        "sourceUrl": "https://investor-relations.commerzbank.com/media/document/b0f75b86-d692-44df-a4ac-ac71780fc324/assets/2025_Q4_Analyst_Presentation_inclMREL.pdf?disposition=inline",
+        "bankTotalIncome": 2747000000,
+        "netInterestIncome": 2126000000,
+        "feeIncome": 951000000,
+        "operatingResult": 1084000000,
+        "costIncomeRatio": 57.8
+      },
+      {
+        "year": 2024,
+        "period": "Q2 2024",
+        "periodEnd": "2024-06-30",
+        "periodType": "quarter",
+        "sourceUrl": "https://investor-relations.commerzbank.com/media/document/b0f75b86-d692-44df-a4ac-ac71780fc324/assets/2025_Q4_Analyst_Presentation_inclMREL.pdf?disposition=inline",
+        "bankTotalIncome": 2668000000,
+        "netInterestIncome": 2078000000,
+        "feeIncome": 910000000,
+        "operatingResult": 870000000,
+        "costIncomeRatio": 59.9
+      },
+      {
+        "year": 2024,
+        "period": "Q3 2024",
+        "periodEnd": "2024-09-30",
+        "periodType": "quarter",
+        "sourceUrl": "https://investor-relations.commerzbank.com/media/document/b0f75b86-d692-44df-a4ac-ac71780fc324/assets/2025_Q4_Analyst_Presentation_inclMREL.pdf?disposition=inline",
+        "bankTotalIncome": 2735000000,
+        "netInterestIncome": 2048000000,
+        "feeIncome": 925000000,
+        "operatingResult": 886000000,
+        "costIncomeRatio": 58.3
+      },
+      {
+        "year": 2024,
+        "period": "Q4 2024",
+        "periodEnd": "2024-12-31",
+        "periodType": "quarter",
+        "sourceUrl": "https://investor-relations.commerzbank.com/media/document/b0f75b86-d692-44df-a4ac-ac71780fc324/assets/2025_Q4_Analyst_Presentation_inclMREL.pdf?disposition=inline",
+        "bankTotalIncome": 2956000000,
+        "netInterestIncome": 2080000000,
+        "feeIncome": 976000000,
+        "operatingResult": 996000000,
+        "netIncome": 750000000,
+        "costIncomeRatio": 59.1
+      },
+      {
+        "year": 2025,
+        "period": "Q1 2025",
+        "periodEnd": "2025-03-31",
+        "periodType": "quarter",
+        "sourceUrl": "https://investor-relations.commerzbank.com/media/document/b0f75b86-d692-44df-a4ac-ac71780fc324/assets/2025_Q4_Analyst_Presentation_inclMREL.pdf?disposition=inline",
+        "bankTotalIncome": 3072000000,
+        "netInterestIncome": 2071000000,
+        "feeIncome": 1012000000,
+        "operatingResult": 1227000000,
+        "costIncomeRatio": 56.1
+      },
+      {
+        "year": 2025,
+        "period": "Q2 2025",
+        "periodEnd": "2025-06-30",
+        "periodType": "quarter",
+        "sourceUrl": "https://investor-relations.commerzbank.com/media/document/153e5d75-822d-4756-976d-72c8b9d82ece/assets/2026_Q3_Analyst_Presentation.pdf",
+        "bankTotalIncome": 3019000000,
+        "netInterestIncome": 2062000000,
+        "feeIncome": 1004000000,
+        "operatingResult": 1169000000,
+        "netIncome": 462000000,
+        "costIncomeRatio": 55.4,
+        "cet1Ratio": 14.6
+      },
+      {
+        "year": 2025,
+        "period": "Q3 2025",
+        "periodEnd": "2025-09-30",
+        "periodType": "quarter",
+        "sourceUrl": "https://investor-relations.commerzbank.com/media/document/153e5d75-822d-4756-976d-72c8b9d82ece/assets/2026_Q3_Analyst_Presentation.pdf",
+        "bankTotalIncome": 2939000000,
+        "netInterestIncome": 2044000000,
+        "feeIncome": 985000000,
+        "operatingResult": 1047000000,
+        "netIncome": 591000000,
+        "costIncomeRatio": 57.1,
+        "cet1Ratio": 14.7
+      },
+      {
+        "year": 2025,
+        "period": "Q4 2025",
+        "periodEnd": "2025-12-31",
+        "periodType": "quarter",
+        "sourceUrl": "https://investor-relations.commerzbank.com/media/document/b0f75b86-d692-44df-a4ac-ac71780fc324/assets/2025_Q4_Analyst_Presentation_inclMREL.pdf?disposition=inline",
+        "bankTotalIncome": 3141000000,
+        "netInterestIncome": 2049000000,
+        "feeIncome": 1029000000,
+        "operatingResult": 1067000000,
+        "netIncome": 737000000,
+        "costIncomeRatio": 59.4,
+        "cet1Ratio": 14.7
+      },
+      {
+        "year": 2026,
+        "period": "Q1 2026",
+        "periodEnd": "2026-03-31",
+        "periodType": "quarter",
+        "sourceUrl": "https://investor-relations.commerzbank.com/media/document/153e5d75-822d-4756-976d-72c8b9d82ece/assets/2026_Q3_Analyst_Presentation.pdf",
+        "bankTotalIncome": 3219000000,
+        "netInterestIncome": 2047000000,
+        "feeIncome": 1102000000,
+        "operatingResult": 1358000000,
+        "netIncome": 912000000
+      },
+      {
+        "year": 2026,
+        "period": "Q2 2026",
+        "periodEnd": "2026-06-30",
+        "periodType": "quarter",
+        "sourceUrl": "https://investor-relations.commerzbank.com/media/document/153e5d75-822d-4756-976d-72c8b9d82ece/assets/2026_Q3_Analyst_Presentation.pdf",
+        "bankTotalIncome": 3299000000,
+        "netInterestIncome": 2059000000,
+        "feeIncome": 1076000000,
+        "operatingResult": 1367000000,
+        "netIncome": 898000000,
+        "costIncomeRatio": 52.4,
+        "cet1Ratio": 14.4
+      },
+      {
+        "year": 2026,
+        "period": "Q3 2026",
+        "periodEnd": "2026-09-30",
+        "periodType": "quarter",
+        "sourceUrl": "https://investor-relations.commerzbank.com/media/document/153e5d75-822d-4756-976d-72c8b9d82ece/assets/2026_Q3_Analyst_Presentation.pdf",
+        "bankTotalIncome": 3199000000,
+        "netInterestIncome": 2115000000,
+        "feeIncome": 1072000000,
+        "operatingResult": 1312000000,
+        "netIncome": 859000000,
+        "costIncomeRatio": 52.4,
+        "cet1Ratio": 14.2,
+        "totalAssets": 612517000000,
+        "customerLoans": 314543000000,
+        "customerDeposits": 411242000000,
+        "riskWeightedAssets": 180280000000
+      }
+    ],
+    "segments": [
+      {
+        "name": "Privat- und Unternehmerkunden",
+        "values": {
+          "2023": 5374000000,
+          "2024": 6135000000,
+          "2025": 6936000000
+        }
+      },
+      {
+        "name": "Firmenkunden",
+        "values": {
+          "2023": 4481000000,
+          "2024": 4973000000,
+          "2025": 4865000000
+        }
+      },
+      {
+        "name": "Sonstige und Konsolidierung",
+        "values": {
+          "2023": 606000000,
+          "2024": -2000000,
+          "2025": 370000000
+        }
+      }
+    ],
+    "revenueSources": [
+      {
+        "name": "Zinsüberschuss",
+        "values": {
+          "2023": 8368000000,
+          "2024": 8331000000,
+          "2025": 8226000000
+        }
+      },
+      {
+        "name": "Provisionsüberschuss",
+        "values": {
+          "2023": 3386000000,
+          "2024": 3762000000,
+          "2025": 4029000000
+        }
+      },
+      {
+        "name": "Übrige Ertragspositionen und Überleitungen",
+        "values": {
+          "2023": -1293000000,
+          "2024": -987000000,
+          "2025": -84000000
+        }
+      }
+    ],
+    "geography": [],
+    "methods": {
+      "financials": "Bankerträge und operatives Ergebnis gemäß Group Financials. Der Nettogewinn ist das den Commerzbank-Aktionären zurechenbare Ergebnis vor AT1-Zahlungen. Die Aufwand-Ertrags-Quote enthält Pflichtbeiträge. Der 2026-Ausblick auf den Nettogewinn lautet mindestens 3,4 Mrd. EUR.",
+      "segments": "mBank ist in Privat- und Unternehmerkunden enthalten. Sonstige und Konsolidierung ist als Rest zur Konzernsumme ausgewiesen.",
+      "geography": "Bankerträge und operatives Ergebnis gemäß Group Financials. Der Nettogewinn ist das den Commerzbank-Aktionären zurechenbare Ergebnis vor AT1-Zahlungen. Die Aufwand-Ertrags-Quote enthält Pflichtbeiträge.",
+      "cashFlow": "Kapitalflussrechnung des Konzerns laut Geschäftsbericht 2025, einschließlich der angepassten Vorjahreszahlen."
+    },
+    "sources": [
+      {
+        "label": "Commerzbank · Geschäftsbericht 2025",
+        "url": "https://investor-relations.commerzbank.com/media/document/f9ee6b2d-6b81-45b1-b773-9d38407b3b1f/assets/Commerzbank_Group_Annual_Report_2025.pdf?disposition=inline"
+      },
+      {
+        "label": "Commerzbank · Ergebnispublikation 2025",
+        "url": "https://investor-relations.commerzbank.com/media/document/b0f75b86-d692-44df-a4ac-ac71780fc324/assets/2025_Q4_Analyst_Presentation_inclMREL.pdf?disposition=inline"
+      },
+      {
+        "label": "Commerzbank · Ergebnispublikation 2023",
+        "url": "https://investor-relations.commerzbank.com/media/document/5ff718a1-4462-4291-9eef-7ef59d5e69f1/assets/2023_Q4_Analysts_Presentation_Final.pdf?disposition=inline"
+      },
+      {
+        "label": "Commerzbank · Unternehmenspräsentation Q3 2026",
+        "url": "https://investor-relations.commerzbank.com/media/document/153e5d75-822d-4756-976d-72c8b9d82ece/assets/2026_Q3_Analyst_Presentation.pdf"
+      }
+    ],
+    "wkn": "CBK100",
+    "annualGuidance": {
+      "year": 2026,
+      "sourceUrl": "https://investor-relations.commerzbank.com/media/document/153e5d75-822d-4756-976d-72c8b9d82ece/assets/2026_Q3_Analyst_Presentation.pdf",
+      "bankTotalIncome": [
+        13200000000,
+        13200000000
+      ]
+    }
+  }
+}

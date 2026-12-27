@@ -22,10 +22,7 @@ body[data-studio="deep-research"] .page-heading > :is(.tabs, .custom-depot-tabs)
   padding-bottom: 24px;
 }
 
-#deep-research-panel.has-stock .deep-research-top {
-  grid-template-columns: minmax(0, 1fr);
-  border-bottom: 1px solid var(--line);
-}
+#deep-research-panel.has-stock .deep-research-top { grid-template-columns: minmax(0, 1fr); }
 
 #deep-research-query {
   inline-size: 100%;

@@ -1,0 +1,1923 @@
+{
+  "DTG.DE": {
+    "ticker": "DTG.DE",
+    "isin": "DE000DTR0CK8",
+    "wkn": "DTR0CK",
+    "currency": "EUR",
+    "profile": {
+      "name": "Daimler Truck",
+      "legalName": "Daimler Truck Holding AG",
+      "description": "Daimler Truck entwickelt, fertigt und verkauft Lastkraftwagen und Busse unter Marken wie Freightliner, Western Star, Mercedes-Benz Trucks und Setra. Der Konzern betreibt außerdem ein Finanzierungsgeschäft für gewerbliche Kunden.",
+      "headquarters": "Leinfelden-Echterdingen, Deutschland",
+      "ceo": "Karin Rådström",
+      "exchange": "Frankfurt / Xetra",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://www.daimlertruck.com/en/investors"
+    },
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "sourceUrl": "https://www.daimlertruck.com/fileadmin/user_upload/documents/investors/reports/annual-reports/2024/daimler-truck-ir-annual-report-2024-incl-combined-management-report-dth-ag.pdf",
+        "revenue": 55890000000,
+        "costOfRevenue": 43968000000,
+        "grossProfit": 11922000000,
+        "operatingIncome": 5183000000,
+        "incomeBeforeTax": 5327000000,
+        "taxProvision": 1355000000,
+        "netIncome": 3971000000,
+        "netIncomeAttributable": 3775000000,
+        "dilutedEps": 4.62,
+        "cashAndEquivalents": 7067000000,
+        "inventories": 9155000000,
+        "accountsReceivable": 5245000000,
+        "currentAssets": 37554000000,
+        "propertyAndEquipment": 7979000000,
+        "totalAssets": 71212000000,
+        "accountsPayable": 5059000000,
+        "currentLiabilities": 22817000000,
+        "longTermDebt": 17125000000,
+        "equity": 22224000000,
+        "operatingCashFlow": 386000000,
+        "capitalExpenditures": 1306000000,
+        "investingCashFlow": -2082000000,
+        "financingCashFlow": 2931000000,
+        "depreciationAndAmortization": 1133000000,
+        "dividendsPaid": 1070000000,
+        "repurchases": 557000000,
+        "scope": "Damals berichteter Konzern einschließlich Mitsubishi Fuso.",
+        "totalLiabilities": 48988000000,
+        "freeCashFlow": -920000000,
+        "freeCashFlowBeforeFinanceLeases": -920000000,
+        "grossMarginPct": 21.33118625872249,
+        "operatingMarginPct": 9.27357308999821,
+        "netMarginPct": 7.105027733047057
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "sourceUrl": "https://www.daimlertruck.com/fileadmin/user_upload/documents/investors/reports/annual-reports/2025/daimler-truck-ir-annual-report-2025-incl-combined-management-report-dth-ag.pdf",
+        "revenue": 50173000000,
+        "costOfRevenue": 40118000000,
+        "grossProfit": 10055000000,
+        "operatingIncome": 3363000000,
+        "incomeBeforeTax": 3584000000,
+        "taxProvision": 684000000,
+        "netIncome": 3066000000,
+        "netIncomeAttributable": 2900000000,
+        "dilutedEps": 3.64,
+        "cashAndEquivalents": 6553000000,
+        "inventories": 9012000000,
+        "accountsReceivable": 4298000000,
+        "currentAssets": 38455000000,
+        "propertyAndEquipment": 8413000000,
+        "totalAssets": 73854000000,
+        "accountsPayable": 4629000000,
+        "currentLiabilities": 23603000000,
+        "longTermDebt": 18373000000,
+        "equity": 22850000000,
+        "operatingCashFlow": 1555000000,
+        "capitalExpenditures": 1876000000,
+        "investingCashFlow": -2552000000,
+        "financingCashFlow": 403000000,
+        "depreciationAndAmortization": 1153000000,
+        "dividendsPaid": 1528000000,
+        "repurchases": 850000000,
+        "totalLiabilities": 51004000000,
+        "freeCashFlow": -321000000,
+        "freeCashFlowBeforeFinanceLeases": -321000000,
+        "grossMarginPct": 20.0406593187571,
+        "operatingMarginPct": 6.702808283339645,
+        "netMarginPct": 6.110856436728918
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://www.daimlertruck.com/fileadmin/user_upload/documents/investors/reports/annual-reports/2025/daimler-truck-ir-annual-report-2025-incl-combined-management-report-dth-ag.pdf",
+        "revenue": 45530000000,
+        "costOfRevenue": 36890000000,
+        "grossProfit": 8640000000,
+        "operatingIncome": 2630000000,
+        "incomeBeforeTax": 2702000000,
+        "taxProvision": 873000000,
+        "netIncome": 2033000000,
+        "netIncomeAttributable": 1970000000,
+        "dilutedEps": 2.56,
+        "cashAndEquivalents": 8550000000,
+        "inventories": 7209000000,
+        "accountsReceivable": 3641000000,
+        "currentAssets": 40646000000,
+        "propertyAndEquipment": 6991000000,
+        "totalAssets": 72530000000,
+        "accountsPayable": 3794000000,
+        "currentLiabilities": 22133000000,
+        "longTermDebt": 20426000000,
+        "equity": 22068000000,
+        "operatingCashFlow": 4336000000,
+        "capitalExpenditures": 1475000000,
+        "investingCashFlow": -2142000000,
+        "financingCashFlow": 403000000,
+        "depreciationAndAmortization": 1075000000,
+        "dividendsPaid": 1462000000,
+        "repurchases": 616000000,
+        "totalLiabilities": 50462000000,
+        "freeCashFlow": 2861000000,
+        "freeCashFlowBeforeFinanceLeases": 2861000000,
+        "grossMarginPct": 18.976499011640676,
+        "operatingMarginPct": 5.776411157478585,
+        "netMarginPct": 4.46518778827147
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2025,
+        "periodEnd": "2025-09-30",
+        "sourceUrl": "https://www.daimlertruck.com/fileadmin/user_upload/documents/investors/reports/interim-reports/q3/2026/daimler-truck-ir-interim-report-q3-2026.pdf",
+        "period": "Q3 2025",
+        "revenue": 10551000000,
+        "costOfRevenue": 8699000000,
+        "grossProfit": 1852000000,
+        "operatingIncome": 553000000,
+        "incomeBeforeTax": 569000000,
+        "taxProvision": 162000000,
+        "netIncome": 458000000,
+        "netIncomeAttributable": 434000000,
+        "dilutedEps": 0.57,
+        "grossMarginPct": 17.552838593498247,
+        "operatingMarginPct": 5.241209364041323,
+        "netMarginPct": 4.340820775281964
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-09-30",
+        "sourceUrl": "https://www.daimlertruck.com/fileadmin/user_upload/documents/investors/reports/interim-reports/q3/2026/daimler-truck-ir-interim-report-q3-2026.pdf",
+        "period": "Q3 2026",
+        "revenue": 12575000000,
+        "costOfRevenue": 10186000000,
+        "grossProfit": 2389000000,
+        "operatingIncome": 1045000000,
+        "incomeBeforeTax": 1091000000,
+        "taxProvision": 389000000,
+        "netIncome": 702000000,
+        "netIncomeAttributable": 689000000,
+        "dilutedEps": 0.91,
+        "grossMarginPct": 18.998011928429424,
+        "operatingMarginPct": 8.310139165009941,
+        "netMarginPct": 5.582504970178927,
+        "cashAndEquivalents": 8399000000,
+        "inventories": 9034000000,
+        "accountsReceivable": 4074000000,
+        "currentAssets": 40080000000,
+        "propertyAndEquipment": 7271000000,
+        "totalAssets": 74149000000,
+        "accountsPayable": 5156000000,
+        "currentLiabilities": 24590000000,
+        "longTermDebt": 17801000000,
+        "equity": 23773000000,
+        "totalLiabilities": 50376000000
+      }
+    ],
+    "freeCashFlowBasis": "cashCapex",
+    "segments": [
+      {
+        "name": "Trucks North America",
+        "values": {
+          "2023": 23375000000,
+          "2024": 23621000000,
+          "2025": 18625000000
+        }
+      },
+      {
+        "name": "Mercedes-Benz Trucks",
+        "values": {
+          "2023": 19121000000,
+          "2024": 17852000000,
+          "2025": 17288000000
+        }
+      },
+      {
+        "name": "Trucks Asia",
+        "values": {
+          "2023": 6432000000,
+          "2024": 4380000000,
+          "2025": 4435000000
+        }
+      },
+      {
+        "name": "Daimler Buses",
+        "values": {
+          "2023": 4362000000,
+          "2024": 4991000000,
+          "2025": 5751000000
+        }
+      },
+      {
+        "name": "Financial Services",
+        "values": {
+          "2023": 2600000000,
+          "2024": 3234000000,
+          "2025": 3287000000
+        }
+      },
+      {
+        "name": "Abzug aufgegebener Geschäftsbereiche",
+        "values": {
+          "2023": 0,
+          "2024": -3904000000,
+          "2025": -3857000000
+        }
+      }
+    ],
+    "geography": [
+      {
+        "name": "Europa",
+        "values": {
+          "2023": 18426000000,
+          "2024": 16236000000,
+          "2025": 17415000000
+        }
+      },
+      {
+        "name": "Nordamerika",
+        "values": {
+          "2023": 24613000000,
+          "2024": 25566000000,
+          "2025": 20301000000
+        }
+      },
+      {
+        "name": "Asien",
+        "values": {
+          "2023": 7172000000,
+          "2024": 6050000000,
+          "2025": 6084000000
+        }
+      },
+      {
+        "name": "Lateinamerika ohne Mexiko",
+        "values": {
+          "2023": 3521000000,
+          "2024": 4249000000,
+          "2025": 4181000000
+        }
+      },
+      {
+        "name": "Übrige Märkte",
+        "values": {
+          "2023": 2158000000,
+          "2024": 1975000000,
+          "2025": 1405000000
+        }
+      },
+      {
+        "name": "Abzug aufgegebener Geschäftsbereiche",
+        "values": {
+          "2023": 0,
+          "2024": -3904000000,
+          "2025": -3857000000
+        }
+      }
+    ],
+    "revenueSources": [],
+    "methods": {
+      "freeCashFlow": "Berechneter Konzern-Free-Cashflow: Cashflow aus operativer Tätigkeit abzüglich der in der Kapitalflussrechnung ausgewiesenen Anlagenkäufe. Segment-Kennzahlen des Emittenten können davon abweichen.",
+      "statements": "Umsatz und EBIT 2025 sowie Vergleichswerte 2024 beziehen sich auf fortgeführte Aktivitäten nach Ausweis von Mitsubishi Fuso als aufgegebener Geschäftsbereich. Der Konzernüberschuss und Cashflow enthalten beide Bereiche. 2023 wurde vor dieser Umgliederung veröffentlicht.",
+      "segments": "Außenumsätze aus der Segmentberichterstattung. Die Überleitung zieht aufgegebene Geschäftsbereiche vom dort berichteten Konzernumfang ab. 2023 hat einen früheren Segmentzuschnitt.",
+      "geography": "Außenumsätze nach Standort der Kunden. Aufgegebene Aktivitäten werden für 2024 und 2025 separat übergeleitet; Segmentqualifikation 2023 gemäß Geschäftsbericht 2024.",
+      "cash": "Konzern-Cashflow enthält fortgeführte und aufgegebene Aktivitäten. Die Unternehmenskennzahl Free Cashflow des Industriegeschäfts hat eine engere Abgrenzung."
+    },
+    "sources": [
+      {
+        "label": "Geschäftsbericht 2025",
+        "url": "https://www.daimlertruck.com/fileadmin/user_upload/documents/investors/reports/annual-reports/2025/daimler-truck-ir-annual-report-2025-incl-combined-management-report-dth-ag.pdf"
+      },
+      {
+        "label": "Geschäftsbericht 2024",
+        "url": "https://www.daimlertruck.com/fileadmin/user_upload/documents/investors/reports/annual-reports/2024/daimler-truck-ir-annual-report-2024-incl-combined-management-report-dth-ag.pdf"
+      },
+      {
+        "label": "Zwischenbericht Q3 2026",
+        "url": "https://www.daimlertruck.com/fileadmin/user_upload/documents/investors/reports/interim-reports/q3/2026/daimler-truck-ir-interim-report-q3-2026.pdf"
+      }
+    ]
+  },
+  "MBG.DE": {
+    "ticker": "MBG.DE",
+    "isin": "DE0007100000",
+    "wkn": "710000",
+    "currency": "EUR",
+    "profile": {
+      "name": "Mercedes-Benz Group",
+      "legalName": "Mercedes-Benz Group AG",
+      "description": "Der Konzern verkauft Pkw und Transporter und bietet Leasing, Finanzierung sowie verwandte Dienstleistungen an. Er berichtet die Geschäftsbereiche Mercedes-Benz Cars, Mercedes-Benz Vans und Mercedes-Benz Financial Services.",
+      "headquarters": "Stuttgart, Deutschland",
+      "ceo": "Ola Källenius",
+      "exchange": "Frankfurt / Xetra",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://group.mercedes-benz.com/investors/"
+    },
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "sourceUrl": "https://group.mercedes-benz.com/documents/investors/reports/annual-report/mercedes-benz/mercedes-benz-annual-report-2024-incl-combined-management-report-mbg-ag.pdf",
+        "revenue": 152390000000,
+        "costOfRevenue": 117386000000,
+        "grossProfit": 35004000000,
+        "operatingIncome": 19660000000,
+        "incomeBeforeTax": 20084000000,
+        "taxProvision": 5553000000,
+        "netIncome": 14531000000,
+        "netIncomeAttributable": 14261000000,
+        "dilutedEps": 13.46,
+        "cashAndEquivalents": 15962000000,
+        "inventories": 26486000000,
+        "accountsReceivable": 7281000000,
+        "currentAssets": 104032000000,
+        "propertyAndEquipment": 26090000000,
+        "totalAssets": 263022000000,
+        "accountsPayable": 12705000000,
+        "currentLiabilities": 83290000000,
+        "longTermDebt": 63724000000,
+        "equity": 92816000000,
+        "operatingCashFlow": 14470000000,
+        "capitalExpenditures": 8213000000,
+        "investingCashFlow": -7315000000,
+        "financingCashFlow": -8391000000,
+        "depreciationAndAmortization": 6663000000,
+        "dividendsPaid": 5556000000,
+        "repurchases": 1941000000,
+        "totalLiabilities": 170206000000,
+        "freeCashFlow": 6257000000,
+        "freeCashFlowBeforeFinanceLeases": 6257000000,
+        "grossMarginPct": 22.97001115558764,
+        "operatingMarginPct": 12.901108996653324,
+        "netMarginPct": 9.535402585471488
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "sourceUrl": "https://group.mercedes-benz.com/documents/investors/reports/annual-report/mercedes-benz/mercedes-benz-annual-report-2025-incl-combined-management-report-mbg-ag.pdf",
+        "revenue": 145594000000,
+        "costOfRevenue": 117018000000,
+        "grossProfit": 28576000000,
+        "operatingIncome": 13599000000,
+        "incomeBeforeTax": 14147000000,
+        "taxProvision": 3738000000,
+        "netIncome": 10409000000,
+        "netIncomeAttributable": 10207000000,
+        "dilutedEps": 10.19,
+        "cashAndEquivalents": 14511000000,
+        "inventories": 26234000000,
+        "accountsReceivable": 6973000000,
+        "currentAssets": 101767000000,
+        "propertyAndEquipment": 26537000000,
+        "totalAssets": 265010000000,
+        "accountsPayable": 11312000000,
+        "currentLiabilities": 74826000000,
+        "longTermDebt": 73487000000,
+        "equity": 93630000000,
+        "operatingCashFlow": 17735000000,
+        "capitalExpenditures": 8665000000,
+        "investingCashFlow": -8750000000,
+        "financingCashFlow": -10752000000,
+        "depreciationAndAmortization": 6772000000,
+        "dividendsPaid": 5486000000,
+        "repurchases": 4921000000,
+        "totalLiabilities": 171380000000,
+        "freeCashFlow": 9070000000,
+        "freeCashFlowBeforeFinanceLeases": 9070000000,
+        "grossMarginPct": 19.627182438836765,
+        "operatingMarginPct": 9.340357432311771,
+        "netMarginPct": 7.1493330769125105
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://group.mercedes-benz.com/documents/investors/reports/annual-report/mercedes-benz/mercedes-benz-annual-report-2025-incl-combined-management-report-mbg-ag.pdf",
+        "revenue": 132214000000,
+        "costOfRevenue": 109881000000,
+        "grossProfit": 22333000000,
+        "operatingIncome": 5820000000,
+        "incomeBeforeTax": 6284000000,
+        "taxProvision": 953000000,
+        "netIncome": 5331000000,
+        "netIncomeAttributable": 5141000000,
+        "dilutedEps": 5.34,
+        "cashAndEquivalents": 12254000000,
+        "inventories": 23933000000,
+        "accountsReceivable": 5851000000,
+        "currentAssets": 102132000000,
+        "propertyAndEquipment": 27340000000,
+        "totalAssets": 255466000000,
+        "accountsPayable": 10665000000,
+        "currentLiabilities": 73768000000,
+        "longTermDebt": 62410000000,
+        "equity": 94240000000,
+        "operatingCashFlow": 18006000000,
+        "capitalExpenditures": 9742000000,
+        "investingCashFlow": -9200000000,
+        "financingCashFlow": -10453000000,
+        "depreciationAndAmortization": 7223000000,
+        "dividendsPaid": 4140000000,
+        "repurchases": 360000000,
+        "totalLiabilities": 161226000000,
+        "freeCashFlow": 8264000000,
+        "freeCashFlowBeforeFinanceLeases": 8264000000,
+        "grossMarginPct": 16.89155460087434,
+        "operatingMarginPct": 4.401954407248854,
+        "netMarginPct": 4.03209947509341
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2025,
+        "periodEnd": "2025-09-30",
+        "sourceUrl": "https://group.mercedes-benz.com/documents/investors/reports/interim-reports/q3/mercedes-benz-interim-report-q3-2026.pdf",
+        "period": "Q3 2025",
+        "revenue": 32147000000,
+        "costOfRevenue": 27140000000,
+        "grossProfit": 5007000000,
+        "operatingIncome": 750000000,
+        "incomeBeforeTax": 852000000,
+        "taxProvision": -338000000,
+        "netIncome": 1190000000,
+        "netIncomeAttributable": 1173000000,
+        "dilutedEps": 1.22,
+        "grossMarginPct": 15.575325846890845,
+        "operatingMarginPct": 2.333032631349737,
+        "netMarginPct": 3.7017451084082498
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-09-30",
+        "sourceUrl": "https://group.mercedes-benz.com/documents/investors/reports/interim-reports/q3/mercedes-benz-interim-report-q3-2026.pdf",
+        "period": "Q3 2026",
+        "revenue": 30698000000,
+        "costOfRevenue": 25384000000,
+        "grossProfit": 5314000000,
+        "operatingIncome": 1773000000,
+        "incomeBeforeTax": 1876000000,
+        "taxProvision": 358000000,
+        "netIncome": 1518000000,
+        "netIncomeAttributable": 1518000000,
+        "dilutedEps": 1.64,
+        "grossMarginPct": 17.310573978760832,
+        "operatingMarginPct": 5.775620561600104,
+        "netMarginPct": 4.944947553586553,
+        "cashAndEquivalents": 13714000000,
+        "inventories": 27179000000,
+        "accountsReceivable": 6443000000,
+        "currentAssets": 98732000000,
+        "propertyAndEquipment": 27106000000,
+        "totalAssets": 256417000000,
+        "accountsPayable": 14942000000,
+        "currentLiabilities": 75114000000,
+        "longTermDebt": 61491000000,
+        "equity": 94279000000,
+        "totalLiabilities": 162138000000
+      }
+    ],
+    "freeCashFlowBasis": "cashCapex",
+    "segments": [
+      {
+        "name": "Mercedes-Benz Cars",
+        "values": {
+          "2023": 107805000000,
+          "2024": 102483000000,
+          "2025": 91653000000
+        }
+      },
+      {
+        "name": "Mercedes-Benz Vans",
+        "values": {
+          "2023": 19661000000,
+          "2024": 18612000000,
+          "2025": 16724000000
+        }
+      },
+      {
+        "name": "Mercedes-Benz Financial Services",
+        "values": {
+          "2023": 24924000000,
+          "2024": 24499000000,
+          "2025": 23837000000
+        }
+      }
+    ],
+    "geography": [
+      {
+        "name": "Europa",
+        "values": {
+          "2023": 61067000000,
+          "2024": 58764000000,
+          "2025": 57908000000
+        }
+      },
+      {
+        "name": "Nordamerika",
+        "values": {
+          "2023": 40488000000,
+          "2024": 38917000000,
+          "2025": 34552000000
+        }
+      },
+      {
+        "name": "Asien",
+        "values": {
+          "2023": 43382000000,
+          "2024": 39643000000,
+          "2025": 31571000000
+        }
+      },
+      {
+        "name": "Übrige Märkte",
+        "values": {
+          "2023": 7453000000,
+          "2024": 8270000000,
+          "2025": 8183000000
+        }
+      }
+    ],
+    "revenueSources": [],
+    "methods": {
+      "freeCashFlow": "Berechneter Konzern-Free-Cashflow: Cashflow aus operativer Tätigkeit abzüglich der in der Kapitalflussrechnung ausgewiesenen Anlagenkäufe. Segment-Kennzahlen des Emittenten können davon abweichen.",
+      "statements": "Berichtete IFRS-Konzernzahlen in EUR. 2023 entspricht der im Bericht 2024 veröffentlichten IAS-8-Vergleichsbasis.",
+      "segments": "Außenumsätze der drei berichteten Segmente ohne konzerninterne Umsätze.",
+      "geography": "Außenumsatz nach regionaler Zuordnung gemäß Anhang der geprüften Jahresberichte. Unterregionen wie Deutschland, USA und China sind in ihrem jeweiligen Großraum enthalten."
+    },
+    "sources": [
+      {
+        "label": "Geschäftsbericht 2025",
+        "url": "https://group.mercedes-benz.com/documents/investors/reports/annual-report/mercedes-benz/mercedes-benz-annual-report-2025-incl-combined-management-report-mbg-ag.pdf"
+      },
+      {
+        "label": "Geschäftsbericht 2024 mit IAS-8-Vergleichswerten 2023",
+        "url": "https://group.mercedes-benz.com/documents/investors/reports/annual-report/mercedes-benz/mercedes-benz-annual-report-2024-incl-combined-management-report-mbg-ag.pdf"
+      },
+      {
+        "label": "Zwischenbericht Q3 2026",
+        "url": "https://group.mercedes-benz.com/documents/investors/reports/interim-reports/q3/mercedes-benz-interim-report-q3-2026.pdf"
+      }
+    ]
+  },
+  "BMW.DE": {
+    "ticker": "BMW.DE",
+    "isin": "DE0005190003",
+    "wkn": "519000",
+    "currency": "EUR",
+    "profile": {
+      "name": "BMW",
+      "legalName": "Bayerische Motoren Werke Aktiengesellschaft",
+      "description": "Die BMW Group entwickelt und verkauft Fahrzeuge und Motorräder unter den Marken BMW, MINI, Rolls-Royce und BMW Motorrad. Das Segment Financial Services bietet unter anderem Finanzierung, Leasing und Fuhrparkdienstleistungen an.",
+      "headquarters": "München, Deutschland",
+      "ceo": "Milan Nedeljković",
+      "exchange": "Frankfurt / Xetra",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://www.bmwgroup.com/en/investor-relations.html"
+    },
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "sourceUrl": "https://www.bmwgroup.com/en/report/2024/downloads/BMW-Group-Financial-Statements-2024-en.pdf",
+        "revenue": 155498000000,
+        "costOfRevenue": 125809000000,
+        "grossProfit": 29689000000,
+        "operatingIncome": 18482000000,
+        "incomeBeforeTax": 17096000000,
+        "taxProvision": 4931000000,
+        "netIncome": 12165000000,
+        "netIncomeAttributable": 11290000000,
+        "dilutedEps": 17.67,
+        "cashAndEquivalents": 17327000000,
+        "inventories": 23719000000,
+        "accountsReceivable": 4162000000,
+        "operatingCashFlow": 17542000000,
+        "capitalExpenditures": 10881000000,
+        "investingCashFlow": -9548000000,
+        "financingCashFlow": -6859000000,
+        "depreciationAndAmortization": 8974000000,
+        "dividendsPaid": 5430000000,
+        "repurchases": 1222000000,
+        "freeCashFlow": 6661000000,
+        "freeCashFlowBeforeFinanceLeases": 6661000000,
+        "grossMarginPct": 19.092850068811174,
+        "operatingMarginPct": 11.88568341715006,
+        "netMarginPct": 7.823251746003164,
+        "currentAssets": 94972000000,
+        "propertyAndEquipment": 35266000000,
+        "totalAssets": 250890000000,
+        "accountsPayable": 15547000000,
+        "currentLiabilities": 87001000000,
+        "longTermDebt": 52880000000,
+        "equity": 92923000000,
+        "totalLiabilities": 157967000000
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "sourceUrl": "https://www.bmwgroup.com/en/report/2025/downloads/BMW-Group-Report-2025-en.pdf",
+        "revenue": 142380000000,
+        "costOfRevenue": 119485000000,
+        "grossProfit": 22895000000,
+        "operatingIncome": 11509000000,
+        "incomeBeforeTax": 10971000000,
+        "taxProvision": 3293000000,
+        "netIncome": 7678000000,
+        "netIncomeAttributable": 7290000000,
+        "dilutedEps": 11.62,
+        "cashAndEquivalents": 19287000000,
+        "inventories": 24387000000,
+        "accountsReceivable": 2834000000,
+        "currentAssets": 96387000000,
+        "propertyAndEquipment": 39581000000,
+        "totalAssets": 267732000000,
+        "accountsPayable": 14126000000,
+        "currentLiabilities": 87689000000,
+        "longTermDebt": 66770000000,
+        "equity": 95003000000,
+        "operatingCashFlow": 7566000000,
+        "capitalExpenditures": 12205000000,
+        "investingCashFlow": -11369000000,
+        "financingCashFlow": 5766000000,
+        "depreciationAndAmortization": 8650000000,
+        "dividendsPaid": 3781000000,
+        "repurchases": 1002000000,
+        "totalLiabilities": 172729000000,
+        "freeCashFlow": -4639000000,
+        "freeCashFlowBeforeFinanceLeases": -4639000000,
+        "grossMarginPct": 16.080207894367188,
+        "operatingMarginPct": 8.083298216041578,
+        "netMarginPct": 5.3926113218148615
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://www.bmwgroup.com/en/report/2025/downloads/BMW-Group-Report-2025-en.pdf",
+        "revenue": 133453000000,
+        "costOfRevenue": 112858000000,
+        "grossProfit": 20595000000,
+        "operatingIncome": 10186000000,
+        "incomeBeforeTax": 10236000000,
+        "taxProvision": 2785000000,
+        "netIncome": 7451000000,
+        "netIncomeAttributable": 7294000000,
+        "dilutedEps": 11.89,
+        "cashAndEquivalents": 18854000000,
+        "inventories": 21281000000,
+        "accountsReceivable": 2946000000,
+        "currentAssets": 91648000000,
+        "propertyAndEquipment": 39903000000,
+        "totalAssets": 265967000000,
+        "accountsPayable": 12488000000,
+        "currentLiabilities": 81724000000,
+        "longTermDebt": 68159000000,
+        "equity": 97906000000,
+        "operatingCashFlow": 8228000000,
+        "capitalExpenditures": 10963000000,
+        "investingCashFlow": -9952000000,
+        "financingCashFlow": 1373000000,
+        "depreciationAndAmortization": 8692000000,
+        "totalLiabilities": 168061000000,
+        "freeCashFlow": -2735000000,
+        "freeCashFlowBeforeFinanceLeases": -2735000000,
+        "grossMarginPct": 15.432399421519186,
+        "operatingMarginPct": 7.632649696897035,
+        "netMarginPct": 5.583239042958945,
+        "dividendsPaid": 2649000000,
+        "repurchases": 1250000000
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2025,
+        "periodEnd": "2025-09-30",
+        "sourceUrl": "https://www.bmwgroup.com/content/dam/grpw/websites/bmwgroup_com/ir/downloads/en/2026/q3/BMW_Q3-2026-EN.pdf",
+        "period": "Q3 2025",
+        "revenue": 32314000000,
+        "costOfRevenue": 27714000000,
+        "grossProfit": 4600000000,
+        "operatingIncome": 2261000000,
+        "incomeBeforeTax": 2329000000,
+        "taxProvision": 632000000,
+        "netIncome": 1697000000,
+        "netIncomeAttributable": 1674000000,
+        "dilutedEps": 2.74,
+        "grossMarginPct": 14.235315962121682,
+        "operatingMarginPct": 6.996967258773287,
+        "netMarginPct": 5.251593736460976
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-09-30",
+        "sourceUrl": "https://www.bmwgroup.com/content/dam/grpw/websites/bmwgroup_com/ir/downloads/en/2026/q3/BMW_Q3-2026-EN.pdf",
+        "period": "Q3 2026",
+        "revenue": 30452000000,
+        "costOfRevenue": 26303000000,
+        "grossProfit": 4149000000,
+        "operatingIncome": 1589000000,
+        "incomeBeforeTax": 2083000000,
+        "taxProvision": 635000000,
+        "netIncome": 1448000000,
+        "netIncomeAttributable": 1461000000,
+        "dilutedEps": 2.46,
+        "grossMarginPct": 13.624720872192302,
+        "operatingMarginPct": 5.218048075660056,
+        "netMarginPct": 4.755024300538553,
+        "cashAndEquivalents": 19278000000,
+        "inventories": 23322000000,
+        "accountsReceivable": 3266000000,
+        "currentAssets": 95336000000,
+        "propertyAndEquipment": 39980000000,
+        "totalAssets": 274668000000,
+        "accountsPayable": 13217000000,
+        "currentLiabilities": 86296000000,
+        "longTermDebt": 72437000000,
+        "equity": 98279000000,
+        "totalLiabilities": 176389000000
+      }
+    ],
+    "freeCashFlowBasis": "cashCapex",
+    "segments": [
+      {
+        "name": "Automobile",
+        "values": {
+          "2023": 132277000000,
+          "2024": 124917000000,
+          "2025": 117557000000
+        }
+      },
+      {
+        "name": "Motorräder",
+        "values": {
+          "2023": 3214000000,
+          "2024": 3220000000,
+          "2025": 3143000000
+        }
+      },
+      {
+        "name": "Finanzdienstleistungen",
+        "values": {
+          "2023": 36227000000,
+          "2024": 38562000000,
+          "2025": 39806000000
+        }
+      },
+      {
+        "name": "Sonstige Gesellschaften",
+        "values": {
+          "2023": 11000000,
+          "2024": 14000000,
+          "2025": 12000000
+        }
+      },
+      {
+        "name": "Eliminierungen",
+        "values": {
+          "2023": -16231000000,
+          "2024": -24333000000,
+          "2025": -27065000000
+        }
+      }
+    ],
+    "geography": [
+      {
+        "name": "Europa",
+        "values": {
+          "2023": 58677000000,
+          "2024": 60780000000,
+          "2025": 59641000000
+        }
+      },
+      {
+        "name": "Asien",
+        "values": {
+          "2023": 56522000000,
+          "2024": 46558000000,
+          "2025": 38550000000
+        }
+      },
+      {
+        "name": "Amerika",
+        "values": {
+          "2023": 37231000000,
+          "2024": 31941000000,
+          "2025": 32003000000
+        }
+      },
+      {
+        "name": "Übrige Regionen",
+        "values": {
+          "2023": 3068000000,
+          "2024": 3101000000,
+          "2025": 3259000000
+        }
+      }
+    ],
+    "revenueSources": [],
+    "methods": {
+      "freeCashFlow": "Berechneter Konzern-Free-Cashflow: Cashflow aus operativer Tätigkeit abzüglich der in der Kapitalflussrechnung ausgewiesenen Anlagenkäufe. Segment-Kennzahlen des Emittenten können davon abweichen.",
+      "statements": "IFRS-Konzernwerte in EUR. Das Ergebnis je Aktie bezieht sich auf die Stammaktie. Die früheren Vorzugsaktien wurden am 30. Juni 2026 im Verhältnis 1:1 in Stammaktien umgewandelt.",
+      "segments": "Segmentumsätze laut Konzernabschluss, mit Eliminierung konzerninterner Erlöse.",
+      "geography": "Regionale Außenumsätze der Konzern-Segmentberichterstattung. Die Regionen enthalten ihre jeweiligen Länderangaben."
+    },
+    "sources": [
+      {
+        "label": "BMW Group Bericht 2025",
+        "url": "https://www.bmwgroup.com/en/report/2025/downloads/BMW-Group-Report-2025-en.pdf"
+      },
+      {
+        "label": "BMW Group Konzernabschluss 2024",
+        "url": "https://www.bmwgroup.com/en/report/2024/downloads/BMW-Group-Financial-Statements-2024-en.pdf"
+      },
+      {
+        "label": "Quartalsmitteilung Q3 2026",
+        "url": "https://www.bmwgroup.com/content/dam/grpw/websites/bmwgroup_com/ir/downloads/en/2026/q3/BMW_Q3-2026-EN.pdf"
+      }
+    ]
+  },
+  "VOW3.DE": {
+    "ticker": "VOW3.DE",
+    "isin": "DE0007664039",
+    "wkn": "766403",
+    "currency": "EUR",
+    "profile": {
+      "name": "Volkswagen",
+      "legalName": "Volkswagen AG",
+      "description": "Volkswagen entwickelt, produziert und vermarktet Pkw und leichte Nutzfahrzeuge, schwere Nutzfahrzeuge und Mobilitätsdienstleistungen. Zum Konzern gehören unter anderem Volkswagen Pkw, Audi, Škoda, SEAT/CUPRA, Porsche und die TRATON-Gruppe.",
+      "headquarters": "Wolfsburg, Deutschland",
+      "ceo": "Oliver Blume",
+      "exchange": "Frankfurt / Xetra, Vorzugsaktie",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://www.volkswagen-group.com/en/investor-relations-16063"
+    },
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "sourceUrl": "https://annualreport2024.volkswagen-group.com/consolidated-financial-statements.html",
+        "revenue": 322284000000,
+        "costOfRevenue": 261299000000,
+        "grossProfit": 60985000000,
+        "operatingIncome": 22528000000,
+        "incomeBeforeTax": 23099000000,
+        "taxProvision": 5238000000,
+        "netIncome": 17861000000,
+        "dilutedEps": 31.85,
+        "cashAndEquivalents": 43449000000,
+        "operatingCashFlow": 19356000000,
+        "investingCashFlow": -19812000000,
+        "financingCashFlow": 16008000000,
+        "grossMarginPct": 18.922751362152635,
+        "operatingMarginPct": 6.990108103411898,
+        "netMarginPct": 5.542006429112211,
+        "inventories": 53601000000,
+        "accountsReceivable": 21849000000,
+        "currentAssets": 239644000000,
+        "totalAssets": 600649000000,
+        "accountsPayable": 30901000000,
+        "longTermDebt": 122323000000,
+        "capitalExpenditures": 25795000000,
+        "dividendsPaid": 11732000000,
+        "freeCashFlow": -6439000000,
+        "freeCashFlowBeforeFinanceLeases": -6439000000
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "sourceUrl": "https://annualreport2025.volkswagen-group.com/consolidated-financial-statements.html",
+        "revenue": 324656000000,
+        "costOfRevenue": 265184000000,
+        "grossProfit": 59472000000,
+        "operatingIncome": 19060000000,
+        "incomeBeforeTax": 16806000000,
+        "taxProvision": 4411000000,
+        "netIncome": 12394000000,
+        "netIncomeAttributable": 10721000000,
+        "dilutedEps": 21.42,
+        "cashAndEquivalents": 40296000000,
+        "totalAssets": 632905000000,
+        "operatingCashFlow": 17151000000,
+        "investingCashFlow": -31573000000,
+        "financingCashFlow": 11140000000,
+        "grossMarginPct": 18.318466315115074,
+        "operatingMarginPct": 5.8708294317677785,
+        "netMarginPct": 3.817579222315312,
+        "inventories": 56720000000,
+        "accountsReceivable": 21130000000,
+        "currentAssets": 245231000000,
+        "accountsPayable": 29772000000,
+        "longTermDebt": 137061000000,
+        "equity": 196731000000,
+        "capitalExpenditures": 27446000000,
+        "depreciationAndAmortization": 29950000000,
+        "dividendsPaid": 5779000000,
+        "totalLiabilities": 436174000000,
+        "freeCashFlow": -10295000000,
+        "freeCashFlowBeforeFinanceLeases": -10295000000
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://annualreport2025.volkswagen-group.com/consolidated-financial-statements.html",
+        "revenue": 321913000000,
+        "costOfRevenue": 270671000000,
+        "grossProfit": 51243000000,
+        "operatingIncome": 8868000000,
+        "incomeBeforeTax": 9307000000,
+        "taxProvision": 2403000000,
+        "netIncome": 6904000000,
+        "netIncomeAttributable": 6673000000,
+        "dilutedEps": 13.35,
+        "cashAndEquivalents": 38801000000,
+        "totalAssets": 644467000000,
+        "operatingCashFlow": 15009000000,
+        "investingCashFlow": -27484000000,
+        "financingCashFlow": 11918000000,
+        "grossMarginPct": 15.918276055953006,
+        "operatingMarginPct": 2.7547815714183645,
+        "netMarginPct": 2.144678841798871,
+        "inventories": 56042000000,
+        "accountsReceivable": 20760000000,
+        "currentAssets": 247865000000,
+        "accountsPayable": 30490000000,
+        "longTermDebt": 137214000000,
+        "equity": 203054000000,
+        "capitalExpenditures": 24346000000,
+        "dividendsPaid": 4460000000,
+        "totalLiabilities": 441413000000,
+        "freeCashFlow": -9337000000,
+        "freeCashFlowBeforeFinanceLeases": -9337000000
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2025,
+        "periodEnd": "2025-09-30",
+        "sourceUrl": "https://www.volkswagen-group.com/de/publikationen/weitere/zwischenbericht-januar-september-2026-3404/download?disposition=",
+        "period": "Q3 2025",
+        "revenue": 80305000000,
+        "costOfRevenue": 70059000000,
+        "grossProfit": 10246000000,
+        "operatingIncome": -1299000000,
+        "incomeBeforeTax": -364000000,
+        "taxProvision": 708000000,
+        "netIncome": -1072000000,
+        "netIncomeAttributable": -482000000,
+        "dilutedEps": -0.96,
+        "grossMarginPct": 12.758856858228006,
+        "operatingMarginPct": -1.6175829649461428,
+        "netMarginPct": -1.334910653134923
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-09-30",
+        "sourceUrl": "https://www.volkswagen-group.com/de/publikationen/weitere/zwischenbericht-januar-september-2026-3404/download?disposition=",
+        "period": "Q3 2026",
+        "revenue": 75277000000,
+        "costOfRevenue": 66189000000,
+        "grossProfit": 9088000000,
+        "operatingIncome": -5860000000,
+        "incomeBeforeTax": -4230000000,
+        "taxProvision": 1593000000,
+        "netIncome": -5822000000,
+        "netIncomeAttributable": -4648000000,
+        "dilutedEps": -9.24,
+        "grossMarginPct": 12.072744663044489,
+        "operatingMarginPct": -7.784582276126838,
+        "netMarginPct": -7.734102049762876
+      }
+    ],
+    "freeCashFlowBasis": "cashCapex",
+    "segments": [
+      {
+        "name": "Pkw und leichte Nutzfahrzeuge",
+        "values": {
+          "2024": 220042000000,
+          "2025": 217299000000
+        }
+      },
+      {
+        "name": "Nutzfahrzeuge",
+        "values": {
+          "2024": 44930000000,
+          "2025": 41517000000
+        }
+      },
+      {
+        "name": "Finanzdienstleistungen",
+        "values": {
+          "2024": 54997000000,
+          "2025": 57853000000
+        }
+      },
+      {
+        "name": "Sonstige operative Gesellschaften",
+        "values": {
+          "2024": 4632000000,
+          "2025": 5280000000
+        }
+      },
+      {
+        "name": "Überleitung",
+        "values": {
+          "2024": 55000000,
+          "2025": -37000000
+        }
+      }
+    ],
+    "geography": [
+      {
+        "name": "Deutschland",
+        "values": {
+          "2024": 62001000000,
+          "2025": 62844000000
+        }
+      },
+      {
+        "name": "Europa/übrige Märkte ohne Deutschland",
+        "values": {
+          "2024": 132144000000,
+          "2025": 141704000000
+        }
+      },
+      {
+        "name": "Nordamerika",
+        "values": {
+          "2024": 67712000000,
+          "2025": 60001000000
+        }
+      },
+      {
+        "name": "Südamerika",
+        "values": {
+          "2024": 18962000000,
+          "2025": 18971000000
+        }
+      },
+      {
+        "name": "Asien-Pazifik",
+        "values": {
+          "2024": 44057000000,
+          "2025": 38154000000
+        }
+      },
+      {
+        "name": "Umsatzsicherung",
+        "values": {
+          "2024": -219000000,
+          "2025": 238000000
+        }
+      }
+    ],
+    "revenueSources": [],
+    "methods": {
+      "freeCashFlow": "Berechneter Konzern-Free-Cashflow: Cashflow aus operativer Tätigkeit abzüglich der in der Kapitalflussrechnung ausgewiesenen Anlagenkäufe. Segment-Kennzahlen des Emittenten können davon abweichen.",
+      "statements": "Konzernwerte nach IFRS in EUR. Der dargestellte Gewinn je Aktie bezieht sich ausdrücklich auf die Vorzugsaktie VOW3.DE.",
+      "segments": "Außenumsätze der berichteten Segmente einschließlich Überleitung; 2024 auf der im Geschäftsbericht 2025 veröffentlichten Abgrenzung.",
+      "geography": "Außenumsatz nach Kundenregion einschließlich Umsatzsicherung. Nicht konsolidierte Gemeinschaftsunternehmen in China sind nicht im Umsatz der Region Asien-Pazifik enthalten."
+    },
+    "sources": [
+      {
+        "label": "Geschäftsbericht 2025",
+        "url": "https://annualreport2025.volkswagen-group.com/consolidated-financial-statements.html"
+      },
+      {
+        "label": "Geschäftsbericht 2024",
+        "url": "https://annualreport2024.volkswagen-group.com/consolidated-financial-statements.html"
+      },
+      {
+        "label": "Zwischenbericht Januar–September 2026",
+        "url": "https://www.volkswagen-group.com/de/publikationen/weitere/zwischenbericht-januar-september-2026-3404/download?disposition="
+      }
+    ]
+  },
+  "TTE.PA": {
+    "ticker": "TTE.PA",
+    "isin": "FR0000120271",
+    "wkn": "850727",
+    "currency": "USD",
+    "profile": {
+      "name": "TotalEnergies",
+      "legalName": "TotalEnergies SE",
+      "description": "TotalEnergies fördert und verarbeitet Erdöl und Erdgas, vermarktet Flüssigerdgas und betreibt Raffinerien, Chemie- und Vertriebsgeschäfte. Das Geschäft Integrated Power umfasst Stromerzeugung, Stromhandel und Vertrieb, einschließlich erneuerbarer Energien.",
+      "headquarters": "Courbevoie / Paris-La Défense, Frankreich",
+      "ceo": "Patrick Pouyanné",
+      "exchange": "Euronext Paris",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://totalenergies.com/investors"
+    },
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/879764/000110465926035876/tot-20251231x20f.htm",
+        "revenue": 218945000000,
+        "operatingIncome": 33431000000,
+        "incomeBeforeTax": 34811000000,
+        "taxProvision": 13301000000,
+        "netIncome": 21510000000,
+        "netIncomeAttributable": 21384000000,
+        "dilutedEps": 8.67,
+        "operatingMarginPct": 15.26913151704766,
+        "netMarginPct": 9.824385119550572,
+        "cashAndEquivalents": 27263000000,
+        "inventories": 19317000000,
+        "accountsReceivable": 23442000000,
+        "currentAssets": 99529000000,
+        "propertyAndEquipment": 108916000000,
+        "totalAssets": 283654000000,
+        "accountsPayable": 41335000000,
+        "currentLiabilities": 88785000000,
+        "longTermDebt": 40478000000,
+        "equity": 119453000000,
+        "operatingCashFlow": 40679000000,
+        "capitalExpenditures": 17722000000,
+        "investingCashFlow": -16454000000,
+        "financingCashFlow": -29730000000,
+        "depreciationAndAmortization": 13818000000,
+        "dividendsPaid": 7517000000,
+        "repurchases": 9167000000,
+        "totalLiabilities": 164201000000,
+        "freeCashFlow": 22957000000,
+        "freeCashFlowBeforeFinanceLeases": 22957000000
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/879764/000110465926035876/tot-20251231x20f.htm",
+        "revenue": 195610000000,
+        "operatingIncome": 25893000000,
+        "incomeBeforeTax": 26806000000,
+        "taxProvision": 10775000000,
+        "netIncome": 16031000000,
+        "netIncomeAttributable": 15758000000,
+        "dilutedEps": 6.69,
+        "operatingMarginPct": 13.237053320382394,
+        "netMarginPct": 8.195388783804509,
+        "cashAndEquivalents": 25844000000,
+        "inventories": 18868000000,
+        "accountsReceivable": 19281000000,
+        "currentAssets": 96571000000,
+        "propertyAndEquipment": 109095000000,
+        "totalAssets": 285487000000,
+        "accountsPayable": 39932000000,
+        "currentLiabilities": 87960000000,
+        "longTermDebt": 43533000000,
+        "equity": 120255000000,
+        "operatingCashFlow": 30854000000,
+        "capitalExpenditures": 14909000000,
+        "investingCashFlow": -17332000000,
+        "financingCashFlow": -14425000000,
+        "depreciationAndAmortization": 13107000000,
+        "dividendsPaid": 7717000000,
+        "repurchases": 7995000000,
+        "totalLiabilities": 165232000000,
+        "freeCashFlow": 15945000000,
+        "freeCashFlowBeforeFinanceLeases": 15945000000
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/879764/000110465926035876/tot-20251231x20f.htm",
+        "revenue": 182344000000,
+        "operatingIncome": 21407000000,
+        "incomeBeforeTax": 22449000000,
+        "taxProvision": 9092000000,
+        "netIncome": 13357000000,
+        "netIncomeAttributable": 13127000000,
+        "dilutedEps": 5.78,
+        "operatingMarginPct": 11.73989821436406,
+        "netMarginPct": 7.325165621023999,
+        "cashAndEquivalents": 26202000000,
+        "inventories": 16663000000,
+        "accountsReceivable": 18559000000,
+        "currentAssets": 89469000000,
+        "propertyAndEquipment": 114694000000,
+        "totalAssets": 291055000000,
+        "accountsPayable": 38065000000,
+        "currentLiabilities": 92563000000,
+        "longTermDebt": 48995000000,
+        "equity": 117523000000,
+        "operatingCashFlow": 27343000000,
+        "capitalExpenditures": 16953000000,
+        "investingCashFlow": -18131000000,
+        "financingCashFlow": -9934000000,
+        "depreciationAndAmortization": 13847000000,
+        "dividendsPaid": 8121000000,
+        "repurchases": 7714000000,
+        "totalLiabilities": 173532000000,
+        "freeCashFlow": 10390000000,
+        "freeCashFlowBeforeFinanceLeases": 10390000000
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2025,
+        "periodEnd": "2025-09-30",
+        "sourceUrl": "https://totalenergies.com/system/files/documents/totalenergies_accounts-results-3q26_2026_en.pdf",
+        "period": "Q3 2025",
+        "revenue": 43844000000,
+        "operatingIncome": 5968000000,
+        "incomeBeforeTax": 6185000000,
+        "taxProvision": 2423000000,
+        "netIncome": 3762000000,
+        "netIncomeAttributable": 3683000000,
+        "dilutedEps": 1.64,
+        "operatingCashFlow": 8349000000,
+        "capitalExpenditures": 3812000000,
+        "investingCashFlow": -3203000000,
+        "freeCashFlow": 4537000000,
+        "freeCashFlowBeforeFinanceLeases": 4537000000,
+        "operatingMarginPct": 13.611896724751391,
+        "netMarginPct": 8.580421494389197,
+        "cashAndEquivalents": 23415000000,
+        "inventories": 17058000000,
+        "accountsReceivable": 19735000000,
+        "currentAssets": 90934000000,
+        "propertyAndEquipment": 115198000000,
+        "totalAssets": 291959000000,
+        "accountsPayable": 38062000000,
+        "currentLiabilities": 89825000000,
+        "longTermDebt": 49552000000,
+        "equity": 117665000000,
+        "financingCashFlow": -2408000000,
+        "depreciationAndAmortization": 3405000000,
+        "dividendsPaid": 2216000000,
+        "repurchases": 2349000000,
+        "totalLiabilities": 174294000000
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://totalenergies.com/system/files/documents/totalenergies_1q26-consolidated-statement-of-income_2026.pdf",
+        "period": "Q4 2025",
+        "revenue": 45925000000,
+        "operatingIncome": 4496000000,
+        "incomeBeforeTax": 4758000000,
+        "taxProvision": 1830000000,
+        "netIncome": 2928000000,
+        "netIncomeAttributable": 2906000000,
+        "dilutedEps": 1.3,
+        "operatingCashFlow": 10471000000,
+        "operatingMarginPct": 9.78987479586282,
+        "netMarginPct": 6.375612411540556,
+        "cashAndEquivalents": 26202000000,
+        "inventories": 16663000000,
+        "accountsReceivable": 18559000000,
+        "currentAssets": 89469000000,
+        "propertyAndEquipment": 114694000000,
+        "totalAssets": 291055000000,
+        "accountsPayable": 38065000000,
+        "currentLiabilities": 92563000000,
+        "longTermDebt": 48995000000,
+        "equity": 117523000000,
+        "capitalExpenditures": 4153000000,
+        "totalLiabilities": 173532000000,
+        "freeCashFlow": 6318000000,
+        "freeCashFlowBeforeFinanceLeases": 6318000000
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-03-31",
+        "sourceUrl": "https://totalenergies.com/system/files/documents/totalenergies_1q26-consolidated-statement-of-income_2026.pdf",
+        "period": "Q1 2026",
+        "revenue": 49516000000,
+        "operatingIncome": 9401000000,
+        "incomeBeforeTax": 9720000000,
+        "taxProvision": 3788000000,
+        "netIncome": 5932000000,
+        "netIncomeAttributable": 5810000000,
+        "dilutedEps": 2.64,
+        "operatingCashFlow": 3361000000,
+        "operatingMarginPct": 18.985782373374263,
+        "netMarginPct": 11.979966071572825,
+        "cashAndEquivalents": 25693000000,
+        "inventories": 23932000000,
+        "accountsReceivable": 22977000000,
+        "currentAssets": 112212000000,
+        "totalAssets": 314562000000,
+        "accountsPayable": 42693000000,
+        "currentLiabilities": 104242000000,
+        "longTermDebt": 51426000000,
+        "capitalExpenditures": 4621000000,
+        "freeCashFlow": -1260000000,
+        "freeCashFlowBeforeFinanceLeases": -1260000000
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-06-30",
+        "sourceUrl": "https://totalenergies.com/system/files/documents/totalenergies_accounts-results-3q26_2026_en.pdf",
+        "period": "Q2 2026",
+        "revenue": 57097000000,
+        "operatingIncome": 7632000000,
+        "incomeBeforeTax": 8629000000,
+        "taxProvision": 3154000000,
+        "netIncome": 5475000000,
+        "netIncomeAttributable": 5438000000,
+        "dilutedEps": 2.41,
+        "operatingCashFlow": 10858000000,
+        "capitalExpenditures": 4232000000,
+        "investingCashFlow": -3276000000,
+        "freeCashFlow": 6626000000,
+        "freeCashFlowBeforeFinanceLeases": 6626000000,
+        "operatingMarginPct": 13.3667267982556,
+        "netMarginPct": 9.588945128465594,
+        "cashAndEquivalents": 27678000000,
+        "inventories": 21373000000,
+        "accountsReceivable": 21184000000,
+        "currentAssets": 105265000000,
+        "propertyAndEquipment": 117889000000,
+        "totalAssets": 313761000000,
+        "accountsPayable": 41438000000,
+        "currentLiabilities": 99206000000,
+        "longTermDebt": 49525000000,
+        "equity": 130953000000,
+        "financingCashFlow": -5268000000,
+        "depreciationAndAmortization": 3097000000,
+        "dividendsPaid": 2094000000,
+        "repurchases": 1511000000,
+        "totalLiabilities": 182808000000
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-09-30",
+        "sourceUrl": "https://totalenergies.com/system/files/documents/totalenergies_accounts-results-3q26_2026_en.pdf",
+        "period": "Q3 2026",
+        "revenue": 61859000000,
+        "operatingIncome": 13364000000,
+        "incomeBeforeTax": 13443000000,
+        "taxProvision": 5080000000,
+        "netIncome": 8363000000,
+        "netIncomeAttributable": 8263000000,
+        "dilutedEps": 3.66,
+        "operatingCashFlow": 15390000000,
+        "capitalExpenditures": 4449000000,
+        "investingCashFlow": -4962000000,
+        "freeCashFlow": 10941000000,
+        "freeCashFlowBeforeFinanceLeases": 10941000000,
+        "operatingMarginPct": 21.603970319597796,
+        "netMarginPct": 13.519455535976979,
+        "cashAndEquivalents": 34208000000,
+        "inventories": 26887000000,
+        "accountsReceivable": 24712000000,
+        "currentAssets": 134332000000,
+        "propertyAndEquipment": 115021000000,
+        "totalAssets": 341928000000,
+        "accountsPayable": 47176000000,
+        "currentLiabilities": 120964000000,
+        "longTermDebt": 49090000000,
+        "equity": 136966000000,
+        "financingCashFlow": -3697000000,
+        "depreciationAndAmortization": 4342000000,
+        "dividendsPaid": 2155000000,
+        "repurchases": 1505000000,
+        "totalLiabilities": 204962000000
+      }
+    ],
+    "freeCashFlowBasis": "cashCapex",
+    "segments": [
+      {
+        "name": "Exploration & Production",
+        "values": {
+          "2023": 49156000000,
+          "2024": 44201000000,
+          "2025": 40824000000
+        }
+      },
+      {
+        "name": "Integrated LNG",
+        "values": {
+          "2023": 26875000000,
+          "2024": 20476000000,
+          "2025": 19041000000
+        }
+      },
+      {
+        "name": "Integrated Power",
+        "values": {
+          "2023": 31463000000,
+          "2024": 24475000000,
+          "2025": 22283000000
+        }
+      },
+      {
+        "name": "Refining & Chemicals",
+        "values": {
+          "2023": 136943000000,
+          "2024": 124211000000,
+          "2025": 114254000000
+        }
+      },
+      {
+        "name": "Marketing & Services",
+        "values": {
+          "2023": 73198000000,
+          "2024": 66004000000,
+          "2025": 61360000000
+        }
+      },
+      {
+        "name": "Corporate",
+        "values": {
+          "2023": 238000000,
+          "2024": 295000000,
+          "2025": 140000000
+        }
+      },
+      {
+        "name": "Konzerninterne Eliminierungen",
+        "values": {
+          "2023": -98928000000,
+          "2024": -84052000000,
+          "2025": -75558000000
+        }
+      }
+    ],
+    "geography": [
+      {
+        "name": "Frankreich",
+        "values": {
+          "2023": 55610000000,
+          "2024": 49269000000,
+          "2025": 45866000000
+        }
+      },
+      {
+        "name": "Übriges Europa",
+        "values": {
+          "2023": 97662000000,
+          "2024": 89077000000,
+          "2025": 90558000000
+        }
+      },
+      {
+        "name": "Nordamerika",
+        "values": {
+          "2023": 22219000000,
+          "2024": 17915000000,
+          "2025": 14463000000
+        }
+      },
+      {
+        "name": "Afrika",
+        "values": {
+          "2023": 21709000000,
+          "2024": 21901000000,
+          "2025": 20012000000
+        }
+      },
+      {
+        "name": "Übrige Welt",
+        "values": {
+          "2023": 39928000000,
+          "2024": 36388000000,
+          "2025": 30297000000
+        }
+      },
+      {
+        "name": "Abzug konzernweiter Verbrauchsteuern",
+        "values": {
+          "2023": -18183000000,
+          "2024": -18940000000,
+          "2025": -18852000000
+        }
+      }
+    ],
+    "revenueSources": [],
+    "methods": {
+      "freeCashFlow": "Berechneter Konzern-Free-Cashflow: Cashflow aus operativer Tätigkeit abzüglich der in der Kapitalflussrechnung ausgewiesenen Anlagenkäufe. Segment-Kennzahlen des Emittenten können davon abweichen.",
+      "statements": "IFRS-Konzernabschluss in US-Dollar. Umsatz nach Verbrauchsteuern; das operative Ergebnis ist aus den ausgewiesenen operativen Einnahmen und Aufwendungen vor Finanzposten, Equity-Ergebnis und Einkommensteuern berechnet. Bereinigte Ergebnisse des Emittenten haben eine andere Abgrenzung.",
+      "segments": "Veröffentlichte Segmentumsätze nach Verbrauchsteuern. Konzerninterne Umsätze werden in einer Überleitungsposition eliminiert.",
+      "geography": "Die regionalen Außenumsätze sind im Anhang einschließlich Verbrauchsteuern veröffentlicht. Der konzernweite Abzug führt auf die Nettoumsätze der Gewinn- und Verlustrechnung über."
+    },
+    "sources": [
+      {
+        "label": "Geprüfter Konzernabschluss / Form 20-F 2025",
+        "url": "https://www.sec.gov/Archives/edgar/data/879764/000110465926035876/tot-20251231x20f.htm"
+      },
+      {
+        "label": "Konzernabschluss Q3 2026",
+        "url": "https://totalenergies.com/system/files/documents/totalenergies_accounts-results-3q26_2026_en.pdf"
+      },
+      {
+        "label": "Konzernabschluss Q1 2026",
+        "url": "https://totalenergies.com/system/files/documents/totalenergies_1q26-consolidated-statement-of-income_2026.pdf"
+      }
+    ]
+  },
+  "RIO": {
+    "ticker": "RIO",
+    "isin": "US7672041008",
+    "currency": "USD",
+    "profile": {
+      "name": "Rio Tinto (ADR)",
+      "legalName": "Rio Tinto plc / Rio Tinto Limited",
+      "description": "Rio Tinto baut vor allem Eisenerz, Bauxit, Kupfer und Lithium ab, verarbeitet Aluminium und bietet Frachtleistungen an. Rio Tinto plc und Rio Tinto Limited bilden einen wirtschaftlich einheitlichen, gemeinsam berichtenden Konzern.",
+      "headquarters": "London, Vereinigtes Königreich, und Melbourne, Australien",
+      "ceo": "Simon Trott",
+      "exchange": "NYSE, American Depositary Share",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://www.riotinto.com/en/invest",
+      "securityBasis": "Ein NYSE-ADS entspricht laut 20-F einer Stammaktie der Rio Tinto plc."
+    },
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "sourceUrl": "https://www.riotinto.com/mn/-/media/content/documents/invest/reports/annual-reports/2025-annual-report.pdf",
+        "revenue": 54041000000,
+        "operatingIncome": 14823000000,
+        "incomeBeforeTax": 13785000000,
+        "taxProvision": 3832000000,
+        "netIncome": 9953000000,
+        "netIncomeAttributable": 10058000000,
+        "dilutedEps": 6.165,
+        "operatingCashFlow": 15160000000,
+        "capitalExpenditures": 7086000000,
+        "investingCashFlow": -6962000000,
+        "financingCashFlow": -5277000000,
+        "depreciationAndAmortization": 5334000000,
+        "freeCashFlow": 8074000000,
+        "freeCashFlowBeforeFinanceLeases": 8074000000,
+        "operatingMarginPct": 27.429174145556154,
+        "netMarginPct": 18.41749782572491,
+        "cashAndEquivalents": 9673000000,
+        "inventories": 6659000000,
+        "accountsReceivable": 3945000000,
+        "currentAssets": 21510000000,
+        "totalAssets": 103549000000,
+        "accountsPayable": 8238000000,
+        "currentLiabilities": 12743000000,
+        "equity": 56341000000,
+        "totalLiabilities": 47208000000
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "sourceUrl": "https://www.riotinto.com/mn/-/media/content/documents/invest/reports/annual-reports/2025-annual-report.pdf",
+        "revenue": 53658000000,
+        "operatingIncome": 15653000000,
+        "incomeBeforeTax": 15615000000,
+        "taxProvision": 4041000000,
+        "netIncome": 11574000000,
+        "netIncomeAttributable": 11552000000,
+        "dilutedEps": 7.072,
+        "cashAndEquivalents": 8495000000,
+        "inventories": 5860000000,
+        "accountsReceivable": 4241000000,
+        "currentAssets": 19120000000,
+        "propertyAndEquipment": 68573000000,
+        "totalAssets": 102786000000,
+        "accountsPayable": 8178000000,
+        "currentLiabilities": 11743000000,
+        "longTermDebt": 12262000000,
+        "equity": 57965000000,
+        "operatingCashFlow": 15599000000,
+        "capitalExpenditures": 9621000000,
+        "investingCashFlow": -9594000000,
+        "financingCashFlow": -7094000000,
+        "depreciationAndAmortization": 5918000000,
+        "totalLiabilities": 44821000000,
+        "freeCashFlow": 5978000000,
+        "freeCashFlowBeforeFinanceLeases": 5978000000,
+        "operatingMarginPct": 29.17179171791718,
+        "netMarginPct": 21.569942972156994
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://www.riotinto.com/mn/-/media/content/documents/invest/reports/annual-reports/2025-annual-report.pdf",
+        "revenue": 57638000000,
+        "operatingIncome": 14936000000,
+        "incomeBeforeTax": 14568000000,
+        "taxProvision": 4319000000,
+        "netIncome": 10249000000,
+        "netIncomeAttributable": 9966000000,
+        "dilutedEps": 6.084,
+        "cashAndEquivalents": 8872000000,
+        "inventories": 6968000000,
+        "accountsReceivable": 4996000000,
+        "currentAssets": 21569000000,
+        "propertyAndEquipment": 84310000000,
+        "totalAssets": 128102000000,
+        "accountsPayable": 10133000000,
+        "currentLiabilities": 14930000000,
+        "longTermDebt": 21198000000,
+        "equity": 67024000000,
+        "operatingCashFlow": 16832000000,
+        "capitalExpenditures": 12335000000,
+        "investingCashFlow": -19335000000,
+        "financingCashFlow": 2789000000,
+        "depreciationAndAmortization": 6577000000,
+        "dividendsPaid": 6145000000,
+        "totalLiabilities": 61078000000,
+        "freeCashFlow": 4497000000,
+        "freeCashFlowBeforeFinanceLeases": 4497000000,
+        "operatingMarginPct": 25.913459870224504,
+        "netMarginPct": 17.781671813733993
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2025,
+        "periodEnd": "2025-06-30",
+        "sourceUrl": "https://www.riotinto.com/mn/-/media/content/documents/invest/financial-news-and-performance/results/2026/2026-half-year-results.pdf",
+        "period": "H1 2025",
+        "revenue": 26873000000,
+        "operatingIncome": 6971000000,
+        "incomeBeforeTax": 6737000000,
+        "taxProvision": 2201000000,
+        "netIncome": 4536000000,
+        "netIncomeAttributable": 4528000000,
+        "dilutedEps": 2.765,
+        "operatingCashFlow": 6924000000,
+        "capitalExpenditures": 4734000000,
+        "investingCashFlow": -11222000000,
+        "financingCashFlow": 4720000000,
+        "depreciationAndAmortization": 2958000000,
+        "dividendsPaid": 3762000000,
+        "freeCashFlow": 2190000000,
+        "freeCashFlowBeforeFinanceLeases": 2190000000,
+        "operatingMarginPct": 25.94053510958955,
+        "netMarginPct": 16.87939567595728
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://www.riotinto.com/mn/-/media/content/documents/invest/reports/annual-reports/2025-annual-report.pdf",
+        "period": "H2 2025",
+        "revenue": 30765000000,
+        "operatingIncome": 7965000000,
+        "incomeBeforeTax": 7831000000,
+        "taxProvision": 2118000000,
+        "netIncome": 5713000000,
+        "netIncomeAttributable": 5438000000,
+        "cashAndEquivalents": 8872000000,
+        "inventories": 6968000000,
+        "accountsReceivable": 4996000000,
+        "currentAssets": 21569000000,
+        "propertyAndEquipment": 84310000000,
+        "totalAssets": 128102000000,
+        "accountsPayable": 10133000000,
+        "currentLiabilities": 14930000000,
+        "longTermDebt": 21198000000,
+        "equity": 67024000000,
+        "operatingCashFlow": 9908000000,
+        "capitalExpenditures": 7601000000,
+        "investingCashFlow": -8113000000,
+        "financingCashFlow": -1931000000,
+        "depreciationAndAmortization": 3619000000,
+        "dividendsPaid": 2383000000,
+        "scope": "Aus dem Jahresabschluss abzüglich des Halbjahresabschlusses berechnet.",
+        "totalLiabilities": 61078000000,
+        "freeCashFlow": 2307000000,
+        "freeCashFlowBeforeFinanceLeases": 2307000000,
+        "operatingMarginPct": 25.889809848854217,
+        "netMarginPct": 18.569803347960345
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-06-30",
+        "sourceUrl": "https://www.riotinto.com/mn/-/media/content/documents/invest/financial-news-and-performance/results/2026/2026-half-year-results.pdf",
+        "period": "H1 2026",
+        "revenue": 31028000000,
+        "operatingIncome": 9160000000,
+        "incomeBeforeTax": 9313000000,
+        "taxProvision": 2119000000,
+        "netIncome": 7194000000,
+        "netIncomeAttributable": 6664000000,
+        "dilutedEps": 4.063,
+        "operatingCashFlow": 9173000000,
+        "capitalExpenditures": 5947000000,
+        "investingCashFlow": -5450000000,
+        "financingCashFlow": -3651000000,
+        "depreciationAndAmortization": 3613000000,
+        "dividendsPaid": 4211000000,
+        "freeCashFlow": 3226000000,
+        "freeCashFlowBeforeFinanceLeases": 3226000000,
+        "operatingMarginPct": 29.52172231532809,
+        "netMarginPct": 23.185509862060076,
+        "cashAndEquivalents": 8913000000,
+        "inventories": 7733000000,
+        "accountsReceivable": 4663000000,
+        "currentAssets": 22128000000,
+        "propertyAndEquipment": 88031000000,
+        "totalAssets": 133500000000,
+        "accountsPayable": 9706000000,
+        "currentLiabilities": 15542000000,
+        "longTermDebt": 20186000000,
+        "equity": 71700000000,
+        "totalLiabilities": 61800000000
+      }
+    ],
+    "freeCashFlowBasis": "cashCapex",
+    "segments": [
+      {
+        "name": "Aluminium & Lithium",
+        "values": {
+          "2023": 12285000000,
+          "2024": 13650000000,
+          "2025": 17056000000
+        }
+      },
+      {
+        "name": "Kupfer",
+        "values": {
+          "2023": 6678000000,
+          "2024": 9275000000,
+          "2025": 13729000000
+        }
+      },
+      {
+        "name": "Eisenerz",
+        "values": {
+          "2023": 34539000000,
+          "2024": 31601000000,
+          "2025": 28989000000
+        }
+      },
+      {
+        "name": "Sonstige Betriebe",
+        "values": {
+          "2023": 3576000000,
+          "2024": 3201000000,
+          "2025": 3114000000
+        }
+      },
+      {
+        "name": "Konzerninterne Umsätze",
+        "values": {
+          "2023": -21000000,
+          "2024": -21000000,
+          "2025": -13000000
+        }
+      },
+      {
+        "name": "Überleitung Equity-Beteiligungen",
+        "values": {
+          "2023": -3016000000,
+          "2024": -4048000000,
+          "2025": -5237000000
+        }
+      }
+    ],
+    "geography": [
+      {
+        "name": "Greater China",
+        "values": {
+          "2023": 32193000000,
+          "2024": 30814000000,
+          "2025": 33038000000
+        }
+      },
+      {
+        "name": "USA",
+        "values": {
+          "2023": 7516000000,
+          "2024": 9007000000,
+          "2025": 9657000000
+        }
+      },
+      {
+        "name": "Japan",
+        "values": {
+          "2023": 3727000000,
+          "2024": 3470000000,
+          "2025": 3266000000
+        }
+      },
+      {
+        "name": "Europa ohne Vereinigtes Königreich",
+        "values": {
+          "2023": 2859000000,
+          "2024": 2580000000,
+          "2025": 3364000000
+        }
+      },
+      {
+        "name": "Südkorea",
+        "values": {
+          "2023": 2300000000,
+          "2024": 1940000000,
+          "2025": 1958000000
+        }
+      },
+      {
+        "name": "Übriges Asien",
+        "values": {
+          "2023": 1581000000,
+          "2024": 1778000000,
+          "2025": 2007000000
+        }
+      },
+      {
+        "name": "Kanada",
+        "values": {
+          "2023": 1588000000,
+          "2024": 1562000000,
+          "2025": 1722000000
+        }
+      },
+      {
+        "name": "Australien",
+        "values": {
+          "2023": 923000000,
+          "2024": 1076000000,
+          "2025": 909000000
+        }
+      },
+      {
+        "name": "Vereinigtes Königreich",
+        "values": {
+          "2023": 81000000,
+          "2024": 143000000,
+          "2025": 92000000
+        }
+      },
+      {
+        "name": "Übrige Länder",
+        "values": {
+          "2023": 1273000000,
+          "2024": 1288000000,
+          "2025": 1625000000
+        }
+      }
+    ],
+    "revenueSources": [
+      {
+        "name": "Eisenerz",
+        "values": {
+          "2023": 33772000000,
+          "2024": 30804000000,
+          "2025": 28376000000
+        }
+      },
+      {
+        "name": "Aluminium, Tonerde und Bauxit",
+        "values": {
+          "2023": 11976000000,
+          "2024": 12995000000,
+          "2025": 15395000000
+        }
+      },
+      {
+        "name": "Kupfer",
+        "values": {
+          "2023": 3218000000,
+          "2024": 4728000000,
+          "2025": 6664000000
+        }
+      },
+      {
+        "name": "Industriemineralien",
+        "values": {
+          "2023": 2798000000,
+          "2024": 2675000000,
+          "2025": 2370000000
+        }
+      },
+      {
+        "name": "Gold",
+        "values": {
+          "2023": 476000000,
+          "2024": 797000000,
+          "2025": 1922000000
+        }
+      },
+      {
+        "name": "Lithium",
+        "values": {
+          "2023": 0,
+          "2024": 0,
+          "2025": 944000000
+        }
+      },
+      {
+        "name": "Weitere Produkte und Fracht",
+        "values": {
+          "2023": 1801000000,
+          "2024": 1659000000,
+          "2025": 1967000000
+        }
+      }
+    ],
+    "methods": {
+      "freeCashFlow": "Berechneter Konzern-Free-Cashflow: Cashflow aus operativer Tätigkeit abzüglich der in der Kapitalflussrechnung ausgewiesenen Anlagenkäufe. Segment-Kennzahlen des Emittenten können davon abweichen.",
+      "geography": "Absatz nach endgültigem Bestimmungsland des Produkts, soweit bekannt, ansonsten nach Lieferadresse des Kunden.",
+      "statements": "IFRS-Konzernabschluss in USD. Halbjahreswerte sind als solche gekennzeichnet. Die ADS-Reihe verwendet das im Konzernbericht ausgewiesene Ergebnis pro Stammaktie bei einem ADS-Verhältnis von 1:1.",
+      "segments": "Veröffentlichte Segmentumsätze nach Neuzuschnitt 2025, einschließlich rückwirkend angepasster Vergleichswerte. Equity-Beteiligungen und konzerninterne Umsätze werden auf Konzernumsatz übergeleitet."
+    },
+    "sources": [
+      {
+        "label": "Rio Tinto Geschäftsbericht 2025",
+        "url": "https://www.riotinto.com/mn/-/media/content/documents/invest/reports/annual-reports/2025-annual-report.pdf"
+      },
+      {
+        "label": "Ungeprüfter Halbjahresbericht 2026",
+        "url": "https://www.riotinto.com/mn/-/media/content/documents/invest/financial-news-and-performance/results/2026/2026-half-year-results.pdf"
+      }
+    ]
+  }
+}

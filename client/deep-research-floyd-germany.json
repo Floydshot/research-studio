@@ -1,0 +1,1907 @@
+{
+  "BAS.DE": {
+    "ticker": "BAS.DE",
+    "isin": "DE000BASF111",
+    "wkn": "BASF11",
+    "currency": "EUR",
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "sourceUrl": "https://report.basf.com/2024/en/financial-statements/statement-of-income.html",
+        "revenue": 68902000000,
+        "operatingIncome": 2240000000,
+        "netIncome": 225000000,
+        "grossProfit": 16702000000,
+        "dilutedEps": 0.25,
+        "operatingMarginPct": 3.250994,
+        "operatingCashFlow": 8111000000,
+        "freeCashFlow": 2715000000
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "sourceUrl": "https://report.basf.com/2025/en/financial-statements/statement-of-income.html",
+        "revenue": 61444000000,
+        "operatingIncome": 1810000000,
+        "netIncome": 1453000000,
+        "grossProfit": 15219000000,
+        "costOfRevenue": 46225000000,
+        "incomeBeforeTax": 1861000000,
+        "operatingCashFlow": 6946000000,
+        "investingCashFlow": -5081000000,
+        "financingCashFlow": -1547000000,
+        "totalAssets": 80415000000,
+        "currentAssets": 31232000000,
+        "currentLiabilities": 17039000000,
+        "totalLiabilities": 43531000000,
+        "equity": 36884000000,
+        "dilutedEps": 1.45,
+        "operatingMarginPct": 2.945772,
+        "capitalExpenditures": 6198000000,
+        "freeCashFlow": 748000000
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://report.basf.com/2025/en/financial-statements/statement-of-income.html",
+        "revenue": 59657000000,
+        "operatingIncome": 1634000000,
+        "netIncome": 1726000000,
+        "grossProfit": 14359000000,
+        "costOfRevenue": 45298000000,
+        "incomeBeforeTax": 2447000000,
+        "operatingCashFlow": 5610000000,
+        "investingCashFlow": -3208000000,
+        "financingCashFlow": -2416000000,
+        "totalAssets": 76174000000,
+        "currentAssets": 31684000000,
+        "currentLiabilities": 16411000000,
+        "totalLiabilities": 41836000000,
+        "equity": 34338000000,
+        "dilutedEps": 1.82,
+        "operatingMarginPct": 2.738991,
+        "capitalExpenditures": 4267000000,
+        "freeCashFlow": 1342000000
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2025,
+        "periodEnd": "2025-09-30",
+        "sourceUrl": "https://www.basf.com/global/en/investors/basf-at-a-glance/key-financial-data/consolidated-statements",
+        "period": "Q3 2025",
+        "revenue": 14328000000,
+        "operatingIncome": 232000000,
+        "netIncome": 202000000,
+        "grossProfit": 3161000000,
+        "costOfRevenue": 11167000000,
+        "incomeBeforeTax": 140000000,
+        "dilutedEps": 0.19,
+        "operatingMarginPct": 1.619207
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-09-30",
+        "sourceUrl": "https://www.basf.com/global/en/investors/basf-at-a-glance/key-financial-data/consolidated-statements",
+        "period": "Q3 2026",
+        "revenue": 16360000000,
+        "operatingIncome": -98000000,
+        "netIncome": 184000000,
+        "grossProfit": 3549000000,
+        "costOfRevenue": 12811000000,
+        "incomeBeforeTax": -41000000,
+        "dilutedEps": 0.18,
+        "operatingMarginPct": -0.599022
+      }
+    ],
+    "profile": {
+      "name": "BASF",
+      "legalName": "BASF SE",
+      "description": "BASF verkauft Grundchemikalien, Materialien und Spezialchemikalien an Industriekunden. Weitere Geschäfte sind Ernährung, Oberflächentechnologien und Pflanzenschutz.",
+      "headquarters": "Ludwigshafen am Rhein",
+      "exchange": "Xetra",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://www.basf.com"
+    },
+    "sources": [
+      {
+        "label": "BASF Geschäftsbericht 2025",
+        "url": "https://report.basf.com/2025/en/financial-statements/statement-of-income.html"
+      },
+      {
+        "label": "BASF Geschäftsbericht 2024",
+        "url": "https://report.basf.com/2024/en/financial-statements/statement-of-income.html"
+      },
+      {
+        "label": "BASF Quartalszahlen Q3 2026",
+        "url": "https://www.basf.com/global/en/investors/basf-at-a-glance/key-financial-data/consolidated-statements"
+      },
+      {
+        "label": "BASF Bilanz 2025",
+        "url": "https://report.basf.com/2025/en/financial-statements/balance-sheet.html"
+      },
+      {
+        "label": "BASF Segmentberichterstattung",
+        "url": "https://report.basf.com/2025/en/combined-managements-report/basf-groups-business-year/segments.html"
+      },
+      {
+        "label": "BASF Segment- und Regionalberichterstattung",
+        "url": "https://report.basf.com/2025/en/financial-statements/notes/reporting-by-segment-and-region.html"
+      },
+      {
+        "label": "BASF Kapitalflussrechnung",
+        "url": "https://report.basf.com/2025/en/financial-statements/statement-of-cash-flows.html"
+      },
+      {
+        "label": "BASF Herleitung des Free Cashflows",
+        "url": "https://report.basf.com/2025/en/combined-managements-report/basf-groups-business-year/financial-position/statement-of-cash-flows.html"
+      },
+      {
+        "label": "BASF Zehnjahresübersicht",
+        "url": "https://report.basf.com/2025/en/overviews/ten-year-summary.html"
+      }
+    ],
+    "methods": {
+      "income": "Konzernzahlen in EUR nach IFRS. Das Nettoergebnis bezieht sich auf den Konzern einschließlich Minderheiten, sofern der Bericht dieses Ergebnis ausweist.",
+      "segments": "Segmentumsätze aus dem Geschäftsbericht 2025. Die Vorjahreswerte berücksichtigen die geänderte Segmentzuordnung. Die Umsatzbasis 2023 wurde vor dem separaten Ausweis des Coatings-Geschäfts berichtet.",
+      "geography": "Umsatz nach Sitz des Kunden. Europa ohne Deutschland ergibt sich als Differenz aus den beiden ausgewiesenen Positionen."
+    },
+    "segments": [
+      {
+        "name": "Chemicals",
+        "values": {
+          "2024": 10838000000,
+          "2025": 10055000000
+        }
+      },
+      {
+        "name": "Materials",
+        "values": {
+          "2024": 13510000000,
+          "2025": 12742000000
+        }
+      },
+      {
+        "name": "Industrial Solutions",
+        "values": {
+          "2024": 9223000000,
+          "2025": 8594000000
+        }
+      },
+      {
+        "name": "Nutrition & Care",
+        "values": {
+          "2024": 6729000000,
+          "2025": 6509000000
+        }
+      },
+      {
+        "name": "Surface Technologies",
+        "values": {
+          "2024": 8055000000,
+          "2025": 8967000000
+        }
+      },
+      {
+        "name": "Agricultural Solutions",
+        "values": {
+          "2024": 9798000000,
+          "2025": 9587000000
+        }
+      },
+      {
+        "name": "Sonstige",
+        "values": {
+          "2024": 3290000000,
+          "2025": 3202000000
+        }
+      }
+    ],
+    "geography": [
+      {
+        "name": "Deutschland",
+        "values": {
+          "2024": 5722000000,
+          "2025": 5774000000
+        }
+      },
+      {
+        "name": "Übriges Europa",
+        "values": {
+          "2024": 17708000000,
+          "2025": 17245000000
+        }
+      },
+      {
+        "name": "Nordamerika",
+        "values": {
+          "2024": 16666000000,
+          "2025": 15667000000
+        }
+      },
+      {
+        "name": "Asien-Pazifik",
+        "values": {
+          "2024": 15126000000,
+          "2025": 15068000000
+        }
+      },
+      {
+        "name": "Südamerika, Afrika und Nahost",
+        "values": {
+          "2024": 6222000000,
+          "2025": 5903000000
+        }
+      }
+    ]
+  },
+  "EOAN.DE": {
+    "ticker": "EOAN.DE",
+    "isin": "DE000ENAG999",
+    "wkn": "ENAG99",
+    "currency": "EUR",
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "sourceUrl": "https://annualreport.eon.com/content/dam/eon-annualreport/documents/en/GB24-gesamt-EN_final.pdf",
+        "revenue": 93686000000,
+        "operatingIncome": 1195000000,
+        "netIncome": 760000000,
+        "operatingMarginPct": 1.275537
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "sourceUrl": "https://annualreport.eon.com/content/dam/eon-annualreport/documents/de/GB25-gesamt-DE_final.pdf",
+        "revenue": 80119000000,
+        "operatingIncome": 8332000000,
+        "netIncome": 5562000000,
+        "incomeBeforeTax": 7331000000,
+        "taxProvision": 1769000000,
+        "operatingCashFlow": 5673000000,
+        "investingCashFlow": -6626000000,
+        "capitalExpenditures": 6971000000,
+        "freeCashFlow": -1298000000,
+        "totalAssets": 111361000000,
+        "totalLiabilities": 87195000000,
+        "currentAssets": 26054000000,
+        "currentLiabilities": 29977000000,
+        "longTermDebt": 34100000000,
+        "equity": 24166000000,
+        "dilutedEps": 1.73,
+        "operatingMarginPct": 10.399531
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://annualreport.eon.com/content/dam/eon-annualreport/documents/de/GB25-gesamt-DE_final.pdf",
+        "revenue": 78704000000,
+        "operatingIncome": 4062000000,
+        "netIncome": 2280000000,
+        "incomeBeforeTax": 3006000000,
+        "taxProvision": 726000000,
+        "operatingCashFlow": 7003000000,
+        "investingCashFlow": -7296000000,
+        "capitalExpenditures": 7940000000,
+        "freeCashFlow": -937000000,
+        "totalAssets": 110685000000,
+        "totalLiabilities": 84852000000,
+        "currentAssets": 22278000000,
+        "currentLiabilities": 28084000000,
+        "longTermDebt": 34053000000,
+        "equity": 25833000000,
+        "dilutedEps": 0.66,
+        "operatingMarginPct": 5.16111
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2025,
+        "periodEnd": "2025-09-30",
+        "sourceUrl": "https://www.eon.com/content/dam/eon/eon-com/eon-com-assets/documents/investor-relations/en/quarterly-statement/9m-2026/20261111-eon-q3-en.pdf",
+        "period": "Q3 2025",
+        "revenue": 15960000000,
+        "operatingIncome": 406000000,
+        "netIncome": 24000000,
+        "taxProvision": 149000000,
+        "incomeBeforeTax": 173000000,
+        "dilutedEps": -0.02,
+        "operatingMarginPct": 2.54386
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-09-30",
+        "sourceUrl": "https://www.eon.com/content/dam/eon/eon-com/eon-com-assets/documents/investor-relations/en/quarterly-statement/9m-2026/20261111-eon-q3-en.pdf",
+        "period": "Q3 2026",
+        "revenue": 16957000000,
+        "operatingIncome": 1879000000,
+        "netIncome": 1113000000,
+        "taxProvision": 486000000,
+        "incomeBeforeTax": 1599000000,
+        "dilutedEps": 0.37,
+        "operatingMarginPct": 11.08097
+      }
+    ],
+    "profile": {
+      "name": "E.ON",
+      "legalName": "E.ON SE",
+      "description": "E.ON betreibt Strom- und Gasverteilnetze, verkauft Energie an Haushalte und Unternehmen und plant dezentrale Energielösungen.",
+      "headquarters": "Essen",
+      "exchange": "Xetra",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://www.eon.com"
+    },
+    "sources": [
+      {
+        "label": "E.ON Geschäftsbericht 2025",
+        "url": "https://annualreport.eon.com/content/dam/eon-annualreport/documents/de/GB25-gesamt-DE_final.pdf"
+      },
+      {
+        "label": "E.ON Geschäftsbericht 2024",
+        "url": "https://annualreport.eon.com/content/dam/eon-annualreport/documents/en/GB24-gesamt-EN_final.pdf"
+      },
+      {
+        "label": "E.ON Quartalsmitteilung Q3 2026",
+        "url": "https://www.eon.com/content/dam/eon/eon-com/eon-com-assets/documents/investor-relations/en/quarterly-statement/9m-2026/20261111-eon-q3-en.pdf"
+      }
+    ],
+    "methods": {
+      "income": "Konzernzahlen in EUR nach IFRS. Das Nettoergebnis bezieht sich auf den Konzern einschließlich Minderheiten, sofern der Bericht dieses Ergebnis ausweist.",
+      "freeCashFlow": "Berechnet aus operativem Cashflow abzüglich ausgewiesener Auszahlungen für Sachanlagen und immaterielle Vermögenswerte.",
+      "segments": "Außenumsätze der Konzernsegmente ohne Innenumsätze.",
+      "geography": "Außenumsatz nach Sitz des Kunden, wie im Konzernanhang ausgewiesen."
+    },
+    "revenueSources": [
+      {
+        "name": "Strom",
+        "values": {
+          "2024": 53501000000,
+          "2025": 50960000000
+        }
+      },
+      {
+        "name": "Gas",
+        "values": {
+          "2024": 19888000000,
+          "2025": 20339000000
+        }
+      },
+      {
+        "name": "Sonstiges",
+        "values": {
+          "2024": 6730000000,
+          "2025": 7405000000
+        }
+      }
+    ],
+    "freeCashFlowBasis": "cashCapex",
+    "segments": [
+      {
+        "name": "Energy Networks",
+        "values": {
+          "2024": 20691000000,
+          "2025": 23245000000
+        }
+      },
+      {
+        "name": "Energy Infrastructure Solutions",
+        "values": {
+          "2024": 2677000000,
+          "2025": 2803000000
+        }
+      },
+      {
+        "name": "Energy Retail",
+        "values": {
+          "2024": 56503000000,
+          "2025": 52405000000
+        }
+      },
+      {
+        "name": "Konzernleitung und Sonstige",
+        "values": {
+          "2024": 248000000,
+          "2025": 251000000
+        }
+      }
+    ],
+    "geography": [
+      {
+        "name": "Deutschland",
+        "values": {
+          "2024": 41456000000,
+          "2025": 40685000000
+        }
+      },
+      {
+        "name": "Großbritannien",
+        "values": {
+          "2024": 16593000000,
+          "2025": 18915000000
+        }
+      },
+      {
+        "name": "Schweden",
+        "values": {
+          "2024": 2238000000,
+          "2025": 2416000000
+        }
+      },
+      {
+        "name": "Niederlande",
+        "values": {
+          "2024": 2746000000,
+          "2025": 2199000000
+        }
+      },
+      {
+        "name": "Übriges Europa",
+        "values": {
+          "2024": 16992000000,
+          "2025": 14372000000
+        }
+      },
+      {
+        "name": "Sonstige",
+        "values": {
+          "2024": 94000000,
+          "2025": 117000000
+        }
+      }
+    ]
+  },
+  "SAP.DE": {
+    "ticker": "SAP.DE",
+    "isin": "DE0007164600",
+    "wkn": "716460",
+    "currency": "EUR",
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "sourceUrl": "https://www.sap.com/integrated-reports/2025/en/datahub/financial-data.html",
+        "revenue": 31207000000,
+        "operatingIncome": 5799000000,
+        "netIncome": 5964000000,
+        "grossProfit": 22534000000,
+        "costOfRevenue": 8674000000,
+        "incomeBeforeTax": 5341000000,
+        "taxProvision": 1741000000,
+        "operatingCashFlow": 6134000000,
+        "freeCashFlow": 5116000000,
+        "totalAssets": 68331000000,
+        "totalLiabilities": 24925000000,
+        "equity": 43406000000,
+        "dilutedEps": 5.2,
+        "operatingMarginPct": 18.582369
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "sourceUrl": "https://www.sap.com/integrated-reports/2025/en/datahub/financial-data.html",
+        "revenue": 34176000000,
+        "operatingIncome": 4665000000,
+        "netIncome": 3150000000,
+        "grossProfit": 24932000000,
+        "costOfRevenue": 9243000000,
+        "incomeBeforeTax": 4764000000,
+        "taxProvision": 1614000000,
+        "operatingCashFlow": 5207000000,
+        "freeCashFlow": 4222000000,
+        "totalAssets": 74237000000,
+        "totalLiabilities": 28431000000,
+        "equity": 45806000000,
+        "dilutedEps": 2.65,
+        "operatingMarginPct": 13.64993
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://www.sap.com/integrated-reports/2025/en/datahub/financial-data.html",
+        "revenue": 36800000000,
+        "operatingIncome": 9617000000,
+        "netIncome": 7326000000,
+        "grossProfit": 26814000000,
+        "costOfRevenue": 9986000000,
+        "incomeBeforeTax": 10270000000,
+        "taxProvision": 2944000000,
+        "operatingCashFlow": 9156000000,
+        "freeCashFlow": 8239000000,
+        "totalAssets": 70362000000,
+        "totalLiabilities": 25288000000,
+        "equity": 45073000000,
+        "dilutedEps": 6.1,
+        "operatingMarginPct": 26.133152
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2025,
+        "periodEnd": "2025-09-30",
+        "sourceUrl": "https://www.sap.com/docs/download/investors/2026/sap-2026-q3-statement.pdf",
+        "period": "Q3 2025",
+        "revenue": 9076000000,
+        "operatingIncome": 2487000000,
+        "netIncome": 2051000000,
+        "grossProfit": 6671000000,
+        "costOfRevenue": 2405000000,
+        "incomeBeforeTax": 2745000000,
+        "taxProvision": 694000000,
+        "dilutedEps": 1.71,
+        "operatingCashFlow": 1502000000,
+        "freeCashFlow": 1266000000,
+        "operatingMarginPct": 27.401939
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-09-30",
+        "sourceUrl": "https://www.sap.com/docs/download/investors/2026/sap-2026-q3-statement.pdf",
+        "period": "Q3 2026",
+        "revenue": 10270000000,
+        "operatingIncome": 2930000000,
+        "netIncome": 2269000000,
+        "grossProfit": 7510000000,
+        "costOfRevenue": 2761000000,
+        "incomeBeforeTax": 3002000000,
+        "taxProvision": 734000000,
+        "dilutedEps": 1.94,
+        "operatingCashFlow": 1920000000,
+        "freeCashFlow": 1718000000,
+        "operatingMarginPct": 28.529698
+      }
+    ],
+    "profile": {
+      "name": "SAP",
+      "legalName": "SAP SE",
+      "description": "SAP liefert betriebswirtschaftliche Software für Finanzwesen, Beschaffung, Produktion, Lieferketten und Personal. Umsätze entstehen aus Cloud-Abonnements, Lizenzen, Support und Dienstleistungen.",
+      "headquarters": "Walldorf",
+      "exchange": "Xetra",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://www.sap.com"
+    },
+    "sources": [
+      {
+        "label": "SAP Geschäftsbericht 2025 – IFRS-Zahlen",
+        "url": "https://www.sap.com/integrated-reports/2025/en/datahub/financial-data.html"
+      },
+      {
+        "label": "SAP Fünfjahresübersicht",
+        "url": "https://www.sap.com/integrated-reports/2025/en/datahub/financial-data/five-year-summary.html"
+      },
+      {
+        "label": "SAP Quartalsmitteilung Q3 2026",
+        "url": "https://www.sap.com/docs/download/investors/2026/sap-2026-q3-statement.pdf"
+      },
+      {
+        "label": "SAP Geschäftsbericht Form 20-F, regionale Umsatzangaben",
+        "url": "https://www.sap.com/docs/download/investors/2025/sap-2025-annual-report-form-20f.pdf"
+      }
+    ],
+    "methods": {
+      "income": "Konzernzahlen in EUR nach IFRS. Das Nettoergebnis bezieht sich auf den Konzern einschließlich Minderheiten, sofern der Bericht dieses Ergebnis ausweist. Der Konzerngewinn 2023 enthält nicht fortgeführte Aktivitäten. Operativer Cashflow und Free Cashflow beziehen sich auf das fortgeführte Geschäft.",
+      "geography": "Regionale Umsatzzuordnung aus dem Abschluss, Note (C.2)."
+    },
+    "revenueSources": [
+      {
+        "name": "Cloud",
+        "values": {
+          "2023": 13664000000,
+          "2024": 17141000000,
+          "2025": 21023000000
+        }
+      },
+      {
+        "name": "Softwarelizenzen",
+        "values": {
+          "2023": 1764000000,
+          "2024": 1399000000,
+          "2025": 990000000
+        }
+      },
+      {
+        "name": "Softwarewartung",
+        "values": {
+          "2023": 11496000000,
+          "2024": 11290000000,
+          "2025": 10525000000
+        }
+      },
+      {
+        "name": "Dienstleistungen",
+        "values": {
+          "2023": 4283000000,
+          "2024": 4346000000,
+          "2025": 4262000000
+        }
+      }
+    ],
+    "geography": [
+      {
+        "name": "EMEA",
+        "values": {
+          "2023": 14004000000,
+          "2024": 15575000000,
+          "2025": 17025000000
+        }
+      },
+      {
+        "name": "Amerika",
+        "values": {
+          "2023": 12762000000,
+          "2024": 13808000000,
+          "2025": 14499000000
+        }
+      },
+      {
+        "name": "Asien-Pazifik und Japan",
+        "values": {
+          "2023": 4441000000,
+          "2024": 4793000000,
+          "2025": 5276000000
+        }
+      }
+    ]
+  },
+  "DHL.DE": {
+    "ticker": "DHL.DE",
+    "isin": "DE0005552004",
+    "wkn": "555200",
+    "currency": "EUR",
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "sourceUrl": "https://reporting-hub.group.dhl.com/2024-fy/en/consolidated-financial-statements/income-statement/",
+        "revenue": 81758000000,
+        "operatingIncome": 6343000000,
+        "netIncomeAttributable": 3675000000,
+        "operatingCashFlow": 9258000000,
+        "freeCashFlow": 2942000000,
+        "capitalExpenditures": 3370000000,
+        "operatingMarginPct": 7.758262,
+        "netIncome": 3933000000
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "sourceUrl": "https://reporting-hub.group.dhl.com/2025-fy/en/consolidated-financial-statements/income-statement/",
+        "revenue": 84186000000,
+        "operatingIncome": 5886000000,
+        "netIncome": 3569000000,
+        "incomeBeforeTax": 5062000000,
+        "taxProvision": 1494000000,
+        "operatingCashFlow": 8722000000,
+        "freeCashFlow": 2944000000,
+        "capitalExpenditures": 3066000000,
+        "netIncomeAttributable": 3332000000,
+        "dilutedEps": 2.81,
+        "operatingMarginPct": 6.991661,
+        "totalAssets": 69875000000,
+        "equity": 24210000000,
+        "totalLiabilities": 45665000000,
+        "currentAssets": 20147000000,
+        "currentLiabilities": 21171000000,
+        "cashAndEquivalents": 3619000000,
+        "accountsReceivable": 11198000000,
+        "inventories": 1146000000,
+        "longTermDebt": 18768000000
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://reporting-hub.group.dhl.com/2025-fy/en/consolidated-financial-statements/income-statement/",
+        "revenue": 82855000000,
+        "operatingIncome": 6103000000,
+        "netIncome": 3706000000,
+        "incomeBeforeTax": 5246000000,
+        "taxProvision": 1540000000,
+        "operatingCashFlow": 9119000000,
+        "freeCashFlow": 2295000000,
+        "capitalExpenditures": 2950000000,
+        "netIncomeAttributable": 3501000000,
+        "dilutedEps": 3.04,
+        "operatingMarginPct": 7.36588,
+        "totalAssets": 71018000000,
+        "equity": 22623000000,
+        "totalLiabilities": 48395000000,
+        "currentAssets": 20946000000,
+        "currentLiabilities": 21410000000,
+        "cashAndEquivalents": 3376000000,
+        "accountsReceivable": 11305000000,
+        "inventories": 1010000000,
+        "longTermDebt": 21780000000
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2025,
+        "periodEnd": "2025-09-30",
+        "sourceUrl": "https://reporting-hub.group.dhl.com/2026-q3/en/business-performance/",
+        "period": "Q3 2025",
+        "revenue": 20128000000,
+        "operatingIncome": 1477000000,
+        "netIncome": 888000000,
+        "incomeBeforeTax": 1268000000,
+        "netIncomeAttributable": 840000000,
+        "dilutedEps": 0.74,
+        "operatingMarginPct": 7.338037
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-09-30",
+        "sourceUrl": "https://reporting-hub.group.dhl.com/2026-q3/en/business-performance/",
+        "period": "Q3 2026",
+        "revenue": 22658000000,
+        "operatingIncome": 1716000000,
+        "netIncome": 992000000,
+        "incomeBeforeTax": 1438000000,
+        "taxProvision": 446000000,
+        "netIncomeAttributable": 907000000,
+        "operatingCashFlow": 2612000000,
+        "investingCashFlow": -775000000,
+        "financingCashFlow": -1264000000,
+        "dilutedEps": 0.81,
+        "operatingMarginPct": 7.573484
+      }
+    ],
+    "profile": {
+      "name": "DHL Group",
+      "legalName": "Deutsche Post AG",
+      "description": "DHL transportiert Expresssendungen, Luft- und Seefracht sowie Pakete, betreibt kundenspezifische Lieferketten und erbringt Post- und Paketdienste in Deutschland.",
+      "headquarters": "Bonn",
+      "exchange": "Xetra",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://group.dhl.com"
+    },
+    "sources": [
+      {
+        "label": "DHL Geschäftsbericht 2025 – Konzern-GuV",
+        "url": "https://reporting-hub.group.dhl.com/2025-fy/en/consolidated-financial-statements/income-statement/"
+      },
+      {
+        "label": "DHL Jahreskennzahlen",
+        "url": "https://reporting-hub.group.dhl.com/2025-fy/en/the-company/key-figures/"
+      },
+      {
+        "label": "DHL Quartalsmitteilung Q3 2026",
+        "url": "https://reporting-hub.group.dhl.com/2026-q3/en/business-performance/"
+      },
+      {
+        "label": "DHL Note 10, Segment- und Länderumsatz",
+        "url": "https://reporting-hub.group.dhl.com/2025-fy/en/consolidated-financial-statements/notes-to-the-consolidated-financial-statements-of-deutsche-post-ag/segment-reporting-disclosures/"
+      },
+      {
+        "label": "DHL Kapitalflussrechnung",
+        "url": "https://reporting-hub.group.dhl.com/2025-fy/en/consolidated-financial-statements/cash-flow-statement/"
+      },
+      {
+        "label": "DHL Konzernbilanz",
+        "url": "https://reporting-hub.group.dhl.com/2025-fy/en/consolidated-financial-statements/balance-sheet/"
+      }
+    ],
+    "methods": {
+      "income": "Konzernzahlen in EUR nach IFRS. Das Nettoergebnis bezieht sich auf den Konzern einschließlich Minderheiten, sofern der Bericht dieses Ergebnis ausweist.",
+      "segments": "Umsätze mit Dritten. Rundungsdifferenzen sind möglich.",
+      "geography": "Umsätze mit Dritten nach der geografischen Zuordnung im Anhang."
+    },
+    "segments": [
+      {
+        "name": "Express",
+        "values": {
+          "2024": 24511000000,
+          "2025": 23805000000
+        }
+      },
+      {
+        "name": "Global Forwarding, Freight",
+        "values": {
+          "2024": 18403000000,
+          "2025": 17302000000
+        }
+      },
+      {
+        "name": "Supply Chain",
+        "values": {
+          "2024": 17584000000,
+          "2025": 17689000000
+        }
+      },
+      {
+        "name": "eCommerce",
+        "values": {
+          "2024": 6787000000,
+          "2025": 6649000000
+        }
+      },
+      {
+        "name": "Post & Paket Deutschland",
+        "values": {
+          "2024": 16893000000,
+          "2025": 17405000000
+        }
+      },
+      {
+        "name": "Group Functions",
+        "values": {
+          "2024": 9000000,
+          "2025": 5000000
+        }
+      }
+    ],
+    "geography": [
+      {
+        "name": "Deutschland",
+        "values": {
+          "2024": 21717000000,
+          "2025": 22028000000
+        }
+      },
+      {
+        "name": "Übriges Europa",
+        "values": {
+          "2024": 24983000000,
+          "2025": 25072000000
+        }
+      },
+      {
+        "name": "Amerika",
+        "values": {
+          "2024": 18328000000,
+          "2025": 18063000000
+        }
+      },
+      {
+        "name": "Asien-Pazifik",
+        "values": {
+          "2024": 14732000000,
+          "2025": 13312000000
+        }
+      },
+      {
+        "name": "Nahost und Afrika",
+        "values": {
+          "2024": 4426000000,
+          "2025": 4381000000
+        }
+      }
+    ]
+  },
+  "DTE.DE": {
+    "ticker": "DTE.DE",
+    "isin": "DE0005557508",
+    "wkn": "555750",
+    "currency": "EUR",
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "sourceUrl": "https://report.telekom.com/annual-report-2025/management-report/development-of-business-in-the-group/results-of-operations-of-the-group.html",
+        "revenue": 111970000000,
+        "operatingIncome": 33802000000,
+        "netIncome": 21993000000,
+        "incomeBeforeTax": 24957000000,
+        "taxProvision": 2964000000,
+        "netIncomeAttributable": 17788000000,
+        "dilutedEps": 3.57,
+        "operatingMarginPct": 30.1844,
+        "operatingCashFlow": 37298000000,
+        "capitalExpenditures": 17866000000,
+        "investingCashFlow": -10213000000,
+        "financingCashFlow": -25534000000
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "sourceUrl": "https://report.telekom.com/annual-report-2025/management-report/development-of-business-in-the-group/results-of-operations-of-the-group.html",
+        "revenue": 115769000000,
+        "operatingIncome": 26277000000,
+        "netIncome": 17657000000,
+        "incomeBeforeTax": 22958000000,
+        "taxProvision": 5301000000,
+        "netIncomeAttributable": 11209000000,
+        "dilutedEps": 2.27,
+        "operatingMarginPct": 22.697786,
+        "operatingCashFlow": 39874000000,
+        "capitalExpenditures": 19171000000,
+        "investingCashFlow": -18900000000,
+        "financingCashFlow": -20282000000,
+        "totalAssets": 304934000000,
+        "totalLiabilities": 206294000000,
+        "equity": 98640000000,
+        "currentAssets": 37161000000,
+        "cashAndEquivalents": 8472000000
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://report.telekom.com/annual-report-2025/management-report/development-of-business-in-the-group/results-of-operations-of-the-group.html",
+        "revenue": 119081000000,
+        "operatingIncome": 24822000000,
+        "netIncome": 14926000000,
+        "incomeBeforeTax": 19499000000,
+        "taxProvision": 4573000000,
+        "netIncomeAttributable": 9609000000,
+        "dilutedEps": 1.97,
+        "operatingMarginPct": 20.844635,
+        "operatingCashFlow": 40627000000,
+        "capitalExpenditures": 19256000000,
+        "investingCashFlow": -23793000000,
+        "financingCashFlow": -16293000000,
+        "totalAssets": 289769000000,
+        "totalLiabilities": 197538000000,
+        "equity": 92231000000,
+        "currentAssets": 41177000000,
+        "cashAndEquivalents": 7818000000
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2025,
+        "periodEnd": "2025-09-30",
+        "sourceUrl": "https://report.telekom.com/interim-report-q3-2026/_assets/downloads/cfs-financial-statements-dtag-ir326.pdf#page=2",
+        "period": "Q3 2025",
+        "revenue": 28935000000,
+        "operatingIncome": 6027000000,
+        "netIncome": 3682000000,
+        "incomeBeforeTax": 4586000000,
+        "taxProvision": 904000000,
+        "operatingMarginPct": 20.829445
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-09-30",
+        "sourceUrl": "https://report.telekom.com/interim-report-q3-2026/_assets/downloads/cfs-financial-statements-dtag-ir326.pdf#page=2",
+        "period": "Q3 2026",
+        "revenue": 31102000000,
+        "operatingIncome": 7383000000,
+        "netIncome": 4292000000,
+        "incomeBeforeTax": 5779000000,
+        "taxProvision": 1487000000,
+        "operatingMarginPct": 23.738023
+      }
+    ],
+    "profile": {
+      "name": "Deutsche Telekom",
+      "legalName": "Deutsche Telekom AG",
+      "description": "Die Deutsche Telekom verdient mit Mobilfunk, Festnetz und Breitband, insbesondere über T-Mobile US und die Netze in Deutschland. T-Systems bietet IT-Dienstleistungen für Unternehmen an.",
+      "headquarters": "Bonn",
+      "exchange": "Xetra",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://www.telekom.com"
+    },
+    "sources": [
+      {
+        "label": "Deutsche Telekom Geschäftsbericht 2025",
+        "url": "https://report.telekom.com/annual-report-2025/management-report/development-of-business-in-the-group/results-of-operations-of-the-group.html"
+      },
+      {
+        "label": "Deutsche Telekom Zwischenbericht 9M 2026",
+        "url": "https://report.telekom.com/interim-report-q3-2026/_assets/downloads/cfs-financial-statements-dtag-ir326.pdf#page=2"
+      },
+      {
+        "label": "Deutsche Telekom Segment- und Regionalberichterstattung",
+        "url": "https://report.telekom.com/annual-report-2025/notes/other-disclosures/38-segment-reporting.html"
+      },
+      {
+        "label": "Deutsche Telekom Note 20, Umsatzarten",
+        "url": "https://report.telekom.com/annual-report-2025/notes/notes-to-the-income-statement/20-net-revenue.html"
+      },
+      {
+        "label": "Deutsche Telekom Konzernbilanz",
+        "url": "https://report.telekom.com/annual-report-2025/financial-statements/statement-of-financial-position.html"
+      },
+      {
+        "label": "Deutsche Telekom Kapitalflussrechnung",
+        "url": "https://report.telekom.com/annual-report-2025/financial-statements/statement-of-cash-flows.html"
+      }
+    ],
+    "methods": {
+      "income": "Konzernzahlen in EUR nach IFRS. Das Nettoergebnis bezieht sich auf den Konzern einschließlich Minderheiten, sofern der Bericht dieses Ergebnis ausweist.",
+      "geography": "Umsatz nach Standort des Kundenbetriebs. Die Aufteilung wurde zum September 2025 angepasst. Das Unternehmen hat 2024 dafür neu berechnet.",
+      "segments": "Segmentumsatz einschließlich Innenumsatz, mit ausgewiesener Konzerneliminierung."
+    },
+    "segments": [
+      {
+        "name": "Deutschland",
+        "values": {
+          "2024": 25711000000,
+          "2025": 25610000000
+        }
+      },
+      {
+        "name": "USA",
+        "values": {
+          "2024": 75046000000,
+          "2025": 78097000000
+        }
+      },
+      {
+        "name": "Europa",
+        "values": {
+          "2024": 12347000000,
+          "2025": 12652000000
+        }
+      },
+      {
+        "name": "Systems Solutions",
+        "values": {
+          "2024": 4004000000,
+          "2025": 4103000000
+        }
+      },
+      {
+        "name": "Group Development",
+        "values": {
+          "2024": 10000000,
+          "2025": 9000000
+        }
+      },
+      {
+        "name": "Group Headquarters & Group Services",
+        "values": {
+          "2024": 2226000000,
+          "2025": 2163000000
+        }
+      },
+      {
+        "name": "Konzerneliminierungen",
+        "values": {
+          "2024": -3575000000,
+          "2025": -3553000000
+        }
+      }
+    ],
+    "geography": [
+      {
+        "name": "Deutschland",
+        "values": {
+          "2023": 25721000000,
+          "2024": 26226000000,
+          "2025": 26251000000
+        }
+      },
+      {
+        "name": "Übriges Europa",
+        "values": {
+          "2023": 13371000000,
+          "2024": 13971000000,
+          "2025": 14304000000
+        }
+      },
+      {
+        "name": "Nordamerika",
+        "values": {
+          "2023": 72386000000,
+          "2024": 75137000000,
+          "2025": 78089000000
+        }
+      },
+      {
+        "name": "Sonstige Länder",
+        "values": {
+          "2023": 492000000,
+          "2024": 436000000,
+          "2025": 437000000
+        }
+      }
+    ],
+    "revenueSources": [
+      {
+        "name": "Dienstleistungen",
+        "values": {
+          "2023": 92923000000,
+          "2024": 96537000000,
+          "2025": 99363000000
+        }
+      },
+      {
+        "name": "Andere Erlöse",
+        "values": {
+          "2023": 19047000000,
+          "2024": 19232000000,
+          "2025": 19718000000
+        }
+      }
+    ]
+  },
+  "ADS.DE": {
+    "ticker": "ADS.DE",
+    "isin": "DE000A1EWWW0",
+    "wkn": "A1EWWW",
+    "currency": "EUR",
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "sourceUrl": "https://report.adidas-group.com/2024/en/consolidated-financial-statements/consolidated-income-statement.html",
+        "revenue": 21427000000,
+        "operatingIncome": 268000000,
+        "netIncome": -75000000,
+        "grossProfit": 10184000000,
+        "costOfRevenue": 11244000000,
+        "operatingMarginPct": 1.250758
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "sourceUrl": "https://report.adidas-group.com/2025/en/consolidated-financial-statements/consolidated-income-statement.html",
+        "revenue": 23683000000,
+        "operatingIncome": 1337000000,
+        "netIncome": 832000000,
+        "grossProfit": 12026000000,
+        "costOfRevenue": 11658000000,
+        "incomeBeforeTax": 1121000000,
+        "taxProvision": 297000000,
+        "netIncomeAttributable": 764000000,
+        "dilutedEps": 4.24,
+        "operatingMarginPct": 5.6454,
+        "totalAssets": 20655000000,
+        "equity": 5867000000,
+        "totalLiabilities": 14787000000,
+        "currentAssets": 11904000000,
+        "currentLiabilities": 9593000000,
+        "operatingCashFlow": 2910000000,
+        "investingCashFlow": -356000000,
+        "financingCashFlow": -1559000000,
+        "capitalExpenditures": 540000000
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://report.adidas-group.com/2025/en/consolidated-financial-statements/consolidated-income-statement.html",
+        "revenue": 24811000000,
+        "operatingIncome": 2056000000,
+        "netIncome": 1385000000,
+        "grossProfit": 12804000000,
+        "costOfRevenue": 12006000000,
+        "incomeBeforeTax": 1820000000,
+        "taxProvision": 443000000,
+        "netIncomeAttributable": 1340000000,
+        "dilutedEps": 7.46,
+        "operatingMarginPct": 8.286647,
+        "totalAssets": 20262000000,
+        "equity": 6125000000,
+        "totalLiabilities": 14137000000,
+        "currentAssets": 11977000000,
+        "currentLiabilities": 9094000000,
+        "operatingCashFlow": 751000000,
+        "investingCashFlow": -404000000,
+        "financingCashFlow": -1103000000,
+        "capitalExpenditures": 477000000
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2025,
+        "periodEnd": "2025-03-31",
+        "sourceUrl": "https://res.cloudinary.com/confirmed-web/image/upload/v1793255002/adidas-group/investors/financial-publications/2026/Q3/EN/Fact_Sheet_EN_q3_2026_gund7n.pdf",
+        "period": "Q1 2025",
+        "revenue": 6153000000,
+        "operatingIncome": 610000000,
+        "grossProfit": 3205000000,
+        "incomeBeforeTax": 585000000,
+        "netIncomeContinuingOperations": 436000000,
+        "netIncomeAttributable": 428000000,
+        "operatingMarginPct": 9.913863
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-06-30",
+        "sourceUrl": "https://res.cloudinary.com/confirmed-web/image/upload/v1793255002/adidas-group/investors/financial-publications/2026/Q3/EN/Fact_Sheet_EN_q3_2026_gund7n.pdf",
+        "period": "Q2 2025",
+        "revenue": 5952000000,
+        "operatingIncome": 546000000,
+        "grossProfit": 3077000000,
+        "incomeBeforeTax": 488000000,
+        "netIncomeContinuingOperations": 375000000,
+        "netIncomeAttributable": 369000000,
+        "operatingMarginPct": 9.173387
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-09-30",
+        "sourceUrl": "https://company.adidas.com/en/media/press-releases/adidas-achieves-record-results-in-the-third-quarter-of-2026-and-increases-full-year-profit-outlook",
+        "period": "Q3 2025",
+        "revenue": 6630000000,
+        "operatingIncome": 736000000,
+        "grossProfit": 3435000000,
+        "incomeBeforeTax": 650000000,
+        "netIncomeContinuingOperations": 482000000,
+        "netIncomeAttributable": 461000000,
+        "operatingMarginPct": 11.101056
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://res.cloudinary.com/confirmed-web/image/upload/v1793255002/adidas-group/investors/financial-publications/2026/Q3/EN/Fact_Sheet_EN_q3_2026_gund7n.pdf",
+        "period": "Q4 2025",
+        "revenue": 6076000000,
+        "operatingIncome": 164000000,
+        "grossProfit": 3088000000,
+        "incomeBeforeTax": 96000000,
+        "netIncomeContinuingOperations": 85000000,
+        "netIncomeAttributable": 81000000,
+        "operatingMarginPct": 2.699144
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-03-31",
+        "sourceUrl": "https://res.cloudinary.com/confirmed-web/image/upload/v1793255002/adidas-group/investors/financial-publications/2026/Q3/EN/Fact_Sheet_EN_q3_2026_gund7n.pdf",
+        "period": "Q1 2026",
+        "revenue": 6592000000,
+        "operatingIncome": 705000000,
+        "grossProfit": 3369000000,
+        "incomeBeforeTax": 646000000,
+        "netIncomeContinuingOperations": 484000000,
+        "netIncomeAttributable": 482000000,
+        "operatingMarginPct": 10.694782
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-06-30",
+        "sourceUrl": "https://res.cloudinary.com/confirmed-web/image/upload/v1793255002/adidas-group/investors/financial-publications/2026/Q3/EN/Fact_Sheet_EN_q3_2026_gund7n.pdf",
+        "period": "Q2 2026",
+        "revenue": 6743000000,
+        "operatingIncome": 574000000,
+        "grossProfit": 3540000000,
+        "incomeBeforeTax": 530000000,
+        "netIncomeContinuingOperations": 398000000,
+        "netIncomeAttributable": 355000000,
+        "operatingMarginPct": 8.512532
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-09-30",
+        "sourceUrl": "https://company.adidas.com/en/media/press-releases/adidas-achieves-record-results-in-the-third-quarter-of-2026-and-increases-full-year-profit-outlook",
+        "period": "Q3 2026",
+        "revenue": 7252000000,
+        "operatingIncome": 1008000000,
+        "grossProfit": 3941000000,
+        "incomeBeforeTax": 948000000,
+        "netIncomeContinuingOperations": 711000000,
+        "netIncomeAttributable": 706000000,
+        "operatingMarginPct": 13.899614
+      }
+    ],
+    "profile": {
+      "name": "adidas",
+      "legalName": "adidas AG",
+      "description": "adidas entwickelt und vermarktet Sportschuhe, Bekleidung und Zubehör. Der Absatz erfolgt über Handelspartner, eigene Läden und Onlineshops.",
+      "headquarters": "Herzogenaurach",
+      "exchange": "Xetra",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://company.adidas.com"
+    },
+    "sources": [
+      {
+        "label": "adidas Geschäftsbericht 2025",
+        "url": "https://report.adidas-group.com/2025/en/consolidated-financial-statements/consolidated-income-statement.html"
+      },
+      {
+        "label": "adidas Geschäftsbericht 2024",
+        "url": "https://report.adidas-group.com/2024/en/consolidated-financial-statements/consolidated-income-statement.html"
+      },
+      {
+        "label": "adidas Q3 2026",
+        "url": "https://company.adidas.com/en/media/press-releases/adidas-achieves-record-results-in-the-third-quarter-of-2026-and-increases-full-year-profit-outlook"
+      },
+      {
+        "label": "adidas Segmentberichterstattung und Umsatzmix",
+        "url": "https://report.adidas-group.com/2025/en/consolidated-financial-statements/notes/additional-information/segmental-information.html"
+      },
+      {
+        "label": "adidas Konzernbilanz",
+        "url": "https://report.adidas-group.com/2025/en/consolidated-financial-statements/consolidated-statement-of-financial-position.html"
+      },
+      {
+        "label": "adidas Kapitalflussrechnung",
+        "url": "https://report.adidas-group.com/2025/en/consolidated-financial-statements/consolidated-statement-of-cash-flows.html"
+      },
+      {
+        "label": "adidas Factsheet Q3 2026 – Quartalsvergleich",
+        "url": "https://res.cloudinary.com/confirmed-web/image/upload/v1793255002/adidas-group/investors/financial-publications/2026/Q3/EN/Fact_Sheet_EN_q3_2026_gund7n.pdf"
+      }
+    ],
+    "methods": {
+      "income": "Konzernzahlen in EUR nach IFRS. Das Nettoergebnis bezieht sich auf den Konzern einschließlich Minderheiten, sofern der Bericht dieses Ergebnis ausweist.",
+      "geography": "Externe Umsätze nach geografischen Absatzmärkten. Die Märkte entsprechen nicht in jedem Fall den Managementsegmenten.",
+      "segments": "Umsätze der Managementsegmente mit Dritten einschließlich zentraler Positionen.",
+      "revenueSources": "Produktumsätze entsprechend der im Geschäftsbericht 2025 ausgewiesenen Gliederung für 2025."
+    },
+    "geography": [
+      {
+        "name": "Europa",
+        "values": {
+          "2024": 7589000000,
+          "2025": 8175000000
+        }
+      },
+      {
+        "name": "Nordamerika",
+        "values": {
+          "2024": 5134000000,
+          "2025": 5092000000
+        }
+      },
+      {
+        "name": "Greater China",
+        "values": {
+          "2024": 3476000000,
+          "2025": 3636000000
+        }
+      },
+      {
+        "name": "Schwellenmärkte",
+        "values": {
+          "2024": 3311000000,
+          "2025": 3510000000
+        }
+      },
+      {
+        "name": "Lateinamerika",
+        "values": {
+          "2024": 2765000000,
+          "2025": 2928000000
+        }
+      },
+      {
+        "name": "Japan und Südkorea",
+        "values": {
+          "2024": 1408000000,
+          "2025": 1471000000
+        }
+      }
+    ],
+    "segments": [
+      {
+        "name": "Europa",
+        "values": {
+          "2024": 7551000000,
+          "2025": 8136000000
+        }
+      },
+      {
+        "name": "Nordamerika",
+        "values": {
+          "2024": 5128000000,
+          "2025": 5087000000
+        }
+      },
+      {
+        "name": "Greater China",
+        "values": {
+          "2024": 3459000000,
+          "2025": 3623000000
+        }
+      },
+      {
+        "name": "Schwellenmärkte",
+        "values": {
+          "2024": 3310000000,
+          "2025": 3510000000
+        }
+      },
+      {
+        "name": "Lateinamerika",
+        "values": {
+          "2024": 2772000000,
+          "2025": 2926000000
+        }
+      },
+      {
+        "name": "Japan und Südkorea",
+        "values": {
+          "2024": 1339000000,
+          "2025": 1406000000
+        }
+      },
+      {
+        "name": "Sonstige Geschäfte",
+        "values": {
+          "2024": 93000000,
+          "2025": 72000000
+        }
+      },
+      {
+        "name": "Zentrale und Konsolidierung",
+        "values": {
+          "2024": 32000000,
+          "2025": 51000000
+        }
+      }
+    ],
+    "revenueSources": [
+      {
+        "name": "Schuhe",
+        "values": {
+          "2025": 14232000000
+        }
+      },
+      {
+        "name": "Bekleidung",
+        "values": {
+          "2025": 8764000000
+        }
+      },
+      {
+        "name": "Zubehör",
+        "values": {
+          "2025": 1815000000
+        }
+      }
+    ]
+  },
+  "MTX.DE": {
+    "ticker": "MTX.DE",
+    "isin": "DE000A0D9PT0",
+    "wkn": "A0D9PT",
+    "currency": "EUR",
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "sourceUrl": "https://www.mtu.de/investors/company-profile-key-figures/key-figures/",
+        "revenue": 5363000000,
+        "operatingIncome": -161000000,
+        "netIncome": -97000000,
+        "grossProfit": 118000000,
+        "costOfRevenue": 5245000000,
+        "incomeBeforeTax": -205000000,
+        "taxProvision": -108000000,
+        "operatingCashFlow": 777000000,
+        "investingCashFlow": -420000000,
+        "financingCashFlow": -294000000,
+        "freeCashFlow": 352000000,
+        "totalAssets": 10204000000,
+        "equity": 2933000000,
+        "currentAssets": 5599000000,
+        "currentLiabilities": 5013000000,
+        "totalLiabilities": 7271000000,
+        "operatingMarginPct": -3.002051
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "sourceUrl": "https://www.mtu.de/investors/company-profile-key-figures/key-figures/",
+        "revenue": 7411000000,
+        "operatingIncome": 955000000,
+        "netIncome": 642000000,
+        "grossProfit": 1233000000,
+        "costOfRevenue": 6178000000,
+        "incomeBeforeTax": 895000000,
+        "taxProvision": 253000000,
+        "operatingCashFlow": 714000000,
+        "investingCashFlow": -603000000,
+        "financingCashFlow": 736000000,
+        "freeCashFlow": 183000000,
+        "totalAssets": 12484000000,
+        "equity": 3438000000,
+        "currentAssets": 7519000000,
+        "currentLiabilities": 6049000000,
+        "totalLiabilities": 9046000000,
+        "operatingMarginPct": 12.88625
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://www.mtu.de/investors/company-profile-key-figures/key-figures/",
+        "revenue": 8763000000,
+        "operatingIncome": 1379000000,
+        "netIncome": 1028000000,
+        "grossProfit": 1688000000,
+        "costOfRevenue": 7075000000,
+        "incomeBeforeTax": 1362000000,
+        "taxProvision": 335000000,
+        "operatingCashFlow": 848000000,
+        "investingCashFlow": -485000000,
+        "financingCashFlow": -838000000,
+        "freeCashFlow": 378000000,
+        "totalAssets": 12721000000,
+        "equity": 4375000000,
+        "currentAssets": 7582000000,
+        "currentLiabilities": 5255000000,
+        "totalLiabilities": 8345000000,
+        "operatingMarginPct": 15.73662
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2025,
+        "periodEnd": "2025-09-30",
+        "sourceUrl": "https://www.mtu.de/fileadmin/DE/5_Investoren/Financial_Report/2026_Results/2026_11_29_9M_2026_Results_en.pdf",
+        "period": "Q3 2025",
+        "revenue": 2132000000,
+        "operatingIncome": 329000000,
+        "operatingMarginPct": 15.43152,
+        "netIncome": 250000000
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://www.mtu.de/fileadmin/DE/5_Investoren/Financial_Report/2025_Results/2026_02_24_MTU_FY_2025_Results_en.pdf",
+        "period": "Q4 2025",
+        "revenue": 2434000000,
+        "operatingIncome": 346000000,
+        "netIncome": 265000000,
+        "operatingMarginPct": 14.215283
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-09-30",
+        "sourceUrl": "https://www.mtu.de/fileadmin/DE/5_Investoren/Financial_Report/2026_Results/2026_11_29_9M_2026_Results_en.pdf",
+        "period": "Q3 2026",
+        "revenue": 2423000000,
+        "operatingIncome": 339000000,
+        "operatingMarginPct": 13.99092,
+        "netIncome": 227000000
+      }
+    ],
+    "profile": {
+      "name": "MTU Aero Engines",
+      "legalName": "MTU Aero Engines AG",
+      "description": "MTU entwickelt und fertigt Module und Komponenten ziviler und militärischer Flugzeugtriebwerke. Hinzu kommt die Wartung und Überholung ziviler Triebwerke.",
+      "headquarters": "München",
+      "exchange": "Xetra",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://www.mtu.de"
+    },
+    "sources": [
+      {
+        "label": "MTU Konzernkennzahlen und IFRS-Abschlüsse",
+        "url": "https://www.mtu.de/investors/company-profile-key-figures/key-figures/"
+      },
+      {
+        "label": "MTU Quartalsmitteilung Q3 2026",
+        "url": "https://www.mtu.de/fileadmin/DE/5_Investoren/Financial_Report/2026_Results/2026_11_29_9M_2026_Results_en.pdf"
+      },
+      {
+        "label": "MTU Geschäftsbericht 2025, Note 1 und Segmentbericht",
+        "url": "https://www.mtu.de/fileadmin/DE/5_Investoren/Financial_Report/2025_Results/MTUAeroEnginesAG_AnnualReport_2025_en_locked.pdf"
+      },
+      {
+        "label": "MTU Geschäftsbericht 2024, Note 1",
+        "url": "https://www.mtu.de/fileadmin/DE/5_Investoren/Financial_Report/2024_Results/MTUAeroEnginesAG_AnnualReport_2024_en_locked.pdf"
+      },
+      {
+        "label": "MTU Finanzergebnisse und Quartalsvergleich, Geschäftsjahr 2025",
+        "url": "https://www.mtu.de/fileadmin/DE/5_Investoren/Financial_Report/2025_Results/2026_02_24_MTU_FY_2025_Results_en.pdf"
+      }
+    ],
+    "methods": {
+      "income": "Konzernzahlen in EUR nach IFRS. Das Nettoergebnis bezieht sich auf den Konzern einschließlich Minderheiten, sofern der Bericht dieses Ergebnis ausweist. Im Geschäftsjahr 2023 belastete der GTF-Flottenmanagementplan die berichteten Zahlen.",
+      "geography": "Externe Umsätze nach Sitz der Kunden, gemäß Konzernanhang.",
+      "segments": "Externe Umsätze aus der IFRS-Segmentberichterstattung. Die Summe der auf Millionen Euro gerundeten Beträge kann vom Konzernumsatz abweichen."
+    },
+    "segments": [
+      {
+        "name": "OEM-Geschäft",
+        "values": {
+          "2024": 2379000000,
+          "2025": 2837000000
+        }
+      },
+      {
+        "name": "Zivile Instandhaltung",
+        "values": {
+          "2024": 5032000000,
+          "2025": 5927000000
+        }
+      }
+    ],
+    "geography": [
+      {
+        "name": "Deutschland",
+        "values": {
+          "2023": 671000000,
+          "2024": 766000000,
+          "2025": 837000000
+        }
+      },
+      {
+        "name": "Übriges Europa",
+        "values": {
+          "2023": 404000000,
+          "2024": 461000000,
+          "2025": 453000000
+        }
+      },
+      {
+        "name": "Nordamerika",
+        "values": {
+          "2023": 3597000000,
+          "2024": 5188000000,
+          "2025": 6229000000
+        }
+      },
+      {
+        "name": "Asien",
+        "values": {
+          "2023": 376000000,
+          "2024": 658000000,
+          "2025": 857000000
+        }
+      },
+      {
+        "name": "Andere Regionen",
+        "values": {
+          "2023": 315000000,
+          "2024": 337000000,
+          "2025": 387000000
+        }
+      }
+    ]
+  },
+  "JUN3.DE": {
+    "ticker": "JUN3.DE",
+    "isin": "DE0006219934",
+    "wkn": "621993",
+    "currency": "EUR",
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "sourceUrl": "https://media-live2.prod.scw.jungheinrichcloud.com/resource/blob/2383280/ba4de8a88cd546feccb68a746c06817b/download-gb2025-data.pdf",
+        "revenue": 5546000000,
+        "operatingIncome": 430000000,
+        "netIncome": 299000000,
+        "incomeBeforeTax": 399000000,
+        "freeCashFlow": 15000000,
+        "totalAssets": 6910000000,
+        "totalLiabilities": 4688000000,
+        "equity": 2222000000,
+        "dilutedEps": 2.94,
+        "operatingMarginPct": 7.753336
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "sourceUrl": "https://media-live2.prod.scw.jungheinrichcloud.com/resource/blob/2383280/ba4de8a88cd546feccb68a746c06817b/download-gb2025-data.pdf",
+        "revenue": 5391900000,
+        "operatingIncome": 434300000,
+        "netIncome": 289000000,
+        "grossProfit": 1727800000,
+        "costOfRevenue": 3664100000,
+        "incomeBeforeTax": 403800000,
+        "taxProvision": 114800000,
+        "operatingCashFlow": 578000000,
+        "freeCashFlow": 431000000,
+        "totalAssets": 7128000000,
+        "totalLiabilities": 4692000000,
+        "equity": 2436000000,
+        "dilutedEps": 2.84,
+        "operatingMarginPct": 8.054675
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://media-live2.prod.scw.jungheinrichcloud.com/resource/blob/2383280/ba4de8a88cd546feccb68a746c06817b/download-gb2025-data.pdf",
+        "revenue": 5502100000,
+        "operatingIncome": 228400000,
+        "netIncome": 103600000,
+        "grossProfit": 1769600000,
+        "costOfRevenue": 3732400000,
+        "incomeBeforeTax": 196400000,
+        "taxProvision": 92800000,
+        "operatingCashFlow": 490300000,
+        "freeCashFlow": 314000000,
+        "totalAssets": 7429000000,
+        "totalLiabilities": 4974000000,
+        "equity": 2455000000,
+        "dilutedEps": 1.03,
+        "operatingMarginPct": 4.151142
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2025,
+        "periodEnd": "2025-03-31",
+        "sourceUrl": "https://media-live2.prod.scw.jungheinrichcloud.com/resource/blob/2436070/624ea43cb10afd4b55b0fd26bc2250a1/interim-statement-as-of-31-march-2026-data.pdf",
+        "period": "Q1 2025",
+        "revenue": 1305000000,
+        "operatingIncome": 104500000,
+        "netIncome": 68900000,
+        "incomeBeforeTax": 97100000,
+        "operatingMarginPct": 8.007663
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-06-30",
+        "sourceUrl": "https://media-live2.prod.scw.jungheinrichcloud.com/resource/blob/2536450/a613b1054ca40680a8fa3408f90965ec/interim-report-as-of-30-june-2026-data.pdf",
+        "period": "Q2 2025",
+        "revenue": 1351000000,
+        "operatingIncome": 106000000,
+        "netIncome": 70000000,
+        "incomeBeforeTax": 98700000,
+        "operatingMarginPct": 7.84604
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-09-30",
+        "sourceUrl": "https://media-live2.prod.scw.jungheinrichcloud.com/resource/blob/2631932/3a8243ae1ceddae0ffca12b1aac3aaa2/jungheinrich-interim-statement-as-of-30-september-2026-data.pdf",
+        "period": "Q3 2025",
+        "revenue": 1352000000,
+        "operatingIncome": -50200000,
+        "netIncome": -65000000,
+        "incomeBeforeTax": -56900000,
+        "operatingMarginPct": -3.713018
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://media-live2.prod.scw.jungheinrichcloud.com/resource/blob/2383280/ba4de8a88cd546feccb68a746c06817b/download-gb2025-data.pdf",
+        "period": "Q4 2025",
+        "revenue": 1494000000,
+        "operatingIncome": 68000000,
+        "netIncome": 30000000,
+        "operatingMarginPct": 4.551539
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-03-31",
+        "sourceUrl": "https://media-live2.prod.scw.jungheinrichcloud.com/resource/blob/2436070/624ea43cb10afd4b55b0fd26bc2250a1/interim-statement-as-of-31-march-2026-data.pdf",
+        "period": "Q1 2026",
+        "revenue": 1272000000,
+        "operatingIncome": 56500000,
+        "netIncome": 26200000,
+        "incomeBeforeTax": 46200000,
+        "operatingMarginPct": 4.441824
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-06-30",
+        "sourceUrl": "https://media-live2.prod.scw.jungheinrichcloud.com/resource/blob/2536450/a613b1054ca40680a8fa3408f90965ec/interim-report-as-of-30-june-2026-data.pdf",
+        "period": "Q2 2026",
+        "revenue": 1397000000,
+        "operatingIncome": 88400000,
+        "netIncome": 47000000,
+        "incomeBeforeTax": 85900000,
+        "operatingMarginPct": 6.327845
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-09-30",
+        "sourceUrl": "https://media-live2.prod.scw.jungheinrichcloud.com/resource/blob/2631932/3a8243ae1ceddae0ffca12b1aac3aaa2/jungheinrich-interim-statement-as-of-30-september-2026-data.pdf",
+        "period": "Q3 2026",
+        "revenue": 1399000000,
+        "operatingIncome": 96900000,
+        "netIncome": 61400000,
+        "incomeBeforeTax": 87500000,
+        "operatingMarginPct": 6.926376
+      }
+    ],
+    "profile": {
+      "name": "Jungheinrich",
+      "legalName": "Jungheinrich AG",
+      "description": "Jungheinrich verkauft, vermietet und wartet Flurförderzeuge, bietet Lagerautomatisierung und Software an und finanziert Geräte für Kunden.",
+      "headquarters": "Hamburg",
+      "exchange": "Xetra",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://www.jungheinrich.com"
+    },
+    "sources": [
+      {
+        "label": "Jungheinrich Geschäftsbericht 2025",
+        "url": "https://media-live2.prod.scw.jungheinrichcloud.com/resource/blob/2383280/ba4de8a88cd546feccb68a746c06817b/download-gb2025-data.pdf"
+      },
+      {
+        "label": "Jungheinrich Zwischenmitteilung 9M 2026",
+        "url": "https://www.jungheinrich.com/en/newsroom/press-releases/jungheinrich-after-nine-months-in-2026-2631784"
+      },
+      {
+        "label": "Jungheinrich Quartalszahlen Q3 2026",
+        "url": "https://media-live2.prod.scw.jungheinrichcloud.com/resource/blob/2631932/3a8243ae1ceddae0ffca12b1aac3aaa2/jungheinrich-interim-statement-as-of-30-september-2026-data.pdf"
+      }
+    ],
+    "methods": {
+      "income": "Konzernzahlen in EUR nach IFRS. Das Nettoergebnis bezieht sich auf den Konzern einschließlich Minderheiten, sofern der Bericht dieses Ergebnis ausweist.",
+      "segments": "Umsätze mit Dritten. Die Geschäftsbereiche wurden zur Quartalsberichterstattung 2026 neu gegliedert.",
+      "geography": "Umsatz nach Empfängerregion laut Konzernanhang."
+    },
+    "annualGuidance": {
+      "year": 2026,
+      "periodEnd": "2026-12-31",
+      "revenue": [
+        5300000000,
+        5900000000
+      ],
+      "operatingIncome": [
+        340000000,
+        400000000
+      ],
+      "sourceUrl": "https://www.jungheinrich.com/en/newsroom/press-releases/jungheinrich-after-nine-months-in-2026-2631784"
+    },
+    "interim": [
+      {
+        "year": 2025,
+        "periodEnd": "2025-09-30",
+        "sourceUrl": "https://www.jungheinrich.com/en/newsroom/press-releases/jungheinrich-after-nine-months-in-2026-2631784",
+        "period": "9M 2025",
+        "revenue": 4008000000,
+        "operatingIncome": 160300000,
+        "netIncome": 74000000,
+        "incomeBeforeTax": 138900000,
+        "operatingMarginPct": 3.999501
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-09-30",
+        "sourceUrl": "https://www.jungheinrich.com/en/newsroom/press-releases/jungheinrich-after-nine-months-in-2026-2631784",
+        "period": "9M 2026",
+        "revenue": 4068000000,
+        "operatingIncome": 241800000,
+        "netIncome": 134600000,
+        "incomeBeforeTax": 219700000,
+        "operatingMarginPct": 5.943953
+      }
+    ],
+    "segments": [
+      {
+        "name": "Intralogistik",
+        "values": {
+          "2024": 4180800000,
+          "2025": 4239400000
+        }
+      },
+      {
+        "name": "Finanzdienstleistungen",
+        "values": {
+          "2024": 1211100000,
+          "2025": 1262700000
+        }
+      }
+    ],
+    "geography": [
+      {
+        "name": "Deutschland",
+        "values": {
+          "2024": 1167600000,
+          "2025": 1119400000
+        }
+      },
+      {
+        "name": "Italien",
+        "values": {
+          "2024": 516900000,
+          "2025": 554100000
+        }
+      },
+      {
+        "name": "Frankreich",
+        "values": {
+          "2024": 431300000,
+          "2025": 445600000
+        }
+      },
+      {
+        "name": "Großbritannien",
+        "values": {
+          "2024": 315900000,
+          "2025": 331200000
+        }
+      },
+      {
+        "name": "Übrige EMEA",
+        "values": {
+          "2024": 2054300000,
+          "2025": 2027300000
+        }
+      },
+      {
+        "name": "Asien-Pazifik",
+        "values": {
+          "2024": 382700000,
+          "2025": 375300000
+        }
+      },
+      {
+        "name": "Amerika",
+        "values": {
+          "2024": 523200000,
+          "2025": 649200000
+        }
+      }
+    ]
+  }
+}

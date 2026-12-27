@@ -55,6 +55,17 @@ for (const [ticker,filing] of Object.entries(hpFilings)) {
   const report={...filing,...overlay,methods:{...filing.methods,...overlay.methods},sources:[...(overlay.sources ?? []),...filing.sources]};
   assets['/client/deep-research-filing/'+ticker+'.json']={type:'application/json; charset=utf-8',body:JSON.stringify(report)};
 }
+for (const group of ['finance','germany','industrials','us']) {
+  const reports=JSON.parse(await readFile(root+'/client/deep-research-floyd-'+group+'.json','utf8'));
+  for (const [ticker,report] of Object.entries(reports)) {
+    const path='/client/deep-research-filing/'+ticker+'.json';
+    if (!/^[A-Z0-9][A-Z0-9.-]{0,20}$/.test(ticker) || Object.hasOwn(assets,path) || report.ticker!==ticker ||
+        !report.profile?.name || !report.sources?.length || (!report.fund && !report.annual?.length)) {
+      throw new Error('Invalid Research report: '+ticker);
+    }
+    assets[path]={type:'application/json; charset=utf-8',body:JSON.stringify(report)};
+  }
+}
 for (const family of ['google-sans','cousine']) {
   const license = '/vendor/fonts/' + family + '.OFL.txt';
   assets[license] = {type:'text/plain; charset=utf-8',body:await readFile(root + license,'utf8')};

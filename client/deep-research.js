@@ -24,7 +24,7 @@
   const signed = (value, suffix = '%') => (value > 0 ? '+' : '') + percentage.format(value) + suffix;
   const percentOf = (value, base) => finite(value) && finite(base) && base > 0 ? 100 * value / base : null;
 
-  const modules = ['fiscal-year','business','segments','charting','revenue-flow','f-score','statements','geography'];
+  const modules = ['fiscal-year','fund','business','segments','charting','revenue-flow','f-score','statements','geography'];
   const income = [
     ['Umsatz','revenue'], ['Herstellungskosten','costOfRevenue'], ['Bruttogewinn','grossProfit'],
     ['Forschung und Entwicklung','researchAndDevelopment'], ['Technologie und Infrastruktur','technologyAndInfrastructure'],
@@ -144,21 +144,47 @@
     if (Math.abs(value) >= 1e6) return oneDecimal.format(value/1e6) + ' Mio.';
     return integer.format(value);
   }
-  function fiscal(years, currency) {
+  const reportFields = filing => Object.entries(window.TreehouseResearchChartData?.reportMetrics(filing) ?? {})
+    .map(([key,{label,unit}])=>[label,key,({percent:'%', 'per-share':'price', multiple:'multiple', shares:'number',count:'number'})[unit]]);
+
+  function fundOverview(filing) {
+    const fund = filing.fund;
+    const section = panel('fund','Fondskennzahlen',fund.asOf ? berlinDate.format(Date.parse(fund.asOf)) : '');
+    const stats = el('dl','deep-research-metrics deep-research-fiscal');
+    const entries = [
+      ['Fondsvermögen',amount(fund.netAssets,filing.currency,true)], ['NAV je Anteil',finite(fund.nav)?amount(fund.nav,filing.currency):null],
+      ['Laufende Kosten (TER)',finite(fund.ter)?twoDecimals.format(fund.ter)+' %':null],
+      ['Positionen',finite(fund.holdings) ? integer.format(fund.holdings) : null],
+      ['KGV des Fonds',finite(fund.priceEarnings)?twoDecimals.format(fund.priceEarnings)+'×':null],
+      ['KBV des Fonds',finite(fund.priceBook)?twoDecimals.format(fund.priceBook)+'×':null],
+      ['Gewinnverwendung',fund.incomeTreatment],['Nachbildung',fund.replication], ['Vergleichsindex',fund.benchmark]
+    ];
+    for (const [label,value] of entries) if (value) definition(stats,label,value);
+    section.append(stats);
+    if (fund.allocation?.length) section.append(table(['Branche','Anteil am Marktwert'],fund.allocation.map(({name,weight})=>[
+      name,finite(weight)?twoDecimals.format(weight)+' %':'—'
+    ]),'Branchenaufteilung des ETF'));
+    if (filing.sources?.[0]?.url) section.append(sourceLink('Fondsprofil öffnen',filing.sources[0].url));
+    return section;
+  }
+
+  function fiscal(years, currency, filing) {
     const last = years.at(-1), previous = years.at(-2);
     const section = panel('fiscal-year', 'Geschäftsjahr ' + last.year, currency);
     const metrics = el('dl', 'deep-research-metrics deep-research-fiscal');
-    const fields = [
+    const regularFields = [
       ['Umsatz','revenue'], ['EBIT','operatingIncome'], ['EBIT-Marge','operatingMarginPct','%'],
       ['Gewinn','netIncome'], ['Free Cashflow','freeCashFlowBeforeFinanceLeases'],
       ['ROIC (nach Steuern)','roicPct','%'], ['Gewinn je Aktie (verwässert)','dilutedEps','price']
     ];
+    const specific = reportFields(filing);
+    const fields = [...specific,...regularFields].slice(0,specific.length ? 16 : regularFields.length);
     for (const [caption,key,unit] of fields) {
       if (!finite(last[key])) continue;
       const change = finite(previous?.[key]) ? unit === '%' ? last[key]-previous[key]
         : previous[key] > 0 ? percentOf(last[key]-previous[key],previous[key]) : null : null;
       const value = unit === '%' ? oneDecimal.format(last[key]) + ' %'
-        : unit === 'price' ? twoDecimals.format(last[key]) : compactMetric(last[key]);
+        : unit === 'price' ? twoDecimals.format(last[key]) : unit === 'multiple' ? twoDecimals.format(last[key]) + '×' : compactMetric(last[key]);
       definition(metrics,caption,value,finite(change)
         ? (change > 0 ? '+' : '') + oneDecimal.format(change) + (unit === '%' ? ' PP' : ' %') + ' zum Vorjahr' : '');
     }
@@ -187,7 +213,7 @@
     const section = panel('business', 'Geschäftsmodell');
     if (facts?.description) section.append(el('p','deep-research-business-copy',facts.description));
     const rows = [
-      ['Branche',stock.cluster], ['Hauptsitz',facts?.headquarters],
+      ['Branche',stock.cluster], ['Hauptsitz',facts?.headquarters], ['Fondsanbieter',facts?.manager],
       ['CEO',facts?.ceo], ['Mitarbeiter',finite(facts?.employees) ? integer.format(facts.employees) : null],
       ['Gegründet',facts?.founded], ['Börsennotiert seit',facts?.ipo], ['Geschäftsjahr endet',facts?.fiscalYearEnd], ['Börse',facts?.exchange || stock.exchange], ['Berichtswährung',filing?.currency ?? stock.currency]
     ];
@@ -207,13 +233,44 @@
     const section = panel('revenue-flow',label(stock) + ': Wohin fließt der Umsatz?',filing.currency);
     const flow = window.TreehouseResearchSankey?.render({years:filing.annual,quarters:filing.quarters,
       currency:filing.currency,initialPeriod:filing.quarters?.at(-1)?.period,
+      interimLabel:window.TreehouseResearchChartData?.interimPeriods(filing) ? 'Zwischenbericht' : 'Quartal',
       subtractFinanceLeases:filing.freeCashFlowBasis!=='cashCapex'});
     if (flow) section.append(flow);
     return section;
   }
-  function piotroski(filing, year) {
+  function piotroskiPeriods(filing) {
+    const annual = filing.annual;
+    if (annual.some(row=>row.fScoreFactors?.length===9)) return annual.filter(row=>row.fScoreFactors?.length===9);
+    if (filing.breakdownBase==='rentalRevenue' || annual.some(row=>finite(row.bankTotalIncome) ||
+      finite(row.insuranceRevenue) || finite(row.reinsuranceRevenue) || finite(row.businessVolume) ||
+      finite(row.grossWrittenPremiumsAndOtherRevenue) || finite(row.operatingCapitalGeneration))) return [];
+    const ratio = (value,base)=>finite(value) && finite(base) && base>0 ? value/base : null;
+    const factors = (current,prior,earlier) => {
+      const newerReturn=ratio(current.netIncome,prior?.totalAssets);
+      const earlierReturn=ratio(prior?.netIncome,earlier?.totalAssets);
+      const leverage=(a,b)=>ratio(a?.longTermDebt,(a?.totalAssets+b?.totalAssets)/2);
+      const compare=(a,b,direction=1)=>finite(a) && finite(b) ? direction*(a-b)>0 : null;
+      return [
+        ['Positive Gesamtkapitalrendite',compare(newerReturn,0)],
+        ['Positiver operativer Cashflow',compare(current.operatingCashFlow,0)],
+        ['Höhere Gesamtkapitalrendite',compare(newerReturn,earlierReturn)],
+        ['Operativer Cashflow über Nettogewinn',compare(current.operatingCashFlow,current.netIncome)],
+        ['Geringere langfristige Verschuldung',compare(leverage(current,prior),leverage(prior,earlier),-1)],
+        ['Höherer Liquiditätsgrad',compare(ratio(current.currentAssets,current.currentLiabilities),ratio(prior?.currentAssets,prior?.currentLiabilities))],
+        ['Keine Ausgabe von Stammaktien',finite(current.commonSharesIssued)?current.commonSharesIssued===0:null],
+        ['Höhere Bruttomarge',compare(ratio(current.grossProfit,current.revenue),ratio(prior?.grossProfit,prior?.revenue))],
+        ['Höherer Kapitalumschlag',compare(ratio(current.revenue,prior?.totalAssets),ratio(prior?.revenue,earlier?.totalAssets))]
+      ].map(([label,passed])=>({label,passed}));
+    };
+    return annual.flatMap((row,index)=>{
+      const prior=annual[index-1], earlier=annual[index-2];
+      if (!prior || prior.year!==row.year-1 || !finite(row.revenue)) return [];
+      const score=factors(row,prior,earlier?.year===row.year-2?earlier:undefined);
+      return score.some(({passed})=>passed!==null) ? [{...row,fScoreFactors:score}] : [];
+    });
+  }
+  function piotroski(periods, year) {
     const section = panel('f-score','Piotroski F-Score');
-    const periods = filing.annual.filter(row=>row.fScoreFactors?.length===9);
     const details = el('div');
     function draw(index) {
       const {year,fScoreFactors} = periods[index];
@@ -253,26 +310,28 @@
     const annualRange = (nineMonths,range) => finite(nineMonths) && range?.length===2 && range.every(finite)
       ? range.map(end=>nineMonths+end) : undefined;
     if (guidance?.year===latest+1) {
-      estimates[0].ranges = {
-        revenue:guidance.revenue ?? annualRange(guidance.nineMonthRevenue,guidance.q4Revenue),
-        operatingIncome:guidance.operatingIncome ?? annualRange(guidance.nineMonthOperatingIncome,guidance.q4OperatingIncome),
-        capitalExpenditures:guidance.capitalExpenditures,
-        subscriptionRevenue:guidance.subscriptionRevenue,
-        totalCosts:guidance.totalCosts,
-        capexWithLeases:guidance.capexWithLeases
-      };
+      const directRanges = Object.entries(guidance).filter(([key,value])=>
+        !key.startsWith('q4') && Array.isArray(value) && value.length===2 && value.every(finite));
+      estimates[0].ranges = Object.fromEntries(directRanges);
+      estimates[0].ranges.revenue ??= annualRange(guidance.nineMonthRevenue,guidance.q4Revenue);
+      estimates[0].ranges.operatingIncome ??= annualRange(guidance.nineMonthOperatingIncome,guidance.q4OperatingIncome);
       if (finite(guidance.cashCapitalExpenditures)) estimates[0].approximate = {capitalExpenditures:guidance.cashCapitalExpenditures};
     }
     const cashFields = filing.freeCashFlowBasis==='cashCapex'
       ? cash.map(([label,key])=>[key==='freeCashFlow' ? 'Freier Cashflow (berechnet)' : label,key]) : cash;
     const incomeFields = guidance?.subscriptionRevenue ? [...income,['Abonnementumsatz','subscriptionRevenue']] : income;
-    const sets = [['GuV',incomeFields],['Bilanz',balance],['Cashflow',cashFields],['Kennzahlen',ratios]];
+    const sectorFields=reportFields(filing);
+    const balanceKeys=new Set(['customerLoans','customerDeposits','equityAttributable','contractualServiceMargin','riskWeightedAssets','financingDebt']);
+    const cashKeys=new Set(['ffo','affo','operatingCapitalGeneration','adjustedFreeCashFlow','assetPurchases']);
+    const specificIncome=sectorFields.filter(([,key,kind])=>!kind && !balanceKeys.has(key) && !cashKeys.has(key));
+    const sets = [['GuV',[...specificIncome,...incomeFields]],['Bilanz',[...balance,...sectorFields.filter(([,key])=>balanceKeys.has(key))]],['Cashflow',[...cashFields,...sectorFields.filter(([,key])=>key==='assetPurchases')]],
+      ['Kennzahlen',[...sectorFields,...ratios]]];
     let statement = 'GuV', quarterly = false, mode = 0;
     function draw(focusGroup) {
       const rows = quarterly ? quarters : annual, chronological = quarterly ? rows : [...annual,...estimates];
       const available = sets.filter(([,metrics])=>metrics.some(([,key])=>rows.some(row=>finite(row[key]))));
       const index = Math.max(0,available.findIndex(([title])=>title===statement));
-      const [title,metrics] = available[index];
+      const [title,metrics] = available[index] ?? [statement,[]];
       statement = title;
       const columns = ['Kennzahl',...chronological.map(row=>(row.period ?? String(row.year)) + (row.estimate ? 'E' : ''))];
       const fields=metrics.filter(([,key])=>rows.some(row=>finite(row[key])) || !quarterly && estimates.some(row=>row.ranges?.[key] || finite(row.approximate?.[key])));
@@ -293,14 +352,19 @@
           if (kind==='%') return signed(change,' PP');
           return previous[key]!==0 ? signed(100*change/Math.abs(previous[key])) : '—';
         }
-        return kind==='%' ? pct(row[key]) : kind==='price' ? twoDecimals.format(row[key]) : compactMetric(row[key]);
+        return kind==='%' ? pct(row[key]) : kind==='price' ? twoDecimals.format(row[key])
+          : kind==='multiple' ? twoDecimals.format(row[key]) + '×' : compactMetric(row[key]);
       }
       const controls = el('div','deep-research-statement-controls');
       const sectionControls = toggleGroup(available.map(([name])=>name),index,value=>{statement=available[value][0];draw('statement');},'Rechnung');
       controls.append(sectionControls);
-      const periodControls = toggleGroup(['Jahre','Quartale'],Number(quarterly),value=>{quarterly=Boolean(value);draw('period');},'Zeitraum');
+      const periodControls = toggleGroup(['Jahre',window.TreehouseResearchChartData?.interimPeriods(filing) ? 'Zwischenberichte' : 'Quartale'],Number(quarterly),value=>{quarterly=Boolean(value);draw('period');},'Zeitraum');
       if (quarters.length) controls.append(periodControls);
-      const modeControls = toggleGroup(['Betrag','% vom Umsatz','Veränderung'],mode,value=>{mode=value;draw('mode');},'Anzeigen als');
+      const modes = [['Betrag',0],['Veränderung',2]];
+      if (rows.some(row=>row.revenue>0)) modes.splice(1,0,['% vom Umsatz',1]);
+      if (!modes.some(([,value])=>mode===value)) mode=0;
+      const modeControls = toggleGroup(modes.map(([text])=>text),modes.findIndex(([,value])=>value===mode),
+        value=>{mode=modes[value][1];draw('mode');},'Anzeigen als');
       controls.append(modeControls);
       const csv = button('CSV',()=>{
         const csvValue = value => '"' + String(value ?? '').replaceAll('"','""') + '"';
@@ -355,6 +419,23 @@
     let context, activeTicker, provider, providerState='', request, matches=[];
     const filings = new Map();
     const readings = new Map();
+    const ratingStorageKey = id => 'treehouse-floyd-fair-value:' + id;
+    function tabRating(id,refreshedAt) {
+      if (!refreshedAt) return null;
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(ratingStorageKey(id)) ?? 'null');
+        return saved?.refreshedAt===refreshedAt && Number.isInteger(saved.stars) && saved.stars>=1 && saved.stars<=5
+          ? {stars:saved.stars,date:saved.date ?? null} : null;
+      } catch (_) {return null;}
+    }
+    function retainTabRating(id,data) {
+      if (!Number.isInteger(data.rating?.stars) || !data.refreshedAt) return;
+      try {
+        sessionStorage.setItem(ratingStorageKey(id),JSON.stringify({
+          refreshedAt:data.refreshedAt,stars:data.rating.stars,date:data.rating.date
+        }));
+      } catch (_) { /* The in-memory reading remains available. */ }
+    }
 
     function stockUrl(ticker) {
       const url = new URL(location.href);
@@ -461,8 +542,10 @@
           const data = await response.json();
           if (request!==controller) return;
           const existing = readings.get(id);
-          provider = existing?.rating && !data.rating && existing.refreshedAt === data.refreshedAt
-            ? {...data,rating:existing.rating} : data;
+          if (data.rating && !data.autoEnabled) retainTabRating(id,data);
+          const retained = existing?.refreshedAt===data.refreshedAt ? existing?.rating : null;
+          const displayedRating = data.rating ?? retained ?? tabRating(id,data.refreshedAt);
+          provider = {...data,rating:displayedRating};
           readings.set(id,provider);
           providerState=data.status || 'unavailable';
         }
@@ -505,6 +588,9 @@
       if (provider?.dailyAvailable===false) metadata.append(el('span','','Tagesabruf genutzt'));
       if (metadata.childElementCount) box.append(metadata);
       if (!finite(stars) && messages[providerState]) box.append(el('span','deep-research-muted',messages[providerState]));
+      else if (!finite(stars) && metadata.childElementCount && provider?.refreshedAt && providerState==='empty') {
+        box.append(el('span','deep-research-muted','Bewertung nach erneutem Abruf verfügbar'));
+      }
       if (finite(stars)) box.append(sourceLink('Data by Eulerpool','https://eulerpool.com/'));
       return box;
     }
@@ -582,24 +668,25 @@
         if (valuation.childElementCount) company.append(valuation);
       }
       available.set('business',company);
+      if (currentFiling?.fund) available.set('fund',fundOverview(currentFiling));
       if (years.length && currency) {
         const year = years.at(-1);
-        available.set('fiscal-year',fiscal(years,currency));
-        if (currentFiling.segments?.length) available.set('segments',breakdown('segments',
-          'Womit ' + label(stock) + ' Geld verdient',currentFiling.segments,years,currency,[
+        available.set('fiscal-year',fiscal(years,currency,currentFiling));
+        const splitYears = currentFiling.breakdownBase ? years.map(row=>({...row,revenue:row[currentFiling.breakdownBase]})) : years;
+        if (currentFiling.segments?.length || currentFiling.revenueSources?.length) available.set('segments',breakdown('segments',
+          currentFiling.breakdownLabel ?? 'Womit ' + label(stock) + ' Geld verdient',currentFiling.segments ?? currentFiling.revenueSources,splitYears,currency,[
             {label:currentFiling.revenueSourceLabel ?? 'Produkte',rows:currentFiling.revenueSources,detail:currentFiling.methods?.revenueSources},
             {label:'Segmente',rows:currentFiling.segments,detail:currentFiling.methods?.segments}
           ].filter(item=>item.rows?.length)));
         if (finite(year.revenue) && finite(year.operatingIncome)) available.set('revenue-flow',earningsFlow(stock,currentFiling));
-        if (years.some(row=>row.fScoreFactors?.length===9)) available.set('f-score',piotroski(currentFiling,year.year));
+        const scorePeriods=piotroskiPeriods(currentFiling);
+        if (scorePeriods.length) available.set('f-score',piotroski(scorePeriods,year.year));
         available.set('statements',statements(years,currency,currentFiling));
         if (currentFiling.geography?.length) {
-          available.set('geography',breakdown('geography','Regionen und Kunden',currentFiling.geography,years,currency,undefined,currentFiling.methods?.geography));
+          available.set('geography',breakdown('geography','Regionen und Kunden',currentFiling.geography,splitYears,currency,undefined,currentFiling.methods?.geography));
         }
       } else if (loadingFiling) {
         available.set('fiscal-year',el('p','deep-research-muted','Geschäftsberichte werden geladen …'));
-      } else if (filings.get(stock.ticker)===null) {
-        available.set('fiscal-year',el('p','deep-research-muted','Geschäftsberichte konnten nicht geladen werden.'));
       }
       const chartSection = panel('charting','Charting');
       if (loadingFiling) chartSection.append(el('p','deep-research-muted','Kennzahlen werden geladen …'));
@@ -646,6 +733,9 @@
       provider=null;
       providerState='';
       readings.clear();
+      if (context?.project==='floyd') for (const ticker of licensedPilot) {
+        try { sessionStorage.removeItem(ratingStorageKey(identifiers[ticker])); } catch (_) {}
+      }
       context=undefined;
       input.value='';
       search.hidden=true;

@@ -274,7 +274,7 @@
     return details;
   }
 
-  function render({ years = [], quarters = [], currency, initialPeriod, subtractFinanceLeases = true }) {
+  function render({ years = [], quarters = [], currency, initialPeriod, interimLabel = 'Quartal', subtractFinanceLeases = true }) {
     const root = el('div', 'research-flow');
     const toolBar = el('div', 'research-flow-controls');
     const figure = el('div', 'research-flow-content');
@@ -282,12 +282,12 @@
     const models = { Gewinn: profit, Cashflow: row => cashFlow(row,subtractFinanceLeases) };
     const periodRows = {
       Jahr: [...years].sort((a, b) => a.year - b.year),
-      Quartal: [...quarters].sort((a, b) => String(a.periodEnd ?? '').localeCompare(String(b.periodEnd ?? '')))
+      [interimLabel]: [...quarters].sort((a, b) => String(a.periodEnd ?? '').localeCompare(String(b.periodEnd ?? '')))
     };
     const selected = {
       metric: 'Gewinn', form: 'Sankey',
-      frequency: periodRows.Quartal.some(row => name(row) === initialPeriod) ? 'Quartal' : 'Jahr',
-      Jahr: initialPeriod, Quartal: initialPeriod
+      frequency: periodRows[interimLabel].some(row => name(row) === initialPeriod) ? interimLabel : 'Jahr',
+      Jahr: initialPeriod, [interimLabel]: initialPeriod
     };
     const frequencyOptions = Object.keys(periodRows).filter(key => periodRows[key].length);
     const periodLabel = el('label', 'research-flow-field');

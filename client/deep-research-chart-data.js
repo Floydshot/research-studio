@@ -1,12 +1,42 @@
 'use strict';
 
 (() => {
-  const filings = Object.freeze({
-    META:'/client/deep-research-meta.json',
-    AMZN:'/client/deep-research-amazon.json',
-    ...Object.fromEntries(['AAPL','AMD','ANET','CRWD','GOOGL','MSFT','NET','NOW','NVDA','PANW']
-      .map(ticker=>[ticker,'/client/deep-research-filing/'+ticker+'.json']))
+  const filings = Object.freeze({META:'/client/deep-research-meta.json',AMZN:'/client/deep-research-amazon.json'});
+  const industryMetrics = Object.freeze({
+    bankTotalIncome: {label:'Erträge',unit:'money'},
+    netInterestIncome: {label:'Zinsüberschuss',unit:'money'},
+    netFeeIncome: {label:'Provisionsüberschuss',unit:'money'},
+    insuranceRevenue: {label:'Versicherungsumsatz (IFRS 17)',unit:'money'},
+    reinsuranceRevenue: {label:'Rückversicherungsumsatz (IFRS 17)',unit:'money'},
+    grossWrittenPremiumsAndOtherRevenue: {label:'Gebuchte Bruttoprämien und sonstige Umsätze',unit:'money'},
+    operatingCapitalGeneration: {label:'Operative Kapitalgenerierung',unit:'money'},
+    insuranceServiceResult: {label:'Versicherungstechnisches Ergebnis',unit:'money'},
+    operatingResult: {label:'Operatives Ergebnis',unit:'money'},
+    combinedRatio: {label:'Schaden-Kosten-Quote',unit:'percent'},
+    cet1Ratio: {label:'Harte Kernkapitalquote (CET1)',unit:'percent'},
+    solvencyRatio: {label:'Solvenzquote',unit:'percent'},
+    returnOnEquity: {label:'Eigenkapitalrendite',unit:'percent'},
+    costIncomeRatio: {label:'Aufwands-Ertrags-Quote',unit:'percent'},
+    netIncomeAttributable: {label:'Gewinn der Anteilseigner',unit:'money'},
+    rentalRevenue: {label:'Mieterträge inkl. Erstattungen',unit:'money'},
+    ffo: {label:'Funds from Operations (FFO)',unit:'money'},
+    affo: {label:'Adjusted Funds from Operations (AFFO)',unit:'money'},
+    affoPerShare: {label:'AFFO je Aktie',unit:'per-share'},
+    occupancy: {label:'Vermietungsquote',unit:'percent'}
   });
+
+  function reportMetrics(filing) {
+    if (!filing) return {};
+    const rows = [...(filing.annual ?? []),...(filing.quarters ?? [])];
+    return Object.fromEntries(Object.entries({...industryMetrics,...filing.industryMetrics}).filter(([key,metric])=>
+      typeof metric?.label==='string' && ['money','percent','per-share','shares','multiple','count'].includes(metric.unit) &&
+      rows.some(row=>Number.isFinite(row[key]))));
+  }
+
+  function interimPeriods(filing) {
+    return (filing?.quarters ?? []).some(row=>row.periodType && row.periodType!=='quarter' || /^H[12]\b|9M|6M|YTD/i.test(row.period ?? ''));
+  }
+
   const filingRequests = new Map();
   const quarterEnd = new Intl.DateTimeFormat('de-DE',{timeZone:'UTC',dateStyle:'medium'});
   let earningsRequest;
@@ -17,21 +47,28 @@
   const positive = amount => Number.isFinite(amount) && amount > 0;
 
   function hasFinancials(stock) {
-    return Object.hasOwn(filings,stock?.ticker);
+    return /^[A-Z0-9][A-Z0-9.-]{0,20}$/.test(stock?.ticker ?? '');
   }
 
   function financials(stock) {
     if (!hasFinancials(stock)) return Promise.resolve(null);
     const {ticker} = stock;
     if (!filingRequests.has(ticker)) {
-      const request = fetch(filings[ticker],{signal:AbortSignal.timeout(8000)})
+      const path = Object.hasOwn(filings,ticker) ? filings[ticker] : '/client/deep-research-filing/'+encodeURIComponent(ticker)+'.json';
+      const request = fetch(path,{signal:AbortSignal.timeout(8000)})
         .then(response => {
+          if (response.status===404) return null;
           if (!response.ok) throw new Error('Financial reports are unavailable');
           return response.json();
         })
         .then(report => {
-          if (report?.ticker !== ticker || !/^[A-Z]{3}$/.test(report.currency) || !report.annual?.length ||
+          if (!report) return null;
+          if (report.ticker !== ticker || !/^[A-Z]{3}$/.test(report.currency) || (!report.fund && !report.annual?.length) ||
               stock.isin && report.isin && stock.isin !== report.isin) throw new Error('Financial reports do not match this security');
+          const interim = report.interim ?? [];
+          if (!report.quarters?.length && interim.length) {
+            return {...report,quarters:interim.map(row=>({...row,periodType:row.periodType ?? 'interim'}))};
+          }
           return report;
         })
         .catch(() => {
@@ -172,5 +209,5 @@
     };
   }
 
-  window.TreehouseResearchChartData = Object.freeze({hasFinancials,financials,chartFinancials,load,view});
+  window.TreehouseResearchChartData = Object.freeze({hasFinancials,financials,chartFinancials,load,view,reportMetrics,interimPeriods});
 })();
