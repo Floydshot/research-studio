@@ -7,10 +7,9 @@
     MSFT: 'US5949181045', NET: 'US18915M1071', NOW: 'US81762P1021', NVDA: 'US67066G1040',
     PANW: 'US6974351057', TSM: 'US8740391003'
   };
-  const names = { META: 'Meta Platforms' };
-  const wkns = { META: 'A1JWVX' };
+  const names = { AMZN: 'Amazon.com', META: 'Meta Platforms' };
+  const wkns = { AMZN: '906866', META: 'A1JWVX' };
   const licensedPilot = new Set(['AAPL','AMD','AMZN','ANET','CRWD','GOOGL','META','MSFT','NET','NOW','NVDA','PANW']);
-  const defaultCompany = 'META';
   const integer = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
   const percentage = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
   const oneDecimal = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -25,12 +24,14 @@
   const signed = (value, suffix = '%') => (value > 0 ? '+' : '') + percentage.format(value) + suffix;
   const percentOf = (value, base) => finite(value) && finite(base) && base > 0 ? 100 * value / base : null;
 
-  const modules = ['fiscal-year','business','segments','revenue-flow','f-score','statements','geography'];
+  const modules = ['fiscal-year','business','segments','charting','revenue-flow','f-score','statements','geography'];
   const income = [
     ['Umsatz','revenue'], ['Herstellungskosten','costOfRevenue'], ['Bruttogewinn','grossProfit'],
-    ['Forschung und Entwicklung','researchAndDevelopment'], ['Vertrieb und Marketing','marketingAndSales'],
-    ['Allgemeine Verwaltung','generalAndAdministrative'], ['Gesamtkosten','totalCosts'], ['Operatives Ergebnis','operatingIncome'],
-    ['Ergebnis vor Steuern','incomeBeforeTax'], ['Ertragsteuern','taxProvision'], ['Gewinn','netIncome'], ['Verwässertes EPS','dilutedEps','price']
+    ['Forschung und Entwicklung','researchAndDevelopment'], ['Technologie und Infrastruktur','technologyAndInfrastructure'],
+    ['Fulfillment','fulfillment'], ['Vertrieb und Marketing','marketingAndSales'],
+    ['Allgemeine Verwaltung','generalAndAdministrative'], ['Sonstige Betriebskosten','otherOperatingExpense'], ['Gesamtkosten','totalCosts'], ['Operatives Ergebnis','operatingIncome'],
+    ['Ergebnis vor Steuern','incomeBeforeTax'], ['Ertragsteuern','taxProvision'],
+    ['Beteiligungsergebnis','equityMethodInvestment'], ['Gewinn','netIncome'], ['Verwässertes EPS','dilutedEps','price']
   ];
   const balance = [
     ['Liquide Mittel','cashAndEquivalents'], ['Marktgängige Wertpapiere','marketableSecurities'],
@@ -41,7 +42,8 @@
     ['Operativer Cashflow','operatingCashFlow'], ['Investitionscashflow','investingCashFlow'],
     ['Finanzierungscashflow','financingCashFlow'], ['Investitionen in Sachanlagen','capitalExpenditures'],
     ['Investitionen inkl. Leasingtilgung','capexWithLeases'],
-    ['Tilgung von Finanzierungsleasing','financeLeasePrincipal'], ['Free Cashflow laut Meta','freeCashFlow'],
+    ['Tilgung von Finanzierungsleasing','financeLeasePrincipal'], ['Erlöse aus Sachanlagen','propertyAndEquipmentProceeds'],
+    ['Free Cashflow laut Unternehmen','freeCashFlow'],
     ['Aktienrückkäufe','repurchases'], ['Gezahlte Dividenden','dividendsPaid']
   ];
   const ratios = [
@@ -200,7 +202,7 @@
   function earningsFlow(stock,filing) {
     const section = panel('revenue-flow',label(stock) + ': Wohin fließt der Umsatz?',filing.currency);
     const flow = window.TreehouseResearchSankey?.render({years:filing.annual,quarters:filing.quarters,
-      currency:filing.currency,initialPeriod:'Q3 2026'});
+      currency:filing.currency,initialPeriod:filing.quarters?.at(-1)?.period});
     if (flow) section.append(flow);
     return section;
   }
@@ -240,11 +242,17 @@
     const annual = years.map(withRatios), latest = annual.at(-1).year;
     const guidance = filing.annualGuidance;
     const estimates = [1,2,3].map(offset=>({year:latest+offset,estimate:true}));
-    if (guidance?.year===latest+1) estimates[0].ranges = {
-      revenue:guidance.q4Revenue.map(end=>guidance.nineMonthRevenue+end),
-      totalCosts:guidance.totalCosts,
-      capexWithLeases:guidance.capexWithLeases
-    };
+    const annualRange = (nineMonths,range) => finite(nineMonths) && range?.length===2 && range.every(finite)
+      ? range.map(end=>nineMonths+end) : undefined;
+    if (guidance?.year===latest+1) {
+      estimates[0].ranges = {
+        revenue:annualRange(guidance.nineMonthRevenue,guidance.q4Revenue),
+        operatingIncome:annualRange(guidance.nineMonthOperatingIncome,guidance.q4OperatingIncome),
+        totalCosts:guidance.totalCosts,
+        capexWithLeases:guidance.capexWithLeases
+      };
+      if (finite(guidance.cashCapitalExpenditures)) estimates[0].approximate = {capitalExpenditures:guidance.cashCapitalExpenditures};
+    }
     const sets = [['GuV',income],['Bilanz',balance],['Cashflow',cash],['Kennzahlen',ratios]];
     let statement = 'GuV', quarterly = false, mode = 0;
     function draw(focusGroup) {
@@ -258,7 +266,9 @@
       function display(row,key,kind) {
         if (row.estimate) {
           const range = row.ranges?.[key];
-          return mode===0 && range ? range.map(compactMetric).join(' – ') : '—';
+          const approx = row.approximate?.[key];
+          if (mode!==0) return '—';
+          return range ? range.map(compactMetric).join(' – ') : finite(approx) ? 'ca. '+compactMetric(approx) : '—';
         }
         if (!finite(row[key])) return '—';
         if (mode===1) return kind ? '—' : pct(percentOf(row[key],row.revenue));
@@ -281,7 +291,7 @@
       controls.append(modeControls);
       const csv = button('CSV',()=>{
         const csvValue = value => '"' + String(value ?? '').replaceAll('"','""') + '"';
-        const rawRows = fields.map(([label,key])=>[label,...chronological.map(row=>row.estimate ? row.ranges?.[key]?.join(' – ') : row[key])]);
+        const rawRows = fields.map(([label,key])=>[label,...chronological.map(row=>row.estimate ? row.ranges?.[key]?.join(' – ') ?? row.approximate?.[key] : row[key])]);
         const data = [columns,...rawRows].map(row=>row.map(csvValue).join(',')).join('\n');
         const href = URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));
         const anchor = el('a');
@@ -295,8 +305,8 @@
         label,...chronological.map(row=>display(row,key,kind))
       ]),title));
       if (!quarterly) {
-        const estimateNote = el('p','deep-research-muted','E = Ausblick. Für 2027 und 2028 liegen keine bestätigten Schätzungen vor.');
-        if (guidance?.sourceUrl) estimateNote.append(' ',sourceLink('Meta-Unternehmensausblick 2026',guidance.sourceUrl));
+        const estimateNote = el('p','deep-research-muted','E = Ausblick. Ein Strich kennzeichnet einen fehlenden Ausblick für die jeweilige Kennzahl.');
+        if (guidance?.sourceUrl) estimateNote.append(' ',sourceLink('Unternehmensausblick ' + guidance.year,guidance.sourceUrl));
         content.append(estimateNote);
       }
       if (mode===2) content.append(el('p','deep-research-muted','Veränderung gegenüber dem entsprechenden Vorjahreszeitraum.'));
@@ -328,11 +338,13 @@
     const status = el('span','sr-only');
     status.setAttribute('aria-live','polite');
     search.append(status);
-    let context, activeTicker, filing, filingFailed=false, filingRequest, provider, providerState='', request, matches=[];
+    let context, activeTicker, provider, providerState='', request, matches=[];
+    const filings = new Map();
     const readings = new Map();
 
     function stockUrl(ticker) {
       const url = new URL(location.href);
+      if (ticker!==url.searchParams.get('stock')) url.hash='';
       if (ticker) url.searchParams.set('stock',ticker);
       else url.searchParams.delete('stock');
       return url;
@@ -353,6 +365,7 @@
     }
     function select(ticker, navigate = true) {
       if (activeTicker!==ticker) {
+        if (filings.get(activeTicker)===null) filings.delete(activeTicker);
         request?.abort();
         request=undefined;
         provider=null;
@@ -377,11 +390,7 @@
       heading.tabIndex = -1;
       return heading;
     }
-    function directory() {
-      const header = el('header','deep-research-directory-head');
-      header.append(title(context.pilot.length ? context.pilotName : 'Stock directory'));
-      if (context.pilot.length) header.append(el('span','deep-research-muted',context.pilot.length + ' stocks'));
-      const stocks = context.pilot.length ? [...context.pilot] : context.catalog.filter(stock=>stock.ticker===defaultCompany);
+    function directoryGrid(stocks) {
       const grid = el('div','deep-research-directory');
       for (const stock of stocks) {
         const tile = el('a','deep-research-stock-link');
@@ -394,8 +403,23 @@
         tile.append(context.companyLogo(stock.ticker,'stock-symbol'),el('strong','',label(stock)),el('span','deep-research-muted',stock.ticker));
         grid.append(tile);
       }
+      return grid;
+    }
+    function directory() {
+      const header = el('header','deep-research-directory-head');
+      header.append(title(context.pilot.length ? context.pilotName : 'Aktienverzeichnis'));
+      const primary = context.pilot.length ? context.pilot : context.holdings;
+      header.append(el('span','deep-research-muted',primary.length + ' Titel'));
       headline.append(header);
-      content.append(grid);
+      if (primary.length) content.append(directoryGrid(primary));
+      else content.append(el('p','deep-research-muted','Über Search Stonk findest du Titel im Treehouse-Katalog.'));
+      if (!context.pilot.length) return;
+      const pilotTickers = new Set(context.pilot.map(stock=>stock.ticker));
+      const otherHoldings = context.holdings.filter(stock=>!pilotTickers.has(stock.ticker));
+      if (!otherHoldings.length) return;
+      const remaining = panel('other-holdings','Weitere Depotpositionen',otherHoldings.length + ' Titel');
+      remaining.append(directoryGrid(otherHoldings));
+      content.append(remaining);
     }
     function updateRating(stock) {
       const previous = headline.querySelector('.deep-research-rating');
@@ -515,14 +539,19 @@
         return;
       }
       headline.append(companyHeader(stock));
-      const currentFiling = stock.ticker===defaultCompany ? filing : null;
-      if (stock.ticker===defaultCompany && !currentFiling && !filingFailed) {
-        content.append(el('p','deep-research-muted','Loading Meta’s annual filing…'));
-        filingRequest ??= fetch('client/deep-research-meta.json').then(response=>{
-          if (!response.ok) throw new Error('Filing unavailable');
-          return response.json();
-        }).then(data=>{filing=data;render();}).catch(()=>{filingFailed=true;render();});
+      const chartData = window.TreehouseResearchChartData;
+      if (chartData?.hasFinancials(stock) && !filings.has(stock.ticker)) {
+        filings.set(stock.ticker,undefined);
+        chartData.financials(stock).then(data=>{
+          filings.set(stock.ticker,data ?? null);
+          if (activeTicker===stock.ticker) render();
+        }).catch(()=>{
+          filings.set(stock.ticker,null);
+          if (activeTicker===stock.ticker) render();
+        });
       }
+      const currentFiling = filings.get(stock.ticker);
+      const loadingFiling = filings.has(stock.ticker) && currentFiling===undefined;
       const years = currentFiling?.annual ?? [];
       const currency = currentFiling?.currency;
       const available = new Map();
@@ -544,14 +573,22 @@
             {label:'Segmente',rows:currentFiling.segments}
           ]));
         if (finite(year.revenue) && finite(year.operatingIncome)) available.set('revenue-flow',earningsFlow(stock,currentFiling));
-        if (currentFiling) available.set('f-score',piotroski(currentFiling,year.year));
+        if (years.some(row=>row.fScoreFactors?.length===9)) available.set('f-score',piotroski(currentFiling,year.year));
         available.set('statements',statements(years,currency,currentFiling));
         if (currentFiling.geography?.length) {
           available.set('geography',breakdown('geography','Regionen und Kunden',currentFiling.geography,years,currency,undefined,currentFiling.methods?.geography));
         }
-      } else if (stock.ticker!==defaultCompany || filingFailed) {
-        content.append(el('p','deep-research-muted','Annual financials are unavailable for this stock.'));
+      } else if (loadingFiling) {
+        available.set('fiscal-year',el('p','deep-research-muted','Geschäftsberichte werden geladen …'));
       }
+      const chartSection = panel('charting','Charting');
+      if (loadingFiling) chartSection.append(el('p','deep-research-muted','Kennzahlen werden geladen …'));
+      else {
+        const chart = window.TreehouseResearchCharting?.render({stock,holdings:context.holdings,
+          project:context.project,financials:currentFiling,fxRate:context.fxRate});
+        if (chart) chartSection.append(chart);
+      }
+      available.set('charting',chartSection);
       content.append(fragment(modules.map(key=>available.get(key)).filter(Boolean)));
 
     }

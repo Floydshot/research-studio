@@ -33,19 +33,22 @@
     if (![revenue, operatingIncome, incomeBeforeTax, netIncome].every(finite)) return null;
     const operatingCosts = [
       ['Umsatzkosten', row.costOfRevenue], ['Forschung & Entwicklung', row.researchAndDevelopment],
-      ['Marketing & Vertrieb', row.marketingAndSales], ['Verwaltungskosten', row.generalAndAdministrative]
+      ['Fulfillment', row.fulfillment], ['Technologie & Infrastruktur', row.technologyAndInfrastructure],
+      ['Marketing & Vertrieb', row.marketingAndSales], ['Verwaltungskosten', row.generalAndAdministrative],
+      ['Sonstige Betriebskosten', row.otherOperatingExpense]
     ];
-    const costs = operatingCosts.every(([, value]) => finite(value) && value >= 0) ? operatingCosts : [];
+    const costs = operatingCosts.filter(([, value]) => finite(value) && value >= 0);
     const residual = difference(revenue - operatingIncome, costs.map(([, value]) => value));
     if (residual || !costs.length) costs.push([costs.length ? 'Übrige Betriebskosten' : 'Betriebskosten', residual]);
     const other = incomeBeforeTax - operatingIncome, tax = incomeBeforeTax - netIncome;
+    const taxLabel = row.equityMethodInvestment ? 'Steuern & Beteiligungsergebnis' : tax < 0 ? 'Steuergutschrift' : 'Ertragsteuern';
     const series = [
       { label: 'Umsatz', value: revenue, total: true },
       ...costs.map(([label, value]) => ({ label, value: -value })),
       { label: 'Betriebsergebnis', value: operatingIncome, total: true },
       { label: other < 0 ? 'Sonstige Aufwendungen' : 'Sonstige Erträge', value: other },
       { label: 'Ergebnis vor Steuern', value: incomeBeforeTax, total: true },
-      { label: tax < 0 ? 'Steuergutschrift' : 'Ertragsteuern', value: -tax },
+      { label: taxLabel, value: -tax },
       { label: 'Nettogewinn', value: netIncome, total: true }
     ];
     const stages = [revenue, operatingIncome, incomeBeforeTax, netIncome];
@@ -70,10 +73,10 @@
       links.push(['op', 'other', -other, 'out']);
     }
     if (tax > 0) {
-      columns[3].push({ id: 'tax', label: 'Ertragsteuern', value: tax, tone: 'out' });
+      columns[3].push({ id: 'tax', label: taxLabel, value: tax, tone: 'out' });
       links.push(['pretax', 'tax', tax, 'out']);
     } else if (tax < 0) {
-      columns[2].push({ id: 'tax', label: 'Steuergutschrift', value: -tax });
+      columns[2].push({ id: 'tax', label: taxLabel, value: -tax });
       links.push(['tax', 'net', -tax, 'result']);
     }
     return { columns, links, series };
@@ -87,10 +90,15 @@
     ].filter(([, value]) => finite(value));
     const rest = difference(operatingCashFlow - netIncome, adjustments.map(([, value]) => value));
     adjustments.push(['Übrige Überleitungen', rest]);
-    const deductions = [['Investitionen', capitalExpenditures]];
-    if (finite(financeLeasePrincipal)) deductions.push(['Tilgung von Finanzierungsleasing', financeLeasePrincipal]);
+    const hasDisposals = finite(row.propertyAndEquipmentProceeds);
+    const deductions = hasDisposals
+      ? [['Nettoinvestitionen in Sachanlagen', capitalExpenditures - row.propertyAndEquipmentProceeds]]
+      : [['Investitionen', capitalExpenditures]];
+    const subtractLeasePrincipal = !hasDisposals && finite(financeLeasePrincipal);
+    if (subtractLeasePrincipal) deductions.push(['Tilgung von Finanzierungsleasing', financeLeasePrincipal]);
     const freeCashFlow = operatingCashFlow - deductions.reduce((total, [, value]) => total + value, 0);
-    const freeCashFlowLabel = finite(financeLeasePrincipal) ? 'Freier Cashflow' : 'Freier Cashflow vor Leasingtilgung';
+    const freeCashFlowLabel = hasDisposals ? 'Freier Cashflow laut Unternehmen'
+      : subtractLeasePrincipal ? 'Freier Cashflow' : 'Freier Cashflow vor Leasingtilgung';
     const series = [
       { label: 'Nettogewinn', value: netIncome, total: true },
       ...adjustments.map(([label, value]) => ({ label, value })),
@@ -119,7 +127,7 @@
     }
     if (freeCashFlow < 0) {
       const spending = operatingCashFlow - freeCashFlow;
-      columns[columns.length - 1] = [{ id: 'spending', label: 'Investitionen & Leasingtilgung', value: spending, tone: 'out' }];
+      columns[columns.length - 1] = [{ id: 'spending', label: subtractLeasePrincipal ? 'Investitionen & Leasingtilgung' : 'Nettoinvestitionen', value: spending, tone: 'out' }];
       columns.at(-2).push({ id: 'gap', label: 'Negativer freier Cashflow', value: -freeCashFlow, tone: 'out' });
       links.splice(links.findIndex(([source]) => source === 'ocf'), deductions.length + 1,
         ['ocf', 'spending', operatingCashFlow, 'out'], ['gap', 'spending', -freeCashFlow, 'out']);

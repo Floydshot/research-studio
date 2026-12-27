@@ -17,7 +17,7 @@ Account recovery uses the Worker secret `RESEND_API_KEY` and an `ACCOUNT_MAIL_FR
 
 ## Private Research pilot
 
-Research uses the local catalog for name, ticker, ISIN and WKN searches. Meta's FY2023–2025 filing data comes from issuer and SEC sources. Eulerpool is optional and available to the signed-in Floyd workspace for the 12 HP Bazooka securities only.
+Research uses the local catalog for name, ticker, ISIN and WKN searches. Charting compares securities from the active project's depots. Amazon and Meta have issuer and SEC filing data. Other titles use available historical prices and SEC earnings series. EUR price comparisons rebase on a common observed close. Eulerpool is optional and available to the signed-in Floyd workspace for the 12 HP Bazooka securities only.
 
 Create a key in the [Eulerpool developer dashboard](https://eulerpool.com/developers), then set it at the Wrangler prompt without putting it into a file or command argument.
 

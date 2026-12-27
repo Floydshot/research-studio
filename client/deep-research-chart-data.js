@@ -1,0 +1,171 @@
+'use strict';
+
+(() => {
+  const filings = Object.freeze({META:'/client/deep-research-meta.json',AMZN:'/client/deep-research-amazon.json'});
+  const filingRequests = new Map();
+  const quarterEnd = new Intl.DateTimeFormat('de-DE',{timeZone:'UTC',dateStyle:'medium'});
+  let earningsRequest;
+  const dayMs = 86400000;
+  const isoDay = time => new Date(time).toISOString().slice(0,10);
+  const validDay = date => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    Number.isFinite(Date.parse(date)) && isoDay(Date.parse(date)) === date;
+  const positive = amount => Number.isFinite(amount) && amount > 0;
+
+  function hasFinancials(stock) {
+    return Object.hasOwn(filings,stock?.ticker);
+  }
+
+  function financials(stock) {
+    if (!hasFinancials(stock)) return Promise.resolve(null);
+    const {ticker} = stock;
+    if (!filingRequests.has(ticker)) {
+      const request = fetch(filings[ticker],{signal:AbortSignal.timeout(8000)})
+        .then(response => {
+          if (!response.ok) throw new Error('Financial reports are unavailable');
+          return response.json();
+        })
+        .then(report => {
+          if (report?.ticker !== ticker || !/^[A-Z]{3}$/.test(report.currency) || !report.annual?.length ||
+              stock.isin && report.isin && stock.isin !== report.isin) throw new Error('Financial reports do not match this security');
+          return report;
+        })
+        .catch(() => {
+          filingRequests.delete(ticker);
+          return null;
+        });
+      filingRequests.set(ticker,request);
+    }
+    return filingRequests.get(ticker);
+  }
+
+  function earningsArchive() {
+    earningsRequest ??= fetch('/client/deep-research-earnings.json',{signal:AbortSignal.timeout(8000)})
+      .then(response => {
+        if (!response.ok) throw new Error('Earnings history is unavailable');
+        return response.json();
+      })
+      .catch(() => {
+        earningsRequest = undefined;
+        return null;
+      });
+    return earningsRequest;
+  }
+
+  async function chartFinancials(stock) {
+    if (stock?.currency !== 'USD') return financials(stock);
+    const [report,archive] = await Promise.all([financials(stock),earningsArchive()]);
+    const history = archive && Object.hasOwn(archive,stock.ticker) ? archive[stock.ticker] : null;
+    const cik = /^https:\/\/data\.sec\.gov\/api\/xbrl\/companyfacts\/CIK(\d{10})\.json$/.exec(history?.source ?? '')?.[1];
+    if (!cik || !Array.isArray(history.quarters)) return report;
+    const today = isoDay(Date.now());
+    const quarters = new Map((report?.quarters ?? []).map(row => [row.periodEnd,row]));
+    for (const [periodEnd,reportedAt,dilutedEps,accession,basis] of history.quarters) {
+      if (quarters.has(periodEnd) || !validDay(periodEnd) || !validDay(reportedAt) ||
+          reportedAt < periodEnd || reportedAt > today || !Number.isFinite(dilutedEps)) continue;
+      const sourceUrl = /^\d{10}-\d{2}-\d{6}$/.test(accession) ?
+        `https://www.sec.gov/Archives/edgar/data/${Number(cik)}/${accession.replaceAll('-','')}/${accession}-index.html` :
+        history.releases?.includes(accession) && /^https:\/\//.test(accession) ? accession : history.source;
+      quarters.set(periodEnd,{
+        period:quarterEnd.format(Date.parse(periodEnd)),periodEnd,reportedAt,dilutedEps,sourceUrl,
+        dilutedEpsBasis:basis === 'fy-minus-9m' ? 'Geschäftsjahr abzüglich der ersten neun Monate, splitbereinigt' : 'Verwässertes Ergebnis je Aktie, splitbereinigt'
+      });
+    }
+    if (!quarters.size) return report;
+    return {
+      ...(report ?? {ticker:stock.ticker,currency:'USD',annual:[],partial:true}),
+      quarters:[...quarters.values()].sort((a,b) => a.periodEnd.localeCompare(b.periodEnd)),
+      sources:[...report?.sources ?? [],{label:'SEC EDGAR · Historisches verwässertes Ergebnis je Aktie',url:history.source}]
+    };
+  }
+
+  async function load(stock,{fxRate,signal} = {}) {
+    signal?.throwIfAborted();
+    const today = isoDay(Date.now());
+    const fx = (currency,date) => currency === 'EUR' ? {rate:1} : fxRate?.(currency,date);
+    const eur = window.TreehouseEurMarket;
+    const market = await window.TreehousePerformance.marketFor(stock,window.TreehousePerformanceModel,item => eur.quote(item,fx));
+    signal?.throwIfAborted();
+    const usesListing = market?.priceCurrency === 'EUR';
+    const direct = stock.currency === 'EUR' || usesListing;
+    const byDate = new Map();
+    const put = (date,close) => {
+      if (validDay(date) && date <= today && positive(close)) byDate.set(date,{date,close});
+    };
+    for (const {date,close} of market?.rows ?? []) put(date,close);
+    const lastArchive = [...byDate.keys()].at(-1);
+    const sources = new Map((market?.sources ?? []).filter(([,url]) => /^https:\/\//.test(url) &&
+      !/cnn\.com|sec\.gov|\bearnings\b/i.test(url)).map(([label,url]) => [url,label]));
+
+    if (usesListing) {
+      // Extend the archive only on its identified EUR listing and known daily observations.
+      for (const row of eur.listingHistory(stock)) {
+        if (row.quoteSymbol === market.quoteSymbol && row.date > lastArchive) put(row.date,row.close);
+      }
+    } else {
+      const returns = stock.price_returns;
+      if (returns?.basis === 'price_return' && returns.currency === stock.currency &&
+          ['live','previous'].includes(returns.source_status) && validDay(returns.as_of)) {
+        for (const [date,close] of returns.recent_closes ?? []) {
+          if (date > returns.as_of || lastArchive && date <= lastArchive) continue;
+          const rate = fx(stock.currency,date)?.rate;
+          if (positive(rate)) put(date,close/rate);
+        }
+        if (/^https:\/\//.test(returns.source_url ?? '')) sources.set(returns.source_url,'Schlusskurse');
+      }
+      if (!direct && byDate.size && ![...sources.keys()].some(url => url.includes('ecb.europa.eu'))) {
+        sources.set(eur.source,'EZB-Referenzkurse');
+      }
+    }
+
+    const rows = [...byDate.values()].sort((a,b) => a.date.localeCompare(b.date));
+    return {
+      ticker:stock.ticker,currency:'EUR',rows,
+      basis:usesListing ? `Schlusskurse ${market.quoteSymbol} in EUR` : direct ? 'Schlusskurse in EUR' : 'Schlusskurse in EUR zum historischen EZB-Referenzkurs',
+      sources:[...sources].map(([url,label]) => [label,url]),
+      coverageStart:rows[0]?.date,coverageEnd:rows.at(-1)?.date
+    };
+  }
+
+  function periodStart(end,range) {
+    if (range === 'ytd') return `${Number(end.slice(0,4))-1}-12-31`;
+    if (range === '1w') return isoDay(Date.parse(end)-7*dayMs);
+    const months = {'1m':1,'3m':3,'6m':6,'1y':12,'3y':36,'5y':60,'10y':120}[range];
+    if (!months) return null;
+    const date = new Date(Date.parse(end));
+    const day = date.getUTCDate();
+    date.setUTCDate(1);
+    date.setUTCMonth(date.getUTCMonth()-months+1);
+    date.setUTCDate(0);
+    date.setUTCDate(Math.min(day,date.getUTCDate()));
+    return isoDay(date.getTime());
+  }
+
+  function view(series,{range = 'max',normalized = false,from,through} = {}) {
+    const available = series.filter(item => item?.rows.length);
+    const missing = series.filter(item => !item?.rows.length).map(item => item?.ticker);
+    const lookups = available.map(item => new Map(item.rows.map(row => [row.date,row])));
+    const dates = [...(lookups[0]?.keys() ?? [])].filter(date =>
+      (!validDay(from) || date >= from) && (!validDay(through) || date <= through) &&
+      lookups.every(lookup => lookup.has(date)));
+    const end = dates.at(-1);
+    const start = !validDay(from) && end ? periodStart(end,range) : null;
+    const opening = start ? dates.findLastIndex(date => date <= start) : 0;
+    const selected = range === '1d' && !validDay(from) ? dates.slice(-2) : dates.slice(Math.max(0,opening));
+    if (!selected.length) return {series:[],from:null,through:null,missing};
+    const first = selected[0];
+    return {
+      series:available.map((item,index) => {
+        const lookup = lookups[index];
+        const baseline = lookup.get(first).close;
+        const rows = selected.map(date => {
+          const row = lookup.get(date);
+          return {...row,value:normalized ? (row.close/baseline-1)*100 : row.close};
+        });
+        return {...item,rows};
+      }),
+      from:first,through:end,missing
+    };
+  }
+
+  window.TreehouseResearchChartData = Object.freeze({hasFinancials,financials,chartFinancials,load,view});
+})();

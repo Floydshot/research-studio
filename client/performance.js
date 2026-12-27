@@ -1808,5 +1808,5 @@
     renderBenchmarks(current);
   }
 
-  window.TreehousePerformance=Object.freeze({mount,update,reset,openPurchase});
+  window.TreehousePerformance=Object.freeze({mount,update,reset,openPurchase,marketFor});
 })();

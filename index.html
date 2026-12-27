@@ -690,8 +690,9 @@
   </style>
   <link rel="stylesheet" href="client/appearance.css?v=studio-switch">
   <link rel="stylesheet" href="client/performance.css?v=mobile-rating-position">
-  <link rel="stylesheet" href="client/deep-research.css?v=research-tables">
+  <link rel="stylesheet" href="client/deep-research.css?v=research-charting">
   <link rel="stylesheet" href="client/deep-research-sankey.css">
+  <link rel="stylesheet" href="client/deep-research-chart.css">
 </head>
 <body>
   <div class="shell">
@@ -1191,10 +1192,12 @@
   <script src="client/eur-market.js?v=eur-listings"></script>
   <script src="client/open-project-demo.js?v=3"></script>
   <script src="client/performance-model.js?v=benchmark-refresh"></script>
-  <script src="client/performance.js?v=demo-historical-purchases"></script>
+  <script src="client/performance.js?v=research-charting"></script>
   <script src="client/deep-research-breakdown.js?v=expand-region"></script>
-  <script src="client/deep-research-sankey.js"></script>
-  <script src="client/deep-research.js?v=research-tables"></script>
+  <script src="client/deep-research-sankey.js?v=research-charting"></script>
+  <script src="client/deep-research-chart-data.js"></script>
+  <script src="client/deep-research-chart.js"></script>
+  <script src="client/deep-research.js?v=research-charting"></script>
   <script>
   'use strict';
   (() => {
@@ -2259,10 +2262,11 @@
       const pilot = projectDepotIds().find(id => futureCatalogNormalize(basePortfolio(id)?.name) === 'hp bazooka');
       window.TreehouseDeepResearch?.update({
         catalog: futureCatalog(),
+        holdings: [...uniqueDepotStocks(projectDepotStocks()).values()].map(({stock})=>stock),
         pilot: pilot ? futureScenarioStocks(futureSettings(pilot),pilot) : [],
         pilotName: pilot ? basePortfolio(pilot).name : '',
         project: window.ProjectWorkspaces?.id,
-        quoteEUR, quoteProvenance: quoteEURProvenance, eurHistory, companyLogo, find: futureCatalogMatches
+        quoteEUR, quoteProvenance: quoteEURProvenance, eurHistory, fxRate: eurRates, companyLogo, find: futureCatalogMatches
       });
     }
     function render() {
