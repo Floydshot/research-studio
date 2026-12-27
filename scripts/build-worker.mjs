@@ -59,8 +59,13 @@ for (const [ticker,filing] of Object.entries(hpFilings)) {
   const report={...filing,...overlay,methods:{...filing.methods,...overlay.methods},sources:[...(overlay.sources ?? []),...filing.sources]};
   assets['/client/deep-research-filing/'+ticker+'.json']={type:'application/json; charset=utf-8',body:JSON.stringify(report)};
 }
-for (const group of ['finance','germany','industrials','us']) {
-  const reports=JSON.parse(await readFile(root+'/client/deep-research-floyd-'+group+'.json','utf8'));
+const researchReportFiles = [
+  ...['finance','germany','industrials','us'].map(group=>['floyd-'+group]),
+  ['ts-us'], ['ts-japan'], ['ts-zurich'], ['ts-swiss-re-life'], ['tsm','TSM'], ['micron','MU']
+];
+for (const [file,tickerKey] of researchReportFiles) {
+  const contents=JSON.parse(await readFile(root+'/client/deep-research-'+file+'.json','utf8'));
+  const reports=tickerKey ? {[tickerKey]:contents} : contents;
   for (const [ticker,report] of Object.entries(reports)) {
     const path='/client/deep-research-filing/'+ticker+'.json';
     if (!/^[A-Z0-9][A-Z0-9.-]{0,20}$/.test(ticker) || Object.hasOwn(assets,path) || report.ticker!==ticker ||

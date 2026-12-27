@@ -1,0 +1,244 @@
+{
+  "ZURN.SW": {
+    "ticker": "ZURN.SW",
+    "isin": "CH0011075394",
+    "wkn": "579919",
+    "currency": "USD",
+    "accountingBasis": "IFRS",
+    "shareBasis": {
+      "earningsPerShare": "ordinary",
+      "earningsPerShareCurrency": "USD",
+      "listedSecurity": "registered ordinary share",
+      "listedCurrency": "CHF",
+      "sourceUrl": "https://www.zurich.com/investor-relations/our-shares/registered-share-data"
+    },
+    "profile": {
+      "name": "Zurich Insurance Group",
+      "legalName": "Zurich Insurance Group Ltd",
+      "description": "Zurich bietet Schaden- und Unfallversicherungen sowie Lebensversicherungen an. In den USA erbringt Farmers Management Services Dienstleistungen für die Farmers Exchanges. Farmers Re übernimmt einen Teil ihrer Versicherungsrisiken.",
+      "headquarters": "Zürich, Schweiz",
+      "exchange": "SIX Swiss Exchange",
+      "fiscalYearEnd": "31. Dezember",
+      "website": "https://www.zurich.com/"
+    },
+    "breakdownBase": "insuranceRevenue",
+    "breakdownLabel": "Versicherungsumsatz (IFRS 17)",
+    "industryMetrics": {
+      "operatingResult": {
+        "label": "Operatives Ergebnis (BOP)",
+        "unit": "money"
+      },
+      "combinedRatio": {
+        "label": "Schaden-Kosten-Quote (P&C)",
+        "unit": "percent"
+      },
+      "solvencyRatio": {
+        "label": "Swiss Solvency Test (SST)",
+        "unit": "percent"
+      },
+      "equityAttributable": {
+        "label": "Eigenkapital der Anteilseigner",
+        "unit": "money"
+      }
+    },
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "sourceUrl": "https://www.zurich.com/-/media-assets/project/zurich/dotcom/investor-relations/docs/results/2024/q4/consolidated-financial-statements-annual-results-2024.pdf",
+        "insuranceRevenue": 56099000000,
+        "insuranceServiceResult": 5696000000,
+        "operatingResult": 7381000000,
+        "incomeBeforeTax": 6458000000,
+        "taxProvision": 1741000000,
+        "netIncome": 4717000000,
+        "netIncomeAttributable": 4351000000,
+        "cashAndEquivalents": 7280000000,
+        "totalAssets": 361382000000,
+        "totalLiabilities": 335102000000,
+        "equity": 26280000000,
+        "equityAttributable": 24860000000,
+        "operatingCashFlow": 7345000000,
+        "investingCashFlow": -1132000000,
+        "financingCashFlow": -7002000000,
+        "dividendsPaid": 4116000000,
+        "dilutedEps": 29.73,
+        "combinedRatio": 94.5,
+        "solvencyRatio": 234
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "sourceUrl": "https://www.zurich.com/-/media-assets/project/zurich/dotcom/investor-relations/docs/results/2025/q4/consolidated-financial-statements-annual-results-2025.pdf",
+        "insuranceRevenue": 59507000000,
+        "insuranceServiceResult": 6020000000,
+        "operatingResult": 7751000000,
+        "incomeBeforeTax": 8465000000,
+        "taxProvision": 2261000000,
+        "netIncome": 6204000000,
+        "netIncomeAttributable": 5814000000,
+        "cashAndEquivalents": 6768000000,
+        "totalAssets": 358005000000,
+        "totalLiabilities": 331067000000,
+        "equity": 26938000000,
+        "equityAttributable": 25472000000,
+        "operatingCashFlow": 7603000000,
+        "investingCashFlow": -1404000000,
+        "financingCashFlow": -6372000000,
+        "dividendsPaid": 4467000000,
+        "dilutedEps": 40.15,
+        "combinedRatio": 94.2,
+        "solvencyRatio": 253
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "sourceUrl": "https://www.zurich.com/-/media-assets/project/zurich/dotcom/investor-relations/docs/results/2025/q4/consolidated-financial-statements-annual-results-2025.pdf",
+        "insuranceRevenue": 62945000000,
+        "insuranceServiceResult": 7268000000,
+        "operatingResult": 8856000000,
+        "incomeBeforeTax": 10040000000,
+        "taxProvision": 2840000000,
+        "netIncome": 7201000000,
+        "netIncomeAttributable": 6798000000,
+        "cashAndEquivalents": 7086000000,
+        "totalAssets": 407211000000,
+        "totalLiabilities": 377045000000,
+        "equity": 30166000000,
+        "equityAttributable": 28515000000,
+        "operatingCashFlow": 5903000000,
+        "investingCashFlow": -593000000,
+        "financingCashFlow": -5470000000,
+        "dividendsPaid": 5082000000,
+        "dilutedEps": 47.2,
+        "combinedRatio": 92.6,
+        "solvencyRatio": 259
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2025,
+        "period": "H1 2025",
+        "periodEnd": "2025-06-30",
+        "periodType": "half-year",
+        "sourceUrl": "https://www.zurich.com/-/media-assets/project/zurich/dotcom/investor-relations/docs/financial-reports/2025/half-year-report-2025.pdf",
+        "insuranceRevenue": 29969000000,
+        "insuranceServiceResult": 3519000000,
+        "operatingResult": 4227000000,
+        "incomeBeforeTax": 4527000000,
+        "taxProvision": 1246000000,
+        "netIncome": 3281000000,
+        "netIncomeAttributable": 3065000000,
+        "cashAndEquivalents": 6809000000,
+        "totalAssets": 392547000000,
+        "totalLiabilities": 366091000000,
+        "equity": 26456000000,
+        "equityAttributable": 24725000000,
+        "operatingCashFlow": 3973000000,
+        "investingCashFlow": -292000000,
+        "financingCashFlow": -4220000000,
+        "dividendsPaid": 4780000000,
+        "dilutedEps": 21.34,
+        "combinedRatio": 92.4,
+        "solvencyRatio": 255
+      },
+      {
+        "year": 2026,
+        "period": "H1 2026",
+        "periodEnd": "2026-06-30",
+        "periodType": "half-year",
+        "sourceUrl": "https://www.zurich.com/-/media-assets/project/zurich/dotcom/investor-relations/docs/financial-reports/2026/half-year-report-2026.pdf",
+        "insuranceRevenue": 32833000000,
+        "insuranceServiceResult": 3787000000,
+        "operatingResult": 4767000000,
+        "incomeBeforeTax": 5252000000,
+        "taxProvision": 1522000000,
+        "netIncome": 3729000000,
+        "netIncomeAttributable": 3489000000,
+        "cashAndEquivalents": 6715000000,
+        "totalAssets": 420214000000,
+        "totalLiabilities": 387125000000,
+        "equity": 33089000000,
+        "equityAttributable": 31323000000,
+        "operatingCashFlow": 1003000000,
+        "investingCashFlow": -297000000,
+        "financingCashFlow": -742000000,
+        "dividendsPaid": 5701000000,
+        "dilutedEps": 23.52,
+        "combinedRatio": 92.7,
+        "solvencyRatio": 266
+      }
+    ],
+    "segments": [
+      {
+        "name": "Schaden und Unfall",
+        "values": {
+          "2023": 42293000000,
+          "2024": 44792000000,
+          "2025": 48234000000
+        }
+      },
+      {
+        "name": "Leben",
+        "values": {
+          "2023": 10996000000,
+          "2024": 11700000000,
+          "2025": 12323000000
+        }
+      },
+      {
+        "name": "Übriges Geschäft und Konsolidierung",
+        "values": {
+          "2023": 2810000000,
+          "2024": 3015000000,
+          "2025": 2388000000
+        }
+      }
+    ],
+    "revenueSources": [],
+    "geography": [],
+    "methods": {
+      "financials": "Konsolidierte IFRS-Abschlüsse in USD. Das verwässerte EPS ist in USD je Namenaktie ausgewiesen. Der Kurs an der SIX lautet auf CHF. Das Business Operating Profit (BOP) ist eine ergänzende Kennzahl von Zurich. Die Schaden-Kosten-Quote bezieht sich auf das Schaden- und Unfallgeschäft. Die SST-Zahlen zum Halbjahr sind Schätzungen des Emittenten. H1 2026 ist der jüngste vollständige IFRS-Zwischenabschluss. Die spätere Neunmonatsmitteilung enthält ausgewählte operative Kennzahlen.",
+      "segments": "Versicherungsumsatz nach IFRS 17 laut Segmentangaben. Übriges Geschäft und Konsolidierung ist die Differenz zwischen dem Konzernwert und der Summe aus Schaden und Unfall sowie Leben.",
+      "cashflow": "Konsolidierte Kapitalflussrechnung des Emittenten. Ausgewiesene Dividendenzahlungen des Konzerns sind als positiver Auszahlungsbetrag erfasst."
+    },
+    "sources": [
+      {
+        "label": "Zurich · Konzernabschluss 2025 mit Vergleichsjahr 2024",
+        "url": "https://www.zurich.com/-/media-assets/project/zurich/dotcom/investor-relations/docs/results/2025/q4/consolidated-financial-statements-annual-results-2025.pdf"
+      },
+      {
+        "label": "Zurich · Konzernabschluss 2024 mit Vergleichsjahr 2023",
+        "url": "https://www.zurich.com/-/media-assets/project/zurich/dotcom/investor-relations/docs/results/2024/q4/consolidated-financial-statements-annual-results-2024.pdf"
+      },
+      {
+        "label": "Zurich · Halbjahresbericht 2026",
+        "url": "https://www.zurich.com/-/media-assets/project/zurich/dotcom/investor-relations/docs/financial-reports/2026/half-year-report-2026.pdf"
+      },
+      {
+        "label": "Zurich · Halbjahresbericht 2025",
+        "url": "https://www.zurich.com/-/media-assets/project/zurich/dotcom/investor-relations/docs/financial-reports/2025/half-year-report-2025.pdf"
+      },
+      {
+        "label": "Zurich · Finanzlage 2024 und 2023",
+        "url": "https://www.zurich.com/media/news-releases/2025/2025-0429-01"
+      },
+      {
+        "label": "Zurich · Finanzlage 2025",
+        "url": "https://www.zurich.com/media/news-releases/2026/2026-0429-01"
+      },
+      {
+        "label": "Zurich · Operative Kennzahlen nach neun Monaten 2026",
+        "url": "https://www.zurich.com/media/news-releases/2026/2026-1112-01"
+      },
+      {
+        "label": "Zurich · Angaben zur Namenaktie",
+        "url": "https://www.zurich.com/investor-relations/our-shares/registered-share-data"
+      },
+      {
+        "label": "Börse Stuttgart · WKN der Namenaktie",
+        "url": "https://www.boerse-stuttgart.de/en/products/equities/stuttgart/579919-zurich-insurance-group-ag/"
+      }
+    ]
+  }
+}

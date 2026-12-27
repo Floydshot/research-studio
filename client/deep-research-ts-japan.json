@@ -1,0 +1,715 @@
+{
+  "8630.T": {
+    "ticker": "8630.T",
+    "isin": "JP3165000005",
+    "currency": "JPY",
+    "profile": {
+      "name": "Sompo Holdings, Inc.",
+      "headquarters": "Tokio, Japan",
+      "ceo": "Mikio Okumura",
+      "exchange": "Tokyo Stock Exchange",
+      "fiscalYearEnd": "31. März",
+      "description": "Sompo ist eine japanische Versicherungsgruppe. Ihr Sach- und Unfallgeschäft umfasst das japanische Geschäft um Sompo Japan und internationale Versicherungs- und Rückversicherungslösungen. Hinzu kommen japanische Lebensversicherungen sowie Pflege- und Gesundheitsdienstleistungen."
+    },
+    "breakdownBase": "insuranceAndOtherRevenue",
+    "breakdownLabel": "Versicherungs- und sonstige Umsätze von Sompo",
+    "industryMetrics": {
+      "insuranceRevenue": {
+        "label": "Versicherungsumsatz nach IFRS 17",
+        "unit": "money"
+      },
+      "insuranceServiceResult": {
+        "label": "Versicherungstechnisches Ergebnis",
+        "unit": "money"
+      },
+      "insuranceFinanceResult": {
+        "label": "Finanzergebnis des Versicherers",
+        "unit": "money"
+      },
+      "insuranceContractLiabilities": {
+        "label": "Verbindlichkeiten aus Versicherungsverträgen",
+        "unit": "money"
+      },
+      "returnOnEquity": {
+        "label": "Eigenkapitalrendite laut Bericht",
+        "unit": "percent"
+      },
+      "dividendsPerShare": {
+        "label": "Dividende je Aktie",
+        "unit": "per-share"
+      },
+      "insuranceAndOtherRevenue": {
+        "label": "Versicherungs- und sonstige Umsätze",
+        "unit": "money"
+      }
+    },
+    "annual": [
+      {
+        "year": 2024,
+        "periodEnd": "2024-03-31",
+        "sourceUrl": "https://www.sompo-hd.com/-/media/hd/en/files/doc/pdf/e_news2025/e_20250627_1.pdf?la=en",
+        "insuranceRevenue": 4836830000000,
+        "insuranceAndOtherRevenue": 5050905000000,
+        "insuranceServiceResult": 351585000000,
+        "insuranceFinanceResult": 321404000000,
+        "incomeBeforeTax": 614529000000,
+        "taxProvision": 82789000000,
+        "netIncome": 529655000000,
+        "totalAssets": 16459939000000,
+        "totalLiabilities": 12332740000000,
+        "equity": 4127198000000,
+        "equityAttributable": 4107621000000,
+        "insuranceContractLiabilities": 9661618000000,
+        "financingDebt": 691738000000,
+        "cashAndEquivalents": 1216739000000,
+        "operatingCashFlow": 634292000000,
+        "investingCashFlow": -640089000000,
+        "financingCashFlow": -112617000000,
+        "dividendsPaid": 92797000000,
+        "repurchases": 25043000000,
+        "dilutedEps": 534.28,
+        "returnOnEquity": 15,
+        "dividendsPerShare": 100
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-03-31",
+        "sourceUrl": "https://www.sompo-hd.com/-/media/hd/en/files/doc/pdf/e_news2026/e_20260520_1.pdf?la=ja-JP",
+        "insuranceRevenue": 5065520000000,
+        "insuranceAndOtherRevenue": 5286210000000,
+        "insuranceServiceResult": 304162000000,
+        "insuranceFinanceResult": 119734000000,
+        "incomeBeforeTax": 330279000000,
+        "taxProvision": 85068000000,
+        "netIncome": 243132000000,
+        "totalAssets": 15890039000000,
+        "totalLiabilities": 11663885000000,
+        "equity": 4226153000000,
+        "equityAttributable": 4205192000000,
+        "insuranceContractLiabilities": 9343635000000,
+        "financingDebt": 691201000000,
+        "cashAndEquivalents": 1027628000000,
+        "operatingCashFlow": 573009000000,
+        "investingCashFlow": -272236000000,
+        "financingCashFlow": -481660000000,
+        "dividendsPaid": 103794000000,
+        "repurchases": 186125000000,
+        "dilutedEps": 250.9,
+        "returnOnEquity": 5.8,
+        "dividendsPerShare": 132
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-03-31",
+        "sourceUrl": "https://www.sompo-hd.com/-/media/hd/en/files/doc/pdf/e_news2026/e_20260520_1.pdf?la=ja-JP",
+        "insuranceRevenue": 5372921000000,
+        "insuranceAndOtherRevenue": 5601496000000,
+        "insuranceServiceResult": 588290000000,
+        "insuranceFinanceResult": 344907000000,
+        "incomeBeforeTax": 843226000000,
+        "taxProvision": 200270000000,
+        "netIncome": 640086000000,
+        "totalAssets": 18603704000000,
+        "totalLiabilities": 13312694000000,
+        "equity": 5291009000000,
+        "equityAttributable": 5167823000000,
+        "insuranceContractLiabilities": 10737677000000,
+        "financingDebt": 744946000000,
+        "cashAndEquivalents": 1134996000000,
+        "operatingCashFlow": 706419000000,
+        "investingCashFlow": -232914000000,
+        "financingCashFlow": -412697000000,
+        "dividendsPaid": 140017000000,
+        "repurchases": 229290000000,
+        "dilutedEps": 701.03,
+        "returnOnEquity": 13.7,
+        "dividendsPerShare": 150
+      }
+    ],
+    "interim": [
+      {
+        "period": "H1 2025",
+        "periodType": "half-year",
+        "periodEnd": "2025-09-30",
+        "sourceUrl": "https://www.sompo-hd.com/-/media/hd/en/files/doc/pdf/e_news2026/e_20261119_1.pdf?la=en",
+        "insuranceRevenue": 2644451000000,
+        "insuranceAndOtherRevenue": 2754710000000,
+        "insuranceServiceResult": 298780000000,
+        "insuranceFinanceResult": 198693000000,
+        "incomeBeforeTax": 465372000000,
+        "taxProvision": 103363000000,
+        "netIncome": 360428000000,
+        "dilutedEps": 389.96,
+        "dividendsPerShare": 75
+      },
+      {
+        "period": "H1 2026",
+        "periodType": "half-year",
+        "periodEnd": "2026-09-30",
+        "sourceUrl": "https://www.sompo-hd.com/-/media/hd/en/files/doc/pdf/e_news2026/e_20261119_1.pdf?la=en",
+        "insuranceRevenue": 3396713000000,
+        "insuranceAndOtherRevenue": 3510274000000,
+        "insuranceServiceResult": 299180000000,
+        "insuranceFinanceResult": 31011000000,
+        "incomeBeforeTax": 284060000000,
+        "taxProvision": 68961000000,
+        "netIncome": 213830000000,
+        "totalAssets": 18564391000000,
+        "totalLiabilities": 13094821000000,
+        "equity": 5469570000000,
+        "equityAttributable": 5349787000000,
+        "insuranceContractLiabilities": 10541218000000,
+        "financingDebt": 743801000000,
+        "cashAndEquivalents": 1025118000000,
+        "dilutedEps": 240.66,
+        "dividendsPerShare": 100
+      }
+    ],
+    "segments": [
+      {
+        "name": "Sach- und Unfallversicherung Japan",
+        "values": {
+          "2024": 2543520000000,
+          "2025": 2590896000000,
+          "2026": 2685496000000
+        }
+      },
+      {
+        "name": "Internationales Versicherungsgeschäft",
+        "values": {
+          "2024": 2044815000000,
+          "2025": 2219907000000,
+          "2026": 2428717000000
+        }
+      },
+      {
+        "name": "Lebensversicherung Japan",
+        "values": {
+          "2024": 248493000000,
+          "2025": 254716000000,
+          "2026": 258707000000
+        }
+      },
+      {
+        "name": "Pflege",
+        "values": {
+          "2024": 175866000000,
+          "2025": 181364000000,
+          "2026": 186207000000
+        }
+      },
+      {
+        "name": "Übrige Aktivitäten",
+        "values": {
+          "2024": 38180000000,
+          "2025": 39184000000,
+          "2026": 41989000000
+        }
+      },
+      {
+        "name": "Konzernanpassungen",
+        "values": {
+          "2024": 27000000,
+          "2025": 140000000,
+          "2026": 378000000
+        }
+      }
+    ],
+    "geography": [
+      {
+        "name": "Japan",
+        "values": {
+          "2024": 2983028000000,
+          "2025": 3034937000000,
+          "2026": 3139014000000
+        }
+      },
+      {
+        "name": "Ausland",
+        "values": {
+          "2024": 2067876000000,
+          "2025": 2251273000000,
+          "2026": 2462482000000
+        }
+      }
+    ],
+    "methods": {
+      "financials": "Die Jahreszahlen bezeichnen das Ende des Geschäftsjahres am 31. März. Alle drei Jahreswerte folgen IFRS, einschließlich der rückwirkend dargestellten Zahlen zum 31. März 2024. Gewinn und EPS betreffen die Anteilseigner des Mutterunternehmens. Vergleichbare EPS berücksichtigen den Aktiensplit 3:1 vom April 2024. H1 zeigt die kumulierten Monate April bis September.",
+      "segments": "Externe Umsätze der berichteten Segmente einschließlich der Konzernanpassungen. Versicherungssegmente weisen Versicherungsumsätze aus, übrige Segmente ihre sonstigen Umsätze. Rundungsdifferenzen sind möglich.",
+      "geography": "Versicherungs- und sonstige Umsätze nach der geografischen Zuordnung des Managements, überwiegend nach Kundenstandort. Der Pflegeumsatz fällt überwiegend in Japan an.",
+      "cashFlow": "Veröffentlichte Konzernkapitalflüsse. Gezahlte Dividenden und Aktienrückkäufe sind Zahlungsmittelabflüsse und werden positiv dargestellt."
+    },
+    "sources": [
+      {
+        "label": "Sompo · IFRS-Konzernabschluss zum 31. März 2026",
+        "url": "https://www.sompo-hd.com/-/media/hd/en/files/doc/pdf/e_news2026/e_20260520_1.pdf?la=ja-JP"
+      },
+      {
+        "label": "Sompo · IFRS-Konzernabschluss 2025 mit Vergleichsjahr 2024",
+        "url": "https://www.sompo-hd.com/-/media/hd/en/files/doc/pdf/e_news2025/e_20250627_1.pdf?la=en"
+      },
+      {
+        "label": "Sompo · IFRS-Halbjahresergebnisse September 2026",
+        "url": "https://www.sompo-hd.com/-/media/hd/en/files/doc/pdf/e_news2026/e_20261119_1.pdf?la=en"
+      },
+      {
+        "label": "Sompo · Unternehmensprofil",
+        "url": "https://www.sompo-hd.com/en/company/summary/"
+      }
+    ]
+  },
+  "8725.T": {
+    "ticker": "8725.T",
+    "isin": "JP3890310000",
+    "currency": "JPY",
+    "profile": {
+      "name": "MS&AD Insurance Group Holdings, Inc.",
+      "headquarters": "Tokio, Japan",
+      "ceo": "Shinichiro Funabiki",
+      "exchange": "Tokyo Stock Exchange",
+      "fiscalYearEnd": "31. März",
+      "description": "MS&AD bündelt unter anderem Mitsui Sumitomo Insurance und Aioi Nissay Dowa. Die Gruppe bietet vor allem Sach- und Unfallversicherungen in Japan und im Ausland sowie japanische Lebensversicherungen an. Finanzdienstleistungen und risikobezogene Dienstleistungen ergänzen das Versicherungsgeschäft."
+    },
+    "breakdownBase": "insuranceRevenue",
+    "breakdownLabel": "Versicherungsumsatz von MS&AD nach Sparten",
+    "industryMetrics": {
+      "insuranceRevenue": {
+        "label": "Versicherungsumsatz nach IFRS 17",
+        "unit": "money"
+      },
+      "insuranceServiceResult": {
+        "label": "Versicherungstechnisches Ergebnis",
+        "unit": "money"
+      },
+      "insuranceFinanceResult": {
+        "label": "Finanzergebnis des Versicherers",
+        "unit": "money"
+      },
+      "insuranceContractLiabilities": {
+        "label": "Verbindlichkeiten aus Versicherungsverträgen",
+        "unit": "money"
+      },
+      "returnOnEquity": {
+        "label": "Eigenkapitalrendite laut Bericht",
+        "unit": "percent"
+      },
+      "dividendsPerShare": {
+        "label": "Dividende je Aktie",
+        "unit": "per-share"
+      },
+      "jgaapOrdinaryIncome": {
+        "label": "Ordentliche Erträge nach Japan-GAAP",
+        "unit": "money"
+      },
+      "jgaapOrdinaryProfit": {
+        "label": "Ordentliches Ergebnis nach Japan-GAAP",
+        "unit": "money"
+      },
+      "jgaapProfitAttributable": {
+        "label": "Den Anteilseignern zurechenbarer Gewinn nach Japan-GAAP",
+        "unit": "money"
+      }
+    },
+    "annual": [
+      {
+        "year": 2024,
+        "periodEnd": "2024-03-31",
+        "sourceUrl": "https://links.sgx.com/FileOpen/SUMMARY%20OF%20FINANCIAL%20STATEMENTS%20FOR%20THE%20YEAR%20ENDED%20MARCH%2031%202025.ashx?App=Announcement&FileID=846213",
+        "jgaapOrdinaryIncome": 6572889000000,
+        "jgaapOrdinaryProfit": 416440000000,
+        "jgaapProfitAttributable": 369266000000
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-03-31",
+        "sourceUrl": "https://fs2.magicalir.net/tdnet/2026/8725/20260626581528.pdf",
+        "insuranceRevenue": 5949509000000,
+        "insuranceServiceResult": 328415000000,
+        "insuranceFinanceResult": 234209000000,
+        "incomeBeforeTax": 458500000000,
+        "taxProvision": 152709000000,
+        "netIncome": 300191000000,
+        "totalAssets": 26821452000000,
+        "totalLiabilities": 21387337000000,
+        "equity": 5434114000000,
+        "equityAttributable": 5381586000000,
+        "insuranceContractLiabilities": 17735421000000,
+        "financingDebt": 623738000000,
+        "cashAndEquivalents": 2341388000000,
+        "operatingCashFlow": 707427000000,
+        "investingCashFlow": -555927000000,
+        "financingCashFlow": -680424000000,
+        "dividendsPaid": 190510000000,
+        "jgaapOrdinaryIncome": 6660813000000,
+        "jgaapOrdinaryProfit": 928989000000,
+        "jgaapProfitAttributable": 691657000000,
+        "dilutedEps": 193.33,
+        "returnOnEquity": 5.3,
+        "dividendsPerShare": 145,
+        "jgaapSourceUrl": "https://links.sgx.com/FileOpen/SUMMARY%20OF%20FINANCIAL%20STATEMENTS%20FOR%20THE%20YEAR%20ENDED%20MARCH%2031%202025.ashx?App=Announcement&FileID=846213"
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-03-31",
+        "sourceUrl": "https://fs2.magicalir.net/tdnet/2026/8725/20260626581528.pdf",
+        "insuranceRevenue": 6436026000000,
+        "insuranceServiceResult": 525444000000,
+        "insuranceFinanceResult": 261099000000,
+        "incomeBeforeTax": 703521000000,
+        "taxProvision": 187389000000,
+        "netIncome": 510612000000,
+        "totalAssets": 29592153000000,
+        "totalLiabilities": 23110913000000,
+        "equity": 6481239000000,
+        "equityAttributable": 6419831000000,
+        "insuranceContractLiabilities": 18604850000000,
+        "financingDebt": 1039038000000,
+        "cashAndEquivalents": 2513765000000,
+        "operatingCashFlow": 954001000000,
+        "investingCashFlow": -719514000000,
+        "financingCashFlow": -138762000000,
+        "dividendsPaid": 224862000000,
+        "jgaapOrdinaryIncome": 7653030000000,
+        "jgaapOrdinaryProfit": 1120230000000,
+        "jgaapProfitAttributable": 787339000000,
+        "dilutedEps": 342.94,
+        "returnOnEquity": 8.7,
+        "dividendsPerShare": 160,
+        "jgaapSourceUrl": "https://www.nse.or.jp/listing/search/files/140120260519540698.pdf"
+      }
+    ],
+    "interim": [
+      {
+        "period": "H1 2025",
+        "periodType": "half-year",
+        "periodEnd": "2025-09-30",
+        "sourceUrl": "https://tdnet-pdf.kabutan.jp/20261119/140120261113580275.pdf",
+        "insuranceRevenue": 3093485000000,
+        "insuranceServiceResult": 319848000000,
+        "insuranceFinanceResult": 255891000000,
+        "incomeBeforeTax": 581622000000,
+        "taxProvision": 138837000000,
+        "netIncome": 439584000000,
+        "dilutedEps": 292.26,
+        "dividendsPerShare": 77.5
+      },
+      {
+        "period": "H1 2026",
+        "periodType": "half-year",
+        "periodEnd": "2026-09-30",
+        "sourceUrl": "https://tdnet-pdf.kabutan.jp/20261119/140120261113580275.pdf",
+        "insuranceRevenue": 3412577000000,
+        "insuranceServiceResult": 314615000000,
+        "insuranceFinanceResult": 188297000000,
+        "incomeBeforeTax": 475128000000,
+        "taxProvision": 108659000000,
+        "netIncome": 363733000000,
+        "totalAssets": 29444979000000,
+        "totalLiabilities": 22881580000000,
+        "equity": 6563399000000,
+        "equityAttributable": 6502588000000,
+        "insuranceContractLiabilities": 18438710000000,
+        "financingDebt": 1189632000000,
+        "cashAndEquivalents": 2328287000000,
+        "dilutedEps": 252.62,
+        "dividendsPerShare": 85
+      }
+    ],
+    "segments": [
+      {
+        "name": "Mitsui Sumitomo Insurance",
+        "values": {
+          "2025": 1800017000000,
+          "2026": 1888116000000
+        }
+      },
+      {
+        "name": "Aioi Nissay Dowa",
+        "values": {
+          "2025": 1329133000000,
+          "2026": 1383727000000
+        }
+      },
+      {
+        "name": "Mitsui Direct General",
+        "values": {
+          "2025": 35924000000,
+          "2026": 40265000000
+        }
+      },
+      {
+        "name": "MSI Aioi Life",
+        "values": {
+          "2025": 252543000000,
+          "2026": 256278000000
+        }
+      },
+      {
+        "name": "MSI Primary Life",
+        "values": {
+          "2025": 108018000000,
+          "2026": 106741000000
+        }
+      },
+      {
+        "name": "Internationales Geschäft",
+        "values": {
+          "2025": 2124151000000,
+          "2026": 2462744000000
+        }
+      },
+      {
+        "name": "Übrige Aktivitäten",
+        "values": {
+          "2025": 19725000000,
+          "2026": 19156000000
+        }
+      },
+      {
+        "name": "Konzernanpassungen",
+        "values": {
+          "2025": 279994000000,
+          "2026": 278995000000
+        }
+      }
+    ],
+    "methods": {
+      "financials": "Die Jahreszahlen bezeichnen das Ende des Geschäftsjahres am 31. März. IFRS wurde im Abschluss zum 31. März 2026 eingeführt. Der Abschluss enthält den neu aufgestellten IFRS-Vorjahresvergleich zum 31. März 2025. Der zum 31. März 2024 vorliegende Abschluss und die ergänzenden Japan-GAAP-Reihen werden als eigener Rechnungslegungsmaßstab gezeigt. Gewinn und EPS beziehen sich auf die Anteilseigner des Mutterunternehmens. Die Zwischenperioden zeigen April bis September, jeweils kumuliert.",
+      "segments": "Externe Umsätze der Konzernsegmente laut IFRS-Segmentnote. Konzernanpassungen entfallen vor allem auf die Wohngebäude-Erdbebenversicherung und die Kfz-Pflichtversicherung. Die Summe entspricht vorbehaltlich der Rundung dem konzernweiten Versicherungsumsatz. Die Segmente bilden Geschäftsbereiche ab."
+    },
+    "sources": [
+      {
+        "label": "MS&AD · IFRS-Konzernabschluss zum 31. März 2026",
+        "url": "https://fs2.magicalir.net/tdnet/2026/8725/20260626581528.pdf"
+      },
+      {
+        "label": "MS&AD · IFRS-Halbjahresergebnisse September 2026",
+        "url": "https://tdnet-pdf.kabutan.jp/20261119/140120261113580275.pdf"
+      },
+      {
+        "label": "MS&AD · Japan-GAAP-Ergebnisveröffentlichung 2026",
+        "url": "https://www.nse.or.jp/listing/search/files/140120260519540698.pdf"
+      },
+      {
+        "label": "MS&AD · Japan-GAAP-Ergebnisveröffentlichung 2025 mit Vergleichsjahr 2024",
+        "url": "https://links.sgx.com/FileOpen/SUMMARY%20OF%20FINANCIAL%20STATEMENTS%20FOR%20THE%20YEAR%20ENDED%20MARCH%2031%202025.ashx?App=Announcement&FileID=846213"
+      },
+      {
+        "label": "MS&AD · Unternehmenswebsite",
+        "url": "https://www.ms-ad-hd.com/en/"
+      }
+    ]
+  },
+  "8766.T": {
+    "ticker": "8766.T",
+    "isin": "JP3910660004",
+    "currency": "JPY",
+    "profile": {
+      "name": "Tokio Marine Holdings, Inc.",
+      "headquarters": "Tokio, Japan",
+      "ceo": "Masahiro Koike",
+      "exchange": "Tokyo Stock Exchange",
+      "fiscalYearEnd": "31. März",
+      "description": "Tokio Marine ist eine international tätige Versicherungsgruppe. In Japan bietet sie Sach-, Unfall- und Lebensversicherungen an. Das internationale Geschäft umfasst unter anderem Spezialversicherungen. Beratung, Vermögensverwaltung und weitere Dienstleistungen ergänzen das Versicherungsgeschäft."
+    },
+    "breakdownBase": "segmentInsuranceRevenue",
+    "breakdownLabel": "Versicherungsumsatz von Tokio Marine vor Konzernanpassungen",
+    "industryMetrics": {
+      "insuranceRevenue": {
+        "label": "Versicherungsumsatz nach IFRS 17",
+        "unit": "money"
+      },
+      "insuranceServiceResult": {
+        "label": "Versicherungstechnisches Ergebnis",
+        "unit": "money"
+      },
+      "insuranceFinanceResult": {
+        "label": "Finanzergebnis des Versicherers",
+        "unit": "money"
+      },
+      "insuranceContractLiabilities": {
+        "label": "Verbindlichkeiten aus Versicherungsverträgen",
+        "unit": "money"
+      },
+      "returnOnEquity": {
+        "label": "Eigenkapitalrendite laut Bericht",
+        "unit": "percent"
+      },
+      "dividendsPerShare": {
+        "label": "Dividende je Aktie",
+        "unit": "per-share"
+      },
+      "jgaapOrdinaryIncome": {
+        "label": "Ordentliche Erträge nach Japan-GAAP",
+        "unit": "money"
+      },
+      "jgaapOrdinaryProfit": {
+        "label": "Ordentliches Ergebnis nach Japan-GAAP",
+        "unit": "money"
+      },
+      "jgaapProfitAttributable": {
+        "label": "Den Anteilseignern zurechenbarer Gewinn nach Japan-GAAP",
+        "unit": "money"
+      },
+      "segmentInsuranceRevenue": {
+        "label": "Versicherungsumsatz vor Konzernanpassungen",
+        "unit": "money"
+      },
+      "adjustedNetIncome": {
+        "label": "Bereinigter Nettogewinn laut Unternehmen",
+        "unit": "money"
+      }
+    },
+    "annual": [
+      {
+        "year": 2024,
+        "periodEnd": "2024-03-31",
+        "sourceUrl": "https://www.tokiomarinehd.com/en/ir/event/presentation/2024/o1ckc9000001gbyp-att/4Q_FY2024_Summary_Report_e.pdf",
+        "jgaapOrdinaryIncome": 7424667000000,
+        "jgaapOrdinaryProfit": 842576000000,
+        "jgaapProfitAttributable": 695808000000
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-03-31",
+        "sourceUrl": "https://www.tokiomarinehd.com/en/ir/download/f5hrqd0000005pb7-att/IFRS_4Q_FY2025_Summary_Report_e.pdf",
+        "insuranceRevenue": 7396221000000,
+        "segmentInsuranceRevenue": 7451032000000,
+        "insuranceServiceResult": 962718000000,
+        "insuranceFinanceResult": 30794000000,
+        "incomeBeforeTax": 596330000000,
+        "taxProvision": 164834000000,
+        "netIncome": 450423000000,
+        "totalAssets": 30497359000000,
+        "totalLiabilities": 23384690000000,
+        "equity": 7112669000000,
+        "equityAttributable": 7085055000000,
+        "insuranceContractLiabilities": 19357397000000,
+        "cashAndEquivalents": 1939807000000,
+        "operatingCashFlow": 2013920000000,
+        "investingCashFlow": -180681000000,
+        "financingCashFlow": -1223919000000,
+        "jgaapOrdinaryIncome": 8440114000000,
+        "jgaapOrdinaryProfit": 1460007000000,
+        "jgaapProfitAttributable": 1055276000000,
+        "dilutedEps": 15.42,
+        "returnOnEquity": 6.2,
+        "dividendsPerShare": 11.47,
+        "jgaapSourceUrl": "https://www.tokiomarinehd.com/en/ir/event/presentation/2024/o1ckc9000001gbyp-att/4Q_FY2024_Summary_Report_e.pdf"
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-03-31",
+        "sourceUrl": "https://www.tokiomarinehd.com/en/ir/download/f5hrqd0000005pb7-att/IFRS_4Q_FY2025_Summary_Report_e.pdf",
+        "insuranceRevenue": 7693560000000,
+        "segmentInsuranceRevenue": 7754436000000,
+        "insuranceServiceResult": 1149670000000,
+        "insuranceFinanceResult": 25240000000,
+        "incomeBeforeTax": 750700000000,
+        "taxProvision": 178506000000,
+        "netIncome": 531255000000,
+        "totalAssets": 33002651000000,
+        "totalLiabilities": 24950280000000,
+        "equity": 8052371000000,
+        "equityAttributable": 7955554000000,
+        "insuranceContractLiabilities": 20219118000000,
+        "cashAndEquivalents": 2332406000000,
+        "operatingCashFlow": 1390562000000,
+        "investingCashFlow": -402738000000,
+        "financingCashFlow": -642094000000,
+        "jgaapOrdinaryIncome": 8872277000000,
+        "jgaapOrdinaryProfit": 1348630000000,
+        "jgaapProfitAttributable": 980428000000,
+        "dilutedEps": 18.61,
+        "returnOnEquity": 7.1,
+        "dividendsPerShare": 14.53,
+        "jgaapSourceUrl": "https://www.tokiomarinehd.com/en/ir/event/presentation/2025/f5hrqd0000008l5a-att/4Q_FY2025_Summary_Report_e.pdf"
+      }
+    ],
+    "interim": [
+      {
+        "period": "H1 2025",
+        "periodType": "half-year",
+        "periodEnd": "2025-09-30",
+        "sourceUrl": "https://www.tokiomarinehd.com/en/ir/event/presentation/2026/f5hrqd000000gexe-att/2Q_FY2026_Summary_Report_e.pdf",
+        "insuranceRevenue": 3746597000000,
+        "insuranceServiceResult": 598887000000,
+        "insuranceFinanceResult": 211638000000,
+        "incomeBeforeTax": 609173000000,
+        "taxProvision": 141093000000,
+        "netIncome": 443458000000,
+        "adjustedNetIncome": 482440000000,
+        "dilutedEps": 15.44
+      },
+      {
+        "period": "H1 2026",
+        "periodType": "half-year",
+        "periodEnd": "2026-09-30",
+        "sourceUrl": "https://www.tokiomarinehd.com/en/ir/event/presentation/2026/f5hrqd000000gexe-att/2Q_FY2026_Summary_Report_e.pdf",
+        "insuranceRevenue": 4223634000000,
+        "insuranceServiceResult": 695881000000,
+        "insuranceFinanceResult": 238602000000,
+        "incomeBeforeTax": 683838000000,
+        "taxProvision": 169405000000,
+        "netIncome": 478401000000,
+        "adjustedNetIncome": 524752000000,
+        "totalAssets": 32960489000000,
+        "totalLiabilities": 24905487000000,
+        "equity": 8055001000000,
+        "equityAttributable": 7917426000000,
+        "insuranceContractLiabilities": 19994122000000,
+        "cashAndEquivalents": 2874738000000,
+        "dilutedEps": 16.78
+      }
+    ],
+    "segments": [
+      {
+        "name": "Sach- und Unfallversicherung Japan",
+        "values": {
+          "2025": 2935093000000,
+          "2026": 3040655000000
+        }
+      },
+      {
+        "name": "Lebensversicherung Japan",
+        "values": {
+          "2025": 266877000000,
+          "2026": 265448000000
+        }
+      },
+      {
+        "name": "Internationales Versicherungsgeschäft",
+        "values": {
+          "2025": 4249062000000,
+          "2026": 4448332000000
+        }
+      }
+    ],
+    "methods": {
+      "financials": "Die Jahreszahlen bezeichnen das Ende des Geschäftsjahres am 31. März. IFRS wurde im Abschluss zum 31. März 2026 eingeführt. Der Abschluss enthält den neu aufgestellten IFRS-Vorjahresvergleich zum 31. März 2025. Der zum 31. März 2024 vorliegende Abschluss und die ergänzenden Japan-GAAP-Reihen werden als eigener Rechnungslegungsmaßstab gezeigt. Gewinn und EPS beziehen sich auf die Anteilseigner des Mutterunternehmens. Die Zwischenperioden zeigen April bis September, jeweils kumuliert. Jahres-EPS und Jahresdividenden je Aktie wurden für den Aktiensplit 15:1 vom 1. Oktober 2026 durch 15 geteilt und gerundet. Die Halbjahres-EPS wurden vom Emittenten bereits auf dieser Aktienbasis angegeben.",
+      "segments": "Versicherungsumsatz der Berichtssparten vor Konzernanpassungen gemäß IFRS-Segmentnote. Der konsolidierte Versicherungsumsatz fällt nach Anpassungen um 54,811 Mrd. JPY zum 31. März 2025 und um 60,875 Mrd. JPY zum 31. März 2026 niedriger aus. Der Bereich Lösungen und Sonstiges erfasst seine Erträge außerhalb des Versicherungsumsatzes."
+    },
+    "sources": [
+      {
+        "label": "Tokio Marine · IFRS-Konzernabschluss zum 31. März 2026",
+        "url": "https://www.tokiomarinehd.com/en/ir/download/f5hrqd0000005pb7-att/IFRS_4Q_FY2025_Summary_Report_e.pdf"
+      },
+      {
+        "label": "Tokio Marine · IFRS-Halbjahresergebnisse September 2026 und Aktiensplit",
+        "url": "https://www.tokiomarinehd.com/en/ir/event/presentation/2026/f5hrqd000000gexe-att/2Q_FY2026_Summary_Report_e.pdf"
+      },
+      {
+        "label": "Tokio Marine · Japan-GAAP-Ergebnisveröffentlichung 2026",
+        "url": "https://www.tokiomarinehd.com/en/ir/event/presentation/2025/f5hrqd0000008l5a-att/4Q_FY2025_Summary_Report_e.pdf"
+      },
+      {
+        "label": "Tokio Marine · Japan-GAAP-Ergebnisveröffentlichung 2025 mit Vergleichsjahr 2024",
+        "url": "https://www.tokiomarinehd.com/en/ir/event/presentation/2024/o1ckc9000001gbyp-att/4Q_FY2024_Summary_Report_e.pdf"
+      },
+      {
+        "label": "Tokio Marine · Unternehmensprofil",
+        "url": "https://www.tokiomarinehd.com/en/company/information/"
+      }
+    ]
+  }
+}

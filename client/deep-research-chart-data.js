@@ -131,6 +131,7 @@
       quarters:mergePeriods(amazon.quarters,current?.quarters),
       sources:[...current?.sources ?? [],...amazon.sources]
     } : current;
+    if (report && report.currency !== 'USD') return report;
     const history = archive && Object.hasOwn(archive,stock.ticker) ? archive[stock.ticker] : null;
     const cik = /^https:\/\/data\.sec\.gov\/api\/xbrl\/companyfacts\/CIK(\d{10})\.json$/.exec(history?.source ?? '')?.[1];
     if (!cik || !Array.isArray(history.quarters)) return report;

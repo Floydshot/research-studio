@@ -663,7 +663,9 @@
         if (scorePeriods.length) available.set('f-score',piotroski(scorePeriods,year.year));
         available.set('statements',statements(years,currency,currentFiling));
         if (currentFiling.geography?.length) {
-          available.set('geography',breakdown('geography','Regionen und Kunden',currentFiling.geography,splitYears,currency,undefined,currentFiling.methods?.geography));
+          const geographyYears = currentFiling.geographyBase
+            ? years.map(row=>({...row,revenue:row[currentFiling.geographyBase]})) : splitYears;
+          available.set('geography',breakdown('geography','Regionen und Kunden',currentFiling.geography,geographyYears,currency,undefined,currentFiling.methods?.geography));
         }
       } else if (loadingFiling) {
         available.set('fiscal-year',el('p','deep-research-muted','Geschäftsberichte werden geladen …'));

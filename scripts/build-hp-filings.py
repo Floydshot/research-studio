@@ -126,10 +126,10 @@ def choose_fact(index, tags, unit, start, end, anchor, allow_comparative=False):
     return None
 
 
-def find_periods(index):
+def find_periods(index, revenue_tags=FLOWS['revenue']):
     annual, reported_quarters = {}, {}
     for (tag, unit, start, end), observations in index.items():
-        if tag not in FLOWS['revenue'] or unit != 'USD' or not start:
+        if tag not in revenue_tags or unit != 'USD' or not start:
             continue
         length = days(start, end)
         for anchor in observations:
@@ -160,12 +160,12 @@ def find_periods(index):
     return annual, quarterly
 
 
-def fields_between(index, anchor, fiscal_start=None, previous_end=None, subtract_from=None):
+def fields_between(index, anchor, fiscal_start=None, previous_end=None, subtract_from=None, flows=FLOWS):
     out = {}
     start, end = anchor['start'], anchor['end']
     if subtract_from is not None:
         start = (date.fromisoformat(previous_end) + timedelta(days=1)).isoformat()
-    for key, tags in FLOWS.items():
+    for key, tags in flows.items():
         comparative = key == 'capitalExpenditures'
         direct = choose_fact(index, tags, 'USD', start, end, anchor, comparative)
         if direct is not None:
@@ -180,10 +180,10 @@ def fields_between(index, anchor, fiscal_start=None, previous_end=None, subtract
     return out
 
 
-def balance_at(index, anchor):
+def balance_at(index, anchor, balances=BALANCE):
     end = anchor['end']
     result = {}
-    for key, tags in BALANCE.items():
+    for key, tags in balances.items():
         unit = 'shares' if key == 'sharesOutstanding' else 'USD'
         fact = choose_fact(index, tags, unit, None, end, anchor)
         if fact is not None:
@@ -294,10 +294,11 @@ def apply_score(row, previous, index, anchor, ticker):
     row['fScoreFactors'] = [{'label': label, 'passed': passed} for label, passed in score]
 
 
-def report(document, ticker, as_of, splits, eps_archive, required_fields=None):
+def report(document, ticker, as_of, splits, eps_archive, required_fields=None, *,
+           flows=FLOWS, balances=BALANCE, corporate_ratios=True):
     cik = document['cik']
     index = fact_index(document['facts']['us-gaap'],as_of)
-    annual_anchors, quarter_anchors = find_periods(index)
+    annual_anchors, quarter_anchors = find_periods(index, flows['revenue'])
     if not annual_anchors or not quarter_anchors:
         raise ValueError(f'{ticker}: missing annual or quarterly revenue facts')
     annual, quarters = [], []
@@ -312,8 +313,8 @@ def report(document, ticker, as_of, splits, eps_archive, required_fields=None):
         result = {
             'year':year, 'periodEnd':end, 'reportedAt':anchor['filed'],
             'sourceUrl': filing_url(cik,anchor['accn']),
-            **fields_between(index, anchor, fiscal_start, previous['end'] if previous else None, previous),
-            **balance_at(index, anchor),
+            **fields_between(index, anchor, fiscal_start, previous['end'] if previous else None, previous, flows),
+            **balance_at(index, anchor, balances),
             **per_share_at(index, start, end, anchor, splits),
         }
         if end in VERIFIED_ZERO_LONG_TERM_DEBT.get(ticker,()):
@@ -325,14 +326,16 @@ def report(document, ticker, as_of, splits, eps_archive, required_fields=None):
             release = RELEASED_Q4_EPS.get((ticker,end))
             if release and release[1] <= as_of:
                 result['dilutedEps'], _, result['epsSourceUrl'] = release
-        ratios(result)
+        if corporate_ratios:
+            ratios(result)
         return result
 
     for year, anchor in sorted(annual_anchors.items())[-12:]:
         row = series_row(anchor, year)
         previous = annual[-1] if annual and annual[-1]['year'] == year-1 else {}
-        apply_annual_ratios(row, previous)
-        apply_score(row, previous, index, anchor, ticker)
+        if corporate_ratios:
+            apply_annual_ratios(row, previous)
+            apply_score(row, previous, index, anchor, ticker)
         annual.append(row)
         if (year,3) in quarter_anchors:
             quarter_anchors[year,4] = anchor
