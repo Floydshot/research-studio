@@ -224,7 +224,7 @@
   }
   function breakdown(id, title, rows, years, currency, options, detail) {
     const section = panel(id,title,currency);
-    const content = window.TreehouseResearchBreakdown?.render({ rows, years, currency, title, options, detail, enlarge:id==='geography' });
+    const content = window.TreehouseResearchBreakdown?.render({ rows, years, currency, title, options, detail });
     if (content) section.append(content);
     return section;
   }

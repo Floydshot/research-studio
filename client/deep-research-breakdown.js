@@ -36,7 +36,7 @@
   }
 
   function compareTable(rows, context) {
-    const { year, currency, total, title } = context;
+    const { year, currency, total, title, selectRow } = context;
     const viewport = element('div', 'deep-research-table-scroll');
     viewport.setAttribute('role', 'region');
     viewport.setAttribute('aria-label', title + ', Geschäftsjahr ' + year);
@@ -57,8 +57,14 @@
       const share = finite(value) && finite(total) && total > 0 ? 100 * value / total : null;
       const growth = finite(value) && finite(previous) && previous > 0 ? 100 * (value - previous) / previous : null;
       const tr = element('tr');
-      const label = element('th', '', rowName(row));
+      const label = element('th');
       label.scope = 'row';
+      if (selectRow) {
+        const rowDetails = control(rowName(row), () => selectRow(index));
+        rowDetails.className = 'deep-research-revenue-row-details';
+        rowDetails.setAttribute('aria-haspopup', 'dialog');
+        label.append(rowDetails);
+      } else label.textContent = rowName(row);
       const comparison = element('td', 'deep-research-revenue-share');
       comparison.append(element('span', '', percentage(share)));
       if (finite(share)) {
@@ -78,7 +84,7 @@
     return viewport;
   }
 
-  function render({ rows, years, currency, title, detail, options, enlarge = false }) {
+  function render({ rows, years, currency, title, detail, options }) {
     const dataSets = options?.length ? options : [{ rows }];
     const periods = years.filter(item => Number.isInteger(item.year) &&
       dataSets.some(set=>set.rows.some(row=>finite(row.values?.[item.year])))).sort((a, b) => a.year - b.year);
@@ -100,22 +106,16 @@
     }));
     if (dataSets.length > 1) toolbar.append(variants);
     variants.append(...variantButtons);
-    const period = element('label', 'deep-research-revenue-period', 'Geschäftsjahr');
-    const select = element('select');
-    for (const { year } of [...periods].reverse()) select.append(new Option(year, year));
-    select.value = String(activeYear);
-    select.addEventListener('change', () => updateYear(Number(select.value)));
-    period.append(select);
-    toolbar.append(period);
-    if (enlarge) {
-      toolbar.append(control('Grafik vergrößern',()=>openDetail(activeYear)));
-      toolbar.lastElementChild.className = 'deep-research-action';
-    }
+    const enlarge = control('Grafik vergrößern', () => openDetail(activeYear));
+    enlarge.className = 'deep-research-action';
+    enlarge.setAttribute('aria-haspopup', 'dialog');
+    toolbar.append(enlarge);
 
-    function openDetail(year) {
+    function openDetail(year, selectedRow) {
       const modal = element('dialog','deep-research-region-detail');
-      const heading = element('h3','','Umsatz nach Regionen · ' + year);
-      heading.id = 'research-region-detail-title';
+      const rows = dataSets[selectedSet].rows;
+      const heading = element('h3','',(rows[selectedRow] ? rowName(rows[selectedRow]) : title) + ' · ' + year);
+      heading.id = 'research-revenue-detail-title';
       modal.setAttribute('aria-labelledby',heading.id);
       const header = element('header');
       const close = control('Schließen',()=>modal.close());
@@ -123,21 +123,21 @@
       header.append(heading,close);
       const total = periods.find(item=>item.year===year)?.revenue;
       const chart = element('div','deep-research-region-bars');
-      for (const [index,row] of dataSets[selectedSet].rows.entries()) {
+      for (const [index,row] of rows.entries()) {
         const value = row.values?.[year];
-        if (!finite(value) || !finite(total) || total<=0) continue;
-        const share = 100*value/total;
-        const barRow = element('div');
+        if (!finite(value)) continue;
+        const share = finite(total) && total > 0 ? 100*value/total : null;
+        const barRow = element('div',index === selectedRow ? 'is-selected' : '');
         const track = element('span','deep-research-region-track');
         const fill = element('span');
-        fill.style.inlineSize = Math.max(0, Math.min(100,share)) + '%';
+        fill.style.inlineSize = Math.max(0, Math.min(100,share ?? 0)) + '%';
         fill.style.background = segmentColor(index);
         track.setAttribute('aria-hidden','true');
         track.append(fill);
         barRow.append(element('strong','',rowName(row)),element('span','',amount(value) + ' ' + currency),track,element('span','',percentage(share)));
         chart.append(barRow);
       }
-      modal.append(header,chart,compareTable(dataSets[selectedSet].rows,{year,currency,total,title}));
+      modal.append(header,chart,compareTable(rows,{year,currency,total,title}));
       modal.addEventListener('close',()=>modal.remove(),{once:true});
       section.append(modal);
       modal.showModal();
@@ -150,10 +150,21 @@
     const chart = element('div', 'deep-research-revenue-chart');
     chart.setAttribute('role', 'group');
     chart.setAttribute('aria-label', 'Umsatzvergleich nach Geschäftsjahr');
-    chart.style.gridTemplateColumns = `repeat(${periods.length}, minmax(0, 1fr))`;
+    chart.style.gridTemplateColumns = `repeat(${periods.length}, minmax(44px, 1fr))`;
+    const yearsGroup = element('div', 'dashboard-toggle-group deep-research-revenue-years');
+    yearsGroup.setAttribute('role', 'group');
+    yearsGroup.setAttribute('aria-label', 'Geschäftsjahr');
+    const yearButtons = periods.map(({ year }) => control(String(year), () => updateYear(year)));
+    yearsGroup.append(...yearButtons);
     const tableHost = element('div', 'deep-research-revenue-results');
     tableHost.setAttribute('aria-live', 'polite');
-    section.append(toolbar, classification, chart, legend, tableHost);
+    const layout = element('div', 'deep-research-revenue-layout');
+    const visualPane = element('div', 'deep-research-revenue-pane');
+    const tablePane = element('div', 'deep-research-revenue-pane');
+    visualPane.append(chart, legend);
+    tablePane.append(yearsGroup, tableHost);
+    layout.append(visualPane, tablePane);
+    section.append(toolbar, classification, layout);
 
     function updateChart() {
       const data = dataSets[selectedSet].rows;
@@ -162,9 +173,14 @@
         return finite(value) && value > 0 ? sum + value : sum;
       }, 0)));
       chart.replaceChildren(...periods.map(({ year }) => {
-        const column = control('', () => {updateYear(year);if (enlarge) openDetail(year);});
+        const column = control('', event => {
+          updateYear(year);
+          const row = event.target.closest('.deep-research-revenue-slice')?.dataset.row;
+          openDetail(year, row === undefined ? undefined : Number(row));
+        });
         column.className = 'deep-research-revenue-column';
         column.setAttribute('aria-pressed', String(year === activeYear));
+        column.setAttribute('aria-haspopup', 'dialog');
         const stack = element('span', 'deep-research-revenue-stack');
         stack.setAttribute('aria-hidden', 'true');
         let visibleTotal = 0;
@@ -174,6 +190,7 @@
           visibleTotal += value;
           if (value <= 0) return;
           const slice = element('span', 'deep-research-revenue-slice');
+          slice.dataset.row = String(index);
           slice.style.blockSize = value / max * 100 + '%';
           slice.style.setProperty('--revenue-series-color', segmentColor(index));
           slice.title = rowName(row) + ' · ' + amount(value) + ' ' + currency;
@@ -187,15 +204,20 @@
     }
 
     function updateTable() {
-      const total = periods.find(item => item.year === activeYear)?.revenue;
-      tableHost.replaceChildren(compareTable(dataSets[selectedSet].rows, { year: activeYear, currency, total, title }));
+      const year = activeYear;
+      const total = periods.find(item => item.year === year)?.revenue;
+      yearButtons.forEach((button, index) => button.setAttribute('aria-pressed', String(periods[index].year === year)));
+      tableHost.replaceChildren(compareTable(dataSets[selectedSet].rows, {
+        year, currency, total, title, selectRow: index => openDetail(year, index)
+      }));
     }
 
     function updateYear(year) {
       if (year === activeYear) return;
       activeYear = year;
-      select.value = String(year);
-      [...chart.children].forEach((column, index) => column.setAttribute('aria-pressed', String(periods[index].year === year)));
+      for (const [index, column] of Array.from(chart.children).entries()) {
+        column.setAttribute('aria-pressed', String(periods[index].year === year));
+      }
       updateTable();
     }
 

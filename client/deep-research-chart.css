@@ -69,7 +69,10 @@
   color: var(--muted);
 }
 .research-chart-formula[open] { flex-basis: 100%; }
-.research-chart-formula > .research-chart-controls { margin-top: 6px; }
+.research-chart-formula > .research-chart-controls { margin-top: 8px; }
+.research-chart .research-chart-formula-input { flex: 1 1 265px; width: auto; min-width: 0; }
+.research-chart .research-chart-metric-search { width: min(185px,100%); }
+.research-chart-formula-help { margin: 6px 0 0; }
 .research-chart-series-control {
   display: inline-flex;
   flex-wrap: wrap;
@@ -137,12 +140,26 @@
   color: var(--muted);
   font-size: 12px;
 }
-.research-chart-legend li { display: flex; align-items: center; gap: 6px; }
-.research-chart-legend li > span {
+.research-chart-legend-button {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.research-chart-legend-button[aria-pressed="false"] { opacity: .62; text-decoration: line-through; }
+.research-chart-legend-button:hover { color: var(--text); }
+.research-chart-legend-button > span {
   width: 13px;
+  flex: 0 0 13px;
   border-top: 2px solid currentColor;
 }
-.research-chart-legend li > .is-forecast { border-top-style: dashed; }
+.research-chart-legend-button > .is-forecast { border-top-style: dashed; }
 .research-chart-viewport {
   position: relative;
   min-width: 0;
@@ -192,4 +209,5 @@
   .research-chart-compare > label { flex-basis: 100%; }
   .research-chart-compare-search { flex: 1 1 215px; }
   .research-chart .research-chart-toggles { gap: 4px; }
+  .research-chart-legend-button { min-height: 44px; }
 }

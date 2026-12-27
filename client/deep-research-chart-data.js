@@ -39,7 +39,7 @@
 
   const filingRequests = new Map();
   const quarterEnd = new Intl.DateTimeFormat('de-DE',{timeZone:'UTC',dateStyle:'medium'});
-  let earningsRequest;
+  let earningsRequest, amazonHistoryRequest;
   const dayMs = 86400000;
   const isoDay = time => new Date(time).toISOString().slice(0,10);
   const validDay = date => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) &&
@@ -93,22 +93,60 @@
     return earningsRequest;
   }
 
+  function amazonChartHistory(stock) {
+    if (stock.ticker !== 'AMZN') return null;
+    amazonHistoryRequest ??= fetch('/client/deep-research-amazon-history.json',{signal:AbortSignal.timeout(8000)})
+      .then(response => {
+        if (!response.ok) throw new Error('Amazon chart history is unavailable');
+        return response.json();
+      })
+      .then(history => {
+        if (history.version !== 1 || history.ticker !== 'AMZN' || history.currency !== 'USD' ||
+            history.isin !== 'US0231351067' || !Array.isArray(history.annual) ||
+            !Array.isArray(history.quarters) || !Array.isArray(history.sources)) {
+          throw new Error('Amazon chart history does not match this security');
+        }
+        return history;
+      })
+      .catch(() => {
+        amazonHistoryRequest = undefined;
+        return null;
+      });
+    return amazonHistoryRequest;
+  }
+
+  function mergePeriods(historical, current) {
+    const periods = new Map(
+      [...historical,...current ?? []].filter(row => validDay(row?.periodEnd)).map(row => [row.periodEnd,row])
+    );
+    return [...periods.values()].sort((a,b) => a.periodEnd.localeCompare(b.periodEnd));
+  }
+
   async function chartFinancials(stock) {
     if (stock?.currency !== 'USD') return financials(stock);
-    const [report,archive] = await Promise.all([financials(stock),earningsArchive()]);
+    const [current,archive,amazon] = await Promise.all([financials(stock),earningsArchive(),amazonChartHistory(stock)]);
+    const report = amazon && (!stock.isin || stock.isin === amazon.isin) ? {
+      ...(current ?? {ticker:amazon.ticker,isin:amazon.isin,currency:amazon.currency}),
+      annual:mergePeriods(amazon.annual,current?.annual),
+      quarters:mergePeriods(amazon.quarters,current?.quarters),
+      sources:[...current?.sources ?? [],...amazon.sources]
+    } : current;
     const history = archive && Object.hasOwn(archive,stock.ticker) ? archive[stock.ticker] : null;
     const cik = /^https:\/\/data\.sec\.gov\/api\/xbrl\/companyfacts\/CIK(\d{10})\.json$/.exec(history?.source ?? '')?.[1];
     if (!cik || !Array.isArray(history.quarters)) return report;
     const today = isoDay(Date.now());
     const quarters = new Map((report?.quarters ?? []).map(row => [row.periodEnd,row]));
     for (const [periodEnd,reportedAt,dilutedEps,accession,basis] of history.quarters) {
-      if (quarters.has(periodEnd) || !validDay(periodEnd) || !validDay(reportedAt) ||
+      if (Number.isFinite(quarters.get(periodEnd)?.dilutedEps) || !validDay(periodEnd) || !validDay(reportedAt) ||
           reportedAt < periodEnd || reportedAt > today || !Number.isFinite(dilutedEps)) continue;
       const sourceUrl = /^\d{10}-\d{2}-\d{6}$/.test(accession) ?
         `https://www.sec.gov/Archives/edgar/data/${Number(cik)}/${accession.replaceAll('-','')}/${accession}-index.html` :
         history.releases?.includes(accession) && /^https:\/\//.test(accession) ? accession : history.source;
+      const currentQuarter = quarters.get(periodEnd) ?? {
+        period:quarterEnd.format(Date.parse(periodEnd)),periodEnd,reportedAt,sourceUrl
+      };
       quarters.set(periodEnd,{
-        period:quarterEnd.format(Date.parse(periodEnd)),periodEnd,reportedAt,dilutedEps,sourceUrl,
+        ...currentQuarter,dilutedEps,epsSourceUrl:sourceUrl,
         dilutedEpsBasis:basis === 'fy-minus-9m' ? 'Geschäftsjahr abzüglich der ersten neun Monate, splitbereinigt' : 'Verwässertes Ergebnis je Aktie, splitbereinigt'
       });
     }

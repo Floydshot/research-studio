@@ -4,20 +4,27 @@
   const metrics = {
     revenue: ['Umsatz'], subscriptionRevenue: ['Abonnementumsatz'], grossProfit: ['Bruttogewinn'], operatingIncome: ['EBIT'], netIncome: ['Gewinn'],
     totalCosts: ['Gesamtkosten'], incomeBeforeTax: ['Ergebnis vor Steuern'], ebitda: ['EBITDA'], operatingCashFlow: ['Operativer Cashflow'],
+    costOfRevenue: ['Umsatzkosten'], depreciationAndAmortization: ['Abschreibungen'],
     freeCashFlow: ['Free Cashflow'], capitalExpenditures: ['Investitionen'],
     capexWithLeases: ['Investitionen inkl. Leasingtilgung'], investingCashFlow: ['Investitionscashflow'],
     financingCashFlow: ['Finanzierungscashflow'], repurchases: ['Aktienrückkäufe'], dividendsPaid: ['Dividenden'],
-    longTermDebt: ['Langfristige Schulden', 'money', 'closing'], netDebt: ['Nettoschulden', 'money', 'closing'],
+    totalDebt: ['Gesamtschulden', 'money', 'closing'], longTermDebt: ['Langfristige Schulden', 'money', 'closing'], netDebt: ['Nettoschulden', 'money', 'closing'],
     cashAndEquivalents: ['Liquide Mittel', 'money', 'closing'], workingCapital: ['Working Capital', 'money', 'closing'],
     currentAssets: ['Umlaufvermögen', 'money', 'closing'], currentLiabilities: ['Kurzfristige Verbindlichkeiten', 'money', 'closing'],
-    totalAssets: ['Bilanzsumme', 'money', 'closing'], equity: ['Eigenkapital', 'money', 'closing'],
+    totalAssets: ['Bilanzsumme', 'money', 'closing'], totalLiabilities: ['Verbindlichkeiten', 'money', 'closing'],
+    equity: ['Eigenkapital', 'money', 'closing'], equityRatio: ['Eigenkapitalquote', 'percent'],
     dilutedEps: ['Verwässertes EPS', 'per-share'], dividendsPerShare: ['Dividende je Aktie', 'per-share'],
     dilutedShares: ['Verwässerte Aktienzahl', 'shares', 'average'], sharesOutstanding: ['Ausstehende Aktien', 'shares', 'closing'],
     grossMarginPct: ['Bruttomarge', 'percent'], operatingMarginPct: ['EBIT-Marge', 'percent'],
     netMarginPct: ['Nettomarge', 'percent'], freeCashFlowMargin: ['Free-Cashflow-Marge', 'percent'],
     roicPct: ['ROIC', 'percent'], returnOnAssetsPct: ['ROA', 'percent'],
     revenueGrowth: ['Umsatzwachstum', 'percent'], earningsGrowth: ['Gewinnwachstum', 'percent'],
-    cashConversion: ['Free Cashflow / Gewinn', 'percent'], leverage: ['Nettoschulden / EBITDA', 'multiple']
+    cashConversion: ['Free Cashflow / Gewinn', 'percent'], leverage: ['Nettoschulden / EBITDA', 'multiple'],
+    ruleOf40: ['Umsatzwachstum + EBIT-Marge', 'percent'],
+    revenuePerShare: ['Umsatz je Aktie', 'per-share'], freeCashFlowPerShare: ['Free Cashflow je Aktie', 'per-share'],
+    priceEarnings: ['Kurs-Gewinn-Verhältnis', 'multiple'], priceSales: ['Kurs-Umsatz-Verhältnis', 'multiple'],
+    priceFreeCashFlow: ['Kurs-Free-Cashflow-Verhältnis', 'multiple'],
+    medianPriceEarnings: ['Historisches KGV-Median (5 J.)', 'multiple']
   };
   const presets = [
     ['Ergebnis', ['revenue', 'operatingIncome', 'netIncome']],
@@ -25,19 +32,34 @@
     ['Wachstum', ['revenueGrowth', 'earningsGrowth']],
     ['Margen', ['grossMarginPct', 'operatingMarginPct', 'netMarginPct', 'freeCashFlowMargin']],
     ['Cashflow', ['operatingCashFlow', 'freeCashFlow', 'cashConversion']],
+    ['Cashflow und Gewinn', ['operatingCashFlow', 'freeCashFlow', 'netIncome', 'cashConversion']],
     ['Rückkäufe und Dividenden', ['repurchases', 'dividendsPaid']],
     ['Kapitalallokation', ['freeCashFlow', 'capitalExpenditures', 'repurchases', 'dividendsPaid']],
     ['Schulden und EBITDA', ['netDebt', 'ebitda', 'leverage']],
     ['Kapitalrendite', ['roicPct', 'returnOnAssetsPct']],
-    ['Je Aktie', ['dilutedEps', 'dividendsPerShare']],
+    ['Kapitalrendite und Bewertung', ['roicPct', 'priceEarnings']],
+    ['Wachstum und Bewertung', ['revenueGrowth', 'earningsGrowth', 'priceEarnings']],
+    ['Bewertung', ['priceEarnings', 'priceSales', 'priceFreeCashFlow']],
+    ['KGV und historischer Median', ['priceEarnings', 'medianPriceEarnings']],
+    ['Je Aktie', ['dilutedEps', 'revenuePerShare', 'freeCashFlowPerShare', 'dividendsPerShare']],
     ['Aktienzahl', ['dilutedShares', 'sharesOutstanding']],
-    ['Working Capital', ['workingCapital', 'currentAssets', 'currentLiabilities']]
+    ['Working Capital', ['workingCapital', 'currentAssets', 'currentLiabilities']],
+    ['Bilanz und Finanzierung', ['totalAssets','totalLiabilities','equity','equityRatio']],
+    ['Rule of 40 mit EBIT-Marge', ['revenueGrowth','operatingMarginPct','ruleOf40']],
+    ['Unternehmensausblick und Ist-Werte', ['revenue','operatingIncome'], {estimates:true}]
   ];
   const seriesColors = ['coral', 'mint', 'azure', 'gold', 'lilac', 'cyan', 'lime', 'rose'];
+  const maxSeries = 12;
   const dateFormat = new Intl.DateTimeFormat('de-DE', { timeZone:'UTC', dateStyle:'medium' });
   const decimal = new Intl.NumberFormat('de-DE', { maximumFractionDigits:2 });
   const compact = new Intl.NumberFormat('de-DE', { notation:'compact', maximumFractionDigits:1 });
   const day = value => Date.parse(value + 'T00:00:00Z');
+  const dayMs = 86400000;
+  const formulaUnits = new Map([
+    ['auto','Automatisch'],['count','Zahl'],['percent','Prozent'],['multiple','Multiplikator'],
+    ['money','Betrag'],['per-share','Betrag je Aktie'],['shares','Aktien']
+  ]);
+  const exportFormats = [['png','PNG'],['jpeg','JPEG'],['svg','SVG'],['pdf','PDF'],['xlsx','Excel'],['csv','CSV'],['json','JSON']];
   const valid = value => typeof value === 'number' && Number.isFinite(value);
   const quotient = (numerator, denominator) => valid(numerator) && valid(denominator) && denominator !== 0
     ? numerator / denominator : null;
@@ -88,7 +110,9 @@
   function financialRows(filing, interval) {
     const source = interval === 'annual' ? filing?.annual : filing?.quarters;
     const reported = [...(source ?? [])].filter(row => Number.isFinite(day(row.periodEnd))).sort((a,b) => a.periodEnd.localeCompare(b.periodEnd));
-    let rows = reported.map(row => ({ ...row, date:row.periodEnd, label:interval === 'annual' ? String(row.year) : row.period }));
+    let rows = reported.map(row => ({
+      ...row, date:row.periodEnd, annual:interval === 'annual', label:interval === 'annual' ? String(row.year) : row.period
+    }));
     if (interval === 'ttm') {
       const catalogue = metricCatalog(filing);
       rows = rows.flatMap((last,index,all) => {
@@ -119,14 +143,21 @@
       const cash = valid(row.cashAndEquivalents) ? row.cashAndEquivalents : null;
       const debt = valid(row.totalDebt) ? row.totalDebt : null;
       const netDebt = debt !== null && cash !== null ? debt - cash : null;
+      const revenueGrowth = growth(row.revenue,prior?.revenue);
+      const operatingMarginPct = row.operatingMarginPct ?? pct(row.operatingIncome,row.revenue);
       return {
         ...row, grossProfit, ebitda, workingCapital, netDebt, leverage:quotient(netDebt, ebitda),
+        totalLiabilities: row.totalLiabilities ?? (valid(row.totalAssets) && valid(row.equity) ? row.totalAssets - row.equity : null),
         grossMarginPct:row.grossMarginPct ?? pct(grossProfit,row.revenue),
-        operatingMarginPct:row.operatingMarginPct ?? pct(row.operatingIncome,row.revenue),
+        operatingMarginPct,
         netMarginPct:row.netMarginPct ?? pct(row.netIncome,row.revenue),
+        equityRatio:pct(row.equity,row.totalAssets),
         freeCashFlowMargin:pct(row.freeCashFlow,row.revenue),
         cashConversion:pct(row.freeCashFlow,row.netIncome),
-        revenueGrowth:growth(row.revenue,prior?.revenue), earningsGrowth:growth(row.netIncome,prior?.netIncome)
+        revenueGrowth, earningsGrowth:growth(row.netIncome,prior?.netIncome),
+        ruleOf40:sum([revenueGrowth,operatingMarginPct]),
+        revenuePerShare:quotient(row.revenue,row.dilutedShares),
+        freeCashFlowPerShare:quotient(row.freeCashFlow,row.dilutedShares)
       };
     });
   }
@@ -141,7 +172,7 @@
   function financialValue(filing,row,key) {
     if (!key.includes(':')) return valid(row[key]) ? row[key] : null;
     const [group,index] = key.split(':');
-    if (!valid(row.year)) return null;
+    if (!row.annual || !valid(row.year)) return null;
     const value = filing[group]?.[Number(index)]?.values?.[row.year];
     return valid(value) ? value : null;
   }
@@ -167,23 +198,9 @@
     return number;
   }
   const normalizedKey = (unit,currency) => unit + (unit === 'money' || unit === 'per-share' ? ':' + currency : '');
-  function csvField(value) {
-    return '"' + String(value ?? '').replaceAll('"','""') + '"';
-  }
-  function downloadCsv(series,ticker) {
-    const rows = [['Ticker','Kennzahl','Datum','Wert','Einheit','Währung','Typ']];
-    for (const item of series) for (const point of item.points) {
-      rows.push([item.ticker,item.label,point.date,point.value,item.unit,item.currency,item.estimate ? 'Ausblick' : 'Historisch']);
-    }
-    const text = '\ufeff' + rows.map(row => row.map(csvField).join(';')).join('\r\n');
-    const href = URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
-    const link = el('a');
-    link.href = href;
-    link.download = ticker + '-charting.csv';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(href),1000);
-  }
-  function draw(canvas, series) {
+  const seriesId = item => [item.ticker,item.metric ?? 'price',item.estimate ? item.label : ''].join(':');
+
+  function draw(canvas, series, settings) {
     const Chart = window.Chart;
     if (!Chart) return null;
     const color = key => getComputedStyle(canvas).getPropertyValue('--research-chart-' + key).trim();
@@ -193,17 +210,23 @@
     const datasets = series.map(item => {
       const axis = keys.indexOf(normalizedKey(item.unit,item.currency));
       const paint = color(seriesColors[item.color % seriesColors.length]);
-      const common = {label:item.label,data:item.points.map(row => ({x:day(row.date),y:row.value})),
+      const byDay = new Map(item.points.map(row=>[row.date,row.value]));
+      const plotDates = item.periodDates ?? item.points.map(row=>row.date);
+      const common = {label:item.label,data:plotDates.map(date => {
+        const value = byDay.get(date);
+        return {x:day(date),y:!valid(value) || settings.logarithmic && value<=0 ? null : value};
+      }),
         yAxisID:'scale' + axis, borderColor:paint, backgroundColor:paint,
         pointHoverRadius:5, pointStyle:item.estimate ? 'triangle' : 'circle',
         pointRadius:item.estimate ? 5 : item.points.length > 100 ? 0 : 3, borderWidth:2,
+        hidden:settings.hiddenSeries.includes(seriesId(item)),
         borderDash:item.estimate ? [4,4] : undefined, type:item.type, spanGaps:false};
-      return item.type === 'bar' ? {...common, borderWidth:0, maxBarThickness:34} : common;
+      return item.type === 'bar' ? {...common, borderWidth:0, maxBarThickness:42, borderRadius:2} : common;
     });
     const dateLabels = new Map(series.flatMap(item => item.points.map(row => [day(row.date),row.label ?? dateFormat.format(day(row.date))])));
     const dates = [...dateLabels.keys()].sort((a,b)=>a-b);
     const shortPeriod = dates.at(-1)-dates[0]<=90*86400000;
-    const axisDate = new Intl.DateTimeFormat('de-DE',{timeZone:'UTC',month:'short',...(shortPeriod ? {day:'numeric'} : {year:'2-digit'})});
+    const axisDate = new Intl.DateTimeFormat('de-DE',{timeZone:'UTC',month:'short',...(shortPeriod ? {day:'numeric'} : {year:'numeric'})});
     const scales = { x:{type:'linear', bounds:'data', grid:{display:false},
       afterBuildTicks:axis=>{
         const count = Math.min(dates.length,7);
@@ -212,12 +235,46 @@
         callback:value=>series[0].isPrice ? axisDate.format(value) : dateLabels.get(value) ?? axisDate.format(value)}} };
     for (const [i,key] of keys.entries()) {
       const item = series.find(seriesItem => normalizedKey(seriesItem.unit,seriesItem.currency) === key);
-      scales['scale'+i] = {position:i % 2 ? 'right' : 'left', grid:{color:color('grid'),drawOnChartArea:i===0},
+      scales['scale'+i] = {type:settings.logarithmic ? 'logarithmic' : 'linear',
+        position:i % 2 ? 'right' : 'left', grid:{color:color('grid'),drawOnChartArea:i===0},
         ticks:{color:axisText,maxTicksLimit:5,font:{family:font,size:11},
           callback:value=>formatValue(value,item.unit,item.currency,true)}};
     }
-    const chart = new Chart(canvas,{type:'line',data:{datasets},options:{
+    const dataLabels = {
+      id:'researchValueLabels',
+      afterDatasetsDraw(chart) {
+        if (!settings.valueLabels) return;
+        const {ctx,chartArea} = chart;
+        ctx.save();
+        ctx.font = '10px ' + font;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        const occupied = [];
+        for (const [index,dataset] of datasets.entries()) {
+          if (!chart.isDatasetVisible(index)) continue;
+          const item = series[index];
+          const elements = chart.getDatasetMeta(index).data;
+          const step = Math.max(1,Math.ceil(elements.length / Math.max(2,Math.floor(chartArea.width / 80))));
+          ctx.fillStyle = dataset.borderColor;
+          for (let pointIndex = elements.length - 1; pointIndex >= 0; pointIndex -= step) {
+            const value = dataset.data[pointIndex].y;
+            const point = elements[pointIndex];
+            if (!valid(value) || !valid(point?.x) || !valid(point.y)) continue;
+            const y = Math.max(chartArea.top + 10,point.y - 6);
+            const label = formatValue(value,item.unit,item.currency,true);
+            const half = ctx.measureText(label).width / 2 + 3;
+            const x = Math.max(chartArea.left + half,Math.min(chartArea.right - half,point.x));
+            if (occupied.some(area=>Math.abs(area.y-y)<12 && Math.abs(area.x-x)<area.half+half)) continue;
+            occupied.push({x,y,half});
+            ctx.fillText(label,x,y);
+          }
+        }
+        ctx.restore();
+      }
+    };
+    const chart = new Chart(canvas,{type:'line',data:{datasets},plugins:[dataLabels],options:{
       responsive:true,maintainAspectRatio:false,animation:false,resizeDelay:40,
+      layout:{padding:{top:settings.valueLabels ? 16 : 0}},
       interaction:{mode:'nearest',axis:'x',intersect:false},scales,
       plugins:{legend:{display:false},tooltip:{
         backgroundColor:color('tip'),titleColor:color('tip-text'),bodyColor:color('tip-text'),
@@ -234,7 +291,8 @@
       keyDate = event.key === 'Home' ? 0 : event.key === 'End' ? ordered.length-1 :
         Math.max(0,Math.min(ordered.length-1,keyDate+(event.key === 'ArrowRight' ? 1 : -1)));
       const active = datasets.flatMap((dataset,datasetIndex)=>{
-        const index = dataset.data.findIndex(point=>point.x===ordered[keyDate]);
+        if (!chart.isDatasetVisible(datasetIndex)) return [];
+        const index = dataset.data.findIndex(point=>point.x===ordered[keyDate] && valid(point.y));
         return index < 0 ? [] : [{datasetIndex,index}];
       });
       const first = active[0];
@@ -278,6 +336,7 @@
     const failed = new Set();
     const filings = new Map([[stock.ticker,financials ?? null]]);
     const prices = new Map();
+    const periodCache = new Map();
     const initial = () => {
       const history = financials?.annual?.length || financials?.quarters?.length;
       const custom = Object.keys(window.TreehouseResearchChartData?.reportMetrics(financials) ?? {});
@@ -285,9 +344,11 @@
       const headline = ['revenue','operatingIncome','netIncome'];
       const preferred = headline.every(key=>valid(latest[key])) ? headline : [...custom,...headline,'incomeBeforeTax','dilutedEps'];
       const keys = [...new Set(preferred)].filter(key=>valid(latest[key])).slice(0,3);
+      const overrides = stock.ticker==='AMZN' ? Object.fromEntries(keys.map(id=>[id,'bar'])) : {};
       return {mode:history?'financials':'price',interval:financials?.annual?.length?'annual':'quarter',
-        years:'5',range:'1y', view:'combined',priceType:'line',keys:keys.length?keys:['revenue','operatingIncome','netIncome'],
-        peers:[],estimates:false,bounds:null,formula:null,overrides:{}};
+        years:'max',range:'1y', view:'combined',priceType:'line',keys:keys.length?keys:['revenue','operatingIncome','netIncome'],
+        peers:[],estimates:false,logarithmic:false,valueLabels:false,priceOverlay:false,hiddenSeries:[],
+        bounds:null,formula:null,overrides};
     };
     const key = 'treehouse-chart:' + project + ':' + stock.ticker;
     let settings = initial();
@@ -296,16 +357,25 @@
       if (!raw || typeof raw !== 'object') return next;
       for (const [field,options] of Object.entries({
         mode:['price','financials'],interval:['annual','quarter','ttm'],years:['5','10','20','max'],
-        range:['1d','1w','1m','3m','6m','ytd','1y','3y','5y','10y','max'],view:['combined','separate'],priceType:['line','bar']
+        range:['1d','1w','1m','3m','6m','ytd','1y','3y','5y','10y','max'],view:['combined','units','separate'],priceType:['line','bar']
       })) if (options.includes(raw[field])) next[field] = raw[field];
       if (financials?.fund) next.mode='price';
       next.peers = [...new Set(Array.isArray(raw.peers) ? raw.peers.filter(item=>peerIndex.has(item)) : [])].slice(0,4);
       const catalog = metricCatalog(financials);
-      if (Array.isArray(raw.keys) && raw.keys.length) next.keys = [...new Set(raw.keys.filter(item=>Object.hasOwn(catalog,item)))].slice(0,8);
-      next.estimates = raw.estimates === true;
+      if (Array.isArray(raw.keys)) next.keys = [...new Set(raw.keys.filter(item=>typeof item==='string' && /^[a-zA-Z][a-zA-Z0-9]*(?::[0-9]+)?$/.test(item)))].slice(0,maxSeries);
+      for (const field of ['estimates','logarithmic','valueLabels','priceOverlay']) next[field] = raw[field] === true;
+      if (Array.isArray(raw.hiddenSeries)) next.hiddenSeries = raw.hiddenSeries.filter(id=>typeof id==='string' && id.length<=260).slice(0,120);
       if (Array.isArray(raw.bounds) && raw.bounds.length===2 && raw.bounds.every(item=>typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item))) next.bounds = raw.bounds;
-      if (raw.formula && Object.hasOwn(catalog,raw.formula.left) && Object.hasOwn(catalog,raw.formula.right) && ['+','−','÷','%'].includes(raw.formula.op)) next.formula = raw.formula;
+      const formula = raw.formula;
+      if (typeof formula?.expression==='string' && formula.expression.length<=240) {
+        next.formula = {expression:formula.expression,unit:formulaUnits.has(formula.unit) ? formula.unit : 'auto'};
+      } else if (formula && Object.hasOwn(catalog,formula.left) && Object.hasOwn(catalog,formula.right) && ['+','−','÷','%'].includes(formula.op)) {
+        next.formula = formula.op==='%' ? {expression:'pct('+formula.left+','+formula.right+')',unit:'percent'} :
+          {expression:formula.left+' '+formula.op+' '+formula.right,unit:formula.op==='÷' ? 'multiple' : catalog[formula.left][1] ?? 'money'};
+      }
+      if (raw.overrides && typeof raw.overrides==='object') next.overrides = {};
       for (const id of next.keys) if (raw.overrides?.[id] === 'bar') next.overrides[id] = 'bar';
+      if (raw.overrides?.formula === 'bar') next.overrides.formula = 'bar';
       return next;
     };
     try {
@@ -318,6 +388,8 @@
     let stopped = false;
     let expanded = false;
     let lastDateSet = [];
+    let formulaOpen = false;
+    let metricQuery = '';
 
     function paintStatus() {
       const hasData = records.length > 0;
@@ -356,12 +428,60 @@
     function formulaDefinition() {
       const catalog = metricCatalog(filings.get(stock.ticker));
       const formula = settings.formula;
-      if (!formula) return null;
-      const left = catalog[formula.left], right = catalog[formula.right];
-      if (!left || !right || (left[1] ?? 'money') !== (right[1] ?? 'money')) return null;
-      return { ...formula,label:left[0] + ' ' + formula.op + ' ' + right[0],
-        unit:formula.op === '%' ? 'percent' : formula.op === '÷' ? 'multiple' : left[1] ?? 'money' };
+      if (!formula || !window.TreehouseResearchFormula) return null;
+      try {
+        const parsed = window.TreehouseResearchFormula.parse(formula.expression,Object.keys(catalog));
+        const units = new Set(parsed.keys.map(metric=>catalog[metric][1] ?? 'money'));
+        const unit = parsed.unit ?? (units.size===1 ? units.values().next().value : 'count');
+        return {parsed,label:formula.expression,unit:formula.unit==='auto' ? unit : formula.unit};
+      } catch (_) {
+        return null;
+      }
     }
+
+    function periodRows(ticker) {
+      if (periodCache.has(ticker)) return periodCache.get(ticker);
+      const filing = filings.get(ticker);
+      const rows = financialRows(filing,settings.interval);
+      const valuations = window.TreehouseResearchChartValuation?.periodMetrics({
+        stock:ticker===stock.ticker ? stock : peerIndex.get(ticker),filing,
+        periods:rows,quotes:prices.get(ticker),fxRate
+      });
+      for (const [index,row] of rows.entries()) {
+        Object.assign(row,valuations?.get(row.date));
+        if (!valid(row.priceEarnings)) continue;
+        const boundary = new Date(day(row.date));
+        boundary.setUTCFullYear(boundary.getUTCFullYear()-5);
+        const since = boundary.getTime();
+        const observations = rows.slice(0,index).filter(previous=>day(previous.date)>=since && valid(previous.priceEarnings));
+        const minimum = settings.interval==='annual' ? 3 : 12;
+        if (observations.length<minimum || !rows.some(previous=>day(previous.date)<=since && valid(previous.priceEarnings))) continue;
+        const kgv = observations.map(previous=>previous.priceEarnings).sort((a,b)=>a-b);
+        const middle = Math.floor(kgv.length / 2);
+        row.medianPriceEarnings = kgv.length%2 ? kgv[middle] : (kgv[middle-1]+kgv[middle])/2;
+      }
+      periodCache.set(ticker,rows);
+      return rows;
+    }
+
+    function overlaySeries(rows,ticker,limit,color) {
+      const quotes = prices.get(ticker)?.rows;
+      if (!quotes?.length) return null;
+      const points = rows.slice(-limit).flatMap(row=>{
+        let low = 0, high = quotes.length;
+        while (low < high) {
+          const middle = Math.floor((low+high)/2);
+          if (quotes[middle].date <= row.date) low = middle + 1;
+          else high = middle;
+        }
+        const quote = quotes[low-1];
+        if (!quote || day(row.date)-day(quote.date)>7*dayMs) return [];
+        return [{date:row.date,label:row.label,value:quote.close}];
+      });
+      if (!points.length) return null;
+      return {ticker,metric:'stock-close',label:'Aktienkurs · '+ticker,unit:'per-share',currency:'EUR',points,type:'line',color};
+    }
+
     function fundamentalSeries() {
       const output = [];
       const itemTickers = [stock.ticker,...settings.peers];
@@ -371,7 +491,7 @@
       for (const ticker of itemTickers) {
         const filing = filings.get(ticker);
         if (!filing) continue;
-        const rows = financialRows(filing,settings.interval);
+        const rows = periodRows(ticker);
         const limit = settings.years==='max' ? rows.length : Number(settings.years) * (settings.interval==='annual'?1:4);
         const catalog = metricCatalog(filing);
         const comparable = keys => ticker === stock.ticker || keys.every(id=>!id.includes(':'));
@@ -384,28 +504,35 @@
             const value = financialValue(filing,row,id);
             return valid(value) ? [{ date:row.date, label:row.label, value }] : [];
           });
-          const item = {ticker,metric:id,label:formatter(label,ticker),unit,currency,points,type:settings.overrides[id] ?? 'line',color:index + itemTickers.indexOf(ticker)*3};
+          const periodDates = rows.filter(row=>row.date>=points[0]?.date && row.date<=points.at(-1)?.date).map(row=>row.date);
+          const item = {ticker,metric:id,label:formatter(label,ticker),unit,currency,points,periodDates,
+            type:settings.overrides[id] ?? 'line',color:index + itemTickers.indexOf(ticker)*3};
           if (points.length) output.push(item);
           if (!settings.estimates || settings.interval !== 'annual') continue;
           const projected = forecastRows(filing,id);
           if (projected && !points.some(point=>point.date===projected.date)) {
             for (const [index,value] of projected.range.entries()) {
               output.push({...item,label:item.label + (index ? ' · Ausblick bis' : ' · Ausblick ab'),
-                type:'line',estimate:true,points:[{...projected,value}]});
+                type:'line',estimate:true,points:[{...projected,value}],periodDates:[projected.date]});
             }
           }
         }
         const comparableFormula = ticker===stock.ticker || currency===filings.get(stock.ticker).currency ||
           !['money','per-share'].includes(custom?.unit);
-        if (custom && comparableFormula && comparable([custom.left,custom.right])) {
-          const points = rows.slice(-limit).flatMap(row=>{
-            const left = financialValue(filing,row,custom.left), right = financialValue(filing,row,custom.right);
-            const value = custom.op==='÷' ? quotient(left,right) : custom.op==='%' ? pct(left,right) :
-              !valid(left) || !valid(right) ? null : custom.op==='+' ? left+right : left-right;
-            return valid(value) ? [{date:row.date,label:row.label,value}] : [];
+        if (custom && comparableFormula && comparable(custom.parsed.keys)) {
+          const values = window.TreehouseResearchFormula.evaluate(custom.parsed,rows,
+            (row,id)=>financialValue(filing,row,id),window.TreehouseResearchChartData?.interimPeriods(filing) ? 'interim' : settings.interval);
+          const points = rows.flatMap((row,index)=> {
+            const value = values[index];
+            return index>=rows.length-limit && valid(value) ? [{date:row.date,label:row.label,value}] : [];
           });
           if (points.length) output.push({ticker,metric:'formula',label:formatter(custom.label,ticker),unit:custom.unit,currency,
-            points,type:'line',color:seriesColors.length-1});
+            points,periodDates:rows.filter(row=>row.date>=points[0].date && row.date<=points.at(-1).date).map(row=>row.date),
+            type:settings.overrides.formula ?? 'line',color:seriesColors.length-1});
+        }
+        if (settings.priceOverlay) {
+          const overlay = overlaySeries(rows,ticker,limit,seriesColors.length-2+itemTickers.indexOf(ticker));
+          if (overlay) output.push(overlay);
         }
       }
       return output;
@@ -418,7 +545,22 @@
       return (view?.series ?? []).map((item,index)=>({ticker:item.ticker,label:item.ticker,isPrice:true,unit:normalizing?'percent':'money',
         currency:item.currency,points:item.rows,type:settings.priceType,color:index}));
     }
-    const exportButton = button('CSV exportieren',()=>downloadCsv(records,stock.ticker));
+    const format = select('Exportformat',exportFormats,'png',()=>{});
+    const exportButton = button('Exportieren',async()=>{
+      const exporter = window.TreehouseResearchChartExport;
+      if (!exporter) return;
+      exportButton.disabled = true;
+      try {
+        const style = getComputedStyle(host);
+        await exporter.download(format.value,{series:records,charts,ticker:stock.ticker,name:stock.name,
+          background:style.getPropertyValue('--bg').trim(),foreground:style.color});
+        actionMessage.textContent = 'Export erstellt.';
+      } catch (_) {
+        actionMessage.textContent = 'Der Export konnte nicht erstellt werden.';
+      } finally {
+        exportButton.disabled = !records.length;
+      }
+    });
     const shareButton = button('Link kopieren',async()=>{
       const url = new URL(location.href);
       url.hash = new URLSearchParams({chart:JSON.stringify(settings)}).toString();
@@ -439,6 +581,8 @@
     });
     const resetButton = button('Zurücksetzen',()=>{
       settings = initial();
+      metricQuery = '';
+      formulaOpen = false;
       try { localStorage.removeItem(key); } catch (_) {}
       const url = new URL(location.href);
       if (new URLSearchParams(url.hash.slice(1)).has('chart')) {
@@ -475,7 +619,7 @@
     const onFullscreen = () => { expandButton.textContent = document.fullscreenElement === host ? 'Vollbild schließen' : 'Vollbild'; };
     document.addEventListener('fullscreenchange',onFullscreen);
     host.addEventListener('keydown',event=>{ if (event.key === 'Escape' && expanded) endExpanded(); });
-    actions.append(exportButton,expandButton,shareButton,saveButton,resetButton,actionMessage);
+    actions.append(format,exportButton,expandButton,shareButton,saveButton,resetButton,actionMessage);
 
     function change(next, resetBounds = true) {
       const current = document.activeElement;
@@ -487,7 +631,7 @@
       controls();
       update();
       if (label || buttonText) {
-        [...host.querySelectorAll('button,select')].find(item=>
+        [...host.querySelectorAll('button,select,input')].find(item=>
           label ? item.getAttribute('aria-label')===label : item.textContent===buttonText &&
             item.parentElement?.getAttribute('aria-label')===group)?.focus({preventScroll:true});
       }
@@ -571,23 +715,58 @@
       if (settings.mode!=='financials') return;
       const filing = filings.get(stock.ticker);
       const catalog = metricCatalog(filing);
-      const rows = financialRows(filing,settings.interval);
+      const rows = periodRows(stock.ticker);
       const keys = Object.keys(catalog).filter(id=>rows.some(row=>valid(financialValue(filing,row,id))) ||
         settings.interval==='annual' && settings.estimates && forecastRows(filing,id));
       const breakdowns = [['Segmente','segments'],['Produkte / Umsatzarten','revenueSources'],['Regionen','geography']]
         .map(([name,type])=>[name,keys.filter(id=>id.startsWith(type+':'))]);
-      const availablePresets = [...presets, ...breakdowns].map(([label,ids])=>[label,ids.filter(id=>keys.includes(id))]).filter(([,ids])=>ids.length);
+      const availablePresets = [...presets,...breakdowns]
+        .filter(([, ,options])=>!options?.estimates || settings.interval==='annual' && filing?.annualGuidance)
+        .map(([label,ids,options])=>[label,ids.filter(id=>keys.includes(id)),options]).filter(([,ids])=>ids.length);
       const activePreset = availablePresets.findIndex(([,items])=>items.length===settings.keys.length &&
         items.every((item,index)=>item===settings.keys[index]));
       const preset = select('Chart-Preset',[['','Preset auswählen'],...availablePresets.map(([label],index)=>[String(index),label])],
-        activePreset<0 ? '' : String(activePreset),
-        index=>{ if (index!=='') change({ keys:availablePresets[Number(index)][1].slice(0,8),formula:null,overrides:{} },false); });
+        activePreset<0 ? '' : String(activePreset),index=>{
+          if (index==='') return;
+          const [,ids,options] = availablePresets[Number(index)];
+          change({keys:ids.slice(0,maxSeries),overrides:{},...options},false);
+        });
       const additions = keys.filter(id=>!settings.keys.includes(id));
-      const addMetric = select('Kennzahl hinzufügen',[['','Kennzahl hinzufügen'],...additions.map(id=>[id,catalog[id][0]])],'',
-        id=>{if (id && settings.keys.length<8) change({keys:[...settings.keys,id]},false);});
       const addLabel = el('span','deep-research-muted','Kennzahlen');
       if (availablePresets.length) metricPanel.append(addLabel,preset);
-      if (additions.length && settings.keys.length<8) metricPanel.append(addMetric);
+      if (additions.length && settings.keys.length<maxSeries) {
+        const search = el('input','research-chart-compare-input research-chart-metric-search');
+        search.type = 'search';
+        search.value = metricQuery;
+        search.placeholder = 'Kennzahl suchen';
+        search.setAttribute('aria-label','Kennzahl suchen');
+        const addMetric = select('Kennzahl hinzufügen',[['','Kennzahl hinzufügen']],'',id=>{
+          if (id) change({keys:[...settings.keys,id]},false);
+        });
+        function matchMetrics() {
+          metricQuery = search.value;
+          const term = metricQuery.trim().toLocaleLowerCase('de');
+          const matches = additions.filter(id=>catalog[id][0].toLocaleLowerCase('de').includes(term) || id.toLowerCase().includes(term));
+          addMetric.replaceChildren(el('option','',matches.length ? 'Kennzahl hinzufügen' : 'Keine Treffer'), ...matches.map(id=>{
+            const option = el('option','',catalog[id][0]);
+            option.value = id;
+            return option;
+          }));
+          addMetric.firstElementChild.value = '';
+          addMetric.disabled = !matches.length;
+          return matches;
+        }
+        search.addEventListener('input',matchMetrics);
+        search.addEventListener('keydown',event=>{
+          if (event.key!=='Enter') return;
+          event.preventDefault();
+          const matches = matchMetrics();
+          if (matches.length===1) change({keys:[...settings.keys,matches[0]]},false);
+          else addMetric.focus();
+        });
+        matchMetrics();
+        metricPanel.append(search,addMetric);
+      }
       for (const id of settings.keys) {
         if (!catalog[id] || !keys.includes(id)) continue;
         const row = el('div','research-chart-series-control');
@@ -599,28 +778,67 @@
         row.append(name,chartType,remove);
         chips.append(row);
       }
-      if (keys.length>1) {
+      if (keys.length || settings.formula) {
         const editor = el('details','research-chart-formula');
-        const summary = el('summary','',settings.formula ? 'Eigene Kennzahl bearbeiten' : 'Eigene Kennzahl');
-        const options = keys.map(id=>[id,catalog[id][0]]);
-        const left = select('Erste Kennzahl',options,settings.formula?.left ?? keys[0],()=>{});
-        const op = select('Rechenoperation',[['+','+'],['−','−'],['÷','÷'],['%','Anteil (%)']],settings.formula?.op ?? '÷',()=>{});
-        const right = select('Zweite Kennzahl',options,settings.formula?.right ?? keys[1],()=>{});
+        editor.open = formulaOpen;
+        editor.addEventListener('toggle',()=>{if (editor.isConnected) formulaOpen = editor.open;});
+        const summary = el('summary','',settings.formula ? 'Eigene Formel bearbeiten' : 'Eigene Formel');
+        const input = el('input','research-chart-compare-input research-chart-formula-input');
+        input.type = 'text';
+        input.maxLength = 240;
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        input.value = settings.formula?.expression ?? '';
+        input.placeholder = 'pct(operatingIncome, revenue)';
+        input.setAttribute('aria-label','Eigene Formel');
+        const units = select('Einheit der Formel',[...formulaUnits],settings.formula?.unit ?? 'auto',()=>{});
+        const formulaStyle = select('Darstellung der Formel',[['line','Linie'],['bar','Säulen']],settings.overrides.formula ?? 'line',()=>{});
+        const variables = select('Formel-Kennzahl einfügen',[['','Kennzahl in Formel einfügen'],...keys.map(id=>[id,catalog[id][0]])],'',id=>{
+          if (!id) return;
+          input.setRangeText(id,input.selectionStart,input.selectionEnd,'end');
+          variables.value = '';
+          input.focus();
+        });
+        const help = el('p','research-chart-formula-help deep-research-muted',
+          'Rechenzeichen + − × ÷ ^, Vorperioden wie revenue[1], Fenster mit sum, avg, median, min und max. pct, growth, cagr und ttm stehen ebenfalls zur Verfügung.');
         const formulaError = el('span','deep-research-muted');
         formulaError.setAttribute('role','status');
-        const form = el('div','research-chart-controls');
-        form.append(left,op,right,button('Anwenden',()=>{
-          if ((catalog[left.value]?.[1] ?? 'money') !== (catalog[right.value]?.[1] ?? 'money')) {
-            formulaError.textContent = 'Wähle zwei Kennzahlen mit derselben Einheit.';
+        const form = el('form','research-chart-controls');
+        const apply = button('Anwenden',()=>{});
+        apply.type = 'submit';
+        form.addEventListener('submit',event=>{
+          event.preventDefault();
+          const expression = input.value.trim();
+          try {
+            window.TreehouseResearchFormula.parse(expression,Object.keys(catalog));
+          } catch (error) {
+            formulaError.textContent = error.message;
             return;
           }
-          change({formula:{left:left.value,right:right.value,op:op.value}},false);
-        }),formulaError);
+          formulaOpen = true;
+          change({formula:{expression,unit:units.value},overrides:{...settings.overrides,formula:formulaStyle.value}},false);
+          const status = metricPanel.querySelector('.research-chart-formula [role="status"]');
+          if (status && !records.some(item=>item.ticker===stock.ticker && item.metric==='formula')) {
+            status.textContent = 'Für diese Formel fehlen Werte im gewählten Zeitraum.';
+          }
+        });
+        form.append(input,units,formulaStyle,variables,apply,formulaError);
         if (settings.formula) form.append(button('Entfernen',()=>change({formula:null},false)));
-        editor.append(summary,form);
+        editor.append(summary,form,help);
         metricPanel.append(editor);
       }
     }
+    function displayToggle(field,caption,resetBounds = false) {
+      const label = el('label','research-chart-check deep-research-muted');
+      const input = el('input');
+      input.type = 'checkbox';
+      input.setAttribute('aria-label',caption);
+      input.checked = settings[field];
+      input.addEventListener('change',()=>change({[field]:input.checked},resetBounds));
+      label.append(input,caption);
+      return label;
+    }
+
     function controls() {
       searchPanel.replaceChildren();
       if (!financials?.fund) searchPanel.append(
@@ -640,22 +858,18 @@
         searchPanel.append(
           toggles('Berichtsperiode',periods,settings.interval,interval=>change({interval})),
           toggles('Jahreszeitraum',[['5','5J'],['10','10J'],['20','20J'],['max','MAX']],settings.years,years=>change({years})),
-          toggles('Diagramme',[['combined','Kombiniert'],['separate','Getrennt']],settings.view,view=>change({view},false))
+          toggles('Diagramme',[['combined','Kombiniert'],['units','Je Einheit'],['separate','Je Kennzahl']],settings.view,view=>change({view},false))
         );
+        searchPanel.append(displayToggle('priceOverlay','Aktienkurs einblenden'));
         if (settings.interval==='annual' && filings.get(stock.ticker)?.annualGuidance) {
-          const label = el('label','research-chart-check deep-research-muted');
-          const input = el('input');
-          input.type = 'checkbox';
-          input.checked = settings.estimates;
-          input.addEventListener('change',()=>change({estimates:input.checked}));
-          label.append(input, 'Unternehmensausblick');
-          searchPanel.append(label);
+          searchPanel.append(displayToggle('estimates','Unternehmensausblick',true));
         }
       } else {
         searchPanel.append(toggles('Kurszeitraum',[['1d','1T'],['1w','1W'],['1m','1M'],['3m','3M'],['6m','6M'],['ytd','YTD'],['1y','1J'],
           ['3y','3J'],['5y','5J'],['10y','10J'],['max','MAX']],settings.range,range=>change({range})),
           toggles('Kursdarstellung',[['line','Linie'],['bar','Säulen']],settings.priceType,priceType=>change({priceType},false)));
       }
+      searchPanel.append(displayToggle('logarithmic','Logarithmische Skala'),displayToggle('valueLabels','Werte im Chart'));
       renderComparison();
       renderMetrics();
     }
@@ -665,28 +879,50 @@
       charts = [];
       display.replaceChildren();
       if (!records.length) return;
-      const separated = settings.mode==='financials' && settings.view==='separate';
       const panels = new Map();
-      const partitionUnits = new Set(records.map(item=>normalizedKey(item.unit,item.currency))).size>2;
+      const units = [...new Set(records.map(item=>normalizedKey(item.unit,item.currency)))];
+      const closeUnit = records.find(item=>item.metric==='stock-close');
+      if (closeUnit) {
+        const index = units.indexOf(normalizedKey(closeUnit.unit,closeUnit.currency));
+        if (index>1) units.splice(1,0,units.splice(index,1)[0]);
+      }
       for (const item of records) {
-        const id = separated ? item.metric : partitionUnits ? normalizedKey(item.unit,item.currency) : 'all';
+        const unit = normalizedKey(item.unit,item.currency);
+        const id = settings.mode==='price' ? 'all' : settings.view==='separate' ? item.metric :
+          settings.view==='units' ? unit : 'combined-' + Math.floor(units.indexOf(unit)/2);
         if (!panels.has(id)) panels.set(id,[]);
         panels.get(id).push(item);
       }
       for (const [id,items] of panels) {
         const pane = el('div','research-chart-pane');
         const legend = el('ul','research-chart-legend');
-        for (const item of items) {
+        let chart;
+        const legendButtons = [];
+        for (const [index,item] of items.entries()) {
           const legendItem = el('li');
           const dot = el('span',item.estimate ? 'is-forecast' : '');
           dot.style.color = 'var(--research-chart-' + seriesColors[item.color%seriesColors.length] + ')';
-          legendItem.append(dot,item.label);
+          dot.setAttribute('aria-hidden','true');
+          const toggle = button('',()=>{
+            if (!chart) return;
+            const visible = !chart.isDatasetVisible(index);
+            chart.setDatasetVisibility(index,visible);
+            if (visible) settings.hiddenSeries = settings.hiddenSeries.filter(id=>id!==seriesId(item));
+            else settings.hiddenSeries = [...settings.hiddenSeries,seriesId(item)];
+            toggle.setAttribute('aria-pressed',String(visible));
+            chart.setActiveElements([]);
+            chart.update('none');
+          },'research-chart-legend-button');
+          toggle.setAttribute('aria-pressed',String(!settings.hiddenSeries.includes(seriesId(item))));
+          toggle.append(dot,item.label);
+          legendButtons.push(toggle);
+          legendItem.append(toggle);
           legend.append(legendItem);
         }
         const canvas = el('canvas');
         canvas.tabIndex = 0;
         canvas.setAttribute('role','img');
-        canvas.setAttribute('aria-label',(id === 'all' ? 'Chart für ' + stock.name : items[0].label) + '. Pfeiltasten zeigen einzelne Datenpunkte.');
+        canvas.setAttribute('aria-label',(items.length>1 ? 'Chart für ' + stock.name : items[0].label) + '. Pfeiltasten zeigen einzelne Datenpunkte.');
         const readout = el('span','sr-only research-chart-readout');
         readout.setAttribute('aria-live','polite');
         const viewport = el('div','research-chart-viewport');
@@ -694,13 +930,14 @@
         pane.append(legend,viewport);
         display.append(pane);
         try {
-          const chart = draw(canvas,items);
+          chart = draw(canvas,items,settings);
           if (chart) charts.push(chart);
           else viewport.replaceChildren(el('p','deep-research-muted','Diagramm nicht verfügbar. Werte stehen in der Datentabelle.'));
         } catch (_) {
           window.Chart?.getChart(canvas)?.destroy();
           viewport.replaceChildren(el('p','deep-research-muted','Diagramm nicht verfügbar. Werte stehen in der Datentabelle.'));
         }
+        if (!chart) legendButtons.forEach(toggle=>{toggle.disabled = true;});
       }
     }
     function renderTable() {
@@ -768,7 +1005,11 @@
       bounds.prepend(legend);
     }
     function update(resetBounds = true) {
-      for (const item of [stock,...settings.peers.map(ticker=>peerIndex.get(ticker)).filter(Boolean)]) startLoad(item,settings.mode);
+      periodCache.clear();
+      for (const item of [stock,...settings.peers.map(ticker=>peerIndex.get(ticker)).filter(Boolean)]) {
+        startLoad(item,settings.mode);
+        if (settings.mode==='financials' && (settings.priceOverlay || item.ticker==='AMZN')) startLoad(item,'price');
+      }
       const primary = filings.get(stock.ticker);
       if (settings.mode==='financials' && primary?.partial && settings.interval==='annual' && settings.keys.every(id=>id!=='dilutedEps')) {
         settings.interval = 'quarter';
@@ -780,14 +1021,25 @@
       const boundsValue = settings.bounds?.every(value=>lastDateSet.includes(value)) ? settings.bounds : null;
       if (!boundsValue) settings.bounds = null;
       records = boundsValue && settings.mode==='price' ? priceSeries(boundsValue) :
-        boundsValue ? series.map(item=>({...item,points:item.points.filter(point=>point.date>=boundsValue[0]&&point.date<=boundsValue[1])})).filter(item=>item.points.length) : series;
+        boundsValue ? series.map(item=>{
+          const inBounds = date=>date>=boundsValue[0] && date<=boundsValue[1];
+          return {...item,points:item.points.filter(point=>inBounds(point.date)),periodDates:item.periodDates?.filter(inBounds)};
+        }).filter(item=>item.points.length) : series;
       if (settings.mode==='financials') renderMetrics();
       const describesTtmEps = settings.mode==='financials' && settings.interval==='ttm' &&
         records.some(item=>item.metric==='dilutedEps');
-      note.hidden = !records.length || settings.mode!=='price' && !describesTtmEps;
-      note.textContent = describesTtmEps ? 'Das TTM-EPS ist die Summe der vier Quartalswerte.' :
-        settings.peers.length ? 'Kursveränderung in EUR ab dem ersten gemeinsamen Handelstag.' :
-        (prices.get(stock.ticker)?.basis ?? 'Schlusskurse in EUR.');
+      const notes = [];
+      if (settings.mode==='price') notes.push(settings.peers.length ? 'Kursveränderung in EUR ab dem ersten gemeinsamen Handelstag.' :
+        (prices.get(stock.ticker)?.basis ?? 'Schlusskurse in EUR.'));
+      if (describesTtmEps) notes.push('Das TTM-EPS ist die Summe der vier Quartalswerte.');
+      if (settings.mode==='financials' && settings.priceOverlay) notes.push(records.some(item=>item.metric==='stock-close') ?
+        'EUR-Schlusskurs am oder kurz vor dem Ende der Berichtsperiode.' : 'Für diese Berichtsperioden liegt kein vergleichbarer EUR-Schlusskurs vor.');
+      if (records.some(item=>['priceEarnings','priceSales','priceFreeCashFlow','medianPriceEarnings'].includes(item.metric))) {
+        notes.push('Historische Bewertungsmultiplikatoren verbinden den Schlusskurs mit den später veröffentlichten Zahlen der jeweiligen Berichtsperiode.');
+      }
+      if (settings.logarithmic && records.some(item=>item.points.some(point=>point.value<=0))) notes.push('Die logarithmische Skala zeigt nur positive Werte.');
+      note.hidden = !records.length || !notes.length;
+      note.textContent = notes.join(' ');
       paintStatus();
       exportButton.disabled = !records.length;
       if (resetBounds) renderBounds();
