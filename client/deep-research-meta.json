@@ -350,6 +350,24 @@
     "statements": "Consolidated annual US GAAP figures in USD, except per-share data, share counts and ratios. Spending such as capex, dividends and repurchases is shown as a positive magnitude. Cash flow subtotals retain their reported signs.",
     "quarters": "Ungeprüfte Quartalsangaben aus den Ergebnisveröffentlichungen von Meta. Die Cashflows gelten jeweils für drei Monate. Die frei verfügbaren Cashflows folgen der Definition von Meta und berücksichtigen Tilgungen aus Finanzierungsleasing."
   },
+  "annualGuidance": {
+    "year": 2026,
+    "asOf": "2026-10-21",
+    "sourceUrl": "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Third-Quarter-2026-Results/default.aspx",
+    "nineMonthRevenue": 181712000000,
+    "q4Revenue": [
+      73000000000,
+      76000000000
+    ],
+    "totalCosts": [
+      175000000000,
+      179000000000
+    ],
+    "capexWithLeases": [
+      135000000000,
+      145000000000
+    ]
+  },
   "sources": [
     {
       "label": "Meta FY2025 Form 10-K",

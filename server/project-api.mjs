@@ -3,7 +3,9 @@ import normalizeScenario from '../client/scenario-validation.js';
 import { handleStockRequests } from './stock-requests.mjs';
 import { handleStockResearch } from './stock-research.mjs';
 import { readResendKey } from './stock-request-mail.mjs';
-import { isDeepResearchPilotIsin, loadDeepResearch, validResearchIsin } from './deep-research.mjs';
+import { isDeepResearchPilotIsin, validResearchIsin } from './deep-research.mjs';
+import { readFairValue, refreshFairValue, runFairValueSchedule } from './fair-value.mjs';
+import { buildFairValuePilotEntries } from './fair-value-priority.mjs';
 
 /**
  * Private project API for the Research Studio Cloudflare Worker.
@@ -872,6 +874,23 @@ async function sendContactRequest(request, env) {
 }
 
 /** Return null for routes outside this API so the caller can serve assets. */
+export const FAIR_VALUE_CRON = '0 20,21 * * *';
+
+export async function scheduleProjectFairValue(env, now = Date.now()) {
+  if (env.FAIR_VALUE_STORAGE_ALLOWED !== 'true') return { outcome: 'storage-not-enabled' };
+  if (BERLIN_CLOCK.formatToParts(now).find(part=>part.type==='hour')?.value!=='22') return { outcome: 'outside-window' };
+  const token = await readSecret(env, 'EULERPOOL_API_KEY').catch(()=>null);
+  if (!token) return { outcome: 'not-configured' };
+  await ensureSchema(env.DB);
+  const [state, response] = await Promise.all([
+    env.DB.prepare('SELECT settings FROM project_states WHERE project = ?').bind('floyd').first(),
+    fetch('https://floydshot.github.io/research-studio/data.json', { signal: AbortSignal.timeout(8000) })
+  ]);
+  if (!response.ok || !state?.settings) return { outcome: 'shopping-data-unavailable' };
+  const entries = buildFairValuePilotEntries(await response.json(), JSON.parse(state.settings), now);
+  return runFairValueSchedule(env, {now,token,entries});
+}
+
 export async function handleProjectApi(request, env, context) {
   const pathname = new URL(request.url).pathname;
   if (pathname !== '/api/projects' && !pathname.startsWith('/api/projects/')) return null;
@@ -883,14 +902,15 @@ export async function handleProjectApi(request, env, context) {
     if (pathname === '/api/projects/stock-research') return await handleStockResearch(request, env);
     const deepResearchRoute = /^\/api\/projects\/floyd\/deep-research\/([^/]+)$/.exec(pathname);
     if (deepResearchRoute) {
-      if (request.method !== 'GET') throw new ApiError(405, 'This method is not allowed.', { Allow: 'GET' });
+      if (!['GET','POST'].includes(request.method)) throw new ApiError(405, 'This method is not allowed.', { Allow: 'GET, POST' });
       await ensureSchema(env.DB);
       await requireSession(request, env, 'floyd');
       const isin = deepResearchRoute[1];
       if (!validResearchIsin(isin)) throw new ApiError(400, 'Enter a valid ISIN.');
       if (!isDeepResearchPilotIsin(isin)) throw new ApiError(404, 'Eulerpool data is available for the Research pilot stocks.');
+      if (request.method === 'GET') return json(await readFairValue(env, isin));
       const token = await readSecret(env, 'EULERPOOL_API_KEY').catch(() => null);
-      return json(await loadDeepResearch(isin, token?.trim()));
+      return json(await refreshFairValue(env, isin, { token }));
     }
     const demoRoute = /^\/api\/projects\/open\/(session|logout)$/.exec(pathname);
     if (demoRoute) return await handleDemoSession(request, env, demoRoute[1]);

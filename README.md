@@ -25,7 +25,9 @@ Create a key in the [Eulerpool developer dashboard](https://eulerpool.com/develo
 pnpm exec wrangler secret put EULERPOOL_API_KEY --profile research-studio
 ```
 
-**Load Eulerpool data** requests the profile, rating and annual series for one ISIN. Each load makes at most three calls and the app shows remaining quota when Eulerpool returns it. Neither search nor opening a stock makes provider calls. Twelve loads take at most 36 calls. Provider responses are not persisted. Confirm account entitlement and reporting units against a live response before using the annual series as a financial source. [Rate limits](https://eulerpool.com/developers/rate-limits) · [Data licensing](https://eulerpool.com/financial-data-api/licensing)
+**Load Fair Value** requests the Eulerpool star rating for one ISIN. A single shared claim per Berlin calendar day covers manual and scheduled requests across the pilot. Search, opening a stock and reading its refresh timestamp do not call the provider. The worker stores request timestamps and quota metadata. The browser keeps a new rating in memory while the project stays open.
+
+Enable `FAIR_VALUE_STORAGE_ALLOWED=true` only when the account terms permit persistent caching. That enables storing the latest rating and the 22:00 Berlin fallback. The fallback prioritizes Shopping BUY positions without a successful refresh in the last seven Berlin calendar days, then picks the oldest or unrefreshed pilot position. The existing market refresh schedule is independent. [Data licensing](https://eulerpool.com/financial-data-api/licensing)
 
 ## Private state
 

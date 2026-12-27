@@ -688,9 +688,9 @@
       .future-scenario-number .future-forecast-step { width:24px; min-height:36px; }
     }
   </style>
-  <link rel="stylesheet" href="client/appearance.css?v=google-headings">
+  <link rel="stylesheet" href="client/appearance.css?v=studio-switch">
   <link rel="stylesheet" href="client/performance.css?v=mobile-rating-position">
-  <link rel="stylesheet" href="client/deep-research.css?v=flat-research">
+  <link rel="stylesheet" href="client/deep-research.css?v=research-tables">
   <link rel="stylesheet" href="client/deep-research-sankey.css">
 </head>
 <body>
@@ -767,14 +767,10 @@
   <button id="project-sync-retry" type="button" hidden>Retry save</button>
 </div>
       <div class="page-heading">
-        <div class="page-title"><div class="heading-line"><h1 id="studio-title">shopping</h1>
+        <div class="page-title">
           <button type="button" id="studio-toggle" class="studio-toggle" aria-label="Switch view"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg></button>
-        </div><p id="studio-subtitle" class="subtitle">buy, hold &amp; butter</p>
-          <form id="deep-research-search" role="search" aria-label="Research stocks" hidden>
-            <label class="sr-only" for="deep-research-query">Search Stonk</label>
-            <input id="deep-research-query" type="search" placeholder="Search Stonk" autocomplete="off" spellcheck="false" aria-controls="deep-research-results">
-            <div id="deep-research-results" hidden></div>
-          </form>
+          <h1 id="studio-title">shopping</h1>
+          <p id="studio-subtitle" class="subtitle">buy, hold &amp; butter</p>
         </div>
         <div id="shopping-visual" class="shopping-visual studio-visual">
           <section id="fear-greed" class="fear-greed" aria-labelledby="fg-heading" data-status="unavailable">
@@ -1059,7 +1055,17 @@
           </div>
         </section>
         <p id="portfolio-empty" class="future-no-cards" hidden>No depots yet. Select + New depot to create one.</p>
-        <section id="deep-research-panel" aria-labelledby="studio-title" hidden></section>
+        <section id="deep-research-panel" aria-labelledby="studio-title" hidden>
+          <div class="deep-research-top">
+            <div id="deep-research-heading"></div>
+            <form id="deep-research-search" role="search" aria-label="Research stocks" hidden>
+              <label class="sr-only" for="deep-research-query">Search Stonk</label>
+              <input id="deep-research-query" type="search" placeholder="Search Stonk" autocomplete="off" spellcheck="false" aria-controls="deep-research-results">
+              <div id="deep-research-results" hidden></div>
+            </form>
+          </div>
+          <div id="deep-research-content"></div>
+        </section>
         <section id="overview-panel" role="tabpanel" aria-labelledby="tab-overview" hidden>
   <div id="overview-summary" class="summary" aria-label="Included depots combined"></div>
   <div class="overview-inputs"><fieldset class="future-horizon"><legend>Period</legend><div id="overview-years" class="future-year-buttons dashboard-toggle-group"><button type="button" data-years="5">5Y</button><button type="button" data-years="10">10Y</button><button type="button" data-years="15">15Y</button><button type="button" data-years="20">20Y</button><button type="button" data-years="30">30Y</button></div></fieldset></div>
@@ -1186,9 +1192,9 @@
   <script src="client/open-project-demo.js?v=3"></script>
   <script src="client/performance-model.js?v=benchmark-refresh"></script>
   <script src="client/performance.js?v=demo-historical-purchases"></script>
-  <script src="client/deep-research-breakdown.js"></script>
+  <script src="client/deep-research-breakdown.js?v=expand-region"></script>
   <script src="client/deep-research-sankey.js"></script>
-  <script src="client/deep-research.js?v=flat-research"></script>
+  <script src="client/deep-research.js?v=research-tables"></script>
   <script>
   'use strict';
   (() => {

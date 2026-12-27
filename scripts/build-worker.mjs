@@ -122,7 +122,7 @@ assets['/purchase-history/markets.js'] = {
   body:'window.PurchaseHistoryMarkets = Object.freeze('+safeJSON(chartCurrencies)+');'+
     'window.PerformancePriceArchives = Object.freeze('+safeJSON(priceArchiveCurrencies)+');'
 };
-const api="import {handleProjectApi} from '../server/project-api.mjs';\nimport {withStockRequestMailer} from '../server/stock-request-mail.mjs';\nimport {INTRADAY_CRON,runIntradayScheduler,runRefreshScheduler} from '../server/refresh-scheduler.mjs';\nimport {retryStockResearch} from '../server/stock-research.mjs';\nexport {ProjectPasswordVerifier} from '../server/password-verifier.mjs';\n";
+const api="import {FAIR_VALUE_CRON,handleProjectApi,scheduleProjectFairValue} from '../server/project-api.mjs';\nimport {withStockRequestMailer} from '../server/stock-request-mail.mjs';\nimport {INTRADAY_CRON,runIntradayScheduler,runRefreshScheduler} from '../server/refresh-scheduler.mjs';\nimport {retryStockResearch} from '../server/stock-research.mjs';\nexport {ProjectPasswordVerifier} from '../server/password-verifier.mjs';\n";
 const firmVideoPaths=['/media/our-firm.mp4','/media/our-firm-portrait.mp4','/media/our-firm-mobile-wide.mp4'];
 const firmVideoSizes=Object.fromEntries(await Promise.all(firmVideoPaths.map(async path=>[
   path,(await stat(root+'public'+path)).size
@@ -134,6 +134,11 @@ async function stockMailConfigured(env){const get=async name=>{try{const regiona
 function publicHeaders(type,cache='no-cache',embeddable=false) {return {'Content-Type':type,'Cache-Control':cache,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; font-src 'self'; frame-ancestors "+(embeddable?"'self'":"'none'")+"; base-uri 'none'; form-action 'self'"};}
 export default {
  async scheduled(controller,env,context) {
+  if(controller.cron===FAIR_VALUE_CRON){
+   const outcome=await scheduleProjectFairValue(env);
+   console.log('fair-value-scheduler',JSON.stringify(outcome));
+   return;
+  }
   context.waitUntil(retryStockResearch(controller,env).catch(error=>console.error('stock-research-cron',error.name)));
   if(controller.cron===INTRADAY_CRON){
    const outcome=await runIntradayScheduler(controller,env);

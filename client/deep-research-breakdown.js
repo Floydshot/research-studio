@@ -76,7 +76,7 @@
     return viewport;
   }
 
-  function render({ rows, years, currency, title, detail, options }) {
+  function render({ rows, years, currency, title, detail, options, enlarge = false }) {
     const dataSets = options?.length ? options : [{ rows }];
     const periods = [...years].filter(item => Number.isInteger(item.year)).sort((a, b) => a.year - b.year);
     const section = element('div', 'deep-research-revenue');
@@ -104,6 +104,41 @@
     select.addEventListener('change', () => updateYear(Number(select.value)));
     period.append(select);
     toolbar.append(period);
+    if (enlarge) {
+      toolbar.append(control('Grafik vergrößern',()=>openDetail(activeYear)));
+      toolbar.lastElementChild.className = 'deep-research-action';
+    }
+
+    function openDetail(year) {
+      const modal = element('dialog','deep-research-region-detail');
+      const heading = element('h3','','Umsatz nach Regionen · ' + year);
+      heading.id = 'research-region-detail-title';
+      modal.setAttribute('aria-labelledby',heading.id);
+      const header = element('header');
+      const close = control('Schließen',()=>modal.close());
+      close.className = 'deep-research-action';
+      header.append(heading,close);
+      const total = periods.find(item=>item.year===year)?.revenue;
+      const chart = element('div','deep-research-region-bars');
+      for (const [index,row] of dataSets[selectedSet].rows.entries()) {
+        const value = row.values?.[year];
+        if (!finite(value) || !finite(total) || total<=0) continue;
+        const share = Math.max(0,100*value/total);
+        const barRow = element('div');
+        const track = element('span','deep-research-region-track');
+        const fill = element('span');
+        fill.style.inlineSize = share + '%';
+        fill.style.background = segmentColors[index % segmentColors.length];
+        track.setAttribute('aria-hidden','true');
+        track.append(fill);
+        barRow.append(element('strong','',rowName(row)),element('span','',amount(value) + ' ' + currency),track,element('span','',percentage(share)));
+        chart.append(barRow);
+      }
+      modal.append(header,chart,compareTable(dataSets[selectedSet].rows,{year,currency,total,title}));
+      modal.addEventListener('close',()=>modal.remove(),{once:true});
+      section.append(modal);
+      modal.showModal();
+    }
 
     const classification = element('p', 'deep-research-revenue-detail');
     const legend = element('div', 'dashboard-toggle-group deep-research-revenue-legend');
@@ -124,7 +159,7 @@
         return finite(value) && value > 0 ? sum + value : sum;
       }, 0)));
       chart.replaceChildren(...periods.map(({ year }) => {
-        const column = control('', () => updateYear(year));
+        const column = control('', () => {updateYear(year);if (enlarge) openDetail(year);});
         column.className = 'deep-research-revenue-column';
         column.setAttribute('aria-pressed', String(year === activeYear));
         const stack = element('span', 'deep-research-revenue-stack');

@@ -127,7 +127,14 @@
   padding-block: 56px 0;
 }
 
-.page-heading > .page-title { grid-area: title; }
+.page-heading > .page-title {
+  grid-area: title;
+  align-self: start;
+  display: grid;
+  justify-items: start;
+}
+
+.page-title > .studio-toggle { margin-inline-start: -5px; }
 .page-heading > .studio-visual { grid-area: visual; }
 @media (min-width: 851px) {
   body[data-studio="research"] .page-heading {

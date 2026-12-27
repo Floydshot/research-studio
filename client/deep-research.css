@@ -7,27 +7,22 @@ body[data-studio="deep-research"] .page-heading {
 
 body[data-studio="deep-research"] .page-heading > :is(.tabs, .custom-depot-tabs) { display: none; }
 
-body[data-studio="deep-research"] .page-title {
-  display: grid;
-  grid-template-columns: max-content auto;
-  grid-template-areas: "title arrow" "subtitle subtitle" "query .";
-  justify-content: start;
-  align-items: center;
-  column-gap: 5px;
-}
-
-body[data-studio="deep-research"] .heading-line { display: contents; }
-body[data-studio="deep-research"] #studio-title { grid-area: title; }
-body[data-studio="deep-research"] #studio-toggle { grid-area: arrow; }
-body[data-studio="deep-research"] #studio-subtitle { grid-area: subtitle; }
-
 #deep-research-search {
-  grid-area: query;
   position: relative;
-  contain: inline-size;
-  margin-top: 16px;
+  width: min(100%, 300px);
+  justify-self: end;
   z-index: 3;
 }
+
+.deep-research-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(34%, 300px);
+  align-items: start;
+  gap: 12px 24px;
+  padding-bottom: 24px;
+}
+
+#deep-research-panel.has-stock .deep-research-top { border-bottom: 1px solid var(--line); }
 
 #deep-research-query {
   inline-size: 100%;
@@ -45,7 +40,7 @@ body[data-studio="deep-research"] #studio-subtitle { grid-area: subtitle; }
 
 #deep-research-results {
   position: absolute;
-  inset: calc(100% + 6px) auto auto 0;
+  inset: calc(100% + 6px) 0 auto auto;
   width: max(100%, min(290px, calc(100vw - 42px)));
   max-height: min(60vh, 384px);
   overflow: auto;
@@ -72,7 +67,7 @@ body[data-studio="deep-research"] #studio-subtitle { grid-area: subtitle; }
 }
 
 .deep-research-result { border: 0; }
-.deep-research-stock-link { min-height: 48px; border-bottom: 1px solid var(--line-soft); }
+.deep-research-stock-link { min-height: 48px; }
 :is(.deep-research-result, .deep-research-stock-link):is(:hover, :focus-visible) strong { text-decoration: underline; }
 
 :is(.deep-research-result, .deep-research-stock-link) strong {
@@ -118,12 +113,11 @@ body[data-studio="deep-research"] #studio-subtitle { grid-area: subtitle; }
   flex-wrap: wrap;
   gap: 14px 28px;
   align-items: center;
-  padding: 0 0 16px;
-  border-bottom: 1px solid var(--line);
 }
 
 .deep-research-identity { display: flex; gap: 12px; align-items: center; min-width: 0; }
 .deep-research-identity > div { min-width: 0; }
+.deep-research-identifiers { display: flex; flex-wrap: wrap; gap: 0 12px; }
 .deep-research-identity h2 { font-size: clamp(24px, 3vw, 38px); font-weight: 550; line-height: 1.15; }
 #deep-research-panel .deep-research-identity p { margin-top: 3px; overflow-wrap: anywhere; }
 
@@ -146,6 +140,8 @@ body[data-studio="deep-research"] #studio-subtitle { grid-area: subtitle; }
 }
 .deep-research-quote strong { font-size: clamp(24px, 2.8vw, 34px); }
 .deep-research-rating strong { font-size: 18px; }
+.deep-research-fair-meta { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 9px; }
+.deep-research-rating a { font-size: 11px; }
 .deep-research-quote .is-positive { color: var(--teal); }
 .deep-research-quote .is-negative { color: var(--accent-copy-blue, var(--amber)); }
 
@@ -155,7 +151,6 @@ body[data-studio="deep-research"] #studio-subtitle { grid-area: subtitle; }
   gap: 16px;
   min-width: 0;
   padding: clamp(23px, 3vw, 38px) 0;
-  border-bottom: 1px solid var(--line-soft);
   scroll-margin-top: 14px;
 }
 
@@ -220,11 +215,46 @@ body[data-studio="deep-research"] #studio-subtitle { grid-area: subtitle; }
 .deep-research-share-track > span { display: block; height: 100%; background: var(--chart-reference); }
 
 .deep-research-flow-total { font-weight: 600; font-variant-numeric: tabular-nums; font-family: var(--heading-font); font-size: 26px; }
-.deep-research-sources { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 12px 0; font-size: 12px; }
-.deep-research-methods { flex: 1 1 100%; }
-.deep-research-methods p, .deep-research-revenue-note { color: var(--muted); font-size: 12px; }
+.deep-research-revenue-note { color: var(--muted); font-size: 12px; }
+
+.deep-research-piotroski-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 460px) auto;
+  justify-content: start;
+  gap: 12px clamp(14px, 4vw, 52px);
+  align-items: start;
+  margin-top: 9px;
+}
+.deep-research-piotroski-layout th:first-child { white-space: normal; }
+.deep-research-piotroski-result { white-space: nowrap; }
+#research-statements table { min-width: 1560px; }
+#research-statements :is(td,th):first-child { min-width: 230px; position: sticky; inset-inline-start: 0; background: var(--bg); }
+#research-statements td { font-size: 14px; }
+#research-statements .deep-research-table-scroll { scrollbar-color: var(--line) transparent; }
+#research-geography .deep-research-revenue-chart { max-width: 920px; }
+#research-geography .deep-research-revenue-column { grid-template-rows: auto clamp(225px, 35vw, 320px) auto; }
+#research-geography .deep-research-revenue-stack { width: min(63%, 145px); }
+.deep-research-region-detail {
+  width: min(740px, calc(100% - 30px));
+  max-height: 88vh;
+  padding: clamp(14px, 4vw, 30px);
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.deep-research-region-detail::backdrop { background: rgb(0 0 0 / 47%); }
+.deep-research-region-detail header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
+.deep-research-region-bars { display: grid; gap: 12px; margin-block: 18px; }
+.deep-research-region-bars > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 14px; align-items: center; }
+.deep-research-region-bars > div > span:last-child { color: var(--muted); justify-self: end; }
+.deep-research-region-track { display: block; min-width: 0; height: 7px; background: var(--line-soft); }
+.deep-research-region-track > span { display: block; height: 100%; }
 
 @media (max-width: 660px) {
+  .deep-research-top { grid-template-columns: minmax(0, 1fr) min(44%, 230px); }
+  #deep-research-panel.has-stock .deep-research-top { grid-template-columns: minmax(0, 1fr); }
+  #deep-research-panel.has-stock #deep-research-search { width: min(100%, 230px); }
   .deep-research-company { column-gap: 13px; }
   .deep-research-identity { flex: 1 0 100%; }
   .deep-research-back { margin-inline-start: 0; }

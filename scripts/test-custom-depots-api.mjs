@@ -183,65 +183,45 @@ try {
   const tsLogin = await call('ts', 'login', 'POST', { username: 'TS', password: 'local-test-only-ts' });
   eq(floydLogin.status, 200); eq(tsLogin.status, 200);
   const floydCookie = cookie(floydLogin), tsCookie = cookie(tsLogin);
-  const researchIsin = 'US30303M1027';
-  const researchPath = 'deep-research/' + researchIsin;
+  const researchPath = 'deep-research/US30303M1027';
   const researchHeaders = { Cookie: floydCookie };
   const upstreamFetch = globalThis.fetch;
   const upstreamCalls = [];
   try {
     globalThis.fetch = async (url, options) => {
-      upstreamCalls.push({ url, options });
-      if (url.includes('/equity/overview/')) return Response.json({
-        isin: researchIsin, name: 'Meta Platforms', currency: 'USD', ticker: 'META', price: 600, internal: 'not public'
+      upstreamCalls.push({url,options});
+      return Response.json({rating:{stars:4,date:'2026-12-21',uncertainty:'medium'}},{
+        headers:{'X-RateLimit-Remaining':'999','X-RateLimit-Remaining-Day':'99'}
       });
-      if (url.includes('/desk/rating/')) return Response.json({ rating: { stars: 4, date: '2026-12-21', uncertainty: 'medium' } });
-      if (url.includes('/desk/financials/series/')) return Response.json({
-        isin: researchIsin, currency: 'USD', perYear: 1, reported: 1,
-        periods: ['2025-12-31', '2026-12-31'], names: ['2025', '2026'],
-        lines: { revenue: [200966, 270000], ebit: [83276, 90000], eps: [22, 40] },
-        segments: [{ label: 'Reality Labs', basis: 'segment', data: [2207, 3000] }]
-      });
-      throw new Error('Unexpected upstream URL.');
     };
-    eq((await call('floyd', researchPath)).status, 401, 'research requires a Floyd session');
-    eq((await call('floyd', researchPath, 'GET', undefined, { Cookie: tsCookie })).status, 401, 'TS cannot spend Floyd research quota');
-    eq((await call('ts', researchPath, 'GET', undefined, { Cookie: tsCookie })).status, 404, 'research route is pilot-only');
-    eq((await call('floyd', researchPath, 'GET', undefined, { ...researchHeaders, 'Sec-Fetch-Site': 'cross-site' })).status, 403);
-    eq((await call('floyd', researchPath, 'POST', undefined, researchHeaders)).status, 405);
-    eq((await call('floyd', 'deep-research/US30303M1028', 'GET', undefined, researchHeaders)).status, 400, 'reject invalid ISIN checksum');
-    eq((await call('floyd', 'deep-research/US11135F1012', 'GET', undefined, researchHeaders)).status, 404, 'a valid ISIN outside HP Bazooka cannot spend pilot quota');
-    const unconfigured = await call('floyd', researchPath, 'GET', undefined, researchHeaders);
-    eq((await unconfigured.json()).status, 'not-configured');
-    eq(unconfigured.headers.get('Cache-Control'), 'private, no-store');
-    eq(upstreamCalls.length, 0, 'unconfigured or unauthorized requests never reach Eulerpool');
+    eq((await call('floyd',researchPath)).status,401,'private rating metadata requires a session');
+    eq((await call('floyd',researchPath,'POST',undefined,{Cookie:tsCookie})).status,401,'TS cannot use Floyd’s daily request');
+    eq((await call('ts',researchPath,'GET',undefined,{Cookie:tsCookie})).status,404,'rating endpoint is pilot-only');
+    eq((await call('floyd',researchPath,'POST',undefined,{...researchHeaders,'Sec-Fetch-Site':'cross-site'})).status,403);
+    eq((await call('floyd',researchPath,'PUT',undefined,researchHeaders)).status,405);
+    eq((await call('floyd','deep-research/US30303M1028','POST',undefined,researchHeaders)).status,400);
+    eq((await call('floyd','deep-research/US11135F1012','POST',undefined,researchHeaders)).status,404);
+    const metadata = await call('floyd',researchPath,'GET',undefined,researchHeaders);
+    eq(metadata.headers.get('Cache-Control'),'private, no-store');
+    eq((await metadata.json()).dailyAvailable,true);
+    const unconfigured = await call('floyd',researchPath,'POST',undefined,researchHeaders);
+    eq((await unconfigured.json()).status,'not-configured');
+    eq(upstreamCalls.length,0,'GET and missing-key requests never reach Eulerpool');
     env.EULERPOOL_API_KEY = 'test-key-not-for-production';
-    const research = await (await call('floyd', researchPath, 'GET', undefined, researchHeaders)).json();
-    eq(research.status, 'ready');
-    eq(research.rating, { stars: 4, date: '2026-12-21', uncertainty: 'medium' });
-    eq(research.financials.years.map(({ label, operatingIncome }) => [label, operatingIncome]), [['2025', 83276]], 'only reported financials are returned');
-    eq(research.financials.monetaryScale, null, 'the API does not assert an unverified scale');
-    eq([research.financials.years[0].eps, research.financials.years[0].dilutedEps], [22, null], 'unqualified EPS is not labeled as diluted');
-    eq(research.financials.segments[0].values, [2207], 'segments align to reported years');
-    eq(research.overview.internal, undefined, 'only recognized provider fields are returned');
-    eq(upstreamCalls.length, 3, 'one selected security consumes at most three upstream calls');
-    eq(upstreamCalls.every(({ url, options }) => url.startsWith('https://api.eulerpool.com/api/1/')
-      && !url.includes(env.EULERPOOL_API_KEY) && options.headers.Authorization === 'Bearer ' + env.EULERPOOL_API_KEY
-      && options.cache === 'no-store' && options.redirect === 'manual'), true, 'key stays in upstream authorization header with caching and redirects disabled');
-    const researchFetch = globalThis.fetch;
-    globalThis.fetch = async (url, options) => url.includes('/desk/rating/')
-      ? Response.redirect('https://other.example/') : researchFetch(url, options);
-    const redirected = await (await call('floyd', researchPath, 'GET', undefined, researchHeaders)).json();
-    eq([redirected.status, redirected.sections.rating, redirected.rating], ['partial', 'unavailable', null], 'redirects are not accepted as provider data');
-    globalThis.fetch = researchFetch;
-    const mockDataFetch = globalThis.fetch;
-    globalThis.fetch = async (url, options) => url.includes('/desk/rating/')
-      ? new Response('Provider diagnostic should not be exposed', { status: 429 }) : mockDataFetch(url, options);
-    const partial = await (await call('floyd', researchPath, 'GET', undefined, researchHeaders)).json();
-    eq([partial.status, partial.sections.rating, partial.rating], ['partial', 'rate-limited', null], 'rating quota failures preserve other modules');
-    globalThis.fetch = async () => new Response('Provider diagnostic should not be exposed', { status: 429 });
-    const limited = await (await call('floyd', researchPath, 'GET', undefined, researchHeaders)).json();
-    eq([limited.status, limited.overview, limited.rating, limited.financials], ['rate-limited', null, null, null]);
-    eq(JSON.stringify(limited).includes('diagnostic'), false);
+    const research = await (await call('floyd',researchPath,'POST',undefined,researchHeaders)).json();
+    eq(research.status,'ready');
+    eq(research.rating,{stars:4,uncertainty:'medium',date:'2026-12-21'});
+    eq(research.quota,{remaining:999,remainingToday:99});
+    eq(research.dailyAvailable,false);
+    eq(upstreamCalls.length,1);
+    eq(upstreamCalls[0].url,'https://api.eulerpool.com/api/1/desk/rating/US30303M1027');
+    eq(upstreamCalls[0].options.headers.Authorization,'Bearer test-key-not-for-production');
+    const second = await (await call('floyd','deep-research/US5949181045','POST',undefined,researchHeaders)).json();
+    eq(second.status,'daily-limit');
+    const stored = await (await call('floyd',researchPath,'GET',undefined,researchHeaders)).json();
+    eq([stored.rating,stored.refreshedAt,stored.quota],[null,research.refreshedAt,research.quota],
+      'Free metadata persists without retaining a vendor snapshot');
+    eq(upstreamCalls.length,1,'an old GET or switching to another pilot stock cannot consume another call');
   } finally {
     globalThis.fetch = upstreamFetch;
     delete env.EULERPOOL_API_KEY;
