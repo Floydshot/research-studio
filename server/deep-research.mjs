@@ -112,7 +112,7 @@ async function loadModule(module, isin, token, fetcher) {
   try {
     const response = await fetcher(API_ORIGIN + module.path(isin), {
       headers: { Accept: 'application/json', Authorization: 'Bearer ' + token },
-      redirect: 'error',
+      redirect: 'manual',
       cache: 'no-store',
       signal: AbortSignal.timeout(8000)
     });

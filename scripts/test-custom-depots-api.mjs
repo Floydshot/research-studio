@@ -226,7 +226,13 @@ try {
     eq(upstreamCalls.length, 3, 'one selected security consumes at most three upstream calls');
     eq(upstreamCalls.every(({ url, options }) => url.startsWith('https://api.eulerpool.com/api/1/')
       && !url.includes(env.EULERPOOL_API_KEY) && options.headers.Authorization === 'Bearer ' + env.EULERPOOL_API_KEY
-      && options.cache === 'no-store'), true, 'key stays in upstream authorization header with caching disabled');
+      && options.cache === 'no-store' && options.redirect === 'manual'), true, 'key stays in upstream authorization header with caching and redirects disabled');
+    const researchFetch = globalThis.fetch;
+    globalThis.fetch = async (url, options) => url.includes('/desk/rating/')
+      ? Response.redirect('https://other.example/') : researchFetch(url, options);
+    const redirected = await (await call('floyd', researchPath, 'GET', undefined, researchHeaders)).json();
+    eq([redirected.status, redirected.sections.rating, redirected.rating], ['partial', 'unavailable', null], 'redirects are not accepted as provider data');
+    globalThis.fetch = researchFetch;
     const mockDataFetch = globalThis.fetch;
     globalThis.fetch = async (url, options) => url.includes('/desk/rating/')
       ? new Response('Provider diagnostic should not be exposed', { status: 429 }) : mockDataFetch(url, options);
