@@ -150,9 +150,6 @@
   color: #296c58;
 }
 
-:root[data-background="blackforest"] #cards .stock-card .spread.discount { color: #1d715b; }
-:root[data-background="blackforest"] #cards .stock-card .spread.premium { color: #815a1d; }
-
 :root[data-background="blackforest"] .skeleton {
   background: linear-gradient(100deg, #f3f3f3 20%, #e8e8e8 40%, #f3f3f3 60%);
   background-size: 200% 100%;
@@ -842,7 +839,7 @@ body:is([data-studio="research"], [data-studio="future"]) .custom-depot-tabs > .
 
 .page-heading .tab[aria-selected="true"]::after { content: none; }
 
-#cards .stock-card .spread:is(.discount, .premium) {
+#cards .stock-card :is(.valuation-row, .spread) {
   color: var(--text);
 }
 

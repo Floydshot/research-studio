@@ -683,9 +683,9 @@
       .future-scenario-number .future-forecast-step { width:24px; min-height:36px; }
     }
   </style>
-  <link rel="stylesheet" href="client/appearance.css?v=studio-colors">
-  <link rel="stylesheet" href="client/performance.css?v=studio-centered">
-  <link rel="stylesheet" href="client/deep-research.css?v=studio-centered">
+  <link rel="stylesheet" href="client/appearance.css?v=shopping-colors">
+  <link rel="stylesheet" href="client/performance.css?v=shopping-colors">
+  <link rel="stylesheet" href="client/deep-research.css?v=shopping-colors">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=research-alignment">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-alignment">
 </head>
@@ -1996,7 +1996,7 @@
       renderPositionCards(container,shoppingCardStocks(overviewPositions),stock=>stock.ticker,(card,summary,stock,heading) => {
         const depot=overviewPositions?.get(stock.ticker)?.depot ?? state.portfolio;
         const etf = isETF(stock), recommendation=shoppingRecommendation(stock,depot);
-        const ratingTone = ['buy', 'watch'].includes(recommendation.key) ? recommendation.color : '';
+        const ratingTone = recommendation.key === 'buy' ? recommendation.color : '';
         card.className = 'stock-card position-card-layout' + (etf ? ' fund-card' : '') + (state.selected === stock.ticker ? ' selected' : '');
         card.dataset.ticker = stock.ticker;
         const head=heading ?? el('div','shopping-card-head');
