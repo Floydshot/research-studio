@@ -582,16 +582,12 @@
     }
     function companyHeader(stock,filing) {
       const header = el('header','deep-research-company');
-      const identity = el('div','deep-research-identity');
-      const copy = el('div');
       const securityIsin = filing?.isin || isin(stock);
       const securityWkn = filing?.wkn || wkn(stock);
       const keys = [stock.ticker,securityIsin && 'ISIN ' + securityIsin,securityWkn && 'WKN ' + securityWkn].filter(Boolean);
-      const identifiers = el('p','deep-research-muted deep-research-identifiers');
+      const identifiers = el('p','deep-research-muted deep-research-identifiers deep-research-security-ids');
       identifiers.append(...keys.map(key=>el('span','',key)));
-      copy.append(title(label(stock)),identifiers);
-      identity.append(context.companyLogo(stock.ticker,'stock-symbol deep-research-logo',undefined,true),copy);
-      const pricing = el('div','deep-research-market');
+      header.append(context.companyLogo(stock.ticker,'stock-symbol deep-research-logo',undefined,true),title(label(stock)),identifiers);
       const quote = context.quoteEUR(stock);
       const change = dayChange(stock,quote,context.eurHistory);
       const quoteLine = el('div','deep-research-quote');
@@ -603,16 +599,14 @@
         mark.title = change.from + ' → ' + change.through + ' · EUR price change';
         quoteLine.append(mark);
       }
-      pricing.append(quoteLine);
+      header.append(quoteLine);
       if (quote?.date) {
-        const source = el('span','deep-research-muted deep-research-identifiers');
+        const source = el('span','deep-research-muted deep-research-identifiers deep-research-quote-source');
         source.append(el('span','',quote.eurQuote?.venue || 'EUR'),el('span','',quote.date));
-        pricing.append(source);
+        header.append(source);
       }
-      const market = el('div','deep-research-market-line');
-      market.append(pricing);
-      if (canRequest(stock)) market.append(rating(stock));
-      header.append(identity,market,button(context.pilot.length ? 'Zurück zu HP Bazooka' : 'Zurück zum Aktienverzeichnis',
+      if (canRequest(stock)) header.append(rating(stock));
+      header.append(button(context.pilot.length ? 'Zurück zu HP Bazooka' : 'Zurück zum Aktienverzeichnis',
         ()=>select(null),'deep-research-back'));
       return header;
     }

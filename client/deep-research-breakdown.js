@@ -4,9 +4,10 @@
   const finite = value => typeof value === 'number' && Number.isFinite(value);
   const decimal = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const change = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1, signDisplay: 'exceptZero' });
-  const segmentColors = [
+  const defaultSegmentColors = [
     'var(--teal, #a3d8c8)', 'var(--chart-reference, #a6bfe0)', 'var(--amber, #edc388)', '#c6b8db'
   ];
+  const segmentColor = index => `var(--revenue-palette-${index % 10 + 1}, ${defaultSegmentColors[index % defaultSegmentColors.length]})`;
   const translatedNames = new Map([
     ['Advertising', 'Werbung'], ['Family of Apps other revenue', 'Sonstiger Umsatz von Family of Apps'],
     ['United States and Canada', 'USA und Kanada'], ['Europe', 'Europa'],
@@ -50,7 +51,7 @@
     }
     head.append(header);
     const body = element('tbody');
-    for (const row of rows) {
+    for (const [index, row] of rows.entries()) {
       const value = row.values?.[year];
       const previous = row.values?.[year - 1];
       const share = finite(value) && finite(total) && total > 0 ? 100 * value / total : null;
@@ -64,6 +65,7 @@
         const track = element('span', 'deep-research-share-track');
         const fill = element('span');
         fill.style.inlineSize = Math.max(0, Math.min(100, share)) + '%';
+        fill.style.setProperty('--revenue-series-color', segmentColor(index));
         track.setAttribute('aria-hidden', 'true');
         track.append(fill);
         comparison.append(track);
@@ -129,7 +131,7 @@
         const track = element('span','deep-research-region-track');
         const fill = element('span');
         fill.style.inlineSize = Math.max(0, Math.min(100,share)) + '%';
-        fill.style.background = segmentColors[index % segmentColors.length];
+        fill.style.background = segmentColor(index);
         track.setAttribute('aria-hidden','true');
         track.append(fill);
         barRow.append(element('strong','',rowName(row)),element('span','',amount(value) + ' ' + currency),track,element('span','',percentage(share)));
@@ -173,7 +175,7 @@
           if (value <= 0) return;
           const slice = element('span', 'deep-research-revenue-slice');
           slice.style.blockSize = value / max * 100 + '%';
-          slice.style.setProperty('--revenue-series-color', segmentColors[index % segmentColors.length]);
+          slice.style.setProperty('--revenue-series-color', segmentColor(index));
           slice.title = rowName(row) + ' · ' + amount(value) + ' ' + currency;
           stack.append(slice);
         });
@@ -209,7 +211,7 @@
           button.setAttribute('aria-pressed', String(visibleRows.has(index)));
           updateChart();
         });
-        button.style.setProperty('--revenue-series-color', segmentColors[index % segmentColors.length]);
+        button.style.setProperty('--revenue-series-color', segmentColor(index));
         button.setAttribute('aria-pressed', 'true');
         return button;
       }));

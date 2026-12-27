@@ -118,36 +118,37 @@ body[data-studio="deep-research"] .page-heading > :is(.tabs, .custom-depot-tabs)
 
 .deep-research-company {
   display: grid;
-  grid-template-areas: "identity market back";
-  grid-template-columns: minmax(0, auto) minmax(0, 1fr) max-content;
-  gap: 14px 28px;
-  align-items: start;
+  grid-template-areas: "logo name quote rating back"
+                       "logo ids quote-source rating .";
+  grid-template-columns: auto minmax(0, auto) max-content max-content minmax(max-content, 1fr);
+  gap: 3px clamp(13px, 1.8vw, 26px);
+  align-items: baseline;
 }
 
-.deep-research-identity { grid-area: identity; display: flex; gap: 12px; align-items: center; min-width: 0; }
-.deep-research-identity > div { min-width: 0; }
 .deep-research-identifiers { display: flex; flex-wrap: wrap; gap: 0 12px; }
-.deep-research-identity h2 { font-size: clamp(24px, 3vw, 38px); font-weight: 550; line-height: 1.15; overflow-wrap: anywhere; }
-#deep-research-panel .deep-research-identity p { margin-top: 3px; overflow-wrap: anywhere; }
+.deep-research-security-ids { grid-area: ids; overflow-wrap: anywhere; }
+.deep-research-quote-source { grid-area: quote-source; }
+.deep-research-company h2 { grid-area: name; font-size: clamp(24px, 3vw, 38px); font-weight: 550; line-height: 1.15; overflow-wrap: anywhere; }
 
-.deep-research-identity .deep-research-logo {
+.deep-research-company .deep-research-logo {
+  grid-area: logo;
+  align-self: center;
   width: clamp(44px, 5vw, 64px);
   height: clamp(44px, 5vw, 64px);
   border-radius: 9px;
   font-size: 18px;
 }
 
-.deep-research-market-line { grid-area: market; display: flex; flex-wrap: wrap; align-items: start; gap: 12px 24px; }
-.deep-research-market { display: grid; justify-items: start; gap: 2px; }
 .deep-research-rating {
+  grid-area: rating;
   display: grid;
   grid-template-columns: max-content minmax(42px, max-content) max-content;
-  grid-template-rows: auto minmax(14px, auto);
-  align-items: center;
-  gap: 3px 9px;
+  grid-template-rows: subgrid;
+  align-items: baseline;
+  column-gap: 9px;
 }
 .deep-research-rating .deep-research-action { min-inline-size: 105px; white-space: nowrap; }
-.deep-research-quote { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.deep-research-quote { grid-area: quote; display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
 .deep-research-quote strong, .deep-research-rating strong {
   font-family: var(--heading-font);
   font-weight: 600;
@@ -201,6 +202,18 @@ body[data-studio="deep-research"] .page-heading > :is(.tabs, .custom-depot-tabs)
 .deep-research-statement-controls + .deep-research-table-scroll + a { display: inline-block; margin-top: 10px; }
 
 .deep-research-revenue { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+html[data-background="blackforest"] .deep-research-revenue {
+  --revenue-palette-1: #1b7257;
+  --revenue-palette-2: #245c9e;
+  --revenue-palette-3: #846019;
+  --revenue-palette-4: #69449b;
+  --revenue-palette-5: #ad432f;
+  --revenue-palette-6: #176f7c;
+  --revenue-palette-7: #577925;
+  --revenue-palette-8: #a64172;
+  --revenue-palette-9: #8c564b;
+  --revenue-palette-10: #505b69;
+}
 .deep-research-revenue-period { display: inline-flex; gap: 7px; align-items: center; color: var(--muted); font-size: 12px; }
 .deep-research-revenue-period select { color: var(--text); background: var(--bg); border: 1px solid var(--line); padding: 3px 6px; border-radius: 5px; }
 .deep-research-revenue-detail { color: var(--muted); font-size: 12px; }
@@ -225,10 +238,9 @@ body[data-studio="deep-research"] .page-heading > :is(.tabs, .custom-depot-tabs)
 .deep-research-revenue-legend { flex-wrap: wrap; }
 .deep-research-revenue-legend button::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-inline-end: 5px; background: var(--revenue-series-color); }
 .deep-research-revenue-legend button[aria-pressed="false"]::before { opacity: .3; }
-html[data-background="blackforest"] :is(#deep-research-panel .stock-symbol, .deep-research-revenue-slice),
-html[data-background="blackforest"] .deep-research-revenue-legend button::before { filter: grayscale(1); }
 .deep-research-share-track { display: inline-block; width: clamp(24px, 6vw, 72px); height: 4px; background: var(--line-soft); margin-inline-start: 7px; vertical-align: middle; }
 .deep-research-share-track > span { display: block; height: 100%; background: var(--chart-reference); }
+html[data-background="blackforest"] .deep-research-share-track > span { background: var(--revenue-series-color); }
 
 .deep-research-flow-total { font-weight: 600; font-variant-numeric: tabular-nums; font-family: var(--heading-font); font-size: 26px; }
 .deep-research-revenue-note { color: var(--muted); font-size: 12px; }
@@ -267,24 +279,43 @@ html[data-background="blackforest"] .deep-research-revenue-legend button::before
 .deep-research-region-track { display: block; min-width: 0; height: 7px; background: var(--line-soft); }
 .deep-research-region-track > span { display: block; height: 100%; }
 
-@media (max-width: 900px) {
+@media (max-width: 980px) {
   .deep-research-company {
-    grid-template-areas: "identity back" "market market";
-    grid-template-columns: minmax(0, 1fr) max-content;
-    column-gap: 13px;
+    grid-template-areas: "logo name quote back"
+                         "logo ids quote-source ."
+                         ". rating rating rating"
+                         ". rating rating rating";
+    grid-template-columns: auto minmax(0, auto) max-content minmax(max-content, 1fr);
   }
+  .deep-research-rating { margin-block-start: 7px; }
 }
 
 @media (max-width: 660px) {
   .deep-research-top { grid-template-columns: minmax(0, 1fr) min(44%, 230px); }
+  .deep-research-company {
+    grid-template-areas: "logo name back"
+                         "logo ids ."
+                         ". quote quote"
+                         ". quote-source quote-source"
+                         ". rating rating"
+                         ". rating rating";
+    grid-template-columns: auto minmax(0, 1fr) max-content;
+  }
+  .deep-research-quote { margin-block-start: 7px; }
   .deep-research-fiscal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .deep-research-table-scroll :is(th,td) { padding-inline: 6px; }
 }
 
 @media (max-width: 480px) {
   .deep-research-company {
-    grid-template-areas: "back" "identity" "market";
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 9px;
+    grid-template-areas: "back back"
+                         "logo name"
+                         "logo ids"
+                         ". quote"
+                         ". quote-source"
+                         ". rating"
+                         ". rating";
+    grid-template-columns: auto minmax(0, 1fr);
   }
+  .deep-research-back { margin-block-end: 6px; }
 }

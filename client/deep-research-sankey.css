@@ -7,6 +7,12 @@
   min-width: 0;
 }
 
+html[data-background="blackforest"] .research-flow {
+  --flow-in: #245c9e;
+  --flow-result: #1b7257;
+  --flow-out: #ad432f;
+}
+
 .research-flow-controls {
   display: flex;
   flex-wrap: wrap;
