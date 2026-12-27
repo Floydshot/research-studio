@@ -3,6 +3,7 @@ import normalizeScenario from '../client/scenario-validation.js';
 import { handleStockRequests } from './stock-requests.mjs';
 import { handleStockResearch } from './stock-research.mjs';
 import { readResendKey } from './stock-request-mail.mjs';
+import { isDeepResearchPilotIsin, loadDeepResearch, validResearchIsin } from './deep-research.mjs';
 
 /**
  * Private project API for the Research Studio Cloudflare Worker.
@@ -880,6 +881,17 @@ export async function handleProjectApi(request, env, context) {
       return json({ projects: [] });
     }
     if (pathname === '/api/projects/stock-research') return await handleStockResearch(request, env);
+    const deepResearchRoute = /^\/api\/projects\/floyd\/deep-research\/([^/]+)$/.exec(pathname);
+    if (deepResearchRoute) {
+      if (request.method !== 'GET') throw new ApiError(405, 'This method is not allowed.', { Allow: 'GET' });
+      await ensureSchema(env.DB);
+      await requireSession(request, env, 'floyd');
+      const isin = deepResearchRoute[1];
+      if (!validResearchIsin(isin)) throw new ApiError(400, 'Enter a valid ISIN.');
+      if (!isDeepResearchPilotIsin(isin)) throw new ApiError(404, 'Eulerpool data is available for the Research pilot stocks.');
+      const token = await readSecret(env, 'EULERPOOL_API_KEY').catch(() => null);
+      return json(await loadDeepResearch(isin, token?.trim()));
+    }
     const demoRoute = /^\/api\/projects\/open\/(session|logout)$/.exec(pathname);
     if (demoRoute) return await handleDemoSession(request, env, demoRoute[1]);
     const stockRequestRoute = /^\/api\/projects\/(open|floyd|ts)\/stock-requests$/.exec(pathname);

@@ -15,6 +15,18 @@ Provision secrets through a protected JSON file or stdin to Wrangler. Do not pas
 
 Account recovery uses the Worker secret `RESEND_API_KEY` and an `ACCOUNT_MAIL_FROM` sender on a domain verified in Resend. The API key must be permitted to send from that domain. Keep link tracking disabled for recovery emails. Each private user saves and verifies their own address in **Mein Konto**. The production recovery links point to the Cloudflare Worker landing page and expire after 30 minutes. The mail feature stays unavailable until a sender and transport are configured.
 
+## Private Research pilot
+
+Research uses the local catalog for name, ticker, ISIN and WKN searches. Meta's FY2023–2025 filing data comes from issuer and SEC sources. Eulerpool is optional and available to the signed-in Floyd workspace for the 12 HP Bazooka securities only.
+
+Create a key in the [Eulerpool developer dashboard](https://eulerpool.com/developers), then set it at the Wrangler prompt without putting it into a file or command argument.
+
+```sh
+pnpm exec wrangler secret put EULERPOOL_API_KEY --profile research-studio
+```
+
+**Load Eulerpool data** requests the profile, rating and annual series for one ISIN. Each load makes at most three calls and the app shows remaining quota when Eulerpool returns it. Neither search nor opening a stock makes provider calls. Twelve loads take at most 36 calls. Provider responses are not persisted. Confirm account entitlement and reporting units against a live response before using the annual series as a financial source. [Rate limits](https://eulerpool.com/developers/rate-limits) · [Data licensing](https://eulerpool.com/financial-data-api/licensing)
+
 ## Private state
 
 Each private workspace has independent Tech/Value scenario inputs and one shared Outlook horizon for Tech, Value and Overview. The horizon is mirrored into the existing depot and Overview settings when changed; older saved settings use the first valid Overview, Tech or Value horizon in that order. Authentication is enforced on the server for every read and write. Session cookies are HttpOnly, Secure, SameSite=Strict and scoped to the selected profile API path. Login attempts are limited to five per fifteen minutes per profile and pseudonymized source IP. Responses containing private settings are not cached.

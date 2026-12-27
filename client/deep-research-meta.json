@@ -1,0 +1,382 @@
+{
+  "ticker": "META",
+  "isin": "US30303M1027",
+  "wkn": "A1JWVX",
+  "currency": "USD",
+  "profile": {
+    "name": "Meta Platforms",
+    "legalName": "Meta Platforms, Inc.",
+    "description": "Meta earns most of its revenue from advertising on Facebook and Instagram. Family of Apps also includes Messenger, WhatsApp and Threads, with other revenue from subscriptions, business messaging and payments. Reality Labs sells devices such as Quest headsets and AI glasses, along with related software and content.",
+    "headquarters": "Menlo Park, California, United States",
+    "ceo": "Mark Zuckerberg",
+    "employees": 78865,
+    "employeesAsOf": "2025-12-31",
+    "founded": "2004",
+    "incorporated": "July 2004",
+    "ipo": "May 2012",
+    "exchange": "Nasdaq Global Select Market",
+    "fiscalYearEnd": "December 31",
+    "website": "https://www.meta.com/about/company-info/"
+  },
+  "annual": [
+    {
+      "year": 2023,
+      "periodEnd": "2023-12-31",
+      "revenue": 134902000000,
+      "costOfRevenue": 25959000000,
+      "researchAndDevelopment": 38483000000,
+      "marketingAndSales": 12301000000,
+      "generalAndAdministrative": 11408000000,
+      "totalCosts": 88151000000,
+      "operatingIncome": 46751000000,
+      "otherIncome": 677000000,
+      "incomeBeforeTax": 47428000000,
+      "taxProvision": 8330000000,
+      "netIncome": 39098000000,
+      "basicShares": 2574000000,
+      "dilutedShares": 2629000000,
+      "sharesOutstanding": 2561000000,
+      "commonSharesIssued": 65000000,
+      "cashAndEquivalents": 41862000000,
+      "marketableSecurities": 23541000000,
+      "accountsReceivable": 16169000000,
+      "currentAssets": 85365000000,
+      "propertyAndEquipment": 96587000000,
+      "goodwill": 20654000000,
+      "totalAssets": 229623000000,
+      "accountsPayable": 4849000000,
+      "currentLiabilities": 31960000000,
+      "longTermDebt": 18385000000,
+      "totalLiabilities": 76455000000,
+      "equity": 153168000000,
+      "depreciationAndAmortization": 11178000000,
+      "stockBasedCompensation": 14027000000,
+      "operatingCashFlow": 71113000000,
+      "capitalExpenditures": 27045000000,
+      "financeLeasePrincipal": 1058000000,
+      "investingCashFlow": -24495000000,
+      "financingCashFlow": -19500000000,
+      "dividendsPaid": 0,
+      "repurchases": 19774000000,
+      "basicEps": 15.19,
+      "dilutedEps": 14.87,
+      "dividendsPerShare": 0,
+      "grossProfit": 108943000000,
+      "freeCashFlowBeforeFinanceLeases": 44068000000,
+      "freeCashFlow": 43010000000,
+      "operatingMarginPct": 34.6555,
+      "grossMarginPct": 80.7571,
+      "netMarginPct": 28.9825,
+      "effectiveTaxRatePct": 17.5635,
+      "roicPct": 38.339,
+      "returnOnAssetsPct": 21.0513,
+      "debtToAverageAssetsPct": 8.8528,
+      "currentRatio": 2.67099,
+      "assetTurnover": 0.72635
+    },
+    {
+      "year": 2024,
+      "periodEnd": "2024-12-31",
+      "revenue": 164501000000,
+      "costOfRevenue": 30161000000,
+      "researchAndDevelopment": 43873000000,
+      "marketingAndSales": 11347000000,
+      "generalAndAdministrative": 9740000000,
+      "totalCosts": 95121000000,
+      "operatingIncome": 69380000000,
+      "otherIncome": 1283000000,
+      "incomeBeforeTax": 70663000000,
+      "taxProvision": 8303000000,
+      "netIncome": 62360000000,
+      "basicShares": 2534000000,
+      "dilutedShares": 2614000000,
+      "sharesOutstanding": 2534000000,
+      "commonSharesIssued": 65000000,
+      "cashAndEquivalents": 43889000000,
+      "marketableSecurities": 33926000000,
+      "accountsReceivable": 16994000000,
+      "currentAssets": 100045000000,
+      "propertyAndEquipment": 121346000000,
+      "goodwill": 20654000000,
+      "totalAssets": 276054000000,
+      "accountsPayable": 7687000000,
+      "currentLiabilities": 33596000000,
+      "longTermDebt": 28826000000,
+      "totalLiabilities": 93417000000,
+      "equity": 182637000000,
+      "depreciationAndAmortization": 15498000000,
+      "stockBasedCompensation": 16690000000,
+      "operatingCashFlow": 91328000000,
+      "capitalExpenditures": 37256000000,
+      "financeLeasePrincipal": 1969000000,
+      "investingCashFlow": -47150000000,
+      "financingCashFlow": -40781000000,
+      "dividendsPaid": 5072000000,
+      "repurchases": 30125000000,
+      "basicEps": 24.61,
+      "dilutedEps": 23.86,
+      "dividendsPerShare": 2,
+      "grossProfit": 134340000000,
+      "freeCashFlowBeforeFinanceLeases": 54072000000,
+      "freeCashFlow": 52103000000,
+      "operatingMarginPct": 42.176,
+      "grossMarginPct": 81.6652,
+      "netMarginPct": 37.9086,
+      "effectiveTaxRatePct": 11.7501,
+      "roicPct": 51.0661,
+      "returnOnAssetsPct": 27.1576,
+      "debtToAverageAssetsPct": 11.401,
+      "currentRatio": 2.97788,
+      "assetTurnover": 0.7164,
+      "fScore": 6,
+      "fScoreFactors": [
+        {
+          "label": "Positive return on assets",
+          "passed": true
+        },
+        {
+          "label": "Positive operating cash flow",
+          "passed": true
+        },
+        {
+          "label": "Higher return on assets",
+          "passed": true
+        },
+        {
+          "label": "Operating cash flow exceeds net income",
+          "passed": true
+        },
+        {
+          "label": "Lower long-term leverage",
+          "passed": false
+        },
+        {
+          "label": "Higher current ratio",
+          "passed": true
+        },
+        {
+          "label": "No gross issuance of common shares",
+          "passed": false
+        },
+        {
+          "label": "Higher gross margin",
+          "passed": true
+        },
+        {
+          "label": "Higher asset turnover",
+          "passed": false
+        }
+      ]
+    },
+    {
+      "year": 2025,
+      "periodEnd": "2025-12-31",
+      "revenue": 200966000000,
+      "costOfRevenue": 36175000000,
+      "researchAndDevelopment": 57372000000,
+      "marketingAndSales": 11991000000,
+      "generalAndAdministrative": 12152000000,
+      "totalCosts": 117690000000,
+      "operatingIncome": 83276000000,
+      "otherIncome": 2656000000,
+      "incomeBeforeTax": 85932000000,
+      "taxProvision": 25474000000,
+      "netIncome": 60458000000,
+      "basicShares": 2521000000,
+      "dilutedShares": 2574000000,
+      "sharesOutstanding": 2530000000,
+      "commonSharesIssued": 63000000,
+      "cashAndEquivalents": 35873000000,
+      "marketableSecurities": 45719000000,
+      "accountsReceivable": 19769000000,
+      "currentAssets": 108722000000,
+      "propertyAndEquipment": 176400000000,
+      "goodwill": 24534000000,
+      "totalAssets": 366021000000,
+      "accountsPayable": 8894000000,
+      "currentLiabilities": 41836000000,
+      "longTermDebt": 58744000000,
+      "totalLiabilities": 148778000000,
+      "equity": 217243000000,
+      "depreciationAndAmortization": 18616000000,
+      "stockBasedCompensation": 20427000000,
+      "operatingCashFlow": 115800000000,
+      "capitalExpenditures": 69691000000,
+      "financeLeasePrincipal": 2524000000,
+      "investingCashFlow": -102003000000,
+      "financingCashFlow": -20370000000,
+      "dividendsPaid": 5324000000,
+      "repurchases": 26248000000,
+      "basicEps": 23.98,
+      "dilutedEps": 23.49,
+      "dividendsPerShare": 2.1,
+      "grossProfit": 164791000000,
+      "freeCashFlowBeforeFinanceLeases": 46109000000,
+      "freeCashFlow": 43585000000,
+      "operatingMarginPct": 41.4379,
+      "grossMarginPct": 81.9994,
+      "netMarginPct": 30.0837,
+      "effectiveTaxRatePct": 29.6444,
+      "roicPct": 35.7205,
+      "returnOnAssetsPct": 21.9008,
+      "debtToAverageAssetsPct": 18.2982,
+      "currentRatio": 2.59877,
+      "assetTurnover": 0.728,
+      "fScore": 5,
+      "fScoreFactors": [
+        {
+          "label": "Positive return on assets",
+          "passed": true
+        },
+        {
+          "label": "Positive operating cash flow",
+          "passed": true
+        },
+        {
+          "label": "Higher return on assets",
+          "passed": false
+        },
+        {
+          "label": "Operating cash flow exceeds net income",
+          "passed": true
+        },
+        {
+          "label": "Lower long-term leverage",
+          "passed": false
+        },
+        {
+          "label": "Higher current ratio",
+          "passed": false
+        },
+        {
+          "label": "No gross issuance of common shares",
+          "passed": false
+        },
+        {
+          "label": "Higher gross margin",
+          "passed": true
+        },
+        {
+          "label": "Higher asset turnover",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "name": "Family of Apps",
+      "values": {
+        "2023": 133006000000,
+        "2024": 162355000000,
+        "2025": 198759000000
+      }
+    },
+    {
+      "name": "Reality Labs",
+      "values": {
+        "2023": 1896000000,
+        "2024": 2146000000,
+        "2025": 2207000000
+      }
+    }
+  ],
+  "revenueSources": [
+    {
+      "name": "Advertising",
+      "values": {
+        "2023": 131948000000,
+        "2024": 160633000000,
+        "2025": 196175000000
+      }
+    },
+    {
+      "name": "Family of Apps other revenue",
+      "values": {
+        "2023": 1058000000,
+        "2024": 1722000000,
+        "2025": 2584000000
+      }
+    },
+    {
+      "name": "Reality Labs",
+      "values": {
+        "2023": 1896000000,
+        "2024": 2146000000,
+        "2025": 2207000000
+      }
+    }
+  ],
+  "geography": [
+    {
+      "name": "United States and Canada",
+      "values": {
+        "2023": 52888000000,
+        "2024": 63207000000,
+        "2025": 78866000000
+      }
+    },
+    {
+      "name": "Europe",
+      "values": {
+        "2023": 31210000000,
+        "2024": 38361000000,
+        "2025": 46569000000
+      }
+    },
+    {
+      "name": "Asia-Pacific",
+      "values": {
+        "2023": 36154000000,
+        "2024": 45009000000,
+        "2025": 53817000000
+      }
+    },
+    {
+      "name": "Rest of World",
+      "values": {
+        "2023": 14650000000,
+        "2024": 17924000000,
+        "2025": 21714000000
+      }
+    }
+  ],
+  "methods": {
+    "freeCashFlow": "Meta non-GAAP definition: operating cash flow less purchases of property and equipment and principal payments on finance leases. The cash flow series before finance leases subtracts property and equipment purchases only.",
+    "roic": "Treehouse calculation: operating income after tax at the reported effective tax rate divided by average beginning and ending invested capital. Invested capital is book equity plus long-term debt less cash, cash equivalents and marketable securities. Lease liabilities are excluded.",
+    "fScore": "Piotroski-style calculation with one point for each test passed. ROA and asset turnover use opening total assets. Leverage is long-term debt divided by average opening and closing total assets. The equity test checks gross issuance of common shares, including shares reported under issuance for compensation or other purposes.",
+    "geography": "Based on customer addresses, as defined in Note 2 of the 2025 Form 10-K. Europe includes Russia and Turkey. Rest of World includes Africa, Latin America and the Middle East.",
+    "capitalExpenditures": "Positive cash spend on property and equipment. Finance lease principal payments are reported separately.",
+    "statements": "Consolidated annual US GAAP figures in USD, except per-share data, share counts and ratios. Spending such as capex, dividends and repurchases is shown as a positive magnitude. Cash flow subtotals retain their reported signs."
+  },
+  "sources": [
+    {
+      "label": "Meta FY2025 Form 10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/meta-20251231.htm"
+    },
+    {
+      "label": "Meta FY2024 Form 10-K",
+      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680125000017/meta-20241231.htm"
+    },
+    {
+      "label": "Meta FY2023 annual report",
+      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680124000038/meta-12312023x10karsfinal.htm"
+    },
+    {
+      "label": "Meta full-year 2025 results and free cash flow reconciliation",
+      "url": "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Fourth-Quarter-and-Full-Year-2025-Results/default.aspx"
+    },
+    {
+      "label": "Meta company information",
+      "url": "https://www.meta.com/about/company-info/"
+    },
+    {
+      "label": "Börse Stuttgart security identifiers",
+      "url": "https://www.boerse-stuttgart.de/de-de/produkte/aktien/stuttgart/a1jwvx-meta-platforms-inc/"
+    },
+    {
+      "label": "Piotroski F-Score methodology (2000)",
+      "url": "https://www.ivey.uwo.ca/media/3775523/value_investing_the_use_of_historical_financial_statement_information.pdf"
+    }
+  ]
+}
