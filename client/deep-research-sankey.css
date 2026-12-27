@@ -1,0 +1,105 @@
+.research-flow {
+  --flow-in: var(--teal, #85c1ad);
+  --flow-result: var(--text, #e6eeed);
+  --flow-out: var(--amber, #e5ba92);
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.research-flow-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 18px;
+}
+
+.research-flow-field {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.research-flow-caption {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.research-flow-select {
+  min-height: 32px;
+  padding: 2px 6px;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  font: inherit;
+  font-size: 12px;
+}
+
+.research-flow-content,
+.research-flow-plot {
+  min-width: 0;
+}
+
+.research-flow-plot {
+  max-width: 100%;
+  overflow: auto hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.research-flow-plot > svg {
+  display: block;
+  width: 100%;
+  min-width: 680px;
+  height: auto;
+}
+
+.research-flow-node,
+.research-flow-ribbon {
+  fill: var(--flow-tone, var(--flow-in));
+}
+
+.research-flow-ribbon {
+  opacity: .24;
+}
+
+.research-flow-ribbon:hover {
+  opacity: .53;
+}
+
+.research-flow [data-tone='out'] { --flow-tone: var(--flow-out); }
+.research-flow [data-tone='result'] { --flow-tone: var(--flow-result); }
+.research-flow-connector { stroke: var(--line); stroke-dasharray: 4 4; }
+
+.research-flow-label,
+.research-flow-waterfall-caption {
+  font: 520 13px var(--heading-font);
+  fill: var(--text);
+  stroke: var(--bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  pointer-events: none;
+}
+
+.research-flow-waterfall-caption { font-size: 11px; }
+.research-flow-number { font-weight: 650; }
+
+.research-flow-values {
+  max-width: 32rem;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.research-flow-values summary { width: max-content; cursor: pointer; color: var(--muted); }
+.research-flow-values dl { margin: 8px 0 0; }
+.research-flow-values dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--line-soft);
+  padding: 4px 0;
+}
+.research-flow-values [data-total] { font-weight: 650; }
+.research-flow-values dd { margin: 0; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
