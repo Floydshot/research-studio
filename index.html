@@ -9,7 +9,7 @@
   <meta name="description" content="Open Project — shopping. Equity depots with valuations, returns and projections.">
   <title>Treehouse Capital</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='51' text-anchor='middle' font-size='52'%3E%F0%9F%8C%B3%3C/text%3E%3C/svg%3E">
-  <script src="client/appearance.js?v=inline-form-hints"></script>
+  <script src="client/appearance.js?v=blackforest"></script>
   <script>window.ResearchStudioAppearance?.restore();</script>
   <script defer src="vendor/chart.umd.min.js" onerror="window.chartLoadFailed=true"></script>
   <style>
@@ -611,13 +611,13 @@
     }
     .account-disclosure[aria-expanded="true"] .project-menu-chevron { transform:rotate(180deg); }
     button.appearance-selection { padding:0; border:0; background:transparent; }
-    .theme-cycle { min-inline-size:calc(10ch + 20px); justify-content:space-between; white-space:nowrap; }
+    .theme-cycle { min-inline-size:calc(11ch + 20px); justify-content:space-between; white-space:nowrap; }
     .theme-cycle .project-menu-chevron { flex:none; transform:rotate(-90deg); }
     #project-account-theme-toggle {
       display:inline-grid; grid-template-columns:max-content auto; min-inline-size:0; justify-content:start;
     }
     #project-account-theme-toggle::before, #project-account-background-value { grid-area:1/1; justify-self:start; }
-    #project-account-theme-toggle::before { content:"Rainforest"; visibility:hidden; }
+    #project-account-theme-toggle::before { content:"Blackforest"; visibility:hidden; }
     #project-account-theme-toggle .project-menu-chevron { grid-area:1/2; }
     .plain-dropdown { position:relative; display:inline-grid; max-width:100%; }
     .plain-dropdown select {
@@ -688,11 +688,11 @@
       .future-scenario-number .future-forecast-step { width:24px; min-height:36px; }
     }
   </style>
-  <link rel="stylesheet" href="client/appearance.css?v=studio-switch">
+  <link rel="stylesheet" href="client/appearance.css?v=blackforest">
   <link rel="stylesheet" href="client/performance.css?v=mobile-rating-position">
-  <link rel="stylesheet" href="client/deep-research.css?v=research-depots">
+  <link rel="stylesheet" href="client/deep-research.css?v=blackforest">
   <link rel="stylesheet" href="client/deep-research-sankey.css">
-  <link rel="stylesheet" href="client/deep-research-chart.css">
+  <link rel="stylesheet" href="client/deep-research-chart.css?v=blackforest">
 </head>
 <body>
   <div class="shell">
@@ -1196,8 +1196,8 @@
   <script src="client/deep-research-breakdown.js?v=hp-bazooka"></script>
   <script src="client/deep-research-sankey.js?v=research-depots"></script>
   <script src="client/deep-research-chart-data.js?v=research-depots"></script>
-  <script src="client/deep-research-chart.js?v=research-depots"></script>
-  <script src="client/deep-research.js?v=research-depots"></script>
+  <script src="client/deep-research-chart.js?v=blackforest"></script>
+  <script src="client/deep-research.js?v=blackforest"></script>
   <script>
   'use strict';
   (() => {

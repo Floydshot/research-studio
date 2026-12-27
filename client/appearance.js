@@ -1,8 +1,10 @@
 (() => {
   const backgrounds = {
-    taupe: { label: 'Redwood', color: '#453e3c' },
-    petrol: { label: 'Rainforest', color: '#495a58' }
+    petrol: { label: 'Rainforest', color: '#495a58', scheme: 'dark' },
+    taupe: { label: 'Redwood', color: '#453e3c', scheme: 'dark' },
+    blackforest: { label: 'Blackforest', color: '#ffffff', scheme: 'light' }
   };
+  const backgroundOrder = Object.keys(backgrounds);
   const fonts = ['treehouse', 'clove'];
   const backgroundKey = 'floyd-projects-background-v2';
   const fontKey = 'floyd-projects-font-v2';
@@ -12,7 +14,8 @@
   }
 
   function nextBackground(value) {
-    return normalizeBackground(value) === 'taupe' ? 'petrol' : 'taupe';
+    const index = backgroundOrder.indexOf(normalizeBackground(value));
+    return backgroundOrder[(index + 1) % backgroundOrder.length];
   }
 
   function labelThemeToggle(button, label, background) {
@@ -26,13 +29,13 @@
   function apply(background, font) {
     const root = document.documentElement;
     background = normalizeBackground(background);
-    const {color} = backgrounds[background];
+    const {color, scheme} = backgrounds[background];
     root.dataset.background = background;
     if (font === 'blackstone' || font === 'eulerpool') font = 'treehouse';
     root.dataset.font = fonts.includes(font) ? font : 'clove';
-    root.dataset.theme = 'dark';
+    root.dataset.theme = scheme;
     root.style.setProperty('--design-background', color);
-    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
+    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', scheme);
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
   }
 

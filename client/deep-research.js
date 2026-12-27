@@ -220,7 +220,6 @@
     const metrics = el('dl','deep-research-metrics');
     rows.filter(([,value])=>value).forEach(([key,value])=>definition(metrics,key,value));
     section.append(metrics);
-    if (facts?.website) section.append(sourceLink('Unternehmenswebsite',facts.website));
     return section;
   }
   function breakdown(id, title, rows, years, currency, options, detail) {
@@ -561,36 +560,23 @@
     function rating(stock) {
       const box = el('div','deep-research-rating');
       box.tabIndex = -1;
-      const label = el('span','deep-research-muted','Fair Value');
       const stars = provider?.rating?.stars;
+      const stamp = Date.parse(provider?.refreshedAt);
+      const value = el('strong','',finite(stars) ? stars + ' / 5' : '—');
+      const details = [
+        provider?.rating?.date && 'Eulerpool-Modell vom ' + provider.rating.date,
+        finite(stamp) && 'Letzter Abruf: ' + berlinDate.format(stamp)
+      ].filter(Boolean);
+      if (details.length) value.title = details.join(' · ');
+      const busy = ['loading','reading'].includes(providerState);
+      box.setAttribute('aria-busy',String(busy));
+      const action = button(providerState==='loading' ? 'Lädt…' : 'Load Fair Value',()=>requestProvider(stock,true),'deep-research-action');
+      action.disabled = busy || provider?.dailyAvailable===false || ['not-configured','rate-limited','sign-in'].includes(providerState);
       const messages = {'not-configured':'API-Key fehlt','rate-limited':'Eulerpool-Limit erreicht','sign-in':'Erneut anmelden',
         'unavailable':'Fair Value nicht verfügbar','access-denied':'Eulerpool-Zugriff fehlt'};
-      const value = el('strong','',finite(stars) ? stars + ' / 5' : '—');
-      if (provider?.rating?.date) value.title = 'Eulerpool-Modell vom ' + provider.rating.date;
-      box.append(label,value);
-      if (providerState==='not-configured') box.append(sourceLink('Eulerpool Entwicklerportal','https://eulerpool.com/developers'));
-      else {
-        const busy = ['loading','reading'].includes(providerState);
-        const action = button(providerState==='loading' ? 'Lädt…' : 'Load Fair Value',()=>requestProvider(stock,true),'deep-research-action');
-        action.disabled = busy || provider?.dailyAvailable===false || ['rate-limited','sign-in'].includes(providerState);
-        if (provider?.dailyAvailable===false) action.title = 'Tagesabruf bereits genutzt. Nächster Abruf ab Mitternacht (Berlin).';
-        box.append(action);
-      }
-      const stamp = Date.parse(provider?.refreshedAt);
-      const metadata = el('span','deep-research-muted deep-research-fair-meta');
-      if (finite(stamp)) {
-        const time = el('time','',berlinDate.format(stamp));
-        time.dateTime = provider.refreshedAt;
-        time.title = 'Letzter erfolgreicher Abruf';
-        metadata.append(time);
-      }
-      if (Number.isInteger(provider?.quota?.remaining)) metadata.append(el('span','',integer.format(provider.quota.remaining) + ' Requests übrig'));
-      if (provider?.dailyAvailable===false) metadata.append(el('span','','Tagesabruf genutzt'));
-      if (metadata.childElementCount) box.append(metadata);
-      if (!finite(stars) && messages[providerState]) box.append(el('span','deep-research-muted',messages[providerState]));
-      else if (!finite(stars) && metadata.childElementCount && provider?.refreshedAt && providerState==='empty') {
-        box.append(el('span','deep-research-muted','Bewertung nach erneutem Abruf verfügbar'));
-      }
+      const message = messages[providerState] || (provider?.dailyAvailable===false && 'Nächster Abruf ab Mitternacht (Berlin).');
+      if (message) action.title = message;
+      box.append(el('span','deep-research-muted','Fair Value'),value,action);
       if (finite(stars)) box.append(sourceLink('Data by Eulerpool','https://eulerpool.com/'));
       return box;
     }

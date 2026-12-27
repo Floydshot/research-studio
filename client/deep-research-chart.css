@@ -25,12 +25,24 @@
   --research-chart-rose: #a64172;
   --research-chart-grid: #15121123;
 }
+:root[data-background="blackforest"] .research-chart {
+  --research-chart-coral: #151515;
+  --research-chart-mint: #555555;
+  --research-chart-azure: #878787;
+  --research-chart-gold: #373737;
+  --research-chart-lilac: #707070;
+  --research-chart-cyan: #252525;
+  --research-chart-lime: #646464;
+  --research-chart-rose: #969696;
+  --research-chart-grid: #dedede;
+  --research-chart-tip: #232323;
+  --research-chart-tip-text: #ffffff;
+}
 .research-chart-controls,
 .research-chart-compare,
 .research-chart-series,
 .research-chart-peers,
-.research-chart-actions,
-.research-chart-sources {
+.research-chart-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -39,7 +51,6 @@
 }
 .research-chart-controls:empty,
 .research-chart-series:empty,
-.research-chart-sources:empty,
 .research-chart-data:empty,
 .research-chart-range:empty { display: none; }
 .research-chart .research-chart-toggles {

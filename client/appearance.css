@@ -82,6 +82,107 @@
   --bg: var(--design-background, #495a58);
 }
 
+:root[data-background="blackforest"] {
+  color-scheme: light;
+  accent-color: #222222;
+  --bg: #ffffff;
+  --surface: #f7f7f7;
+  --surface-2: #eeeeee;
+  --detail: var(--surface-2);
+  --line: #cccccc;
+  --line-soft: #e2e2e2;
+  --text: #141414;
+  --muted: #414141;
+  --faint: #606060;
+  --card-hover: #f0f0f0;
+  --accent-blue: #252525;
+  --accent-copy-blue: #333333;
+  --depot-selected-ink: var(--text);
+  --teal: var(--accent-copy-blue);
+  --sky: var(--accent-copy-blue);
+  --amber: var(--muted);
+  --fresh-green: var(--muted);
+  --price: var(--text);
+  --chart-current: #252525;
+  --chart-reference: #797979;
+  --chart-forward: #575757;
+  --chart-text: #333333;
+  --chart-dim: #606060;
+  --chart-grid: var(--line-soft);
+  --chart-border: var(--line);
+  --chart-tooltip-bg: var(--bg);
+  --chart-tooltip-border: var(--line);
+  --dividend-contribution-blue: #777777;
+  --dividend-reinvestment-blue: #aaaaaa;
+  --buy-guide: #4a4a4a70;
+  --buy-flag: #444444;
+  --returns-positive: #777777;
+  --returns-negative: #b7b7b7;
+  --form-validation-color: #333333;
+}
+
+:root[data-background="blackforest"] :is(.tab-number, .stock-symbol) {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+:root[data-background="blackforest"] .company-logo.has-logo {
+  background: var(--bg);
+  border-color: var(--line);
+}
+
+:root[data-background="blackforest"] :is(.cluster, .metric-btn)[aria-pressed="true"],
+:root[data-background="blackforest"] .fallback-table tr.selected {
+  background: var(--surface-2);
+  border-color: var(--line);
+}
+
+:root[data-background="blackforest"] :is(.clear-selection, .reload.loading) {
+  border-color: var(--line);
+}
+
+:root[data-background="blackforest"] :is(.refresh-toast, .notice, .error-panel) {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+:root[data-background="blackforest"] :is(
+  .refresh-toast[data-tone] .toast-icon, .error-panel p, .metric-source.fallback, .spread.premium,
+  .tranche.sky, :is(.tranche, .metric-value):is(.amber, .emerald),
+  .stock-card .shopping-recommendation.orange, .project-login-dialog .project-login-error,
+  :is(.future-card-ytd, .overview-depot-ytd):is(.is-positive, .is-negative) > :is(.metric-value, dd)
+) {
+  color: var(--muted);
+}
+
+:root[data-background="blackforest"] .skeleton {
+  background: linear-gradient(100deg, #f3f3f3 20%, #e8e8e8 40%, #f3f3f3 60%);
+  background-size: 200% 100%;
+}
+
+:root[data-background="blackforest"] .fear-greed {
+  --fg-inactive: var(--surface-2);
+  --fg-extreme-fear: #9c9c9c;
+  --fg-fear: #b4b4b4;
+  --fg-neutral: #d3d3d3;
+  --fg-greed: #767676;
+  --fg-extreme-greed: #535353;
+}
+
+:root[data-background="blackforest"] :is(
+  .fg-history, .overview-holdings-viewport, .overview-sector-swatch,
+  .performance-graph, .performance-rating, .performance-sentiment
+) {
+  filter: grayscale(1);
+}
+
+:root[data-background="blackforest"] #performance-panel {
+  --performance-positive: var(--text);
+  --performance-negative: var(--muted);
+}
+
 :root:is([data-background="taupe"],[data-background="petrol"]) {
   --detail: var(--surface-2);
   --chart-grid: var(--line-soft);

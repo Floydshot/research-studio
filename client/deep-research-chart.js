@@ -155,7 +155,7 @@
       range = components[1].map(value => components[0] + value);
     }
     if (!Array.isArray(range) || range.length !== 2 || !range.every(valid)) return null;
-    return { date:guidance.periodEnd ?? guidance.year + '-12-31', label:guidance.year + 'E', range, source:guidance.sourceUrl };
+    return { date:guidance.periodEnd ?? guidance.year + '-12-31', label:guidance.year + 'E', range };
   }
   function formatValue(value, unit, currency, short = false) {
     if (!valid(value)) return '—';
@@ -270,7 +270,6 @@
     message.setAttribute('role','status');
     note.hidden = true;
     const bounds = el('div','research-chart-range');
-    const sourceList = el('div','research-chart-sources deep-research-muted');
     const tables = el('div','research-chart-data');
     const controller = new AbortController();
     const priceLoads = new Map();
@@ -365,9 +364,8 @@
     }
     function fundamentalSeries() {
       const output = [];
-      const links = [];
       const itemTickers = [stock.ticker,...settings.peers];
-      if (!filings.get(stock.ticker)) return {series:output,links};
+      if (!filings.get(stock.ticker)) return output;
       const custom = formulaDefinition();
       const formatter = itemTickers.length > 1 ? (caption,ticker) => caption + ' · ' + ticker : caption => caption;
       for (const ticker of itemTickers) {
@@ -395,7 +393,6 @@
               output.push({...item,label:item.label + (index ? ' · Ausblick bis' : ' · Ausblick ab'),
                 type:'line',estimate:true,points:[{...projected,value}]});
             }
-            if (projected.source) links.push([ticker + ' · Ausblick',projected.source]);
           }
         }
         const comparableFormula = ticker===stock.ticker || currency===filings.get(stock.ticker).currency ||
@@ -410,18 +407,16 @@
           if (points.length) output.push({ticker,metric:'formula',label:formatter(custom.label,ticker),unit:custom.unit,currency,
             points,type:'line',color:seriesColors.length-1});
         }
-        const reports = Array.isArray(filing.sources) ? filing.sources : [filing.sources];
-        for (const report of reports) if (report?.url) links.push([report.label || ticker + ' · Geschäftsbericht',report.url]);
       }
-      return {series:output,links};
+      return output;
     }
     function priceSeries(rangeBounds) {
       const matching = [stock.ticker,...settings.peers].map(ticker=>prices.get(ticker)).filter(item=>item?.rows?.length);
-      if (!matching.length || matching[0].ticker !== stock.ticker) return {series:[],links:[]};
+      if (!matching.length || matching[0].ticker !== stock.ticker) return [];
       const normalizing = settings.peers.length > 0;
       const view = source.view(matching,{range:settings.range,normalized:normalizing,from:rangeBounds?.[0],through:rangeBounds?.[1]});
-      return {series:(view?.series ?? []).map((item,index)=>({ticker:item.ticker,label:item.ticker,isPrice:true,unit:normalizing?'percent':'money',
-        currency:item.currency,points:item.rows,type:settings.priceType,color:index})),links:matching.flatMap(item=>item.sources ?? [])};
+      return (view?.series ?? []).map((item,index)=>({ticker:item.ticker,label:item.ticker,isPrice:true,unit:normalizing?'percent':'money',
+        currency:item.currency,points:item.rows,type:settings.priceType,color:index}));
     }
     const exportButton = button('CSV exportieren',()=>downloadCsv(records,stock.ticker));
     const shareButton = button('Link kopieren',async()=>{
@@ -772,18 +767,6 @@
       }
       bounds.prepend(legend);
     }
-    function renderSources(links) {
-      const named = new Map(links.map(([label,url])=>[url,label]));
-      sourceList.replaceChildren();
-      for (const [url,label] of named) {
-        if (!/^https?:\/\//i.test(url)) continue;
-        const a = el('a','',label);
-        a.href = url;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        sourceList.append(a);
-      }
-    }
     function update(resetBounds = true) {
       for (const item of [stock,...settings.peers.map(ticker=>peerIndex.get(ticker)).filter(Boolean)]) startLoad(item,settings.mode);
       const primary = filings.get(stock.ticker);
@@ -792,12 +775,12 @@
         settings.keys = ['dilutedEps'];
         controls();
       }
-      const result = settings.mode==='price' ? priceSeries(null) : fundamentalSeries();
-      lastDateSet = [...new Set(result.series.flatMap(item=>item.points.map(point=>point.date)))].sort();
+      const series = settings.mode==='price' ? priceSeries(null) : fundamentalSeries();
+      lastDateSet = [...new Set(series.flatMap(item=>item.points.map(point=>point.date)))].sort();
       const boundsValue = settings.bounds?.every(value=>lastDateSet.includes(value)) ? settings.bounds : null;
       if (!boundsValue) settings.bounds = null;
-      records = boundsValue && settings.mode==='price' ? priceSeries(boundsValue).series :
-        boundsValue ? result.series.map(item=>({...item,points:item.points.filter(point=>point.date>=boundsValue[0]&&point.date<=boundsValue[1])})).filter(item=>item.points.length) : result.series;
+      records = boundsValue && settings.mode==='price' ? priceSeries(boundsValue) :
+        boundsValue ? series.map(item=>({...item,points:item.points.filter(point=>point.date>=boundsValue[0]&&point.date<=boundsValue[1])})).filter(item=>item.points.length) : series;
       if (settings.mode==='financials') renderMetrics();
       const describesTtmEps = settings.mode==='financials' && settings.interval==='ttm' &&
         records.some(item=>item.metric==='dilutedEps');
@@ -808,12 +791,11 @@
       paintStatus();
       exportButton.disabled = !records.length;
       if (resetBounds) renderBounds();
-      renderSources(result.links);
       drawCharts();
       renderTable();
     }
 
-    host.append(searchPanel,comparePanel,metricPanel,chips,note,message,display,bounds,actions,tables,sourceList);
+    host.append(searchPanel,comparePanel,metricPanel,chips,note,message,display,bounds,actions,tables);
     const observer = new MutationObserver(changes=>{
       if (!host.isConnected) {cleanups.get(host)?.();return;}
       if (changes.some(change=>change.type==='attributes')) drawCharts();
@@ -829,7 +811,7 @@
     queueMicrotask(()=>{
       if (!host.isConnected || stopped) return;
       observer.observe(host.closest('#deep-research-content') ?? host.parentElement,{childList:true});
-      observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+      observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-background']});
       controls();
       update();
     });

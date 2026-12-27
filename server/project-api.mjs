@@ -385,9 +385,11 @@ function normalizeAccountFont(font) {
   return font === 'blackstone' || font === 'eulerpool' ? 'treehouse' : font;
 }
 
+const ACCOUNT_BACKGROUNDS = ['petrol', 'taupe', 'blackforest'];
+
 function normalizeAccountBackground(background) {
-  if (background === 'taupe') return 'taupe';
-  return ['petrol', 'light', 'purple', 'haze'].includes(background) ? 'petrol' : null;
+  if (ACCOUNT_BACKGROUNDS.includes(background)) return background;
+  return ['light', 'purple', 'haze'].includes(background) ? 'petrol' : null;
 }
 
 async function publicAccount(env, { project, username, email, background, font }) {
@@ -505,7 +507,7 @@ async function updateAccount(request, env, session) {
 
 async function updateAccountTheme(request, env, { account }) {
   const body = await readJson(request);
-  if (!plainObject(body) || Object.keys(body).length !== 1 || !['taupe', 'petrol'].includes(body.background)) {
+  if (!plainObject(body) || Object.keys(body).length !== 1 || !ACCOUNT_BACKGROUNDS.includes(body.background)) {
     throw new ApiError(400, 'Please choose a valid theme.');
   }
   const saved = await env.DB.prepare('UPDATE project_accounts SET background=? WHERE project=? AND password_hash IS ? RETURNING background')
