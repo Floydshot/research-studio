@@ -105,27 +105,18 @@
   --accent-blue: #252525;
   --accent-copy-blue: #333333;
   --depot-selected-ink: var(--text);
-  --teal: var(--accent-copy-blue);
-  --sky: var(--accent-copy-blue);
-  --amber: var(--muted);
-  --fresh-green: var(--muted);
-  --price: var(--text);
+  --teal: #087c65;
+  --sky: #1266a1;
+  --price: #087c65;
   --chart-current: #252525;
-  --chart-reference: #797979;
-  --chart-forward: #575757;
   --chart-text: #333333;
   --chart-dim: #606060;
   --chart-grid: var(--line-soft);
   --chart-border: var(--line);
   --chart-tooltip-bg: var(--bg);
   --chart-tooltip-border: var(--line);
-  --dividend-contribution-blue: #777777;
-  --dividend-reinvestment-blue: #aaaaaa;
-  --buy-guide: #4a4a4a70;
-  --buy-flag: #444444;
-  --returns-positive: #777777;
-  --returns-negative: #b7b7b7;
-  --form-validation-color: #333333;
+  --buy-guide: #087c6570;
+  --buy-flag: #146d51;
 }
 
 :root[data-background="blackforest"] :is(.tab-number, .stock-symbol) {
@@ -155,14 +146,12 @@
   color: var(--text);
 }
 
-:root[data-background="blackforest"] :is(
-  .refresh-toast[data-tone] .toast-icon, .error-panel p, .metric-source.fallback, .spread.premium,
-  .tranche.sky, :is(.tranche, .metric-value):is(.amber, .emerald),
-  .stock-card .shopping-recommendation.orange, .project-login-dialog .project-login-error,
-  :is(.future-card-ytd, .overview-depot-ytd):is(.is-positive, .is-negative) > :is(.metric-value, dd)
-) {
-  color: var(--muted);
+:root[data-background="blackforest"] :is(.source-status.live, .metric-source.fresh, .refresh-toast[data-tone="success"] .toast-icon) {
+  color: #296c58;
 }
+
+:root[data-background="blackforest"] #cards .stock-card .spread.discount { color: #1d715b; }
+:root[data-background="blackforest"] #cards .stock-card .spread.premium { color: #815a1d; }
 
 :root[data-background="blackforest"] .skeleton {
   background: linear-gradient(100deg, #f3f3f3 20%, #e8e8e8 40%, #f3f3f3 60%);
@@ -171,17 +160,6 @@
 
 :root[data-background="blackforest"] .fear-greed {
   --fg-inactive: var(--surface-2);
-  --fg-extreme-fear: #9c9c9c;
-  --fg-fear: #b4b4b4;
-  --fg-neutral: #d3d3d3;
-  --fg-greed: #767676;
-  --fg-extreme-greed: #535353;
-}
-
-:root[data-background="blackforest"] :is(
-  .fg-history, .performance-plot, .performance-layer-row, .performance-rating, .performance-sentiment
-) {
-  filter: grayscale(1);
 }
 
 :root[data-background="blackforest"] :is(#future-add-overview, [data-overview-membership]):checked {
@@ -189,8 +167,7 @@
 }
 
 :root[data-background="blackforest"] #performance-panel {
-  --performance-positive: var(--text);
-  --performance-negative: var(--muted);
+  --performance-chart-ink: #087c65;
 }
 
 :root:is([data-background="taupe"],[data-background="petrol"]) {
@@ -233,7 +210,7 @@
 .topbar {
   display: grid;
   grid-template-areas: "brand studio actions";
-  grid-template-columns: max-content max-content minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
   align-items: center;
   height: auto;
   min-height: 58px;
@@ -260,7 +237,19 @@
   letter-spacing: var(--brand-display-tracking);
 }
 
-.studio-picker { position: relative; }
+.studio-nav-row {
+  display: flex;
+  gap: clamp(4px, 1vw, 12px);
+}
+
+.studio-nav-row .studio-nav-link {
+  justify-content: center;
+  min-inline-size: 6.8em;
+  min-block-size: 40px;
+  padding-inline: 0;
+}
+
+.studio-picker { display: none; position: relative; }
 
 .studio-nav-trigger {
   position: relative;
@@ -320,10 +309,11 @@
   white-space: nowrap;
 }
 
-.studio-nav-link:hover { background: var(--surface-2); }
+.studio-nav-options .studio-nav-link:hover { background: var(--surface-2); }
+
+a.studio-nav-link[aria-current="page"] { font-weight: 650; }
 
 #studio-nav-account-label,
-.studio-nav-link[aria-current="page"],
 .studio-nav-account { display: none; }
 
 .studio-nav-account {
@@ -338,8 +328,7 @@
 
 @media (max-width: 900px) {
   body:not([data-project-account]) .topbar {
-    grid-template-areas: "brand studio" "actions actions";
-    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-areas: "brand studio ." "actions actions actions";
   }
 
   body:not([data-project-account]) .topbar > .header-actions { flex-wrap: wrap; }
@@ -351,7 +340,14 @@
 }
 
 @media (max-width: 700px) {
+  .studio-nav-row { display: none; }
+  .studio-picker { display: block; }
   .studio-nav { justify-self: end; min-width: 0; }
+
+  body:not([data-project-account]) .topbar {
+    grid-template-areas: "brand studio" "actions actions";
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
   .studio-nav-options { inset-inline: auto 0; max-inline-size: calc(100vw - 34px); }
   .studio-nav-link { min-block-size: 44px; }
 
@@ -368,7 +364,7 @@
     text-overflow: ellipsis;
   }
 
-  body[data-project-account] :is(.studio-nav-link[aria-current="page"], .studio-nav-account) { display: flex; }
+  body[data-project-account] .studio-nav-account { display: flex; }
   body[data-project-account] .studio-nav-link[aria-current="page"] { background: var(--surface); }
   .studio-nav-account { overflow-wrap: anywhere; text-align: start; white-space: normal; }
 }

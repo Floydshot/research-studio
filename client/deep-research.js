@@ -514,7 +514,7 @@
         sections.append(section);
       }
       if (sections.childElementCount) content.append(sections);
-      else content.append(el('p','deep-research-muted','Über Search Stonk findest du Titel im Treehouse-Katalog.'));
+      else content.append(el('p','deep-research-muted','Über Search Stocks findest du Titel im Treehouse-Katalog.'));
     }
     function updateRating(stock) {
       const previous = headline.querySelector('.deep-research-rating');

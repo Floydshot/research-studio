@@ -26,9 +26,12 @@ body[data-studio="deep-research"] .page-heading { display: none; }
   background: transparent;
   border: 1px solid var(--line);
   border-radius: 6px;
-  font-size: 16px;
 }
 
+#deep-research-panel #deep-research-query {
+  font-family: var(--heading-font);
+  font-size: var(--studio-depot-tab-font-size);
+}
 #deep-research-query::placeholder { color: var(--muted); }
 #deep-research-query:focus-visible { border-color: var(--teal); }
 

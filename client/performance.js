@@ -1002,9 +1002,9 @@
       (showPurchases ? ' Press Enter to select a purchase period.' : ''));
     canvas.style.cursor='';
     if (canvas.hidden) { renderPurchaseVolume(null); return; }
-    const colors=getComputedStyle(document.documentElement);
+    const colors=getComputedStyle(canvas);
     const theme=name=>colors.getPropertyValue(name).trim();
-    const accent=theme('--accent-copy-blue');
+    const accent=theme('--performance-chart-ink');
     const foreground=theme('--text');
     const mobile=mobileChart.matches;
     const tickSize=mobile ? 10 : 12;
