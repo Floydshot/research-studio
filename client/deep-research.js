@@ -157,7 +157,7 @@
       ['Positionen',finite(fund.holdings) ? integer.format(fund.holdings) : null],
       ['KGV des Fonds',finite(fund.priceEarnings)?twoDecimals.format(fund.priceEarnings)+'×':null],
       ['KBV des Fonds',finite(fund.priceBook)?twoDecimals.format(fund.priceBook)+'×':null],
-      ['Gewinnverwendung',fund.incomeTreatment],['Nachbildung',fund.replication], ['Vergleichsindex',fund.benchmark]
+      ['Gewinnverwendung',fund.incomeTreatment],['Nachbildung',fund.replication]
     ];
     for (const [label,value] of entries) if (value) definition(stats,label,value);
     section.append(stats);
@@ -477,7 +477,7 @@
       }
       render();
       if (stock && canRequest(stock)) requestProvider(stock);
-      if (navigate) root.querySelector('h2')?.focus();
+      if (navigate) (root.querySelector('h2') ?? input).focus();
     }
     function title(text) {
       const heading = el('h2','',text);
@@ -500,20 +500,21 @@
       return grid;
     }
     function directory() {
-      const header = el('header','deep-research-directory-head');
-      header.append(title(context.pilot.length ? context.pilotName : 'Aktienverzeichnis'));
-      const primary = context.pilot.length ? context.pilot : context.holdings;
-      header.append(el('span','deep-research-muted',primary.length + ' Titel'));
-      headline.append(header);
-      if (primary.length) content.append(directoryGrid(primary));
+      const groups = [['growth','Growth Stonks'],['dividends','Dividend Stonks'],['etfs','ETFs']];
+      const sections = document.createDocumentFragment();
+      for (const [group,caption] of groups) {
+        const stocks = context.directoryGroups?.[group];
+        if (!stocks?.length) continue;
+        const section = el('section','deep-research-directory-group');
+        const heading = title(caption);
+        heading.id = 'research-directory-' + group;
+        section.setAttribute('aria-labelledby',heading.id);
+        (sections.childElementCount ? section : headline).append(heading);
+        section.append(directoryGrid(stocks));
+        sections.append(section);
+      }
+      if (sections.childElementCount) content.append(sections);
       else content.append(el('p','deep-research-muted','Über Search Stonk findest du Titel im Treehouse-Katalog.'));
-      if (!context.pilot.length) return;
-      const pilotTickers = new Set(context.pilot.map(stock=>stock.ticker));
-      const otherHoldings = context.holdings.filter(stock=>!pilotTickers.has(stock.ticker));
-      if (!otherHoldings.length) return;
-      const remaining = panel('other-holdings','Weitere Depotpositionen',otherHoldings.length + ' Titel');
-      remaining.append(directoryGrid(otherHoldings));
-      content.append(remaining);
     }
     function updateRating(stock) {
       const previous = headline.querySelector('.deep-research-rating');
@@ -606,8 +607,7 @@
         header.append(source);
       }
       if (canRequest(stock)) header.append(rating(stock));
-      header.append(button(context.pilot.length ? 'Zurück zu HP Bazooka' : 'Zurück zum Aktienverzeichnis',
-        ()=>select(null),'deep-research-back'));
+      header.append(button('Zurück zum Aktienverzeichnis',()=>select(null),'deep-research-back'));
       return header;
     }
     function render() {

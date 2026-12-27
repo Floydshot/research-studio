@@ -685,7 +685,7 @@
   </style>
   <link rel="stylesheet" href="client/appearance.css?v=studio-menu">
   <link rel="stylesheet" href="client/performance.css?v=mobile-rating-position">
-  <link rel="stylesheet" href="client/deep-research.css?v=studio-menu">
+  <link rel="stylesheet" href="client/deep-research.css?v=research-sections">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=research-alignment">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-alignment">
 </head>
@@ -1174,7 +1174,7 @@
   <script src="client/project-account.js?v=budenheim-treehouse"></script>
   <script src="client/overview-model.js"></script>
   <script src="client/dividend-calendar.js"></script>
-  <script src="client/portfolio-composition.js?v=scenario-timeline"></script>
+  <script src="client/portfolio-composition.js?v=research-sections"></script>
   <script src="client/security-countries.js"></script>
   <script src="client/scenario-card-display.js?v=eur-listings"></script>
   <script src="client/depot-actions.js"></script>
@@ -1194,7 +1194,7 @@
   <script src="client/deep-research-sankey.js?v=research-depots"></script>
   <script src="client/deep-research-chart-data.js?v=research-depots"></script>
   <script src="client/deep-research-chart.js?v=blackforest"></script>
-  <script src="client/deep-research.js?v=research-alignment"></script>
+  <script src="client/deep-research.js?v=research-sections"></script>
   <script>
   'use strict';
   (() => {
@@ -2250,13 +2250,31 @@
     function renderPerformance() {
       if(state.data&&state.projectReady)window.TreehousePerformance?.update(performanceContext());
     }
+    function researchDirectoryGroups(depots, holdings) {
+      const growthTickers = new Set();
+      for (const {id, stocks} of depots) {
+        const dividends = futureModelsDividends(id);
+        for (const stock of stocks) {
+          if (isETF(stock) || growthTickers.has(stock.ticker)) continue;
+          if (!dividends || window.compositionIsLowYieldShare(
+            stock, futureDividendBasis(stock,quoteEUR(stock),dividends).dividendYieldPct, GROWTH_YIELD_BELOW
+          )) growthTickers.add(stock.ticker);
+        }
+      }
+      const groups = {growth:[],dividends:[],etfs:[]};
+      for (const stock of holdings) {
+        if (isETF(stock)) groups.etfs.push(stock);
+        else if (growthTickers.has(stock.ticker)) groups.growth.push(stock);
+        else groups.dividends.push(stock);
+      }
+      return groups;
+    }
     function renderDeepResearch() {
-      const pilot = projectDepotIds().find(id => futureCatalogNormalize(basePortfolio(id)?.name) === 'hp bazooka');
+      const depots = projectDepotStocks();
+      const holdings = [...uniqueDepotStocks(depots).values()].map(({stock})=>stock);
       window.TreehouseDeepResearch?.update({
-        catalog: futureCatalog(),
-        holdings: [...uniqueDepotStocks(projectDepotStocks()).values()].map(({stock})=>stock),
-        pilot: pilot ? futureScenarioStocks(futureSettings(pilot),pilot) : [],
-        pilotName: pilot ? basePortfolio(pilot).name : '',
+        catalog: futureCatalog(), holdings,
+        directoryGroups: researchDirectoryGroups(depots,holdings),
         project: window.ProjectWorkspaces?.id,
         quoteEUR, quoteProvenance: quoteEURProvenance, eurHistory, fxRate: eurRates, companyLogo, find: futureCatalogMatches
       });
@@ -2900,6 +2918,7 @@ const PortfolioInput = (() => {
 
     const futureStudio = { settings: {}, customDepots: [], depotMeta: {}, chart: null, dividendChart: null, initialized: false, importResult: null };
     const FUTURE_STORAGE = 'research-studio-open-demo-v2';
+    const GROWTH_YIELD_BELOW = 1.5;
     const futureNumber = value => typeof value === 'number' && Number.isFinite(value) ? value : null;
     const futureMoney = (value, compact = true) => futureNumber(value) === null ? '—' : new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0, ...(Math.abs(value) >= 1e12 ? { notation: 'scientific', maximumFractionDigits: 2 } : compact && Math.abs(value) >= 1e9 ? { notation: 'compact', maximumFractionDigits: 2 } : {}) }).format(value);
     const futureAxisMoney = value => futureNumber(value) === null ? '—' : new Intl.NumberFormat('en-GB',{notation:Math.abs(value)>=1e12?'scientific':'compact',maximumFractionDigits:1}).format(value)+' €';
@@ -3278,15 +3297,20 @@ const PortfolioInput = (() => {
       if (missing.length) parts.push('No verified expense ratio for ' + missing.map(row => row.stock.name).join(', ') + '.');
       return parts.join(' ');
     }
-    function futureStockAssumptions(stock, settings, portfolioId=state.portfolio) {
-      const dividends = futureModelsDividends(portfolioId);
+    function futureDividendBasis(stock, euro, dividends) {
       const growth = stock.dividend_growth, growthCurrencyMatches = growth && growth.currency === stock.currency;
       const annualDividend = growthCurrencyMatches && futureNumber(stock.dividend_annual) !== null && stock.dividend_annual >= 0 ? stock.dividend_annual : null;
       const yieldField = stock.asset_type === 'etf' ? 'distribution_yield_ttm' : 'div_yield', yieldSource = stock.field_sources && stock.field_sources[yieldField];
-      const providedYield = number(stock[yieldField]), price = positive(stock.price), euro = quoteEUR(stock), fx = euro?.fx;
+      const providedYield = number(stock[yieldField]), price = positive(stock.price), fx = euro?.fx;
       const dividendYieldPct = !dividends ? 0 : annualDividend !== null && euro?.eurQuote
         ? positive(fx?.rate) !== null ? annualDividend / fx.rate / euro.value * 100 : null
         : annualDividend !== null && price !== null ? annualDividend / price * 100 : ['live','previous'].includes(yieldSource) && providedYield !== null && providedYield >= 0 ? providedYield : null;
+      return {annualDividend,dividendYieldPct,growth,yieldField,yieldSource};
+    }
+    function futureStockAssumptions(stock, settings, portfolioId=state.portfolio) {
+      const dividends = futureModelsDividends(portfolioId);
+      const euro = quoteEUR(stock), fx = euro?.fx;
+      const {annualDividend,dividendYieldPct,growth,yieldField,yieldSource} = futureDividendBasis(stock,euro,dividends);
       const customReturn=Object.prototype.hasOwnProperty.call(settings.returnOverrides||{},stock.ticker);
       const details = customReturn||settings.source === 'manual' ? null : historicEuroRate(stock, settings.source, dividends?'price_returns':'returns');
       const period = details?.period ?? (!dividends && !customReturn && settings.source !== 'manual' ? returnPeriod(stock, settings.source) : null);
@@ -4639,7 +4663,7 @@ const PortfolioInput = (() => {
       if(!state.projectReady||!state.data||!state.overview||!projectHasOverview())return;
       const years=futureStudio.overviewYears||20,entries=projectDepotIds().map(id=>calculateProjectDepot(id,years)),result=window.aggregateOverview(entries,years);
       const {combined:holdings} = window.aggregateComposition(entries,{combine:true});
-      const composition = window.aggregateComposition(entries,{growthYieldBelow:1.5});
+      const composition = window.aggregateComposition(entries,{growthYieldBelow:GROWTH_YIELD_BELOW});
       const growthPositions = new Map(composition.growth.positions.map(position=>[position.ticker,position]));
       const sectorForPosition = position => {
         const growthPosition = growthPositions.get(position.ticker);

@@ -1,10 +1,16 @@
+function validCompositionYield(value) {
+  return Number.isFinite(value) && value >= 0 && value <= 100;
+}
+
+function compositionIsLowYieldShare(stock, yieldPct, cutoff) {
+  return stock?.asset_type !== 'etf' && validCompositionYield(yieldPct) && Number.isFinite(cutoff) && yieldPct < cutoff;
+}
+
 /* Current EUR composition. The combined view groups by ticker across depot types
  * and only needs market values, so it remains usable without dividend inputs. */
 function aggregateComposition(entries, {combine = false, growthYieldBelow = null} = {}) {
   const finite = value => typeof value === 'number' && Number.isFinite(value);
-  const validYield = value => finite(value) && value >= 0 && value <= 100;
-  const isLowYieldShare = row => row.stock?.asset_type !== 'etf' &&
-    validYield(row.dividendYieldPct) && row.dividendYieldPct < growthYieldBelow;
+  const isLowYieldShare = row => compositionIsLowYieldShare(row.stock,row.dividendYieldPct,growthYieldBelow);
   const compare = (a,b) => a === b ? 0 : a < b ? -1 : 1;
   const netFactor = 1 - .26375;
   const createGroup = kind => ({kind,totalValue:0,annualNet:0,depotCount:0,companyCount:0,positions:[],empty:true});
@@ -66,7 +72,7 @@ function aggregateComposition(entries, {combine = false, growthYieldBelow = null
       const name = typeof row.stock?.name === 'string' && row.stock.name.trim() ? row.stock.name.trim()
         : typeof row.name === 'string' && row.name.trim() ? row.name.trim() : ticker;
       const positionKind = splitByYield && isLowYieldShare(row) ? 'growth' : kind;
-      const dividendYieldPct = countIncome ? (validYield(row.dividendYieldPct) ? row.dividendYieldPct : null) : 0;
+      const dividendYieldPct = countIncome ? (validCompositionYield(row.dividendYieldPct) ? row.dividendYieldPct : null) : 0;
       active.push({ticker,name,stock:row.stock,weight:row.weight,dividendYieldPct,positionKind});
     }
     if (!valid || initial > 0 && !active.length) { rejectDepot(); continue; }
@@ -230,10 +236,11 @@ function aggregateCompositionCountries(group, countryResolver) {
 }
 if (typeof window !== 'undefined') {
   window.aggregateComposition=aggregateComposition;
+  window.compositionIsLowYieldShare=compositionIsLowYieldShare;
   window.aggregateProjectedComposition=aggregateProjectedComposition;
   window.compositionPeriodReturn=compositionPeriodReturn;
   window.aggregateCompositionSectors=aggregateCompositionSectors;
   window.aggregateCompositionCountries=aggregateCompositionCountries;
   window.compositionSectorName=compositionSectorName;
 }
-if (typeof module !== 'undefined') module.exports={aggregateComposition,aggregateProjectedComposition,compositionPeriodReturn,aggregateCompositionSectors,aggregateCompositionCountries,compositionSectorName};
+if (typeof module !== 'undefined') module.exports={aggregateComposition,compositionIsLowYieldShare,aggregateProjectedComposition,compositionPeriodReturn,aggregateCompositionSectors,aggregateCompositionCountries,compositionSectorName};

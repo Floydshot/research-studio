@@ -39,7 +39,7 @@ near(scenarioCardDisplay({...row,fx:null},{allocationMode:'weights',initial:1100
 // Exercise the actual Outlook assumption function: 10 unchanged shares still
 // distribute 10 * USD 4 / 2 EUR, while their current EUR value is now 1,100.
 const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
-const start=html.indexOf('    function futureStockAssumptions('), end=html.indexOf('    function initFutureStudio()',start);
+const start=html.indexOf('    function futureDividendBasis('), end=html.indexOf('    function initFutureStudio()',start);
 const numeric=value=>typeof value==='number'&&Number.isFinite(value)?value:null;
 const settings={allocationMode:'shares',shares:{SYN:10},weights:{},excluded:{},source:'manual',manual:5};
 const context={stock,settings,state:{portfolio:'tech'},quoteEUR:value=>eur.quote(value,fx),futureModelsDividends:()=>true,
@@ -50,6 +50,25 @@ near(context.result.valueEUR,1100);
 near(context.result.dividendYieldPct*context.result.valueEUR/100,20);
 assert.equal(context.result.unitPriceEUR,110);
 assert.equal(context.result.fx.rate,2);
+
+// Research uses the same EUR yield basis without relying on complete Overview totals.
+const syntheticShare=(ticker,div_yield,source='live')=>({ticker,currency:'USD',div_yield,field_sources:{div_yield:source}});
+const lowYield={...syntheticShare('LOW',3),price:30,dividend_annual:.9,dividend_growth:{currency:'USD'}};
+const atThreshold=syntheticShare('EDGE',1.5);
+const unknown=syntheticShare('UNKNOWN',.5,'initial');
+const duplicate=syntheticShare('DUP',4);
+const etf={...syntheticShare('FUND',4),asset_type:'etf'};
+const holdings=[lowYield,atThreshold,unknown,duplicate,etf];
+const depots=[{id:'mixed',stocks:holdings},{id:'growth',stocks:[duplicate,etf]}];
+const directoryStart=html.indexOf('    function researchDirectoryGroups(');
+const directoryEnd=html.indexOf('    function renderDeepResearch()',directoryStart);
+const directoryContext={...context, depots,holdings,isETF:stock=>stock.asset_type==='etf',
+  quoteEUR:stock=>stock===lowYield?{value:50,eurQuote:{},fx:{rate:2}}:null,
+  futureModelsDividends:id=>id==='mixed',GROWTH_YIELD_BELOW:1.5, window:require('../client/portfolio-composition.js')};
+const grouped=vm.runInNewContext(html.slice(start,end)+html.slice(directoryStart,directoryEnd)+
+  '\nJSON.stringify(researchDirectoryGroups(depots,holdings),(key,value)=>value?.ticker??value);',directoryContext);
+assert.deepEqual(JSON.parse(grouped),{growth:['LOW','DUP'],dividends:['EDGE','UNKNOWN'],etfs:['FUND']});
+
 const payer={...stock,dividend_growth:{currency:'USD',end:'2026-12-18',date_basis:'ex_dividend_date',cash_events:[{date:'2026-05-01',amount:4}]}};
 near(buildDividendCalendar([{stock:payer,name:'Synthetic',ticker:'SYN',value:1100}],value=>eur.quote(value,fx),0).total,20);
 
