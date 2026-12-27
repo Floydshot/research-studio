@@ -8,7 +8,8 @@
     ['montezuma-cypress', 'Montezuma cypress'],
     ['scots-pine', 'Scots pine']
   ];
-  const options = Object.freeze(startingTrees.map(([id, name]) =>
+  const treeCatalog = [...startingTrees, ['oak-tree', 'Oak tree']];
+  const options = Object.freeze(treeCatalog.map(([id, name]) =>
     Object.freeze({ id, name, src: '/client/depot-trees/' + id + '.svg' })
   ));
   const byId = new Map(options.map(tree => [tree.id, tree]));

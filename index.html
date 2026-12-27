@@ -688,7 +688,7 @@
   <link rel="stylesheet" href="client/deep-research.css?v=research-chart-workspace">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=research-alignment">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-workspace">
-  <link rel="stylesheet" href="client/depot-trees.css?v=depot-trees">
+  <link rel="stylesheet" href="client/depot-trees.css?v=oak-compact">
 </head>
 <body>
   <div class="shell">
@@ -1190,7 +1190,7 @@
   <script src="client/portfolio-composition.js?v=research-sections"></script>
   <script src="client/security-countries.js"></script>
   <script src="client/scenario-card-display.js?v=eur-listings"></script>
-  <script src="client/depot-trees.js?v=depot-trees"></script>
+  <script src="client/depot-trees.js?v=oak-compact"></script>
   <script src="client/depot-actions.js?v=depot-trees"></script>
   <script src="client/custom-depots.js"></script>
   <script src="client/project-removal.js"></script>
@@ -4169,15 +4169,14 @@ const PortfolioInput = (() => {
           item.append(el('dt','','Year to Date'),el('dd','',signedPercent(ytd)));
           details.append(item);
         }
-        const content=el('div','overview-depot-content'),tree=window.DepotTrees?.get(trees[entry.id]);
-        content.append(details);
+        card.append(details);
+        const tree=window.DepotTrees?.get(trees[entry.id]);
         if(tree){
           const art=el('div','overview-depot-tree'),mark=el('span','depot-tree-mark');
           art.setAttribute('role','img');art.setAttribute('aria-label',tree.name);
           mark.style.setProperty('--depot-tree-image','url("'+tree.src+'")');
-          art.append(mark);content.append(art);
+          art.append(mark);card.append(art);
         }
-        card.append(content);
         const options=el('div','future-depot-options');
         const etfs = entry.rows.filter(row=>row.included && row.stock.asset_type === 'etf');
         const controls = [['includeInOverview','Add to Overview',entry.includeInOverview]];

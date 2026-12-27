@@ -505,10 +505,10 @@ try {
   eq(state.settings.depotTrees, depotTrees, 'legacy saves preserve the entire tree map');
   const tsSettings = (await (await call('ts', 'state', 'GET', undefined, { Cookie: tsCookie })).json()).settings;
   eq(Object.hasOwn(tsSettings, 'depotTrees'), false, 'Floyd tree assignments do not reach TS');
-  response = await save('floyd', floydCookie, state.revision, { ...state.settings, depotTrees: { tech: 'scots-pine' } });
+  response = await save('floyd', floydCookie, state.revision, { ...state.settings, depotTrees: { tech: 'oak-tree' } });
   eq(response.status, 200);
   state = await response.json();
-  eq(state.settings.depotTrees, { tech: 'scots-pine' }, 'submitted tree maps replace existing assignments');
+  eq(state.settings.depotTrees, { tech: 'oak-tree' }, 'submitted tree maps replace existing assignments with the new oak');
   eq((await save('floyd', floydCookie, state.revision - 1, { ...state.settings, depotTrees: {} })).status, 409);
   response = await save('floyd', floydCookie, state.revision, { ...state.settings, depotTrees: {} });
   eq(response.status, 200);
