@@ -302,7 +302,7 @@
     .future-horizon-controls,.future-input-grid,.future-options-row{justify-content:flex-start}
     .future-input-grid{margin-left:0;margin-right:0}
     .future-settings{width:900px}
-    #future-dividend-options{margin:0;min-height:31px;display:flex;align-items:center}
+    #future-dividend-options,#future-dividend-options>.future-dividend-mode{display:contents}
     .future-check .future-reinvest-switch{appearance:none;-webkit-appearance:none;position:relative;width:32px;height:18px;padding:0;border:0;border-radius:12px;background:var(--line);cursor:pointer;transition:background .15s}
     .future-reinvest-switch::before{content:'';position:absolute;width:14px;height:14px;left:2px;top:2px;border-radius:50%;background:var(--text);transition:transform .15s}
     .future-reinvest-switch:checked{background:var(--outlook-value-blue,var(--teal))}
@@ -447,9 +447,9 @@
 </style>
 <style id="custom-depot-integration">
   .future-depot-options{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;min-height:31px;min-width:0}
-  .future-depot-options>.future-reinvest-label{white-space:nowrap;min-height:31px;margin:0}
+  .future-depot-options .future-reinvest-label{white-space:nowrap;min-height:31px;margin:0}
   .overview-depot.overview-excluded>.overview-depot-heading h3,.overview-depot.overview-excluded>dl{opacity:.5}
-  @media(max-width:700px){.future-depot-options{gap:8px 16px}.future-depot-options>.future-reinvest-label{font-size:10px}}
+  @media(max-width:700px){.future-depot-options{gap:8px 16px}.future-depot-options .future-reinvest-label{font-size:10px}}
 </style>
 
 <style id="overview-compact-layout">
