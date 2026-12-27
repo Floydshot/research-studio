@@ -500,7 +500,7 @@
       return grid;
     }
     function directory() {
-      const groups = [['growth','Growth Stonks'],['dividends','Dividend Stonks'],['etfs','ETFs']];
+      const groups = [['growth','Growth Stocks'],['dividends','Dividend Stocks'],['etfs','ETFs']];
       const sections = document.createDocumentFragment();
       for (const [group,caption] of groups) {
         const stocks = context.directoryGroups?.[group];

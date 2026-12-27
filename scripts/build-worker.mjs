@@ -66,7 +66,7 @@ for (const group of ['finance','germany','industrials','us']) {
     assets[path]={type:'application/json; charset=utf-8',body:JSON.stringify(report)};
   }
 }
-for (const family of ['google-sans','cousine']) {
+for (const family of ['google-sans','cousine','source-serif-4']) {
   const license = '/vendor/fonts/' + family + '.OFL.txt';
   assets[license] = {type:'text/plain; charset=utf-8',body:await readFile(root + license,'utf8')};
   for (const weight of family === 'cousine' ? ['', '-bold'] : ['']) {

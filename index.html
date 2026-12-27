@@ -125,7 +125,7 @@
     [data-theme=light] .returns-category { color: #6b7280; }
 
     .page-heading { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,460px); gap: 24px; }
-    .studio-visual { --studio-visual-height: 144px; height: var(--studio-visual-height); }
+    .studio-visual { height: var(--studio-visual-height); }
     .header-actions { display: flex; align-items: center; gap: 18px; margin-left: auto; min-width: 0; }
     .header-actions .update-copy { min-width: 0; }
     .header-actions .reload { flex-shrink: 0; }
@@ -683,9 +683,9 @@
       .future-scenario-number .future-forecast-step { width:24px; min-height:36px; }
     }
   </style>
-  <link rel="stylesheet" href="client/appearance.css?v=studio-menu">
+  <link rel="stylesheet" href="client/appearance.css?v=studio-dropdown">
   <link rel="stylesheet" href="client/performance.css?v=mobile-rating-position">
-  <link rel="stylesheet" href="client/deep-research.css?v=research-sections">
+  <link rel="stylesheet" href="client/deep-research.css?v=studio-dropdown">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=research-alignment">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-alignment">
 </head>
@@ -727,10 +727,18 @@
         </div>
       </div>
       <nav id="studio-nav" class="studio-nav" aria-label="Studio">
-        <a class="studio-nav-link" data-studio-view="performance" href="?view=performance">Performance</a>
-        <a class="studio-nav-link" data-studio-view="future" href="?view=future">Outlook</a>
-        <a class="studio-nav-link" data-studio-view="deep-research" href="?view=deep-research">Research</a>
-        <a class="studio-nav-link" data-studio-view="research" href="?" aria-current="page">Shopping</a>
+        <details id="studio-picker" class="studio-picker">
+          <summary id="studio-nav-trigger" class="studio-nav-trigger">
+            <span id="studio-nav-label">Shopping</span>
+            <svg class="project-menu-chevron studio-nav-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
+          </summary>
+          <div class="studio-nav-options">
+            <a class="studio-nav-link" data-studio-view="performance" href="?view=performance">Performance</a>
+            <a class="studio-nav-link" data-studio-view="future" href="?view=future">Outlook</a>
+            <a class="studio-nav-link" data-studio-view="deep-research" href="?view=deep-research">Research</a>
+            <a class="studio-nav-link" data-studio-view="research" href="?" hidden>Shopping</a>
+          </div>
+        </details>
       </nav>
       <div class="header-actions">
 <div id="project-cloud-controls" class="project-cloud-controls" hidden>
@@ -1194,7 +1202,7 @@
   <script src="client/deep-research-sankey.js?v=research-depots"></script>
   <script src="client/deep-research-chart-data.js?v=research-depots"></script>
   <script src="client/deep-research-chart.js?v=blackforest"></script>
-  <script src="client/deep-research.js?v=research-sections"></script>
+  <script src="client/deep-research.js?v=studio-dropdown"></script>
   <script>
   'use strict';
   (() => {
@@ -2162,15 +2170,16 @@
       return studioLinks.has(view) ? view : 'research';
     }
     function renderStudioHeader(view) {
-      $('studio-title').textContent = studioLinks.get(view).textContent.toLowerCase();
+      const label = studioLinks.get(view).textContent;
+      $('studio-title').textContent = label.toLowerCase();
+      $('studio-nav-label').textContent = label;
       const url = new URL(location.href);
       url.searchParams.delete('stock');
       for (const [destination, link] of studioLinks) {
         if (destination === 'research') url.searchParams.delete('view');
         else url.searchParams.set('view', destination);
         link.href = url.href;
-        if (destination === view) link.setAttribute('aria-current', 'page');
-        else link.removeAttribute('aria-current');
+        link.hidden = destination === view;
       }
     }
     function syncStudioView() {
@@ -2436,16 +2445,33 @@
       if(view!=='performance'&&view!=='deep-research')renderFilters();
       render();
     }
-    $('studio-nav').addEventListener('click', event => {
+    const studioPicker = $('studio-picker');
+    const studioTrigger = $('studio-nav-trigger');
+    studioPicker.addEventListener('click', event => {
       const link = event.target.closest('[data-studio-view]');
       if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
+      studioPicker.open = false;
+      studioTrigger.focus();
       const destination = link.dataset.studioView;
       const changesUrl = link.href !== location.href;
       if (changesUrl) history.pushState(history.state, '', link.href);
       if (changesUrl || destination !== state.view) changeStudioView(destination);
     });
+    studioPicker.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !studioPicker.open) return;
+      event.preventDefault();
+      studioPicker.open = false;
+      studioTrigger.focus();
+    });
+    document.addEventListener('click', event => {
+      if (studioPicker.open && !studioPicker.contains(event.target)) studioPicker.open = false;
+    });
+    studioPicker.addEventListener('focusout', event => {
+      if (event.relatedTarget && !studioPicker.contains(event.relatedTarget)) studioPicker.open = false;
+    });
     window.addEventListener('popstate',()=>{
+      studioPicker.open = false;
       const view=studioViewFromUrl();
       if(view!==state.view)changeStudioView(view);
     });
