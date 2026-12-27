@@ -35,7 +35,7 @@
 
     header { align-self: start; }
     main { min-width: 0; position: relative; top: clamp(-16px, -1.2vh, -8px); }
-    h1 {
+    .landing-title {
       margin: 0;
       font: 300 clamp(2.68rem, 8vw, 11.2rem)/.97 var(--brand-display-font);
       letter-spacing: var(--brand-display-tracking);
@@ -120,8 +120,8 @@
     }
 
     @media (max-width: 600px) {
-      h1 { font-size: clamp(2.32rem, 10vw, 3.72rem); }
-      h1 span { display: block; }
+      .landing-title { font-size: clamp(2.32rem, 10vw, 3.72rem); }
+      .landing-title span { display: block; }
     }
   </style>
 </head>
@@ -130,7 +130,7 @@
     <img class="tree" src="/client/tree.svg" width="96" height="88" alt="">
   </header>
   <main>
-    <h1>Treehouse <span>Capital</span></h1>
+    <h1 class="landing-title">Treehouse <span>Capital</span></h1>
     <p class="intro" lang="en">Treehouse Capital is an investment management firm that employs mathematical and statistical methods in the design and execution of its investment programs.</p>
   </main>
   <footer>
