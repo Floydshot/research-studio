@@ -214,12 +214,12 @@
       .depot-action-dialog::backdrop{background:#0007}
       .depot-action-dialog h2{font-size:18px;font-weight:600;letter-spacing:-.25px;margin:0 0 18px}
       #depot-rename-title{margin-block-end:8px}
-      .depot-action-dialog label,#depot-tree-heading{display:block;margin:0 0 3px;font-size:11px;color:var(--muted)}
+      #depot-tree-heading{margin:0 0 3px;font-size:11px;color:var(--muted)}
       .depot-rename-name{box-sizing:border-box;display:block;width:100%;height:38px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font:inherit;font-size:14px}
-      .depot-tree-picker{margin-block-start:6px}
+      .depot-tree-picker{margin-block-start:9px}
       .depot-tree-carousel{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;inline-size:min(100%,170px);margin-inline:auto;align-items:start}
       .depot-tree-preview{grid-area:1/1/2/-1;display:grid;justify-items:center;min-width:0;gap:1px;text-align:center;touch-action:pan-y pinch-zoom;user-select:none}
-      .depot-tree-preview > .depot-tree-mark{inline-size:min(100%,42px)}
+      .depot-tree-preview > .depot-tree-mark{inline-size:min(100%,48px)}
       .depot-tree-caption{margin:0;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
       .depot-tree-carousel button{grid-row:1;z-index:1;display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-size:23px;line-height:1;cursor:pointer}
       #depot-tree-previous{grid-column:1}
@@ -240,8 +240,8 @@
     `;
     document.head.append(style);
     const renameDialog = dialog('rename', 'Settings'), form = document.createElement('form'); form.id = 'depot-rename-form'; form.noValidate = true;
-    const label = document.createElement('label'); label.htmlFor = 'depot-rename-name'; label.textContent = 'Name';
     const input = document.createElement('input'); input.id = 'depot-rename-name'; input.className = 'depot-rename-name'; input.type = 'text'; input.maxLength = 96; input.autocomplete = 'off'; input.required = true;
+    input.setAttribute('aria-label', 'Depot name');
     const dropButton = button('drop-depot', 'Drop Depot');
     dropButton.setAttribute('aria-haspopup', 'dialog');
     dropButton.setAttribute('aria-controls', 'depot-drop-dialog');
@@ -251,7 +251,7 @@
     input.addEventListener('input', () => message('rename'));
     renameDialog.title.tabIndex = -1;
     renameDialog.actions.append(dropButton, noRename, save);
-    form.append(renameDialog.title, label, input);
+    form.append(renameDialog.title, input);
     if (trees.length) form.append(buildTreePicker());
     form.append(renameDialog.error, renameDialog.actions); renameDialog.node.append(form);
     const dropDialog = dialog('drop', 'Are you sure?'), name = document.createElement('p'); name.id = 'depot-drop-name'; name.className = 'depot-drop-name';
