@@ -256,7 +256,8 @@
 .topbar .project-header-name {
   font-family: var(--brand-display-font);
   font-size: 14px;
-  font-weight: 650;
+  font-weight: var(--brand-display-weight);
+  letter-spacing: var(--brand-display-tracking);
 }
 
 .studio-picker { position: relative; }
@@ -290,7 +291,10 @@
 }
 
 .studio-picker[open] .studio-nav-chevron { transform: rotate(180deg); }
-.studio-picker[open] #studio-nav-label { text-decoration: underline; text-underline-offset: .15em; }
+.studio-picker[open] :is(#studio-nav-label, #studio-nav-account-label) {
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
 
 .studio-nav-options {
   position: absolute;
@@ -318,6 +322,20 @@
 
 .studio-nav-link:hover { background: var(--surface-2); }
 
+#studio-nav-account-label,
+.studio-nav-link[aria-current="page"],
+.studio-nav-account { display: none; }
+
+.studio-nav-account {
+  width: 100%;
+  margin-block-start: 4px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  border-radius: 0 0 4px 4px;
+  letter-spacing: inherit;
+}
+
 @media (max-width: 900px) {
   body:not([data-project-account]) .topbar {
     grid-template-areas: "brand studio" "actions actions";
@@ -332,8 +350,30 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 700px) {
+  .studio-nav { justify-self: end; min-width: 0; }
+  .studio-nav-options { inset-inline: auto 0; max-inline-size: calc(100vw - 34px); }
   .studio-nav-link { min-block-size: 44px; }
+
+  body[data-project-account] .topbar {
+    grid-template-areas: "brand studio";
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  body[data-project-account] :is(.topbar > .header-actions, #studio-nav-label) { display: none; }
+  body[data-project-account] #studio-nav-account-label {
+    display: block;
+    overflow: hidden;
+    max-inline-size: min(60vw, 235px);
+    text-overflow: ellipsis;
+  }
+
+  body[data-project-account] :is(.studio-nav-link[aria-current="page"], .studio-nav-account) { display: flex; }
+  body[data-project-account] .studio-nav-link[aria-current="page"] { background: var(--surface); }
+  .studio-nav-account { overflow-wrap: anywhere; text-align: start; white-space: normal; }
+}
+
+@media (max-width: 600px) {
   body:not([data-project-account]) .topbar > .header-actions { justify-content: flex-start; }
 }
 
@@ -379,6 +419,8 @@ main:has(> #app[hidden]) .page-heading > :is(.tabs, .custom-depot-tabs) { displa
 :root {
   --heading-font: "Google Sans", system-ui, sans-serif;
   --brand-display-font: "Source Serif 4", Georgia, serif;
+  --brand-display-weight: 300;
+  --brand-display-tracking: .002em;
 }
 :root[data-font="treehouse"] { --font: var(--heading-font); }
 :root[data-font="clove"] { --font: Cousine, ui-monospace, monospace; }

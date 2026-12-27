@@ -572,7 +572,7 @@
     .project-identity svg { width:32px; height:auto; }
     #project-identity-username { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .project-header-name { display:inline-flex; align-items:baseline; gap:6px; min-width:0; font-weight:650; }
-    .project-account-open { min-width:0; min-height:40px; padding:0; font-weight:inherit; background:transparent; border:0; border-radius:4px; }
+    .project-account-open { min-width:0; min-height:40px; padding:0; font-weight:inherit; letter-spacing:inherit; background:transparent; border:0; border-radius:4px; }
     .project-account-open span { display:block; }
     @media(max-width:700px) {
       .topbar .project-header-name { grid-column:2; grid-row:1; justify-self:end; }
@@ -683,7 +683,7 @@
       .future-scenario-number .future-forecast-step { width:24px; min-height:36px; }
     }
   </style>
-  <link rel="stylesheet" href="client/appearance.css?v=studio-dropdown">
+  <link rel="stylesheet" href="client/appearance.css?v=mobile-member-menu">
   <link rel="stylesheet" href="client/performance.css?v=mobile-rating-position">
   <link rel="stylesheet" href="client/deep-research.css?v=studio-dropdown">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=research-alignment">
@@ -694,7 +694,7 @@
     <header class="topbar">
       <div class="brand project-picker">
         <div class="project-identity">
-          <a id="project-home" href="./" aria-label="Treehouse Capital home">
+          <a id="project-home" href="/" aria-label="Treehouse Capital home">
             <svg viewBox="0 0 96 88" aria-hidden="true">
               <defs>
                 <path id="project-down-chevron" d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -730,13 +730,15 @@
         <details id="studio-picker" class="studio-picker">
           <summary id="studio-nav-trigger" class="studio-nav-trigger">
             <span id="studio-nav-label">Shopping</span>
+            <span id="studio-nav-account-label">My account</span>
             <svg class="project-menu-chevron studio-nav-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
           </summary>
           <div class="studio-nav-options">
             <a class="studio-nav-link" data-studio-view="performance" href="?view=performance">Performance</a>
             <a class="studio-nav-link" data-studio-view="future" href="?view=future">Outlook</a>
             <a class="studio-nav-link" data-studio-view="deep-research" href="?view=deep-research">Research</a>
-            <a class="studio-nav-link" data-studio-view="research" href="?" hidden>Shopping</a>
+            <a class="studio-nav-link" data-studio-view="research" href="?" aria-current="page">Shopping</a>
+            <button type="button" class="studio-nav-link studio-nav-account" id="studio-account-open" aria-haspopup="dialog" aria-controls="project-account-dialog">My account</button>
           </div>
         </details>
       </nav>
@@ -1179,7 +1181,7 @@
   <div id="refresh-toast" class="refresh-toast" role="status" aria-live="polite" aria-atomic="true" data-tone="success" hidden><span id="toast-icon" class="toast-icon" aria-hidden="true">✓</span><div><strong id="toast-title" class="toast-title"></strong><p id="toast-message" class="toast-message"></p></div><button type="button" id="toast-close" class="toast-close" aria-label="Dismiss notification">×</button></div>
   <script src="client/research-copy.js"></script>
   <script src="client/project-workspaces.js?v=budenheim"></script>
-  <script src="client/project-account.js?v=budenheim-treehouse"></script>
+  <script src="client/project-account.js?v=mobile-member-menu"></script>
   <script src="client/overview-model.js"></script>
   <script src="client/dividend-calendar.js"></script>
   <script src="client/portfolio-composition.js?v=research-sections"></script>
@@ -2179,7 +2181,8 @@
         if (destination === 'research') url.searchParams.delete('view');
         else url.searchParams.set('view', destination);
         link.href = url.href;
-        link.hidden = destination === view;
+        if (destination === view) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
       }
     }
     function syncStudioView() {
@@ -3970,7 +3973,6 @@ const PortfolioInput = (() => {
       $('app').hidden=true;$('loading').hidden=true;
     }
     function syncProjectIdentity(id) {
-      $('project-identity-username').textContent = 'My account';
       const currentUrl = new URL(location.href);
       if (currentUrl.searchParams.has('project') && currentUrl.searchParams.get('project') !== id) {
         currentUrl.searchParams.set('project', id);

@@ -8,6 +8,13 @@
 
   function status(message) { $('project-account-status').textContent = message; }
 
+  function showAccountName(name) {
+    for (const id of ['project-identity-username', 'studio-nav-account-label', 'studio-account-open']) {
+      const label = $(id);
+      if (label) label.textContent = name;
+    }
+  }
+
   async function request(context, route, method = 'GET', body) {
     const response = await fetch('/api/projects/' + context.id + '/' + route, {
       method, body: body === undefined ? undefined : JSON.stringify(body),
@@ -73,8 +80,7 @@
   function showAccount(account, context) {
     context.account = account;
     const project = context.id;
-    const username = $('project-identity-username');
-    if (username) username.textContent = account.username;
+    showAccountName(account.username);
     $('project-account-title').textContent = account.username + "'s Treehouse";
     const defaults = document.documentElement.dataset;
     const background = window.ResearchStudioAppearance.normalizeBackground(account.background || defaults.background);
@@ -115,8 +121,9 @@
     active?.controller.abort();
     active = null;
     delete document.body.dataset.projectAccount;
-    const username = $('project-identity-username');
-    if (username) username.textContent = '';
+    showAccountName('My account');
+    const picker = $('studio-picker');
+    if (picker) picker.open = false;
     $('project-account-title').textContent = 'Treehouse';
     $('project-account-open').hidden = true;
     const dialog = $('project-account-dialog');
@@ -275,13 +282,21 @@
   function init(onAppearance) {
     applyAppearance = onAppearance;
     const dialog = $('project-account-dialog');
+    let openedFromStudio = false;
     $('project-account-theme-toggle').addEventListener('click', toggleTheme);
     $('project-password-disclosure').addEventListener('click', () => disclosePassword($('project-account-password').hidden));
-    $('project-account-open').addEventListener('click', () => {
-      if (!active) return;
-      dialog.showModal();
-      if (active.id !== 'open' && !active.busy && !active.themeWrite) load(active);
-    });
+    for (const id of ['project-account-open', 'studio-account-open']) {
+      $(id)?.addEventListener('click', () => {
+        if (!active) return;
+        openedFromStudio = id === 'studio-account-open';
+        if (openedFromStudio) {
+          $('studio-picker').open = false;
+          $('studio-nav-trigger').focus();
+        }
+        dialog.showModal();
+        if (active.id !== 'open' && !active.busy && !active.themeWrite) load(active);
+      });
+    }
     for (const id of ['project-account-details', 'project-account-confirmation', 'project-account-password']) {
       $(id).addEventListener('submit', submit);
     }
@@ -293,6 +308,10 @@
       disclosePassword();
       $('project-account-confirmation').reset();
       showConfirmation(false);
+      if (openedFromStudio) {
+        openedFromStudio = false;
+        $('studio-nav-trigger').focus();
+      }
     });
   }
 
