@@ -7,27 +7,30 @@ let canvas = document.querySelector('#forest-canvas');
 const switchScene = document.querySelector('#forest-switch');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 600px) and (pointer: coarse)');
-const sceneNames = ['Misty forest canopy', 'Redwood forest'];
-const sceneKeys = ['canopy', 'redwood'];
-const pulseLimit = 4;
-const pulseLifetime = 1.6;
+const sceneNames = ['Misty forest canopy', 'Redwood forest', 'Treehouse above the forest'];
+const sceneKeys = ['canopy', 'redwood', 'treehouse'];
+const pulseLimit = 6;
+const pulseLifetime = 2.0;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const pointer = { x: 0, y: 0, strength: 0 };
 const aim = { x: 0, y: 0, strength: 0 };
 const reveal = { x: 0, y: 0, strength: 0 };
 const pulses = [];
+const fromWeights = Float32Array.of(1, 0, 0);
+const frameWeights = new Float32Array(sceneKeys.length);
 
 let renderer;
 let scenes;
-let hasBothScenes = false;
+let availableScenes = [];
 let frameId = 0;
 let target = 0;
-let from = 0;
 let switchTime = 0;
 let duration = 1.44;
 let previousTime = 0;
 let lastHoverPulse = null;
 let press = null;
+let lastPressTime = -1;
+let clickChain = 0;
 
 function resize() {
   if (!renderer) return;
@@ -38,8 +41,16 @@ function resize() {
   if (motion.matches) draw(performance.now());
 }
 
-function progressAt(time) {
-  return motion.matches || from === target ? 1 : clamp((time - switchTime) / duration, 0, 1);
+function weightsAt(time, result) {
+  const progress = motion.matches ? 1 : clamp((time - switchTime) / duration, 0, 1);
+  const ease = progress * progress * (3 - 2 * progress);
+  for (let i = 0; i < result.length; i++) result[i] = fromWeights[i] * (1 - ease);
+  result[target] += ease;
+  return result;
+}
+
+function nextScene() {
+  return availableScenes[(availableScenes.indexOf(target) + 1) % availableScenes.length];
 }
 
 function draw(now) {
@@ -61,9 +72,8 @@ function draw(now) {
 
   renderer.render({
     time,
-    from,
+    weights: weightsAt(time, frameWeights),
     target,
-    progress: progressAt(time),
     pointerX: pointer.x,
     pointerY: pointer.y,
     pointerStrength: pointer.strength,
@@ -98,13 +108,17 @@ function setSceneLabel() {
   stage.dataset.forestScene = sceneKeys[target];
   const label = motion.matches ? sceneNames[target] : `${sceneNames[target]} · Send a light pulse`;
   stage.setAttribute('aria-label', label);
-  switchScene.setAttribute('aria-label', `Treehouse Capital · Show ${sceneNames[1 - target]}`);
+  switchScene.setAttribute('aria-label', `Treehouse Capital · Show ${sceneNames[nextScene()]}`);
 }
 
 function addPulse(x, y, power) {
   if (motion.matches || !renderer) return;
+  if (pulses.length >= pulseLimit) {
+    const weakPulse = pulses.findIndex(pulse => pulse.power < .5);
+    if (weakPulse < 0 && power < .5) return;
+    pulses.splice(Math.max(0, weakPulse), 1);
+  }
   pulses.push({ x, y, time: performance.now() / 1000, power });
-  if (pulses.length > pulseLimit) pulses.shift();
 }
 
 function pointerPosition(event) {
@@ -148,18 +162,26 @@ stage.addEventListener('pointerdown', event => {
   if (!event.isPrimary || event.button !== 0 || motion.matches) return;
   aimAtPointer(event);
   press = { id: event.pointerId, x: event.clientX, y: event.clientY };
-  if (event.pointerType === 'touch') stage.setPointerCapture(event.pointerId);
+  stage.setPointerCapture(event.pointerId);
 });
 stage.addEventListener('pointerup', event => {
   if (press?.id !== event.pointerId) return;
   if (Math.hypot(press.x - event.clientX, press.y - event.clientY) < 14) {
     const { x, y } = pointerPosition(event);
-    addPulse(x, y, 1);
+    const now = performance.now() / 1000;
+    clickChain = now - lastPressTime < .46 ? Math.min(clickChain + 1, 2) : 0;
+    lastPressTime = now;
+    addPulse(x, y, 1.02 + .11 * clickChain);
   }
   press = null;
   if (event.pointerType === 'touch') releasePointer();
 });
 stage.addEventListener('pointercancel', () => {
+  press = null;
+  releasePointer();
+});
+stage.addEventListener('lostpointercapture', event => {
+  if (press?.id !== event.pointerId) return;
   press = null;
   releasePointer();
 });
@@ -170,14 +192,13 @@ stage.addEventListener('keydown', event => {
 });
 
 switchScene.addEventListener('click', () => {
-  if (!hasBothScenes) return;
+  if (availableScenes.length < 2) return;
   releasePointer();
   const now = performance.now() / 1000;
-  const progress = progressAt(now);
-  from += (target - from) * progress * progress * (3 - 2 * progress);
-  target = 1 - target;
+  weightsAt(now, fromWeights);
+  target = nextScene();
   switchTime = now;
-  duration = Math.max(.60, 1.44 * Math.abs(target - from) ** .50);
+  duration = Math.max(.60, 1.44 * Math.sqrt(clamp(1 - fromWeights[target], 0, 1)));
   setSceneLabel();
   if (motion.matches) draw(performance.now());
 });
@@ -210,17 +231,16 @@ function markUnavailable() {
 
 async function startForest() {
   const pointCount = narrow.matches ? 77_000 : 128_000;
-  const results = await Promise.allSettled([sampleForest(0, pointCount), sampleForest(1, pointCount)]);
-  scenes = results.map(result => result.status === 'fulfilled' ? result.value : null);
-  if (scenes.every(scene => !scene)) {
+  const results = await Promise.allSettled(sceneKeys.map((_, index) => sampleForest(index, pointCount)));
+  availableScenes = results.flatMap((result, index) => result.status === 'fulfilled' ? [index] : []);
+  if (!availableScenes.length) {
     markUnavailable();
     return;
   }
-  hasBothScenes = scenes.every(Boolean);
-  if (!hasBothScenes) {
-    target = from = scenes[0] ? 0 : 1;
-    scenes[1 - target] = scenes[target];
-  }
+  target = availableScenes[0];
+  fromWeights.fill(0);
+  fromWeights[target] = 1;
+  scenes = results.map(result => result.status === 'fulfilled' ? result.value : results[target].value);
   renderer = createForestCloud(canvas, scenes, motion.matches);
   if (renderer) {
     stage.dataset.forestRenderer = 'webgl';
@@ -230,7 +250,7 @@ async function startForest() {
   } else {
     useCanvas();
   }
-  switchScene.disabled = !renderer || !hasBothScenes;
+  switchScene.disabled = !renderer || availableScenes.length < 2;
 }
 
 const observer = new ResizeObserver(resize);

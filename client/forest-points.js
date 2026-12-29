@@ -4,13 +4,15 @@ const sourceWidth = 540;
 const sourceHeight = 360;
 const svgNamespace = 'http://www.w3.org/2000/svg';
 const profiles = {
-  focus: {step:2.05, width:3.8, count:5.2, tone:.49},
+  focus: {step:2.05, width:2.95, count:5.3, tone:.47},
   trunk: {step:2.4, width:3.7, count:3.6, tone:.43},
   branch: {step:2.65, width:2.7, count:3.0, tone:.40},
   green: {step:2.85, width:3.3, count:3.1, tone:.37},
   bark: {step:3.2, width:2.85, count:2.7, tone:.34},
-  secondary: {step:3.45, width:2.5, count:2.1, tone:.33}
+  secondary: {step:3.45, width:2.5, count:2.1, tone:.33},
+  cabin: {step:1.75, width:1.65, count:4.3, tone:.44}
 };
+const sceneNames = ['canopy', 'redwood', 'treehouse'];
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const measured = new Map();
 
@@ -59,6 +61,12 @@ function featureDepth(sceneIndex, kind, x, y) {
     const emphasis = kind === 'focus' ? .13 : kind === 'secondary' ? -.20 : -.04;
     return clamp((y - .43) * 1.34 + emphasis, -.62, .65);
   }
+  if (sceneIndex === 2) {
+    if (kind === 'secondary') return -.55 + y * .21;
+    if (kind === 'cabin') return .55 + y * .12;
+    if (kind === 'green') return x < .55 ? .32 + y * .31 : -.23 + y * .50;
+    return .28 + y * .32;
+  }
   if (kind === 'secondary') return -.54 + .46 * y;
   if (kind === 'green') return y > .48 ? -.11 + .78 * y : -.31 + .32 * y;
   if (kind === 'branch' && x > .62 && x < .70) return .10 + y * .14;
@@ -67,9 +75,9 @@ function featureDepth(sceneIndex, kind, x, y) {
 }
 
 export function sampleContourPoints(sceneIndex, aspect = 1.5) {
-  const index = Number(sceneIndex) === 1 ? 1 : 0;
-  const scene = index === 1 ? 'redwood' : 'canopy';
-  const random = seededRandom(index ? 0x3b0e98ad : 0x274fc519);
+  const index = Number.isInteger(sceneIndex) && sceneIndex >= 0 && sceneIndex < sceneNames.length ? sceneIndex : 0;
+  const scene = sceneNames[index];
+  const random = seededRandom(index === 0 ? 0x274fc519 : index === 1 ? 0x3b0e98ad : 0x71a1b925);
   const density = aspect < .85 ? .82 : 1;
   const points = [];
 
@@ -90,7 +98,8 @@ export function sampleContourPoints(sceneIndex, aspect = 1.5) {
       const pattern = .59 * Math.sin(along * .107 + phase) + .41 * Math.cos(along * .043 + drift);
       const ridge = clamp((pattern + .59) / 1.42, 0, 1);
       const scatter = profile.width * (.64 + ridge * .49);
-      const packetWeight = density * profile.count * (.18 + .82 * ridge);
+      const foreground = index === 0 ? (y > 203 && x > 145 && x < 467 ? 1.18 : .74) : 1;
+      const packetWeight = density * profile.count * foreground * (.18 + .82 * ridge);
       const count = Math.floor(packetWeight + random());
       const skew = Math.sin(along * .091 + drift) * scatter * .27;
 

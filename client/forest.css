@@ -23,6 +23,9 @@
   grid-template-rows: clamp(58px, 11svh, 110px) minmax(0, 1fr) clamp(68px, 13svh, 140px);
   margin: 0;
   overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
   font: 400 1rem/1.2 "Google Sans", system-ui, sans-serif;
 }
 
@@ -61,10 +64,10 @@
 
 #forest-stage {
   position: relative;
-  inline-size: min(86vw, 1160px, 115svh);
+  inline-size: min(89vw, 1240px, 147svh);
   block-size: auto;
   max-block-size: 100%;
-  aspect-ratio: 1.54;
+  aspect-ratio: 2.08;
   touch-action: pinch-zoom;
 }
 

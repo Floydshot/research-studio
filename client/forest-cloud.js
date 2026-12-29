@@ -1,14 +1,14 @@
-import { forestPointStride as floatsPerPoint } from './forest-canopy.js';
+import { forestAspect, forestPointStride as floatsPerPoint } from './forest-canopy.js';
 
-const photoAspect = 1.5;
 const cameraDistance = 3.8;
-const pulseLimit = 5;
+const pulseLimit = 6;
+const sceneCount = 3;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const smooth = value => value * value * (3 - 2 * value);
 const softRange = (value, start, end) => smooth(clamp((value - start) / (end - start), 0, 1));
 
 export function forestColorReveal(distance, strength) {
-  return (1 - softRange(distance, 0.04, 0.40)) * strength;
+  return (1 - softRange(distance, 0.06, 0.46)) * strength;
 }
 
 export function forestEdgeFade(x, y, scaleX, scaleY, aspect, scatter, flying = 0) {
@@ -17,21 +17,43 @@ export function forestEdgeFade(x, y, scaleX, scaleY, aspect, scatter, flying = 0
   return 1 - moving * (1 - softRange(edge, 0.028, 0.225));
 }
 
+export function forestPulseForce(distance, age, power, variation = 0.5) {
+  if (age <= 0 || age >= 1.65 || power <= 0) return 0;
+  const elapsed = Math.max(0, age - distance * 0.17 - variation * 0.027);
+  const reach = 0.18 + age * 0.36;
+  const envelope = Math.exp(-(distance ** 2) / reach ** 2) * (1 - softRange(distance, 0.78 * reach, 1.60 * reach));
+  const release = 1 - softRange(age, 1.22, 1.65);
+  const drive = power * (0.60 + 0.40 * power ** 0.8);
+  return Math.sin(elapsed * 16.2) * Math.exp(-elapsed * 2.25) * envelope * release * drive;
+}
+
+function normalizedWeights(frame, reducedMotion) {
+  if (!reducedMotion && frame.weights?.length === sceneCount) {
+    const weights = Array.from(frame.weights, value => Number.isFinite(value) ? Math.max(0, value) : 0);
+    const total = weights[0] + weights[1] + weights[2];
+    if (total > 0) return weights.map(value => value / total);
+  }
+  const target = Number.isInteger(frame.target) ? clamp(frame.target, 0, sceneCount - 1) : 0;
+  const weights = [0, 0, 0];
+  weights[target] = 1;
+  return weights;
+}
+
 export function forestView(width, height, frame, reducedMotion = false) {
   const aspect = width / Math.max(1, height);
   const time = reducedMotion ? 0 : frame.time;
   const strength = reducedMotion ? 0 : frame.pointerStrength;
   const yaw = reducedMotion ? 0 : clamp(Math.sin(time * 0.28) * 0.117 + frame.pointerX * strength * 0.074, -0.174, 0.174);
   const pitch = reducedMotion ? 0 : Math.sin(time * 0.19) * 0.010 + frame.pointerY * strength * 0.061;
-  const blend = reducedMotion ? frame.target : frame.from + (frame.target - frame.from) * smooth(clamp(frame.progress, 0, 1));
-  const scatter = Math.max(0, Math.sin(Math.PI * blend));
+  const weights = normalizedWeights(frame, reducedMotion);
+  const scatter = Math.sin(Math.PI * Math.min(0.5, 1 - Math.max(...weights)));
   return {
     aspect,
-    cover: Math.min(1, aspect / photoAspect),
+    cover: Math.min(1, aspect / forestAspect),
     sizeScale: clamp(Math.sqrt(width / 920), 0.60, 1.25),
     time,
     strength,
-    blend,
+    weights,
     scatter,
     opacity: 1 - 0.98 * smooth(clamp((scatter - 0.12) / 0.88, 0, 1)),
     yawCos: Math.cos(yaw), yawSin: Math.sin(yaw),
@@ -42,7 +64,7 @@ export function forestView(width, height, frame, reducedMotion = false) {
 // Shares the neutral image alignment, yaw, pitch and near-plane guard with WebGL.
 export function projectForestPoint(x, y, z, view, result = new Float32Array(4)) {
   const rest = 1 - z / cameraDistance;
-  const worldX = x * photoAspect * view.cover * rest;
+  const worldX = x * forestAspect * view.cover * rest;
   const worldY = y * view.cover * rest;
   const turnedX = view.yawCos * worldX + view.yawSin * z;
   const yawDepth = view.yawCos * z - view.yawSin * worldX;
@@ -68,9 +90,14 @@ in vec3 aPointB;
 in vec3 aColorB;
 in vec2 aStyleB;
 in vec3 aRevealB;
+in vec3 aPointC;
+in vec3 aColorC;
+in vec2 aStyleC;
+in vec3 aRevealC;
 uniform vec4 uRotation;
 uniform vec3 uLayout;
-uniform vec3 uTransition;
+uniform vec3 uWeights;
+uniform vec2 uTransition;
 uniform vec3 uPointer;
 uniform vec3 uReveal;
 uniform vec2 uViewportScale;
@@ -90,7 +117,7 @@ vec3 pointSeed() {
 
 vec3 project(vec3 position) {
   float rest = 1.0 - position.z / ${cameraDistance.toFixed(2)};
-  float worldX = position.x * ${photoAspect.toFixed(2)} * uLayout.y * rest;
+  float worldX = position.x * ${forestAspect.toFixed(2)} * uLayout.y * rest;
   float worldY = position.y * uLayout.y * rest;
   float turnedX = uRotation.x * worldX + uRotation.y * position.z;
   float yawDepth = uRotation.x * position.z - uRotation.y * worldX;
@@ -109,13 +136,11 @@ vec3 flight(float time, vec3 seed) {
 
 void main() {
   vec3 seed = pointSeed();
-  float progress = uTransition.x;
-  float scatter = uTransition.y;
-  // All particles follow the same reversible blend coordinate even when interrupted.
-  float pointMix = smoothstep(0.10 * seed.x, 0.90 + 0.10 * seed.y, progress);
-  vec3 position = mix(aPointA, aPointB, pointMix);
-  vec2 style = mix(aStyleA, aStyleB, pointMix);
-  vec3 color = mix(aColorA, aColorB, pointMix);
+  float scatter = uTransition.x;
+  // The same weights drive position and paint, even after an interrupted switch.
+  vec3 position = aPointA * uWeights.x + aPointB * uWeights.y + aPointC * uWeights.z;
+  vec2 style = aStyleA * uWeights.x + aStyleB * uWeights.y + aStyleC * uWeights.z;
+  vec3 color = aColorA * uWeights.x + aColorB * uWeights.y + aColorC * uWeights.z;
   float flying = style.y * uMotion;
   vec3 direction = (seed - 0.5) * vec3(1.02, 0.87, 1.28);
   vec2 turn = vec2(-position.y, position.x) * (0.20 + seed.x * 0.19);
@@ -145,24 +170,31 @@ void main() {
     if (pulse.w <= 0.0) continue;
     vec2 delta = (projected.xy - pulse.xy) * metric;
     float distance = length(delta);
-    float elapsed = max(0.0, pulse.z - distance * 0.23 - seed.x * 0.045);
-    float reach = 0.14 + pulse.z * 0.44;
-    float weight = exp(-dot(delta, delta) / (reach * reach));
-    float force = sin(elapsed * 10.1) * exp(-elapsed * 3.65) * weight * pulse.w;
-    shift += force * (delta / (0.10 + distance) * 0.105 + grain * 0.057);
-    pressure += max(0.0, force) * (0.08 + seed.y * 0.12);
+    float elapsed = max(0.0, pulse.z - distance * 0.17 - seed.x * 0.027);
+    float reach = 0.18 + pulse.z * 0.36;
+    float envelope = exp(-dot(delta, delta) / (reach * reach)) * (1.0 - smoothstep(0.78 * reach, 1.60 * reach, distance));
+    float release = 1.0 - smoothstep(1.22, 1.65, pulse.z);
+    float drive = pulse.w * (0.60 + 0.40 * pow(pulse.w, 0.8));
+    float force = sin(elapsed * 16.2) * exp(-elapsed * 2.25) * envelope * release * drive;
+    shift += force * (delta / (0.11 + distance) * 0.235 + grain * 0.086 + vec2(0.0, 0.026));
+    pressure += abs(force) * (0.10 + seed.y * 0.09);
   }
+  shift /= 1.0 + length(shift) * 2.15;
+  pressure = min(pressure, 0.62);
   projected.xy += shift / metric * mix(0.72, 1.15, smoothstep(-0.65, 0.8, projected.z));
   vec2 fullClip = projected.xy * uViewportScale;
   gl_Position = vec4(fullClip, clamp(-projected.z * 0.36, -0.95, 0.95), 1.0);
   float revealDistance = length((projected.xy - uReveal.xy) * metric);
-  float reveal = (1.0 - smoothstep(0.04, 0.40, revealDistance)) * uReveal.z * (1.0 - style.y);
-  if (reveal > 0.0) color = mix(color, mix(aRevealA, aRevealB, pointMix), reveal);
+  float reveal = (1.0 - smoothstep(0.06, 0.46, revealDistance)) * uReveal.z * (1.0 - style.y);
+  if (reveal > 0.0) {
+    vec3 surfaceColor = aRevealA * uWeights.x + aRevealB * uWeights.y + aRevealC * uWeights.z;
+    color = mix(color, surfaceColor, reveal);
+  }
 
   float depthSize = pow(${cameraDistance.toFixed(2)} / max(1.45, ${cameraDistance.toFixed(2)} - projected.z), 0.38);
   float diameter = clamp(style.x * uLayout.z * depthSize * (1.0 + pressure * 0.42), 0.59, 4.1);
   gl_PointSize = mix(diameter, clamp(diameter * 5.2, 6.2, 17.0), flying) * uDensity;
-  float alpha = pow(uTransition.z, mix(0.85, 1.40, seed.x)) * (0.72 + 0.28 * seed.z);
+  float alpha = pow(uTransition.y, mix(0.85, 1.40, seed.x)) * (0.72 + 0.28 * seed.z);
   alpha *= mix(1.0, 0.63 + 0.37 * pow(0.5 + 0.5 * sin(uTime * 2.4 + seed.x * 21.3), 2.0), flying);
   // Coordinates beyond the artwork reach the larger canvas; fade only moving spill at its edge.
   vec2 spaceToEdge = (vec2(1.0) - abs(fullClip)) / uViewportScale * metric;
@@ -208,7 +240,7 @@ function makeShader(gl, type, source) {
 }
 
 export function createForestCloud(canvas, scenes, reducedMotion = false) {
-  if (!Array.isArray(scenes) || scenes.length !== 2 || scenes.some(points => !(points instanceof Float32Array) || !points.length || points.length % floatsPerPoint !== 0) || scenes[0].length !== scenes[1].length) return null;
+  if (!Array.isArray(scenes) || scenes.length !== sceneCount || scenes.some(points => !(points instanceof Float32Array) || !points.length || points.length !== scenes[0].length || points.length % floatsPerPoint !== 0)) return null;
   let gl;
   try { gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power' }); } catch { return null; }
   if (!gl) return null;
@@ -232,7 +264,7 @@ export function createForestCloud(canvas, scenes, reducedMotion = false) {
   gl.useProgram(program);
 
   const buffers = scenes.map((points, index) => {
-    const side = index === 0 ? 'A' : 'B';
+    const side = 'ABC'[index];
     const buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, points, gl.STATIC_DRAW);
@@ -243,7 +275,7 @@ export function createForestCloud(canvas, scenes, reducedMotion = false) {
     }
     return buffer;
   });
-  const uniform = Object.fromEntries(['uRotation', 'uLayout', 'uTransition', 'uPointer', 'uReveal', 'uViewportScale', 'uPulses[0]', 'uTime', 'uDensity', 'uMotion']
+  const uniform = Object.fromEntries(['uRotation', 'uLayout', 'uWeights', 'uTransition', 'uPointer', 'uReveal', 'uViewportScale', 'uPulses[0]', 'uTime', 'uDensity', 'uMotion']
     .map(name => [name, gl.getUniformLocation(program, name)]));
   const pulses = new Float32Array(pulseLimit * 4);
   const count = scenes[0].length / floatsPerPoint;
@@ -284,7 +316,8 @@ export function createForestCloud(canvas, scenes, reducedMotion = false) {
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform4f(uniform.uRotation, view.yawCos, view.yawSin, view.pitchCos, view.pitchSin);
       gl.uniform3f(uniform.uLayout, view.aspect, view.cover, view.sizeScale);
-      gl.uniform3f(uniform.uTransition, view.blend, view.scatter, view.opacity);
+      gl.uniform3fv(uniform.uWeights, view.weights);
+      gl.uniform2f(uniform.uTransition, view.scatter, view.opacity);
       gl.uniform3f(uniform.uPointer, frame.pointerX, frame.pointerY, view.strength);
       gl.uniform3f(uniform.uReveal, frame.revealX ?? frame.pointerX, frame.revealY ?? frame.pointerY, reduced ? 0 : frame.revealStrength ?? view.strength);
       gl.uniform2f(uniform.uViewportScale, sceneWidth / width, sceneHeight / height);

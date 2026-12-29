@@ -1,10 +1,15 @@
 import { sampleContourPoints } from './forest-points.js';
 
-const width = 576;
-const height = 384;
+export const forestAspect = 2.08;
+const width = 728;
+const height = Math.round(width / forestAspect);
 export const forestMoteCount = 106;
 export const forestPointStride = 11;
-const imagePaths = ['/media/forest-canopy.png', '/media/forest-redwood.jpg'];
+const scenes = [
+  {path:'/media/forest-canopy.png', anchor:.994, balance:[.95, 1.07, .90], saturation:.94, detail:.10, reveal:1.55},
+  {path:'/media/forest-redwood.jpg', anchor:.76, balance:[1.06, 1.02, .94], saturation:.83, detail:.58, reveal:1.44},
+  {path:'/media/forest-treehouse.jpg', anchor:.56, balance:[1.04, 1.05, .96], saturation:1.06, detail:.70, reveal:1.48}
+];
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 const smooth = value => {
   const t = clamp(value);
@@ -55,9 +60,31 @@ function edgeFade(u, v) {
     smooth((1.19 - Math.hypot(x, y * .86)) / .36);
 }
 
+function foregroundCanopyLight(u, v, leaf, light, texture) {
+  const wide = (u - .635) / .220;
+  const small = (u - .405) / .122;
+  const crown = Math.max(
+    smooth(1 - (wide * wide * .83 + ((v - .607 - .073 * wide * wide) / .093) ** 2)),
+    smooth(1 - (small * small * .83 + ((v - .780 - .063 * small * small) / .075) ** 2))
+  );
+  const crownInk = crown * smooth((leaf - .011) / .103) * (.54 + texture * .46);
+  const nearBark = Math.exp(-((u - .623 + .008 * Math.sin(v * 14)) ** 2) / .00178) *
+    smooth((v - .70) / .13) * (1 - smooth((v - .928) / .046));
+  const smallBark = Math.exp(-((u - .397) ** 2) / .00066) *
+    smooth((v - .818) / .090);
+  const barkInk = Math.max(nearBark, smallBark) * smooth((light - .047) / .173) * (.31 + .65 * texture);
+  return Math.max(crownInk, barkInk * .85);
+}
+
 function sourceDepth(sceneIndex, u, v, light) {
   if (sceneIndex === 0) {
     return -.62 + 1.16 * smooth((v - .07) / .79) - .16 * light;
+  }
+  if (sceneIndex === 2) {
+    const cabin = Math.exp(-((u - .332) ** 2 / .021 + (v - .70) ** 2 / .058));
+    const trunk = Math.exp(-((u - .368) ** 2) / .026) * (.79 + .18 * Math.sin(v * 7.6));
+    const canopy = (1 - smooth((v - .17) / .47)) * (1 - smooth((u - .64) / .32));
+    return -.62 + .75 * cabin + .48 * trunk + .29 * canopy + .19 * v - .11 * light;
   }
   const trunk = Math.max(
     Math.exp(-((u - .058) ** 2) / .008),
@@ -101,7 +128,7 @@ function contourDepthField(contours) {
   };
 }
 
-function putPoint(points, i, data, u, v, depth, light, tint, size, pixel, exposure, kind = 0) {
+function putPoint(points, i, data, scene, u, v, depth, light, tint, size, pixel, exposure, colorStrength, kind = 0) {
   points[i] = (2 * u - 1) * .968;
   points[i + 1] = (1 - 2 * v) * .939;
   points[i + 2] = clamp(depth, -.76, .76);
@@ -119,28 +146,46 @@ function putPoint(points, i, data, u, v, depth, light, tint, size, pixel, exposu
   const red = data[pixel] / 255;
   const green = data[pixel + 1] / 255;
   const blue = data[pixel + 2] / 255;
+  const forestR = red * scene.balance[0];
+  const forestG = green * scene.balance[1];
+  const forestB = blue * scene.balance[2];
+  const neutral = .2126 * forestR + .7152 * forestG + .0722 * forestB;
+  const chroma = colorStrength * clamp((light + .019) / (neutral + .10), 0, 1.65);
+  points[i + 3] = clamp(light + tint + chroma * (forestR - neutral));
+  points[i + 4] = clamp(light + tint * .20 + chroma * (forestG - neutral));
+  points[i + 5] = clamp(light - tint * .75 + chroma * (forestB - neutral));
   // Apply exposure as one gain. Individual-channel clipping would change the
   // original hue where the brightest leaves and bark catch the local light.
-  const gain = Math.min(exposure * 1.28, .98 / Math.max(red, green, blue, .001));
+  const gain = Math.min(exposure * scene.reveal, .98 / Math.max(red, green, blue, .001));
   points[i + 8] = red * gain;
   points[i + 9] = green * gain;
   points[i + 10] = blue * gain;
 }
 
 export async function sampleForest(sceneIndex, pointCount) {
+  const scene = scenes[sceneIndex];
   const source = new Image();
-  source.src = imagePaths[sceneIndex];
+  source.src = scene.path;
   await source.decode();
   const surface = document.createElement('canvas');
   surface.width = width;
   surface.height = height;
   const context = surface.getContext('2d');
   if (!context) throw new Error('Forest image sampling is unavailable.');
-  context.drawImage(source, 0, 0, width, height);
+  // All scenes share one optical aspect. Change the crop rather than
+  // rescaling the canopies, tower-like redwoods or cabin proportions.
+  const cropHeight = Math.min(source.naturalHeight, source.naturalWidth / forestAspect);
+  const top = (source.naturalHeight - cropHeight) * scene.anchor;
+  const sourceTop = top / source.naturalHeight;
+  const sourceHeight = cropHeight / source.naturalHeight;
+  const originalY = v => sourceTop + v * sourceHeight;
+  context.drawImage(source, 0, top, source.naturalWidth, cropHeight, 0, 0, width, height);
   const { data } = context.getImageData(0, 0, width, height);
   const { luminance, sums } = readLuminance(data);
   const random = seededRandom(0xf13ca975 + sceneIndex * 39077);
-  const contours = sampleContourPoints(sceneIndex);
+  const contours = sampleContourPoints(sceneIndex)
+    .filter(([,v]) => v >= sourceTop && v <= sourceTop + sourceHeight)
+    .map(([u,v,depth,light]) => [u,(v-sourceTop)/sourceHeight,depth,light]);
   const depthAt = contourDepthField(contours);
   const detailed = Math.floor(pointCount * .074);
   const textureCount = pointCount - detailed - forestMoteCount;
@@ -172,45 +217,50 @@ export async function sampleForest(sceneIndex, pointCount) {
     const broad = meanLight(sums, x, y, 14);
     const detail = clamp(light - local, -.21, .22);
     const edge = clamp(local - broad, -.20, .22);
-    const depth = depthAt(u, v, sourceDepth(sceneIndex, u, v, broad));
+    const photoY = originalY(v);
+    const depth = depthAt(u, v, sourceDepth(sceneIndex, u, photoY, broad));
     const fade = edgeFade(u, v);
     const signal = Math.max(0, light + detail * .79 + edge * .54 - .08);
     const textureLight = smooth((Math.abs(detail) * .75 + Math.abs(edge) - .014) / .16);
-    const mist = sceneIndex === 0 ? 1 - .34 * (1 - smooth((v - .13) / .44)) * (1 - textureLight) : 1;
+    const mist = sceneIndex === 0 ? 1 - .29 * (1 - smooth((photoY - .13) / .44)) * (1 - textureLight) : 1;
     const spark = random();
     const accent = .35 * textureLight * (spark > .84 ? 1 : .16);
-    const tone = clamp((.016 + (1.33 * signal ** 1.20 + accent) * mist) * fade ** .71, .006, .97);
     const pixel = index * 4;
-    const warmBark = Math.max(0, (data[pixel] - data[pixel + 2]) / 255);
-    const tint = sceneIndex === 1 ? .17 * warmBark * fade * (1 - tone) : -.008 * tone;
+    const leaf = (data[pixel + 1] - .55 * data[pixel] - .45 * data[pixel + 2]) / 255;
+    const silver = sceneIndex === 0 ? foregroundCanopyLight(u, photoY, leaf, light, textureLight) : 0;
+    const glow = silver * (.11 + .16 * textureLight + .16 * spark ** 3);
+    const tone = clamp((.016 + (1.33 * signal ** 1.20 + accent + glow) * mist) * fade ** .71, .006, .97);
     const size = .83 + .44 * random() + .21 * Math.min(1, tone * 2) + .43 * accent;
     const exposure = (.96 + .28 * textureLight) * fade ** .69;
-    selected.push([u, v, depth, tone, tint, size, pixel, exposure]);
+    selected.push([u, v, depth, tone, .018 * silver, size, pixel, exposure, scene.saturation * (1 - .67 * silver)]);
   }
 
   for (let i = 0; i < detailed; i++) {
     const pick = i * contours.length / detailed;
     const [u, v, contourDepth, light] = contours[Math.floor(pick)];
     const index = clamp(Math.floor(v * height), 0, height - 1) * width + clamp(Math.floor(u * width), 0, width - 1);
-    const depth = .80 * depthAt(u, v, sourceDepth(sceneIndex, u, v, luminance[index])) + .20 * contourDepth;
+    const depth = .80 * depthAt(u, v, sourceDepth(sceneIndex, u, originalY(v), luminance[index])) + .20 * contourDepth;
     const feather = edgeFade(u, v);
     const spark = random();
-    const tone = clamp((.23 + light * .72 + .47 * spark ** 4) * feather ** .63);
+    const tone = sceneIndex === 0 ? clamp((.18 + light * .65 + .29 * spark ** 4) * feather ** .47) :
+      clamp((.23 + light * .72 + .38 * spark ** 4) * feather ** .61);
     const offset = detailed > contours.length ? .0038 : .0006;
-    const size = .94 + .36 * random() + .68 * spark ** 5 + .18 * light;
+    const size = sceneIndex === 0 ? .82 + .28 * random() + .41 * spark ** 5 + .15 * light :
+      .93 + .34 * random() + .57 * spark ** 5 + .18 * light;
     const exposure = (1.08 + .25 * light) * feather ** .64;
-    selected.push([u + (random() - .5) * offset, v + (random() - .5) * offset, depth, tone, 0, size, index * 4, exposure]);
+    selected.push([u + (random() - .5) * offset, v + (random() - .5) * offset, depth, tone,
+      sceneIndex === 0 ? .015 * (1 - tone) : 0, size, index * 4, exposure, scene.detail]);
   }
 
   // Keep the pairing between scenes broadly spatial while individual points
   // regroup, including the brightest points on trunks and crowns.
   selected.sort((a, b) => ((a[1] * 44 | 0) + a[0]) - ((b[1] * 44 | 0) + b[0]));
-  for (let i = 0; i < selected.length; i++) putPoint(results, i * forestPointStride, data, ...selected[i]);
+  for (let i = 0; i < selected.length; i++) putPoint(results, i * forestPointStride, data, scene, ...selected[i]);
   for (let i = 0; i < forestMoteCount; i++) {
     const bright = random() ** 2;
     const light = .076 + .77 * bright;
-    putPoint(results, (selected.length + i) * forestPointStride, data, .03 + .94 * random(), .07 + .86 * random(),
-      -.32 + .98 * random(), light, .052 + .19 * bright, 1.04 + 1.84 * bright, 0, 0, 1);
+    putPoint(results, (selected.length + i) * forestPointStride, data, scene, .03 + .94 * random(), .07 + .86 * random(),
+      -.32 + .98 * random(), light, .052 + .19 * bright, 1.04 + 1.84 * bright, 0, 0, 0, 1);
   }
   return results;
 }
