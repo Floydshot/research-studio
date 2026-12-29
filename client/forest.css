@@ -60,32 +60,61 @@
 
 #forest-stage[role="button"] { cursor: crosshair; }
 
-#forest-stage:not([data-forest-scene="redwood"])::before {
+.forest-backdrop {
   position: absolute;
   inset: -4%;
-  background: #50665a url("/media/forest-canopy.png") center / cover no-repeat;
-  background-blend-mode: luminosity;
-  filter: brightness(.86) blur(1px);
-  opacity: .58;
+  background-position: center;
+  background-size: cover;
+  opacity: 0;
+  transition: opacity .55s ease;
   pointer-events: none;
-  content: "";
+}
+
+.forest-backdrop-canopy {
+  background-color: #435b4c;
+  background-image: url("/media/forest-canopy.png");
+  background-blend-mode: luminosity;
+  background-position-y: 84%;
+  filter: brightness(.73) contrast(1.09) blur(.8px);
+}
+
+.forest-backdrop-redwood {
+  background-image: url("/media/forest-redwood.jpg");
+  background-position-y: 68%;
+  filter: brightness(.8) saturate(1.06) contrast(1.08) blur(.6px);
+}
+
+#forest-stage[data-forest-scene="canopy"] .forest-backdrop-canopy {
+  opacity: .58;
+}
+
+#forest-stage[data-forest-scene="redwood"] .forest-backdrop-redwood {
+  opacity: .66;
 }
 
 #forest-stage::after {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, var(--forest-black), transparent 13%, transparent 79%, var(--forest-black));
+  background:
+    linear-gradient(to bottom, var(--forest-black), transparent 9%, transparent 87%, var(--forest-black)),
+    linear-gradient(to right, #08080855, transparent 12%, transparent 88%, #08080855);
   pointer-events: none;
   content: "";
 }
 
-#forest-canvas {
-  position: relative;
+#forest-canvas, #forest-overlay {
+  position: absolute;
+  inset: 0;
   display: block;
   inline-size: 100%;
   block-size: 100%;
+}
+
+#forest-canvas {
   touch-action: pinch-zoom;
 }
+
+#forest-overlay { pointer-events: none; }
 
 .forest-footer {
   align-items: end;
@@ -100,6 +129,19 @@
   font-weight: inherit;
   line-height: 1;
   letter-spacing: -.025em;
+}
+
+#forest-switch {
+  display: block;
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
 }
 
 .forest-footer nav {
@@ -118,8 +160,8 @@
   white-space: nowrap;
 }
 
-.forest-footer a:hover { text-decoration: underline; text-underline-offset: .26em; }
-:is(.forest-home, .forest-footer a, #forest-stage):focus-visible { outline: 1px solid currentColor; }
+:is(.forest-footer a, #forest-switch):hover { text-decoration: underline; text-underline-offset: .22em; }
+:is(.forest-home, .forest-footer a, #forest-stage, #forest-switch):focus-visible { outline: 1px solid currentColor; }
 
 @media (max-width: 430px) {
   .forest-footer { gap: 10px; align-items: center; }
@@ -129,4 +171,8 @@
 @media (max-height: 410px) {
   .forest-page { grid-template-rows: 52px minmax(0, 1fr) 54px; }
   .forest-footer { padding-block-end: env(safe-area-inset-bottom); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forest-backdrop { transition: none; }
 }

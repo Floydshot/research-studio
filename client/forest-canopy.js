@@ -49,18 +49,19 @@ function seededRandom() {
   };
 }
 
-export async function createCanopy(quality = 1) {
+export async function createCanopy(quality = 1, scene = 'canopy') {
+  const redwood = scene === 'redwood';
   const source = new Image();
-  source.src = '/media/forest-canopy.png';
+  source.src = redwood ? '/media/forest-redwood.jpg' : '/media/forest-canopy.png';
   await source.decode();
-  const width = source.naturalWidth;
-  const height = source.naturalHeight;
+  const width = 540;
+  const height = 360;
   const surface = document.createElement('canvas');
   surface.width = width;
   surface.height = height;
   const context = surface.getContext('2d');
   if (!context) throw new Error('Canopy image sampling is unavailable.');
-  context.drawImage(source, 0, 0);
+  context.drawImage(source, 0, 0, width, height);
   const { data } = context.getImageData(0, 0, width, height);
   const { luminance, summed } = sourceLuminance(data, width, height);
   const random = seededRandom();
