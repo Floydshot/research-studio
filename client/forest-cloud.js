@@ -1,11 +1,12 @@
-import { forestAspect, forestPointStride as floatsPerPoint } from './forest-canopy.js?v=forest-scroll-stages';
+import { forestAspect, forestPointStride as floatsPerPoint } from './forest-canopy.js?v=forest-photo-album';
 
 const cameraDistance = 3.8;
 export const forestPulseLimit = 8;
 export const forestPulseLifetime = 2.65;
 const localPulseWidth = .088;
 const widePulseWidth = .15;
-const sceneCount = 4;
+const shaderLayers = 4;
+export const forestSceneLimit = 8;
 export const forestSwirlRadius = 1.77;
 const defaultFocalCenters = [[.116, -.10], [0, -.09], [-.31, -.10], [0, 0]];
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -63,25 +64,46 @@ export function forestPulseForce(distance, pulse, offsetX = 0, offsetY = 0) {
   return crest * range * Math.abs(pulse.amplitude);
 }
 
-function normalizedWeights(frame, reducedMotion) {
-  if (!reducedMotion && [3, sceneCount].includes(frame.weights?.length)) {
-    const weights = Array.from(frame.weights, value => Number.isFinite(value) ? Math.max(0, value) : 0);
-    const total = weights.reduce((sum, weight) => sum + weight, 0);
-    if (total > 0) return weights.map(value => value / total);
+export function validForestScene(points, length) {
+  return points instanceof Float32Array && length > 0 && points.length === length && length % floatsPerPoint === 0;
+}
+
+export function forestSceneLength(scenes) {
+  if (!Array.isArray(scenes) || scenes.length > forestSceneLimit) return 0;
+  const length = scenes.find(Boolean)?.length ?? 0;
+  return scenes.every(points => points == null || validForestScene(points, length)) ? length : 0;
+}
+
+function normalizedWeights(frame, reducedMotion, scenes, limit) {
+  const requested = Number.isInteger(frame.target) ? clamp(frame.target, 0, forestSceneLimit - 1) : 0;
+  const count = scenes?.length || clamp(Math.max(requested + 1, frame.weights?.length ?? 0), 3, forestSceneLimit);
+  const available = index => !scenes?.length || scenes[index] != null;
+  const target = requested < count && available(requested) ? requested : scenes?.findIndex(Boolean) ?? 0;
+  const weights = Array.from({ length: count }, (_, index) => {
+    const value = frame.weights?.[index];
+    return !reducedMotion && available(index) && Number.isFinite(value) && value > 0 ? value : 0;
+  });
+  if (count > limit) {
+    const active = weights.flatMap((weight, index) => weight ? [index] : []);
+    // Keep an interrupted transition's destination alongside its strongest preceding layers.
+    if (active.length > limit) {
+      active.sort((a, b) => Number(b === target) - Number(a === target) || weights[b] - weights[a]);
+      for (const index of active.slice(limit)) weights[index] = 0;
+    }
   }
-  const target = Number.isInteger(frame.target) ? clamp(frame.target, 0, sceneCount - 1) : 0;
-  const weights = Array(Math.max(3, frame.weights?.length === sceneCount ? sceneCount : target + 1)).fill(0);
-  weights[target] = 1;
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  if (total > 0) return weights.map(weight => weight / total);
+  weights[Math.max(0, target)] = 1;
   return weights;
 }
 
-export function forestView(width, height, frame, reducedMotion = false) {
+export function forestView(width, height, frame, reducedMotion = false, scenes, layerLimit = Infinity) {
   const aspect = width / Math.max(1, height);
   const time = reducedMotion ? 0 : frame.time;
   const strength = reducedMotion ? 0 : frame.pointerStrength;
   const yaw = reducedMotion ? 0 : clamp(Math.sin(time * 0.28) * 0.117 + frame.pointerX * strength * 0.074, -0.174, 0.174);
   const pitch = reducedMotion ? 0 : Math.sin(time * 0.19) * 0.010 + frame.pointerY * strength * 0.061;
-  const weights = normalizedWeights(frame, reducedMotion);
+  const weights = normalizedWeights(frame, reducedMotion, scenes, layerLimit);
   const swirl = reducedMotion ? 0 : clamp(frame.swirl ?? 0, 0, 1);
   const handoff = reducedMotion ? 0 : clamp(frame.handoff ?? 0, 0, 1);
   const verticalFlow = reducedMotion ? 0 : clamp(frame.verticalFlow ?? 0, -1, 1);
@@ -336,8 +358,8 @@ function makeShader(gl, type, source) {
 }
 
 export function createForestCloud(canvas, scenes, reducedMotion = false) {
-  if (!Array.isArray(scenes) || ![3, sceneCount].includes(scenes.length) || scenes.some(points => !(points instanceof Float32Array) || !points.length || points.length !== scenes[0].length || points.length % floatsPerPoint !== 0)) return null;
-  return createForestRenderer(canvas, scenes, scenes[0].length / floatsPerPoint, reducedMotion);
+  const length = forestSceneLength(scenes);
+  return length ? createForestRenderer(canvas, scenes, length / floatsPerPoint, reducedMotion) : null;
 }
 
 export function createForestSwarm(canvas, pointCount) {
@@ -370,19 +392,44 @@ function createForestRenderer(canvas, scenes, count, reducedMotion) {
   const attributes = gl.createVertexArray();
   gl.bindVertexArray(attributes);
 
-  const buffers = scenes.map(points => {
+  function upload(points) {
+    if (!points) return null;
     const buffer = gl.createBuffer();
+    if (!buffer) return null;
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, points, gl.STATIC_DRAW);
+    if (gl.getError() !== gl.NO_ERROR) {
+      gl.deleteBuffer(buffer);
+      return null;
+    }
     return buffer;
+  }
+  const buffers = scenes.map(upload);
+  if (scenes.some((points, index) => points && !buffers[index])) {
+    buffers.forEach(buffer => { if (buffer) gl.deleteBuffer(buffer); });
+    gl.deleteVertexArray(attributes);
+    gl.deleteProgram(program);
+    return null;
+  }
+
+  const layouts = Array.from('ABCD', side => {
+    return [['Point', 3, 0], ['Color', 3, 12], ['Style', 2, 24], ['Reveal', 3, 32]]
+      .map(([name, size, offset]) => [gl.getAttribLocation(program, 'a' + name + side), size, offset]);
   });
-  for (let index = 0; buffers.length && index < sceneCount; index++) {
-    const side = 'ABCD'[index];
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffers[index] ?? buffers[0]);
-    for (const [component, size, offset] of [['Point', 3, 0], ['Color', 3, 12], ['Style', 2, 24], ['Reveal', 3, 32]]) {
-      const location = gl.getAttribLocation(program, 'a' + component + side);
-      gl.enableVertexAttribArray(location);
-      gl.vertexAttribPointer(location, size, gl.FLOAT, false, floatsPerPoint * Float32Array.BYTES_PER_ELEMENT, offset);
+  const boundLayers = Array(shaderLayers).fill(null);
+  const layerWeights = new Float32Array(shaderLayers);
+  function bindLayer(slot, buffer, weight) {
+    layerWeights[slot] = weight;
+    if (boundLayers[slot] === buffer) return;
+    boundLayers[slot] = buffer;
+    if (buffer) gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    for (const [location, size, offset] of layouts[slot]) {
+      if (buffer) {
+        gl.enableVertexAttribArray(location);
+        gl.vertexAttribPointer(location, size, gl.FLOAT, false, floatsPerPoint * Float32Array.BYTES_PER_ELEMENT, offset);
+      } else {
+        gl.disableVertexAttribArray(location);
+      }
     }
   }
   const uniform = Object.fromEntries(['uRotation', 'uLayout', 'uFocal', 'uWeights', 'uTransition', 'uSwirl', 'uHandoff', 'uVerticalFlow', 'uPointer', 'uReveal', 'uViewportScale', 'uPulses[0]', 'uPulseShapes[0]', 'uPulseCount', 'uTime', 'uDensity', 'uMotion']
@@ -397,6 +444,15 @@ function createForestRenderer(canvas, scenes, count, reducedMotion) {
   gl.clearColor(0, 0, 0, 0);
 
   return {
+    setScene(index, points) {
+      if (destroyed || gl.isContextLost() || !Number.isInteger(index) || index < 0 || index >= forestSceneLimit ||
+          !validForestScene(points, count * floatsPerPoint)) return false;
+      const buffer = upload(points);
+      if (!buffer) return false;
+      if (buffers[index]) gl.deleteBuffer(buffers[index]);
+      buffers[index] = buffer;
+      return true;
+    },
     resize(nextWidth, nextHeight, pixelRatio, nextSceneWidth = nextWidth, nextSceneHeight = nextHeight) {
       if (destroyed) return;
       width = Math.max(1, nextWidth);
@@ -414,7 +470,12 @@ function createForestRenderer(canvas, scenes, count, reducedMotion) {
       if (destroyed || gl.isContextLost()) return;
       gl.bindVertexArray(attributes);
       const reduced = frame.reducedMotion ?? reducedMotion;
-      const view = forestView(sceneWidth, sceneHeight, frame, reduced);
+      const view = forestView(sceneWidth, sceneHeight, frame, reduced, buffers, shaderLayers);
+      let slot = 0;
+      for (let index = 0; index < buffers.length; index++) {
+        if (view.weights[index] > 0) bindLayer(slot++, buffers[index], view.weights[index]);
+      }
+      while (slot < shaderLayers) bindLayer(slot++, null, 0);
       const activePulses = reduced ? [] : prepareForestPulses(frame.pulses, view.time, view.aspect);
       activePulses.forEach(({ x, y, radius, amplitude, shape }, index) => {
         pulses.set([x, y, radius, amplitude], index * 4);
@@ -424,7 +485,7 @@ function createForestRenderer(canvas, scenes, count, reducedMotion) {
       gl.uniform4f(uniform.uRotation, view.yawCos, view.yawSin, view.pitchCos, view.pitchSin);
       gl.uniform3f(uniform.uLayout, view.aspect, view.cover, view.sizeScale);
       gl.uniform2f(uniform.uFocal, view.focalX, view.focalY);
-      gl.uniform4f(uniform.uWeights, view.weights[0], view.weights[1], view.weights[2], view.weights[3] ?? 0);
+      gl.uniform4fv(uniform.uWeights, layerWeights);
       gl.uniform2f(uniform.uTransition, view.scatter, view.opacity);
       gl.uniform1f(uniform.uSwirl, view.swirl);
       gl.uniform1f(uniform.uHandoff, view.handoff);
@@ -446,7 +507,7 @@ function createForestRenderer(canvas, scenes, count, reducedMotion) {
       if (destroyed) return;
       destroyed = true;
       gl.deleteVertexArray(attributes);
-      buffers.forEach(buffer => gl.deleteBuffer(buffer));
+      buffers.forEach(buffer => { if (buffer) gl.deleteBuffer(buffer); });
       gl.deleteProgram(program);
     }
   };

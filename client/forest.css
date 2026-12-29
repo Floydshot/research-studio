@@ -50,6 +50,10 @@
 #forest-stage[data-forest-scene="redwood"] { --forest-fallback: url("/media/forest-redwood.jpg"); }
 #forest-stage[data-forest-scene="treehouse"] { --forest-fallback: url("/media/forest-treehouse.jpg"); }
 #forest-stage[data-forest-scene="oak"] { --forest-fallback: url("/media/forest-oak.png"); }
+#forest-stage[data-forest-scene="quartz-run"] { --forest-fallback: url("/media/forest-quartz-run.avif"); }
+#forest-stage[data-forest-scene="new-guinea"] { --forest-fallback: url("/media/forest-new-guinea.jpg"); }
+#forest-stage[data-forest-scene="mountain-canopy"] { --forest-fallback: url("/media/forest-mountain-canopy.jpg"); }
+#forest-stage[data-forest-scene="rainforest-recovery"] { --forest-fallback: url("/media/forest-rainforest-recovery.webp"); }
 
 #forest-canvas {
   display: block;

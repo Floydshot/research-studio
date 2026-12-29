@@ -1,17 +1,20 @@
-import { sampleForest } from './forest-canopy.js?v=forest-scroll-stages';
+import { sampleForest } from './forest-canopy.js?v=forest-photo-album';
 import { sampleContourPoints } from './forest-points.js';
-import { createForestCloud, forestPulseDuration, forestPulseLimit } from './forest-cloud.js?v=forest-organic-pulse';
-import { createCanvasCloud } from './forest-canvas.js?v=forest-organic-pulse';
+import { createForestCloud, forestPulseDuration, forestPulseLimit } from './forest-cloud.js?v=forest-photo-album';
+import { createCanvasCloud } from './forest-canvas.js?v=forest-photo-album';
 
 const stage = document.querySelector('#forest-stage');
 let canvas = document.querySelector('#forest-canvas');
 const switchScene = document.querySelector('#forest-switch');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 600px) and (pointer: coarse)');
-const sceneNames = ['Misty forest canopy', 'Redwood forest', 'Treehouse above the forest', 'Oak tree'];
-const sceneKeys = ['canopy', 'redwood', 'treehouse', 'oak'];
+const sceneNames = ['Misty forest canopy', 'Redwood forest', 'Treehouse above the forest', 'Oak tree',
+  'River bend through a misty rainforest', 'Treehouse above the New Guinea rainforest', 'Forest-covered mountain ridges', 'Mist inside the rainforest'];
+const sceneKeys = ['canopy', 'redwood', 'treehouse', 'oak', 'quartz-run', 'new-guinea', 'mountain-canopy', 'rainforest-recovery'];
 const defaultHomeScene = sceneKeys.indexOf('treehouse');
-const focalCenters = [[.116, -.10], [0, -.09], [-.31, -.10], [0, 0]];
+const oakScene = sceneKeys.indexOf('oak');
+const homeSceneOrder = [defaultHomeScene, 0, 1, 4, 5, 6, 7];
+const focalCenters = [[.116, -.10], [0, -.09], [-.31, -.10], [0, 0], [-.38, -.08], [-.35, .03], [0, 0], [0, 0]];
 const widePulseClickCount = 5;
 const widePulseWindow = .95;
 const scatterDuration = .52;
@@ -51,7 +54,7 @@ function resize() {
   const { width, height } = stage.getBoundingClientRect();
   if (width < 1 || height < 1) return;
   oakInset = 1 - smooth((width / height - .5) / .6);
-  focalCenters[3][1] = -oakInset * .19;
+  focalCenters[oakScene][1] = -oakInset * .19;
   const bounds = canvas.getBoundingClientRect();
   renderer.resize(bounds.width, bounds.height, Math.min(2, window.devicePixelRatio || 1), width, height);
   if (motion.matches) draw(performance.now());
@@ -127,7 +130,7 @@ function draw(now) {
     swirl,
     verticalFlow: direction * .22 * swirl,
     focalCenters,
-    coverScale: 1 - oakInset * .40 * weights[3],
+    coverScale: 1 - oakInset * .40 * weights[oakScene],
     target,
     pointerX: pointer.x,
     pointerY: pointer.y,
@@ -280,9 +283,9 @@ function markUnavailable() {
 }
 
 function sampleOffThread(pointCount, indices) {
-  const guides = indices.map(index => index === 3 ? null : sampleContourPoints(index));
+  const guides = indices.map(index => index < oakScene ? sampleContourPoints(index) : []);
   return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('./forest-sampling-worker.js?v=forest-scroll-feed', import.meta.url), { type: 'module' });
+    const worker = new Worker(new URL('./forest-sampling-worker.js?v=forest-photo-album', import.meta.url), { type: 'module' });
     const timeout = setTimeout(() => finish(null), 8_000);
     function finish(samples) {
       clearTimeout(timeout);
@@ -296,24 +299,30 @@ function sampleOffThread(pointCount, indices) {
   });
 }
 
-async function startForest() {
-  const pointCount = narrow.matches ? 92_000 : 128_000;
-  const indices = sceneKeys.map((_, index) => index);
+async function sampleScenes(pointCount, indices) {
   let samples = [];
   if (typeof Worker === 'function' && typeof OffscreenCanvas === 'function' && typeof createImageBitmap === 'function') {
     try { samples = await sampleOffThread(pointCount, indices); }
     catch (_) { /* Use the same image sampler when worker canvas is unavailable. */ }
   }
-  const results = await Promise.allSettled(indices.map(index => samples[index] ?? sampleForest(index, pointCount)));
+  return Promise.allSettled(indices.map((index, slot) => samples[slot] ?? sampleForest(index, pointCount)));
+}
+
+async function startForest() {
+  const pointCount = narrow.matches ? 92_000 : 128_000;
+  const indices = sceneKeys.map((_, index) => index);
+  const results = await sampleScenes(pointCount, indices.slice(0, oakScene + 1));
   const available = results.flatMap((result, index) => result.status === 'fulfilled' ? [index] : []);
   if (!available.length) {
     markUnavailable();
     return;
   }
-  availableScenes = available.filter(index => index !== sceneKeys.indexOf('oak'));
+  availableScenes = homeSceneOrder.filter(index => available.includes(index));
   if (!availableScenes.includes(homeTarget)) homeTarget = availableScenes[0] ?? defaultHomeScene;
   if (!inFirm && target !== homeTarget) showForestScene(null, { duration: 0 });
-  scenes = results.map(result => result.status === 'fulfilled' ? result.value : results[available[0]].value);
+  scenes = Array(sceneKeys.length).fill(null);
+  const fallback = results[available[0]].value;
+  results.forEach((result, index) => { scenes[index] = result.status === 'fulfilled' ? result.value : fallback; });
   renderer = createForestCloud(canvas, scenes, motion.matches);
   if (renderer) {
     stage.dataset.forestRenderer = 'webgl';
@@ -324,6 +333,19 @@ async function startForest() {
     useCanvas();
   }
   switchScene.disabled = !renderer || availableScenes.length < 2;
+
+  // Keep the first view and Our Firm available while the new photos are sampled.
+  const album = indices.slice(oakScene + 1);
+  const loaded = await sampleScenes(pointCount, album);
+  loaded.forEach((result, slot) => {
+    if (result.status === 'fulfilled') scenes[album[slot]] = result.value;
+  });
+  const ready = album.filter(index => scenes[index]);
+  if (renderer && ready.some(index => !renderer.setScene(index, scenes[index]))) useCanvas();
+  availableScenes.push(...ready);
+  switchScene.disabled = !renderer || availableScenes.length < 2;
+  setSceneLabel();
+  stage.dataset.forestAlbumReady = '';
 }
 
 const observer = new ResizeObserver(resize);

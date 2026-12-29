@@ -1,10 +1,11 @@
-import { forestColorReveal, forestEdgeFade, forestPulseForce, forestSwirlRadius, forestView, prepareForestPulses, projectForestPoint } from './forest-cloud.js?v=forest-organic-pulse';
-import { forestAspect, forestMoteCount, forestPointStride as stride } from './forest-canopy.js?v=forest-scroll-stages';
+import { forestColorReveal, forestEdgeFade, forestPulseForce, forestSceneLength, forestSceneLimit, forestSwirlRadius, forestView, prepareForestPulses, projectForestPoint, validForestScene } from './forest-cloud.js?v=forest-photo-album';
+import { forestAspect, forestMoteCount, forestPointStride as stride } from './forest-canopy.js?v=forest-photo-album';
 const mix = (a, b, amount) => a + (b - a) * amount;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 export function createCanvasCloud(canvas, scenes) {
-  return createCanvasRenderer(canvas, scenes, scenes[0].length / stride);
+  const length = forestSceneLength(scenes);
+  return length ? createCanvasRenderer(canvas, scenes.slice(), length / stride) : null;
 }
 
 export function createCanvasSwarm(canvas, pointCount) {
@@ -25,6 +26,13 @@ function createCanvasRenderer(canvas, scenes, count) {
   let image;
   let lastFrameTime = -1;
 
+  function setScene(index, points) {
+    if (!Number.isInteger(index) || index < 0 || index >= forestSceneLimit || !validForestScene(points, count * stride)) return false;
+    scenes[index] = points;
+    lastFrameTime = -Infinity;
+    return true;
+  }
+
   function resize(canvasWidth, canvasHeight, dpr, sceneWidth = canvasWidth, sceneHeight = canvasHeight) {
     width = sceneWidth;
     height = sceneHeight;
@@ -44,16 +52,17 @@ function createCanvasRenderer(canvas, scenes, count) {
   function render(frame) {
     if (!image || (!frame.reducedMotion && frame.time - lastFrameTime < 1 / 29)) return;
     lastFrameTime = frame.time;
-    const view = forestView(width, height, frame, frame.reducedMotion);
+    const view = forestView(width, height, frame, frame.reducedMotion, scenes);
     const pixels = image.data;
     pixels.fill(0);
     const pixelWidth = image.width;
     const pixelHeight = image.height;
-    const [canopy, redwood, treehouse, oak = canopy] = scenes;
-    const [canopyWeight, redwoodWeight, treehouseWeight, oakWeight = 0] = view.weights;
-    const stableScene = scenes[view.weights.indexOf(1)];
-    const pointValue = !scenes.length ? () => 0 : stableScene ? index => stableScene[index] : index =>
-      canopy[index] * canopyWeight + redwood[index] * redwoodWeight + treehouse[index] * treehouseWeight + oak[index] * oakWeight;
+    const active = scenes.flatMap((points, index) => points && view.weights[index] > 0 ? [{ points, weight: view.weights[index] }] : []);
+    const pointValue = active.length === 1 ? index => active[0].points[index] : index => {
+      let value = 0;
+      for (const { points, weight } of active) value += points[index] * weight;
+      return value;
+    };
     const pulses = frame.reducedMotion ? [] : prepareForestPulses(frame.pulses, view.time, view.aspect);
     const spreadX = view.aspect / (forestAspect * view.cover * scaleX);
     const spreadY = 1 / (view.cover * scaleY);
@@ -182,5 +191,5 @@ function createCanvasRenderer(canvas, scenes, count) {
     context.putImageData(image, 0, 0);
   }
 
-  return { resize, render, destroy() { image = null; } };
+  return { setScene, resize, render, destroy() { image = null; } };
 }

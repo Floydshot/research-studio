@@ -1,4 +1,4 @@
-import { showForestScene } from './forest-renderer.js?v=forest-organic-pulse';
+import { showForestScene } from './forest-renderer.js?v=forest-photo-album';
 import { connectFirmScrollInput } from './firm-scroll-input.js?v=forest-organic-pulse';
 
 const home = document.querySelector('.forest-home');

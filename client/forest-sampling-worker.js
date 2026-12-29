@@ -1,4 +1,4 @@
-import { sampleForest } from './forest-canopy.js?v=forest-scroll-stages';
+import { sampleForest } from './forest-canopy.js?v=forest-photo-album';
 
 self.onmessage = async ({ data: { scenes, pointCount, guides } }) => {
   const results = await Promise.allSettled(scenes.map((index, slot) => sampleForest(index, pointCount, guides[slot])));
