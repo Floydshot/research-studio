@@ -11,8 +11,8 @@
   <link rel="preload" href="/vendor/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/media/forest-canopy.png" as="image" fetchpriority="high">
   <link rel="stylesheet" href="/client/brand.css">
-  <link rel="stylesheet" href="/client/forest.css?v=forest-contours">
-  <script type="module" src="/client/forest-renderer.js?v=forest-contours"></script>
+  <link rel="stylesheet" href="/client/forest.css?v=forest-point-cloud">
+  <script type="module" src="/client/forest-renderer.js?v=forest-point-cloud"></script>
 </head>
 <body class="forest-page">
   <header class="forest-header">
@@ -22,14 +22,11 @@
   </header>
   <main class="forest-main" aria-label="Forests">
     <div id="forest-stage" data-forest-scene="canopy" role="img" aria-label="Misty forest canopy">
-      <div class="forest-backdrop forest-backdrop-canopy" aria-hidden="true"></div>
-      <div class="forest-backdrop forest-backdrop-redwood" aria-hidden="true"></div>
       <canvas id="forest-canvas" aria-hidden="true"></canvas>
-      <canvas id="forest-overlay" aria-hidden="true"></canvas>
     </div>
   </main>
   <footer class="forest-footer">
-    <h1><button id="forest-switch" type="button" aria-controls="forest-stage" aria-label="Treehouse Capital · Show Redwood Forest">Treehouse Capital</button></h1>
+    <h1><button id="forest-switch" type="button" disabled aria-controls="forest-stage" aria-label="Treehouse Capital · Show Redwood Forest">Treehouse Capital</button></h1>
     <nav aria-label="Treehouse Capital">
       <a href="/our-firm">Our Firm</a>
       <a href="/?login=1">Members</a>

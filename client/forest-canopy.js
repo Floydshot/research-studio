@@ -1,46 +1,17 @@
-export const canopyAspect = 540 / 360;
+import { sampleContourPoints } from './forest-points.js';
 
-const lens = Math.tan(31 * Math.PI / 180);
-const pitchSin = Math.sin(.115);
-const pitchCos = Math.cos(.115);
-const eyeY = 2.4;
-const eyeZ = -3;
-const tau = Math.PI * 2;
-const clip = (value, min, max) => Math.min(max, Math.max(min, value));
-const smooth = value => value * value * (3 - 2 * value);
+const width = 576;
+const height = 384;
+export const forestMoteCount = 106;
+const imagePaths = ['/media/forest-canopy.png', '/media/forest-redwood.jpg'];
+const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+const smooth = value => {
+  const t = clamp(value);
+  return t * t * (3 - 2 * t);
+};
 
-function sourceLuminance(data, width, height) {
-  const luminance = new Float32Array(width * height);
-  const summed = new Float64Array((width + 1) * (height + 1));
-  const stride = width + 1;
-  for (let y = 0; y < height; y++) {
-    let running = 0;
-    for (let x = 0; x < width; x++) {
-      const index = y * width + x;
-      const pixel = index * 4;
-      const value = (.2126 * data[pixel] + .7152 * data[pixel + 1] + .0722 * data[pixel + 2]) / 255;
-      luminance[index] = value;
-      running += value;
-      const sumIndex = (y + 1) * stride + x + 1;
-      summed[sumIndex] = running + summed[sumIndex - stride];
-    }
-  }
-  return { luminance, summed };
-}
-
-function localMean(summed, width, height, x, y, radius) {
-  const left = Math.max(0, x - radius);
-  const right = Math.min(width, x + radius + 1);
-  const top = Math.max(0, y - radius);
-  const bottom = Math.min(height, y + radius + 1);
-  const stride = width + 1;
-  const sum = summed[bottom * stride + right] - summed[top * stride + right] -
-    summed[bottom * stride + left] + summed[top * stride + left];
-  return sum / ((right - left) * (bottom - top));
-}
-
-function seededRandom() {
-  let state = 0x58ca936f;
+function seededRandom(seed) {
+  let state = seed;
   return () => {
     state ^= state << 13;
     state ^= state >>> 17;
@@ -49,63 +20,178 @@ function seededRandom() {
   };
 }
 
-export async function createCanopy(quality = 1, scene = 'canopy') {
-  const redwood = scene === 'redwood';
+function readLuminance(data) {
+  const luminance = new Float32Array(width * height);
+  const sums = new Float32Array((width + 1) * (height + 1));
+  for (let y = 0; y < height; y++) {
+    let row = 0;
+    for (let x = 0; x < width; x++) {
+      const index = y * width + x;
+      const pixel = index * 4;
+      const light = (.2126 * data[pixel] + .7152 * data[pixel + 1] + .0722 * data[pixel + 2]) / 255;
+      luminance[index] = light;
+      row += light;
+      sums[(y + 1) * (width + 1) + x + 1] = sums[y * (width + 1) + x + 1] + row;
+    }
+  }
+  return { luminance, sums };
+}
+
+function meanLight(sums, x, y, radius) {
+  const left = Math.max(0, x - radius);
+  const right = Math.min(width, x + radius + 1);
+  const top = Math.max(0, y - radius);
+  const bottom = Math.min(height, y + radius + 1);
+  const stride = width + 1;
+  return (sums[bottom * stride + right] - sums[bottom * stride + left] -
+    sums[top * stride + right] + sums[top * stride + left]) / ((right - left) * (bottom - top));
+}
+
+function edgeFade(u, v) {
+  const x = Math.abs(u * 2 - 1);
+  const y = Math.abs(v * 2 - 1);
+  return smooth((1.01 - x) / .20) * smooth((1.01 - y) / .25) *
+    smooth((1.19 - Math.hypot(x, y * .86)) / .36);
+}
+
+function sourceDepth(sceneIndex, u, v, light) {
+  if (sceneIndex === 0) {
+    return -.62 + 1.16 * smooth((v - .07) / .79) - .16 * light;
+  }
+  const trunk = Math.max(
+    Math.exp(-((u - .058) ** 2) / .008),
+    .76 * Math.exp(-((u - .373) ** 2) / .003),
+    Math.exp(-((u - .503) ** 2) / .007),
+    .95 * Math.exp(-((u - .754) ** 2) / .006)
+  );
+  return -.54 + trunk * (.85 + .25 * v) - .33 * light + .25 * smooth((v - .60) / .38);
+}
+
+// A soft depth field pulls the photographed bark and leaves to the same depth
+// as their highlights, so the two remain registered as the forest turns.
+function contourDepthField(contours) {
+  const columns = 48;
+  const rows = 32;
+  const depths = new Float32Array(columns * rows);
+  const weights = new Float32Array(columns * rows);
+  for (const [u, v, depth, light] of contours) {
+    const column = clamp(u * columns | 0, 0, columns - 1);
+    const row = clamp(v * rows | 0, 0, rows - 1);
+    const weight = .3 + light;
+    depths[row * columns + column] += depth * weight;
+    weights[row * columns + column] += weight;
+  }
+  return (u, v, base) => {
+    const column = Math.min(columns - 1, (u * columns) | 0);
+    const row = Math.min(rows - 1, (v * rows) | 0);
+    let sum = 0;
+    let total = 0;
+    for (let y = Math.max(0, row - 2); y <= Math.min(rows - 1, row + 2); y++) {
+      for (let x = Math.max(0, column - 2); x <= Math.min(columns - 1, column + 2); x++) {
+        const index = y * columns + x;
+        const dx = (x + .5 - u * columns) / 2.45;
+        const dy = (y + .5 - v * rows) / 2.45;
+        const influence = Math.max(0, 1 - dx * dx - dy * dy);
+        sum += depths[index] * influence;
+        total += weights[index] * influence;
+      }
+    }
+    return base + (total > 0 ? (sum / total - base) * .70 * (total / (total + 11)) : 0);
+  };
+}
+
+function putPoint(points, i, u, v, depth, light, tint, size, kind = 0) {
+  points[i] = (2 * u - 1) * .968;
+  points[i + 1] = (1 - 2 * v) * .939;
+  points[i + 2] = clamp(depth, -.76, .76);
+  points[i + 3] = clamp(light + tint);
+  points[i + 4] = clamp(light + tint * .20);
+  points[i + 5] = clamp(light - tint * .75);
+  points[i + 6] = size;
+  points[i + 7] = kind;
+}
+
+export async function sampleForest(sceneIndex, pointCount) {
   const source = new Image();
-  source.src = redwood ? '/media/forest-redwood.jpg' : '/media/forest-canopy.png';
+  source.src = imagePaths[sceneIndex];
   await source.decode();
-  const width = 540;
-  const height = 360;
   const surface = document.createElement('canvas');
   surface.width = width;
   surface.height = height;
   const context = surface.getContext('2d');
-  if (!context) throw new Error('Canopy image sampling is unavailable.');
+  if (!context) throw new Error('Forest image sampling is unavailable.');
   context.drawImage(source, 0, 0, width, height);
   const { data } = context.getImageData(0, 0, width, height);
-  const { luminance, summed } = sourceLuminance(data, width, height);
-  const random = seededRandom();
-  const density = .18 + .55 * clip(quality, .18, 1);
-  const points = new Float32Array(width * height * 6);
-  let count = 0;
+  const { luminance, sums } = readLuminance(data);
+  const random = seededRandom(0xf13ca975 + sceneIndex * 39077);
+  const contours = sampleContourPoints(sceneIndex);
+  const depthAt = contourDepthField(contours);
+  const detailed = Math.floor(pointCount * .074);
+  const textureCount = pointCount - detailed - forestMoteCount;
+  const texture = [];
+  const reserve = [];
 
   for (let y = 0; y < height; y++) {
-    const rowFraction = (y + .5) / height;
-    const distant = 1 - rowFraction;
     for (let x = 0; x < width; x++) {
       const index = y * width + x;
       const light = luminance[index];
-      const softLight = localMean(summed, width, height, x, y, 4);
-      const mistLight = localMean(summed, width, height, x, y, 11);
-      const detail = clip(light - softLight, -.15, .16);
-      const silhouette = clip(softLight - mistLight, -.18, .18);
-      const contourLight = smooth(clip((softLight * .7 + light * .3 - .15) / .48, 0, 1));
-      const canopyHighlight = Math.max(0, silhouette) * 3;
-      const probability = density * (.68 + .46 * contourLight) + .17 * canopyHighlight;
-      const sample = random();
-      const jitterX = (random() - .5) * .68;
-      const jitterY = (random() - .5) * .68;
-      const sizeNoise = random();
-      const phase = random() * tau;
-      if (sample > probability || data[index * 4 + 3] === 0) continue;
-
-      // Lighter patches in the canopy and the blurred mist recede independently.
-      const pixel = index * 4;
-      const vegetation = (data[pixel + 1] - (data[pixel] + data[pixel + 2]) * .5) / 255;
-      const depth = 9.2 + 19.5 * distant ** .83 +
-        6.7 * mistLight - 6.9 * vegetation - 2.7 * detail;
-
-      // Undo the neutral camera transform so the source silhouette projects
-      // intact at rest while different depths produce parallax during movement.
-      const cameraX = ((x + .5 + jitterX) * 2 / width - 1) * canopyAspect * lens * depth;
-      const cameraY = (1 - (y + .5 + jitterY) * 2 / height) * lens * depth;
-      points[count++] = cameraX;
-      points[count++] = eyeY + pitchCos * cameraY + pitchSin * depth;
-      points[count++] = eyeZ - pitchSin * cameraY + pitchCos * depth;
-      points[count++] = clip((light - .04) * 1.10 + .84 * silhouette + .20 * detail, .06, .95);
-      points[count++] = .78 + sizeNoise * .27 + contourLight * .135 + canopyHighlight * .15;
-      points[count++] = phase;
+      const fade = edgeFade((x + .5) / width, (y + .5) / height);
+      const priority = fade * (.61 + .55 * smooth((light - .04) / .68));
+      const candidates = random() < priority ? texture : reserve;
+      candidates.push(index);
     }
   }
-  return points.subarray(0, count);
+
+  const results = new Float32Array(pointCount * 8);
+  const selected = [];
+  for (let i = 0; i < textureCount; i++) {
+    const index = i < texture.length ? texture[Math.floor(i * Math.max(1, texture.length / textureCount))] :
+      reserve[Math.floor((i - texture.length) * reserve.length / (textureCount - texture.length))];
+    const x = index % width;
+    const y = Math.floor(index / width);
+    const u = (x + .5 + (random() - .5) * 1.08) / width;
+    const v = (y + .5 + (random() - .5) * 1.08) / height;
+    const light = luminance[index];
+    const local = meanLight(sums, x, y, 4);
+    const broad = meanLight(sums, x, y, 14);
+    const detail = clamp(light - local, -.21, .22);
+    const edge = clamp(local - broad, -.20, .22);
+    const depth = depthAt(u, v, sourceDepth(sceneIndex, u, v, broad));
+    const fade = edgeFade(u, v);
+    const signal = Math.max(0, light + detail * .79 + edge * .54 - .08);
+    const textureLight = smooth((Math.abs(detail) * .75 + Math.abs(edge) - .014) / .16);
+    const mist = sceneIndex === 0 ? 1 - .34 * (1 - smooth((v - .13) / .44)) * (1 - textureLight) : 1;
+    const spark = random();
+    const accent = .35 * textureLight * (spark > .84 ? 1 : .16);
+    const tone = clamp((.016 + (1.33 * signal ** 1.20 + accent) * mist) * fade ** .71, .006, .97);
+    const warmBark = Math.max(0, (data[index * 4] - data[index * 4 + 2]) / 255);
+    const tint = sceneIndex === 1 ? .17 * warmBark * fade * (1 - tone) : -.008 * tone;
+    const size = .83 + .44 * random() + .21 * Math.min(1, tone * 2) + .43 * accent;
+    selected.push([u, v, depth, tone, tint, size]);
+  }
+
+  for (let i = 0; i < detailed; i++) {
+    const pick = i * contours.length / detailed;
+    const [u, v, contourDepth, light] = contours[Math.floor(pick)];
+    const index = clamp(Math.floor(v * height), 0, height - 1) * width + clamp(Math.floor(u * width), 0, width - 1);
+    const depth = .80 * depthAt(u, v, sourceDepth(sceneIndex, u, v, luminance[index])) + .20 * contourDepth;
+    const feather = edgeFade(u, v);
+    const spark = random();
+    const tone = clamp((.23 + light * .72 + .47 * spark ** 4) * feather ** .63);
+    const offset = detailed > contours.length ? .0038 : .0006;
+    const size = .94 + .36 * random() + .68 * spark ** 5 + .18 * light;
+    selected.push([u + (random() - .5) * offset, v + (random() - .5) * offset, depth, tone, 0, size]);
+  }
+
+  // Keep the pairing between scenes broadly spatial while individual points
+  // regroup, including the brightest points on trunks and crowns.
+  selected.sort((a, b) => ((a[1] * 44 | 0) + a[0]) - ((b[1] * 44 | 0) + b[0]));
+  for (let i = 0; i < selected.length; i++) putPoint(results, i * 8, ...selected[i]);
+  for (let i = 0; i < forestMoteCount; i++) {
+    const bright = random() ** 2;
+    const light = .076 + .77 * bright;
+    putPoint(results, (selected.length + i) * 8, .03 + .94 * random(), .07 + .86 * random(),
+      -.32 + .98 * random(), light, .052 + .19 * bright, 1.04 + 1.84 * bright, 1);
+  }
+  return results;
 }
