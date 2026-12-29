@@ -1,13 +1,12 @@
-import { showForestScene } from './forest-renderer.js?v=forest-scroll-feed';
-import { connectFirmScrollInput } from './firm-scroll-input.js?v=forest-scroll-feed';
+import { showForestScene } from './forest-renderer.js?v=forest-organic-pulse';
+import { connectFirmScrollInput } from './firm-scroll-input.js?v=forest-organic-pulse';
 
 const home = document.querySelector('.forest-home');
 const firmLink = document.querySelector('#forest-firm-link');
 const feed = document.querySelector('#firm-quotes');
 const chapters = Array.from(feed.querySelectorAll('[data-firm-chapter]'));
 const members = document.querySelector('[data-members-trigger]');
-const homeNav = members.parentElement;
-const finalNav = document.querySelector('#firm-members');
+const stage = document.querySelector('#forest-stage');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const firmRoute = () => /^\/our-firm(?:\/quotes)?\/?$/.test(location.pathname);
 const homeURL = firmRoute() ? '/' : location.pathname + location.search;
@@ -17,6 +16,7 @@ history.scrollRestoration = 'manual';
 let chapter = -1;
 let animation = 0;
 let returning = false;
+let reachedMembers = false;
 
 function showChapter(next, animate = true) {
   cancelAnimationFrame(animation);
@@ -28,6 +28,11 @@ function showChapter(next, animate = true) {
   const originY = window.scrollY;
   chapter = next;
   document.title = scene ? 'Our Firm · Treehouse Capital' : 'Treehouse Capital';
+  if (from === -1 && scene) reachedMembers = false;
+  members.hidden = !reachedMembers && (scene !== null || duration > 0);
+  firmLink.hidden = scene !== null || duration > 0;
+  firmLink.inert = true;
+  firmLink.removeAttribute('data-returning');
   feed.hidden = false;
   home.inert = true;
   for (const section of chapters) {
@@ -46,10 +51,15 @@ function showChapter(next, animate = true) {
     if (scene) {
       destination.inert = false;
       destination.setAttribute('data-firm-current', '');
-      if (next === chapters.length - 1) finalNav.append(members);
+      if (next === chapters.length - 1) {
+        reachedMembers = true;
+        members.hidden = false;
+      }
       if (animate) destination.focus({ preventScroll: true });
     } else {
-      homeNav.append(members);
+      members.hidden = false;
+      firmLink.hidden = false;
+      firmLink.inert = false;
       home.inert = false;
       feed.hidden = true;
       delete feed.dataset.firmScene;
@@ -67,6 +77,11 @@ function showChapter(next, animate = true) {
   function scroll(now) {
     const progress = Math.min(1, (now - started) / duration);
     window.scrollTo({ top: originY + (positionOf(destination) - originY) * ease(progress), behavior: 'instant' });
+    if (!scene && progress >= .55 && firmLink.hidden) {
+      members.hidden = false;
+      firmLink.setAttribute('data-returning', '');
+      firmLink.hidden = false;
+    }
     if (progress === 1) settle();
     else animation = requestAnimationFrame(scroll);
   }
@@ -106,6 +121,7 @@ window.addEventListener('popstate', () => {
 
 connectFirmScrollInput({
   enabled: () => (chapter !== -1 || Boolean(animation)) && !document.querySelector('.landing-login[open]'),
+  surface: stage,
   step
 });
 

@@ -1,4 +1,4 @@
-import { forestColorReveal, forestEdgeFade, forestPulseForce, forestSwirlRadius, forestView, prepareForestPulses, projectForestPoint } from './forest-cloud.js?v=forest-scroll-feed';
+import { forestColorReveal, forestEdgeFade, forestPulseForce, forestSwirlRadius, forestView, prepareForestPulses, projectForestPoint } from './forest-cloud.js?v=forest-organic-pulse';
 import { forestAspect, forestMoteCount, forestPointStride as stride } from './forest-canopy.js?v=forest-scroll-stages';
 const mix = (a, b, amount) => a + (b - a) * amount;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -133,7 +133,7 @@ function createCanvasRenderer(canvas, scenes, count) {
           const offsetX = (x - pulse.x) * view.aspect;
           const offsetY = y - pulse.y;
           const distance = Math.hypot(offsetX, offsetY);
-          const force = forestPulseForce(distance, pulse);
+          const force = forestPulseForce(distance, pulse, offsetX, offsetY);
           const push = force / (.09 + distance) * .047;
           shiftX += offsetX * push;
           shiftY += offsetY * push;

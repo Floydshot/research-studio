@@ -82,6 +82,7 @@
 }
 
 .forest-footer {
+  position: fixed;
   inset-block-end: 0;
   justify-content: flex-end;
   padding-block-end: max(clamp(14px, 3.2svh, 38px), env(safe-area-inset-bottom));
@@ -125,6 +126,18 @@
   white-space: nowrap;
   pointer-events: auto;
   cursor: pointer;
+}
+
+.forest-footer [hidden] { display: none; }
+#forest-firm-link[data-returning] { animation: forest-firm-arrival .68s cubic-bezier(.22,.7,.27,1) both; }
+
+@keyframes forest-firm-arrival {
+  from { opacity: 0; transform: translateY(-26px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #forest-firm-link[data-returning] { animation: none; }
 }
 
 #forest-switch:disabled, .forest-footer button:disabled { cursor: default; }

@@ -4,7 +4,7 @@ const touchTravel = 36;
 const editable = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="slider"], [role="combobox"]';
 const interactive = `a[href], button, summary, [role="button"], ${editable}`;
 
-export function connectFirmScrollInput({ enabled, step }) {
+export function connectFirmScrollInput({ enabled, surface, step }) {
   let lastWheelEvent = -Infinity;
   let wheelDistance = 0;
   let wheelHandled = false;
@@ -38,7 +38,8 @@ export function connectFirmScrollInput({ enabled, step }) {
 
   window.addEventListener('touchstart', event => {
     swipe = undefined;
-    if (!enabled() || event.defaultPrevented || event.touches.length !== 1 || event.target.closest?.(interactive)) return;
+    const control = event.target.closest?.(interactive);
+    if (!enabled() || event.defaultPrevented || event.touches.length !== 1 || (control && control !== surface)) return;
     const { identifier, clientX, clientY } = event.touches[0];
     swipe = { identifier, clientX, clientY };
   }, { passive: true });
@@ -60,8 +61,9 @@ export function connectFirmScrollInput({ enabled, step }) {
   }, { passive: false });
 
   window.addEventListener('keydown', event => {
+    const control = event.target.closest?.(interactive);
     if (!enabled() || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey ||
-      event.target.closest?.(interactive) || (event.shiftKey && event.key !== ' ')) return;
+      (control && control !== surface) || (event.shiftKey && event.key !== ' ')) return;
 
     let direction;
     switch (event.key) {

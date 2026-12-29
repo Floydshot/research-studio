@@ -1,7 +1,7 @@
 import { sampleForest } from './forest-canopy.js?v=forest-scroll-stages';
 import { sampleContourPoints } from './forest-points.js';
-import { createForestCloud, forestPulseDuration, forestPulseLimit } from './forest-cloud.js?v=forest-scroll-feed';
-import { createCanvasCloud } from './forest-canvas.js?v=forest-scroll-feed';
+import { createForestCloud, forestPulseDuration, forestPulseLimit } from './forest-cloud.js?v=forest-organic-pulse';
+import { createCanvasCloud } from './forest-canvas.js?v=forest-organic-pulse';
 
 const stage = document.querySelector('#forest-stage');
 let canvas = document.querySelector('#forest-canvas');
@@ -10,6 +10,7 @@ const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 600px) and (pointer: coarse)');
 const sceneNames = ['Misty forest canopy', 'Redwood forest', 'Treehouse above the forest', 'Oak tree'];
 const sceneKeys = ['canopy', 'redwood', 'treehouse', 'oak'];
+const defaultHomeScene = sceneKeys.indexOf('treehouse');
 const focalCenters = [[.116, -.10], [0, -.09], [-.31, -.10], [0, 0]];
 const widePulseClickCount = 5;
 const widePulseWindow = .95;
@@ -26,15 +27,16 @@ const aim = { x: 0, y: 0, strength: 0 };
 const reveal = { x: 0, y: 0, strength: 0 };
 const pulses = [];
 const recentClicks = [];
-const fromWeights = Float32Array.of(1, 0, 0, 0);
+const fromWeights = new Float32Array(sceneKeys.length);
+fromWeights[defaultHomeScene] = 1;
 const frameWeights = new Float32Array(sceneKeys.length);
 
 let renderer;
 let scenes;
 let availableScenes = [];
 let frameId = 0;
-let target = 0;
-let homeTarget = 0;
+let target = defaultHomeScene;
+let homeTarget = defaultHomeScene;
 let inFirm = false;
 let switchTime = -Infinity;
 let fromSwirl = 0;
@@ -88,7 +90,6 @@ export function showForestScene(scene, { travel = 0, duration = settleEnd * 1000
   transitionRate = duration > 0 ? settleEnd * 1000 / duration : 1;
   direction = travel;
   releasePointer();
-  pulses.length = 0;
   recentClicks.length = 0;
   setSceneLabel();
   if (motion.matches && renderer) draw(performance.now());
@@ -162,7 +163,7 @@ function syncPlayback() {
 
 function setSceneLabel() {
   stage.dataset.forestScene = sceneKeys[target];
-  const interactive = !inFirm && !motion.matches && Boolean(renderer);
+  const interactive = !motion.matches && Boolean(renderer);
   stage.setAttribute('role', interactive ? 'button' : 'img');
   stage.tabIndex = interactive ? 0 : -1;
   const label = interactive ? `${sceneNames[target]} · Send a light pulse` : sceneNames[target];
@@ -181,7 +182,7 @@ function addPulse(x, y) {
     const localPulseIndex = pulses.findIndex(pulse => !pulse.wide);
     pulses.splice(Math.max(0, localPulseIndex), 1);
   }
-  pulses.push({ x, y, time, power: 1, wide });
+  pulses.push({ x, y, time, power: 1, wide, phase: Math.random() * 2 * Math.PI });
 }
 
 function pointerPosition(event) {
@@ -205,7 +206,10 @@ function aimAtPointer(event) {
 }
 
 stage.addEventListener('pointerenter', aimAtPointer, { passive: true });
-stage.addEventListener('pointermove', aimAtPointer, { passive: true });
+stage.addEventListener('pointermove', event => {
+  if (press?.id === event.pointerId && Math.hypot(press.x - event.clientX, press.y - event.clientY) >= 14) press.moved = true;
+  aimAtPointer(event);
+}, { passive: true });
 
 function releasePointer() {
   aim.strength = 0;
@@ -213,14 +217,14 @@ function releasePointer() {
 
 stage.addEventListener('pointerleave', releasePointer);
 stage.addEventListener('pointerdown', event => {
-  if (!event.isPrimary || event.button !== 0 || motion.matches || inFirm) return;
+  if (!event.isPrimary || event.button !== 0 || motion.matches) return;
   aimAtPointer(event);
   press = { id: event.pointerId, x: event.clientX, y: event.clientY };
   stage.setPointerCapture(event.pointerId);
 });
 stage.addEventListener('pointerup', event => {
   if (press?.id !== event.pointerId) return;
-  if (Math.hypot(press.x - event.clientX, press.y - event.clientY) < 14) {
+  if (!press.moved && Math.hypot(press.x - event.clientX, press.y - event.clientY) < 14) {
     const { x, y } = pointerPosition(event);
     addPulse(x, y);
   }
@@ -237,7 +241,7 @@ stage.addEventListener('lostpointercapture', event => {
   releasePointer();
 });
 stage.addEventListener('keydown', event => {
-  if (inFirm || motion.matches || (event.key !== 'Enter' && event.key !== ' ')) return;
+  if (motion.matches || (event.key !== 'Enter' && event.key !== ' ')) return;
   event.preventDefault();
   if (!event.repeat) addPulse(0, 0);
 });
@@ -306,8 +310,8 @@ async function startForest() {
     markUnavailable();
     return;
   }
-  availableScenes = available.filter(index => index !== 3);
-  homeTarget = availableScenes[0] ?? 0;
+  availableScenes = available.filter(index => index !== sceneKeys.indexOf('oak'));
+  if (!availableScenes.includes(homeTarget)) homeTarget = availableScenes[0] ?? defaultHomeScene;
   if (!inFirm && target !== homeTarget) showForestScene(null, { duration: 0 });
   scenes = results.map(result => result.status === 'fulfilled' ? result.value : results[available[0]].value);
   renderer = createForestCloud(canvas, scenes, motion.matches);

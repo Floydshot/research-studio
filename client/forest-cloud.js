@@ -2,7 +2,7 @@ import { forestAspect, forestPointStride as floatsPerPoint } from './forest-cano
 
 const cameraDistance = 3.8;
 export const forestPulseLimit = 8;
-export const forestPulseLifetime = 2.45;
+export const forestPulseLifetime = 2.65;
 const localPulseWidth = .088;
 const widePulseWidth = .15;
 const sceneCount = 4;
@@ -23,7 +23,7 @@ export function forestEdgeFade(x, y, scaleX, scaleY, aspect, scatter, flying = 0
 }
 
 export function forestPulseDuration(wide) {
-  return wide ? forestPulseLifetime : 1;
+  return wide ? forestPulseLifetime : 1.27;
 }
 
 export function prepareForestPulses(pulses, time, aspect) {
@@ -31,24 +31,35 @@ export function prepareForestPulses(pulses, time, aspect) {
   for (const pulse of pulses?.slice(-forestPulseLimit) ?? []) {
     const age = (time - pulse.time) / forestPulseDuration(pulse.wide);
     if (age <= 0 || age >= 1 || pulse.power <= 0) continue;
-    const travel = Math.min(1, age / .88);
-    const progress = travel * (1.34 - .34 * travel);
+    const progress = 1 - (1 - age) ** 1.55;
     const reach = pulse.wide
-      ? Math.hypot((1 + Math.abs(pulse.x)) * aspect, 1 + Math.abs(pulse.y)) + .07
+      ? Math.hypot((1 + Math.abs(pulse.x)) * aspect, 1 + Math.abs(pulse.y)) * 1.13 + .07
       : .37;
-    const envelope = softRange(age, 0, .12) * (1 - softRange(age, pulse.wide ? .72 : .57, 1));
+    const envelope = softRange(age, 0, .12) * (1 - softRange(age, pulse.wide ? .69 : .48, 1));
     const amplitude = pulse.power * envelope * (pulse.wide ? -.76 : 1);
-    active.push({ x: pulse.x, y: pulse.y, radius: reach * progress, amplitude });
+    // A slowly drifting direction and a smaller ripple shape one continuous crest.
+    const phase = Number.isFinite(pulse.phase) ? pulse.phase : 0;
+    const tilt = phase + .34 * Math.sin(age * Math.PI);
+    const wobble = phase * 1.73 - age * 1.35;
+    const bias = .075 + .021 * Math.sin(phase + age * 4.5);
+    const ripple = .043 + .014 * Math.cos(phase - age * 5.2);
+    const shape = [bias * Math.cos(tilt), bias * Math.sin(tilt), ripple * Math.cos(wobble), ripple * Math.sin(wobble)];
+    active.push({ x: pulse.x, y: pulse.y, radius: reach * progress, amplitude, shape });
   }
   return active;
 }
 
 // The crest passes a point once and leaves the forest still behind it.
-export function forestPulseForce(distance, pulse) {
+export function forestPulseForce(distance, pulse, offsetX = 0, offsetY = 0) {
   const wide = pulse.amplitude < 0;
+  if (!wide && distance > .44) return 0;
   const width = wide ? widePulseWidth : localPulseWidth;
-  const crest = 1 - softRange(Math.abs(distance - pulse.radius), 0, width);
-  const range = wide ? 1 : 1 - softRange(distance, .28, .38);
+  const [biasX, biasY, rippleX, rippleY] = pulse.shape ?? [0, 0, 0, 0];
+  const x = offsetX / Math.max(distance, .00001);
+  const y = offsetY / Math.max(distance, .00001);
+  const stretch = 1 + biasX * x + biasY * y + rippleX * x * (4 * x * x - 3) + rippleY * y * (3 - 4 * y * y);
+  const crest = 1 - softRange(Math.abs(distance - pulse.radius * stretch), 0, width);
+  const range = wide ? 1 : 1 - softRange(distance / stretch, .28, .38);
   return crest * range * Math.abs(pulse.amplitude);
 }
 
@@ -150,6 +161,7 @@ uniform vec3 uPointer;
 uniform vec3 uReveal;
 uniform vec2 uViewportScale;
 uniform vec4 uPulses[${forestPulseLimit}];
+uniform vec4 uPulseShapes[${forestPulseLimit}];
 uniform int uPulseCount;
 uniform float uTime;
 uniform float uDensity;
@@ -251,9 +263,14 @@ void main() {
     vec2 offset = (projected.xy - pulse.xy) * metric;
     float distance = length(offset);
     bool wide = pulse.w < 0.0;
+    if (!wide && distance > 0.44) continue;
+    vec2 heading = offset / max(distance, 0.00001);
+    vec2 tripleHeading = heading * vec2(4.0 * heading.x * heading.x - 3.0, 3.0 - 4.0 * heading.y * heading.y);
+    vec4 shape = uPulseShapes[i];
+    float stretch = 1.0 + dot(shape.xy, heading) + dot(shape.zw, tripleHeading);
     float width = wide ? ${widePulseWidth} : ${localPulseWidth};
-    float crest = 1.0 - smoothstep(0.0, width, abs(distance - pulse.z));
-    float range = wide ? 1.0 : 1.0 - smoothstep(0.28, 0.38, distance);
+    float crest = 1.0 - smoothstep(0.0, width, abs(distance - pulse.z * stretch));
+    float range = wide ? 1.0 : 1.0 - smoothstep(0.28, 0.38, distance / stretch);
     float force = crest * range * abs(pulse.w);
     shift += force * offset / (0.09 + distance) * 0.047;
     pressure += force * (0.052 + seed.y * 0.038);
@@ -368,9 +385,10 @@ function createForestRenderer(canvas, scenes, count, reducedMotion) {
       gl.vertexAttribPointer(location, size, gl.FLOAT, false, floatsPerPoint * Float32Array.BYTES_PER_ELEMENT, offset);
     }
   }
-  const uniform = Object.fromEntries(['uRotation', 'uLayout', 'uFocal', 'uWeights', 'uTransition', 'uSwirl', 'uHandoff', 'uVerticalFlow', 'uPointer', 'uReveal', 'uViewportScale', 'uPulses[0]', 'uPulseCount', 'uTime', 'uDensity', 'uMotion']
+  const uniform = Object.fromEntries(['uRotation', 'uLayout', 'uFocal', 'uWeights', 'uTransition', 'uSwirl', 'uHandoff', 'uVerticalFlow', 'uPointer', 'uReveal', 'uViewportScale', 'uPulses[0]', 'uPulseShapes[0]', 'uPulseCount', 'uTime', 'uDensity', 'uMotion']
     .map(name => [name, gl.getUniformLocation(program, name)]));
   const pulses = new Float32Array(forestPulseLimit * 4);
+  const pulseShapes = new Float32Array(forestPulseLimit * 4);
   let width = 1, height = 1, sceneWidth = 1, sceneHeight = 1, density = 1, destroyed = false;
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
@@ -398,8 +416,9 @@ function createForestRenderer(canvas, scenes, count, reducedMotion) {
       const reduced = frame.reducedMotion ?? reducedMotion;
       const view = forestView(sceneWidth, sceneHeight, frame, reduced);
       const activePulses = reduced ? [] : prepareForestPulses(frame.pulses, view.time, view.aspect);
-      activePulses.forEach(({ x, y, radius, amplitude }, index) => {
+      activePulses.forEach(({ x, y, radius, amplitude, shape }, index) => {
         pulses.set([x, y, radius, amplitude], index * 4);
+        pulseShapes.set(shape, index * 4);
       });
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform4f(uniform.uRotation, view.yawCos, view.yawSin, view.pitchCos, view.pitchSin);
@@ -413,7 +432,10 @@ function createForestRenderer(canvas, scenes, count, reducedMotion) {
       gl.uniform3f(uniform.uPointer, frame.pointerX, frame.pointerY, view.strength);
       gl.uniform3f(uniform.uReveal, frame.revealX ?? frame.pointerX, frame.revealY ?? frame.pointerY, reduced ? 0 : frame.revealStrength ?? view.strength);
       gl.uniform2f(uniform.uViewportScale, sceneWidth / width, sceneHeight / height);
-      if (activePulses.length) gl.uniform4fv(uniform['uPulses[0]'], pulses, 0, activePulses.length * 4);
+      if (activePulses.length) {
+        gl.uniform4fv(uniform['uPulses[0]'], pulses, 0, activePulses.length * 4);
+        gl.uniform4fv(uniform['uPulseShapes[0]'], pulseShapes, 0, activePulses.length * 4);
+      }
       gl.uniform1i(uniform.uPulseCount, activePulses.length);
       gl.uniform1f(uniform.uTime, view.time);
       gl.uniform1f(uniform.uDensity, density);
