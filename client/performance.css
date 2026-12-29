@@ -415,22 +415,18 @@ body[data-studio="performance"] #summary { display: none; }
   min-inline-size: 0;
   overflow: auto;
   overscroll-behavior-inline: contain;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
 }
 
 .performance-positions-table {
   inline-size: 100%;
   border-spacing: 0;
-  font-size: 12px;
+  font-size: clamp(13px, 1vw, 14px);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .performance-positions-table :is(th,td) {
   padding: 8px clamp(8px, 1.15vw, 16px);
-  border-block-end: 1px solid var(--line-soft);
   text-align: end;
 }
 
@@ -441,18 +437,20 @@ body[data-studio="performance"] #summary { display: none; }
 }
 
 .performance-positions-table tbody tr {
-  --position-row-surface: var(--surface);
-  background: var(--position-row-surface);
+  background: var(--position-row-surface, var(--bg));
   cursor: pointer;
 }
 
-.performance-positions-table tbody tr:is(:hover, .selected) { --position-row-surface: var(--surface-2); }
-.performance-positions-table tbody tr:last-child > * { border-block-end: 0; }
+.performance-positions-table tbody tr.selected { --position-row-surface: var(--surface-2); }
+@media (hover: hover) {
+  .performance-positions-table tbody tr:hover { --position-row-surface: var(--surface-2); }
+}
+
 .performance-positions-table th:first-child {
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
-  background: var(--position-row-surface, var(--surface));
+  background: var(--position-row-surface, var(--bg));
   text-align: start;
 }
 
@@ -467,12 +465,21 @@ body[data-studio="performance"] #summary { display: none; }
   text-align: start;
 }
 
-.performance-position-action-cell { cursor: auto; }
-.performance-position-action-cell .position-card-actions { container-type: normal; }
-.performance-position-action-cell .position-card-actions > button {
-  padding-inline: 8px;
-  font-size: 11px;
+.performance-positions-table :is(#performance-position-actions, .performance-position-action-cell) { text-align: center; }
+
+.performance-position-add {
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 20px;
+  line-height: 1;
 }
+
+.performance-position-add:is(:hover, :focus-visible) { background: var(--surface); }
 
 .performance-score small {
   display: block;

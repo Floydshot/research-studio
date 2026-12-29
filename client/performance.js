@@ -347,9 +347,10 @@
   const model = window.TreehousePerformanceModel;
   const purchases = window.TreehousePurchases;
   const defaultPeriod = '1d';
+  const defaultPositionPeriod = 'max';
   let section, context, positions = [], selected = '', chart, request = 0, pending = false;
   let chartRatingUpdates;
-  let range = defaultPeriod, positionRange = defaultPeriod, positionSort = 'positionValue', pinned = null;
+  let range = defaultPeriod, positionRange = defaultPositionPeriod, positionSort = 'positionValue', pinned = null;
   let graphMetric = 'gain';
   let focusedBuy = null, availableBuys = [], entry = null;
   let selectedReadout = null;
@@ -368,7 +369,8 @@
     selected='';
     selectedReadout=null;
     selectedWindow.clear();
-    range=positionRange=defaultPeriod;
+    range=defaultPeriod;
+    positionRange=defaultPositionPeriod;
     graphMetric='gain';
     positionSort='positionValue';
     pinned=null;
@@ -1179,14 +1181,14 @@
     const perfect=recordedPurchases.filter(trade=>trade.key==='perfect').length;
     const allocation=Number.isFinite(totalValue) && totalValue>0 ? allocationBasis/totalValue : null;
     const values=[
-      [Number.isFinite(shares) ? quantity.format(shares) : '—', fromTrades ? 'Split-adjusted share count from recorded purchases.' : 'Share count from Outlook.'],
       [money(positionValue), latest ? 'EUR price as of · '+dateText(latest.date) : 'Market value in EUR'],
-      [allocation===null ? '—' : growthPercent.format(allocation), 'Share of the total current EUR market value of these positions.'],
       [growth==null ? '—' : percent.format(growth), (useLedger?'Return on recorded purchases':'Change in share price in EUR')+priceDates+archiveBasis, growth],
       [signedMoney(profits), (useLedger?'Gain on recorded purchases':'Price change in EUR at current share count')+priceDates, profits],
-      [cagr==null ? '—' : percent.format(cagr), useLedger?'Annualized money-weighted return (XIRR) from recorded purchases.':'Annualized price return in EUR'+dates(annualStart,annualEnd), cagr],
+      [cagr==null ? '—' : percent.format(cagr), useLedger?'Annualized money-weighted return (XIRR) from recorded purchases.':'Annualized price return in EUR'+dates(annualStart,annualEnd)],
       [recordedPurchases.length ? share.format(perfect/recordedPurchases.length) : '—', recordedPurchases.length
-        ? perfect+' of '+recordedPurchases.length+' recorded purchases rated Perfect' : 'No purchases recorded']
+        ? perfect+' of '+recordedPurchases.length+' recorded purchases rated Perfect' : 'No purchases recorded'],
+      [Number.isFinite(shares) ? quantity.format(shares) : '—', fromTrades ? 'Split-adjusted share count from recorded purchases.' : 'Share count from Outlook.'],
+      [allocation===null ? '—' : growthPercent.format(allocation), 'Share of the total current EUR market value of these positions.']
     ];
     if (!row) {
       row=el('tr');
@@ -1223,7 +1225,15 @@
     });
     const actions=row.lastElementChild;
     actions.hidden=Boolean(context.readOnly);
-    if(!actions.hidden && !actions.firstElementChild) actions.append(context.positionActions(item.stock));
+    if(!actions.hidden && !actions.firstElementChild) {
+      const add=button('+','performance-position-add position-card-add');
+      add.title='Add Shares';
+      add.setAttribute('aria-label','Add Shares · '+name);
+      add.setAttribute('aria-haspopup','dialog');
+      add.setAttribute('aria-controls','performance-entry-dialog');
+      add.addEventListener('click',()=>context.addShares(item.stock,add));
+      actions.append(add);
+    }
     return row;
   }
 
