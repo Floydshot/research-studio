@@ -1,6 +1,6 @@
-import { sampleForest } from './forest-canopy.js?v=forest-soft-drops-2';
-import { createForestCloud, forestPulseDuration, forestPulseLimit } from './forest-cloud.js?v=forest-soft-drops-2';
-import { createCanvasCloud } from './forest-canvas.js?v=forest-soft-drops-2';
+import { sampleForest } from './forest-canopy.js?v=forest-quote-scenes';
+import { createForestCloud, forestPulseDuration, forestPulseLimit } from './forest-cloud.js?v=forest-quote-scenes';
+import { createCanvasCloud } from './forest-canvas.js?v=forest-quote-scenes';
 
 const stage = document.querySelector('#forest-stage');
 let canvas = document.querySelector('#forest-canvas');

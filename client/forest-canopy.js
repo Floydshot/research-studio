@@ -8,7 +8,8 @@ export const forestPointStride = 11;
 const scenes = [
   {path:'/media/forest-canopy.png', anchor:.994, balance:[.95, 1.07, .90], saturation:.94, detail:.10, reveal:1.55},
   {path:'/media/forest-redwood.jpg', anchor:.76, balance:[1.06, 1.02, .94], saturation:.83, detail:.58, reveal:1.44},
-  {path:'/media/forest-treehouse.jpg', anchor:.56, balance:[1.04, 1.05, .96], saturation:1.06, detail:.70, reveal:1.48}
+  {path:'/media/forest-treehouse.jpg', anchor:.56, balance:[1.04, 1.05, .96], saturation:1.06, detail:.70, reveal:1.48},
+  {path:'/media/forest-oak.png', balance:[.96, 1.05, .91], saturation:.89, detail:.39, reveal:1.46}
 ];
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 const smooth = value => {
@@ -74,6 +75,108 @@ function foregroundCanopyLight(u, v, leaf, light, texture) {
   return Math.max(crownInk, barkInk * .85);
 }
 
+function oakShape(u, v) {
+  const across = Math.abs(u - .50) / .485;
+  const canopyTop = .018 + .52 * across ** 2.45;
+  const canopyBase = .85 - .04 * across;
+  const crown = smooth((v - canopyTop + .021) / .16) *
+    smooth((canopyBase - v + .019) / .17) * smooth((1.04 - across) / .24);
+  const trunk = Math.exp(-((u - .502 + .005 * Math.sin(v * 7)) ** 2) / .0027) *
+    smooth((v - .58) / .18) * (1 - smooth((v - .950) / .045));
+  return Math.max(crown, trunk);
+}
+
+function oakBarkLight(u, v, light, greenBias, texture) {
+  const root = smooth((v - .857) / .106);
+  const center = .493 + .008 * root;
+  const width = .023 + .025 * root;
+  const stem = (1 - smooth((Math.abs(u - center) - .52 * width) / (.63 * width))) *
+    smooth((v - .744) / .096) * (1 - smooth((v - .961) / .020));
+  // Follow the photographed wood rather than the much lighter meadow on
+  // either side or the green leaves over the fork of the trunk.
+  const bark = smooth((light - .024) / .071) * (1 - smooth((light - .155) / .17)) *
+    (1 - smooth((greenBias - .019) / .062));
+  return stem * bark * (.145 + .27 * texture);
+}
+
+function drawOakPhoto(context, source) {
+  const photograph = document.createElement('canvas');
+  photograph.width = source.naturalWidth;
+  photograph.height = Math.round(source.naturalHeight * .984);
+  const tiles = photograph.getContext('2d');
+  tiles.drawImage(source, 0, 0);
+  // Sample nearby photographed hillside and grass where the screenshot has
+  // gallery controls. The original source image is kept verbatim.
+  const {width: photoWidth, height: photoHeight} = photograph;
+  const pixels = tiles.getImageData(0, 0, photoWidth, photoHeight);
+  const {data} = pixels;
+  for (let y = 0; y < photoHeight; y++) {
+    const upperEdge = 1 - smooth((y / photoHeight - .112) / .043);
+    const lowerEdge = smooth((y / photoHeight - .895) / .016);
+    if (!upperEdge && !lowerEdge) continue;
+    for (let x = 0; x < photoWidth; x++) {
+      const top = upperEdge * smooth((x / photoWidth - .698) / .031);
+      const bottom = lowerEdge * (1 - smooth((x / photoWidth - .045) / .030));
+      if (!top && !bottom) continue;
+      const xSample = top ? clamp(x, Math.round(photoWidth * .807), photoWidth - 1) : x + Math.round(photoWidth * .083);
+      const ySample = top ? y + Math.round(photoHeight * .166) : y;
+      const target = 4 * (y * photoWidth + x);
+      const nearby = 4 * (ySample * photoWidth + xSample);
+      const fade = top || bottom;
+      for (let channel = 0; channel < 3; channel++) {
+        data[target + channel] = data[target + channel] * (1 - fade) + data[nearby + channel] * fade;
+      }
+    }
+  }
+  tiles.putImageData(pixels, 0, 0);
+
+  // Fit the whole tree above the quotation, with the terrain continuing
+  // into the rest of the optical frame.
+  const framedHeight = height * .66;
+  const framedWidth = framedHeight * photoWidth / photoHeight;
+  const left = (width - framedWidth) / 2;
+  const top = height * .093;
+  const meadowHeight = Math.round(photoHeight * .026);
+  for (let row = -1; row <= 1; row++) {
+    for (let column = -1; column <= 1; column++) {
+      context.save();
+      context.translate(left + (column === 1 ? 2 * framedWidth : 0), top + (row === 1 ? 2 * framedHeight : 0));
+      context.scale(column === 0 ? 1 : -1, row === 0 ? 1 : -1);
+      if (row === 1) {
+        context.drawImage(photograph, 0, photoHeight - meadowHeight, photoWidth, meadowHeight, 0, 0, framedWidth, framedHeight);
+      } else {
+        context.drawImage(photograph, 0, 0, framedWidth, framedHeight);
+      }
+      context.restore();
+    }
+  }
+  return {
+    photoX: u => (u * width - left) / framedWidth,
+    photoY: v => (v * height - top) / framedHeight
+  };
+}
+
+function oakTextureHighlights(luminance, sums, framing) {
+  const random = seededRandom(0x2d0bfa21);
+  const selected = [];
+  for (let y = 3; y < height - 3; y++) {
+    for (let x = 3; x < width - 3; x++) {
+      const u = (x + .5) / width;
+      const v = (y + .5) / height;
+      const photoX = framing.photoX(u);
+      const photoY = framing.photoY(v);
+      const crown = oakShape(photoX, photoY);
+      if (crown < .09) continue;
+      const light = luminance[y * width + x];
+      const texture = Math.max(0, light - meanLight(sums, x, y, 4));
+      const ridge = smooth((texture - .023) / .16) * crown;
+      if (random() >= ridge * .58) continue;
+      selected.push([u, v, sourceDepth(3, photoX, photoY, light), .19 + .55 * ridge]);
+    }
+  }
+  return selected;
+}
+
 function sourceDepth(sceneIndex, u, v, light) {
   if (sceneIndex === 0) {
     return -.62 + 1.16 * smooth((v - .07) / .79) - .16 * light;
@@ -83,6 +186,9 @@ function sourceDepth(sceneIndex, u, v, light) {
     const trunk = Math.exp(-((u - .368) ** 2) / .026) * (.79 + .18 * Math.sin(v * 7.6));
     const canopy = (1 - smooth((v - .17) / .47)) * (1 - smooth((u - .64) / .32));
     return -.62 + .75 * cabin + .48 * trunk + .29 * canopy + .19 * v - .11 * light;
+  }
+  if (sceneIndex === 3) {
+    return -.53 + .97 * oakShape(u, v) + .43 * smooth((v - .82) / .23) - .12 * light;
   }
   const trunk = Math.max(
     Math.exp(-((u - .058) ** 2) / .008),
@@ -173,22 +279,23 @@ export async function sampleForest(sceneIndex, pointCount) {
   surface.height = height;
   const context = surface.getContext('2d');
   if (!context) throw new Error('Forest image sampling is unavailable.');
+  const oak = sceneIndex === 3 ? drawOakPhoto(context, source) : null;
   // All scenes share one optical aspect. Change the crop rather than
   // rescaling the canopies, tower-like redwoods or cabin proportions.
   const cropHeight = Math.min(source.naturalHeight, source.naturalWidth / forestAspect);
   const top = (source.naturalHeight - cropHeight) * scene.anchor;
   const sourceTop = top / source.naturalHeight;
   const sourceHeight = cropHeight / source.naturalHeight;
-  const originalY = v => sourceTop + v * sourceHeight;
-  context.drawImage(source, 0, top, source.naturalWidth, cropHeight, 0, 0, width, height);
+  const originalY = oak?.photoY ?? (v => sourceTop + v * sourceHeight);
+  if (!oak) context.drawImage(source, 0, top, source.naturalWidth, cropHeight, 0, 0, width, height);
   const { data } = context.getImageData(0, 0, width, height);
   const { luminance, sums } = readLuminance(data);
   const random = seededRandom(0xf13ca975 + sceneIndex * 39077);
-  const contours = sampleContourPoints(sceneIndex)
+  const contours = oak ? oakTextureHighlights(luminance, sums, oak) : sampleContourPoints(sceneIndex)
     .filter(([,v]) => v >= sourceTop && v <= sourceTop + sourceHeight)
     .map(([u,v,depth,light]) => [u,(v-sourceTop)/sourceHeight,depth,light]);
   const depthAt = contourDepthField(contours);
-  const detailed = Math.floor(pointCount * .074);
+  const detailed = contours.length ? Math.floor(pointCount * .074) : 0;
   const textureCount = pointCount - detailed - forestMoteCount;
   const texture = [];
   const reserve = [];
@@ -219,28 +326,36 @@ export async function sampleForest(sceneIndex, pointCount) {
     const detail = clamp(light - local, -.21, .22);
     const edge = clamp(local - broad, -.20, .22);
     const photoY = originalY(v);
-    const depth = depthAt(u, v, sourceDepth(sceneIndex, u, photoY, broad));
+    const photoX = oak?.photoX(u) ?? u;
+    const depth = depthAt(u, v, sourceDepth(sceneIndex, photoX, photoY, broad));
     const fade = edgeFade(u, v);
     const signal = Math.max(0, light + detail * .79 + edge * .54 - .08);
     const textureLight = smooth((Math.abs(detail) * .75 + Math.abs(edge) - .014) / .16);
-    const mist = sceneIndex === 0 ? 1 - .29 * (1 - smooth((photoY - .13) / .44)) * (1 - textureLight) : 1;
+    const oakForeground = oak ? oakShape(photoX, photoY) : 0;
+    const oakSurroundings = oak ? (.10 + .90 * smooth((photoY + .031) / .069)) *
+      (1 - .74 * smooth((photoY - .941) / .31)) : 1;
+    const mist = sceneIndex === 0 ? 1 - .29 * (1 - smooth((photoY - .13) / .44)) * (1 - textureLight) :
+      oak ? (.64 + .52 * oakForeground) * oakSurroundings : 1;
     const spark = random();
     const accent = .35 * textureLight * (spark > .84 ? 1 : .16);
     const pixel = index * 4;
     const leaf = (data[pixel + 1] - .55 * data[pixel] - .45 * data[pixel + 2]) / 255;
-    const silver = sceneIndex === 0 ? foregroundCanopyLight(u, photoY, leaf, light, textureLight) : 0;
-    const glow = silver * (.11 + .16 * textureLight + .16 * spark ** 3);
+    const silver = sceneIndex === 0 ? foregroundCanopyLight(u, photoY, leaf, light, textureLight) :
+      oakForeground * smooth((textureLight - .19) / .74) * .68;
+    const bark = oak ? oakBarkLight(photoX, photoY, light, (data[pixel + 1] - data[pixel]) / 255, textureLight) : 0;
+    const glow = silver * (.11 + .16 * textureLight + .16 * spark ** 3) + bark;
     const tone = clamp((.016 + (1.33 * signal ** 1.20 + accent + glow) * mist) * fade ** .71, .006, .97);
     const size = .83 + .44 * random() + .21 * Math.min(1, tone * 2) + .43 * accent;
     const exposure = (.96 + .28 * textureLight) * fade ** .69;
-    selected.push([u, v, depth, tone, .018 * silver, size, pixel, exposure, scene.saturation * (1 - .67 * silver)]);
+    selected.push([u, v, depth, tone, .018 * silver + .17 * bark, size, pixel, exposure, scene.saturation * (1 - .67 * silver)]);
   }
 
   for (let i = 0; i < detailed; i++) {
     const pick = i * contours.length / detailed;
     const [u, v, contourDepth, light] = contours[Math.floor(pick)];
     const index = clamp(Math.floor(v * height), 0, height - 1) * width + clamp(Math.floor(u * width), 0, width - 1);
-    const depth = .80 * depthAt(u, v, sourceDepth(sceneIndex, u, originalY(v), luminance[index])) + .20 * contourDepth;
+    const photoX = oak?.photoX(u) ?? u;
+    const depth = .80 * depthAt(u, v, sourceDepth(sceneIndex, photoX, originalY(v), luminance[index])) + .20 * contourDepth;
     const feather = edgeFade(u, v);
     const spark = random();
     const tone = sceneIndex === 0 ? clamp((.18 + light * .65 + .29 * spark ** 4) * feather ** .47) :

@@ -1,4 +1,4 @@
-import { forestAspect, forestPointStride as floatsPerPoint } from './forest-canopy.js?v=forest-soft-drops-2';
+import { forestAspect, forestPointStride as floatsPerPoint } from './forest-canopy.js?v=forest-quote-scenes';
 
 const cameraDistance = 3.8;
 export const forestPulseLimit = 8;
@@ -6,7 +6,7 @@ export const forestPulseLifetime = 2.45;
 const localPulseWidth = .088;
 const widePulseWidth = .15;
 const sceneCount = 3;
-const focalCenters = [[.116, -.10], [0, -.09], [-.31, -.10]];
+const defaultFocalCenters = [[.116, -.10], [0, -.09], [-.31, -.10]];
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const smooth = value => value * value * (3 - 2 * value);
 const softRange = (value, start, end) => smooth(clamp((value - start) / (end - start), 0, 1));
@@ -70,11 +70,14 @@ export function forestView(width, height, frame, reducedMotion = false) {
   const yaw = reducedMotion ? 0 : clamp(Math.sin(time * 0.28) * 0.117 + frame.pointerX * strength * 0.074, -0.174, 0.174);
   const pitch = reducedMotion ? 0 : Math.sin(time * 0.19) * 0.010 + frame.pointerY * strength * 0.061;
   const weights = normalizedWeights(frame, reducedMotion);
-  const scatter = Math.sin(Math.PI * Math.min(0.5, 1 - Math.max(...weights)));
+  const verticalFlow = reducedMotion ? 0 : clamp(frame.verticalFlow ?? 0, -1, 1);
+  const flight = Math.abs(verticalFlow);
+  const scatter = Math.max(flight, Math.sin(Math.PI * Math.min(0.5, 1 - Math.max(...weights))));
+  const focalCenters = frame.focalCenters ?? defaultFocalCenters;
   const portrait = 1 - softRange(aspect, .63, 1.43);
   return {
     aspect,
-    cover: Math.max(1, aspect / forestAspect) * 1.13,
+    cover: Math.max(1, aspect / forestAspect) * 1.13 * (frame.coverScale ?? 1),
     focalX: portrait * weights.reduce((sum, weight, scene) => sum + focalCenters[scene][0] * weight, 0),
     focalY: portrait * weights.reduce((sum, weight, scene) => sum + focalCenters[scene][1] * weight, 0),
     sizeScale: clamp(1.06 + .18 * width / 920, 1.10, 1.25),
@@ -82,7 +85,10 @@ export function forestView(width, height, frame, reducedMotion = false) {
     strength,
     weights,
     scatter,
-    opacity: 1 - 0.98 * smooth(clamp((scatter - 0.12) / 0.88, 0, 1)),
+    verticalFlow,
+    opacity: frame.verticalFlow === undefined
+      ? 1 - 0.98 * smooth(clamp((scatter - 0.12) / 0.88, 0, 1))
+      : (1 - flight) ** 1.28,
     yawCos: Math.cos(yaw), yawSin: Math.sin(yaw),
     pitchCos: Math.cos(pitch), pitchSin: Math.sin(pitch)
   };
@@ -126,6 +132,7 @@ uniform vec3 uLayout;
 uniform vec2 uFocal;
 uniform vec3 uWeights;
 uniform vec2 uTransition;
+uniform float uVerticalFlow;
 uniform vec3 uPointer;
 uniform vec3 uReveal;
 uniform vec2 uViewportScale;
@@ -171,9 +178,18 @@ void main() {
   vec2 style = aStyleA * uWeights.x + aStyleB * uWeights.y + aStyleC * uWeights.z;
   vec3 color = aColorA * uWeights.x + aColorB * uWeights.y + aColorC * uWeights.z;
   float flying = style.y * uMotion;
-  vec3 direction = (seed - 0.5) * vec3(1.02, 0.87, 1.28);
-  vec2 turn = vec2(-position.y, position.x) * (0.20 + seed.x * 0.19);
-  position += scatter * (direction + vec3(position.xy * 0.14 + turn, 0.05));
+  if (uVerticalFlow != 0.0) {
+    float spread = abs(uVerticalFlow);
+    position += vec3(
+      spread * ((seed.x - 0.5) * 0.56 + position.x * 0.09),
+      uVerticalFlow * (0.47 + seed.y * 1.21),
+      spread * (seed.z - 0.5) * 0.46
+    );
+  } else {
+    vec3 direction = (seed - 0.5) * vec3(1.02, 0.87, 1.28);
+    vec2 turn = vec2(-position.y, position.x) * (0.20 + seed.x * 0.19);
+    position += scatter * (direction + vec3(position.xy * 0.14 + turn, 0.05));
+  }
 
   vec3 projected = project(position);
   vec2 metric = vec2(uLayout.x, 1.0);
@@ -300,7 +316,7 @@ export function createForestCloud(canvas, scenes, reducedMotion = false) {
     }
     return buffer;
   });
-  const uniform = Object.fromEntries(['uRotation', 'uLayout', 'uFocal', 'uWeights', 'uTransition', 'uPointer', 'uReveal', 'uViewportScale', 'uPulses[0]', 'uPulseCount', 'uTime', 'uDensity', 'uMotion']
+  const uniform = Object.fromEntries(['uRotation', 'uLayout', 'uFocal', 'uWeights', 'uTransition', 'uVerticalFlow', 'uPointer', 'uReveal', 'uViewportScale', 'uPulses[0]', 'uPulseCount', 'uTime', 'uDensity', 'uMotion']
     .map(name => [name, gl.getUniformLocation(program, name)]));
   const pulses = new Float32Array(forestPulseLimit * 4);
   const count = scenes[0].length / floatsPerPoint;
@@ -339,6 +355,7 @@ export function createForestCloud(canvas, scenes, reducedMotion = false) {
       gl.uniform2f(uniform.uFocal, view.focalX, view.focalY);
       gl.uniform3fv(uniform.uWeights, view.weights);
       gl.uniform2f(uniform.uTransition, view.scatter, view.opacity);
+      gl.uniform1f(uniform.uVerticalFlow, view.verticalFlow);
       gl.uniform3f(uniform.uPointer, frame.pointerX, frame.pointerY, view.strength);
       gl.uniform3f(uniform.uReveal, frame.revealX ?? frame.pointerX, frame.revealY ?? frame.pointerY, reduced ? 0 : frame.revealStrength ?? view.strength);
       gl.uniform2f(uniform.uViewportScale, sceneWidth / width, sceneHeight / height);

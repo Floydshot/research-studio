@@ -1,0 +1,95 @@
+@font-face {
+  font-family: "Google Sans";
+  src: url("/vendor/fonts/google-sans.woff2?v=grade") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --firm-quote-surface: #181818;
+  --firm-quote-ink: #f5f5f5;
+  --firm-quote-gutter: clamp(20px, 4vw, 72px);
+  background: var(--firm-quote-surface);
+  color: var(--firm-quote-ink);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+.firm-quote-page {
+  margin: 0;
+  font: 400 1rem/1.2 "Google Sans", system-ui, sans-serif;
+}
+
+#firm-quote-canvas {
+  position: fixed;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+.firm-quote-header {
+  position: fixed;
+  inset-block-start: max(clamp(14px, 3.2svh, 38px), env(safe-area-inset-top));
+  inset-inline-start: max(var(--firm-quote-gutter), env(safe-area-inset-left));
+  z-index: 2;
+}
+
+.firm-wordmark {
+  display: inline-flex;
+  min-block-size: 44px;
+  align-items: center;
+  color: inherit;
+  font-size: clamp(1.45rem, 3.2vw, 3.6rem);
+  line-height: 1;
+  letter-spacing: -.025em;
+  text-decoration: none;
+  text-shadow: 0 1px 5px #181818e6, 0 0 16px #181818b3;
+}
+
+.firm-wordmark:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+#firm-quotes {
+  position: relative;
+  z-index: 1;
+}
+
+.firm-chapter {
+  min-block-size: 100vh;
+  min-block-size: 100svh;
+}
+
+.firm-chapter:last-child { min-block-size: 100dvh; }
+
+.firm-chapter-with-quote {
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  padding-block: 4.5rem max(clamp(36px, 7svh, 115px), env(safe-area-inset-bottom));
+  padding-inline: max(var(--firm-quote-gutter), env(safe-area-inset-left))
+                  max(var(--firm-quote-gutter), env(safe-area-inset-right));
+}
+
+.firm-quote {
+  max-inline-size: 48ch;
+  margin: 0;
+  font-size: clamp(1.38rem, 3.2vw, 3.15rem);
+  line-height: 1.14;
+  letter-spacing: -.025em;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 2px 6px #181818e6, 0 0 20px #181818e6;
+}
+
+.firm-quote p { margin: 0; }
+
+@media (max-height: 430px) {
+  .firm-chapter-with-quote { padding-block-end: max(24px, env(safe-area-inset-bottom)); }
+  .firm-quote { font-size: clamp(1.15rem, 5.5svh, 2.1rem); }
+}

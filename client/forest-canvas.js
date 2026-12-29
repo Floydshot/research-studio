@@ -1,5 +1,5 @@
-import { forestColorReveal, forestEdgeFade, forestPulseForce, forestView, prepareForestPulses, projectForestPoint } from './forest-cloud.js?v=forest-soft-drops-2';
-import { forestMoteCount, forestPointStride as stride } from './forest-canopy.js?v=forest-soft-drops-2';
+import { forestColorReveal, forestEdgeFade, forestPulseForce, forestView, prepareForestPulses, projectForestPoint } from './forest-cloud.js?v=forest-quote-scenes';
+import { forestMoteCount, forestPointStride as stride } from './forest-canopy.js?v=forest-quote-scenes';
 const mix = (a, b, amount) => a + (b - a) * amount;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -73,12 +73,21 @@ export function createCanvasCloud(canvas, scenes) {
       const grainY = ((bits >>> 10) & 1023) / 1023 - .5;
       const grainZ = (bits >>> 21) / 2047 - .5;
       const flying = row >= textureCount && !frame.reducedMotion;
-      const sourceX = pointValue(i);
-      const sourceY = pointValue(i + 1);
-      const turn = .295 + grainX * .19;
-      let x = sourceX + view.scatter * (grainX * 1.02 + sourceX * .14 - sourceY * turn);
-      let y = sourceY + view.scatter * (grainY * .87 + sourceY * .14 + sourceX * turn);
-      let depth = pointValue(i + 2) + view.scatter * (grainZ * 1.28 + .05);
+      let x = pointValue(i);
+      let y = pointValue(i + 1);
+      let depth = pointValue(i + 2);
+      if (view.verticalFlow) {
+        const spread = Math.abs(view.verticalFlow);
+        x += spread * (grainX * .56 + x * .09);
+        y += view.verticalFlow * (.47 + (grainY + .5) * 1.21);
+        depth += spread * grainZ * .46;
+      } else {
+        const turn = .295 + grainX * .19;
+        const horizontal = grainX * 1.02 + x * .14 - y * turn;
+        y += view.scatter * (grainY * .87 + y * .14 + x * turn);
+        x += view.scatter * horizontal;
+        depth += view.scatter * (grainZ * 1.28 + .05);
+      }
       const flight = view.time * (.64 + grainZ * .52) + grainX * 47;
       if (flying) {
         x += (.25 + grainZ * .15) * Math.sin(flight);
