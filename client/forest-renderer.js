@@ -10,9 +10,10 @@ const narrow = matchMedia('(max-width: 600px) and (pointer: coarse)');
 const sceneNames = ['Misty forest canopy', 'Redwood forest', 'Treehouse above the forest'];
 const sceneKeys = ['canopy', 'redwood', 'treehouse'];
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-const pointer = { x: 0, y: 0, strength: 0 };
+const pointer = { x: 0, y: 0, strength: 0, turn: 0 };
 const aim = { x: 0, y: 0, strength: 0 };
 const reveal = { x: 0, y: 0, strength: 0 };
+const pointerMotion = { strength: 0, turn: 0, time: 0 };
 const pulses = [];
 const fromWeights = Float32Array.of(1, 0, 0);
 const frameWeights = new Float32Array(sceneKeys.length);
@@ -26,6 +27,7 @@ let switchTime = 0;
 let duration = 1.44;
 let previousTime = 0;
 let press = null;
+let lastPointerPosition = null;
 
 function resize() {
   if (!renderer) return;
@@ -55,10 +57,15 @@ function draw(now) {
   const elapsed = Math.min(time - (previousTime || time), .10);
   previousTime = time;
   const easing = 1 - Math.exp(-elapsed * 5.2);
-  pointer.x += (aim.x - pointer.x) * easing;
-  pointer.y += (aim.y - pointer.y) * easing;
-  pointer.strength += (aim.strength - pointer.strength) * easing;
   const lightEasing = 1 - Math.exp(-elapsed * 27);
+  const motionEasing = 1 - Math.exp(-elapsed * 41);
+  const stillTime = Math.max(0, time - pointerMotion.time - .030);
+  const activeMotion = pointerMotion.strength * Math.exp(-stillTime * 15);
+  pointer.x += (aim.x - pointer.x) * motionEasing;
+  pointer.y += (aim.y - pointer.y) * motionEasing;
+  pointer.strength += (activeMotion - pointer.strength) * motionEasing;
+  pointer.turn += (pointerMotion.turn - pointer.turn) * lightEasing;
+  if (pointer.strength < .002) pointer.strength = 0;
   reveal.x += (aim.x - reveal.x) * lightEasing;
   reveal.y += (aim.y - reveal.y) * lightEasing;
   reveal.strength += (aim.strength - reveal.strength) * (aim.strength ? lightEasing : easing);
@@ -72,6 +79,7 @@ function draw(now) {
     pointerX: pointer.x,
     pointerY: pointer.y,
     pointerStrength: pointer.strength,
+    pointerTurn: pointer.turn,
     revealX: reveal.x,
     revealY: reveal.y,
     revealStrength: reveal.strength,
@@ -101,7 +109,7 @@ function syncPlayback() {
 
 function setSceneLabel() {
   stage.dataset.forestScene = sceneKeys[target];
-  const label = motion.matches ? sceneNames[target] : `${sceneNames[target]} · Send a light pulse`;
+  const label = motion.matches ? sceneNames[target] : `${sceneNames[target]} · Nudge the trees`;
   stage.setAttribute('aria-label', label);
   switchScene.setAttribute('aria-label', `Treehouse Capital · Show ${sceneNames[nextScene()]}`);
 }
@@ -131,17 +139,38 @@ function aimAtPointer(event) {
   aim.strength = 1;
 }
 
-stage.addEventListener('pointerenter', aimAtPointer, { passive: true });
-stage.addEventListener('pointermove', aimAtPointer, { passive: true });
+function movePointer(event) {
+  if (!event.isPrimary) return;
+  aimAtPointer(event);
+  const time = performance.now() / 1000;
+  const previous = lastPointerPosition;
+  lastPointerPosition = { id: event.pointerId, x: event.clientX, y: event.clientY, time };
+  if (previous?.id !== event.pointerId) return;
+
+  const dx = event.clientX - previous.x;
+  const dy = event.clientY - previous.y;
+  const distance = Math.hypot(dx, dy);
+  if (distance < .5) return;
+  const speed = distance / (1000 * Math.max(.008, time - previous.time));
+  pointerMotion.strength = clamp(.13 + speed * .91, 0, 1);
+  pointerMotion.turn = Math.abs(dx) >= .3 * distance ? Math.sign(dx) : Math.sign(dy) * .68;
+  pointerMotion.time = time;
+}
+
+stage.addEventListener('pointerenter', movePointer, { passive: true });
+stage.addEventListener('pointermove', movePointer, { passive: true });
 
 function releasePointer() {
   aim.strength = 0;
+  pointerMotion.strength = 0;
+  lastPointerPosition = null;
 }
 
 stage.addEventListener('pointerleave', releasePointer);
 stage.addEventListener('pointerdown', event => {
   if (!event.isPrimary || event.button !== 0 || motion.matches) return;
-  aimAtPointer(event);
+  if (event.pointerType === 'touch') movePointer(event);
+  else aimAtPointer(event);
   press = { id: event.pointerId, x: event.clientX, y: event.clientY };
   stage.setPointerCapture(event.pointerId);
 });
@@ -208,7 +237,7 @@ function markUnavailable() {
 }
 
 async function startForest() {
-  const pointCount = narrow.matches ? 77_000 : 128_000;
+  const pointCount = narrow.matches ? 92_000 : 128_000;
   const results = await Promise.allSettled(sceneKeys.map((_, index) => sampleForest(index, pointCount)));
   availableScenes = results.flatMap((result, index) => result.status === 'fulfilled' ? [index] : []);
   if (!availableScenes.length) {
@@ -235,6 +264,7 @@ const observer = new ResizeObserver(resize);
 observer.observe(stage);
 observer.observe(canvas);
 window.addEventListener('resize', resize, { passive: true });
+window.addEventListener('blur', releasePointer);
 motion.addEventListener('change', syncPlayback);
 document.addEventListener('visibilitychange', syncPlayback);
 window.addEventListener('pageshow', syncPlayback);

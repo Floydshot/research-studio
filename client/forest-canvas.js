@@ -1,4 +1,4 @@
-import { forestColorReveal, forestEdgeFade, forestPulseForce, forestPulseLifetime, forestPulseReach, forestView, projectForestPoint } from './forest-cloud.js';
+import { forestClickOffset, forestColorReveal, forestEdgeFade, forestHoverOffset, forestKickForce, forestPulseLifetime, forestView, moveForestCluster, projectForestPoint } from './forest-cloud.js';
 import { forestMoteCount, forestPointStride as stride } from './forest-canopy.js';
 const mix = (a, b, amount) => a + (b - a) * amount;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -10,6 +10,10 @@ export function createCanvasCloud(canvas, scenes) {
   const textureCount = count - forestMoteCount;
   const skip = Math.max(1, Math.ceil(textureCount / 65_000));
   const projected = new Float32Array(4);
+  const anchor = new Float32Array(4);
+  const cluster = new Float32Array(3);
+  const hover = new Float32Array(2);
+  const nudge = new Float32Array(2);
   let width = 1;
   let height = 1;
   let scaleX = 1;
@@ -48,8 +52,8 @@ export function createCanvasCloud(canvas, scenes) {
     const pointValue = stableScene ? index => stableScene[index] : index =>
       canopy[index] * canopyWeight + redwood[index] * redwoodWeight + treehouse[index] * treehouseWeight;
     const pulses = frame.reducedMotion ? [] : frame.pulses
-      .map(pulse => ({ ...pulse, age: view.time - pulse.time, reach: forestPulseReach(pulse.x, pulse.y, view.aspect) }))
-      .filter(pulse => pulse.age < forestPulseLifetime);
+      .map(pulse => ({ ...pulse, age: view.time - pulse.time }))
+      .filter(pulse => pulse.age > 0 && pulse.age < forestPulseLifetime && pulse.power > 0);
 
     function mark(x, y, red, green, blue, radius, alpha) {
       for (let py = Math.max(0, Math.floor(y - radius)); py < Math.min(pixelHeight, y + radius); py++) {
@@ -86,33 +90,44 @@ export function createCanvasCloud(canvas, scenes) {
         x += (.25 + grainZ * .15) * Math.sin(flight);
         y += (.25 + grainX * .13) * Math.sin(flight * 1.18 + grainY * 7);
         depth += .15 * Math.sin(flight * .53);
+      } else if (pulses.length) {
+        const ax = pointValue(i + 11), ay = pointValue(i + 12), az = pointValue(i + 13);
+        const response = pointValue(i + 14) * (1 - view.scatter * .76);
+        if (response > 0) {
+          projectForestPoint(ax, ay, az, view, anchor);
+          let force = 0;
+          for (const pulse of pulses) {
+            force += forestKickForce((anchor[0] - pulse.x) * view.aspect, anchor[1] - pulse.y, pulse.age, pulse.power);
+          }
+          if (force > 0) {
+            moveForestCluster(x, y, depth, ax, ay, az, force, response, cluster);
+            x = cluster[0];
+            y = cluster[1];
+            depth = cluster[2];
+          }
+        }
       }
       projectForestPoint(x, y, depth, view, projected);
       x = projected[0];
       y = projected[1];
-      const dx = (x - frame.pointerX) * view.aspect;
-      const dy = y - frame.pointerY;
-      const space = dx * dx + dy * dy;
-      const brush = space < .6 ? view.strength * Math.exp(-space * 14) : 0;
-      const pointerDistance = Math.sqrt(space);
-      let shiftX = brush * (dx * .035 / (.11 + pointerDistance) + grainX * .020);
-      let shiftY = brush * (dy * .035 / (.11 + pointerDistance) + grainY * .020);
-      let boost = brush * .05;
-      for (const pulse of pulses) {
-        const offsetX = (x - pulse.x) * view.aspect;
-        const offsetY = y - pulse.y;
-        const distance = Math.hypot(offsetX, offsetY);
-        const force = forestPulseForce(distance, pulse.age, pulse.power, pulse.reach);
-        const push = force * .175 / (.09 + distance);
-        shiftX += push * offsetX;
-        shiftY += push * offsetY;
-        boost += force * (.10 + (grainX + .5) * .08);
+      if (view.strength > 0) {
+        const moving = view.strength * (flying ? .30 : 1);
+        forestHoverOffset((x - frame.pointerX) * view.aspect, y - frame.pointerY, moving, view.turn, hover);
+        x += hover[0] / view.aspect;
+        y += hover[1];
       }
-      const depthFactor = clamp((.65 - projected[2] / .36) / 1.45, 0, 1);
-      const responsiveness = .72 + .43 * depthFactor ** 2 * (3 - 2 * depthFactor);
-      const response = responsiveness / (1 + Math.hypot(shiftX, shiftY) * 2.15);
-      x += shiftX * response / view.aspect;
-      y += shiftY * response;
+      if (pulses.length && !flying) {
+        let shiftX = 0;
+        let shiftY = 0;
+        for (const pulse of pulses) {
+          forestClickOffset((x - pulse.x) * view.aspect, y - pulse.y, pulse.age, pulse.power, nudge);
+          shiftX += nudge[0];
+          shiftY += nudge[1];
+        }
+        const response = 1 / (1 + Math.hypot(shiftX, shiftY) * 5);
+        x += shiftX * response / view.aspect;
+        y += shiftY * response;
+      }
       const fullX = x * scaleX;
       const fullY = y * scaleY;
       const px = (fullX + 1) * pixelWidth * .5;
@@ -120,11 +135,10 @@ export function createCanvasCloud(canvas, scenes) {
       if (px < -7 || py < -7 || px > pixelWidth + 7 || py > pixelHeight + 7) continue;
       const colorDistance = Math.hypot((x - frame.revealX) * view.aspect, y - frame.revealY);
       const reveal = frame.reducedMotion || flying ? 0 : forestColorReveal(colorDistance, frame.revealStrength);
-      const light = (1 + Math.min(boost, .62) * .94 * (1 - reveal)) * 255;
-      const red = mix(pointValue(i + 3), pointValue(i + 8), reveal) * light;
-      const green = mix(pointValue(i + 4), pointValue(i + 9), reveal) * light;
-      const blue = mix(pointValue(i + 5), pointValue(i + 10), reveal) * light;
-      const size = pointValue(i + 6) * view.sizeScale * density;
+      const red = mix(pointValue(i + 3), pointValue(i + 8), reveal) * 255;
+      const green = mix(pointValue(i + 4), pointValue(i + 9), reveal) * 255;
+      const blue = mix(pointValue(i + 5), pointValue(i + 10), reveal) * 255;
+      const size = pointValue(i + 6) * view.sizeScale * projected[3] ** .38 * density;
       const radius = Math.max(.54, size * (skip === 1 ? .57 : .69));
       const fade = forestEdgeFade(fullX, fullY, scaleX, scaleY, view.aspect, view.scatter, Number(flying));
       const alpha = view.opacity ** (1.125 + grainX * .55) * (.86 + grainZ * .19) * fade;

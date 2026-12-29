@@ -10,15 +10,12 @@
   <link rel="icon" href="/client/tree.svg" type="image/svg+xml">
   <link rel="preload" href="/vendor/fonts/google-sans.woff2?v=grade" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/media/forest-canopy.png" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="/client/brand.css">
-  <link rel="stylesheet" href="/client/forest.css?v=forest-ripple">
-  <script type="module" src="/client/forest-renderer.js?v=forest-ripple"></script>
+  <link rel="stylesheet" href="/client/forest.css?v=forest-full-bleed">
+  <script type="module" src="/client/forest-renderer.js?v=forest-full-bleed"></script>
 </head>
 <body class="forest-page">
   <header class="forest-header">
-    <a class="forest-home" href="/" aria-label="Treehouse Capital home">
-      <img class="tree" src="/client/tree.svg" width="96" height="88" alt="">
-    </a>
+    <h1><button id="forest-switch" type="button" disabled aria-controls="forest-stage" aria-label="Treehouse Capital · Show Redwood Forest">Treehouse Capital</button></h1>
   </header>
   <main class="forest-main" aria-label="Forests">
     <div id="forest-stage" data-forest-scene="canopy" role="img" aria-label="Misty forest canopy">
@@ -26,7 +23,6 @@
     </div>
   </main>
   <footer class="forest-footer">
-    <h1><button id="forest-switch" type="button" disabled aria-controls="forest-stage" aria-label="Treehouse Capital · Show Redwood Forest">Treehouse Capital</button></h1>
     <nav aria-label="Treehouse Capital">
       <a href="/our-firm">Our Firm</a>
       <a href="/?login=1">Members</a>
