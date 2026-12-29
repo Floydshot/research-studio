@@ -1,7 +1,10 @@
 import { forestAspect, forestPointStride as floatsPerPoint } from './forest-canopy.js';
 
 const cameraDistance = 3.8;
-const pulseLimit = 6;
+export const forestPulseLimit = 8;
+export const forestPulseLifetime = 3.0;
+const pulseStartWidth = .105;
+const pulseEndWidth = .245;
 const sceneCount = 3;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const smooth = value => value * value * (3 - 2 * value);
@@ -17,14 +20,28 @@ export function forestEdgeFade(x, y, scaleX, scaleY, aspect, scatter, flying = 0
   return 1 - moving * (1 - softRange(edge, 0.028, 0.225));
 }
 
-export function forestPulseForce(distance, age, power, variation = 0.5) {
-  if (age <= 0 || age >= 1.65 || power <= 0) return 0;
-  const elapsed = Math.max(0, age - distance * 0.17 - variation * 0.027);
-  const reach = 0.18 + age * 0.36;
-  const envelope = Math.exp(-(distance ** 2) / reach ** 2) * (1 - softRange(distance, 0.78 * reach, 1.60 * reach));
-  const release = 1 - softRange(age, 1.22, 1.65);
-  const drive = power * (0.60 + 0.40 * power ** 0.8);
-  return Math.sin(elapsed * 16.2) * Math.exp(-elapsed * 2.25) * envelope * release * drive;
+export function forestPulseReach(x, y, aspect) {
+  return Math.hypot((1 + Math.abs(x)) * aspect, 1 + Math.abs(y));
+}
+
+function pulseProgress(age) {
+  const time = clamp(age / forestPulseLifetime, 0, 1);
+  return time * time * (2 - time);
+}
+
+export function forestPulseRadius(age, maxDistance) {
+  return (maxDistance + pulseEndWidth) * pulseProgress(age);
+}
+
+// A single outward crest displaces the points it passes. Behind it they come to rest.
+export function forestPulseForce(distance, age, power, maxDistance) {
+  if (age <= 0 || age >= forestPulseLifetime || power <= 0) return 0;
+  const progress = pulseProgress(age);
+  const width = pulseStartWidth + (pulseEndWidth - pulseStartWidth) * progress;
+  const distanceToCrest = Math.abs(distance - forestPulseRadius(age, maxDistance));
+  if (distanceToCrest >= width) return 0;
+  const crest = 1 - softRange(distanceToCrest, 0, width);
+  return crest * softRange(age, 0, .26) * (1 - .50 * progress) * power;
 }
 
 function normalizedWeights(frame, reducedMotion) {
@@ -101,7 +118,8 @@ uniform vec2 uTransition;
 uniform vec3 uPointer;
 uniform vec3 uReveal;
 uniform vec2 uViewportScale;
-uniform vec4 uPulses[${pulseLimit}];
+uniform vec4 uPulses[${forestPulseLimit}];
+uniform float uPulseReach[${forestPulseLimit}];
 uniform float uTime;
 uniform float uDensity;
 uniform float uMotion;
@@ -165,19 +183,19 @@ void main() {
   vec2 grain = seed.yz - 0.5;
   vec2 shift = brush * (cursorDelta / (0.11 + cursorDistance) * 0.035 + grain * 0.020);
   float pressure = brush * 0.05;
-  for (int i = 0; i < ${pulseLimit}; i++) {
+  for (int i = 0; i < ${forestPulseLimit}; i++) {
     vec4 pulse = uPulses[i];
     if (pulse.w <= 0.0) continue;
     vec2 delta = (projected.xy - pulse.xy) * metric;
     float distance = length(delta);
-    float elapsed = max(0.0, pulse.z - distance * 0.17 - seed.x * 0.027);
-    float reach = 0.18 + pulse.z * 0.36;
-    float envelope = exp(-dot(delta, delta) / (reach * reach)) * (1.0 - smoothstep(0.78 * reach, 1.60 * reach, distance));
-    float release = 1.0 - smoothstep(1.22, 1.65, pulse.z);
-    float drive = pulse.w * (0.60 + 0.40 * pow(pulse.w, 0.8));
-    float force = sin(elapsed * 16.2) * exp(-elapsed * 2.25) * envelope * release * drive;
-    shift += force * (delta / (0.11 + distance) * 0.235 + grain * 0.086 + vec2(0.0, 0.026));
-    pressure += abs(force) * (0.10 + seed.y * 0.09);
+    float time = clamp(pulse.z / ${forestPulseLifetime.toFixed(2)}, 0.0, 1.0);
+    float progress = time * time * (2.0 - time);
+    float radius = (uPulseReach[i] + ${pulseEndWidth}) * progress;
+    float width = mix(${pulseStartWidth}, ${pulseEndWidth}, progress);
+    float crest = 1.0 - smoothstep(0.0, width, abs(distance - radius));
+    float force = crest * smoothstep(0.0, 0.26, pulse.z) * (1.0 - 0.50 * progress) * pulse.w;
+    shift += force * delta / (0.09 + distance) * 0.175;
+    pressure += force * (0.10 + seed.y * 0.08);
   }
   shift /= 1.0 + length(shift) * 2.15;
   pressure = min(pressure, 0.62);
@@ -275,9 +293,10 @@ export function createForestCloud(canvas, scenes, reducedMotion = false) {
     }
     return buffer;
   });
-  const uniform = Object.fromEntries(['uRotation', 'uLayout', 'uWeights', 'uTransition', 'uPointer', 'uReveal', 'uViewportScale', 'uPulses[0]', 'uTime', 'uDensity', 'uMotion']
+  const uniform = Object.fromEntries(['uRotation', 'uLayout', 'uWeights', 'uTransition', 'uPointer', 'uReveal', 'uViewportScale', 'uPulses[0]', 'uPulseReach[0]', 'uTime', 'uDensity', 'uMotion']
     .map(name => [name, gl.getUniformLocation(program, name)]));
-  const pulses = new Float32Array(pulseLimit * 4);
+  const pulses = new Float32Array(forestPulseLimit * 4);
+  const pulseReach = new Float32Array(forestPulseLimit);
   const count = scenes[0].length / floatsPerPoint;
   let width = 1, height = 1, sceneWidth = 1, sceneHeight = 1, density = 1, destroyed = false;
   gl.enable(gl.DEPTH_TEST);
@@ -305,12 +324,15 @@ export function createForestCloud(canvas, scenes, reducedMotion = false) {
       const reduced = frame.reducedMotion ?? reducedMotion;
       const view = forestView(sceneWidth, sceneHeight, frame, reduced);
       pulses.fill(0);
+      pulseReach.fill(0);
       if (!reduced && frame.pulses) {
-        const start = Math.max(0, frame.pulses.length - pulseLimit);
+        const start = Math.max(0, frame.pulses.length - forestPulseLimit);
         for (let i = start; i < frame.pulses.length; i++) {
           const pulse = frame.pulses[i];
           const age = Math.max(0, view.time - pulse.time);
-          if (age <= 1.65) pulses.set([pulse.x, pulse.y, age, pulse.power], (i - start) * 4);
+          if (age >= forestPulseLifetime) continue;
+          pulses.set([pulse.x, pulse.y, age, pulse.power], (i - start) * 4);
+          pulseReach[i - start] = forestPulseReach(pulse.x, pulse.y, view.aspect);
         }
       }
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -322,6 +344,7 @@ export function createForestCloud(canvas, scenes, reducedMotion = false) {
       gl.uniform3f(uniform.uReveal, frame.revealX ?? frame.pointerX, frame.revealY ?? frame.pointerY, reduced ? 0 : frame.revealStrength ?? view.strength);
       gl.uniform2f(uniform.uViewportScale, sceneWidth / width, sceneHeight / height);
       gl.uniform4fv(uniform['uPulses[0]'], pulses);
+      gl.uniform1fv(uniform['uPulseReach[0]'], pulseReach);
       gl.uniform1f(uniform.uTime, view.time);
       gl.uniform1f(uniform.uDensity, density);
       gl.uniform1f(uniform.uMotion, Number(!reduced));

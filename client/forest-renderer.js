@@ -1,5 +1,5 @@
 import { sampleForest } from './forest-canopy.js';
-import { createForestCloud } from './forest-cloud.js';
+import { createForestCloud, forestPulseLifetime, forestPulseLimit } from './forest-cloud.js';
 import { createCanvasCloud } from './forest-canvas.js';
 
 const stage = document.querySelector('#forest-stage');
@@ -9,8 +9,6 @@ const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 600px) and (pointer: coarse)');
 const sceneNames = ['Misty forest canopy', 'Redwood forest', 'Treehouse above the forest'];
 const sceneKeys = ['canopy', 'redwood', 'treehouse'];
-const pulseLimit = 6;
-const pulseLifetime = 2.0;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const pointer = { x: 0, y: 0, strength: 0 };
 const aim = { x: 0, y: 0, strength: 0 };
@@ -27,10 +25,7 @@ let target = 0;
 let switchTime = 0;
 let duration = 1.44;
 let previousTime = 0;
-let lastHoverPulse = null;
 let press = null;
-let lastPressTime = -1;
-let clickChain = 0;
 
 function resize() {
   if (!renderer) return;
@@ -68,7 +63,7 @@ function draw(now) {
   reveal.y += (aim.y - reveal.y) * lightEasing;
   reveal.strength += (aim.strength - reveal.strength) * (aim.strength ? lightEasing : easing);
   if (reveal.strength < .001) reveal.strength = 0;
-  while (pulses.length && time - pulses[0].time > pulseLifetime) pulses.shift();
+  while (pulses.length && time - pulses[0].time >= forestPulseLifetime) pulses.shift();
 
   renderer.render({
     time,
@@ -111,14 +106,10 @@ function setSceneLabel() {
   switchScene.setAttribute('aria-label', `Treehouse Capital · Show ${sceneNames[nextScene()]}`);
 }
 
-function addPulse(x, y, power) {
+function addPulse(x, y) {
   if (motion.matches || !renderer) return;
-  if (pulses.length >= pulseLimit) {
-    const weakPulse = pulses.findIndex(pulse => pulse.power < .5);
-    if (weakPulse < 0 && power < .5) return;
-    pulses.splice(Math.max(0, weakPulse), 1);
-  }
-  pulses.push({ x, y, time: performance.now() / 1000, power });
+  if (pulses.length >= forestPulseLimit) pulses.shift();
+  pulses.push({ x, y, time: performance.now() / 1000, power: 1 });
 }
 
 function pointerPosition(event) {
@@ -138,23 +129,13 @@ function aimAtPointer(event) {
   aim.x = x;
   aim.y = y;
   aim.strength = 1;
-  return { x, y };
 }
 
 stage.addEventListener('pointerenter', aimAtPointer, { passive: true });
-stage.addEventListener('pointermove', event => {
-  const { x, y } = aimAtPointer(event);
-  if (press?.id === event.pointerId) return;
-  const now = performance.now();
-  if (!lastHoverPulse || (now - lastHoverPulse.time > 105 && Math.hypot(x - lastHoverPulse.x, y - lastHoverPulse.y) > .14)) {
-    addPulse(x, y, .26);
-    lastHoverPulse = { x, y, time: now };
-  }
-}, { passive: true });
+stage.addEventListener('pointermove', aimAtPointer, { passive: true });
 
 function releasePointer() {
   aim.strength = 0;
-  lastHoverPulse = null;
 }
 
 stage.addEventListener('pointerleave', releasePointer);
@@ -168,10 +149,7 @@ stage.addEventListener('pointerup', event => {
   if (press?.id !== event.pointerId) return;
   if (Math.hypot(press.x - event.clientX, press.y - event.clientY) < 14) {
     const { x, y } = pointerPosition(event);
-    const now = performance.now() / 1000;
-    clickChain = now - lastPressTime < .46 ? Math.min(clickChain + 1, 2) : 0;
-    lastPressTime = now;
-    addPulse(x, y, 1.02 + .11 * clickChain);
+    addPulse(x, y);
   }
   press = null;
   if (event.pointerType === 'touch') releasePointer();
@@ -188,7 +166,7 @@ stage.addEventListener('lostpointercapture', event => {
 stage.addEventListener('keydown', event => {
   if (motion.matches || (event.key !== 'Enter' && event.key !== ' ')) return;
   event.preventDefault();
-  if (!event.repeat) addPulse(0, 0, 1);
+  if (!event.repeat) addPulse(0, 0);
 });
 
 switchScene.addEventListener('click', () => {

@@ -1,4 +1,4 @@
-import { forestColorReveal, forestEdgeFade, forestPulseForce, forestView, projectForestPoint } from './forest-cloud.js';
+import { forestColorReveal, forestEdgeFade, forestPulseForce, forestPulseLifetime, forestPulseReach, forestView, projectForestPoint } from './forest-cloud.js';
 import { forestMoteCount, forestPointStride as stride } from './forest-canopy.js';
 const mix = (a, b, amount) => a + (b - a) * amount;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -47,7 +47,9 @@ export function createCanvasCloud(canvas, scenes) {
     const stableScene = scenes[view.weights.indexOf(1)];
     const pointValue = stableScene ? index => stableScene[index] : index =>
       canopy[index] * canopyWeight + redwood[index] * redwoodWeight + treehouse[index] * treehouseWeight;
-    const pulses = frame.reducedMotion ? [] : frame.pulses.filter(pulse => view.time - pulse.time < 1.65);
+    const pulses = frame.reducedMotion ? [] : frame.pulses
+      .map(pulse => ({ ...pulse, age: view.time - pulse.time, reach: forestPulseReach(pulse.x, pulse.y, view.aspect) }))
+      .filter(pulse => pulse.age < forestPulseLifetime);
 
     function mark(x, y, red, green, blue, radius, alpha) {
       for (let py = Math.max(0, Math.floor(y - radius)); py < Math.min(pixelHeight, y + radius); py++) {
@@ -100,10 +102,11 @@ export function createCanvasCloud(canvas, scenes) {
         const offsetX = (x - pulse.x) * view.aspect;
         const offsetY = y - pulse.y;
         const distance = Math.hypot(offsetX, offsetY);
-        const force = forestPulseForce(distance, view.time - pulse.time, pulse.power, grainX + .5);
-        shiftX += force * (offsetX * .235 / (.11 + distance) + grainX * .086);
-        shiftY += force * (offsetY * .235 / (.11 + distance) + grainY * .086 + .026);
-        boost += Math.abs(force) * (.10 + (grainY + .5) * .09);
+        const force = forestPulseForce(distance, pulse.age, pulse.power, pulse.reach);
+        const push = force * .175 / (.09 + distance);
+        shiftX += push * offsetX;
+        shiftY += push * offsetY;
+        boost += force * (.10 + (grainX + .5) * .08);
       }
       const depthFactor = clamp((.65 - projected[2] / .36) / 1.45, 0, 1);
       const responsiveness = .72 + .43 * depthFactor ** 2 * (3 - 2 * depthFactor);

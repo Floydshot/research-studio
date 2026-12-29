@@ -7,7 +7,7 @@
 
 :root {
   color-scheme: dark;
-  --forest-black: #111111;
+  --forest-black: #181818;
   --forest-ink: #f5f5f5;
   --forest-gutter: clamp(20px, 4vw, 72px);
   background: var(--forest-black);
