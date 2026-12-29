@@ -751,13 +751,6 @@ button.performance-rating { border: 0; cursor: pointer; }
 .shopping-card-quote .shopping-recommendation::before { display: none; }
 .shopping-card-quote .shopping-recommendation.amber { color: #f5d365; }
 
-:root[data-theme="light"] .shopping-card-quote .shopping-recommendation.amber {
-  padding-inline: 4px;
-  border-radius: 3px;
-  background: #f5d365;
-  color: #2a230e;
-}
-
 .position-card-footer {
   align-self: end;
   min-width: 0;
