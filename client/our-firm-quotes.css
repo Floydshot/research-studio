@@ -46,3 +46,9 @@
   .firm-quote-stage { padding-block-end: max(24px, env(safe-area-inset-bottom)); }
   .firm-quote { font-size: clamp(1.15rem, 5.5svh, 2.1rem); }
 }
+
+@media (max-width: 700px) and (orientation: portrait) {
+  .firm-quote-stage {
+    padding-block-end: max(clamp(36px, 7svh, 115px), calc(var(--forest-footer-inset) + 52px));
+  }
+}
