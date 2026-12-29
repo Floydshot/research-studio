@@ -1,4 +1,4 @@
-import { forestAspect, forestPointStride as floatsPerPoint } from './forest-canopy.js';
+import { forestAspect, forestPointStride as floatsPerPoint } from './forest-canopy.js?v=forest-soft-drops-2';
 
 const cameraDistance = 3.8;
 export const forestPulseLimit = 8;

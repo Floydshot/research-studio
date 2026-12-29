@@ -1,5 +1,5 @@
-import { forestColorReveal, forestEdgeFade, forestPulseForce, forestView, prepareForestPulses, projectForestPoint } from './forest-cloud.js';
-import { forestMoteCount, forestPointStride as stride } from './forest-canopy.js';
+import { forestColorReveal, forestEdgeFade, forestPulseForce, forestView, prepareForestPulses, projectForestPoint } from './forest-cloud.js?v=forest-soft-drops-2';
+import { forestMoteCount, forestPointStride as stride } from './forest-canopy.js?v=forest-soft-drops-2';
 const mix = (a, b, amount) => a + (b - a) * amount;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
