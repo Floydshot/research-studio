@@ -11,9 +11,9 @@ const narrow = matchMedia('(max-width: 600px) and (pointer: coarse)');
 const sceneNames = ['Misty forest canopy', 'Redwood forest', 'Treehouse above the forest', 'Oak tree',
   'River bend through a misty rainforest', 'Treehouse above the New Guinea rainforest', 'Forest-covered mountain ridges', 'Mist inside the rainforest'];
 const sceneKeys = ['canopy', 'redwood', 'treehouse', 'oak', 'quartz-run', 'new-guinea', 'mountain-canopy', 'rainforest-recovery'];
-const defaultHomeScene = sceneKeys.indexOf('treehouse');
+const defaultHomeScene = sceneKeys.indexOf('canopy');
 const oakScene = sceneKeys.indexOf('oak');
-const homeSceneOrder = [defaultHomeScene, 0, 1, 4, 5, 6, 7];
+const homeSceneOrder = [defaultHomeScene, 1, 4, 6, 7];
 const focalCenters = [[.116, -.10], [0, -.09], [-.31, -.10], [0, 0], [-.38, -.08], [-.35, .03], [0, 0], [0, 0]];
 const widePulseClickCount = 5;
 const widePulseWindow = .95;
@@ -310,19 +310,19 @@ async function sampleScenes(pointCount, indices) {
 
 async function startForest() {
   const pointCount = narrow.matches ? 92_000 : 128_000;
-  const indices = sceneKeys.map((_, index) => index);
-  const results = await sampleScenes(pointCount, indices.slice(0, oakScene + 1));
-  const available = results.flatMap((result, index) => result.status === 'fulfilled' ? [index] : []);
-  if (!available.length) {
+  const core = [defaultHomeScene, sceneKeys.indexOf('redwood'), oakScene];
+  const results = await sampleScenes(pointCount, core);
+  const fallback = results.find(result => result.status === 'fulfilled')?.value;
+  if (!fallback) {
     markUnavailable();
     return;
   }
+  const available = core.filter((_, slot) => results[slot].status === 'fulfilled');
   availableScenes = homeSceneOrder.filter(index => available.includes(index));
   if (!availableScenes.includes(homeTarget)) homeTarget = availableScenes[0] ?? defaultHomeScene;
   if (!inFirm && target !== homeTarget) showForestScene(null, { duration: 0 });
   scenes = Array(sceneKeys.length).fill(null);
-  const fallback = results[available[0]].value;
-  results.forEach((result, index) => { scenes[index] = result.status === 'fulfilled' ? result.value : fallback; });
+  results.forEach((result, slot) => { scenes[core[slot]] = result.status === 'fulfilled' ? result.value : fallback; });
   renderer = createForestCloud(canvas, scenes, motion.matches);
   if (renderer) {
     stage.dataset.forestRenderer = 'webgl';
@@ -335,7 +335,7 @@ async function startForest() {
   switchScene.disabled = !renderer || availableScenes.length < 2;
 
   // Keep the first view and Our Firm available while the new photos are sampled.
-  const album = indices.slice(oakScene + 1);
+  const album = homeSceneOrder.filter(index => !core.includes(index));
   const loaded = await sampleScenes(pointCount, album);
   loaded.forEach((result, slot) => {
     if (result.status === 'fulfilled') scenes[album[slot]] = result.value;
