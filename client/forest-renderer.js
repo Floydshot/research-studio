@@ -1,20 +1,21 @@
-import { forestPointStride, sampleForest } from './forest-canopy.js?v=forest-scroll-stages';
-import { createForestCloud, forestPulseDuration, forestPulseLimit } from './forest-cloud.js?v=forest-scroll-stages';
-import { createCanvasCloud } from './forest-canvas.js?v=forest-scroll-stages';
+import { sampleForest } from './forest-canopy.js?v=forest-scroll-stages';
+import { sampleContourPoints } from './forest-points.js';
+import { createForestCloud, forestPulseDuration, forestPulseLimit } from './forest-cloud.js?v=forest-scroll-feed';
+import { createCanvasCloud } from './forest-canvas.js?v=forest-scroll-feed';
 
 const stage = document.querySelector('#forest-stage');
 let canvas = document.querySelector('#forest-canvas');
 const switchScene = document.querySelector('#forest-switch');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 600px) and (pointer: coarse)');
-const sceneNames = ['Misty forest canopy', 'Redwood forest', 'Treehouse above the forest'];
-const sceneKeys = ['canopy', 'redwood', 'treehouse'];
+const sceneNames = ['Misty forest canopy', 'Redwood forest', 'Treehouse above the forest', 'Oak tree'];
+const sceneKeys = ['canopy', 'redwood', 'treehouse', 'oak'];
+const focalCenters = [[.116, -.10], [0, -.09], [-.31, -.10], [0, 0]];
 const widePulseClickCount = 5;
 const widePulseWindow = .95;
 const scatterDuration = .52;
 const settleStart = 1.64;
 const settleEnd = 2.25;
-const handoffDuration = .58;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const smooth = value => {
   const progress = clamp(value, 0, 1);
@@ -25,7 +26,7 @@ const aim = { x: 0, y: 0, strength: 0 };
 const reveal = { x: 0, y: 0, strength: 0 };
 const pulses = [];
 const recentClicks = [];
-const fromWeights = Float32Array.of(1, 0, 0);
+const fromWeights = Float32Array.of(1, 0, 0, 0);
 const frameWeights = new Float32Array(sceneKeys.length);
 
 let renderer;
@@ -33,9 +34,13 @@ let scenes;
 let availableScenes = [];
 let frameId = 0;
 let target = 0;
+let homeTarget = 0;
+let inFirm = false;
 let switchTime = -Infinity;
 let fromSwirl = 0;
-let handoff;
+let transitionRate = 1;
+let direction = 0;
+let oakInset = 0;
 let previousTime = 0;
 let press = null;
 
@@ -43,13 +48,16 @@ function resize() {
   if (!renderer) return;
   const { width, height } = stage.getBoundingClientRect();
   if (width < 1 || height < 1) return;
+  oakInset = 1 - smooth((width / height - .5) / .6);
+  focalCenters[3][1] = -oakInset * .19;
   const bounds = canvas.getBoundingClientRect();
   renderer.resize(bounds.width, bounds.height, Math.min(2, window.devicePixelRatio || 1), width, height);
   if (motion.matches) draw(performance.now());
 }
 
 function weightsAt(time, result) {
-  const ease = motion.matches ? 1 : smooth((time - switchTime - .23) / (settleStart - .23));
+  const age = (time - switchTime) * transitionRate;
+  const ease = motion.matches ? 1 : smooth((age - .23) / (settleStart - .23));
   for (let i = 0; i < result.length; i++) result[i] = fromWeights[i] * (1 - ease);
   result[target] += ease;
   return result;
@@ -57,44 +65,37 @@ function weightsAt(time, result) {
 
 function swirlAt(time) {
   if (motion.matches) return 0;
-  if (handoff) return handoff.from + (1 - handoff.from) * smooth((time - handoff.start) / handoffDuration);
-  const age = time - switchTime;
+  const age = (time - switchTime) * transitionRate;
   if (age < scatterDuration) return fromSwirl + (1 - fromSwirl) * smooth(age / scatterDuration);
   return 1 - smooth((age - settleStart) / (settleEnd - settleStart));
 }
 
 function morphPhase(time) {
   if (motion.matches) return '';
-  if (handoff) return time - handoff.start < handoffDuration ? 'scatter' : 'swirl';
-  const age = time - switchTime;
+  const age = (time - switchTime) * transitionRate;
   if (age < scatterDuration) return 'scatter';
   if (age < settleStart) return 'swirl';
   return age < settleEnd ? 'settle' : '';
 }
 
-function finishHandoff(seed = null) {
-  if (!handoff?.resolve) return;
-  const resolve = handoff.resolve;
-  handoff.resolve = null;
-  resolve(seed);
-}
-
-export function prepareFirmHandoff() {
-  if (!renderer || !stage.hasAttribute('data-forest-ready') || motion.matches || document.hidden) return Promise.resolve(null);
-  if (handoff) return handoff.promise;
-  const start = performance.now() / 1000;
-  const from = swirlAt(start);
-  weightsAt(start, fromWeights);
+export function showForestScene(scene, { travel = 0, duration = settleEnd * 1000 } = {}) {
+  const now = performance.now() / 1000;
+  inFirm = scene !== null;
+  fromSwirl = swirlAt(now);
+  weightsAt(now, fromWeights);
+  target = inFirm ? sceneKeys.indexOf(scene) : homeTarget;
+  switchTime = duration > 0 ? now : -Infinity;
+  transitionRate = duration > 0 ? settleEnd * 1000 / duration : 1;
+  direction = travel;
   releasePointer();
   pulses.length = 0;
-  let resolve;
-  const promise = new Promise(settle => { resolve = settle; });
-  handoff = { start, from, promise, resolve };
-  return promise;
+  recentClicks.length = 0;
+  setSceneLabel();
+  if (motion.matches && renderer) draw(performance.now());
 }
 
 function nextScene() {
-  return availableScenes[(availableScenes.indexOf(target) + 1) % availableScenes.length];
+  return availableScenes[(availableScenes.indexOf(homeTarget) + 1) % availableScenes.length];
 }
 
 function draw(now) {
@@ -117,11 +118,15 @@ function draw(now) {
     if (time - pulse.time >= forestPulseDuration(pulse.wide)) pulses.splice(i, 1);
   }
 
+  const swirl = swirlAt(time);
+  const weights = weightsAt(time, frameWeights);
   renderer.render({
     time,
-    weights: handoff && !motion.matches ? fromWeights : weightsAt(time, frameWeights),
-    swirl: swirlAt(time),
-    handoff: handoff ? smooth((time - handoff.start) / handoffDuration) : 0,
+    weights,
+    swirl,
+    verticalFlow: direction * .22 * swirl,
+    focalCenters,
+    coverScale: 1 - oakInset * .40 * weights[3],
     target,
     pointerX: pointer.x,
     pointerY: pointer.y,
@@ -136,13 +141,6 @@ function draw(now) {
   if (phase && stage.dataset.forestMorph !== phase) stage.dataset.forestMorph = phase;
   if (!phase && stage.hasAttribute('data-forest-morph')) delete stage.dataset.forestMorph;
   stage.dataset.forestReady = '';
-  if (handoff?.resolve && time - handoff.start >= handoffDuration) {
-    finishHandoff({
-      clockStart: performance.timeOrigin,
-      pointCount: scenes[target].length / forestPointStride,
-      engine: stage.dataset.forestRenderer
-    });
-  }
   if (!motion.matches) frameId = requestAnimationFrame(draw);
 }
 
@@ -151,10 +149,7 @@ function syncPlayback() {
   frameId = 0;
   previousTime = 0;
   if (!renderer) return;
-  stage.setAttribute('role', motion.matches ? 'img' : 'button');
-  stage.tabIndex = motion.matches ? -1 : 0;
   setSceneLabel();
-  if (document.hidden || motion.matches) finishHandoff();
   if (document.hidden) return;
   if (motion.matches) {
     pulses.length = 0;
@@ -167,9 +162,12 @@ function syncPlayback() {
 
 function setSceneLabel() {
   stage.dataset.forestScene = sceneKeys[target];
-  const label = motion.matches ? sceneNames[target] : `${sceneNames[target]} · Send a light pulse`;
+  const interactive = !inFirm && !motion.matches && Boolean(renderer);
+  stage.setAttribute('role', interactive ? 'button' : 'img');
+  stage.tabIndex = interactive ? 0 : -1;
+  const label = interactive ? `${sceneNames[target]} · Send a light pulse` : sceneNames[target];
   stage.setAttribute('aria-label', label);
-  switchScene.setAttribute('aria-label', `Treehouse Capital · Show ${sceneNames[nextScene()]}`);
+  if (availableScenes.length > 1) switchScene.setAttribute('aria-label', `Treehouse Capital · Show ${sceneNames[nextScene()]}`);
 }
 
 function addPulse(x, y) {
@@ -195,7 +193,7 @@ function pointerPosition(event) {
 }
 
 function aimAtPointer(event) {
-  if (!event.isPrimary) return;
+  if (!event.isPrimary || inFirm) return;
   const { x, y } = pointerPosition(event);
   if (reveal.strength < .02) {
     reveal.x = x;
@@ -215,7 +213,7 @@ function releasePointer() {
 
 stage.addEventListener('pointerleave', releasePointer);
 stage.addEventListener('pointerdown', event => {
-  if (!event.isPrimary || event.button !== 0 || motion.matches) return;
+  if (!event.isPrimary || event.button !== 0 || motion.matches || inFirm) return;
   aimAtPointer(event);
   press = { id: event.pointerId, x: event.clientX, y: event.clientY };
   stage.setPointerCapture(event.pointerId);
@@ -239,22 +237,15 @@ stage.addEventListener('lostpointercapture', event => {
   releasePointer();
 });
 stage.addEventListener('keydown', event => {
-  if (motion.matches || (event.key !== 'Enter' && event.key !== ' ')) return;
+  if (inFirm || motion.matches || (event.key !== 'Enter' && event.key !== ' ')) return;
   event.preventDefault();
   if (!event.repeat) addPulse(0, 0);
 });
 
 switchScene.addEventListener('click', () => {
-  if (availableScenes.length < 2 || handoff) return;
-  recentClicks.length = 0;
-  releasePointer();
-  const now = performance.now() / 1000;
-  fromSwirl = swirlAt(now);
-  weightsAt(now, fromWeights);
-  target = nextScene();
-  switchTime = now;
-  setSceneLabel();
-  if (motion.matches) draw(performance.now());
+  if (availableScenes.length < 2 || inFirm) return;
+  homeTarget = nextScene();
+  showForestScene(null);
 });
 
 function useCanvas() {
@@ -275,27 +266,50 @@ function useCanvas() {
 }
 
 function markUnavailable() {
-  finishHandoff();
+  renderer = null;
   stage.dataset.forestUnavailable = '';
   stage.removeAttribute('tabindex');
   stage.setAttribute('role', 'img');
-  stage.setAttribute('aria-label', 'Forest image unavailable');
+  stage.setAttribute('aria-label', sceneNames[target]);
   stage.removeAttribute('data-forest-ready');
   switchScene.disabled = true;
 }
 
+function sampleOffThread(pointCount, indices) {
+  const guides = indices.map(index => index === 3 ? null : sampleContourPoints(index));
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('./forest-sampling-worker.js?v=forest-scroll-feed', import.meta.url), { type: 'module' });
+    const timeout = setTimeout(() => finish(null), 8_000);
+    function finish(samples) {
+      clearTimeout(timeout);
+      worker.terminate();
+      if (Array.isArray(samples) && samples.some(Boolean)) resolve(samples);
+      else reject(new Error('Forest worker could not sample the scenes.'));
+    }
+    worker.onmessage = event => finish(event.data);
+    worker.onerror = event => { event.preventDefault(); finish(null); };
+    worker.postMessage({ scenes: indices, pointCount, guides });
+  });
+}
+
 async function startForest() {
   const pointCount = narrow.matches ? 92_000 : 128_000;
-  const results = await Promise.allSettled(sceneKeys.map((_, index) => sampleForest(index, pointCount)));
-  availableScenes = results.flatMap((result, index) => result.status === 'fulfilled' ? [index] : []);
-  if (!availableScenes.length) {
+  const indices = sceneKeys.map((_, index) => index);
+  let samples = [];
+  if (typeof Worker === 'function' && typeof OffscreenCanvas === 'function' && typeof createImageBitmap === 'function') {
+    try { samples = await sampleOffThread(pointCount, indices); }
+    catch (_) { /* Use the same image sampler when worker canvas is unavailable. */ }
+  }
+  const results = await Promise.allSettled(indices.map(index => samples[index] ?? sampleForest(index, pointCount)));
+  const available = results.flatMap((result, index) => result.status === 'fulfilled' ? [index] : []);
+  if (!available.length) {
     markUnavailable();
     return;
   }
-  target = availableScenes[0];
-  fromWeights.fill(0);
-  fromWeights[target] = 1;
-  scenes = results.map(result => result.status === 'fulfilled' ? result.value : results[target].value);
+  availableScenes = available.filter(index => index !== 3);
+  homeTarget = availableScenes[0] ?? 0;
+  if (!inFirm && target !== homeTarget) showForestScene(null, { duration: 0 });
+  scenes = results.map(result => result.status === 'fulfilled' ? result.value : results[available[0]].value);
   renderer = createForestCloud(canvas, scenes, motion.matches);
   if (renderer) {
     stage.dataset.forestRenderer = 'webgl';
@@ -315,12 +329,5 @@ window.addEventListener('resize', resize, { passive: true });
 window.addEventListener('blur', releasePointer);
 motion.addEventListener('change', syncPlayback);
 document.addEventListener('visibilitychange', syncPlayback);
-window.addEventListener('pageshow', () => {
-  if (handoff) {
-    finishHandoff();
-    handoff = null;
-    switchTime = -Infinity;
-  }
-  syncPlayback();
-});
+window.addEventListener('pageshow', syncPlayback);
 startForest();

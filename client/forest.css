@@ -12,27 +12,43 @@
   --forest-gutter: clamp(20px, 4vw, 72px);
   background: var(--forest-black);
   color: var(--forest-ink);
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 
 .forest-page {
-  position: fixed;
-  inset: 0;
   margin: 0;
-  overflow: hidden;
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   font: 400 1rem/1.2 "Google Sans", system-ui, sans-serif;
 }
 
-.forest-main, #forest-stage, #forest-canvas {
+.forest-home {
+  position: relative;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+  pointer-events: none;
+}
+
+.forest-main {
+  position: fixed;
+  inset: 0;
+}
+
+#forest-stage, #forest-canvas {
   position: absolute;
   inset: 0;
 }
 
 #forest-stage { touch-action: pinch-zoom; }
+#forest-stage[data-forest-unavailable] { background: center / cover no-repeat var(--forest-fallback); }
+#forest-stage[data-forest-scene="canopy"] { --forest-fallback: url("/media/forest-canopy.png"); }
+#forest-stage[data-forest-scene="redwood"] { --forest-fallback: url("/media/forest-redwood.jpg"); }
+#forest-stage[data-forest-scene="treehouse"] { --forest-fallback: url("/media/forest-treehouse.jpg"); }
+#forest-stage[data-forest-scene="oak"] { --forest-fallback: url("/media/forest-oak.png"); }
 
 #forest-canvas {
   display: block;

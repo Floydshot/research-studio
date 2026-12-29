@@ -5,8 +5,9 @@ export const forestPulseLimit = 8;
 export const forestPulseLifetime = 2.45;
 const localPulseWidth = .088;
 const widePulseWidth = .15;
-const sceneCount = 3;
-const defaultFocalCenters = [[.116, -.10], [0, -.09], [-.31, -.10]];
+const sceneCount = 4;
+export const forestSwirlRadius = 1.77;
+const defaultFocalCenters = [[.116, -.10], [0, -.09], [-.31, -.10], [0, 0]];
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const smooth = value => value * value * (3 - 2 * value);
 const softRange = (value, start, end) => smooth(clamp((value - start) / (end - start), 0, 1));
@@ -15,9 +16,9 @@ export function forestColorReveal(distance, strength) {
   return (1 - softRange(distance, 0.06, 0.46)) * strength;
 }
 
-export function forestEdgeFade(x, y, scaleX, scaleY, aspect, scatter, flying = 0) {
+export function forestEdgeFade(x, y, scaleX, scaleY, aspect, scatter, flying = 0, swirl = 0) {
   const edge = Math.min((1 - Math.abs(x)) / scaleX * aspect, (1 - Math.abs(y)) / scaleY);
-  const moving = Math.max(softRange(scatter, 0.025, 0.24), flying);
+  const moving = Math.max(softRange(scatter - swirl, 0.025, 0.24), flying);
   return 1 - moving * (1 - softRange(edge, 0.028, 0.225));
 }
 
@@ -52,13 +53,13 @@ export function forestPulseForce(distance, pulse) {
 }
 
 function normalizedWeights(frame, reducedMotion) {
-  if (!reducedMotion && frame.weights?.length === sceneCount) {
+  if (!reducedMotion && [3, sceneCount].includes(frame.weights?.length)) {
     const weights = Array.from(frame.weights, value => Number.isFinite(value) ? Math.max(0, value) : 0);
-    const total = weights[0] + weights[1] + weights[2];
+    const total = weights.reduce((sum, weight) => sum + weight, 0);
     if (total > 0) return weights.map(value => value / total);
   }
   const target = Number.isInteger(frame.target) ? clamp(frame.target, 0, sceneCount - 1) : 0;
-  const weights = [0, 0, 0];
+  const weights = Array(Math.max(3, frame.weights?.length === sceneCount ? sceneCount : target + 1)).fill(0);
   weights[target] = 1;
   return weights;
 }
@@ -84,8 +85,8 @@ export function forestView(width, height, frame, reducedMotion = false) {
   return {
     aspect,
     cover: Math.max(1, aspect / forestAspect) * 1.13 * (frame.coverScale ?? 1),
-    focalX: portrait * weights.reduce((sum, weight, scene) => sum + focalCenters[scene][0] * weight, 0),
-    focalY: portrait * weights.reduce((sum, weight, scene) => sum + focalCenters[scene][1] * weight, 0),
+    focalX: portrait * weights.reduce((sum, weight, scene) => sum + (focalCenters[scene]?.[0] ?? 0) * weight, 0),
+    focalY: portrait * weights.reduce((sum, weight, scene) => sum + (focalCenters[scene]?.[1] ?? 0) * weight, 0),
     sizeScale: clamp(1.06 + .18 * width / 920, 1.10, 1.25),
     time,
     strength,
@@ -133,10 +134,14 @@ in vec3 aPointC;
 in vec3 aColorC;
 in vec2 aStyleC;
 in vec3 aRevealC;
+in vec3 aPointD;
+in vec3 aColorD;
+in vec2 aStyleD;
+in vec3 aRevealD;
 uniform vec4 uRotation;
 uniform vec3 uLayout;
 uniform vec2 uFocal;
-uniform vec3 uWeights;
+uniform vec4 uWeights;
 uniform vec2 uTransition;
 uniform float uSwirl;
 uniform float uHandoff;
@@ -178,14 +183,15 @@ vec3 flight(float time, vec3 seed) {
               0.21 * sin(time * 0.48 + phase * 1.7));
 }
 
-// Every point has a moving destination even when both forest scenes are invisible.
+// Spread destinations past the viewport corners, with no rectangular boundary.
 vec3 swirlDestination(float time, vec3 seed) {
   float phase = time * (1.7 + 2.7 * seed.z) + 6.283 * seed.y;
-  vec2 drift = (seed.xy - 0.5) * vec2(1.80, 1.56);
+  float angle = 6.283 * seed.x;
+  vec2 drift = vec2(cos(angle), sin(angle)) * (sqrt(seed.y) * ${forestSwirlRadius});
   drift += vec2(0.23 * sin(phase + 6.283 * seed.x), 0.24 * cos(phase * 0.83 + 4.0 * seed.z));
   float turn = 0.42 * sin(time * 1.6 + drift.y * 1.9) + 0.68 * seed.z - 0.34;
   float c = cos(turn), s = sin(turn);
-  vec2 spread = vec2(uLayout.x / ${forestAspect.toFixed(2)}, 1.0) / uLayout.y;
+  vec2 spread = vec2(uLayout.x / ${forestAspect.toFixed(2)}, 1.0) / (uLayout.y * uViewportScale);
   return vec3(uFocal + vec2(drift.x * c - drift.y * s, drift.x * s + drift.y * c) * spread,
               (seed.z - 0.5) * 1.30 + 0.24 * sin(phase * 0.56));
 }
@@ -194,9 +200,9 @@ void main() {
   vec3 seed = pointSeed();
   float scatter = uTransition.x;
   // The same weights drive position and paint, even after an interrupted switch.
-  vec3 position = aPointA * uWeights.x + aPointB * uWeights.y + aPointC * uWeights.z;
-  vec2 style = aStyleA * uWeights.x + aStyleB * uWeights.y + aStyleC * uWeights.z;
-  vec3 color = aColorA * uWeights.x + aColorB * uWeights.y + aColorC * uWeights.z;
+  vec3 position = aPointA * uWeights.x + aPointB * uWeights.y + aPointC * uWeights.z + aPointD * uWeights.w;
+  vec2 style = aStyleA * uWeights.x + aStyleB * uWeights.y + aStyleC * uWeights.z + aStyleD * uWeights.w;
+  vec3 color = aColorA * uWeights.x + aColorB * uWeights.y + aColorC * uWeights.z + aColorD * uWeights.w;
   float flying = style.y * uMotion * (1.0 - uHandoff);
   if (uVerticalFlow != 0.0) {
     float spread = abs(uVerticalFlow);
@@ -260,7 +266,7 @@ void main() {
   float revealDistance = length((projected.xy - uReveal.xy) * metric);
   float reveal = (1.0 - smoothstep(0.06, 0.46, revealDistance)) * uReveal.z * (1.0 - style.y);
   if (reveal > 0.0) {
-    vec3 surfaceColor = aRevealA * uWeights.x + aRevealB * uWeights.y + aRevealC * uWeights.z;
+    vec3 surfaceColor = aRevealA * uWeights.x + aRevealB * uWeights.y + aRevealC * uWeights.z + aRevealD * uWeights.w;
     color = mix(color, surfaceColor, reveal);
   }
 
@@ -269,10 +275,10 @@ void main() {
   gl_PointSize = mix(diameter, clamp(diameter * 5.2, 6.2, 17.0), flying) * uDensity;
   float alpha = pow(uTransition.y, mix(0.85, 1.40, seed.x)) * (0.72 + 0.28 * seed.z);
   alpha *= mix(1.0, 0.63 + 0.37 * pow(0.5 + 0.5 * sin(uTime * 2.4 + seed.x * 21.3), 2.0), flying);
-  // Coordinates beyond the artwork reach the larger canvas; fade only moving spill at its edge.
+  // Preserve the feather on wandering motes and let the swirl travel through the viewport boundary.
   vec2 spaceToEdge = (vec2(1.0) - abs(fullClip)) / uViewportScale * metric;
   float edge = min(spaceToEdge.x, spaceToEdge.y);
-  float spill = max(smoothstep(0.025, 0.24, scatter), flying);
+  float spill = max(smoothstep(0.025, 0.24, scatter - uSwirl), flying);
   alpha *= mix(1.0, smoothstep(0.028, 0.225, edge), spill);
   vColor = vec4(clamp(color * (1.0 + pressure * 0.94 * (1.0 - reveal)), 0.0, 1.0), alpha);
 }`;
@@ -313,7 +319,7 @@ function makeShader(gl, type, source) {
 }
 
 export function createForestCloud(canvas, scenes, reducedMotion = false) {
-  if (!Array.isArray(scenes) || scenes.length !== sceneCount || scenes.some(points => !(points instanceof Float32Array) || !points.length || points.length !== scenes[0].length || points.length % floatsPerPoint !== 0)) return null;
+  if (!Array.isArray(scenes) || ![3, sceneCount].includes(scenes.length) || scenes.some(points => !(points instanceof Float32Array) || !points.length || points.length !== scenes[0].length || points.length % floatsPerPoint !== 0)) return null;
   return createForestRenderer(canvas, scenes, scenes[0].length / floatsPerPoint, reducedMotion);
 }
 
@@ -344,19 +350,24 @@ function createForestRenderer(canvas, scenes, count, reducedMotion) {
     return null;
   }
   gl.useProgram(program);
+  const attributes = gl.createVertexArray();
+  gl.bindVertexArray(attributes);
 
-  const buffers = scenes.map((points, index) => {
-    const side = 'ABC'[index];
+  const buffers = scenes.map(points => {
     const buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, points, gl.STATIC_DRAW);
+    return buffer;
+  });
+  for (let index = 0; buffers.length && index < sceneCount; index++) {
+    const side = 'ABCD'[index];
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffers[index] ?? buffers[0]);
     for (const [component, size, offset] of [['Point', 3, 0], ['Color', 3, 12], ['Style', 2, 24], ['Reveal', 3, 32]]) {
       const location = gl.getAttribLocation(program, 'a' + component + side);
       gl.enableVertexAttribArray(location);
       gl.vertexAttribPointer(location, size, gl.FLOAT, false, floatsPerPoint * Float32Array.BYTES_PER_ELEMENT, offset);
     }
-    return buffer;
-  });
+  }
   const uniform = Object.fromEntries(['uRotation', 'uLayout', 'uFocal', 'uWeights', 'uTransition', 'uSwirl', 'uHandoff', 'uVerticalFlow', 'uPointer', 'uReveal', 'uViewportScale', 'uPulses[0]', 'uPulseCount', 'uTime', 'uDensity', 'uMotion']
     .map(name => [name, gl.getUniformLocation(program, name)]));
   const pulses = new Float32Array(forestPulseLimit * 4);
@@ -383,6 +394,7 @@ function createForestRenderer(canvas, scenes, count, reducedMotion) {
     },
     render(frame) {
       if (destroyed || gl.isContextLost()) return;
+      gl.bindVertexArray(attributes);
       const reduced = frame.reducedMotion ?? reducedMotion;
       const view = forestView(sceneWidth, sceneHeight, frame, reduced);
       const activePulses = reduced ? [] : prepareForestPulses(frame.pulses, view.time, view.aspect);
@@ -393,7 +405,7 @@ function createForestRenderer(canvas, scenes, count, reducedMotion) {
       gl.uniform4f(uniform.uRotation, view.yawCos, view.yawSin, view.pitchCos, view.pitchSin);
       gl.uniform3f(uniform.uLayout, view.aspect, view.cover, view.sizeScale);
       gl.uniform2f(uniform.uFocal, view.focalX, view.focalY);
-      gl.uniform3fv(uniform.uWeights, view.weights);
+      gl.uniform4f(uniform.uWeights, view.weights[0], view.weights[1], view.weights[2], view.weights[3] ?? 0);
       gl.uniform2f(uniform.uTransition, view.scatter, view.opacity);
       gl.uniform1f(uniform.uSwirl, view.swirl);
       gl.uniform1f(uniform.uHandoff, view.handoff);
@@ -411,6 +423,7 @@ function createForestRenderer(canvas, scenes, count, reducedMotion) {
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      gl.deleteVertexArray(attributes);
       buffers.forEach(buffer => gl.deleteBuffer(buffer));
       gl.deleteProgram(program);
     }

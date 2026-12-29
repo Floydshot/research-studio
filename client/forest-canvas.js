@@ -1,4 +1,4 @@
-import { forestColorReveal, forestEdgeFade, forestPulseForce, forestView, prepareForestPulses, projectForestPoint } from './forest-cloud.js?v=forest-scroll-stages';
+import { forestColorReveal, forestEdgeFade, forestPulseForce, forestSwirlRadius, forestView, prepareForestPulses, projectForestPoint } from './forest-cloud.js?v=forest-scroll-feed';
 import { forestAspect, forestMoteCount, forestPointStride as stride } from './forest-canopy.js?v=forest-scroll-stages';
 const mix = (a, b, amount) => a + (b - a) * amount;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -49,12 +49,14 @@ function createCanvasRenderer(canvas, scenes, count) {
     pixels.fill(0);
     const pixelWidth = image.width;
     const pixelHeight = image.height;
-    const [canopy, redwood, treehouse] = scenes;
-    const [canopyWeight, redwoodWeight, treehouseWeight] = view.weights;
+    const [canopy, redwood, treehouse, oak = canopy] = scenes;
+    const [canopyWeight, redwoodWeight, treehouseWeight, oakWeight = 0] = view.weights;
     const stableScene = scenes[view.weights.indexOf(1)];
     const pointValue = !scenes.length ? () => 0 : stableScene ? index => stableScene[index] : index =>
-      canopy[index] * canopyWeight + redwood[index] * redwoodWeight + treehouse[index] * treehouseWeight;
+      canopy[index] * canopyWeight + redwood[index] * redwoodWeight + treehouse[index] * treehouseWeight + oak[index] * oakWeight;
     const pulses = frame.reducedMotion ? [] : prepareForestPulses(frame.pulses, view.time, view.aspect);
+    const spreadX = view.aspect / (forestAspect * view.cover * scaleX);
+    const spreadY = 1 / (view.cover * scaleY);
 
     function mark(x, y, red, green, blue, radius, alpha) {
       for (let py = Math.max(0, Math.floor(y - radius)); py < Math.min(pixelHeight, y + radius); py++) {
@@ -98,12 +100,14 @@ function createCanvasRenderer(canvas, scenes, count) {
       let gleam = 0;
       if (view.swirl) {
         const phase = view.time * (3.05 + grainZ * 2.7) + 6.283 * (grainY + .5);
-        const driftX = grainX * 1.80 + .23 * Math.sin(phase + 6.283 * (grainX + .5));
-        const driftY = grainY * 1.56 + .24 * Math.cos(phase * .83 + 4 * (grainZ + .5));
+        const angle = 6.283 * (grainX + .5);
+        const radius = Math.sqrt(grainY + .5) * forestSwirlRadius;
+        const driftX = radius * Math.cos(angle) + .23 * Math.sin(phase + angle);
+        const driftY = radius * Math.sin(angle) + .24 * Math.cos(phase * .83 + 4 * (grainZ + .5));
         const turn = .42 * Math.sin(view.time * 1.6 + driftY * 1.9) + .68 * grainZ;
         const c = Math.cos(turn), s = Math.sin(turn);
-        x = mix(x, view.focalX + (driftX * c - driftY * s) * view.aspect / (forestAspect * view.cover), view.swirl);
-        y = mix(y, view.focalY + (driftX * s + driftY * c) / view.cover, view.swirl);
+        x = mix(x, view.focalX + (driftX * c - driftY * s) * spreadX, view.swirl);
+        y = mix(y, view.focalY + (driftX * s + driftY * c) * spreadY, view.swirl);
         depth = mix(depth, grainZ * 1.30 + .24 * Math.sin(phase * .56), view.swirl);
         gleam = .12 * (grainX + .5) * (.66 + .34 * Math.sin(view.time * 2.7 + (grainZ + .5) * 16));
       }
@@ -164,7 +168,7 @@ function createCanvasRenderer(canvas, scenes, count) {
       }
       const size = particleSize * view.sizeScale * projected[3] ** .38 * (1 + pressure * .42) * density;
       const radius = Math.max(.54, size * (skip === 1 ? .57 : .69));
-      const fade = forestEdgeFade(fullX, fullY, scaleX, scaleY, view.aspect, view.scatter, Number(flying));
+      const fade = forestEdgeFade(fullX, fullY, scaleX, scaleY, view.aspect, view.scatter, Number(flying), view.swirl);
       const alpha = view.opacity ** (1.125 + grainX * .55) * (.86 + grainZ * .19) * fade;
       red *= light;
       green *= light;
