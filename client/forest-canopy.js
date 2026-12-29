@@ -4,16 +4,11 @@ export const forestAspect = 2.08;
 const width = 728;
 const height = Math.round(width / forestAspect);
 export const forestMoteCount = 106;
-export const forestPointStride = 15;
+export const forestPointStride = 11;
 const scenes = [
   {path:'/media/forest-canopy.png', anchor:.994, balance:[.95, 1.07, .90], saturation:.94, detail:.10, reveal:1.55},
   {path:'/media/forest-redwood.jpg', anchor:.76, balance:[1.06, 1.02, .94], saturation:.83, detail:.58, reveal:1.44},
   {path:'/media/forest-treehouse.jpg', anchor:.56, balance:[1.04, 1.05, .96], saturation:1.06, detail:.70, reveal:1.48}
-];
-const featureAnchors = [
-  [[.635,.733,.50], [.405,.865,.53]],
-  [[.050,.53,.50], [.371,.55,.31], [.505,.54,.56], [.746,.54,.49], [.645,.61,.20]],
-  [[.348,.63,.57], [.727,.78,.28]]
 ];
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 const smooth = value => {
@@ -61,79 +56,6 @@ function meanLight(sums, x, y, radius) {
 function edgeFade(u, v) {
   const edge = Math.min(u, v, 1 - u, 1 - v);
   return .84 + .16 * smooth(edge / .035);
-}
-
-function canopyCrown(u, v, x, y, width, thickness, arc) {
-  const along = (u - x) / width;
-  const vertical = (v - y - arc * along * along) / thickness;
-  return smooth((1.16 - Math.hypot(along, vertical)) / .48);
-}
-
-function stem(u, v, centre, radius, foot) {
-  const skirt = radius * (1 + .68 * smooth((v - foot + .26) / .26));
-  return smooth((1.13 - Math.abs(u - centre) / skirt) / .46) *
-    (1 - smooth((v - foot + .011) / .067));
-}
-
-function featureStrengths(sceneIndex, u, v) {
-  if (sceneIndex === 0) {
-    const mainBark = stem(u, v, .627 - .008 * Math.sin(v * 14), .047, .960) * smooth((v - .664) / .09);
-    const smallBark = stem(u, v, .399, .026, 1.01) * smooth((v - .804) / .065);
-    return [
-      Math.max(canopyCrown(u, v, .635, .611, .219, .103, .071), mainBark),
-      Math.max(canopyCrown(u, v, .405, .787, .123, .083, .062), smallBark)
-    ];
-  }
-  if (sceneIndex === 1) {
-    return [
-      stem(u, v, .039 - .018 * v, .057, .726),
-      stem(u, v, .372 - .017 * v, .036, .765),
-      stem(u, v, .507 - .007 * v, .055, .850),
-      stem(u, v, .741 + .025 * v, .061, .850),
-      .73 * stem(u, v, .642, .024, .79)
-    ];
-  }
-  const cabin = Math.pow(Math.abs((u - .332) / .166), 3) + Math.pow(Math.abs((v - .678) / .158), 3);
-  const leftFork = stem(u, v, .349 - (.612 - v) * .46, .061, .62);
-  const rightFork = stem(u, v, .370 + (.610 - v) * .76, .073, .64);
-  const upright = stem(u, v, .35 - .058 * (v - .63), .078, 1) * smooth((v - .344) / .16);
-  const green = ((u - .776) / .169) ** 2 + ((v - .823) / .215) ** 2;
-  return [
-    Math.max(smooth((1.15 - cabin) / .45), leftFork * .86, rightFork * .88, upright * .86),
-    .74 * smooth((1.14 - green) / .58)
-  ];
-}
-
-function featurePlacement(sceneIndex, sourceTop, sourceHeight) {
-  const croppedY = v => (v - sourceTop) / sourceHeight;
-  const anchors = featureAnchors[sceneIndex].map(([u, v, depth]) => [2 * u - 1, 1 - 2 * croppedY(v), depth]);
-  return (points, i, u, v) => {
-    const strengths = featureStrengths(sceneIndex, u, sourceTop + v * sourceHeight);
-    let best = -1;
-    let strongest = 0;
-    let next = 0;
-    for (let group = 0; group < strengths.length; group++) {
-      const value = strengths[group];
-      if (value > strongest) {
-        next = strongest;
-        strongest = value;
-        best = group;
-      } else if (value > next) next = value;
-    }
-    if (strongest < .05) {
-      points[i + 11] = 0;
-      points[i + 12] = .14;
-      points[i + 13] = -.37;
-      points[i + 14] = .14;
-      return;
-    }
-    const [x, y, depth] = anchors[best];
-    points[i + 11] = x;
-    points[i + 12] = y;
-    points[i + 13] = depth;
-    const agreement = smooth((strongest - next) / .22);
-    points[i + 14] = .14 + strongest * (.57 + .27 * agreement);
-  };
 }
 
 function foregroundCanopyLight(u, v, leaf, light, texture) {
@@ -204,7 +126,7 @@ function contourDepthField(contours) {
   };
 }
 
-function putPoint(points, i, data, scene, placeFeature, u, v, depth, light, tint, size, pixel, exposure, colorStrength, kind = 0) {
+function putPoint(points, i, data, scene, u, v, depth, light, tint, size, pixel, exposure, colorStrength, kind = 0) {
   points[i] = 2 * u - 1;
   points[i + 1] = 1 - 2 * v;
   points[i + 2] = clamp(depth, -.76, .76);
@@ -239,7 +161,6 @@ function putPoint(points, i, data, scene, placeFeature, u, v, depth, light, tint
   points[i + 8] = red * gain;
   points[i + 9] = green * gain;
   points[i + 10] = blue * gain;
-  placeFeature(points, i, u, v);
 }
 
 export async function sampleForest(sceneIndex, pointCount) {
@@ -259,7 +180,6 @@ export async function sampleForest(sceneIndex, pointCount) {
   const sourceTop = top / source.naturalHeight;
   const sourceHeight = cropHeight / source.naturalHeight;
   const originalY = v => sourceTop + v * sourceHeight;
-  const placeFeature = featurePlacement(sceneIndex, sourceTop, sourceHeight);
   context.drawImage(source, 0, top, source.naturalWidth, cropHeight, 0, 0, width, height);
   const { data } = context.getImageData(0, 0, width, height);
   const { luminance, sums } = readLuminance(data);
@@ -336,11 +256,11 @@ export async function sampleForest(sceneIndex, pointCount) {
   // Keep the pairing between scenes broadly spatial while individual points
   // regroup, including the brightest points on trunks and crowns.
   selected.sort((a, b) => ((a[1] * 44 | 0) + a[0]) - ((b[1] * 44 | 0) + b[0]));
-  for (let i = 0; i < selected.length; i++) putPoint(results, i * forestPointStride, data, scene, placeFeature, ...selected[i]);
+  for (let i = 0; i < selected.length; i++) putPoint(results, i * forestPointStride, data, scene, ...selected[i]);
   for (let i = 0; i < forestMoteCount; i++) {
     const bright = random() ** 2;
     const light = .076 + .77 * bright;
-    putPoint(results, (selected.length + i) * forestPointStride, data, scene, placeFeature, .03 + .94 * random(), .07 + .86 * random(),
+    putPoint(results, (selected.length + i) * forestPointStride, data, scene, .03 + .94 * random(), .07 + .86 * random(),
       -.32 + .98 * random(), light, .052 + .19 * bright, 1.04 + 1.84 * bright, 0, 0, 0, 1);
   }
   return results;

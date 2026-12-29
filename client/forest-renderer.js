@@ -1,5 +1,5 @@
 import { sampleForest } from './forest-canopy.js';
-import { createForestCloud, forestPulseLifetime, forestPulseLimit } from './forest-cloud.js';
+import { createForestCloud, forestPulseDuration, forestPulseLimit } from './forest-cloud.js';
 import { createCanvasCloud } from './forest-canvas.js';
 
 const stage = document.querySelector('#forest-stage');
@@ -9,12 +9,14 @@ const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 600px) and (pointer: coarse)');
 const sceneNames = ['Misty forest canopy', 'Redwood forest', 'Treehouse above the forest'];
 const sceneKeys = ['canopy', 'redwood', 'treehouse'];
+const widePulseClickCount = 5;
+const widePulseWindow = .95;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-const pointer = { x: 0, y: 0, strength: 0, turn: 0 };
+const pointer = { x: 0, y: 0, strength: 0 };
 const aim = { x: 0, y: 0, strength: 0 };
 const reveal = { x: 0, y: 0, strength: 0 };
-const pointerMotion = { strength: 0, turn: 0, time: 0 };
 const pulses = [];
+const recentClicks = [];
 const fromWeights = Float32Array.of(1, 0, 0);
 const frameWeights = new Float32Array(sceneKeys.length);
 
@@ -27,7 +29,6 @@ let switchTime = 0;
 let duration = 1.44;
 let previousTime = 0;
 let press = null;
-let lastPointerPosition = null;
 
 function resize() {
   if (!renderer) return;
@@ -57,20 +58,18 @@ function draw(now) {
   const elapsed = Math.min(time - (previousTime || time), .10);
   previousTime = time;
   const easing = 1 - Math.exp(-elapsed * 5.2);
+  pointer.x += (aim.x - pointer.x) * easing;
+  pointer.y += (aim.y - pointer.y) * easing;
+  pointer.strength += (aim.strength - pointer.strength) * easing;
   const lightEasing = 1 - Math.exp(-elapsed * 27);
-  const motionEasing = 1 - Math.exp(-elapsed * 41);
-  const stillTime = Math.max(0, time - pointerMotion.time - .030);
-  const activeMotion = pointerMotion.strength * Math.exp(-stillTime * 15);
-  pointer.x += (aim.x - pointer.x) * motionEasing;
-  pointer.y += (aim.y - pointer.y) * motionEasing;
-  pointer.strength += (activeMotion - pointer.strength) * motionEasing;
-  pointer.turn += (pointerMotion.turn - pointer.turn) * lightEasing;
-  if (pointer.strength < .002) pointer.strength = 0;
   reveal.x += (aim.x - reveal.x) * lightEasing;
   reveal.y += (aim.y - reveal.y) * lightEasing;
   reveal.strength += (aim.strength - reveal.strength) * (aim.strength ? lightEasing : easing);
   if (reveal.strength < .001) reveal.strength = 0;
-  while (pulses.length && time - pulses[0].time >= forestPulseLifetime) pulses.shift();
+  for (let i = pulses.length - 1; i >= 0; i--) {
+    const pulse = pulses[i];
+    if (time - pulse.time >= forestPulseDuration(pulse.wide)) pulses.splice(i, 1);
+  }
 
   renderer.render({
     time,
@@ -79,7 +78,6 @@ function draw(now) {
     pointerX: pointer.x,
     pointerY: pointer.y,
     pointerStrength: pointer.strength,
-    pointerTurn: pointer.turn,
     revealX: reveal.x,
     revealY: reveal.y,
     revealStrength: reveal.strength,
@@ -101,6 +99,7 @@ function syncPlayback() {
   if (document.hidden) return;
   if (motion.matches) {
     pulses.length = 0;
+    recentClicks.length = 0;
     draw(performance.now());
   } else {
     frameId = requestAnimationFrame(draw);
@@ -109,15 +108,23 @@ function syncPlayback() {
 
 function setSceneLabel() {
   stage.dataset.forestScene = sceneKeys[target];
-  const label = motion.matches ? sceneNames[target] : `${sceneNames[target]} · Nudge the trees`;
+  const label = motion.matches ? sceneNames[target] : `${sceneNames[target]} · Send a light pulse`;
   stage.setAttribute('aria-label', label);
   switchScene.setAttribute('aria-label', `Treehouse Capital · Show ${sceneNames[nextScene()]}`);
 }
 
 function addPulse(x, y) {
   if (motion.matches || !renderer) return;
-  if (pulses.length >= forestPulseLimit) pulses.shift();
-  pulses.push({ x, y, time: performance.now() / 1000, power: 1 });
+  const time = performance.now() / 1000;
+  while (recentClicks.length && time - recentClicks[0] > widePulseWindow) recentClicks.shift();
+  recentClicks.push(time);
+  const wide = recentClicks.length === widePulseClickCount;
+  if (wide) recentClicks.length = 0;
+  if (pulses.length >= forestPulseLimit) {
+    const localPulseIndex = pulses.findIndex(pulse => !pulse.wide);
+    pulses.splice(Math.max(0, localPulseIndex), 1);
+  }
+  pulses.push({ x, y, time, power: 1, wide });
 }
 
 function pointerPosition(event) {
@@ -129,6 +136,7 @@ function pointerPosition(event) {
 }
 
 function aimAtPointer(event) {
+  if (!event.isPrimary) return;
   const { x, y } = pointerPosition(event);
   if (reveal.strength < .02) {
     reveal.x = x;
@@ -139,38 +147,17 @@ function aimAtPointer(event) {
   aim.strength = 1;
 }
 
-function movePointer(event) {
-  if (!event.isPrimary) return;
-  aimAtPointer(event);
-  const time = performance.now() / 1000;
-  const previous = lastPointerPosition;
-  lastPointerPosition = { id: event.pointerId, x: event.clientX, y: event.clientY, time };
-  if (previous?.id !== event.pointerId) return;
-
-  const dx = event.clientX - previous.x;
-  const dy = event.clientY - previous.y;
-  const distance = Math.hypot(dx, dy);
-  if (distance < .5) return;
-  const speed = distance / (1000 * Math.max(.008, time - previous.time));
-  pointerMotion.strength = clamp(.13 + speed * .91, 0, 1);
-  pointerMotion.turn = Math.abs(dx) >= .3 * distance ? Math.sign(dx) : Math.sign(dy) * .68;
-  pointerMotion.time = time;
-}
-
-stage.addEventListener('pointerenter', movePointer, { passive: true });
-stage.addEventListener('pointermove', movePointer, { passive: true });
+stage.addEventListener('pointerenter', aimAtPointer, { passive: true });
+stage.addEventListener('pointermove', aimAtPointer, { passive: true });
 
 function releasePointer() {
   aim.strength = 0;
-  pointerMotion.strength = 0;
-  lastPointerPosition = null;
 }
 
 stage.addEventListener('pointerleave', releasePointer);
 stage.addEventListener('pointerdown', event => {
   if (!event.isPrimary || event.button !== 0 || motion.matches) return;
-  if (event.pointerType === 'touch') movePointer(event);
-  else aimAtPointer(event);
+  aimAtPointer(event);
   press = { id: event.pointerId, x: event.clientX, y: event.clientY };
   stage.setPointerCapture(event.pointerId);
 });
@@ -200,6 +187,7 @@ stage.addEventListener('keydown', event => {
 
 switchScene.addEventListener('click', () => {
   if (availableScenes.length < 2) return;
+  recentClicks.length = 0;
   releasePointer();
   const now = performance.now() / 1000;
   weightsAt(now, fromWeights);
