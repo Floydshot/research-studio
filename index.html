@@ -601,17 +601,18 @@
     }
     #project-account-profile fieldset { margin-top:10px; }
     #project-account-default-depot legend { padding:0; margin-bottom:5px; color:var(--muted); font-size:11px; }
-    .account-depot-options { display:grid; gap:4px; max-height:11rem; overflow-y:auto; }
-    .account-depot-options label {
-      position:relative; display:flex; align-items:center; min-height:32px; margin:0;
-      padding:5px 8px; border-radius:5px; color:var(--text); font-size:13px; overflow-wrap:anywhere; cursor:pointer;
+    .plain-dropdown.account-depot-picker { display:grid; color:#f4fff6; --depot-picker-surface:#29583d; }
+    :root[data-theme="light"] .account-depot-picker { color:#163d24; --depot-picker-surface:#dceee0; }
+    .plain-dropdown.account-depot-picker select {
+      inline-size:100%; min-inline-size:0; min-block-size:32px; field-sizing:fixed;
+      padding-inline:8px 28px; border-radius:5px; background:var(--depot-picker-surface); color:inherit;
+      text-overflow:ellipsis;
     }
-    .account-depot-options label:hover { background:var(--surface-2); }
-    .account-depot-options label:has(input:checked) { background:#29583d; color:#f4fff6; }
-    :root[data-theme="light"] .account-depot-options label:has(input:checked) { background:#dceee0; color:#163d24; }
-    .account-depot-options label:has(input:focus-visible) { outline:1px solid currentColor; outline-offset:-2px; }
-    .account-depot-options input { position:absolute; width:1px; height:1px; margin:0; padding:0; clip-path:inset(50%); }
-    @media(max-width:700px) { .account-depot-options label { min-height:38px; } }
+    .account-depot-picker select:focus-visible { outline:1px solid var(--text); outline-offset:2px; }
+    .plain-dropdown.account-depot-picker .project-menu-chevron { inset-inline-end:8px; color:inherit; }
+    .account-depot-picker option { background:var(--surface); color:var(--text); }
+    .account-depot-picker option:checked { background:var(--depot-picker-surface); }
+    @media(max-width:700px) { .account-depot-picker select { min-block-size:38px; } }
     .account-disclosure {
       display:flex; align-items:center; gap:5px; min-height:28px; max-width:100%;
       padding:0; border:0; background:transparent; color:var(--text); font-size:13px; font-weight:600;
@@ -1160,8 +1161,11 @@
       </fieldset>
     </form>
     <fieldset id="project-account-default-depot" hidden disabled>
-      <legend>Default depot</legend>
-      <div id="project-account-default-depot-options" class="account-depot-options"></div>
+      <legend id="project-account-default-depot-label">Default depot</legend>
+      <span class="plain-dropdown account-depot-picker">
+        <select id="project-account-default-depot-picker" aria-labelledby="project-account-default-depot-label"></select>
+        <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
+      </span>
     </fieldset>
     <form id="project-account-details">
       <fieldset disabled>
@@ -1213,7 +1217,7 @@
   <div id="refresh-toast" class="refresh-toast" role="status" aria-live="polite" aria-atomic="true" data-tone="success" hidden><span id="toast-icon" class="toast-icon" aria-hidden="true">✓</span><div><strong id="toast-title" class="toast-title"></strong><p id="toast-message" class="toast-message"></p></div><button type="button" id="toast-close" class="toast-close" aria-label="Dismiss notification">×</button></div>
   <script src="client/research-copy.js"></script>
   <script src="client/project-workspaces.js?v=budenheim"></script>
-  <script src="client/project-account.js?v=default-depot"></script>
+  <script src="client/project-account.js?v=default-depot-picker"></script>
   <script src="client/overview-model.js"></script>
   <script src="client/dividend-calendar.js"></script>
   <script src="client/portfolio-composition.js?v=research-sections"></script>

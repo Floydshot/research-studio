@@ -79,42 +79,30 @@
 
   function showDefaultDepots() {
     const field = $('project-account-default-depot');
-    const list = $('project-account-default-depot-options');
-    if (!field || !list) return;
+    const picker = $('project-account-default-depot-picker');
     const preferences = active && depotPreferences?.read();
     field.hidden = !preferences;
-    list.replaceChildren();
-    if (!preferences) return;
-    for (const { id, name } of preferences.options) {
-      const radio = document.createElement('input');
-      radio.type = 'radio';
-      radio.name = 'account-default-depot';
-      radio.value = id;
-      radio.checked = id === preferences.selected;
-      const label = document.createElement('label');
-      label.append(radio, document.createTextNode(name));
-      list.append(label);
-    }
+    picker.replaceChildren(...(preferences?.options ?? []).map(({ id, name }) =>
+      new Option(name, id, false, id === preferences.selected)));
   }
 
   async function setDefaultDepot(event) {
     const context = active;
-    if (!context?.ready || context.busy || !event.target.matches('input[type="radio"]')) return;
-    const option = event.target, list = event.currentTarget;
+    if (!context?.ready || context.busy) return;
+    const picker = event.currentTarget;
     context.busy = true;
     availability(context);
     status('');
-    try { await depotPreferences.save(option.value); }
+    try { await depotPreferences.save(picker.value); }
     catch (error) {
       if (active !== context) return;
-      const selected = depotPreferences.read()?.selected;
-      for (const radio of list.querySelectorAll('input')) radio.checked = radio.value === selected;
+      showDefaultDepots();
       status(error.message);
     } finally {
       if (active === context) {
         context.busy = false;
         availability(context);
-        if ($('project-account-dialog').open) option.focus({ preventScroll: true });
+        if ($('project-account-dialog').open) picker.focus({ preventScroll: true });
       }
     }
   }
@@ -329,7 +317,7 @@
     let openedFromStudio = false;
     $('project-account-theme-toggle').addEventListener('click', toggleTheme);
     $('project-password-disclosure').addEventListener('click', () => disclosePassword($('project-account-password').hidden));
-    $('project-account-default-depot-options')?.addEventListener('change', setDefaultDepot);
+    $('project-account-default-depot-picker').addEventListener('change', setDefaultDepot);
     for (const id of ['project-account-open', 'studio-account-open']) {
       $(id)?.addEventListener('click', () => {
         if (!active) return;
