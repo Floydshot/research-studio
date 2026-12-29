@@ -644,6 +644,40 @@ button.performance-rating { border: 0; cursor: pointer; }
 .performance-score strong { font-size: 18px; }
 .performance-score-value { margin-top: 4px; font-size: 11px; }
 
+#performance-ratings { font-variant-numeric: tabular-nums; }
+#performance-ratings .performance-score-value { overflow-wrap: anywhere; }
+
+@media (min-width: 701px) {
+  #performance-ratings > .performance-score {
+    grid-template: "rating count" auto "share amount" 1fr / minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    column-gap: 12px;
+  }
+  #performance-ratings .performance-rating { grid-area: rating; }
+  #performance-ratings .performance-score > small {
+    grid-area: count;
+    align-self: center;
+    text-align: end;
+  }
+  #performance-ratings strong {
+    grid-area: share;
+    align-self: end;
+    font-size: clamp(20px, 2vw, 28px);
+    line-height: 1.15;
+  }
+  #performance-ratings .performance-score-value {
+    grid-area: amount;
+    align-self: end;
+    margin: 0;
+    text-align: end;
+  }
+  #performance-ratings .performance-score-value > span {
+    font-size: clamp(14px, 1.3vw, 18px);
+    font-weight: 600;
+    line-height: 1.15;
+  }
+}
+
 #performance-benchmarks { margin-top: -6px; min-width: 0; }
 #performance-benchmark-cards { align-items: start; }
 .performance-benchmark-card {
@@ -989,7 +1023,22 @@ button.performance-rating { border: 0; cursor: pointer; }
     --position-card-value-size: 14px;
     --overview-depot-value-size: 13px;
   }
-  .performance-score-grid { grid-template-columns: minmax(0,1fr); }
+  #performance-benchmark-cards { grid-template-columns: minmax(0,1fr); }
+  #performance-ratings { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #performance-ratings > .performance-score {
+    --score-card-height: 0px;
+    --score-card-inset: 0px;
+    justify-items: start;
+    background: transparent;
+  }
+  #performance-ratings > :nth-child(2) {
+    justify-items: center;
+    text-align: center;
+  }
+  #performance-ratings > :last-child {
+    justify-items: end;
+    text-align: end;
+  }
   #performance-portfolio-value {
     min-height: 32px;
     font-size: clamp(20px, 6.2vw, 28px);
