@@ -9,12 +9,17 @@
   <link rel="icon" href="/client/tree.svg" type="image/svg+xml">
   <link rel="preload" href="/vendor/fonts/google-sans.woff2?v=grade" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/media/forest-canopy.png" as="image" fetchpriority="high">
+  <link rel="prefetch" href="/our-firm">
   <link rel="stylesheet" href="/client/appearance.css?v=forest-home-1">
   <link rel="stylesheet" href="/client/landing-auth.css?v=member-dialog">
   <link rel="stylesheet" href="/client/forest.css?v=forest-home-2">
   <script defer src="/client/appearance.js?v=forest-home-1"></script>
   <script defer src="/client/landing-auth.js?v=member-dialog"></script>
-  <script type="module" src="/client/forest-renderer.js?v=forest-quote-scenes"></script>
+  <script type="module">
+    import { prepareFirmHandoff } from '/client/forest-renderer.js?v=forest-continuous-morph';
+    import { connectFirmLink } from '/client/forest-handoff.js?v=forest-continuous-morph';
+    connectFirmLink(document.getElementById('forest-firm-link'), prepareFirmHandoff);
+  </script>
 </head>
 <body class="forest-page">
   <header class="forest-header">
@@ -27,7 +32,7 @@
   </main>
   <footer class="forest-footer">
     <nav aria-label="Treehouse Capital">
-      <a href="/our-firm">Our Firm</a>
+      <a id="forest-firm-link" href="/our-firm">Our Firm</a>
       <button type="button" data-members-trigger disabled aria-haspopup="dialog" aria-controls="landing-login">Members</button>
     </nav>
   </footer>

@@ -1,5 +1,5 @@
-import { forestColorReveal, forestEdgeFade, forestPulseForce, forestView, prepareForestPulses, projectForestPoint } from './forest-cloud.js?v=forest-quote-scenes';
-import { forestMoteCount, forestPointStride as stride } from './forest-canopy.js?v=forest-quote-scenes';
+import { forestColorReveal, forestEdgeFade, forestPulseForce, forestView, prepareForestPulses, projectForestPoint } from './forest-cloud.js?v=forest-continuous-morph';
+import { forestAspect, forestMoteCount, forestPointStride as stride } from './forest-canopy.js?v=forest-continuous-morph';
 const mix = (a, b, amount) => a + (b - a) * amount;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -81,12 +81,24 @@ export function createCanvasCloud(canvas, scenes) {
         x += spread * (grainX * .56 + x * .09);
         y += view.verticalFlow * (.47 + (grainY + .5) * 1.21);
         depth += spread * grainZ * .46;
-      } else {
+      } else if (!view.swirl) {
         const turn = .295 + grainX * .19;
         const horizontal = grainX * 1.02 + x * .14 - y * turn;
         y += view.scatter * (grainY * .87 + y * .14 + x * turn);
         x += view.scatter * horizontal;
         depth += view.scatter * (grainZ * 1.28 + .05);
+      }
+      let gleam = 0;
+      if (view.swirl) {
+        const phase = view.time * (3.05 + grainZ * 2.7) + 6.283 * (grainY + .5);
+        const driftX = grainX * 1.80 + .23 * Math.sin(phase + 6.283 * (grainX + .5));
+        const driftY = grainY * 1.56 + .24 * Math.cos(phase * .83 + 4 * (grainZ + .5));
+        const turn = .42 * Math.sin(view.time * 1.6 + driftY * 1.9) + .68 * grainZ;
+        const c = Math.cos(turn), s = Math.sin(turn);
+        x = mix(x, view.focalX + (driftX * c - driftY * s) * view.aspect / (forestAspect * view.cover), view.swirl);
+        y = mix(y, view.focalY + (driftX * s + driftY * c) / view.cover, view.swirl);
+        depth = mix(depth, grainZ * 1.30 + .24 * Math.sin(phase * .56), view.swirl);
+        gleam = .12 * (grainX + .5) * (.66 + .34 * Math.sin(view.time * 2.7 + (grainZ + .5) * 16));
       }
       const flight = view.time * (.64 + grainZ * .52) + grainX * 47;
       if (flying) {
@@ -131,10 +143,11 @@ export function createCanvasCloud(canvas, scenes) {
       const colorDistance = Math.hypot((x - (frame.revealX ?? frame.pointerX)) * view.aspect, y - (frame.revealY ?? frame.pointerY));
       const reveal = frame.reducedMotion || flying ? 0 : forestColorReveal(colorDistance, frame.revealStrength ?? view.strength);
       const light = (1 + pressure * .94 * (1 - reveal)) * 255;
-      const red = mix(pointValue(i + 3), pointValue(i + 8), reveal) * light;
-      const green = mix(pointValue(i + 4), pointValue(i + 9), reveal) * light;
-      const blue = mix(pointValue(i + 5), pointValue(i + 10), reveal) * light;
-      const size = pointValue(i + 6) * view.sizeScale * projected[3] ** .38 * (1 + pressure * .42) * density;
+      const baseRed = pointValue(i + 3), baseGreen = pointValue(i + 4), baseBlue = pointValue(i + 5);
+      const red = mix(mix(baseRed, Math.max(baseRed * 1.10, .14 + gleam), view.swirl), pointValue(i + 8), reveal) * light;
+      const green = mix(mix(baseGreen, Math.max(baseGreen * 1.10, .17 + gleam), view.swirl), pointValue(i + 9), reveal) * light;
+      const blue = mix(mix(baseBlue, Math.max(baseBlue * 1.10, .15 + gleam), view.swirl), pointValue(i + 10), reveal) * light;
+      const size = (pointValue(i + 6) + .16 * view.swirl * (grainY + .5)) * view.sizeScale * projected[3] ** .38 * (1 + pressure * .42) * density;
       const radius = Math.max(.54, size * (skip === 1 ? .57 : .69));
       const fade = forestEdgeFade(fullX, fullY, scaleX, scaleY, view.aspect, view.scatter, Number(flying));
       const alpha = view.opacity ** (1.125 + grainX * .55) * (.86 + grainZ * .19) * fade;

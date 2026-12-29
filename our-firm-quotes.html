@@ -9,8 +9,8 @@
   <link rel="icon" href="/client/tree.svg" type="image/svg+xml">
   <link rel="preload" href="/vendor/fonts/google-sans.woff2?v=grade" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/media/forest-oak.png" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="/client/our-firm-quotes.css?v=firm-quotes-1">
-  <script type="module" src="/client/our-firm-quotes.js?v=forest-quote-scenes"></script>
+  <link rel="stylesheet" href="/client/our-firm-quotes.css?v=forest-continuous-morph">
+  <script type="module" src="/client/our-firm-quotes.js?v=forest-continuous-morph" blocking="render"></script>
 </head>
 <body class="firm-quote-page">
   <canvas id="firm-quote-canvas" aria-hidden="true"></canvas>
@@ -19,9 +19,11 @@
   </header>
   <main id="firm-quotes" aria-label="Our Firm">
     <section class="firm-chapter firm-chapter-with-quote" data-firm-chapter="oak" aria-label="Oak">
-      <blockquote class="firm-quote">
-        <p>With a little bit of capital.<br>Suddenly the world stops pushing you around.</p>
-      </blockquote>
+      <div class="firm-quote-stage">
+        <blockquote class="firm-quote">
+          <p>With a little bit of capital.<br>Suddenly the world stops pushing you around.</p>
+        </blockquote>
+      </div>
     </section>
     <section class="firm-chapter" data-firm-chapter="redwood" aria-label="Redwood forest"></section>
     <section class="firm-chapter" data-firm-chapter="canopy" aria-label="Aerial rainforest"></section>
