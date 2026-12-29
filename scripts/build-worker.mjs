@@ -7,8 +7,12 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 const assets={};
 for (const [path, type, file=path] of [
   ['/landing.html', 'text/html; charset=utf-8'],
+  ['/forest', 'text/html; charset=utf-8', '/forest.html'],
   ['/our-firm', 'text/html; charset=utf-8', '/our-firm.html'],
   ['/client/brand.css', 'text/css; charset=utf-8'],
+  ['/client/forest.css', 'text/css; charset=utf-8'],
+  ['/client/forest-renderer.js', 'text/javascript; charset=utf-8'],
+  ['/client/redwood-scene.js', 'text/javascript; charset=utf-8'],
   ['/client/firm-matte.js', 'text/javascript; charset=utf-8'],
   ['/client/tree.svg', 'image/svg+xml'],
   ['/client/depot-trees.js', 'text/javascript; charset=utf-8'],

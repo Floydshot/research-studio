@@ -1,0 +1,120 @@
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("/vendor/fonts/source-serif-4.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --forest-black: #080808;
+  --forest-gutter: clamp(20px, 4vw, 72px);
+  background: var(--forest-black);
+  color: var(--paper);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+.forest-page {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: clamp(58px, 11svh, 110px) minmax(0, 1fr) clamp(68px, 13svh, 140px);
+  margin: 0;
+  overflow: hidden;
+  font: 300 1rem/1.2 "Source Serif 4", Georgia, serif;
+}
+
+.forest-header, .forest-footer {
+  display: flex;
+  padding-inline: max(var(--forest-gutter), env(safe-area-inset-left))
+                  max(var(--forest-gutter), env(safe-area-inset-right));
+}
+
+.forest-header {
+  align-items: center;
+  padding-block-start: env(safe-area-inset-top);
+}
+
+.forest-home {
+  display: grid;
+  place-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  color: inherit;
+}
+
+.forest-home .tree { inline-size: clamp(39px, 4vw, 58px); }
+
+.forest-main, #forest-stage {
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+#forest-stage {
+  position: relative;
+  block-size: 100%;
+  overflow: hidden;
+  outline-offset: -4px;
+}
+
+#forest-stage[role="button"] { cursor: crosshair; }
+
+#forest-stage::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--forest-black), transparent 13%, transparent 79%, var(--forest-black));
+  pointer-events: none;
+  content: "";
+}
+
+#forest-canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  touch-action: pinch-zoom;
+}
+
+.forest-footer {
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block-end: max(clamp(14px, 3.2svh, 38px), env(safe-area-inset-bottom));
+}
+
+.forest-footer h1 {
+  margin: 0 0 .11em;
+  font-size: clamp(1.22rem, 3.2vw, 3.6rem);
+  font-weight: inherit;
+  line-height: 1;
+  letter-spacing: -.025em;
+}
+
+.forest-footer nav {
+  display: flex;
+  flex: none;
+  gap: clamp(14px, 2.45vw, 37px);
+}
+
+.forest-footer a {
+  display: inline-flex;
+  min-block-size: 44px;
+  align-items: center;
+  color: inherit;
+  font-size: clamp(.98rem, 1.36vw, 1.25rem);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.forest-footer a:hover { text-decoration: underline; text-underline-offset: .26em; }
+:is(.forest-home, .forest-footer a, #forest-stage):focus-visible { outline: 1px solid currentColor; }
+
+@media (max-width: 430px) {
+  .forest-footer { gap: 10px; align-items: center; }
+  .forest-footer h1 { margin: 0; max-inline-size: 8ch; }
+}
+
+@media (max-height: 410px) {
+  .forest-page { grid-template-rows: 52px minmax(0, 1fr) 54px; }
+  .forest-footer { padding-block-end: env(safe-area-inset-bottom); }
+}
