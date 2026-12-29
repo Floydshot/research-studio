@@ -1,4 +1,4 @@
-import { forestAspect, forestPointStride as floatsPerPoint } from './forest-canopy.js?v=forest-continuous-morph';
+import { forestAspect, forestPointStride as floatsPerPoint } from './forest-canopy.js?v=forest-scroll-stages';
 
 const cameraDistance = 3.8;
 export const forestPulseLimit = 8;
@@ -71,6 +71,7 @@ export function forestView(width, height, frame, reducedMotion = false) {
   const pitch = reducedMotion ? 0 : Math.sin(time * 0.19) * 0.010 + frame.pointerY * strength * 0.061;
   const weights = normalizedWeights(frame, reducedMotion);
   const swirl = reducedMotion ? 0 : clamp(frame.swirl ?? 0, 0, 1);
+  const handoff = reducedMotion ? 0 : clamp(frame.handoff ?? 0, 0, 1);
   const verticalFlow = reducedMotion ? 0 : clamp(frame.verticalFlow ?? 0, -1, 1);
   const flight = Math.abs(verticalFlow);
   const blendScatter = Math.sin(Math.PI * Math.min(0.5, 1 - Math.max(...weights)));
@@ -91,6 +92,7 @@ export function forestView(width, height, frame, reducedMotion = false) {
     weights,
     scatter,
     swirl,
+    handoff,
     verticalFlow,
     opacity,
     yawCos: Math.cos(yaw), yawSin: Math.sin(yaw),
@@ -137,6 +139,7 @@ uniform vec2 uFocal;
 uniform vec3 uWeights;
 uniform vec2 uTransition;
 uniform float uSwirl;
+uniform float uHandoff;
 uniform float uVerticalFlow;
 uniform vec3 uPointer;
 uniform vec3 uReveal;
@@ -194,7 +197,7 @@ void main() {
   vec3 position = aPointA * uWeights.x + aPointB * uWeights.y + aPointC * uWeights.z;
   vec2 style = aStyleA * uWeights.x + aStyleB * uWeights.y + aStyleC * uWeights.z;
   vec3 color = aColorA * uWeights.x + aColorB * uWeights.y + aColorC * uWeights.z;
-  float flying = style.y * uMotion;
+  float flying = style.y * uMotion * (1.0 - uHandoff);
   if (uVerticalFlow != 0.0) {
     float spread = abs(uVerticalFlow);
     position += vec3(
@@ -212,6 +215,12 @@ void main() {
     vec3 gleam = vec3(0.14, 0.17, 0.15) + 0.12 * seed.x * (0.66 + 0.34 * sin(uTime * 2.7 + seed.z * 16.0));
     color = mix(color, max(color * 1.10, gleam), uSwirl);
     style.x += 0.16 * uSwirl * seed.y;
+  }
+  if (uHandoff > 0.0) {
+    // Both pages use the same seeded field at the document boundary.
+    float glint = pow(seed.z, 3.2) * (0.76 + 0.24 * sin(uTime * 1.8 + seed.x * 17.0));
+    color = mix(color, vec3(0.24, 0.27, 0.21) + vec3(0.32, 0.25, 0.16) * glint, uHandoff);
+    style.x = mix(style.x, 0.91 + 0.54 * seed.y, uHandoff);
   }
 
   vec3 projected = project(position);
@@ -305,6 +314,15 @@ function makeShader(gl, type, source) {
 
 export function createForestCloud(canvas, scenes, reducedMotion = false) {
   if (!Array.isArray(scenes) || scenes.length !== sceneCount || scenes.some(points => !(points instanceof Float32Array) || !points.length || points.length !== scenes[0].length || points.length % floatsPerPoint !== 0)) return null;
+  return createForestRenderer(canvas, scenes, scenes[0].length / floatsPerPoint, reducedMotion);
+}
+
+export function createForestSwarm(canvas, pointCount) {
+  // The procedural vertices come from gl_VertexID and need no scene buffers.
+  return createForestRenderer(canvas, [], pointCount, false);
+}
+
+function createForestRenderer(canvas, scenes, count, reducedMotion) {
   let gl;
   try { gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power' }); } catch { return null; }
   if (!gl) return null;
@@ -339,10 +357,9 @@ export function createForestCloud(canvas, scenes, reducedMotion = false) {
     }
     return buffer;
   });
-  const uniform = Object.fromEntries(['uRotation', 'uLayout', 'uFocal', 'uWeights', 'uTransition', 'uSwirl', 'uVerticalFlow', 'uPointer', 'uReveal', 'uViewportScale', 'uPulses[0]', 'uPulseCount', 'uTime', 'uDensity', 'uMotion']
+  const uniform = Object.fromEntries(['uRotation', 'uLayout', 'uFocal', 'uWeights', 'uTransition', 'uSwirl', 'uHandoff', 'uVerticalFlow', 'uPointer', 'uReveal', 'uViewportScale', 'uPulses[0]', 'uPulseCount', 'uTime', 'uDensity', 'uMotion']
     .map(name => [name, gl.getUniformLocation(program, name)]));
   const pulses = new Float32Array(forestPulseLimit * 4);
-  const count = scenes[0].length / floatsPerPoint;
   let width = 1, height = 1, sceneWidth = 1, sceneHeight = 1, density = 1, destroyed = false;
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
@@ -379,6 +396,7 @@ export function createForestCloud(canvas, scenes, reducedMotion = false) {
       gl.uniform3fv(uniform.uWeights, view.weights);
       gl.uniform2f(uniform.uTransition, view.scatter, view.opacity);
       gl.uniform1f(uniform.uSwirl, view.swirl);
+      gl.uniform1f(uniform.uHandoff, view.handoff);
       gl.uniform1f(uniform.uVerticalFlow, view.verticalFlow);
       gl.uniform3f(uniform.uPointer, frame.pointerX, frame.pointerY, view.strength);
       gl.uniform3f(uniform.uReveal, frame.revealX ?? frame.pointerX, frame.revealY ?? frame.pointerY, reduced ? 0 : frame.revealStrength ?? view.strength);

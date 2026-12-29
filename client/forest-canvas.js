@@ -1,12 +1,19 @@
-import { forestColorReveal, forestEdgeFade, forestPulseForce, forestView, prepareForestPulses, projectForestPoint } from './forest-cloud.js?v=forest-continuous-morph';
-import { forestAspect, forestMoteCount, forestPointStride as stride } from './forest-canopy.js?v=forest-continuous-morph';
+import { forestColorReveal, forestEdgeFade, forestPulseForce, forestView, prepareForestPulses, projectForestPoint } from './forest-cloud.js?v=forest-scroll-stages';
+import { forestAspect, forestMoteCount, forestPointStride as stride } from './forest-canopy.js?v=forest-scroll-stages';
 const mix = (a, b, amount) => a + (b - a) * amount;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 export function createCanvasCloud(canvas, scenes) {
+  return createCanvasRenderer(canvas, scenes, scenes[0].length / stride);
+}
+
+export function createCanvasSwarm(canvas, pointCount) {
+  return createCanvasRenderer(canvas, [], pointCount);
+}
+
+function createCanvasRenderer(canvas, scenes, count) {
   const context = canvas.getContext('2d');
   if (!context) return null;
-  const count = scenes[0].length / stride;
   const textureCount = count - forestMoteCount;
   const skip = Math.max(1, Math.ceil(textureCount / 65_000));
   const projected = new Float32Array(4);
@@ -45,7 +52,7 @@ export function createCanvasCloud(canvas, scenes) {
     const [canopy, redwood, treehouse] = scenes;
     const [canopyWeight, redwoodWeight, treehouseWeight] = view.weights;
     const stableScene = scenes[view.weights.indexOf(1)];
-    const pointValue = stableScene ? index => stableScene[index] : index =>
+    const pointValue = !scenes.length ? () => 0 : stableScene ? index => stableScene[index] : index =>
       canopy[index] * canopyWeight + redwood[index] * redwoodWeight + treehouse[index] * treehouseWeight;
     const pulses = frame.reducedMotion ? [] : prepareForestPulses(frame.pulses, view.time, view.aspect);
 
@@ -72,7 +79,7 @@ export function createCanvasCloud(canvas, scenes) {
       const grainX = (bits & 1023) / 1023 - .5;
       const grainY = ((bits >>> 10) & 1023) / 1023 - .5;
       const grainZ = (bits >>> 21) / 2047 - .5;
-      const flying = row >= textureCount && !frame.reducedMotion;
+      const flying = row >= textureCount && !frame.reducedMotion && view.handoff < 1;
       let x = pointValue(i);
       let y = pointValue(i + 1);
       let depth = pointValue(i + 2);
@@ -144,13 +151,24 @@ export function createCanvasCloud(canvas, scenes) {
       const reveal = frame.reducedMotion || flying ? 0 : forestColorReveal(colorDistance, frame.revealStrength ?? view.strength);
       const light = (1 + pressure * .94 * (1 - reveal)) * 255;
       const baseRed = pointValue(i + 3), baseGreen = pointValue(i + 4), baseBlue = pointValue(i + 5);
-      const red = mix(mix(baseRed, Math.max(baseRed * 1.10, .14 + gleam), view.swirl), pointValue(i + 8), reveal) * light;
-      const green = mix(mix(baseGreen, Math.max(baseGreen * 1.10, .17 + gleam), view.swirl), pointValue(i + 9), reveal) * light;
-      const blue = mix(mix(baseBlue, Math.max(baseBlue * 1.10, .15 + gleam), view.swirl), pointValue(i + 10), reveal) * light;
-      const size = (pointValue(i + 6) + .16 * view.swirl * (grainY + .5)) * view.sizeScale * projected[3] ** .38 * (1 + pressure * .42) * density;
+      let red = mix(mix(baseRed, Math.max(baseRed * 1.10, .14 + gleam), view.swirl), pointValue(i + 8), reveal);
+      let green = mix(mix(baseGreen, Math.max(baseGreen * 1.10, .17 + gleam), view.swirl), pointValue(i + 9), reveal);
+      let blue = mix(mix(baseBlue, Math.max(baseBlue * 1.10, .15 + gleam), view.swirl), pointValue(i + 10), reveal);
+      let particleSize = pointValue(i + 6) + .16 * view.swirl * (grainY + .5);
+      if (view.handoff) {
+        const glint = (grainZ + .5) ** 3.2 * (.76 + .24 * Math.sin(view.time * 1.8 + (grainX + .5) * 17));
+        red = mix(red, .24 + .32 * glint, view.handoff);
+        green = mix(green, .27 + .25 * glint, view.handoff);
+        blue = mix(blue, .21 + .16 * glint, view.handoff);
+        particleSize = mix(particleSize, .91 + .54 * (grainY + .5), view.handoff);
+      }
+      const size = particleSize * view.sizeScale * projected[3] ** .38 * (1 + pressure * .42) * density;
       const radius = Math.max(.54, size * (skip === 1 ? .57 : .69));
       const fade = forestEdgeFade(fullX, fullY, scaleX, scaleY, view.aspect, view.scatter, Number(flying));
       const alpha = view.opacity ** (1.125 + grainX * .55) * (.86 + grainZ * .19) * fade;
+      red *= light;
+      green *= light;
+      blue *= light;
       if (flying) {
         mark(px - Math.cos(flight) * size * 2.0, py + Math.cos(flight * 1.18 + grainY * 7) * size * 2.0,
           red, green, blue, radius, alpha * .49);

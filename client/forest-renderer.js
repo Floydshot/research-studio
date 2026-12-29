@@ -1,6 +1,6 @@
-import { sampleForest } from './forest-canopy.js?v=forest-continuous-morph';
-import { createForestCloud, forestPulseDuration, forestPulseLimit } from './forest-cloud.js?v=forest-continuous-morph';
-import { createCanvasCloud } from './forest-canvas.js?v=forest-continuous-morph';
+import { forestPointStride, sampleForest } from './forest-canopy.js?v=forest-scroll-stages';
+import { createForestCloud, forestPulseDuration, forestPulseLimit } from './forest-cloud.js?v=forest-scroll-stages';
+import { createCanvasCloud } from './forest-canvas.js?v=forest-scroll-stages';
 
 const stage = document.querySelector('#forest-stage');
 let canvas = document.querySelector('#forest-canvas');
@@ -14,7 +14,7 @@ const widePulseWindow = .95;
 const scatterDuration = .52;
 const settleStart = 1.64;
 const settleEnd = 2.25;
-const handoffDuration = .82;
+const handoffDuration = .58;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const smooth = value => {
   const progress = clamp(value, 0, 1);
@@ -72,30 +72,11 @@ function morphPhase(time) {
   return age < settleEnd ? 'settle' : '';
 }
 
-function captureForest() {
-  try {
-    const snapshot = document.createElement('canvas');
-    const context = snapshot.getContext('2d');
-    if (!context) return null;
-    for (const limit of [960, 720]) {
-      const scale = Math.min(1, limit / Math.max(canvas.width, canvas.height));
-      snapshot.width = Math.max(1, Math.round(canvas.width * scale));
-      snapshot.height = Math.max(1, Math.round(canvas.height * scale));
-      context.drawImage(canvas, 0, 0, snapshot.width, snapshot.height);
-      const data = snapshot.toDataURL('image/webp', .83);
-      if (data.length < 1_100_000 && /^data:image\/(?:webp|png);base64,/.test(data)) return data;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-function finishHandoff(snapshot = null) {
+function finishHandoff(seed = null) {
   if (!handoff?.resolve) return;
   const resolve = handoff.resolve;
   handoff.resolve = null;
-  resolve(snapshot);
+  resolve(seed);
 }
 
 export function prepareFirmHandoff() {
@@ -105,6 +86,7 @@ export function prepareFirmHandoff() {
   const from = swirlAt(start);
   weightsAt(start, fromWeights);
   releasePointer();
+  pulses.length = 0;
   let resolve;
   const promise = new Promise(settle => { resolve = settle; });
   handoff = { start, from, promise, resolve };
@@ -139,6 +121,7 @@ function draw(now) {
     time,
     weights: handoff && !motion.matches ? fromWeights : weightsAt(time, frameWeights),
     swirl: swirlAt(time),
+    handoff: handoff ? smooth((time - handoff.start) / handoffDuration) : 0,
     target,
     pointerX: pointer.x,
     pointerY: pointer.y,
@@ -153,7 +136,13 @@ function draw(now) {
   if (phase && stage.dataset.forestMorph !== phase) stage.dataset.forestMorph = phase;
   if (!phase && stage.hasAttribute('data-forest-morph')) delete stage.dataset.forestMorph;
   stage.dataset.forestReady = '';
-  if (handoff?.resolve && time - handoff.start >= handoffDuration) finishHandoff(captureForest());
+  if (handoff?.resolve && time - handoff.start >= handoffDuration) {
+    finishHandoff({
+      clockStart: performance.timeOrigin,
+      pointCount: scenes[target].length / forestPointStride,
+      engine: stage.dataset.forestRenderer
+    });
+  }
   if (!motion.matches) frameId = requestAnimationFrame(draw);
 }
 

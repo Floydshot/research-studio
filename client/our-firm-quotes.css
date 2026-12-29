@@ -95,6 +95,7 @@
 .firm-quote p { margin: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
+  .firm-quote-page:has(#firm-quotes[data-firm-active]) { touch-action: pan-x pinch-zoom; }
   #firm-quotes[data-firm-active] .firm-chapter:not(:last-child) { min-block-size: 160svh; }
   #firm-quotes[data-firm-active] .firm-chapter-with-quote:not(:last-child) { min-block-size: 208svh; }
   #firm-quotes[data-firm-active] .firm-quote-stage { position: sticky; inset-block-start: 0; }
@@ -102,6 +103,7 @@
     opacity: var(--firm-quote-opacity, 1);
     transform: translate3d(0, var(--firm-quote-offset, 0px), 0);
   }
+  #firm-quotes[data-firm-entering] .firm-quote { opacity: var(--firm-entry-quote-opacity, 0); }
 }
 
 @media (max-height: 430px) {

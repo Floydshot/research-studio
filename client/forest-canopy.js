@@ -99,10 +99,29 @@ function oakBarkLight(u, v, light, greenBias, texture) {
   return stem * bark * (.145 + .27 * texture);
 }
 
+function samplingSurface(width, height) {
+  if (typeof document === 'undefined') return new OffscreenCanvas(width, height);
+  const surface = document.createElement('canvas');
+  surface.width = width;
+  surface.height = height;
+  return surface;
+}
+
+async function decodePhoto(path) {
+  if (typeof document === 'undefined') {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error('Forest image could not be loaded.');
+    return createImageBitmap(await response.blob());
+  }
+  const source = new Image();
+  source.src = path;
+  await source.decode();
+  return source;
+}
+
 function drawOakPhoto(context, source) {
-  const photograph = document.createElement('canvas');
-  photograph.width = source.naturalWidth;
-  photograph.height = Math.round(source.naturalHeight * .984);
+  const photograph = samplingSurface(source.naturalWidth ?? source.width,
+    Math.round((source.naturalHeight ?? source.height) * .984));
   const tiles = photograph.getContext('2d');
   tiles.drawImage(source, 0, 0);
   // Sample nearby photographed hillside and grass where the screenshot has
@@ -269,29 +288,28 @@ function putPoint(points, i, data, scene, u, v, depth, light, tint, size, pixel,
   points[i + 10] = blue * gain;
 }
 
-export async function sampleForest(sceneIndex, pointCount) {
+export async function sampleForest(sceneIndex, pointCount, guides) {
   const scene = scenes[sceneIndex];
-  const source = new Image();
-  source.src = scene.path;
-  await source.decode();
-  const surface = document.createElement('canvas');
-  surface.width = width;
-  surface.height = height;
+  const source = await decodePhoto(scene.path);
+  const surface = samplingSurface(width, height);
   const context = surface.getContext('2d');
   if (!context) throw new Error('Forest image sampling is unavailable.');
   const oak = sceneIndex === 3 ? drawOakPhoto(context, source) : null;
   // All scenes share one optical aspect. Change the crop rather than
   // rescaling the canopies, tower-like redwoods or cabin proportions.
-  const cropHeight = Math.min(source.naturalHeight, source.naturalWidth / forestAspect);
-  const top = (source.naturalHeight - cropHeight) * scene.anchor;
-  const sourceTop = top / source.naturalHeight;
-  const sourceHeight = cropHeight / source.naturalHeight;
+  const naturalWidth = source.naturalWidth ?? source.width;
+  const naturalHeight = source.naturalHeight ?? source.height;
+  const cropHeight = Math.min(naturalHeight, naturalWidth / forestAspect);
+  const top = (naturalHeight - cropHeight) * scene.anchor;
+  const sourceTop = top / naturalHeight;
+  const sourceHeight = cropHeight / naturalHeight;
   const originalY = oak?.photoY ?? (v => sourceTop + v * sourceHeight);
-  if (!oak) context.drawImage(source, 0, top, source.naturalWidth, cropHeight, 0, 0, width, height);
+  if (!oak) context.drawImage(source, 0, top, naturalWidth, cropHeight, 0, 0, width, height);
+  source.close?.();
   const { data } = context.getImageData(0, 0, width, height);
   const { luminance, sums } = readLuminance(data);
   const random = seededRandom(0xf13ca975 + sceneIndex * 39077);
-  const contours = oak ? oakTextureHighlights(luminance, sums, oak) : sampleContourPoints(sceneIndex)
+  const contours = oak ? oakTextureHighlights(luminance, sums, oak) : (guides ?? sampleContourPoints(sceneIndex))
     .filter(([,v]) => v >= sourceTop && v <= sourceTop + sourceHeight)
     .map(([u,v,depth,light]) => [u,(v-sourceTop)/sourceHeight,depth,light]);
   const depthAt = contourDepthField(contours);
