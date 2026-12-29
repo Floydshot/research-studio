@@ -1,9 +1,21 @@
+import { forestPointStride as floatsPerPoint } from './forest-canopy.js';
+
 const photoAspect = 1.5;
 const cameraDistance = 3.8;
 const pulseLimit = 5;
-const floatsPerPoint = 8;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const smooth = value => value * value * (3 - 2 * value);
+const softRange = (value, start, end) => smooth(clamp((value - start) / (end - start), 0, 1));
+
+export function forestColorReveal(distance, strength) {
+  return (1 - softRange(distance, 0.04, 0.40)) * strength;
+}
+
+export function forestEdgeFade(x, y, scaleX, scaleY, aspect, scatter, flying = 0) {
+  const edge = Math.min((1 - Math.abs(x)) / scaleX * aspect, (1 - Math.abs(y)) / scaleY);
+  const moving = Math.max(softRange(scatter, 0.025, 0.24), flying);
+  return 1 - moving * (1 - softRange(edge, 0.028, 0.225));
+}
 
 export function forestView(width, height, frame, reducedMotion = false) {
   const aspect = width / Math.max(1, height);
@@ -51,13 +63,17 @@ precision highp int;
 in vec3 aPointA;
 in vec3 aColorA;
 in vec2 aStyleA;
+in vec3 aRevealA;
 in vec3 aPointB;
 in vec3 aColorB;
 in vec2 aStyleB;
+in vec3 aRevealB;
 uniform vec4 uRotation;
 uniform vec3 uLayout;
 uniform vec3 uTransition;
 uniform vec3 uPointer;
+uniform vec3 uReveal;
+uniform vec2 uViewportScale;
 uniform vec4 uPulses[${pulseLimit}];
 uniform float uTime;
 uniform float uDensity;
@@ -86,8 +102,8 @@ vec3 project(vec3 position) {
 
 vec3 flight(float time, vec3 seed) {
   float phase = seed.y * 6.283;
-  return vec3((0.18 + 0.15 * seed.z) * sin(time * (0.33 + 0.42 * seed.x) + phase),
-              (0.18 + 0.13 * seed.x) * sin(time * (0.26 + 0.44 * seed.z) + phase * 1.3),
+  return vec3((0.23 + 0.18 * seed.z) * sin(time * (0.33 + 0.40 * seed.x) + phase),
+              (0.11 + 0.09 * seed.x) * sin(time * (0.24 + 0.39 * seed.z) + phase * 1.3),
               0.21 * sin(time * 0.48 + phase * 1.7));
 }
 
@@ -137,13 +153,23 @@ void main() {
     pressure += max(0.0, force) * (0.08 + seed.y * 0.12);
   }
   projected.xy += shift / metric * mix(0.72, 1.15, smoothstep(-0.65, 0.8, projected.z));
-  gl_Position = vec4(projected.xy, clamp(-projected.z * 0.36, -0.95, 0.95), 1.0);
+  vec2 fullClip = projected.xy * uViewportScale;
+  gl_Position = vec4(fullClip, clamp(-projected.z * 0.36, -0.95, 0.95), 1.0);
+  float revealDistance = length((projected.xy - uReveal.xy) * metric);
+  float reveal = (1.0 - smoothstep(0.04, 0.40, revealDistance)) * uReveal.z * (1.0 - style.y);
+  if (reveal > 0.0) color = mix(color, mix(aRevealA, aRevealB, pointMix), reveal);
+
   float depthSize = pow(${cameraDistance.toFixed(2)} / max(1.45, ${cameraDistance.toFixed(2)} - projected.z), 0.38);
   float diameter = clamp(style.x * uLayout.z * depthSize * (1.0 + pressure * 0.42), 0.59, 4.1);
-  gl_PointSize = mix(diameter, clamp(diameter * 4.3, 5.2, 13.0), flying) * uDensity;
+  gl_PointSize = mix(diameter, clamp(diameter * 5.2, 6.2, 17.0), flying) * uDensity;
   float alpha = pow(uTransition.z, mix(0.85, 1.40, seed.x)) * (0.72 + 0.28 * seed.z);
   alpha *= mix(1.0, 0.63 + 0.37 * pow(0.5 + 0.5 * sin(uTime * 2.4 + seed.x * 21.3), 2.0), flying);
-  vColor = vec4(clamp(color * (1.0 + pressure * 0.94), 0.0, 1.0), alpha);
+  // Coordinates beyond the artwork reach the larger canvas; fade only moving spill at its edge.
+  vec2 spaceToEdge = (vec2(1.0) - abs(fullClip)) / uViewportScale * metric;
+  float edge = min(spaceToEdge.x, spaceToEdge.y);
+  float spill = max(smoothstep(0.025, 0.24, scatter), flying);
+  alpha *= mix(1.0, smoothstep(0.028, 0.225, edge), spill);
+  vColor = vec4(clamp(color * (1.0 + pressure * 0.94 * (1.0 - reveal)), 0.0, 1.0), alpha);
 }`;
 
 const fragmentSource = `#version 300 es
@@ -159,11 +185,11 @@ void main() {
   float alpha = 1.0 - smoothstep(0.43, 1.05, length(uv));
   if (vTrail.z > 0.01) {
     vec2 heading = vTrail.xy;
-    float tip = 1.0 - smoothstep(0.13, 0.35, length(uv - heading * 0.32));
+    float tip = 1.0 - smoothstep(0.10, 0.26, length(uv - heading * 0.40));
     float along = dot(uv, heading);
     float across = dot(uv, vec2(-heading.y, heading.x));
-    float wake = smoothstep(-0.92, 0.25, along) * (1.0 - smoothstep(0.25, 0.46, along));
-    wake *= exp(-across * across * 31.0);
+    float wake = smoothstep(-0.96, 0.32, along) * (1.0 - smoothstep(0.31, 0.50, along));
+    wake *= exp(-across * across * 51.0);
     alpha = mix(alpha, max(tip, wake * 0.49), vTrail.z);
   }
   alpha *= vColor.a;
@@ -210,18 +236,18 @@ export function createForestCloud(canvas, scenes, reducedMotion = false) {
     const buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, points, gl.STATIC_DRAW);
-    for (const [component, size, offset] of [['Point', 3, 0], ['Color', 3, 12], ['Style', 2, 24]]) {
+    for (const [component, size, offset] of [['Point', 3, 0], ['Color', 3, 12], ['Style', 2, 24], ['Reveal', 3, 32]]) {
       const location = gl.getAttribLocation(program, 'a' + component + side);
       gl.enableVertexAttribArray(location);
       gl.vertexAttribPointer(location, size, gl.FLOAT, false, floatsPerPoint * Float32Array.BYTES_PER_ELEMENT, offset);
     }
     return buffer;
   });
-  const uniform = Object.fromEntries(['uRotation', 'uLayout', 'uTransition', 'uPointer', 'uPulses[0]', 'uTime', 'uDensity', 'uMotion']
+  const uniform = Object.fromEntries(['uRotation', 'uLayout', 'uTransition', 'uPointer', 'uReveal', 'uViewportScale', 'uPulses[0]', 'uTime', 'uDensity', 'uMotion']
     .map(name => [name, gl.getUniformLocation(program, name)]));
   const pulses = new Float32Array(pulseLimit * 4);
   const count = scenes[0].length / floatsPerPoint;
-  let width = 1, height = 1, density = 1, destroyed = false;
+  let width = 1, height = 1, sceneWidth = 1, sceneHeight = 1, density = 1, destroyed = false;
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
   gl.enable(gl.BLEND);
@@ -229,10 +255,12 @@ export function createForestCloud(canvas, scenes, reducedMotion = false) {
   gl.clearColor(0, 0, 0, 0);
 
   return {
-    resize(nextWidth, nextHeight, pixelRatio) {
+    resize(nextWidth, nextHeight, pixelRatio, nextSceneWidth = nextWidth, nextSceneHeight = nextHeight) {
       if (destroyed) return;
       width = Math.max(1, nextWidth);
       height = Math.max(1, nextHeight);
+      sceneWidth = Math.max(1, nextSceneWidth);
+      sceneHeight = Math.max(1, nextSceneHeight);
       density = Math.max(0.5, pixelRatio || 1);
       const physicalWidth = Math.round(width * density);
       const physicalHeight = Math.round(height * density);
@@ -243,7 +271,7 @@ export function createForestCloud(canvas, scenes, reducedMotion = false) {
     render(frame) {
       if (destroyed || gl.isContextLost()) return;
       const reduced = frame.reducedMotion ?? reducedMotion;
-      const view = forestView(width, height, frame, reduced);
+      const view = forestView(sceneWidth, sceneHeight, frame, reduced);
       pulses.fill(0);
       if (!reduced && frame.pulses) {
         const start = Math.max(0, frame.pulses.length - pulseLimit);
@@ -258,6 +286,8 @@ export function createForestCloud(canvas, scenes, reducedMotion = false) {
       gl.uniform3f(uniform.uLayout, view.aspect, view.cover, view.sizeScale);
       gl.uniform3f(uniform.uTransition, view.blend, view.scatter, view.opacity);
       gl.uniform3f(uniform.uPointer, frame.pointerX, frame.pointerY, view.strength);
+      gl.uniform3f(uniform.uReveal, frame.revealX ?? frame.pointerX, frame.revealY ?? frame.pointerY, reduced ? 0 : frame.revealStrength ?? view.strength);
+      gl.uniform2f(uniform.uViewportScale, sceneWidth / width, sceneHeight / height);
       gl.uniform4fv(uniform['uPulses[0]'], pulses);
       gl.uniform1f(uniform.uTime, view.time);
       gl.uniform1f(uniform.uDensity, density);

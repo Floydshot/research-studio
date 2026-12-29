@@ -14,6 +14,7 @@ const pulseLifetime = 1.6;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const pointer = { x: 0, y: 0, strength: 0 };
 const aim = { x: 0, y: 0, strength: 0 };
+const reveal = { x: 0, y: 0, strength: 0 };
 const pulses = [];
 
 let renderer;
@@ -32,7 +33,8 @@ function resize() {
   if (!renderer) return;
   const { width, height } = stage.getBoundingClientRect();
   if (width < 1 || height < 1) return;
-  renderer.resize(width, height, Math.min(2, window.devicePixelRatio || 1));
+  const bounds = canvas.getBoundingClientRect();
+  renderer.resize(bounds.width, bounds.height, Math.min(2, window.devicePixelRatio || 1), width, height);
   if (motion.matches) draw(performance.now());
 }
 
@@ -50,6 +52,11 @@ function draw(now) {
   pointer.x += (aim.x - pointer.x) * easing;
   pointer.y += (aim.y - pointer.y) * easing;
   pointer.strength += (aim.strength - pointer.strength) * easing;
+  const lightEasing = 1 - Math.exp(-elapsed * 27);
+  reveal.x += (aim.x - reveal.x) * lightEasing;
+  reveal.y += (aim.y - reveal.y) * lightEasing;
+  reveal.strength += (aim.strength - reveal.strength) * (aim.strength ? lightEasing : easing);
+  if (reveal.strength < .001) reveal.strength = 0;
   while (pulses.length && time - pulses[0].time > pulseLifetime) pulses.shift();
 
   renderer.render({
@@ -60,6 +67,9 @@ function draw(now) {
     pointerX: pointer.x,
     pointerY: pointer.y,
     pointerStrength: pointer.strength,
+    revealX: reveal.x,
+    revealY: reveal.y,
+    revealStrength: reveal.strength,
     pulses,
     reducedMotion: motion.matches
   });
@@ -105,11 +115,21 @@ function pointerPosition(event) {
   };
 }
 
-stage.addEventListener('pointermove', event => {
+function aimAtPointer(event) {
   const { x, y } = pointerPosition(event);
+  if (reveal.strength < .02) {
+    reveal.x = x;
+    reveal.y = y;
+  }
   aim.x = x;
   aim.y = y;
   aim.strength = 1;
+  return { x, y };
+}
+
+stage.addEventListener('pointerenter', aimAtPointer, { passive: true });
+stage.addEventListener('pointermove', event => {
+  const { x, y } = aimAtPointer(event);
   if (press?.id === event.pointerId) return;
   const now = performance.now();
   if (!lastHoverPulse || (now - lastHoverPulse.time > 105 && Math.hypot(x - lastHoverPulse.x, y - lastHoverPulse.y) > .14)) {
@@ -126,6 +146,7 @@ function releasePointer() {
 stage.addEventListener('pointerleave', releasePointer);
 stage.addEventListener('pointerdown', event => {
   if (!event.isPrimary || event.button !== 0 || motion.matches) return;
+  aimAtPointer(event);
   press = { id: event.pointerId, x: event.clientX, y: event.clientY };
   if (event.pointerType === 'touch') stage.setPointerCapture(event.pointerId);
 });
@@ -150,6 +171,7 @@ stage.addEventListener('keydown', event => {
 
 switchScene.addEventListener('click', () => {
   if (!hasBothScenes) return;
+  releasePointer();
   const now = performance.now() / 1000;
   const progress = progressAt(now);
   from += (target - from) * progress * progress * (3 - 2 * progress);
@@ -163,8 +185,10 @@ switchScene.addEventListener('click', () => {
 function useCanvas() {
   renderer?.destroy();
   const replacement = canvas.cloneNode(false);
+  observer.unobserve(canvas);
   canvas.replaceWith(replacement);
   canvas = replacement;
+  observer.observe(canvas);
   renderer = createCanvasCloud(canvas, scenes);
   if (!renderer) {
     markUnavailable();
@@ -211,6 +235,8 @@ async function startForest() {
 
 const observer = new ResizeObserver(resize);
 observer.observe(stage);
+observer.observe(canvas);
+window.addEventListener('resize', resize, { passive: true });
 motion.addEventListener('change', syncPlayback);
 document.addEventListener('visibilitychange', syncPlayback);
 window.addEventListener('pageshow', syncPlayback);

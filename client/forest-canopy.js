@@ -3,6 +3,7 @@ import { sampleContourPoints } from './forest-points.js';
 const width = 576;
 const height = 384;
 export const forestMoteCount = 106;
+export const forestPointStride = 11;
 const imagePaths = ['/media/forest-canopy.png', '/media/forest-redwood.jpg'];
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 const smooth = value => {
@@ -100,7 +101,7 @@ function contourDepthField(contours) {
   };
 }
 
-function putPoint(points, i, u, v, depth, light, tint, size, kind = 0) {
+function putPoint(points, i, data, u, v, depth, light, tint, size, pixel, exposure, kind = 0) {
   points[i] = (2 * u - 1) * .968;
   points[i + 1] = (1 - 2 * v) * .939;
   points[i + 2] = clamp(depth, -.76, .76);
@@ -109,6 +110,21 @@ function putPoint(points, i, u, v, depth, light, tint, size, kind = 0) {
   points[i + 5] = clamp(light - tint * .75);
   points[i + 6] = size;
   points[i + 7] = kind;
+  if (kind === 1) {
+    points[i + 8] = points[i + 3];
+    points[i + 9] = points[i + 4];
+    points[i + 10] = points[i + 5];
+    return;
+  }
+  const red = data[pixel] / 255;
+  const green = data[pixel + 1] / 255;
+  const blue = data[pixel + 2] / 255;
+  // Apply exposure as one gain. Individual-channel clipping would change the
+  // original hue where the brightest leaves and bark catch the local light.
+  const gain = Math.min(exposure * 1.28, .98 / Math.max(red, green, blue, .001));
+  points[i + 8] = red * gain;
+  points[i + 9] = green * gain;
+  points[i + 10] = blue * gain;
 }
 
 export async function sampleForest(sceneIndex, pointCount) {
@@ -142,7 +158,7 @@ export async function sampleForest(sceneIndex, pointCount) {
     }
   }
 
-  const results = new Float32Array(pointCount * 8);
+  const results = new Float32Array(pointCount * forestPointStride);
   const selected = [];
   for (let i = 0; i < textureCount; i++) {
     const index = i < texture.length ? texture[Math.floor(i * Math.max(1, texture.length / textureCount))] :
@@ -164,10 +180,12 @@ export async function sampleForest(sceneIndex, pointCount) {
     const spark = random();
     const accent = .35 * textureLight * (spark > .84 ? 1 : .16);
     const tone = clamp((.016 + (1.33 * signal ** 1.20 + accent) * mist) * fade ** .71, .006, .97);
-    const warmBark = Math.max(0, (data[index * 4] - data[index * 4 + 2]) / 255);
+    const pixel = index * 4;
+    const warmBark = Math.max(0, (data[pixel] - data[pixel + 2]) / 255);
     const tint = sceneIndex === 1 ? .17 * warmBark * fade * (1 - tone) : -.008 * tone;
     const size = .83 + .44 * random() + .21 * Math.min(1, tone * 2) + .43 * accent;
-    selected.push([u, v, depth, tone, tint, size]);
+    const exposure = (.96 + .28 * textureLight) * fade ** .69;
+    selected.push([u, v, depth, tone, tint, size, pixel, exposure]);
   }
 
   for (let i = 0; i < detailed; i++) {
@@ -180,18 +198,19 @@ export async function sampleForest(sceneIndex, pointCount) {
     const tone = clamp((.23 + light * .72 + .47 * spark ** 4) * feather ** .63);
     const offset = detailed > contours.length ? .0038 : .0006;
     const size = .94 + .36 * random() + .68 * spark ** 5 + .18 * light;
-    selected.push([u + (random() - .5) * offset, v + (random() - .5) * offset, depth, tone, 0, size]);
+    const exposure = (1.08 + .25 * light) * feather ** .64;
+    selected.push([u + (random() - .5) * offset, v + (random() - .5) * offset, depth, tone, 0, size, index * 4, exposure]);
   }
 
   // Keep the pairing between scenes broadly spatial while individual points
   // regroup, including the brightest points on trunks and crowns.
   selected.sort((a, b) => ((a[1] * 44 | 0) + a[0]) - ((b[1] * 44 | 0) + b[0]));
-  for (let i = 0; i < selected.length; i++) putPoint(results, i * 8, ...selected[i]);
+  for (let i = 0; i < selected.length; i++) putPoint(results, i * forestPointStride, data, ...selected[i]);
   for (let i = 0; i < forestMoteCount; i++) {
     const bright = random() ** 2;
     const light = .076 + .77 * bright;
-    putPoint(results, (selected.length + i) * 8, .03 + .94 * random(), .07 + .86 * random(),
-      -.32 + .98 * random(), light, .052 + .19 * bright, 1.04 + 1.84 * bright, 1);
+    putPoint(results, (selected.length + i) * forestPointStride, data, .03 + .94 * random(), .07 + .86 * random(),
+      -.32 + .98 * random(), light, .052 + .19 * bright, 1.04 + 1.84 * bright, 0, 0, 1);
   }
   return results;
 }
