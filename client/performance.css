@@ -465,6 +465,8 @@ body[data-studio="performance"] #summary { display: none; }
   text-align: start;
 }
 
+.performance-position-price { display: none; }
+
 .performance-positions-table :is(#performance-position-actions, .performance-position-action-cell) { text-align: center; }
 
 .performance-position-add {
@@ -927,6 +929,60 @@ button.performance-rating { border: 0; cursor: pointer; }
 }
 
 @media (max-width: 700px) {
+  html:has(body[data-studio="performance"]),
+  body[data-studio="performance"] {
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+  }
+  .performance-positions { --performance-table-end-inset: clamp(4px, 1.3vw, 10px); }
+  .performance-heading .performance-controls {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    overflow: visible;
+  }
+  #app #performance-card-periods {
+    max-inline-size: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  #app #performance-card-periods > button {
+    padding-inline: var(--performance-table-end-inset);
+  }
+  .performance-table-scroll {
+    container-type: inline-size;
+    overscroll-behavior-x: none;
+    scrollbar-width: none;
+  }
+  .performance-table-scroll::-webkit-scrollbar { display: none; }
+  .performance-positions-table {
+    /* The first four columns fill the scrollport. The rest share the added width. */
+    inline-size: calc(100cqi + 24rem);
+    table-layout: fixed;
+    font-size: clamp(11px, 3.1vw, 14px);
+  }
+  .performance-positions-table th:first-child { inline-size: 32cqi; }
+  .performance-positions-table thead th:nth-child(2) { inline-size: 23cqi; }
+  .performance-positions-table thead th:nth-child(3) { inline-size: 21cqi; }
+  .performance-positions-table thead th:nth-child(4) { inline-size: 24cqi; }
+  .performance-positions-table :is(th,td) { padding-inline: 3px; }
+  .performance-positions-table th:first-child { padding-inline-start: 0; }
+  .performance-positions-table :is(th,td):nth-child(4) {
+    padding-inline-end: var(--performance-table-end-inset);
+  }
+  .performance-positions-table td:nth-child(-n+4) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .performance-position-trigger { min-inline-size: 0; max-inline-size: none; }
+  .performance-position-trigger .stock-head { gap: 5px; }
+  .performance-position-trigger .stock-symbol { inline-size: 23px; block-size: 23px; }
+  .performance-position-trigger .stock-category { display: none; }
+  .performance-position-price {
+    display: block;
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--muted);
+  }
   #app {
     --position-card-height: 212px;
     --position-card-inset: 12px;
