@@ -2,15 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#181818">
-  <meta name="robots" content="noindex">
-  <title>Forest · Treehouse Capital</title>
+  <title>Treehouse Capital</title>
   <link rel="icon" href="/client/tree.svg" type="image/svg+xml">
   <link rel="preload" href="/vendor/fonts/google-sans.woff2?v=grade" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/media/forest-canopy.png" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="/client/forest.css?v=forest-full-bleed">
+  <link rel="stylesheet" href="/client/appearance.css?v=forest-home-1">
+  <link rel="stylesheet" href="/client/landing-auth.css?v=member-dialog">
+  <link rel="stylesheet" href="/client/forest.css?v=forest-home-1">
+  <script defer src="/client/appearance.js?v=forest-home-1"></script>
+  <script defer src="/client/landing-auth.js?v=member-dialog"></script>
   <script type="module" src="/client/forest-renderer.js?v=forest-soft-drops-2"></script>
 </head>
 <body class="forest-page">
@@ -25,7 +28,7 @@
   <footer class="forest-footer">
     <nav aria-label="Treehouse Capital">
       <a href="/our-firm">Our Firm</a>
-      <a href="/?login=1">Members</a>
+      <button type="button" data-members-trigger disabled aria-haspopup="dialog" aria-controls="landing-login">Members</button>
     </nav>
   </footer>
 </body>

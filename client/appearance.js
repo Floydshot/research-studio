@@ -1,8 +1,9 @@
 (() => {
   const backgrounds = {
+    blackforest: { label: 'Black Forest', color: '#181818', scheme: 'dark' },
     petrol: { label: 'Rainforest', color: '#495a58', scheme: 'dark' },
     taupe: { label: 'Redwood', color: '#453e3c', scheme: 'dark' },
-    blackforest: { label: 'Blackforest', color: '#ffffff', scheme: 'light' }
+    whitewillow: { label: 'White Willow', color: '#ffffff', scheme: 'light' }
   };
   const backgroundOrder = Object.keys(backgrounds);
   const fonts = ['treehouse', 'clove'];
@@ -10,7 +11,7 @@
   const fontKey = 'floyd-projects-font-v2';
 
   function normalizeBackground(value) {
-    return Object.hasOwn(backgrounds, value) ? value : 'petrol';
+    return Object.hasOwn(backgrounds, value) ? value : 'blackforest';
   }
 
   function nextBackground(value) {

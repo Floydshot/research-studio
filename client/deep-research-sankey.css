@@ -7,10 +7,16 @@
   min-width: 0;
 }
 
-html[data-background="blackforest"] .research-flow {
+html[data-background="whitewillow"] .research-flow {
   --flow-in: #245c9e;
   --flow-result: #1b7257;
   --flow-out: #ad432f;
+}
+
+html[data-background="blackforest"] .research-flow {
+  --flow-in: #a4cbee;
+  --flow-result: #9ce0c2;
+  --flow-out: #f0ad9a;
 }
 
 .research-flow-controls {

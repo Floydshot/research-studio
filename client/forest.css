@@ -92,24 +92,49 @@
   gap: clamp(14px, 2.45vw, 37px);
 }
 
-.forest-footer a {
+.forest-footer :is(a, button) {
   display: inline-flex;
   min-block-size: 44px;
   align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: inherit;
+  font: inherit;
   font-size: clamp(.98rem, 1.36vw, 1.25rem);
   text-decoration: none;
+  text-shadow: inherit;
   white-space: nowrap;
   pointer-events: auto;
+  cursor: pointer;
 }
 
-#forest-switch:disabled { cursor: default; }
+#forest-switch:disabled, .forest-footer button:disabled { cursor: default; }
 
-:is(.forest-footer a, #forest-switch:enabled):hover { opacity: .76; }
-:is(.forest-footer a, #forest-switch):focus-visible {
+:is(.forest-footer a, .forest-footer button:enabled, #forest-switch:enabled):hover { opacity: .76; }
+:is(.forest-footer a, .forest-footer button, #forest-switch):focus-visible {
   outline: 1px solid currentColor;
   outline-offset: 4px;
   border-radius: 2px;
+}
+
+.forest-page .landing-login {
+  --member-dialog-surface: var(--forest-black);
+  --member-dialog-ink: var(--forest-ink);
+  --member-dialog-border: #626262;
+  --member-dialog-shadow: #000a;
+  --member-dialog-backdrop: #0009;
+  --member-input-surface: #242424;
+  --member-button-surface: #343434;
+  --member-control-border: #727272;
+  --member-dialog-accent: #ffd5c1;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.forest-page .landing-login :is(button, input):focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 3px;
 }
 
 #forest-stage:focus-visible { outline: 0; }

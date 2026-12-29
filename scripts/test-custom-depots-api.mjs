@@ -574,7 +574,7 @@ try {
       eq((await legacySave.json()).account.background, 'petrol', 'legacy writes return the canonical theme');
       eq(await storedBackground(), 'petrol', 'legacy writes store the canonical theme');
     }
-    for (const background of ['taupe', 'blackforest', 'petrol']) {
+    for (const background of ['taupe', 'blackforest', 'whitewillow', 'petrol']) {
       const themeSave = await call(project, 'account', 'PUT', { ...profile, background }, headers);
       eq(themeSave.status, 200, project + ' can change its theme without entering a password');
       eq((await themeSave.json()).account.font, 'clove', 'theme changes preserve the font preference');
@@ -587,9 +587,12 @@ try {
     for (const invalid of [{}, { background: 'invalid' }, { background: 'taupe', email: 'draft@example.test' }]) {
       eq((await call(project, 'account', 'PATCH', invalid, headers)).status, 400, 'autosave accepts only a valid theme');
     }
-    const themeOnly = await call(project, 'account', 'PATCH', { background: 'blackforest' }, headers);
-    eq(themeOnly.status, 200, project + ' can autosave its theme');
-    eq(await themeOnly.json(), { background: 'blackforest' }, 'only the saved theme is returned');
+    for (const background of ['whitewillow', 'blackforest']) {
+      const themeOnly = await call(project, 'account', 'PATCH', { background }, headers);
+      eq(themeOnly.status, 200, project + ' can autosave ' + background);
+      eq(await themeOnly.json(), { background }, 'only the saved theme is returned');
+      eq(await storedBackground(), background, 'autosave stores the selected theme');
+    }
     const afterTheme = await call(project, 'account', 'GET', undefined, headers);
     eq((await afterTheme.json()).account, { ...profile, font: 'clove', background: 'blackforest', emailVerified: false, recoveryAvailable: false },
       'theme changes preserve identity and font');

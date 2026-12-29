@@ -396,7 +396,7 @@ function normalizeAccountFont(font) {
   return font === 'blackstone' || font === 'eulerpool' ? 'treehouse' : font;
 }
 
-const ACCOUNT_BACKGROUNDS = ['petrol', 'taupe', 'blackforest'];
+const ACCOUNT_BACKGROUNDS = ['petrol', 'taupe', 'blackforest', 'whitewillow'];
 
 function normalizeAccountBackground(background) {
   if (ACCOUNT_BACKGROUNDS.includes(background)) return background;

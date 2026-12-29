@@ -83,7 +83,7 @@
     showAccountName(account.username);
     $('project-account-title').textContent = account.username + "'s Treehouse";
     const defaults = document.documentElement.dataset;
-    const background = window.ResearchStudioAppearance.normalizeBackground(account.background || defaults.background);
+    const background = window.ResearchStudioAppearance.normalizeBackground(account.background);
     const font = account.font || (project === 'floyd' ? 'clove' : defaults.font);
     $('project-account-username').value = account.username;
     $('project-account-email').value = account.email;
@@ -130,7 +130,7 @@
     if (dialog.open) dialog.close();
     $('project-account-details').reset();
     disclosePassword();
-    showTheme('petrol');
+    showTheme(window.ResearchStudioAppearance.normalizeBackground());
     $('project-account-email-status').textContent = '';
     $('project-account-verify-actions').hidden = true;
     availability(null);
@@ -148,7 +148,7 @@
     $('project-account-open').hidden = false;
     if (demo) {
       let background;
-      try { background = localStorage.getItem(demoThemeKey); } catch { /* Use Rainforest if storage is unavailable. */ }
+      try { background = localStorage.getItem(demoThemeKey); } catch { /* Use the default theme if storage is unavailable. */ }
       showAccount({ username: 'Budenheim', background: appearance.normalizeBackground(background), font: 'treehouse', email: '' }, context);
       context.ready = true;
       availability(context);

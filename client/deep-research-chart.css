@@ -25,10 +25,15 @@
   --research-chart-rose: #a64172;
   --research-chart-grid: #15121123;
 }
-:root[data-background="blackforest"] .research-chart {
+:root[data-background="whitewillow"] .research-chart {
   --research-chart-grid: #dedede;
   --research-chart-tip: #232323;
   --research-chart-tip-text: #ffffff;
+}
+:root[data-background="blackforest"] .research-chart {
+  --research-chart-grid: var(--chart-grid);
+  --research-chart-tip: var(--chart-tooltip-bg);
+  --research-chart-tip-text: var(--text);
 }
 .research-chart-controls,
 .research-chart-compare,

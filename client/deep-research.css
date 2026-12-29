@@ -223,8 +223,7 @@ body[data-studio="deep-research"] .page-heading { display: none; }
   --revenue-palette-9: #ba9076;
   --revenue-palette-10: #a6aeb9;
 }
-html[data-theme="light"] .deep-research-revenue,
-html[data-background="blackforest"] .deep-research-revenue {
+html[data-theme="light"] .deep-research-revenue {
   --revenue-palette-1: #1b7257;
   --revenue-palette-2: #245c9e;
   --revenue-palette-3: #846019;

@@ -1,0 +1,46 @@
+.landing-login {
+  inline-size: min(320px, calc(100vw - 32px));
+  padding: 18px 20px 16px;
+  border: 1px solid var(--member-dialog-border, #718478);
+  border-radius: 8px;
+  background: var(--member-dialog-surface, var(--treehouse));
+  color: var(--member-dialog-ink, var(--paper));
+  box-shadow: 0 10px 28px var(--member-dialog-shadow, #15251c4d);
+  font: inherit;
+  line-height: 1.4;
+}
+.landing-login::backdrop { background: var(--member-dialog-backdrop, #0006); }
+.landing-login h2 { margin: 0 0 13px; font-size: 1.15rem; font-weight: 400; }
+.landing-login label, .landing-login input { display: block; width: 100%; }
+.landing-login label { font-size: .875rem; }
+.landing-login input {
+  min-height: 37px;
+  margin: 3px 0 9px;
+  padding: 7px 9px;
+  border: 1px solid var(--member-control-border, #8a9b91);
+  border-radius: 5px;
+  background: var(--member-input-surface, color-mix(in srgb, var(--treehouse), black 13%));
+  font: inherit;
+  color: inherit;
+}
+
+.landing-login-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.landing-login-actions .form-link { margin-inline-end: auto; }
+.landing-login-actions button, .form-link { font: inherit; font-size: .875rem; color: inherit; cursor: pointer; }
+.landing-login-actions button:not(.form-link) {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--member-control-border, #8a9b91);
+  border-radius: 5px;
+  background: var(--member-button-surface, color-mix(in srgb, var(--treehouse), white 12%));
+}
+.landing-login-actions button:disabled { opacity: .65; cursor: wait; }
+.form-link { padding: 4px 0; border: 0; background: transparent; text-align: left; }
+.form-link:hover { color: var(--member-dialog-accent, var(--accent)); }
+:is(#landing-contact-open, #landing-contact-back) { font-size: .8rem; text-decoration: underline; text-underline-offset: .2em; }
+.landing-login p { margin: 8px 0; font-size: .875rem; }
+.landing-login p:empty { display: none; }
+#landing-contact-result { margin: 0; padding: 8px 26px 8px 0; font-size: 1rem; line-height: 1.45; }
+#landing-login-error { margin-bottom: 2px; }
+#landing-password-forgot, #landing-contact-status[data-error] { color: var(--member-dialog-accent, var(--accent)); }
+.landing-login { --form-validation-color: #ffabb2; }

@@ -6,8 +6,9 @@ import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const assets={};
 for (const [path, type, file=path] of [
-  ['/landing.html', 'text/html; charset=utf-8'],
   ['/forest', 'text/html; charset=utf-8', '/forest.html'],
+  ['/client/landing-auth.css', 'text/css; charset=utf-8'],
+  ['/client/landing-auth.js', 'text/javascript; charset=utf-8'],
   ['/our-firm', 'text/html; charset=utf-8', '/our-firm.html'],
   ['/client/brand.css', 'text/css; charset=utf-8'],
   ['/client/forest.css', 'text/css; charset=utf-8'],
@@ -233,7 +234,7 @@ export default {
      // Keep the dated release snapshot available during a Pages outage.
     }
    }
-   const key=url.pathname==='/'?'/landing.html':url.pathname,asset=PUBLIC_ASSETS[key];
+   const key=url.pathname==='/'||url.pathname==='/landing.html'?'/forest':url.pathname,asset=PUBLIC_ASSETS[key];
    if(!asset)return new Response('Not found',{status:404,headers:publicHeaders('text/plain; charset=utf-8')});
    const body=key==='/index.html'&&!await stockMailConfigured(env)?asset.body.replace('<meta name="stock-requests-enabled" content="true">','<meta name="stock-requests-enabled" content="false">'):asset.body;
    const payload=request.method==='HEAD'?null:asset.binary?Uint8Array.from(atob(body),character=>character.charCodeAt(0)):body;
