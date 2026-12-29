@@ -12,6 +12,7 @@ for (const [path, type, file=path] of [
   ['/client/brand.css', 'text/css; charset=utf-8'],
   ['/client/forest.css', 'text/css; charset=utf-8'],
   ['/client/forest-renderer.js', 'text/javascript; charset=utf-8'],
+  ['/client/forest-canopy.js', 'text/javascript; charset=utf-8'],
   ['/client/redwood-scene.js', 'text/javascript; charset=utf-8'],
   ['/client/firm-matte.js', 'text/javascript; charset=utf-8'],
   ['/client/tree.svg', 'image/svg+xml'],

@@ -6,12 +6,13 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#080808">
   <meta name="robots" content="noindex">
-  <title>Redwood Forest · Treehouse Capital</title>
+  <title>Forest Canopy · Treehouse Capital</title>
   <link rel="icon" href="/client/tree.svg" type="image/svg+xml">
   <link rel="preload" href="/vendor/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/media/forest-canopy.png" as="image" fetchpriority="high">
   <link rel="stylesheet" href="/client/brand.css">
-  <link rel="stylesheet" href="/client/forest.css">
-  <script type="module" src="/client/forest-renderer.js"></script>
+  <link rel="stylesheet" href="/client/forest.css?v=canopy">
+  <script type="module" src="/client/forest-renderer.js?v=canopy"></script>
 </head>
 <body class="forest-page">
   <header class="forest-header">
@@ -19,8 +20,8 @@
       <img class="tree" src="/client/tree.svg" width="96" height="88" alt="">
     </a>
   </header>
-  <main class="forest-main" aria-label="Redwood Forest">
-    <div id="forest-stage" role="img" aria-label="Redwood forest made of points">
+  <main class="forest-main" aria-label="Forest canopy">
+    <div id="forest-stage" role="img" aria-label="Misty forest canopy made of points">
       <canvas id="forest-canvas" aria-hidden="true"></canvas>
     </div>
   </main>

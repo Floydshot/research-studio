@@ -3,6 +3,7 @@ import { createRedwood } from './redwood-scene.js';
 const burstLimit = 5;
 const burstDuration = 1.65;
 const lensTangent = Math.tan(31 * Math.PI / 180);
+const inkTint = [0.81, 0.96, 0.85];
 const eyeY = 2.4;
 const eyeZ = -3;
 const pitch = 0.115;
@@ -14,6 +15,7 @@ in vec3 aPosition;
 in vec3 aDetail;
 uniform float uTime;
 uniform float uPixelRatio;
+uniform float uCanopy;
 uniform vec2 uLens;
 uniform vec2 uAngles;
 uniform vec3 uEye;
@@ -44,8 +46,8 @@ void main() {
   vec2 cursorDelta = (screen - uPointer.xy) * ratio;
   float cursorDistance = length(cursorDelta);
   float brush = exp(-cursorDistance * cursorDistance * 11.0) * uPointer.z;
-  vec2 flow = brush * (cursorDelta / (0.12 + cursorDistance) * 0.025 + uVelocity * 0.046);
-  float glow = brush * 0.07;
+  vec2 flow = brush * (cursorDelta / (0.12 + cursorDistance) * 0.019 + uVelocity * 0.032);
+  float glow = brush * 0.042;
 
   for (int i = 0; i < ${burstLimit}; i++) {
     vec4 burst = uBursts[i];
@@ -53,23 +55,26 @@ void main() {
     vec2 delta = (screen - burst.xy) * ratio;
     float distance = length(delta);
     float age = burst.z;
-    float radius = 0.03 + age * mix(1.45, 1.64, smoothstep(5.0, 40.0, p.z));
-    float band = 0.050 + age * 0.022;
+    float radius = 0.025 + age * mix(1.16, 1.31, smoothstep(5.0, 40.0, p.z));
+    float band = 0.043 + age * 0.019;
     float peak = (distance - radius) / band;
-    float wake = (distance - radius + 0.11) / (band * 1.28);
+    float wake = (distance - radius + 0.082) / (band * 1.23);
     float strength = burst.w * exp(-age * 1.20) * (1.0 - smoothstep(1.2, 1.65, age));
     float crest = exp(-peak * peak) * strength;
-    flow += delta / (0.08 + distance) * (crest - exp(-wake * wake) * strength * 0.55) * 0.22;
-    glow += crest * 0.48;
+    flow += delta / (0.08 + distance) * (crest - exp(-wake * wake) * strength * 0.51) * 0.15;
+    glow += crest * 0.32;
   }
 
   screen += flow / ratio * mix(1.0, 0.57, smoothstep(7.0, 36.0, p.z));
   gl_Position = vec4(screen, clamp(p.z / 42.0 - 1.0, -0.99, 0.99), 1.0);
-  float perspective = clamp(1.17 + 7.6 / p.z, 1.28, 2.65);
-  gl_PointSize = clamp(aDetail.y * perspective * (1.0 + glow * 0.44), 0.9, 4.7) * uPixelRatio;
-  float light = pow(aDetail.x, 0.70) * mix(1.15, 0.92, smoothstep(8.0, 47.0, p.z));
+  float canopySize = mix(2.2, 2.98, smoothstep(0.65, 1.65, ratio.x)) + (16.0 - p.z) * 0.013;
+  float perspective = mix(clamp(1.17 + 7.6 / p.z, 1.28, 2.65), canopySize, uCanopy);
+  gl_PointSize = clamp(aDetail.y * perspective * (1.0 + glow * 0.32), 0.9, 4.7) * uPixelRatio;
+  float value = pow(aDetail.x, 0.70);
+  float forestLight = value * mix(1.15, 0.92, smoothstep(8.0, 47.0, p.z));
+  float light = mix(forestLight, (value - 0.5) * 1.25 + 0.58, uCanopy);
   float shade = clamp(light * (0.99 + sin(uTime * 0.64 + phase) * 0.035) + glow, 0.06, 1.0);
-  vInk = vec2(shade, mix(0.66, 0.97, smoothstep(0.12, 0.85, shade)));
+  vInk = vec2(shade, mix(mix(0.66, 0.97, smoothstep(0.12, 0.85, shade)), 0.93, uCanopy));
 }`;
 
 const fragmentShader = `#version 300 es
@@ -83,7 +88,7 @@ void main() {
   float radius = length(space);
   float edge = 1.0 - smoothstep(0.48, 1.05, radius);
   if (edge < 0.08) discard;
-  outColor = vec4(vec3(vInk.x), edge * vInk.y);
+  outColor = vec4(vec3(${inkTint.join(', ')}) * vInk.x, edge * vInk.y);
 }`;
 
 function makeShader(gl, type, source) {
@@ -96,7 +101,7 @@ function makeShader(gl, type, source) {
   throw new Error(message);
 }
 
-function makeWebGLRenderer(gl, points) {
+function makeWebGLRenderer(gl, points, canopy) {
   const program = gl.createProgram();
   const vertex = makeShader(gl, gl.VERTEX_SHADER, vertexShader);
   const fragment = makeShader(gl, gl.FRAGMENT_SHADER, fragmentShader);
@@ -118,6 +123,7 @@ function makeWebGLRenderer(gl, points) {
   }
   const uniforms = Object.fromEntries(['uTime', 'uPixelRatio', 'uLens', 'uAngles', 'uEye', 'uPointer', 'uVelocity', 'uBursts[0]']
     .map(name => [name, gl.getUniformLocation(program, name)]));
+  gl.uniform1f(gl.getUniformLocation(program, 'uCanopy'), Number(canopy));
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
   gl.enable(gl.BLEND);
@@ -139,12 +145,14 @@ function makeWebGLRenderer(gl, points) {
   };
 }
 
-function makeStillRenderer(canvas, points) {
+function makeStillRenderer(canvas, points, canopy) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
   const sin = Math.sin(pitch), cos = Math.cos(pitch);
+  const [redTint, greenTint, blueTint] = inkTint;
   return ({ width, height, density, lens }) => {
     ctx.clearRect(0, 0, width, height);
+    const canopySize = 2.2 + clamp((lens.x / lens.y - 0.65), 0, 1) * 0.78;
     for (let i = 0; i < points.length; i += 6) {
       const vertical = points[i + 1] - eyeY;
       const depth = points[i + 2] - eyeZ;
@@ -154,9 +162,11 @@ function makeStillRenderer(canvas, points) {
       const x = (1 + points[i] / (z * lens.x)) * width / 2;
       const screenY = (1 - y / (z * lens.y)) * height / 2;
       if (x < -3 || x > width + 3 || screenY < -3 || screenY > height + 3) continue;
-      const size = Math.min(3.2, Math.max(0.8, points[i + 4] * (1.17 + 7.6 / z))) * density;
-      const shade = Math.round(Math.pow(points[i + 3], 0.70) * 255);
-      ctx.fillStyle = `rgba(${shade},${shade},${shade},.76)`;
+      const perspective = canopy ? canopySize + (16 - z) * 0.013 : 1.17 + 7.6 / z;
+      const size = clamp(points[i + 4] * perspective, 0.8, 3.2) * density;
+      const value = Math.pow(points[i + 3], 0.70);
+      const shade = clamp(canopy ? (value - 0.5) * 1.25 + 0.58 : value, 0.06, 1) * 255;
+      ctx.fillStyle = `rgba(${Math.round(shade * redTint)},${Math.round(shade * greenTint)},${Math.round(shade * blueTint)},.76)`;
       ctx.fillRect(x - size / 2, screenY - size / 2, size, size);
     }
   };
@@ -165,7 +175,7 @@ function makeStillRenderer(canvas, points) {
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const ease = (value, target, rate, dt) => value + (target - value) * (1 - Math.exp(-rate * dt));
 
-function mountForest(stage, originalCanvas) {
+async function mountForest(stage, originalCanvas) {
   let canvas = originalCanvas;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
@@ -174,19 +184,30 @@ function mountForest(stage, originalCanvas) {
   try {
     gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power' });
   } catch { /* The still renderer covers restricted graphics contexts. */ }
-  const points = createRedwood(gl ? quality : Math.min(quality, 0.55));
+  const sampleQuality = gl ? quality : Math.min(quality, 0.55);
+  let points, canopy = false, photoAspect;
+  try {
+    const { createCanopy, canopyAspect } = await import('./forest-canopy.js');
+    points = await createCanopy(sampleQuality);
+    photoAspect = canopyAspect;
+    canopy = photoAspect > 0 && points instanceof Float32Array && points.length > 0 && points.length % 6 === 0;
+  } catch { /* The procedural scene also works when the canopy image is unavailable. */ }
+  if (!canopy) points = createRedwood(sampleQuality);
   let draw;
   if (gl) {
-    try { draw = makeWebGLRenderer(gl, points); } catch {
+    try { draw = makeWebGLRenderer(gl, points, canopy); } catch {
       const interactiveCanvas = canvas;
       canvas = interactiveCanvas.cloneNode(false);
       interactiveCanvas.replaceWith(canvas);
       gl = null;
     }
   }
-  if (!draw) draw = makeStillRenderer(canvas, points);
+  if (!draw) draw = makeStillRenderer(canvas, points, canopy);
   if (!draw) return;
   stage.dataset.forestRenderer = gl ? 'webgl2' : 'canvas2d';
+  stage.dataset.forestScene = canopy ? 'canopy' : 'redwood';
+  const sceneName = canopy ? 'Misty forest canopy' : 'Redwood forest';
+  const parallax = canopy ? 0.57 : 1;
 
   const lens = { x: 1, y: lensTangent };
   const camera = { yaw: 0, pitch, x: 0, y: eyeY, z: eyeZ };
@@ -217,11 +238,11 @@ function mountForest(stage, originalCanvas) {
       motion.y = ease(motion.y, target.vy, 13, dt);
       target.vx *= Math.exp(-dt * 6);
       target.vy *= Math.exp(-dt * 6);
-      camera.yaw = ease(camera.yaw, target.x * target.strength * 0.093 + Math.sin(time * 0.19) * 0.004, 5, dt);
-      camera.pitch = ease(camera.pitch, pitch + target.y * target.strength * 0.049, 5, dt);
-      camera.x = ease(camera.x, target.x * target.strength * 0.38, 4, dt);
-      camera.y = ease(camera.y, eyeY + target.y * target.strength * 0.16, 5, dt);
-      camera.z = ease(camera.z, eyeZ + Math.sin(time * 0.29) * 0.052 + pointer.strength * 0.12, 4, dt);
+      camera.yaw = ease(camera.yaw, parallax * (target.x * target.strength * 0.093 + Math.sin(time * 0.19) * 0.004), 5, dt);
+      camera.pitch = ease(camera.pitch, pitch + target.y * target.strength * 0.049 * parallax, 5, dt);
+      camera.x = ease(camera.x, target.x * target.strength * 0.38 * parallax, 4, dt);
+      camera.y = ease(camera.y, eyeY + target.y * target.strength * 0.16 * parallax, 5, dt);
+      camera.z = ease(camera.z, eyeZ + parallax * (Math.sin(time * 0.29) * 0.052 + pointer.strength * 0.12), 4, dt);
       while (bursts.length && now - bursts[0].at > burstDuration * 1000) bursts.shift();
       waves.fill(0);
       bursts.forEach(({ x, y, at }, i) => waves.set([x, y, (now - at) / 1000, 1], i * 4));
@@ -243,7 +264,7 @@ function mountForest(stage, originalCanvas) {
     if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
     if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
     const aspect = width / height;
-    lens.y = Math.min(1.04, Math.max(lensTangent, 0.48 / aspect));
+    lens.y = canopy ? lensTangent * Math.min(1, photoAspect / aspect) / 1.08 : Math.min(1.04, Math.max(lensTangent, 0.48 / aspect));
     lens.x = lens.y * aspect;
     render();
     request();
@@ -255,8 +276,8 @@ function mountForest(stage, originalCanvas) {
     stage.dataset.forestMotion = reduced.matches ? 'reduced' : 'full';
     stage.setAttribute('role', interactive ? 'button' : 'img');
     stage.setAttribute('aria-label', interactive
-      ? 'Redwood Forest. Move to explore. Click, tap or press Enter to send a wave.'
-      : 'Redwood forest made of points');
+      ? `${sceneName}. Move to explore. Click, tap or press Enter to send a wave.`
+      : `${sceneName} made of points`);
     if (interactive) stage.tabIndex = 0;
     else stage.removeAttribute('tabindex');
     if (reduced.matches || document.hidden) {
@@ -329,7 +350,7 @@ function mountForest(stage, originalCanvas) {
     stop();
   });
   canvas.addEventListener('webglcontextrestored', () => {
-    draw = makeWebGLRenderer(gl, points);
+    draw = makeWebGLRenderer(gl, points, canopy);
     contextLost = false;
     setMotion();
   });

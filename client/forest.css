@@ -60,6 +60,17 @@
 
 #forest-stage[role="button"] { cursor: crosshair; }
 
+#forest-stage:not([data-forest-scene="redwood"])::before {
+  position: absolute;
+  inset: -4%;
+  background: #50665a url("/media/forest-canopy.png") center / cover no-repeat;
+  background-blend-mode: luminosity;
+  filter: brightness(.86) blur(1px);
+  opacity: .58;
+  pointer-events: none;
+  content: "";
+}
+
 #forest-stage::after {
   position: absolute;
   inset: 0;
@@ -69,6 +80,7 @@
 }
 
 #forest-canvas {
+  position: relative;
   display: block;
   inline-size: 100%;
   block-size: 100%;
