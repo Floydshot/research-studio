@@ -9835,8 +9835,9 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
                 ("ps_ratio", "Regulärer Kurs × berichtete Stammaktien zum Stichtag / TTM-Umsatz."),
                 ("roe", "TTM-Nettogewinn / durchschnittliches Eigenkapital an beiden TTM-Stichtagen.")):
                 stock.setdefault("field_metadata", {})[field] = dict(
-                    source_url=reported["source_url"], sources=reported["sources"],
-                    currency=reported["currency"], as_of=reported["period"], method=method)
+                    source_url=reported["source_url"], source_urls=reported["sources"],
+                    currency=reported["currency"], share_basis=reported.get("share_basis"),
+                    accounting_basis=reported.get("accounting_basis"), as_of=reported["period"], method=method)
     currency_from_history = bool(expected_currency and values["currency"] is None and technicals.get("history_currency") == expected_currency)
     if currency_from_history:
         values["currency"] = expected_currency

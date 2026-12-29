@@ -30,6 +30,7 @@
     ['PANW','US','Palo Alto Networks, Inc.','https://www.paloaltonetworks.com/about-us/locations'],
     ['CRWD','US','CrowdStrike Holdings, Inc.','https://ir.crowdstrike.com/resources/investor-faqs/'],
     ['NET','US','Cloudflare, Inc.','https://www.cloudflare.com/about/'],
+    ['RDDT','US','Reddit, Inc.','https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm','company_headquarters','Principal executive offices in San Francisco, California.','2026-12-29'],
     ['CS.PA','FR','AXA SA','https://www.axa.com/about-us/axa-contacts'],
     ['8630.T','JP','Sompo Holdings, Inc.','https://www.sompo-hd.com/-/media/hd/en/files/doc/pdf/company/en_corporate_brochure.pdf?la=en'],
     ['ZURN.SW','CH','Zurich Insurance Group Ltd','https://www.zurich.com/contact-us'],

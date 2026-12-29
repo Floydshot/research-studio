@@ -53,6 +53,7 @@
     ['Noch kein individueller Nachkauf-Indikator hinterlegt.', 'No individual buy indicator has been set.'],
     ['P/NAV ≤ 1,0× und NII deckt die Dividende ≥ 1,05×', 'Price/NAV ≤ 1.0× and NII covers the dividend by at least 1.05×'],
     ['P/NAV ≤ 1,5× und DNII deckt die Basisdividende ≥ 1,1×', 'Price/NAV ≤ 1.5× and distributable NII covers the base dividend by at least 1.1×'],
+    ['Vorschlag: TTM-KUV ≤ 8×, DAUq wachsen ≥ 10 % zum Vorjahr und freie Cashflow-Marge ≥ 25 % im letzten Quartal.', 'Suggested criteria: TTM P/S ≤ 8×, quarterly DAUq growth ≥ 10% year over year and latest-quarter free cash flow margin ≥ 25%.'],
     ['Rücksetzer auf Forward P/E 12x–13x abwarten', 'Wait for forward P/E to fall to 12×–13×'],
     ['Rücksetzer auf Forward P/E < 38x–40x', 'Wait for a pullback to forward P/E < 38×–40×'],
     ['Strikte Disziplin: P/S < 25x oder P/FCF < 35x', 'P/S < 25× or P/FCF < 35×'],

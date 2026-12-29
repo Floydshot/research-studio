@@ -12,14 +12,16 @@
     "founded": "2005",
     "fiscalYearEnd": "31. Dezember",
     "exchange": "NYSE",
-    "website": "https://investor.redditinc.com/"
+    "website": "https://investor.redditinc.com/",
+    "ipo": "21. März 2024",
+    "employees": 2555
   },
   "annual": [
     {
       "year": 2022,
       "periodEnd": "2022-12-31",
-      "reportedAt": "2025-02-13",
-      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000018/rddt-20241231.htm",
+      "reportedAt": "2024-03-21",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1713445/000162828024012380/reddit-final424b4.htm",
       "revenue": 666701000,
       "costOfRevenue": 104799000,
       "researchAndDevelopment": 365164000,
@@ -48,13 +50,35 @@
       "grossMarginPct": 84.28095953058417,
       "operatingMarginPct": -25.822970117038974,
       "netMarginPct": -23.781275264323888,
-      "freeCashFlowMarginPct": -15.037325577732746
+      "freeCashFlowMarginPct": -15.037325577732746,
+      "marketableSecurities": 830734000,
+      "accountsReceivable": 191987000,
+      "currentAssets": 1483927000,
+      "propertyAndEquipment": 7192000,
+      "goodwill": 26299000,
+      "intangibles": 41237000,
+      "totalAssets": 1599711000,
+      "currentLiabilities": 106457000,
+      "totalLiabilities": 125283000,
+      "operatingLeases": 11690000,
+      "sharesOutstanding": 57792047,
+      "currentRatio": 13.939214894276562,
+      "advertisingRevenue": 652562000,
+      "otherRevenue": 14139000,
+      "usRevenue": 548964000,
+      "internationalRevenue": 117737000,
+      "accountsPayable": 32944000,
+      "longTermDebt": 0,
+      "dividendsPerShare": 0,
+      "totalCosts": 838863000,
+      "otherIncome": 14234000,
+      "freeCashFlowBeforeFinanceLeases": -100254000
     },
     {
       "year": 2023,
       "periodEnd": "2023-12-31",
-      "reportedAt": "2025-02-13",
-      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000018/rddt-20241231.htm",
+      "reportedAt": "2024-03-21",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1713445/000162828024012380/reddit-final424b4.htm",
       "revenue": 804029000,
       "costOfRevenue": 111011000,
       "researchAndDevelopment": 438346000,
@@ -94,7 +118,18 @@
       "grossMarginPct": 86.19315969946358,
       "operatingMarginPct": -17.432331420881585,
       "netMarginPct": -11.296109966182811,
-      "freeCashFlowMarginPct": -10.551609456872823
+      "freeCashFlowMarginPct": -10.551609456872823,
+      "sharesOutstanding": 61003904,
+      "advertisingRevenue": 788782000,
+      "otherRevenue": 15247000,
+      "usRevenue": 651378000,
+      "internationalRevenue": 152651000,
+      "accountsPayable": 46514000,
+      "longTermDebt": 0,
+      "dividendsPerShare": 0,
+      "totalCosts": 944190000,
+      "otherIncome": 53138000,
+      "freeCashFlowBeforeFinanceLeases": -84838000
     },
     {
       "year": 2024,
@@ -141,7 +176,18 @@
       "operatingMarginPct": -43.11381666737169,
       "netMarginPct": -37.24612657234821,
       "freeCashFlowMarginPct": 16.598920939390325,
-      "sharesOutstanding": 180315979
+      "sharesOutstanding": 180315979,
+      "adjustedEbitda": 298007000,
+      "advertisingRevenue": 1185456000,
+      "otherRevenue": 114749000,
+      "usRevenue": 1063556000,
+      "internationalRevenue": 236649000,
+      "accountsPayable": 45423000,
+      "longTermDebt": 0,
+      "dividendsPerShare": 0,
+      "totalCosts": 1860773000,
+      "otherIncome": 75361000,
+      "freeCashFlowBeforeFinanceLeases": 215820000
     },
     {
       "year": 2025,
@@ -189,7 +235,17 @@
       "netMarginPct": 24.05083118956316,
       "freeCashFlowMarginPct": 31.063207092284877,
       "sharesOutstanding": 190892108,
-      "adjustedEbitda": 845000000
+      "adjustedEbitda": 845073000,
+      "advertisingRevenue": 2062480000,
+      "otherRevenue": 140026000,
+      "usRevenue": 1785554000,
+      "internationalRevenue": 416952000,
+      "accountsPayable": 62929000,
+      "longTermDebt": 0,
+      "dividendsPerShare": 0,
+      "totalCosts": 1760522000,
+      "otherIncome": 86706000,
+      "freeCashFlowBeforeFinanceLeases": 684169000
     }
   ],
   "quarters": [
@@ -238,7 +294,19 @@
       "grossMarginPct": 88.63366026925911,
       "operatingMarginPct": -242.52869778525948,
       "netMarginPct": -236.68871391940337,
-      "freeCashFlowMarginPct": 12.023641459810754
+      "freeCashFlowMarginPct": 12.023641459810754,
+      "dailyActiveUniques": 82700000,
+      "averageRevenuePerUnique": 2.94,
+      "accountsPayable": 45378000,
+      "longTermDebt": 0,
+      "dividendsPerShare": 0,
+      "totalCosts": 832218000,
+      "otherIncome": 14554000,
+      "freeCashFlowBeforeFinanceLeases": 29213000,
+      "advertisingRevenue": 222682000,
+      "otherRevenue": 20281000,
+      "usRevenue": 199803000,
+      "internationalRevenue": 43160000
     },
     {
       "period": "Q2 2024",
@@ -285,7 +353,19 @@
       "grossMarginPct": 89.50829350176397,
       "operatingMarginPct": -11.038679298964379,
       "netMarginPct": -3.5915983839763284,
-      "freeCashFlowMarginPct": 9.667335268009559
+      "freeCashFlowMarginPct": 9.667335268009559,
+      "dailyActiveUniques": 91200000,
+      "averageRevenuePerUnique": 3.08,
+      "accountsPayable": 64329000,
+      "longTermDebt": 0,
+      "dividendsPerShare": 0,
+      "totalCosts": 312223000,
+      "otherIncome": 20724000,
+      "freeCashFlowBeforeFinanceLeases": 27183000,
+      "advertisingRevenue": 253125000,
+      "otherRevenue": 28059000,
+      "usRevenue": 228069000,
+      "internationalRevenue": 53115000
     },
     {
       "period": "Q3 2024",
@@ -332,7 +412,19 @@
       "grossMarginPct": 90.05801619630775,
       "operatingMarginPct": 1.9675557124853953,
       "netMarginPct": 8.569804593642619,
-      "freeCashFlowMarginPct": 20.171895588070655
+      "freeCashFlowMarginPct": 20.171895588070655,
+      "dailyActiveUniques": 97200000,
+      "averageRevenuePerUnique": 3.58,
+      "accountsPayable": 62042000,
+      "longTermDebt": 0,
+      "dividendsPerShare": 0,
+      "totalCosts": 341497000,
+      "otherIncome": 22968000,
+      "freeCashFlowBeforeFinanceLeases": 70269000,
+      "advertisingRevenue": 315104000,
+      "otherRevenue": 33247000,
+      "usRevenue": 287937000,
+      "internationalRevenue": 60414000
     },
     {
       "period": "Q4 2024",
@@ -380,7 +472,21 @@
       "grossMarginPct": 92.5544823909826,
       "operatingMarginPct": 12.361733616704894,
       "netMarginPct": 16.608566144580287,
-      "freeCashFlowMarginPct": 20.844877451152307
+      "freeCashFlowMarginPct": 20.844877451152307,
+      "dailyActiveUniques": 101700000,
+      "averageRevenuePerUnique": 4.21,
+      "weeklyActiveUniques": 379400000,
+      "adjustedEbitda": 154330000,
+      "accountsPayable": 45423000,
+      "longTermDebt": 0,
+      "dividendsPerShare": 0,
+      "totalCosts": 374835000,
+      "otherIncome": 17115000,
+      "freeCashFlowBeforeFinanceLeases": 89155000,
+      "advertisingRevenue": 394545000,
+      "otherRevenue": 33162000,
+      "usRevenue": 347747000,
+      "internationalRevenue": 79960000
     },
     {
       "period": "Q1 2025",
@@ -428,7 +534,21 @@
       "grossMarginPct": 90.54722564169222,
       "operatingMarginPct": 0.994747184353185,
       "netMarginPct": 6.666819587063953,
-      "freeCashFlowMarginPct": 32.26594896026873
+      "freeCashFlowMarginPct": 32.26594896026873,
+      "dailyActiveUniques": 108100000,
+      "averageRevenuePerUnique": 3.63,
+      "weeklyActiveUniques": 401300000,
+      "adjustedEbitda": 115271000,
+      "advertisingRevenue": 358630000,
+      "otherRevenue": 33731000,
+      "usRevenue": 313852000,
+      "internationalRevenue": 78509000,
+      "accountsPayable": 43870000,
+      "longTermDebt": 0,
+      "dividendsPerShare": 0,
+      "totalCosts": 388458000,
+      "otherIncome": 20534000,
+      "freeCashFlowBeforeFinanceLeases": 126599000
     },
     {
       "period": "Q2 2025",
@@ -476,7 +596,21 @@
       "grossMarginPct": 90.8131466073691,
       "operatingMarginPct": 13.552310023277364,
       "netMarginPct": 17.87273305886191,
-      "freeCashFlowMarginPct": 22.18174758369744
+      "freeCashFlowMarginPct": 22.18174758369744,
+      "dailyActiveUniques": 110400000,
+      "averageRevenuePerUnique": 4.53,
+      "weeklyActiveUniques": 416400000,
+      "adjustedEbitda": 166749000,
+      "advertisingRevenue": 464785000,
+      "otherRevenue": 34842000,
+      "usRevenue": 408842000,
+      "internationalRevenue": 90785000,
+      "accountsPayable": 63942000,
+      "longTermDebt": 0,
+      "dividendsPerShare": 0,
+      "totalCosts": 431916000,
+      "otherIncome": 21147000,
+      "freeCashFlowBeforeFinanceLeases": 110826000
     },
     {
       "period": "Q3 2025",
@@ -524,7 +658,21 @@
       "grossMarginPct": 91.02273679243508,
       "operatingMarginPct": 23.685996672998115,
       "netMarginPct": 27.809871929233676,
-      "freeCashFlowMarginPct": 31.304078740184405
+      "freeCashFlowMarginPct": 31.304078740184405,
+      "dailyActiveUniques": 116000000,
+      "averageRevenuePerUnique": 5.04,
+      "weeklyActiveUniques": 443800000,
+      "adjustedEbitda": 236007000,
+      "advertisingRevenue": 549342000,
+      "otherRevenue": 35569000,
+      "usRevenue": 479576000,
+      "internationalRevenue": 105335000,
+      "accountsPayable": 73053000,
+      "longTermDebt": 0,
+      "dividendsPerShare": 0,
+      "totalCosts": 446369000,
+      "otherIncome": 22035000,
+      "freeCashFlowBeforeFinanceLeases": 183101000
     },
     {
       "period": "Q4 2025",
@@ -572,7 +720,21 @@
       "grossMarginPct": 91.9077406915865,
       "operatingMarginPct": 31.94952639652043,
       "netMarginPct": 34.67483086574413,
-      "freeCashFlowMarginPct": 36.334131285944046
+      "freeCashFlowMarginPct": 36.334131285944046,
+      "dailyActiveUniques": 121400000,
+      "averageRevenuePerUnique": 5.98,
+      "weeklyActiveUniques": 471600000,
+      "adjustedEbitda": 327046000,
+      "advertisingRevenue": 689723000,
+      "otherRevenue": 35884000,
+      "usRevenue": 583284000,
+      "internationalRevenue": 142323000,
+      "accountsPayable": 62929000,
+      "longTermDebt": 0,
+      "dividendsPerShare": 0,
+      "totalCosts": 493779000,
+      "otherIncome": 22990000,
+      "freeCashFlowBeforeFinanceLeases": 263643000
     },
     {
       "period": "Q1 2026",
@@ -620,7 +782,22 @@
       "grossMarginPct": 91.51853074489267,
       "operatingMarginPct": 27.57144515240175,
       "netMarginPct": 30.747304461336938,
-      "freeCashFlowMarginPct": 46.90350325816123
+      "freeCashFlowMarginPct": 46.90350325816123,
+      "dailyActiveUniques": 126800000,
+      "averageRevenuePerUnique": 5.23,
+      "weeklyActiveUniques": 493100000,
+      "adjustedEbitda": 265970000,
+      "sharesOutstanding": 192411314,
+      "advertisingRevenue": 624670000,
+      "otherRevenue": 38741000,
+      "usRevenue": 525561000,
+      "internationalRevenue": 137850000,
+      "accountsPayable": 51743000,
+      "longTermDebt": 0,
+      "dividendsPerShare": 0,
+      "totalCosts": 480499000,
+      "otherIncome": 22816000,
+      "freeCashFlowBeforeFinanceLeases": 311163000
     },
     {
       "period": "Q2 2026",
@@ -668,7 +845,22 @@
       "grossMarginPct": 91.26505612463582,
       "operatingMarginPct": 28.787993614153223,
       "netMarginPct": 31.413396612022538,
-      "freeCashFlowMarginPct": 32.394133469167166
+      "freeCashFlowMarginPct": 32.394133469167166,
+      "dailyActiveUniques": 130300000,
+      "averageRevenuePerUnique": 6.18,
+      "weeklyActiveUniques": 514600000,
+      "adjustedEbitda": 342810000,
+      "sharesOutstanding": 192321417,
+      "advertisingRevenue": 761625000,
+      "otherRevenue": 43280000,
+      "usRevenue": 638119000,
+      "internationalRevenue": 166786000,
+      "accountsPayable": 89144000,
+      "longTermDebt": 0,
+      "dividendsPerShare": 0,
+      "totalCosts": 573189000,
+      "otherIncome": 25119000,
+      "freeCashFlowBeforeFinanceLeases": 260742000
     },
     {
       "period": "Q3 2026",
@@ -720,7 +912,18 @@
       "freeCashFlowMarginPct": 40.51233746425806,
       "dailyActiveUniques": 130300000,
       "weeklyActiveUniques": 515200000,
-      "adjustedEbitda": 402000000
+      "adjustedEbitda": 402265000,
+      "averageRevenuePerUnique": 6.87,
+      "advertisingRevenue": 846996000,
+      "otherRevenue": 47961000,
+      "usRevenue": 718915000,
+      "internationalRevenue": 176042000,
+      "accountsPayable": 110246000,
+      "longTermDebt": 0,
+      "dividendsPerShare": 0,
+      "totalCosts": 633371000,
+      "otherIncome": 27463000,
+      "freeCashFlowBeforeFinanceLeases": 362568000
     }
   ],
   "segments": [
@@ -738,6 +941,7 @@
     {
       "name": "Werbung",
       "values": {
+        "2022": 652562000,
         "2023": 788782000,
         "2024": 1185456000,
         "2025": 2062480000
@@ -746,6 +950,7 @@
     {
       "name": "Sonstige, vor allem Datenlizenzierung und Premium",
       "values": {
+        "2022": 14139000,
         "2023": 15247000,
         "2024": 114749000,
         "2025": 140026000
@@ -756,6 +961,7 @@
     {
       "name": "USA",
       "values": {
+        "2022": 548964000,
         "2023": 651378000,
         "2024": 1063556000,
         "2025": 1785554000
@@ -764,6 +970,7 @@
     {
       "name": "Rest der Welt",
       "values": {
+        "2022": 117737000,
         "2023": 152651000,
         "2024": 236649000,
         "2025": 416952000
@@ -782,14 +989,37 @@
     "adjustedEbitda": {
       "label": "Bereinigtes EBITDA",
       "unit": "money"
+    },
+    "averageRevenuePerUnique": {
+      "label": "Umsatz je täglich aktivem Nutzer (ARPU)",
+      "unit": "per-share"
+    },
+    "advertisingRevenue": {
+      "label": "Werbeumsatz",
+      "unit": "money"
+    },
+    "otherRevenue": {
+      "label": "Sonstige Umsätze",
+      "unit": "money"
+    },
+    "usRevenue": {
+      "label": "Umsatz USA (Rechnungsanschrift)",
+      "unit": "money"
+    },
+    "internationalRevenue": {
+      "label": "Umsatz außerhalb der USA (Rechnungsanschrift)",
+      "unit": "money"
     }
   },
   "methods": {
-    "statements": "Konzernzahlen nach US-GAAP in USD. EPS bezeichnet den Gewinn pro Stammaktie der Klassen A und B nach der Zwei-Klassen-Methode.",
+    "statements": "Konzernzahlen nach US-GAAP in USD. EPS bezeichnet den Gewinn pro Stammaktie der Klassen A und B nach der Zwei-Klassen-Methode. Ausstehende Stammaktien umfassen beide Klassen zum Stichtag. Langfristige Finanzschulden schließen die separat ausgewiesenen operativen Leasingverbindlichkeiten aus.",
     "quarters": "Quartals-GuV aus den Berichten. Wenn Cashflows nur kumuliert vorliegen, wird der vorherige kumulierte Wert abgezogen. Q4-EPS gemäß Ergebnisveröffentlichung.",
     "freeCashFlow": "Operativer Cashflow abzüglich Auszahlungen für Sachanlagen.",
-    "geography": "Umsatz nach Rechnungsanschrift des Kunden laut Note 3 des Form 10-K 2025.",
-    "revenueSources": "Werbung und sonstige Umsätze laut Note 3 des Form 10-K 2025."
+    "geography": "Umsatz nach Rechnungsanschrift des Kunden laut Börsenprospekt, Jahres- und Quartalsberichten.",
+    "revenueSources": "Werbung und sonstige Umsätze laut Börsenprospekt, Jahres- und Quartalsberichten. Angaben für Q4 2024 und Q4 2025 ergeben sich aus dem jeweiligen Jahreswert abzüglich der ersten neun Monate.",
+    "operatingMetrics": "DAUq und WAUq sind die von Reddit veröffentlichten Quartalsdurchschnitte. Der globale ARPU bezieht sich auf den Quartalsumsatz je DAUq. Bereinigtes EBITDA ist die von Reddit veröffentlichte Non-GAAP-Kennzahl.",
+    "annualGuidance": "Die Umsatz- und EBITDA-Spannen für 2026 addieren die berichteten ersten neun Monate zur Q4-Prognose des Unternehmens vom 29. Oktober 2026.",
+    "dividends": "Laut Form 10-K 2025 hat Reddit bislang keine Bardividenden ausgeschüttet. Auch die veröffentlichten Quartalsabschlüsse 2026 bis einschließlich Q3 weisen keine Ausschüttungen aus."
   },
   "annualGuidance": {
     "year": 2026,
@@ -799,6 +1029,10 @@
     "q4Revenue": [
       1000000000,
       1030000000
+    ],
+    "adjustedEbitda": [
+      1491045000,
+      1521045000
     ]
   },
   "sources": [
@@ -855,8 +1089,34 @@
       "url": "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-Reports-Fourth-Quarter-and-Full-Year-2025-Results-Announces-1-Billion-Share-Repurchase-Program/"
     },
     {
+      "label": "Reddit · IPO-Prospekt (424B4) · Geschäftsabschlüsse 2022 und 2023",
+      "url": "https://www.sec.gov/Archives/edgar/data/1713445/000162828024012380/reddit-final424b4.htm"
+    },
+    {
+      "label": "Reddit · Ergebnisse Q4 und FY2024",
+      "url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000016/earningspressreleaseq424.htm"
+    },
+    {
+      "label": "Reddit · Q4 2025 Letter to Shareholders",
+      "url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000020/exhibit992q425.htm"
+    },
+    {
+      "label": "Reddit · Q1 2026 Letter to Shareholders",
+      "url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000067/exhibit992q126.htm"
+    },
+    {
+      "label": "Reddit · Ergebnisse Q1 2026",
+      "url": "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-Reports-First-Quarter-2026-Results/default.aspx"
+    },
+    {
+      "label": "Reddit · Ergebnisse Q2 2026",
+      "url": "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-Reports-Second-Quarter-2026-Results/default.aspx"
+    },
+    {
       "label": "Deutsche Börse · Wertpapierstammdaten",
       "url": "https://live.deutsche-boerse.com/equity/reddit-inc-cl-a"
     }
-  ]
+  ],
+  "revenueSourceLabel": "Umsatzquellen",
+  "freeCashFlowBasis": "cashCapex"
 }

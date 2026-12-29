@@ -136926,80 +136926,423 @@
           "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",
           "https://live.deutsche-boerse.com/equity/reddit-inc-cl-a"
         ],
-        "hist_pe": 87.73664122137404,
-        "hist_ps": 21.29461679084682,
+        "hist_pe": 85.951917,
+        "hist_ps": 14.787368,
         "hist_div": 0,
         "field_metadata": {
           "hist_pe": {
             "reference_version": 1,
             "provider": "Reddit SEC filings and Yahoo Finance NYSE closes",
-            "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",
-            "history_source_url": "https://finance.yahoo.com/quote/RDDT/history/",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000100/rddt-20260630.htm",
+            "source_urls": [
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344524000006/rddt-20240331.htm",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344524000054/rddt-20240630.htm",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344524000102/rddt-20240930.htm",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000018/rddt-20241231.htm",
+              "https://investor.redditinc.com/news-events/news-releases/news-details/2025/Reddit-Announces-Fourth-Quarter-and-Full-Year-2024-Results/default.aspx",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000102/rddt-20250331.htm",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000196/rddt-20250630.htm",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000227/rddt-20250930.htm",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",
+              "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-Reports-Fourth-Quarter-and-Full-Year-2025-Results-Announces-1-Billion-Share-Repurchase-Program/",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000069/rddt-20260331.htm",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000100/rddt-20260630.htm"
+            ],
+            "price_source_url": "https://finance.yahoo.com/quote/RDDT/history/",
             "share_basis": "NYSE RDDT · Class A common stock · USD",
             "currency": "USD",
+            "accounting_basis": "US-GAAP",
+            "source_label": "US GAAP · filings and prices",
             "verified_at": "2026-12-29",
-            "period": "FY2025 · einzige positive Jahresbeobachtung seit Börsengang",
-            "sample_count": 1,
+            "period": "Q4 2024–Q2 2026",
             "observations": [
               {
+                "fiscal_year": "2024 Q4",
+                "fiscal_end": "2024-12-31",
+                "filed": "2025-02-13",
+                "price_date": "2025-02-14",
+                "close": 196.38,
+                "diluted_eps": -7.73,
+                "revenue": 1300205000,
+                "shares": 180315979,
+                "shares_by_class": {
+                  "A": 125001880,
+                  "B": 55314099
+                },
+                "pe": null,
+                "ps": 27.234514523,
+                "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000018/rddt-20241231.htm",
+                "eps_source_url": "https://investor.redditinc.com/news-events/news-releases/news-details/2025/Reddit-Announces-Fourth-Quarter-and-Full-Year-2024-Results/default.aspx",
+                "sources": [
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344524000006/rddt-20240331.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344524000054/rddt-20240630.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344524000102/rddt-20240930.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000018/rddt-20241231.htm",
+                  "https://investor.redditinc.com/news-events/news-releases/news-details/2025/Reddit-Announces-Fourth-Quarter-and-Full-Year-2024-Results/default.aspx"
+                ]
+              },
+              {
+                "fiscal_year": "2025 Q1",
+                "fiscal_end": "2025-03-31",
+                "filed": "2025-05-02",
+                "price_date": "2025-05-05",
+                "close": 116.33,
+                "diluted_eps": 0.59,
+                "revenue": 1449603000,
+                "shares": 184267286,
+                "shares_by_class": {
+                  "A": 129145465,
+                  "B": 55121821
+                },
+                "pe": 197.169491525,
+                "ps": 14.787368252,
+                "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000102/rddt-20250331.htm",
+                "eps_source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000102/rddt-20250331.htm",
+                "sources": [
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344524000054/rddt-20240630.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344524000102/rddt-20240930.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000018/rddt-20241231.htm",
+                  "https://investor.redditinc.com/news-events/news-releases/news-details/2025/Reddit-Announces-Fourth-Quarter-and-Full-Year-2024-Results/default.aspx",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000102/rddt-20250331.htm"
+                ]
+              },
+              {
+                "fiscal_year": "2025 Q2",
+                "fiscal_end": "2025-06-30",
+                "filed": "2025-08-01",
+                "price_date": "2025-08-04",
+                "close": 201.76,
+                "diluted_eps": 1.1,
+                "revenue": 1668046000,
+                "shares": 187074655,
+                "shares_by_class": {
+                  "A": 131962529,
+                  "B": 55112126
+                },
+                "pe": 183.418181818,
+                "ps": 22.627782683,
+                "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000196/rddt-20250630.htm",
+                "eps_source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000196/rddt-20250630.htm",
+                "sources": [
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344524000102/rddt-20240930.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000018/rddt-20241231.htm",
+                  "https://investor.redditinc.com/news-events/news-releases/news-details/2025/Reddit-Announces-Fourth-Quarter-and-Full-Year-2024-Results/default.aspx",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000102/rddt-20250331.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000196/rddt-20250630.htm"
+                ]
+              },
+              {
+                "fiscal_year": "2025 Q3",
+                "fiscal_end": "2025-09-30",
+                "filed": "2025-10-31",
+                "price_date": "2025-11-03",
+                "close": 204.98,
+                "diluted_eps": 1.74,
+                "revenue": 1904606000,
+                "shares": 189381604,
+                "shares_by_class": {
+                  "A": 136805474,
+                  "B": 52576130
+                },
+                "pe": 117.804597701,
+                "ps": 20.38187488,
+                "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000227/rddt-20250930.htm",
+                "eps_source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000227/rddt-20250930.htm",
+                "sources": [
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000018/rddt-20241231.htm",
+                  "https://investor.redditinc.com/news-events/news-releases/news-details/2025/Reddit-Announces-Fourth-Quarter-and-Full-Year-2024-Results/default.aspx",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000102/rddt-20250331.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000196/rddt-20250630.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000227/rddt-20250930.htm"
+                ]
+              },
+              {
+                "fiscal_year": "2025 Q4",
                 "fiscal_end": "2025-12-31",
-                "as_of": "2025-12-31",
-                "close": 229.87,
-                "eps": 2.62,
+                "filed": "2026-02-06",
+                "price_date": "2026-02-09",
+                "close": 141.74,
+                "diluted_eps": 2.62,
                 "revenue": 2202506000,
                 "shares": 190892108,
-                "pe": 87.73664122137404,
-                "ps": 19.922928185421515,
-                "div_yield_pct": 0,
+                "shares_by_class": {
+                  "A": 139218373,
+                  "B": 51673735
+                },
+                "pe": 54.099236641,
+                "ps": 12.284664554,
+                "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",
+                "eps_source_url": "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-Reports-Fourth-Quarter-and-Full-Year-2025-Results-Announces-1-Billion-Share-Repurchase-Program/",
                 "sources": [
-                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm"
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000102/rddt-20250331.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000196/rddt-20250630.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000227/rddt-20250930.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",
+                  "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-Reports-Fourth-Quarter-and-Full-Year-2025-Results-Announces-1-Billion-Share-Repurchase-Program/"
+                ]
+              },
+              {
+                "fiscal_year": "2026 Q1",
+                "fiscal_end": "2026-03-31",
+                "filed": "2026-05-01",
+                "price_date": "2026-05-04",
+                "close": 169.07,
+                "diluted_eps": 3.5,
+                "revenue": 2473556000,
+                "shares": 192411314,
+                "shares_by_class": {
+                  "A": 141867916,
+                  "B": 50543398
+                },
+                "pe": 48.305714286,
+                "ps": 13.151503689,
+                "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000069/rddt-20260331.htm",
+                "eps_source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000069/rddt-20260331.htm",
+                "sources": [
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000196/rddt-20250630.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000227/rddt-20250930.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",
+                  "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-Reports-Fourth-Quarter-and-Full-Year-2025-Results-Announces-1-Billion-Share-Repurchase-Program/",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000069/rddt-20260331.htm"
+                ]
+              },
+              {
+                "fiscal_year": "2026 Q2",
+                "fiscal_end": "2026-06-30",
+                "filed": "2026-07-31",
+                "price_date": "2026-08-03",
+                "close": 154.71,
+                "diluted_eps": 4.3,
+                "revenue": 2778834000,
+                "shares": 192321417,
+                "shares_by_class": {
+                  "A": 145841108,
+                  "B": 46480309
+                },
+                "pe": 35.979069767,
+                "ps": 10.707385336,
+                "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000100/rddt-20260630.htm",
+                "eps_source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000100/rddt-20260630.htm",
+                "sources": [
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000227/rddt-20250930.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",
+                  "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-Reports-Fourth-Quarter-and-Full-Year-2025-Results-Announces-1-Billion-Share-Repurchase-Program/",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000069/rddt-20260331.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000100/rddt-20260630.htm"
                 ]
               }
             ],
-            "comparable_to_current": false,
-            "method": "NYSE-Schlusskurs zum Geschäftsjahresende durch verwässertes GAAP-Jahres-EPS. FY2024 und Vor-IPO-Jahre sind aus dem KGV ausgeschlossen."
+            "comparable_to_current": true,
+            "comparison_note": "Short post-IPO history. The reference ends before the latest reported quarter. A valuation gap is not a price target.",
+            "sample_count": 6,
+            "method": "Median of positive observations. The first NYSE close strictly after each SEC filing is divided by the sum of the four reported diluted quarterly EPS values in USD. Q4 2024 is excluded because trailing earnings were negative."
           },
           "hist_ps": {
             "reference_version": 1,
             "provider": "Reddit SEC filings and Yahoo Finance NYSE closes",
-            "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",
-            "history_source_url": "https://finance.yahoo.com/quote/RDDT/history/",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000100/rddt-20260630.htm",
+            "source_urls": [
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344524000006/rddt-20240331.htm",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344524000054/rddt-20240630.htm",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344524000102/rddt-20240930.htm",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000018/rddt-20241231.htm",
+              "https://investor.redditinc.com/news-events/news-releases/news-details/2025/Reddit-Announces-Fourth-Quarter-and-Full-Year-2024-Results/default.aspx",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000102/rddt-20250331.htm",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000196/rddt-20250630.htm",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000227/rddt-20250930.htm",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",
+              "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-Reports-Fourth-Quarter-and-Full-Year-2025-Results-Announces-1-Billion-Share-Repurchase-Program/",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000069/rddt-20260331.htm",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000100/rddt-20260630.htm"
+            ],
+            "price_source_url": "https://finance.yahoo.com/quote/RDDT/history/",
             "share_basis": "NYSE RDDT · Class A common stock · USD",
             "currency": "USD",
+            "accounting_basis": "US-GAAP",
+            "source_label": "US GAAP · filings and prices",
             "verified_at": "2026-12-29",
-            "period": "FY2024–FY2025",
-            "sample_count": 2,
+            "period": "Q4 2024–Q2 2026",
             "observations": [
               {
+                "fiscal_year": "2024 Q4",
                 "fiscal_end": "2024-12-31",
-                "as_of": "2024-12-31",
-                "close": 163.44,
-                "eps": -3.33,
+                "filed": "2025-02-13",
+                "price_date": "2025-02-14",
+                "close": 196.38,
+                "diluted_eps": -7.73,
                 "revenue": 1300205000,
                 "shares": 180315979,
+                "shares_by_class": {
+                  "A": 125001880,
+                  "B": 55314099
+                },
                 "pe": null,
-                "ps": 22.666305396272126,
-                "div_yield_pct": 0,
+                "ps": 27.234514523,
+                "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000018/rddt-20241231.htm",
+                "eps_source_url": "https://investor.redditinc.com/news-events/news-releases/news-details/2025/Reddit-Announces-Fourth-Quarter-and-Full-Year-2024-Results/default.aspx",
                 "sources": [
-                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000018/rddt-20241231.htm"
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344524000006/rddt-20240331.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344524000054/rddt-20240630.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344524000102/rddt-20240930.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000018/rddt-20241231.htm",
+                  "https://investor.redditinc.com/news-events/news-releases/news-details/2025/Reddit-Announces-Fourth-Quarter-and-Full-Year-2024-Results/default.aspx"
                 ]
               },
               {
+                "fiscal_year": "2025 Q1",
+                "fiscal_end": "2025-03-31",
+                "filed": "2025-05-02",
+                "price_date": "2025-05-05",
+                "close": 116.33,
+                "diluted_eps": 0.59,
+                "revenue": 1449603000,
+                "shares": 184267286,
+                "shares_by_class": {
+                  "A": 129145465,
+                  "B": 55121821
+                },
+                "pe": 197.169491525,
+                "ps": 14.787368252,
+                "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000102/rddt-20250331.htm",
+                "eps_source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000102/rddt-20250331.htm",
+                "sources": [
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344524000054/rddt-20240630.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344524000102/rddt-20240930.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000018/rddt-20241231.htm",
+                  "https://investor.redditinc.com/news-events/news-releases/news-details/2025/Reddit-Announces-Fourth-Quarter-and-Full-Year-2024-Results/default.aspx",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000102/rddt-20250331.htm"
+                ]
+              },
+              {
+                "fiscal_year": "2025 Q2",
+                "fiscal_end": "2025-06-30",
+                "filed": "2025-08-01",
+                "price_date": "2025-08-04",
+                "close": 201.76,
+                "diluted_eps": 1.1,
+                "revenue": 1668046000,
+                "shares": 187074655,
+                "shares_by_class": {
+                  "A": 131962529,
+                  "B": 55112126
+                },
+                "pe": 183.418181818,
+                "ps": 22.627782683,
+                "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000196/rddt-20250630.htm",
+                "eps_source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000196/rddt-20250630.htm",
+                "sources": [
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344524000102/rddt-20240930.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000018/rddt-20241231.htm",
+                  "https://investor.redditinc.com/news-events/news-releases/news-details/2025/Reddit-Announces-Fourth-Quarter-and-Full-Year-2024-Results/default.aspx",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000102/rddt-20250331.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000196/rddt-20250630.htm"
+                ]
+              },
+              {
+                "fiscal_year": "2025 Q3",
+                "fiscal_end": "2025-09-30",
+                "filed": "2025-10-31",
+                "price_date": "2025-11-03",
+                "close": 204.98,
+                "diluted_eps": 1.74,
+                "revenue": 1904606000,
+                "shares": 189381604,
+                "shares_by_class": {
+                  "A": 136805474,
+                  "B": 52576130
+                },
+                "pe": 117.804597701,
+                "ps": 20.38187488,
+                "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000227/rddt-20250930.htm",
+                "eps_source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000227/rddt-20250930.htm",
+                "sources": [
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000018/rddt-20241231.htm",
+                  "https://investor.redditinc.com/news-events/news-releases/news-details/2025/Reddit-Announces-Fourth-Quarter-and-Full-Year-2024-Results/default.aspx",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000102/rddt-20250331.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000196/rddt-20250630.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000227/rddt-20250930.htm"
+                ]
+              },
+              {
+                "fiscal_year": "2025 Q4",
                 "fiscal_end": "2025-12-31",
-                "as_of": "2025-12-31",
-                "close": 229.87,
-                "eps": 2.62,
+                "filed": "2026-02-06",
+                "price_date": "2026-02-09",
+                "close": 141.74,
+                "diluted_eps": 2.62,
                 "revenue": 2202506000,
                 "shares": 190892108,
-                "pe": 87.73664122137404,
-                "ps": 19.922928185421515,
-                "div_yield_pct": 0,
+                "shares_by_class": {
+                  "A": 139218373,
+                  "B": 51673735
+                },
+                "pe": 54.099236641,
+                "ps": 12.284664554,
+                "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",
+                "eps_source_url": "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-Reports-Fourth-Quarter-and-Full-Year-2025-Results-Announces-1-Billion-Share-Repurchase-Program/",
                 "sources": [
-                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm"
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000102/rddt-20250331.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000196/rddt-20250630.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000227/rddt-20250930.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",
+                  "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-Reports-Fourth-Quarter-and-Full-Year-2025-Results-Announces-1-Billion-Share-Repurchase-Program/"
+                ]
+              },
+              {
+                "fiscal_year": "2026 Q1",
+                "fiscal_end": "2026-03-31",
+                "filed": "2026-05-01",
+                "price_date": "2026-05-04",
+                "close": 169.07,
+                "diluted_eps": 3.5,
+                "revenue": 2473556000,
+                "shares": 192411314,
+                "shares_by_class": {
+                  "A": 141867916,
+                  "B": 50543398
+                },
+                "pe": 48.305714286,
+                "ps": 13.151503689,
+                "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000069/rddt-20260331.htm",
+                "eps_source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000069/rddt-20260331.htm",
+                "sources": [
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000196/rddt-20250630.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000227/rddt-20250930.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",
+                  "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-Reports-Fourth-Quarter-and-Full-Year-2025-Results-Announces-1-Billion-Share-Repurchase-Program/",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000069/rddt-20260331.htm"
+                ]
+              },
+              {
+                "fiscal_year": "2026 Q2",
+                "fiscal_end": "2026-06-30",
+                "filed": "2026-07-31",
+                "price_date": "2026-08-03",
+                "close": 154.71,
+                "diluted_eps": 4.3,
+                "revenue": 2778834000,
+                "shares": 192321417,
+                "shares_by_class": {
+                  "A": 145841108,
+                  "B": 46480309
+                },
+                "pe": 35.979069767,
+                "ps": 10.707385336,
+                "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000100/rddt-20260630.htm",
+                "eps_source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000100/rddt-20260630.htm",
+                "sources": [
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000227/rddt-20250930.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",
+                  "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-Reports-Fourth-Quarter-and-Full-Year-2025-Results-Announces-1-Billion-Share-Repurchase-Program/",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000069/rddt-20260331.htm",
+                  "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000100/rddt-20260630.htm"
                 ]
               }
             ],
-            "method": "Median von NYSE-Schlusskurs × ausstehende Stammaktien der Klassen A und B / Jahresumsatz. Beide Klassen nehmen wirtschaftlich gleich teil."
+            "comparable_to_current": true,
+            "comparison_note": "Short post-IPO history. The reference ends before the latest reported quarter. A valuation gap is not a price target.",
+            "sample_count": 7,
+            "method": "Median of the first NYSE close strictly after each SEC filing multiplied by the number of outstanding Class A and B shares at quarter-end and divided by consolidated revenue for the trailing four quarters. Both classes have equivalent economic rights."
           },
           "hist_div": {
             "reference_version": 1,
@@ -137053,7 +137396,15 @@
             ],
             "currency": "USD",
             "as_of": "2026-09-30",
-            "method": "Regulärer Kurs / Summe der vier berichteten verwässerten Quartals-EPS."
+            "method": "Regulärer Kurs / Summe der vier berichteten verwässerten Quartals-EPS.",
+            "share_basis": "NYSE RDDT · Class A common stock · USD",
+            "accounting_basis": "US-GAAP",
+            "source_urls": [
+              "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-Reports-Fourth-Quarter-and-Full-Year-2025-Results-Announces-1-Billion-Share-Repurchase-Program/",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000069/rddt-20260331.htm",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000100/rddt-20260630.htm",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000116/rddt-20260930.htm"
+            ]
           },
           "ps_ratio": {
             "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000116/rddt-20260930.htm",
@@ -137065,7 +137416,15 @@
             ],
             "currency": "USD",
             "as_of": "2026-09-30",
-            "method": "Regulärer Kurs × berichtete Stammaktien zum Stichtag / TTM-Umsatz."
+            "method": "Regulärer Kurs × berichtete Stammaktien zum Stichtag / TTM-Umsatz.",
+            "share_basis": "NYSE RDDT · Class A common stock · USD",
+            "accounting_basis": "US-GAAP",
+            "source_urls": [
+              "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-Reports-Fourth-Quarter-and-Full-Year-2025-Results-Announces-1-Billion-Share-Repurchase-Program/",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000069/rddt-20260331.htm",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000100/rddt-20260630.htm",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000116/rddt-20260930.htm"
+            ]
           },
           "roe": {
             "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000116/rddt-20260930.htm",
@@ -137077,7 +137436,15 @@
             ],
             "currency": "USD",
             "as_of": "2026-09-30",
-            "method": "TTM-Nettogewinn / durchschnittliches Eigenkapital an beiden TTM-Stichtagen."
+            "method": "TTM-Nettogewinn / durchschnittliches Eigenkapital an beiden TTM-Stichtagen.",
+            "share_basis": "NYSE RDDT · Class A common stock · USD",
+            "accounting_basis": "US-GAAP",
+            "source_urls": [
+              "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-Reports-Fourth-Quarter-and-Full-Year-2025-Results-Announces-1-Billion-Share-Repurchase-Program/",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000069/rddt-20260331.htm",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000100/rddt-20260630.htm",
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000116/rddt-20260930.htm"
+            ]
           },
           "forward_pe": {
             "provider": "Yahoo Finance / Analystenschätzung",
@@ -137114,18 +137481,40 @@
           "ttm_eps": 4.9,
           "ttm_revenue": 3088880000,
           "shares_outstanding": 193116334,
-          "roe_pct": 32.02960546130068
+          "roe_pct": 32.02960546130068,
+          "share_basis": "NYSE RDDT · Class A common stock · USD",
+          "accounting_basis": "US-GAAP",
+          "filed_at": "2026-10-30",
+          "shares_by_class": {
+            "A": 146964730,
+            "B": 46151604
+          },
+          "latest_operating_metrics": {
+            "period": "2026-09-30",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000114/earningspressreleaseq326.htm",
+            "currency": "USD",
+            "global_dauq_million": 130.3,
+            "global_dauq_yoy_pct": 12,
+            "revenue": 894957000,
+            "free_cash_flow": 362568000,
+            "free_cash_flow_margin_pct": 40.5
+          }
         },
-        "buy_trigger": "Vorschlag: KUV ≤ 8×, DAUq wachsen ≥ 10 % zum Vorjahr und freie Cashflow-Marge ≥ 25 % im letzten Quartal.",
+        "buy_trigger": "Vorschlag: TTM-KUV ≤ 8×, DAUq wachsen ≥ 10 % zum Vorjahr und freie Cashflow-Marge ≥ 25 % im letzten Quartal.",
         "buy_trigger_type": "proposal_not_backtested",
         "buy_trigger_rationale": "Die vorgeschlagene KUV-Schwelle begrenzt das Kursniveau. Zweistelliges Nutzerwachstum sichert die Reichweite für Werbung ab. Die Cashflow-Marge prüft, ob die höhere Monetarisierung auch in Liquidität ankommt.",
         "buy_trigger_evaluation_policy": "Nur mit frischem Class-A-Kurs in USD und vollständig berichteten Nutzer- und Quartals-Cashflowdaten auf konsistenter Basis prüfen.",
         "buy_trigger_sources": [
-          "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-Reports-Third-Quarter-2026-Results/default.aspx",
+          "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000114/earningspressreleaseq326.htm",
           "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",
           "https://finance.yahoo.com/quote/RDDT/history/"
         ],
-        "logo_kind": "symbol_monogram",
+        "logo": {
+          "source_url": "https://redditinc.com/hs-fs/hubfs/Reddit%20Inc/Content/Brand%20Page/Reddit_Logo.png?width=200&height=200&name=Reddit_Logo.png",
+          "source_page": "https://redditinc.com/brand",
+          "mime_type": "image/png",
+          "data_uri": "data:image/png;base64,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"
+        },
         "tranche_policy": "individual_only",
         "current_pe": 22.293878,
         "forward_pe": 12.00388,
@@ -137163,7 +137552,7 @@
         },
         "warnings": [],
         "chart_pe": 22.293878,
-        "spread_pe_pct": null,
+        "spread_pe_pct": -74.0624,
         "sma200_distance_pct": -25.4689,
         "tranche": "Individuell bewerten",
         "tranche_color": "slate",
@@ -138757,6 +139146,49 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "aliases": [
+          "Reddit, Inc. Class A",
+          "6VO",
+          "6VO.DE",
+          "6VO Xetra"
+        ],
+        "dividend_policy": {
+          "as_of": "2025-12-31",
+          "status": "no_cash_dividends",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",
+          "note": "Reddit has never declared or paid cash dividends and does not expect to pay them in the foreseeable future."
+        },
+        "eur_quote": {
+          "price": 105.0,
+          "currency": "EUR",
+          "as_of": "2026-12-29T14:08:37+00:00",
+          "retrieved_at": "2026-12-29T15:12:45+00:00",
+          "symbol": "6VO.DE",
+          "venue": "Xetra",
+          "isin": "US75734B1008"
+        },
+        "eur_price_history": {
+          "symbol": "6VO.DE",
+          "currency": "EUR",
+          "rows": [
+            {
+              "date": "2026-12-21",
+              "close": 105.0
+            },
+            {
+              "date": "2026-12-22",
+              "close": 106.0
+            },
+            {
+              "date": "2026-12-23",
+              "close": 109.0
+            },
+            {
+              "date": "2026-12-28",
+              "close": 104.0
+            }
+          ]
         }
       }
     ],
