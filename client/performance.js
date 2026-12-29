@@ -346,9 +346,10 @@
 
   const model = window.TreehousePerformanceModel;
   const purchases = window.TreehousePurchases;
+  const defaultPeriod = '1d';
   let section, context, positions = [], selected = '', chart, request = 0, pending = false;
   let chartRatingUpdates;
-  let range = 'max', cardRange = 'max', cardSort = 'positionValue', pinned = null;
+  let range = defaultPeriod, positionRange = defaultPeriod, positionSort = 'positionValue', pinned = null;
   let graphMetric = 'gain';
   let focusedBuy = null, availableBuys = [], entry = null;
   let selectedReadout = null;
@@ -367,9 +368,9 @@
     selected='';
     selectedReadout=null;
     selectedWindow.clear();
-    range=cardRange='max';
+    range=positionRange=defaultPeriod;
     graphMetric='gain';
-    cardSort='positionValue';
+    positionSort='positionValue';
     pinned=null;
     enabledLayers.clear();
     pending=false;
@@ -378,7 +379,8 @@
     chart=null;
     scrubSeries=[];
     if(!section) return;
-    for(const id of ['performance-cards','performance-purchases','performance-ratings','performance-benchmark-cards']) $(id).replaceChildren();
+    for(const id of ['performance-positions-body','performance-purchases','performance-ratings','performance-benchmark-cards']) $(id).replaceChildren();
+    $('performance-position-table').hidden=true;
     $('performance-benchmarks').hidden=true;
     renderPurchaseVolume(null);
     $('performance-buy-dialog').close();
@@ -1125,28 +1127,29 @@
     return {shares:fromTrades ? item.recordedShares : storedShares,storedShares,fromTrades};
   }
 
+  function isConfirmedEmpty(item,shares) {
+    return shares===0 || shares===null && !pending && !purchaseSyncFailed && !item.damaged && !item.trades.length;
+  }
+
   function currentHoldingQuotes(item) {
     const {shares}=positionHoldings(item);
-    // A watchlist or allocation-only position becomes an empty holding only
-    // after its purchase history has been checked.
-    const empty=shares===null && !pending && !purchaseSyncFailed && !item.damaged && !item.trades.length;
-    return {shares:empty ? 0 : shares,quotes:item.quotes};
+    return {shares:isConfirmedEmpty(item,shares) ? 0 : shares,quotes:item.quotes};
   }
 
   function positionMetrics(item,through,now,depotPriceOnly) {
     const returns=context.marketReturns(item.stock);
     const useLedger=Boolean(item.ledger && !depotPriceOnly);
     const valuationRows=useLedger ? item.ledger : item.quotes;
-    const aligned=cardRange!=='1d' && through && valuationRows.at(-1)?.date>through ? valuationRows.filter(row=>row.date<=through) : valuationRows;
+    const aligned=positionRange!=='1d' && through && valuationRows.at(-1)?.date>through ? valuationRows.filter(row=>row.date<=through) : valuationRows;
     const latest=aligned.at(-1);
-    const refreshed=cardRange==='1d' ? model.refreshWindow(context.refreshes,[item],context.fxRate,now,!useLedger) : [];
-    const quoteTime=cardRange==='1d' && !useLedger ? undefined : now;
+    const refreshed=positionRange==='1d' ? model.refreshWindow(context.refreshes,[item],context.fxRate,now,!useLedger) : [];
+    const quoteTime=positionRange==='1d' && !useLedger ? undefined : now;
     const rows=refreshed.length ? refreshed
-      : cardRange==='1d' && model.hasEURListing([item],now) && !item.market?.priceHistoryArchive ? []
-      : model.performanceWindow(aligned,cardRange,!useLedger,quoteTime);
+      : positionRange==='1d' && model.hasEURListing([item],now) && !item.market?.priceHistoryArchive ? []
+      : model.performanceWindow(aligned,positionRange,!useLedger,quoteTime);
     const point=rows.at(-1);
-    const fallback=['1d','1w'].includes(cardRange) || point || returns?.source_status!=='live' || returns.currency!=='EUR'
-      ? null : returns.periods?.[cardRange==='max' ? 'all' : cardRange];
+    const fallback=['1d','1w'].includes(positionRange) || point || returns?.source_status!=='live' || returns.currency!=='EUR'
+      ? null : returns.periods?.[positionRange==='max' ? 'all' : positionRange];
     const fallbackYears=fallback?.annualized ? (Date.parse(fallback.end)-Date.parse(fallback.start))/86400000/365.2425 : 1;
     const eurReturn=Number.isFinite(fallback?.value) && fallbackYears>0 ? (1+fallback.value/100)**fallbackYears-1 : null;
     const growth=point?.returnRate ?? eurReturn;
@@ -1154,81 +1157,85 @@
     const liveEuro=context.quoteEUR(item.stock)?.value;
     const positionValue=storedShares!==null ? storedShares*(liveEuro ?? item.quotes.at(-1)?.value ?? NaN)
       : item.ledger ? latest?.value : Number.isFinite(shares) ? shares*(latest?.value ?? liveEuro ?? NaN) : null;
-    const valueChange=useLedger ? point?.gain : Number.isFinite(shares) && Number.isFinite(point?.gain) ? shares*point.gain : null;
-    const annualPeriod=['1y','3y','5y','max'].includes(cardRange) ? cardRange : '1y';
-    const annualRows=useLedger ? [] : annualPeriod===cardRange ? rows : model.performanceWindow(aligned,annualPeriod,true,now);
+    const profits=useLedger ? point?.gain : Number.isFinite(shares) && Number.isFinite(point?.gain) ? shares*point.gain : null;
+    const annualPeriod=['1y','3y','5y','max'].includes(positionRange) ? positionRange : '1y';
+    const annualRows=useLedger ? [] : annualPeriod===positionRange ? rows : model.performanceWindow(aligned,annualPeriod,true,now);
     const cagr=useLedger ? (latest!==item.ledger.at(-1) ? model.purchaseCagr(item.trades,latest) : item.cagr)
       : model.priceCagr(annualRows[0],annualRows.at(-1));
     const changeStart=rows[0]?.date ?? fallback?.start;
     const changeEnd=point?.date ?? fallback?.end;
-    return {item,useLedger,growth,shares,fromTrades,positionValue,valueChange,cagr,latest,
+    const allocationBasis=isConfirmedEmpty(item,shares) ? 0 : positionValue ?? NaN;
+    return {item,useLedger,growth,shares,fromTrades,positionValue,allocationBasis,profits,cagr,latest,
       annualStart:annualRows[0]?.date,annualEnd:annualRows.at(-1)?.date,changeStart,changeEnd};
   }
 
-  function positionCard(card,summary,{item,useLedger,growth,shares,fromTrades,positionValue,valueChange,cagr,latest,
-    annualStart,annualEnd,changeStart,changeEnd},heading) {
+  function positionTableRow(row,{item,useLedger,growth,shares,fromTrades,positionValue,allocationBasis,profits,cagr,latest,
+    annualStart,annualEnd,changeStart,changeEnd},totalValue) {
     const {ticker,name}=item.stock;
-    card.className='stock-card performance-card position-card-layout';
-    card.dataset.ticker=ticker;
-    card.classList.toggle('selected',ticker===selected);
-    const focusButton=heading?.firstElementChild ?? button(null,'performance-position-trigger');
-    const head=context.cardHead(item.stock,focusButton.firstElementChild);
-    if (!heading) focusButton.append(head);
-    focusButton.setAttribute('aria-pressed',String(ticker===selected));
-    focusButton.setAttribute('aria-label',name+' in the performance chart');
-    const holdings=el('span','performance-card-shares');
-    holdings.append(el('strong',null,Number.isFinite(shares) ? quantity.format(shares) : '—'),el('span',null,'Shares'));
-    holdings.title=fromTrades ? 'Split-adjusted share count from recorded purchases.' : 'Share count from Outlook.';
-    if (heading) heading.lastElementChild.replaceWith(holdings);
-    else {
-      const newHeading=el('div','performance-card-head');
-      newHeading.append(focusButton,holdings);
-      summary.append(newHeading);
-      card.addEventListener('click',event=>{
-        if(event.target.closest('.position-card-footer, .position-card-disclosure')) return;
-        const cardTop = mobileChart.matches ? card.getBoundingClientRect().top : null;
+    const dates=(start,end)=>start && end ? ' · '+dateText(start)+' – '+dateText(end) : '';
+    const priceDates=dates(changeStart,changeEnd);
+    const archiveBasis=positionRange==='max' && item.market?.priceHistoryArchive ? ' · '+item.market.basis : '';
+    const recordedPurchases=item.trades.filter(trade=>trade.type!=='transfer');
+    const perfect=recordedPurchases.filter(trade=>trade.key==='perfect').length;
+    const allocation=Number.isFinite(totalValue) && totalValue>0 ? allocationBasis/totalValue : null;
+    const values=[
+      [Number.isFinite(shares) ? quantity.format(shares) : '—', fromTrades ? 'Split-adjusted share count from recorded purchases.' : 'Share count from Outlook.'],
+      [money(positionValue), latest ? 'EUR price as of · '+dateText(latest.date) : 'Market value in EUR'],
+      [allocation===null ? '—' : growthPercent.format(allocation), 'Share of the total current EUR market value of these positions.'],
+      [growth==null ? '—' : percent.format(growth), (useLedger?'Return on recorded purchases':'Change in share price in EUR')+priceDates+archiveBasis, growth],
+      [signedMoney(profits), (useLedger?'Gain on recorded purchases':'Price change in EUR at current share count')+priceDates, profits],
+      [cagr==null ? '—' : percent.format(cagr), useLedger?'Annualized money-weighted return (XIRR) from recorded purchases.':'Annualized price return in EUR'+dates(annualStart,annualEnd), cagr],
+      [recordedPurchases.length ? share.format(perfect/recordedPurchases.length) : '—', recordedPurchases.length
+        ? perfect+' of '+recordedPurchases.length+' recorded purchases rated Perfect' : 'No purchases recorded']
+    ];
+    if (!row) {
+      row=el('tr');
+      row.dataset.ticker=ticker;
+      const identity=el('th');
+      identity.scope='row';
+      identity.append(button(null,'performance-position-trigger'));
+      row.append(identity,...values.map(()=>el('td')),el('td','performance-position-action-cell'));
+      row.addEventListener('click',event=>{
+        if(event.target.closest('.performance-position-action-cell')) return;
+        const rowTop=mobileChart.matches ? row.getBoundingClientRect().top : null;
         selected=selected===ticker ? '' : ticker;
         selectedPurchasePeriod=null;
         selectedPurchaseBand=null;
         $('performance-activity').open=false;
         paint(false);
-        if(cardTop!==null) {
-          const shift=card.getBoundingClientRect().top-cardTop;
+        if(rowTop!==null) {
+          const shift=row.getBoundingClientRect().top-rowTop;
           if(Math.abs(shift)>1) window.scrollBy({top:shift,behavior:'instant'});
         }
       });
     }
-    const stats=el('span','metrics performance-card-stats');
-    const dates=(start,end)=>start && end ? ' · '+dateText(start)+' – '+dateText(end) : '';
-    const priceDates=dates(changeStart,changeEnd);
-    const archiveBasis=cardRange==='max' && item.market?.priceHistoryArchive ? ' · '+item.market.basis : '';
-    const signed=value=>value<0 ? 'negative' : value>0 ? 'positive' : null;
-    for (const [label,value,sign,title] of [
-      ['Total Value',money(positionValue),null,latest ? 'EUR price as of · '+dateText(latest.date) : 'Market value in EUR'],
-      ['Return',growth==null?'—':percent.format(growth),signed(growth),
-        (useLedger?'Return on recorded purchases':'Change in share price in EUR')+priceDates+archiveBasis],
-      ['Value Change',signedMoney(valueChange),signed(valueChange),
-        (useLedger?'Gain on recorded purchases':'Price change in EUR at current share count')+priceDates],
-      ['CAGR',cagr==null?'—':percent.format(cagr),signed(cagr),
-        useLedger?'Annualized money-weighted return (XIRR) from recorded purchases.':'Annualized price return in EUR'+dates(annualStart,annualEnd)]
-    ]) {
-      const stat=el('span','metric-cell');
-      const caption=el('span','metric-label',label);
-      const number=el('span','metric-value',value);
-      if(sign) number.dataset.sign=sign;
-      stat.title=title;
-      stat.append(caption,number);
-      stats.append(stat);
-    }
-    summary.append(stats);
-    const recordedPurchases=item.trades.filter(trade=>trade.type!=='transfer');
-    const perfect=recordedPurchases.filter(trade=>trade.key==='perfect').length;
-    const strike=el('span','performance-strike-rate');
-    strike.title=recordedPurchases.length
-      ? perfect+' of '+recordedPurchases.length+' recorded purchases rated Perfect'
-      : 'No purchases recorded';
-    strike.append('Strike Rate ',el('strong',null,recordedPurchases.length ? share.format(perfect/recordedPurchases.length) : '—'));
-    context.cardFooter(card,summary,item.stock,strike);
+    const focusButton=row.cells[0].firstElementChild;
+    const previousHead=focusButton.firstElementChild;
+    const head=context.cardHead(item.stock,previousHead);
+    if(!previousHead) focusButton.append(head);
+    focusButton.setAttribute('aria-label',name+' in the performance chart');
+    values.forEach(([value,title,signed],index)=>{
+      const cell=row.cells[index+1];
+      if(cell.textContent!==value) cell.textContent=value;
+      cell.title=title;
+      if(signed<0 || signed>0) cell.dataset.sign=signed<0 ? 'negative' : 'positive';
+      else delete cell.dataset.sign;
+    });
+    const actions=row.lastElementChild;
+    actions.hidden=Boolean(context.readOnly);
+    if(!actions.hidden && !actions.firstElementChild) actions.append(context.positionActions(item.stock));
+    return row;
+  }
+
+  function renderPositions(body,rows) {
+    $('performance-position-table').hidden=!rows.length;
+    $('performance-position-actions').hidden=Boolean(context.readOnly);
+    const previous=new Map(Array.from(body.rows,row=>[row.dataset.ticker,row]));
+    const tickers=new Set(rows.map(({item})=>item.stock.ticker));
+    for(const [ticker,row] of previous) if(!tickers.has(ticker)) row.remove();
+    const totalValue=rows.reduce((sum,row)=>sum+row.allocationBasis,0);
+    const sorted=model.sortPositions(rows,positionSort);
+    context.orderPositions(body,sorted.map(metrics=>positionTableRow(previous.get(metrics.item.stock.ticker),metrics,totalValue)));
   }
 
   function openEntry(item,trigger) {
@@ -1740,10 +1747,10 @@
     }));
   }
 
-  function paint(rebuildCards=true) {
+  function paint(rebuildPositions=true) {
     if(!context || section.hidden) return;
     if(scrubPointers.size) {
-      deferredPaint=Boolean(deferredPaint || rebuildCards);
+      deferredPaint=Boolean(deferredPaint || rebuildPositions);
       return;
     }
     if(selected && !positions.some(item=>item.stock.ticker===selected)){
@@ -1773,9 +1780,9 @@
     changeMetric.textContent=priceHistory ? 'Price Change' : 'Return';
     changeMetric.setAttribute('aria-disabled',String(Boolean(current)));
     options($('performance-periods'),model.periods,range,'Chart time period',value=>{range=value;paint(false);});
-    options($('performance-card-periods'),model.periods,cardRange,'Position time period',value=>{cardRange=value;paint();});
-    options($('performance-card-sort'),[['positionValue','Size'],['growth','Return'],['cagr','CAGR']],cardSort,
-      'Sort positions',value=>{cardSort=value;paint();});
+    options($('performance-card-periods'),model.periods,positionRange,'Position time period',value=>{positionRange=value;paint();});
+    options($('performance-card-sort'),[['positionValue','Size'],['growth','Return'],['cagr','CAGR']],positionSort,
+      'Sort positions',value=>{positionSort=value;paint();});
     const now=Date.now();
     const chartPositions=current ? [current] : priceHistory ? [] : tracked;
     const refreshed=range==='1d' ? model.refreshWindow(context.refreshes,chartPositions,context.fxRate,now,Boolean(current)) : [];
@@ -1794,14 +1801,15 @@
     selectedReadout=stockWindow.at(-1) ?? (current && closing ? {...closing,perShare:true} : null);
     const portfolioTrades=current || priceHistory ? [] : tracked.flatMap(item=>item.trades).sort((a,b)=>a.date.localeCompare(b.date));
     draw(chartRows,priceHistory ? [] : recordedPurchases,current,portfolioClose,now,portfolioTrades,priceHistory);
-    const grid=$('performance-cards');
-    if(rebuildCards){
-      const cards=positions.map(item=>positionMetrics(item,depotPriceOnly ? undefined : portfolioClose?.date,now,depotPriceOnly));
-      context.renderCards(grid,model.sortPositions(cards,cardSort),card=>card.item.stock.ticker,positionCard);
-    } else for(const card of grid.children){
-      const active=card.dataset.ticker===selected;
-      card.classList.toggle('selected',active);
-      card.querySelector('.performance-position-trigger').setAttribute('aria-pressed',String(active));
+    const body=$('performance-positions-body');
+    if(rebuildPositions){
+      const rows=positions.map(item=>positionMetrics(item,depotPriceOnly ? undefined : portfolioClose?.date,now,depotPriceOnly));
+      renderPositions(body,rows);
+    }
+    for(const row of body.rows){
+      const active=row.dataset.ticker===selected;
+      row.classList.toggle('selected',active);
+      row.querySelector('.performance-position-trigger').setAttribute('aria-pressed',String(active));
     }
     renderPurchases(historical);
     renderRatings(recordedPurchases);

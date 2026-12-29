@@ -409,8 +409,8 @@
 <style id="uniform-position-cards">
   .cards{grid-auto-rows:1fr;align-items:stretch}
   .cards>:is(.stock-card,.future-card){align-self:stretch;min-width:0}
-  :is(#cards,#future-cards,#performance-cards){grid-auto-rows:auto;align-items:start}
-  :is(#cards,#future-cards,#performance-cards)>.position-card-layout{align-self:start}
+  :is(#cards,#future-cards){grid-auto-rows:auto;align-items:start}
+  :is(#cards,#future-cards)>.position-card-layout{align-self:start}
   #cards>.stock-card{cursor:default}
   :is(.stock-card,.future-card) .metrics{align-content:start}
   :is(.stock-card,.future-card) .metric-cell{--metric-value-row:26px;display:grid;grid-template-rows:12px var(--metric-value-row) auto;align-content:start;border-right:0}
@@ -600,6 +600,18 @@
       display:grid; grid-template-columns:repeat(3,minmax(max-content,1fr));
     }
     #project-account-profile fieldset { margin-top:10px; }
+    #project-account-default-depot legend { padding:0; margin-bottom:5px; color:var(--muted); font-size:11px; }
+    .account-depot-options { display:grid; gap:4px; max-height:11rem; overflow-y:auto; }
+    .account-depot-options label {
+      position:relative; display:flex; align-items:center; min-height:32px; margin:0;
+      padding:5px 8px; border-radius:5px; color:var(--text); font-size:13px; overflow-wrap:anywhere; cursor:pointer;
+    }
+    .account-depot-options label:hover { background:var(--surface-2); }
+    .account-depot-options label:has(input:checked) { background:#29583d; color:#f4fff6; }
+    :root[data-theme="light"] .account-depot-options label:has(input:checked) { background:#dceee0; color:#163d24; }
+    .account-depot-options label:has(input:focus-visible) { outline:1px solid currentColor; outline-offset:-2px; }
+    .account-depot-options input { position:absolute; width:1px; height:1px; margin:0; padding:0; clip-path:inset(50%); }
+    @media(max-width:700px) { .account-depot-options label { min-height:38px; } }
     .account-disclosure {
       display:flex; align-items:center; gap:5px; min-height:28px; max-width:100%;
       padding:0; border:0; background:transparent; color:var(--text); font-size:13px; font-weight:600;
@@ -683,9 +695,9 @@
       .future-scenario-number .future-forecast-step { width:24px; min-height:36px; }
     }
   </style>
-  <link rel="stylesheet" href="client/appearance.css?v=forest-themes">
-  <link rel="stylesheet" href="client/performance.css?v=shopping-hold-yellow">
-  <link rel="stylesheet" href="client/deep-research.css?v=forest-themes">
+  <link rel="stylesheet" href="client/appearance.css?v=studio-depot-preferences">
+  <link rel="stylesheet" href="client/performance.css?v=positions-table">
+  <link rel="stylesheet" href="client/deep-research.css?v=research-filings-eps-valuation">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=forest-themes">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=forest-themes">
   <link rel="stylesheet" href="client/depot-trees.css?v=depot-tree-grid">
@@ -967,7 +979,18 @@
                   <div id="performance-card-periods" class="performance-periods dashboard-toggle-group" role="group"></div>
                 </div>
               </header>
-              <div id="performance-position-grid" class="cards position-grid"><div id="performance-cards" class="cards"></div></div>
+              <div id="performance-position-grid" class="cards position-grid">
+                <div id="performance-position-table" class="performance-table-scroll" role="region" aria-label="Positions table" tabindex="0" hidden>
+                  <table class="performance-positions-table">
+                    <thead><tr>
+                      <th scope="col">Position</th><th scope="col">Shares</th><th scope="col">Total Value</th><th scope="col">Allocation %</th>
+                      <th scope="col">Return</th><th scope="col">Profits</th><th scope="col">CAGR</th><th scope="col">Strike Rate</th>
+                      <th id="performance-position-actions" scope="col">Actions</th>
+                    </tr></thead>
+                    <tbody id="performance-positions-body"></tbody>
+                  </table>
+                </div>
+              </div>
             </section>
             <details id="performance-activity" class="performance-block">
               <summary class="performance-disclosure"><span class="dashboard-section-title">Purchase history</span><span id="performance-purchase-count"></span><svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg></summary>
@@ -1065,7 +1088,8 @@
           </section></div>
           </div>
         </section>
-        <p id="portfolio-empty" class="future-no-cards" hidden>No depots yet. Select + New depot to create one.</p>
+        <div id="outlook-depot-create-empty" class="outlook-depot-create"></div>
+        <p id="portfolio-empty" class="future-no-cards" hidden>No depots yet. Create a depot in Outlook.</p>
         <section id="deep-research-panel" aria-labelledby="studio-title" hidden>
           <div class="deep-research-top">
             <div id="deep-research-heading"></div>
@@ -1080,6 +1104,7 @@
         <section id="overview-panel" role="tabpanel" aria-labelledby="tab-overview" hidden>
   <div id="overview-summary" class="summary" aria-label="Included depots combined"></div>
   <div class="overview-inputs"><fieldset class="future-horizon"><legend>Period</legend><div id="overview-years" class="future-year-buttons dashboard-toggle-group"><button type="button" data-years="5">5Y</button><button type="button" data-years="10">10Y</button><button type="button" data-years="15">15Y</button><button type="button" data-years="20">20Y</button><button type="button" data-years="30">30Y</button></div></fieldset></div>
+  <div id="outlook-depot-create-overview" class="outlook-depot-create"></div>
   <div id="overview-depots" class="overview-depots"></div>
   <section class="chart-panel overview-chart-panel" aria-labelledby="overview-chart-title"><h2 id="overview-chart-title" class="sr-only">Depot projections</h2><p id="overview-error" class="overview-error" role="status" hidden></p><div id="overview-chart-wrap" class="overview-chart-wrap"><div id="overview-chart-inner" class="overview-chart-inner"><canvas id="overview-chart" role="img" aria-label="Projected total value of the included depots by year."></canvas></div></div><div id="overview-chart-fallback" class="future-chart-fallback" hidden></div>
     <section id="overview-dividends-panel" class="overview-dividends-panel" aria-labelledby="overview-dividends-title"><h3 id="overview-dividends-title" class="dashboard-section-title">Net dividends</h3><div id="overview-dividends-wrap" class="overview-chart-wrap"><div id="overview-dividends-inner" class="overview-chart-inner"><canvas id="overview-dividends-chart" role="img" aria-label="Annual net dividends across the included dividend depots, broken down by starting capital, contributions and reinvestment."></canvas></div></div><div id="overview-dividends-fallback" class="future-chart-fallback" hidden></div></section>
@@ -1134,6 +1159,10 @@
         <div class="project-login-actions"><button type="submit">Change password</button></div>
       </fieldset>
     </form>
+    <fieldset id="project-account-default-depot" hidden disabled>
+      <legend>Default depot</legend>
+      <div id="project-account-default-depot-options" class="account-depot-options"></div>
+    </fieldset>
     <form id="project-account-details">
       <fieldset disabled>
         <label for="project-account-username">Name</label>
@@ -1184,7 +1213,7 @@
   <div id="refresh-toast" class="refresh-toast" role="status" aria-live="polite" aria-atomic="true" data-tone="success" hidden><span id="toast-icon" class="toast-icon" aria-hidden="true">✓</span><div><strong id="toast-title" class="toast-title"></strong><p id="toast-message" class="toast-message"></p></div><button type="button" id="toast-close" class="toast-close" aria-label="Dismiss notification">×</button></div>
   <script src="client/research-copy.js"></script>
   <script src="client/project-workspaces.js?v=budenheim"></script>
-  <script src="client/project-account.js?v=forest-themes"></script>
+  <script src="client/project-account.js?v=default-depot"></script>
   <script src="client/overview-model.js"></script>
   <script src="client/dividend-calendar.js"></script>
   <script src="client/portfolio-composition.js?v=research-sections"></script>
@@ -1192,7 +1221,7 @@
   <script src="client/scenario-card-display.js?v=eur-listings"></script>
   <script src="client/depot-trees.js?v=oak-compact"></script>
   <script src="client/depot-actions.js?v=settings-preview"></script>
-  <script src="client/custom-depots.js"></script>
+  <script src="client/custom-depots.js?v=outlook-create"></script>
   <script src="client/project-removal.js"></script>
   <script src="client/research-buy-rating.js"></script>
   <script src="client/shopping-recommendations.js"></script>
@@ -1203,15 +1232,15 @@
   <script src="client/eur-market.js?v=eur-listings"></script>
   <script src="client/open-project-demo.js?v=3"></script>
   <script src="client/performance-model.js?v=benchmark-refresh"></script>
-  <script src="client/performance.js?v=studio-centered"></script>
+  <script src="client/performance.js?v=positions-table"></script>
   <script src="client/deep-research-breakdown.js?v=research-chart-workspace"></script>
   <script src="client/deep-research-sankey.js?v=research-depots"></script>
   <script src="client/deep-research-chart-data.js?v=research-report-coverage"></script>
   <script src="client/deep-research-formula.js?v=research-chart-workspace"></script>
   <script src="client/deep-research-chart-valuation.js?v=research-chart-workspace"></script>
   <script src="client/deep-research-chart-export.js?v=research-chart-workspace"></script>
-  <script src="client/deep-research-chart.js?v=research-chart-workspace"></script>
-  <script src="client/deep-research.js?v=research-report-coverage"></script>
+  <script src="client/deep-research-chart.js?v=chart-columns"></script>
+  <script src="client/deep-research.js?v=research-filings-eps-valuation"></script>
   <script>
   'use strict';
   (() => {
@@ -1800,6 +1829,9 @@
       if (content) panel.append(content);
       card.append(panel);
       if (state.overview) return;
+      panel.append(positionActionButtons(stock));
+    }
+    function positionActionButtons(stock) {
       const actions = el('div', 'position-card-actions');
       for (const [label, kind, dialog, activate] of [
         ['Add Shares', 'add', 'performance-entry-dialog', button => openCatalogPurchase(stock, button)],
@@ -1813,7 +1845,7 @@
         action.addEventListener('click', () => activate(action));
         actions.append(action);
       }
-      panel.append(actions);
+      return actions;
     }
     function shoppingIndicatorCopy(stock, recommendation, evidence) {
       const copy=el('div','shopping-indicator-copy'), trigger=displayTrigger(stock);
@@ -1916,7 +1948,7 @@
       }
       $('announcer').textContent = state.selected ? state.selected + ' selected.' : 'Selection cleared.';
     }
-    const positionCardGrids = ['cards', 'performance-cards', 'future-cards', 'overview-depots'].map($);
+    const positionCardGrids = ['cards', 'future-cards', 'overview-depots'].map($);
     let positionCardSizingFrame = 0;
     function queuePositionCardSizing() {
       if (positionCardSizingFrame) return;
@@ -1949,14 +1981,14 @@
     for (const grid of positionCardGrids) positionCardResize.observe(grid);
     document.fonts.ready.then(queuePositionCardSizing);
 
-    function orderPositionCards(container, cards) {
+    function orderPositionNodes(container, nodes) {
       let anchor = container.firstElementChild;
-      for (const card of cards) {
-        if (card !== anchor) {
-          if (card.parentElement === container && typeof container.moveBefore === 'function') container.moveBefore(card,anchor);
-          else container.insertBefore(card,anchor);
+      for (const node of nodes) {
+        if (node !== anchor) {
+          if (node.parentElement === container && typeof container.moveBefore === 'function') container.moveBefore(node,anchor);
+          else container.insertBefore(node,anchor);
         }
-        anchor = card.nextElementSibling;
+        anchor = node.nextElementSibling;
       }
     }
 
@@ -1975,7 +2007,7 @@
         update(card,summary,row,heading);
         return card;
       });
-      orderPositionCards(container,cards);
+      orderPositionNodes(container,cards);
       queuePositionCardSizing();
     }
 
@@ -1991,7 +2023,7 @@
       const container = $('cards');
       const byTicker = new Map(Array.from(container.children, card => [card.dataset.ticker,card]));
       const overviewPositions=state.overview ? uniqueDepotStocks(projectDepotStocks()) : null;
-      orderPositionCards(container,shoppingCardStocks(overviewPositions).map(stock => byTicker.get(stock.ticker)).filter(Boolean));
+      orderPositionNodes(container,shoppingCardStocks(overviewPositions).map(stock => byTicker.get(stock.ticker)).filter(Boolean));
       $('announcer').textContent = mode==='historical' ? 'Cards sorted by P/E discount to the historical reference.' : 'Cards sorted by buy rating.';
     }
 
@@ -2215,7 +2247,7 @@
       const shared={
         project,cardHead:(stock,head)=>stockCardHead(stock,'span',head),
         logo:(stock,previous)=>companyLogo(stock.ticker,'stock-symbol',previous,true),
-        renderCards:renderPositionCards,cardFooter:positionCardFooter,
+        orderPositions:orderPositionNodes,positionActions:positionActionButtons,
         quoteEUR,fxRate:eurRates,refreshes:state.data.performance_refreshes,marketReturns:stock=>eurHistory(stock,'price_returns'),
         demoPositions:project==='open'?state.demoPositions:undefined
       };
@@ -3037,9 +3069,36 @@ const PortfolioInput = (() => {
         settings.depotMeta ||= {};
         settings.depotMeta[retirementId] = { ...settings.depotMeta[retirementId], retirement: true };
       }
+      if (futureStudio.defaultDepot) settings.defaultDepot = futureStudio.defaultDepot;
       settings.overview={years:futureStudio.overviewYears||20};return settings;
     }
     function saveFutureSettings() { if(!state.projectReady||futureStudio.hydrating)return;const settings=projectSettingsSnapshot();if(window.ProjectWorkspaces?.private){window.ProjectWorkspaces.save(settings);return;}try { localStorage.setItem(FUTURE_STORAGE, JSON.stringify(settings)); } catch (_) {} }
+    function defaultDepotOptions() {
+      if (!state.projectReady || !window.ProjectWorkspaces?.private || !window.ProjectWorkspaces.unlocked) return null;
+      return {
+        options: [{ id:'overview', name:'Overview' }, ...projectDepotIds().map(id => ({
+          id, name:futureStudio.depotMeta[id]?.name || basePortfolio(id)?.name || (id === 'tech' ? 'Tech Stonks' : 'Value Stonks')
+        }))],
+        selected: futureStudio.defaultDepot || 'overview'
+      };
+    }
+    async function saveDefaultDepot(id) {
+      const workspace = window.ProjectWorkspaces, project = workspace?.id;
+      const preferences = defaultDepotOptions();
+      if (!preferences?.options.some(depot => depot.id === id)) throw new Error('Depot unavailable.');
+      const previous = preferences.selected;
+      futureStudio.defaultDepot = id;
+      try {
+        if (!workspace.save(projectSettingsSnapshot())) throw new Error();
+        await workspace.flush();
+      } catch {
+        if (state.projectReady && workspace.id === project && workspace.unlocked) {
+          futureStudio.defaultDepot = previous;
+          workspace.save(projectSettingsSnapshot());
+        }
+        throw new Error('Could not save the default depot. Please try again.');
+      }
+    }
     function setFutureHorizon(years, persist = true) {
       if (![5,10,15,20,30].includes(years)) return false;
       futureStudio.overviewYears = years;
@@ -3053,6 +3112,7 @@ const PortfolioInput = (() => {
     function loadFutureSettings(provided,openDemo=false) {
       let years = window.ProjectWorkspaces?.private || openDemo ? 5 : 20;
       futureStudio.customDepots=[];futureStudio.depotMeta={};futureStudio.depotTrees={};
+      futureStudio.defaultDepot = null;
       try {
         const saved = provided===undefined?JSON.parse(localStorage.getItem(FUTURE_STORAGE) || '{}'):(provided||{});
         years = [saved?.overview?.years,saved?.tech?.years,saved?.value?.years].find(value=>[5,10,15,20,30].includes(value)) ?? years;
@@ -3063,6 +3123,9 @@ const PortfolioInput = (() => {
           const name=depot.name.normalize('NFKC').trim().replace(/\s+/g,' '),key=name.toLocaleLowerCase('de-DE');
           if(!name||[...name].length>48||/[\p{Cc}\p{Cf}\p{Cs}<>]/u.test(name)||names.has(key))continue;
           names.add(key);futureStudio.customDepots.push({id:depot.id,name,dividends:depot.dividends,...(depot.retirement===true?{retirement:true}:{})});values[depot.id]=depot.settings||{};
+        }
+        if (window.ProjectWorkspaces?.private && (saved.defaultDepot === 'overview' || projectDepotIds().includes(saved.defaultDepot))) {
+          futureStudio.defaultDepot = saved.defaultDepot;
         }
         if(window.DepotTrees)futureStudio.depotTrees=projectDepotTrees(saved.depotTrees);
         for (const id of ['tech','value',...futureStudio.customDepots.map(item=>item.id)]) {
@@ -3977,6 +4040,7 @@ const PortfolioInput = (() => {
       state.projectReady=false;state.overview=false;state.portfolio='tech';state.cluster='Alle';state.search='';state.selected=null;
       state.openDemoReady=false;state.demoPositions=undefined;
       futureStudio.settings={};futureStudio.customDepots=[];futureStudio.depotMeta={};futureStudio.depotTrees={};futureStudio.overviewYears=20;futureStudio.importResult=null;
+      futureStudio.defaultDepot = null;
       document.querySelectorAll('[data-custom-depot]').forEach(tab=>tab.remove());for(const id of Object.keys(returnsSort))if(id.startsWith('depot-'))delete returnsSort[id];
       for(const chart of [futureStudio.chart,futureStudio.dividendChart,...overviewState.charts])if(chart)chart.destroy();
       futureStudio.chart=null;futureStudio.dividendChart=null;overviewState.charts=[];
@@ -4028,6 +4092,12 @@ const PortfolioInput = (() => {
       window.CustomDepots?.init({
         getContext:()=>({projectId:window.ProjectWorkspaces.id,private:window.ProjectWorkspaces.private,unlocked:window.ProjectWorkspaces.unlocked,ready:state.projectReady,depots:['tech','value',...futureStudio.customDepots.map(item=>item.id)].map(id=>({id,name:basePortfolio(id)?.name}))}),
         overviewAfterTabs:()=>state.view==='research',
+        triggerOutlet:()=>{
+          if(state.view!=='future')return null;
+          if(state.overview&&projectHasOverview())return $('outlook-depot-create-overview');
+          if(!projectDepotIds().length)return $('outlook-depot-create-empty');
+          return $('future-panel').querySelector('.future-top-actions');
+        },
         onCreate:createCustomDepot
       });
       window.StockRequests?.init({getContext:()=>({projectId:window.ProjectWorkspaces.id,ready:state.projectReady&&window.ProjectWorkspaces.private&&window.ProjectWorkspaces.unlocked})});
@@ -4036,7 +4106,8 @@ const PortfolioInput = (() => {
         portfolioName:basePortfolio()?.name,
         ready:state.projectReady&&!state.overview&&(!window.ProjectWorkspaces.private||window.ProjectWorkspaces.unlocked)
       }),onRemove:removeFutureStock});
-      window.ProjectAccount?.init((background, font) => renderAppearance(background, font));
+      window.ProjectAccount?.init((background, font) => renderAppearance(background, font),
+        { read:defaultDepotOptions, save:saveDefaultDepot });
       await window.ProjectWorkspaces.init({
         initialProject:new URLSearchParams(location.search).get('project'),
         getSettings:projectSettingsSnapshot,
@@ -4050,8 +4121,10 @@ const PortfolioInput = (() => {
           else {
             loadFutureSettings(settings);
             const depots=projectDepotIds();
-            if(!depots.includes(state.portfolio))state.portfolio=depots[0]||'tech';
-            state.overview=window.ProjectWorkspaces.private&&(state.view!=='future'||!depots.length);
+            const preferred = futureStudio.defaultDepot;
+            if (depots.includes(preferred)) state.portfolio = preferred;
+            else if (!depots.includes(state.portfolio)) state.portfolio = depots[0] || 'tech';
+            state.overview = preferred ? preferred === 'overview' : state.view !== 'future' || !depots.length;
           }
           syncStudioView();
           if(state.data){$('app').hidden=false;renderFilters();render();}else $('loading').hidden=false;
@@ -4133,6 +4206,7 @@ const PortfolioInput = (() => {
       if(['tech','value'].includes(id)){next.depotMeta||={};next.depotMeta[id]={...next.depotMeta[id],deleted:true};}
       else next.customDepots=next.customDepots.filter(item=>item.id!==id);
       if(next.depotTrees)delete next.depotTrees[id];
+      if (next.defaultDepot === id) next.defaultDepot = 'overview';
       return commitDepotChange(next,job);
     }
     function overviewDepotCards(entries) {

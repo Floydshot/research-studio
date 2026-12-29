@@ -344,21 +344,21 @@
       const headline = ['revenue','operatingIncome','netIncome'];
       const preferred = headline.every(key=>valid(latest[key])) ? headline : [...custom,...headline,'incomeBeforeTax','dilutedEps'];
       const keys = [...new Set(preferred)].filter(key=>valid(latest[key])).slice(0,3);
-      const overrides = stock.ticker==='AMZN' ? Object.fromEntries(keys.map(id=>[id,'bar'])) : {};
       return {mode:history?'financials':'price',interval:financials?.annual?.length?'annual':'quarter',
-        years:'max',range:'1y', view:'combined',priceType:'line',keys:keys.length?keys:['revenue','operatingIncome','netIncome'],
+        years:'max',range:'1y',view:'combined',priceType:'bar',styleVersion:1,keys:keys.length?keys:['revenue','operatingIncome','netIncome'],
         peers:[],estimates:false,logarithmic:false,valueLabels:false,priceOverlay:false,hiddenSeries:[],
-        bounds:null,formula:null,overrides};
+        bounds:null,formula:null,overrides:{}};
     };
     const key = 'treehouse-chart:' + project + ':' + stock.ticker;
     let settings = initial();
-    const safeSettings = raw => {
+    const safeSettings = (raw, shared) => {
       const next = initial();
       if (!raw || typeof raw !== 'object') return next;
       for (const [field,options] of Object.entries({
         mode:['price','financials'],interval:['annual','quarter','ttm'],years:['5','10','20','max'],
-        range:['1d','1w','1m','3m','6m','ytd','1y','3y','5y','10y','max'],view:['combined','units','separate'],priceType:['line','bar']
+        range:['1d','1w','1m','3m','6m','ytd','1y','3y','5y','10y','max'],view:['combined','units','separate']
       })) if (options.includes(raw[field])) next[field] = raw[field];
+      if ((shared || raw.styleVersion === next.styleVersion) && raw.priceType === 'line') next.priceType = 'line';
       if (financials?.fund) next.mode='price';
       next.peers = [...new Set(Array.isArray(raw.peers) ? raw.peers.filter(item=>peerIndex.has(item)) : [])].slice(0,4);
       const catalog = metricCatalog(financials);
@@ -373,14 +373,12 @@
         next.formula = formula.op==='%' ? {expression:'pct('+formula.left+','+formula.right+')',unit:'percent'} :
           {expression:formula.left+' '+formula.op+' '+formula.right,unit:formula.op==='÷' ? 'multiple' : catalog[formula.left][1] ?? 'money'};
       }
-      if (raw.overrides && typeof raw.overrides==='object') next.overrides = {};
-      for (const id of next.keys) if (raw.overrides?.[id] === 'bar') next.overrides[id] = 'bar';
-      if (raw.overrides?.formula === 'bar') next.overrides.formula = 'bar';
+      for (const id of [...next.keys,'formula']) if (raw.overrides?.[id] === 'line') next.overrides[id] = 'line';
       return next;
     };
     try {
       const shared = new URLSearchParams(location.hash.slice(1)).get('chart');
-      settings = safeSettings(JSON.parse(shared || localStorage.getItem(key) || 'null'));
+      settings = safeSettings(JSON.parse(shared || localStorage.getItem(key) || 'null'), Boolean(shared));
     } catch (_) {}
 
     let charts = [];
@@ -479,7 +477,7 @@
         return [{date:row.date,label:row.label,value:quote.close}];
       });
       if (!points.length) return null;
-      return {ticker,metric:'stock-close',label:'Aktienkurs · '+ticker,unit:'per-share',currency:'EUR',points,type:'line',color};
+      return {ticker,metric:'stock-close',label:'Aktienkurs · '+ticker,unit:'per-share',currency:'EUR',points,type:settings.priceType,color};
     }
 
     function fundamentalSeries() {
@@ -506,14 +504,14 @@
           });
           const periodDates = rows.filter(row=>row.date>=points[0]?.date && row.date<=points.at(-1)?.date).map(row=>row.date);
           const item = {ticker,metric:id,label:formatter(label,ticker),unit,currency,points,periodDates,
-            type:settings.overrides[id] ?? 'line',color:index + itemTickers.indexOf(ticker)*3};
+            type:settings.overrides[id] ?? 'bar',color:index + itemTickers.indexOf(ticker)*3};
           if (points.length) output.push(item);
           if (!settings.estimates || settings.interval !== 'annual') continue;
           const projected = forecastRows(filing,id);
           if (projected && !points.some(point=>point.date===projected.date)) {
             for (const [index,value] of projected.range.entries()) {
               output.push({...item,label:item.label + (index ? ' · Ausblick bis' : ' · Ausblick ab'),
-                type:'line',estimate:true,points:[{...projected,value}],periodDates:[projected.date]});
+                estimate:true,points:[{...projected,value}],periodDates:[projected.date]});
             }
           }
         }
@@ -528,7 +526,7 @@
           });
           if (points.length) output.push({ticker,metric:'formula',label:formatter(custom.label,ticker),unit:custom.unit,currency,
             points,periodDates:rows.filter(row=>row.date>=points[0].date && row.date<=points.at(-1).date).map(row=>row.date),
-            type:settings.overrides.formula ?? 'line',color:seriesColors.length-1});
+            type:settings.overrides.formula ?? 'bar',color:seriesColors.length-1});
         }
         if (settings.priceOverlay) {
           const overlay = overlaySeries(rows,ticker,limit,seriesColors.length-2+itemTickers.indexOf(ticker));
@@ -771,7 +769,7 @@
         if (!catalog[id] || !keys.includes(id)) continue;
         const row = el('div','research-chart-series-control');
         const name = el('span','',catalog[id][0]);
-        const chartType = select('Darstellung für ' + catalog[id][0],[['line','Linie'],['bar','Säulen']],settings.overrides[id] ?? 'line',type=>
+        const chartType = select('Darstellung für ' + catalog[id][0],[['line','Linie'],['bar','Säulen']],settings.overrides[id] ?? 'bar',type=>
           change({overrides:{...settings.overrides,[id]:type}},false));
         const remove = button('×',()=>change({keys:settings.keys.filter(value=>value!==id)},false),'research-chart-series-remove');
         remove.setAttribute('aria-label',catalog[id][0] + ' entfernen');
@@ -792,7 +790,7 @@
         input.placeholder = 'pct(operatingIncome, revenue)';
         input.setAttribute('aria-label','Eigene Formel');
         const units = select('Einheit der Formel',[...formulaUnits],settings.formula?.unit ?? 'auto',()=>{});
-        const formulaStyle = select('Darstellung der Formel',[['line','Linie'],['bar','Säulen']],settings.overrides.formula ?? 'line',()=>{});
+        const formulaStyle = select('Darstellung der Formel',[['line','Linie'],['bar','Säulen']],settings.overrides.formula ?? 'bar',()=>{});
         const variables = select('Formel-Kennzahl einfügen',[['','Kennzahl in Formel einfügen'],...keys.map(id=>[id,catalog[id][0]])],'',id=>{
           if (!id) return;
           input.setRangeText(id,input.selectionStart,input.selectionEnd,'end');

@@ -19,7 +19,7 @@ import { buildFairValuePilotEntries } from './fair-value-priority.mjs';
  * Regional Sites secrets use SECRET_<NAME>.get(); their presence takes
  * precedence and an unavailable regional binding always fails closed.
  *
- * PUT /api/projects/:project/state accepts {settings:{tech,value,overview?,customDepots?,depotMeta?,depotTrees?}} and requires
+ * PUT /api/projects/:project/state accepts {settings:{tech,value,overview?,customDepots?,depotMeta?,depotTrees?,defaultDepot?}} and requires
  * If-Match: <revision>. Numeric nulls are allowed as unfinished input drafts.
  * Demo portfolios are synthetic and stored in the user's browser.
  */
@@ -250,6 +250,14 @@ export function sanitizeProjectSettings(input, existingMetadata = {}) {
       if (names.has(normalizedName)) inputError();
       names.add(normalizedName);
     }
+  }
+  if (input.defaultDepot !== undefined) {
+    const depot = input.defaultDepot;
+    if (typeof depot !== 'string') inputError();
+    const customIds = result.customDepots?.map(({ id }) => id) ?? existingMetadata.customDepotIds ?? [];
+    const activeBuiltIn = Object.hasOwn(BUILTIN_DEPOT_NAMES, depot) && effectiveMeta[depot]?.deleted !== true;
+    if (depot !== 'overview' && !activeBuiltIn && !customIds.includes(depot)) inputError();
+    result.defaultDepot = depot;
   }
   return result;
 }
@@ -904,7 +912,7 @@ export async function scheduleProjectFairValue(env, now = Date.now()) {
   return runFairValueSchedule(env, {now,token,entries});
 }
 
-export async function handleProjectApi(request, env, context) {
+export async function handleProjectApi(request, env, context, researchIsins) {
   const pathname = new URL(request.url).pathname;
   if (pathname !== '/api/projects' && !pathname.startsWith('/api/projects/')) return null;
   try {
@@ -913,17 +921,19 @@ export async function handleProjectApi(request, env, context) {
       return json({ projects: [] });
     }
     if (pathname === '/api/projects/stock-research') return await handleStockResearch(request, env);
-    const deepResearchRoute = /^\/api\/projects\/floyd\/deep-research\/([^/]+)$/.exec(pathname);
+    const deepResearchRoute = /^\/api\/projects\/floyd\/deep-research\/([^/]+)(\/valuation)?$/.exec(pathname);
     if (deepResearchRoute) {
       if (!['GET','POST'].includes(request.method)) throw new ApiError(405, 'This method is not allowed.', { Allow: 'GET, POST' });
       await ensureSchema(env.DB);
       await requireSession(request, env, 'floyd');
-      const isin = deepResearchRoute[1];
+      const [,isin,valuation] = deepResearchRoute;
       if (!validResearchIsin(isin)) throw new ApiError(400, 'Enter a valid ISIN.');
-      if (!isDeepResearchPilotIsin(isin)) throw new ApiError(404, 'Eulerpool data is available for the Research pilot stocks.');
-      if (request.method === 'GET') return json(await readFairValue(env, isin));
+      const kind = valuation ? 'valuation' : 'rating';
+      if (valuation ? !researchIsins?.has(isin) : !isDeepResearchPilotIsin(isin)) throw new ApiError(404, 'This security has no matching Eulerpool Research profile.');
+      if (request.method === 'GET') return json(await readFairValue(env,isin,{kind}));
+      if (valuation) assertSameOrigin(request);
       const token = await readSecret(env, 'EULERPOOL_API_KEY').catch(() => null);
-      return json(await refreshFairValue(env, isin, { token }));
+      return json(await refreshFairValue(env,isin,{token,kind}));
     }
     const demoRoute = /^\/api\/projects\/open\/(session|logout)$/.exec(pathname);
     if (demoRoute) return await handleDemoSession(request, env, demoRoute[1]);
@@ -1008,15 +1018,17 @@ export async function handleProjectApi(request, env, context) {
       // Name validation needs only depot labels/flags, never shares, weights or
       // other saved scenario inputs. The final CAS still decides the write.
       const row = await env.DB.prepare(`SELECT json_extract(settings,'$.depotMeta') AS depot_meta,
-        (SELECT json_group_array(json_extract(value,'$.name')) FROM json_each(project_states.settings,'$.customDepots')) AS custom_names
+        (SELECT json_group_object(json_extract(value,'$.id'),json_extract(value,'$.name')) FROM json_each(project_states.settings,'$.customDepots')) AS custom_depots
         FROM project_states WHERE project=? AND revision=?`).bind(project, expected).first();
       if (!row) throw new ApiError(409, 'This project has changed. Please reload it.');
-      existingMetadata = { depotMeta: JSON.parse(row.depot_meta || '{}'), customDepotNames: JSON.parse(row.custom_names || '[]') };
+      const customDepots = JSON.parse(row.custom_depots || '{}');
+      existingMetadata = { depotMeta: JSON.parse(row.depot_meta || '{}'), customDepotNames: Object.values(customDepots), customDepotIds: Object.keys(customDepots) };
     }
     const settings = sanitizeProjectSettings(body.settings, existingMetadata);
     // Preserve optional settings omitted by older clients in the CAS UPDATE.
     // Explicitly supplied settings still replace their existing values.
     const depotTreesProvided = Object.hasOwn(settings, 'depotTrees');
+    const defaultDepotProvided = Object.hasOwn(settings, 'defaultDepot');
     const techRemovedProvided = plainObject(body.settings.tech) && Object.prototype.hasOwnProperty.call(body.settings.tech, 'removed');
     const valueRemovedProvided = plainObject(body.settings.value) && Object.prototype.hasOwnProperty.call(body.settings.value, 'removed');
     const techReturnsProvided = plainObject(body.settings.tech) && Object.prototype.hasOwnProperty.call(body.settings.tech, 'returnOverrides');
@@ -1036,6 +1048,7 @@ export async function handleProjectApi(request, env, context) {
     const update = await env.DB.prepare(`UPDATE project_states SET settings=json_set(
       json_patch(?,CASE WHEN ? THEN '{}' WHEN json_type(settings,'$.depotMeta')='object' THEN json_object('depotMeta',json_extract(settings,'$.depotMeta')) ELSE '{}' END),
       CASE WHEN NOT ? AND json_type(settings,'$.depotTrees')='object' THEN '$.depotTrees' END,json_extract(settings,'$.depotTrees'),
+      CASE WHEN NOT ? AND json_type(settings,'$.defaultDepot')='text' THEN '$.defaultDepot' END,json_extract(settings,'$.defaultDepot'),
       '$.tech.removed',json(CASE WHEN ? THEN ? ELSE COALESCE(json_extract(settings,'$.tech.removed'),'{}') END),
       '$.value.removed',json(CASE WHEN ? THEN ? ELSE COALESCE(json_extract(settings,'$.value.removed'),'{}') END),
       '$.tech.returnOverrides',json(CASE WHEN ? THEN ? ELSE COALESCE(json_extract(settings,'$.tech.returnOverrides'),'{}') END),
@@ -1054,7 +1067,7 @@ export async function handleProjectApi(request, env, context) {
       CASE WHEN NOT ? AND json_extract(settings,'$.value.dividendReturnBasis') IN ('price','total') THEN '$.value.dividendReturnBasis' END,json_extract(settings,'$.value.dividendReturnBasis'),
       '$.customDepots',json(CASE WHEN ? THEN ? ELSE COALESCE(json_extract(settings,'$.customDepots'),'[]') END)
       ),revision=revision+1,updated_at=? WHERE project=? AND revision=? RETURNING revision,settings`).bind(
-      JSON.stringify(settings), depotMetaProvided ? 1 : 0, depotTreesProvided ? 1 : 0,
+      JSON.stringify(settings), depotMetaProvided ? 1 : 0, depotTreesProvided ? 1 : 0, defaultDepotProvided ? 1 : 0,
       techRemovedProvided ? 1 : 0, JSON.stringify(settings.tech.removed || {}),
       valueRemovedProvided ? 1 : 0, JSON.stringify(settings.value.removed || {}),
       techReturnsProvided ? 1 : 0, JSON.stringify(settings.tech.returnOverrides || {}),

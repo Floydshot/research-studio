@@ -1,0 +1,1024 @@
+{
+  "MAIN": {
+    "ticker": "MAIN",
+    "isin": "US56035L1044",
+    "currency": "USD",
+    "profile": {
+      "name": "Main Street Capital",
+      "description": "Main Street Capital finanziert kleinere US-Unternehmen mit Darlehen und Eigenkapital. Beteiligungsverkäufe und Marktwertänderungen können das ausgewiesene Ergebnis beeinflussen.",
+      "headquarters": "Houston, USA",
+      "exchange": "NYSE"
+    },
+    "sources": [
+      {
+        "label": "SEC EDGAR · MAIN Geschäftsbericht 2025",
+        "url": "https://www.sec.gov/Archives/edgar/data/1396440/000139644026000016/main-20251231.htm"
+      },
+      {
+        "label": "MAIN · Q3 2026",
+        "url": "https://www.mainstcapital.com/investors/sec-filings/all-sec-filings/content/0001396440-26-000156/main-q32026xearningsreleas.htm"
+      }
+    ],
+    "industryMetrics": {
+      "investmentIncome": {
+        "label": "Anlageerträge",
+        "unit": "money"
+      },
+      "netInvestmentIncome": {
+        "label": "Nettoanlageerträge",
+        "unit": "money"
+      },
+      "netAssetValuePerShare": {
+        "label": "Nettoinventarwert je Aktie",
+        "unit": "per-share"
+      }
+    },
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "reportedAt": "2024-02-23",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1396440/000139644024000055/main-20231231.htm",
+        "basicEps": 5.23,
+        "basicEpsBasis": "Nettozuwachs aus Geschäftstätigkeit je Aktie (GAAP)",
+        "investmentIncome": 500385000,
+        "netInvestmentIncome": 339019000,
+        "netIncome": 428447000,
+        "totalAssets": 4443570000,
+        "netAssetValuePerShare": 29.2
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "reportedAt": "2025-02-28",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1396440/000139644025000018/main-20241231.htm",
+        "basicEps": 5.85,
+        "basicEpsBasis": "Nettozuwachs aus Geschäftstätigkeit je Aktie (GAAP)",
+        "investmentIncome": 541026000,
+        "netInvestmentIncome": 355059000,
+        "netIncome": 508080000,
+        "totalAssets": 5121341000,
+        "netAssetValuePerShare": 31.65
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "reportedAt": "2026-02-27",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1396440/000139644026000016/main-20251231.htm",
+        "basicEps": 5.52,
+        "basicEpsBasis": "Nettozuwachs aus Geschäftstätigkeit je Aktie (GAAP)",
+        "investmentIncome": 566391000,
+        "netInvestmentIncome": 366741000,
+        "netIncome": 493398000,
+        "totalAssets": 5681701000,
+        "netAssetValuePerShare": 33.33
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-03-31",
+        "reportedAt": "2023-05-05",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1396440/000139644023000067/main-20230331.htm",
+        "basicEps": 1,
+        "basicEpsBasis": "Nettozuwachs aus Geschäftstätigkeit je Aktie (GAAP)",
+        "period": "Q1 2023",
+        "investmentIncome": 120254000,
+        "netInvestmentIncome": 80967000,
+        "netIncome": 79592000,
+        "totalAssets": 4293255000,
+        "netAssetValuePerShare": 27.23
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-03-31",
+        "reportedAt": "2024-05-10",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1396440/000139644024000082/main-20240331.htm",
+        "basicEps": 1.26,
+        "basicEpsBasis": "Nettozuwachs aus Geschäftstätigkeit je Aktie (GAAP)",
+        "period": "Q1 2024",
+        "investmentIncome": 131606000,
+        "netInvestmentIncome": 89807000,
+        "netIncome": 107147000,
+        "totalAssets": 4758818000,
+        "netAssetValuePerShare": 29.54
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-03-31",
+        "reportedAt": "2025-05-09",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1396440/000139644025000068/main-20250331.htm",
+        "basicEps": 1.31,
+        "basicEpsBasis": "Nettozuwachs aus Geschäftstätigkeit je Aktie (GAAP)",
+        "period": "Q1 2025",
+        "investmentIncome": 137046000,
+        "netInvestmentIncome": 89810000,
+        "netIncome": 116082000,
+        "totalAssets": 5273385000,
+        "netAssetValuePerShare": 32.03
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-03-31",
+        "reportedAt": "2026-05-08",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1396440/000139644026000073/main-20260331.htm",
+        "basicEps": 0.54,
+        "basicEpsBasis": "Nettozuwachs aus Geschäftstätigkeit je Aktie (GAAP)",
+        "period": "Q1 2026",
+        "investmentIncome": 140106000,
+        "netInvestmentIncome": 87843000,
+        "netIncome": 48981000,
+        "totalAssets": 5828398000,
+        "netAssetValuePerShare": 33.46
+      },
+      {
+        "year": 2026,
+        "period": "Q2 2026",
+        "periodEnd": "2026-06-30",
+        "reportedAt": "2026-08-06",
+        "sourceUrl": "https://www.mainstcapital.com/investors/news-events/press-releases/detail/2769/main-street-announces-second-quarter-2026-results",
+        "basicEps": 1.58,
+        "basicEpsBasis": "Nettozuwachs aus Geschäftstätigkeit je Aktie (GAAP)"
+      },
+      {
+        "year": 2026,
+        "period": "Q3 2026",
+        "periodEnd": "2026-09-30",
+        "reportedAt": "2026-11-05",
+        "sourceUrl": "https://www.mainstcapital.com/investors/sec-filings/all-sec-filings/content/0001396440-26-000156/main-q32026xearningsreleas.htm",
+        "basicEps": 1.25,
+        "basicEpsBasis": "Nettozuwachs aus Geschäftstätigkeit je Aktie (GAAP)"
+      }
+    ]
+  },
+  "ARCC": {
+    "ticker": "ARCC",
+    "isin": "US04010L1035",
+    "currency": "USD",
+    "profile": {
+      "name": "Ares Capital",
+      "description": "Ares Capital vergibt als Business Development Company hauptsächlich vorrangige Kredite an mittelständische Unternehmen und hält ergänzende Kredit- und Eigenkapitalpositionen.",
+      "headquarters": "New York, USA",
+      "exchange": "Nasdaq"
+    },
+    "sources": [
+      {
+        "label": "SEC EDGAR · ARCC Geschäftsbericht 2025",
+        "url": "https://www.sec.gov/Archives/edgar/data/1287750/000128775026000006/arcc-20251231.htm"
+      },
+      {
+        "label": "ARCC · Q3 2026",
+        "url": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm"
+      }
+    ],
+    "industryMetrics": {
+      "investmentIncome": {
+        "label": "Anlageerträge",
+        "unit": "money"
+      },
+      "netInvestmentIncome": {
+        "label": "Nettoanlageerträge",
+        "unit": "money"
+      },
+      "netAssetValuePerShare": {
+        "label": "Nettoinventarwert je Aktie",
+        "unit": "per-share"
+      }
+    },
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "reportedAt": "2024-02-07",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000128775024000011/arcc-20231231.htm",
+        "dilutedEps": 2.68,
+        "investmentIncome": 2614000000,
+        "netInvestmentIncome": 1286000000,
+        "netIncome": 1522000000,
+        "totalAssets": 23800000000,
+        "netAssetValuePerShare": 19.24
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "reportedAt": "2025-02-05",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000128775025000007/arcc-20241231.htm",
+        "dilutedEps": 2.44,
+        "investmentIncome": 2990000000,
+        "netInvestmentIncome": 1476000000,
+        "netIncome": 1522000000,
+        "totalAssets": 28254000000,
+        "netAssetValuePerShare": 19.89
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "reportedAt": "2026-02-04",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000128775026000006/arcc-20251231.htm",
+        "dilutedEps": 1.86,
+        "investmentIncome": 3052000000,
+        "netInvestmentIncome": 1458000000,
+        "netIncome": 1299000000,
+        "totalAssets": 31235000000,
+        "netAssetValuePerShare": 19.94
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2024,
+        "periodEnd": "2024-06-30",
+        "reportedAt": "2024-07-30",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000128775024000039/arcc-20240630.htm",
+        "dilutedEps": 0.52,
+        "period": "Q2 2024",
+        "investmentIncome": 755000000,
+        "netInvestmentIncome": 399000000,
+        "netIncome": 322000000,
+        "totalAssets": 26092000000,
+        "netAssetValuePerShare": 19.61
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-09-30",
+        "reportedAt": "2024-10-30",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000128775024000054/arcc-20240930.htm",
+        "dilutedEps": 0.62,
+        "period": "Q3 2024",
+        "investmentIncome": 775000000,
+        "netInvestmentIncome": 373000000,
+        "netIncome": 394000000,
+        "totalAssets": 27100000000,
+        "netAssetValuePerShare": 19.77
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-03-31",
+        "reportedAt": "2025-04-29",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000128775025000020/arcc-20250331.htm",
+        "dilutedEps": 0.36,
+        "period": "Q1 2025",
+        "investmentIncome": 732000000,
+        "netInvestmentIncome": 372000000,
+        "netIncome": 241000000,
+        "totalAssets": 28317000000,
+        "netAssetValuePerShare": 19.82
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-06-30",
+        "reportedAt": "2025-07-29",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000128775025000038/arcc-20250630.htm",
+        "dilutedEps": 0.52,
+        "period": "Q2 2025",
+        "investmentIncome": 745000000,
+        "netInvestmentIncome": 350000000,
+        "netIncome": 361000000,
+        "totalAssets": 29071000000,
+        "netAssetValuePerShare": 19.9
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-09-30",
+        "reportedAt": "2025-10-28",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000128775025000046/arcc-20250930.htm",
+        "dilutedEps": 0.57,
+        "period": "Q3 2025",
+        "investmentIncome": 782000000,
+        "netInvestmentIncome": 349000000,
+        "netIncome": 404000000,
+        "totalAssets": 30806000000,
+        "netAssetValuePerShare": 20.01
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-03-31",
+        "reportedAt": "2026-04-28",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026027688/arcc-20260331.htm",
+        "dilutedEps": 0.13,
+        "period": "Q1 2026",
+        "investmentIncome": 763000000,
+        "netInvestmentIncome": 404000000,
+        "netIncome": 92000000,
+        "totalAssets": 30679000000,
+        "netAssetValuePerShare": 19.59
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-06-30",
+        "reportedAt": "2026-07-29",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026050307/arcc-20260630.htm",
+        "dilutedEps": 0.24,
+        "period": "Q2 2026",
+        "investmentIncome": 768000000,
+        "netInvestmentIncome": 367000000,
+        "netIncome": 171000000,
+        "totalAssets": 30498000000,
+        "netAssetValuePerShare": 19.35
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-09-30",
+        "reportedAt": "2026-10-27",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm",
+        "dilutedEps": 0.44,
+        "period": "Q3 2026",
+        "investmentIncome": 763000000,
+        "netInvestmentIncome": 334000000,
+        "netIncome": 319000000,
+        "totalAssets": 30596000000,
+        "netAssetValuePerShare": 19.31
+      }
+    ]
+  },
+  "CSWC": {
+    "ticker": "CSWC",
+    "isin": "US1405011073",
+    "currency": "USD",
+    "profile": {
+      "name": "Capital Southwest",
+      "description": "Capital Southwest finanziert Unternehmen im US-Mittelstand über erstrangig besicherte Kredite und Eigenkapitalbeteiligungen.",
+      "headquarters": "Dallas, USA",
+      "exchange": "Nasdaq"
+    },
+    "sources": [
+      {
+        "label": "SEC EDGAR · CSWC Geschäftsbericht 2026",
+        "url": "https://www.sec.gov/Archives/edgar/data/17313/000001731326000035/cswc-20260331.htm"
+      },
+      {
+        "label": "CSWC · Q2 2027",
+        "url": "https://www.sec.gov/Archives/edgar/data/17313/000001731326000168/cswc-20260930.htm"
+      }
+    ],
+    "industryMetrics": {
+      "investmentIncome": {
+        "label": "Anlageerträge",
+        "unit": "money"
+      },
+      "netInvestmentIncome": {
+        "label": "Nettoanlageerträge",
+        "unit": "money"
+      },
+      "netAssetValuePerShare": {
+        "label": "Nettoinventarwert je Aktie",
+        "unit": "per-share"
+      }
+    },
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-03-31",
+        "reportedAt": "2023-05-23",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/17313/000001731323000025/cswc-20230331.htm",
+        "dilutedEps": 2.29,
+        "investmentIncome": 119300000,
+        "netInvestmentIncome": 69040000,
+        "netIncome": 33093000,
+        "totalAssets": 1257684000,
+        "netAssetValuePerShare": 16.37
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-03-31",
+        "reportedAt": "2024-05-21",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/17313/000001731324000022/cswc-20240331.htm",
+        "dilutedEps": 2.7,
+        "investmentIncome": 178135000,
+        "netInvestmentIncome": 110949000,
+        "netIncome": 83389000,
+        "totalAssets": 1556758000,
+        "netAssetValuePerShare": 16.77
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-03-31",
+        "reportedAt": "2026-05-19",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/17313/000001731326000035/cswc-20260331.htm",
+        "dilutedEps": 1.9,
+        "investmentIncome": 232105000,
+        "netInvestmentIncome": 136588000,
+        "netIncome": 112995000,
+        "totalAssets": 2177518000,
+        "netAssetValuePerShare": 16.69
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2024,
+        "periodEnd": "2023-12-31",
+        "reportedAt": "2024-01-30",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/17313/000001731324000006/cswc-20231231.htm",
+        "dilutedEps": 0.7,
+        "period": "Q3 2024",
+        "investmentIncome": 48566000,
+        "netInvestmentIncome": 29766000,
+        "netIncome": 23484000,
+        "totalAssets": 1429487000,
+        "netAssetValuePerShare": 16.77
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2024-06-30",
+        "reportedAt": "2024-08-06",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/17313/000001731324000058/cswc-20240630.htm",
+        "dilutedEps": 0.63,
+        "period": "Q1 2025",
+        "investmentIncome": 51354000,
+        "netInvestmentIncome": 31286000,
+        "netIncome": 14035000,
+        "totalAssets": 1544032000,
+        "netAssetValuePerShare": 16.6
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2024-09-30",
+        "reportedAt": "2024-10-29",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/17313/000001731324000097/cswc-20240930.htm",
+        "dilutedEps": 0.66,
+        "period": "Q2 2025",
+        "investmentIncome": 48706000,
+        "netInvestmentIncome": 30014000,
+        "netIncome": 22684000,
+        "totalAssets": 1604498000,
+        "netAssetValuePerShare": 16.59
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2025-06-30",
+        "reportedAt": "2025-08-07",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/17313/000001731325000076/cswc-20250630.htm",
+        "dilutedEps": 0.48,
+        "period": "Q1 2026",
+        "investmentIncome": 55947000,
+        "netInvestmentIncome": 32717000,
+        "netIncome": 27001000,
+        "totalAssets": 1882412000,
+        "netAssetValuePerShare": 16.59
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2025-09-30",
+        "reportedAt": "2025-11-03",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/17313/000001731325000146/cswc-20250930.htm",
+        "dilutedEps": 0.44,
+        "period": "Q2 2026",
+        "investmentIncome": 56945000,
+        "netInvestmentIncome": 34017000,
+        "netIncome": 25619000,
+        "totalAssets": 2021324000,
+        "netAssetValuePerShare": 16.62
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2025-12-31",
+        "reportedAt": "2026-02-02",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/17313/000001731326000011/cswc-20251231.htm",
+        "dilutedEps": 0.54,
+        "period": "Q3 2026",
+        "investmentIncome": 61447000,
+        "netInvestmentIncome": 34631000,
+        "netIncome": 32896000,
+        "totalAssets": 2115921000,
+        "netAssetValuePerShare": 16.75
+      },
+      {
+        "year": 2027,
+        "periodEnd": "2026-06-30",
+        "reportedAt": "2026-08-03",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/17313/000001731326000095/cswc-20260630.htm",
+        "dilutedEps": 0.39,
+        "period": "Q1 2027",
+        "investmentIncome": 61048000,
+        "netInvestmentIncome": 34969000,
+        "netIncome": 24732000,
+        "totalAssets": 2315519000,
+        "netAssetValuePerShare": 16.61
+      },
+      {
+        "year": 2027,
+        "periodEnd": "2026-09-30",
+        "reportedAt": "2026-11-02",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/17313/000001731326000168/cswc-20260930.htm",
+        "dilutedEps": 0.33,
+        "period": "Q2 2027",
+        "investmentIncome": 67158000,
+        "netInvestmentIncome": 37166000,
+        "netIncome": 21436000,
+        "totalAssets": 2524742000,
+        "netAssetValuePerShare": 16.64
+      }
+    ]
+  },
+  "TRIN": {
+    "ticker": "TRIN",
+    "isin": "US8964423086",
+    "currency": "USD",
+    "profile": {
+      "name": "Trinity Capital",
+      "description": "Trinity Capital finanziert etablierte Wachstumsunternehmen mit Darlehen und Anlagenfinanzierung.",
+      "headquarters": "Phoenix, USA",
+      "exchange": "Nasdaq"
+    },
+    "sources": [
+      {
+        "label": "SEC EDGAR · TRIN Geschäftsbericht 2025",
+        "url": "https://www.sec.gov/Archives/edgar/data/1786108/000119312526068600/trin-20251231.htm"
+      },
+      {
+        "label": "TRIN · Q3 2026",
+        "url": "https://www.sec.gov/Archives/edgar/data/1786108/000119312526446245/trin-20260930.htm"
+      }
+    ],
+    "industryMetrics": {
+      "investmentIncome": {
+        "label": "Anlageerträge",
+        "unit": "money"
+      },
+      "netInvestmentIncome": {
+        "label": "Nettoanlageerträge",
+        "unit": "money"
+      },
+      "netAssetValuePerShare": {
+        "label": "Nettoinventarwert je Aktie",
+        "unit": "per-share"
+      }
+    },
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "reportedAt": "2024-03-06",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1786108/000095017024026865/trin-20231231.htm",
+        "dilutedEps": 1.89,
+        "netInvestmentIncome": 76893000,
+        "totalAssets": 1310982000,
+        "netAssetValuePerShare": 13.19
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "reportedAt": "2025-02-26",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1786108/000095017025027341/trin-20241231.htm",
+        "dilutedEps": 2.1,
+        "netInvestmentIncome": 115596000,
+        "totalAssets": 1774241000,
+        "netAssetValuePerShare": 13.35
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "reportedAt": "2026-02-25",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1786108/000119312526068600/trin-20251231.htm",
+        "dilutedEps": 1.96,
+        "totalAssets": 2484519000,
+        "netAssetValuePerShare": 13.42
+      }
+    ],
+    "quarters": [
+      {
+        "year": 2024,
+        "periodEnd": "2024-06-30",
+        "reportedAt": "2024-08-07",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1786108/000095017024092284/trin-20240630.htm",
+        "dilutedEps": 0.59,
+        "period": "Q2 2024",
+        "netInvestmentIncome": 30828000,
+        "totalAssets": 1505427000,
+        "netAssetValuePerShare": 13.12
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-09-30",
+        "reportedAt": "2024-10-30",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1786108/000095017024118600/trin-20240930.htm",
+        "dilutedEps": 0.43,
+        "period": "Q3 2024",
+        "netInvestmentIncome": 24400000,
+        "totalAssets": 1734763000,
+        "netAssetValuePerShare": 13.13
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-03-31",
+        "reportedAt": "2025-05-07",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1786108/000095017025065028/trin-20250331.htm",
+        "dilutedEps": 0.43,
+        "period": "Q1 2025",
+        "totalAssets": 1857276000,
+        "netAssetValuePerShare": 13.05
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-06-30",
+        "reportedAt": "2025-08-06",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1786108/000095017025103547/trin-20250630.htm",
+        "dilutedEps": 0.63,
+        "period": "Q2 2025",
+        "totalAssets": 2045024000,
+        "netAssetValuePerShare": 13.27
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-09-30",
+        "reportedAt": "2025-11-05",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1786108/000119312525265807/trin-20250930.htm",
+        "dilutedEps": 0.39,
+        "period": "Q3 2025",
+        "totalAssets": 2246935000,
+        "netAssetValuePerShare": 13.31
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-03-31",
+        "reportedAt": "2026-05-06",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1786108/000119312526207620/trin-20260331.htm",
+        "dilutedEps": 0.36,
+        "period": "Q1 2026",
+        "totalAssets": 2555832000,
+        "netAssetValuePerShare": 13.27
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-06-30",
+        "reportedAt": "2026-08-05",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1786108/000119312526333907/trin-20260630.htm",
+        "dilutedEps": 0.49,
+        "period": "Q2 2026",
+        "totalAssets": 2805372000,
+        "netAssetValuePerShare": 13.47
+      },
+      {
+        "year": 2026,
+        "periodEnd": "2026-09-30",
+        "reportedAt": "2026-11-04",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1786108/000119312526446245/trin-20260930.htm",
+        "dilutedEps": 0.49,
+        "period": "Q3 2026",
+        "investmentIncome": 98388000,
+        "netInvestmentIncome": 50597000,
+        "totalAssets": 2930695000,
+        "netAssetValuePerShare": 13.61
+      }
+    ]
+  },
+  "BNP.PA": {
+    "ticker": "BNP.PA",
+    "isin": "FR0000131104",
+    "currency": "EUR",
+    "profile": {
+      "name": "BNP Paribas",
+      "description": "BNP Paribas betreibt in Europa Privat- und Firmenkundengeschäft, Investmentbanking und Vermögensverwaltung.",
+      "headquarters": "Paris, Frankreich",
+      "exchange": "Euronext Paris"
+    },
+    "sources": [
+      {
+        "label": "Geschäftsbericht 2025",
+        "url": "https://invest.bnpparibas/en/document/universal-registration-document-annual-financial-report-2025-pdf"
+      },
+      {
+        "label": "Ergebnisanhang 9M 2026",
+        "url": "https://invest.bnpparibas/document/3q26-appendices#page=35"
+      }
+    ],
+    "annual": [
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "dilutedEps": 9.57,
+        "sourceUrl": "https://invest.bnpparibas/en/document/universal-registration-document-annual-financial-report-2025-pdf"
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "dilutedEps": 10.29,
+        "sourceUrl": "https://invest.bnpparibas/en/document/universal-registration-document-annual-financial-report-2025-pdf"
+      }
+    ],
+    "quarters": []
+  },
+  "G.MI": {
+    "ticker": "G.MI",
+    "isin": "IT0000062072",
+    "currency": "EUR",
+    "profile": {
+      "name": "Generali",
+      "description": "Generali bietet Lebens-, Kranken- und Schadenversicherungen an und verwaltet Vermögen für die Versichertengemeinschaft und Drittkunden.",
+      "headquarters": "Triest, Italien",
+      "exchange": "Euronext Milan"
+    },
+    "sources": [
+      {
+        "label": "Geschäftsbericht 2025",
+        "url": "https://www.generali.com/doc/jcr%3Ab569c750-290c-4868-9b6f-655e0349451c/Annual%20Integrated%20Report%20and%20Consolidated%20Financial%20Statements%202025_Generali%20Group.pdf/lang%3Aen/Annual_Integrated_Report_and_Consolidated_Financial_Statements_2025_Generali_Group.pdf#page=347"
+      },
+      {
+        "label": "Halbjahresbericht 2026",
+        "url": "https://www.generali.com/doc/jcr%3A8008ad07-5dcc-4b02-b0ac-2643cddc6d52/Half-Yearly%20Consolidated%20Financial%20Report%202026_Generali%20Group.2026-08-07-14-00-44.pdf/lang%3Aen/Half-Yearly_Consolidated_Financial_Report_2026_Generali_Group.pdf"
+      }
+    ],
+    "annual": [
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "dilutedEps": 2.38,
+        "sourceUrl": "https://www.generali.com/doc/jcr%3Ab569c750-290c-4868-9b6f-655e0349451c/Annual%20Integrated%20Report%20and%20Consolidated%20Financial%20Statements%202025_Generali%20Group.pdf/lang%3Aen/Annual_Integrated_Report_and_Consolidated_Financial_Statements_2025_Generali_Group.pdf#page=347"
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "dilutedEps": 2.7,
+        "sourceUrl": "https://www.generali.com/doc/jcr%3Ab569c750-290c-4868-9b6f-655e0349451c/Annual%20Integrated%20Report%20and%20Consolidated%20Financial%20Statements%202025_Generali%20Group.pdf/lang%3Aen/Annual_Integrated_Report_and_Consolidated_Financial_Statements_2025_Generali_Group.pdf#page=347"
+      }
+    ],
+    "quarters": [
+      {
+        "period": "H1 2025",
+        "periodEnd": "2025-06-30",
+        "dilutedEps": 1.39,
+        "reportedAt": "2026-08-07",
+        "sourceUrl": "https://www.generali.com/doc/jcr%3A8008ad07-5dcc-4b02-b0ac-2643cddc6d52/Half-Yearly%20Consolidated%20Financial%20Report%202026_Generali%20Group.2026-08-07-14-00-44.pdf/lang%3Aen/Half-Yearly_Consolidated_Financial_Report_2026_Generali_Group.pdf",
+        "periodType": "interim"
+      },
+      {
+        "period": "H1 2026",
+        "periodEnd": "2026-06-30",
+        "dilutedEps": 1.66,
+        "reportedAt": "2026-08-07",
+        "sourceUrl": "https://www.generali.com/doc/jcr%3A8008ad07-5dcc-4b02-b0ac-2643cddc6d52/Half-Yearly%20Consolidated%20Financial%20Report%202026_Generali%20Group.2026-08-07-14-00-44.pdf/lang%3Aen/Half-Yearly_Consolidated_Financial_Report_2026_Generali_Group.pdf",
+        "periodType": "interim"
+      }
+    ]
+  },
+  "NDA-FI.HE": {
+    "ticker": "NDA-FI.HE",
+    "isin": "FI4000297767",
+    "currency": "EUR",
+    "profile": {
+      "name": "Nordea Bank",
+      "description": "Nordea betreut Privat- und Unternehmenskunden in den nordischen Ländern und bietet Kredite, Zahlungsverkehr und Vermögensverwaltung an.",
+      "headquarters": "Helsinki, Finnland",
+      "exchange": "Nasdaq Helsinki"
+    },
+    "sources": [
+      {
+        "label": "Geschäftsbericht 2025",
+        "url": "https://www.nordea.com/en/press/2026-01-29/fourth-quarter-and-full-year-results-2025"
+      },
+      {
+        "label": "Quartalsbericht Q3 2026",
+        "url": "https://www.nordea.com/en/press/2026-10-15/third-quarter-results-2026"
+      }
+    ],
+    "annual": [
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "dilutedEps": 1.44,
+        "sourceUrl": "https://www.nordea.com/en/press/2026-01-29/fourth-quarter-and-full-year-results-2025"
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "dilutedEps": 1.39,
+        "sourceUrl": "https://www.nordea.com/en/press/2026-01-29/fourth-quarter-and-full-year-results-2025"
+      }
+    ],
+    "quarters": [
+      {
+        "period": "Q3 2025",
+        "periodEnd": "2025-09-30",
+        "dilutedEps": 0.36,
+        "reportedAt": "2026-10-15",
+        "sourceUrl": "https://www.nordea.com/en/press/2026-10-15/third-quarter-results-2026"
+      },
+      {
+        "period": "Q4 2025",
+        "periodEnd": "2025-12-31",
+        "dilutedEps": 0.34,
+        "reportedAt": "2026-01-29",
+        "sourceUrl": "https://www.nordea.com/en/press/2026-01-29/fourth-quarter-and-full-year-results-2025"
+      },
+      {
+        "period": "Q2 2026",
+        "periodEnd": "2026-06-30",
+        "dilutedEps": 0.36,
+        "reportedAt": "2026-10-15",
+        "sourceUrl": "https://www.nordea.com/en/press/2026-10-15/third-quarter-results-2026"
+      },
+      {
+        "period": "Q3 2026",
+        "periodEnd": "2026-09-30",
+        "dilutedEps": 0.35,
+        "reportedAt": "2026-10-15",
+        "sourceUrl": "https://www.nordea.com/en/press/2026-10-15/third-quarter-results-2026"
+      }
+    ]
+  },
+  "SAN.PA": {
+    "ticker": "SAN.PA",
+    "isin": "FR0000120578",
+    "currency": "EUR",
+    "profile": {
+      "name": "Sanofi",
+      "description": "Sanofi entwickelt und vertreibt verschreibungspflichtige Arzneimittel und Impfstoffe, unter anderem für Immunologie und seltene Erkrankungen.",
+      "headquarters": "Paris, Frankreich",
+      "exchange": "Euronext Paris"
+    },
+    "sources": [
+      {
+        "label": "Geschäftsbericht 2025",
+        "url": "https://www.sanofi.com/assets/dotcom/content-app/publications/annual-report-on-form-20-f/2025-01-01-form-20-f-2025-en.pdf"
+      },
+      {
+        "label": "Quartalsergebnis Q3 2026",
+        "url": "https://www.sanofi.com/en/media-room/press-releases/2026/2026-10-30-06-30-00-3392028"
+      }
+    ],
+    "annual": [
+      {
+        "year": 2023,
+        "periodEnd": "2023-12-31",
+        "dilutedEps": 4.3,
+        "sourceUrl": "https://www.sanofi.com/assets/dotcom/content-app/publications/annual-report-on-form-20-f/2025-01-01-form-20-f-2025-en.pdf"
+      },
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "dilutedEps": 4.43,
+        "sourceUrl": "https://www.sanofi.com/assets/dotcom/content-app/publications/annual-report-on-form-20-f/2025-01-01-form-20-f-2025-en.pdf"
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "dilutedEps": 6.37,
+        "sourceUrl": "https://www.sanofi.com/assets/dotcom/content-app/publications/annual-report-on-form-20-f/2025-01-01-form-20-f-2025-en.pdf"
+      }
+    ],
+    "quarters": []
+  },
+  "ASRNL.AS": {
+    "ticker": "ASRNL.AS",
+    "isin": "NL0011872643",
+    "currency": "EUR",
+    "profile": {
+      "name": "ASR Nederland",
+      "description": "ASR Nederland bietet in den Niederlanden Schaden- und Lebensversicherungen, Altersvorsorge sowie Vermögensverwaltung an.",
+      "headquarters": "Utrecht, Niederlande",
+      "exchange": "Euronext Amsterdam"
+    },
+    "sources": [
+      {
+        "label": "Geschäftsbericht 2025",
+        "url": "https://www.asrnl.com/-/media/files/asrnederland-nl/investor-relations/jaarverslagen/2025/2025-annual-report-asr.pdf#page=314"
+      },
+      {
+        "label": "Ergebnis H1 2026",
+        "url": "https://www.asrnl.com/news-and-press/press-releases/20260819-asr-presenteert-sterke-resultaten-over-eerste-helft-2026"
+      }
+    ],
+    "annual": [
+      {
+        "year": 2024,
+        "periodEnd": "2024-12-31",
+        "dilutedEps": 3.92,
+        "sourceUrl": "https://www.asrnl.com/-/media/files/asrnederland-nl/investor-relations/jaarverslagen/2025/2025-annual-report-asr.pdf#page=314",
+        "dilutedEpsBasis": "Verwässert, angepasst wie im Geschäftsbericht 2025 (Restatement)"
+      },
+      {
+        "year": 2025,
+        "periodEnd": "2025-12-31",
+        "dilutedEps": 2.16,
+        "sourceUrl": "https://www.asrnl.com/-/media/files/asrnederland-nl/investor-relations/jaarverslagen/2025/2025-annual-report-asr.pdf#page=314"
+      }
+    ],
+    "quarters": []
+  },
+  "LDGL.DE": {
+    "ticker": "LDGL.DE",
+    "isin": "IE0005AJA0P1",
+    "currency": "USD",
+    "profile": {
+      "name": "L&G Global Quality Dividends",
+      "description": "Der Fonds bündelt Aktien aus entwickelten Märkten mit Dividendenwachstum und Qualitätsmerkmalen als Auswahlkriterien.",
+      "headquarters": "Ireland",
+      "exchange": "Xetra",
+      "manager": "LGIM Managers (Europe) Limited"
+    },
+    "sources": [
+      {
+        "label": "Fondsdokumente und Anlegerinformationen",
+        "url": "https://dl.avl-investmentfonds.de/fds/IE0005AJA0P1-PRIIP-DE-20251022.pdf"
+      }
+    ],
+    "wkn": "A41L70",
+    "fund": {
+      "ter": 0.3,
+      "replication": "Physisch, optimiert",
+      "incomeTreatment": "Ausschüttend"
+    }
+  },
+  "WINC.DE": {
+    "ticker": "WINC.DE",
+    "isin": "IE000KJPDY61",
+    "currency": "USD",
+    "profile": {
+      "name": "iShares World Equity High Income",
+      "description": "Der Fonds investiert weltweit in Aktien und setzt Derivate ein, um laufende Erträge zu erzielen.",
+      "headquarters": "Ireland",
+      "exchange": "Xetra",
+      "manager": "BlackRock Asset Management Ireland Limited"
+    },
+    "sources": [
+      {
+        "label": "Fondsdokumente und Anlegerinformationen",
+        "url": "https://www.ishares.com/gls-download/literature/kiid/ucits_kiid-ishares-world-equity-high-income-active-ucits-etf-usd-dist-gb-ie000kjpdy61-en.pdf"
+      }
+    ],
+    "wkn": "A40121",
+    "fund": {
+      "ter": 0.35,
+      "replication": "Aktiv",
+      "incomeTreatment": "Ausschüttend"
+    }
+  },
+  "JEEP.DE": {
+    "ticker": "JEEP.DE",
+    "isin": "IE00064TWYK9",
+    "currency": "EUR",
+    "profile": {
+      "name": "JPM Europe Equity Premium Income",
+      "description": "Der Fonds kombiniert europäische Aktien mit einer Optionsstrategie, um regelmäßige Ausschüttungen zu erzielen.",
+      "headquarters": "Ireland",
+      "exchange": "Xetra",
+      "manager": "J.P. Morgan Asset Management"
+    },
+    "sources": [
+      {
+        "label": "Fondsdokumente und Anlegerinformationen",
+        "url": "https://am.jpmorgan.com/de/de/asset-management/per/products/jpm-europe-equity-premium-income-active-ucits-etf-eur-dist-ie00064twyk9"
+      }
+    ],
+    "wkn": "A41W9Q",
+    "fund": {
+      "ter": 0.35,
+      "replication": "Aktiv",
+      "incomeTreatment": "Ausschüttend"
+    }
+  },
+  "VDIV.DE": {
+    "ticker": "VDIV.DE",
+    "isin": "NL0011683594",
+    "currency": "EUR",
+    "profile": {
+      "name": "VanEck Dividend Leaders",
+      "description": "Der Fonds investiert in dividendenstarke Unternehmen in entwickelten Märkten.",
+      "headquarters": "Netherlands",
+      "exchange": "Xetra",
+      "manager": "VanEck Asset Management B.V."
+    },
+    "sources": [
+      {
+        "label": "Fondsdokumente und Anlegerinformationen",
+        "url": "https://www.vaneck.com/etf-europe/library/kiids/kiid-tdiv-%28en%29/"
+      }
+    ],
+    "wkn": "A2JAHJ",
+    "fund": {
+      "ter": 0.38,
+      "replication": "Physisch",
+      "incomeTreatment": "Ausschüttend"
+    }
+  },
+  "EXSH.DE": {
+    "ticker": "EXSH.DE",
+    "isin": "DE0002635299",
+    "currency": "EUR",
+    "profile": {
+      "name": "iShares STOXX Europe Select Dividend 30",
+      "description": "Der Fonds bündelt 30 europäische Unternehmen, die nach Dividendenkriterien ausgewählt werden.",
+      "headquarters": "Germany",
+      "exchange": "Xetra",
+      "manager": "BlackRock Asset Management Deutschland AG"
+    },
+    "sources": [
+      {
+        "label": "Fondsdokumente und Anlegerinformationen",
+        "url": "https://www.ishares.com/de/privatanleger/de/produkte/251971/ishares-stoxx-europe-select-dividend-30-ucits-etf-de-exsh"
+      },
+      {
+        "label": "iShares · Fonds-Factsheet",
+        "url": "https://www.ishares.com/gls-download/literature/fact-sheet/exsh-ishares-stoxx-europe-select-dividend-30-ucits-etf-de-fund-fact-sheet-en-ch-institutional.pdf#page=1"
+      }
+    ],
+    "wkn": "263529",
+    "fund": {
+      "ter": 0.31,
+      "replication": "Physisch",
+      "incomeTreatment": "Ausschüttend",
+      "asOf": "2026-12-04",
+      "priceEarnings": 11.74,
+      "priceBook": 1.05
+    }
+  }
+}

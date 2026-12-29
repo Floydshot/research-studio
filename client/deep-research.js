@@ -24,7 +24,7 @@
   const signed = (value, suffix = '%') => (value > 0 ? '+' : '') + percentage.format(value) + suffix;
   const percentOf = (value, base) => finite(value) && finite(base) && base > 0 ? 100 * value / base : null;
 
-  const modules = ['fiscal-year','fund','business','segments','charting','revenue-flow','f-score','statements','geography'];
+  const modules = ['fiscal-year','fund','business','segments','charting','eps','fair-value','revenue-flow','f-score','statements','geography','filings'];
   const income = [
     ['Umsatz','revenue'], ['Herstellungskosten','costOfRevenue'], ['Bruttogewinn','grossProfit'],
     ['Forschung und Entwicklung','researchAndDevelopment'], ['Technologie und Infrastruktur','technologyAndInfrastructure'],
@@ -77,6 +77,7 @@
     anchor.rel = 'noopener noreferrer';
     return anchor;
   }
+  const sourceUrl = url => typeof url === 'string' && /^https:\/\//.test(url);
   function button(label, event, className = '') {
     const item = el('button', className, label);
     item.type = 'button';
@@ -131,12 +132,90 @@
       const row = el('tr');
       const name = el('th', '', label);
       name.scope = 'row';
-      row.append(name, ...cells.map(value => el('td', '', value)));
+      row.append(name, ...cells.map(value => {
+        const cell = el('td');
+        cell.append(value instanceof Node ? value : String(value ?? '—'));
+        return cell;
+      }));
       body.append(row);
     }
     element.append(head, body);
     scroll.append(element);
     return scroll;
+  }
+  const reportPeriod = row => row.period ?? (row.year ? String(row.year) : row.periodEnd);
+  const reportDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') && finite(Date.parse(value))
+    ? berlinDate.format(Date.parse(value)) : '—';
+
+  function filingsSection(filing) {
+    const section = panel('filings','Filings');
+    const sources = new Map((filing?.sources ?? []).filter(({url})=>sourceUrl(url)).map(({label,url})=>[url,label]));
+    const reports = [
+      ...(filing?.annual ?? []).map(row=>({row,kind:'Geschäftsjahr'})),
+      ...(filing?.quarters ?? []).map(row=>({row,kind:row.periodType==='interim' ? 'Zwischenbericht' : 'Quartal'}))
+    ].filter(({row})=>sourceUrl(row.sourceUrl)).sort((a,b)=>(b.row.periodEnd ?? '').localeCompare(a.row.periodEnd ?? ''));
+    const listed = new Set();
+    const rows = reports.flatMap(({row,kind})=>{
+      const period = reportPeriod(row);
+      if (!period || listed.has(row.sourceUrl)) return [];
+      listed.add(row.sourceUrl);
+      const link = sourceLink(sources.get(row.sourceUrl) ?? 'Originalbericht',row.sourceUrl);
+      sources.delete(row.sourceUrl);
+      return [[period,kind,reportDate(row.reportedAt),link]];
+    });
+    if (rows.length) {
+      section.append(table(['Berichtsperiode','Berichtstyp','Veröffentlicht','Originalbericht'],rows.slice(0,8),'Veröffentlichte Unternehmensberichte'));
+    }
+    if (rows.length>8 || sources.size) {
+      const details = el('details','deep-research-filing-sources');
+      const list = el('ul');
+      for (const [url,label] of sources) {
+        const item = el('li');
+        item.append(sourceLink(label || 'Originaldokument',url));
+        list.append(item);
+      }
+      if (rows.length) details.append(el('summary','','Weitere Berichte und Unternehmensquellen'));
+      const target = rows.length ? details : section;
+      if (rows.length>8) target.append(table(['Berichtsperiode','Berichtstyp','Veröffentlicht','Originalbericht'],rows.slice(8),'Weitere veröffentlichte Berichte'));
+      if (list.childElementCount) target.append(list);
+      if (rows.length) section.append(details);
+    }
+    if (!section.querySelector('a')) section.append(el('p','deep-research-muted','Für diesen Titel liegt derzeit kein verifizierter Berichtslink vor.'));
+    return section;
+  }
+
+  function epsSection(filing, loading) {
+    const section = panel('eps','EPS',filing?.currency);
+    const eps = row => finite(row.dilutedEps) ? [row.dilutedEps,row.dilutedEpsBasis ?? 'Verwässert']
+      : finite(row.basicEps) ? [row.basicEps,row.basicEpsBasis ?? 'Unverwässert'] : null;
+    const options = [
+      ['Geschäftsjahre',filing?.annual],
+      [(filing?.quarters ?? []).some(row=>row.periodType==='interim') ? 'Zwischenberichte' : 'Quartale',filing?.quarters]
+    ].map(([label,rows])=>[label,(rows ?? []).filter(row=>reportPeriod(row) && eps(row)).slice().reverse()])
+      .filter(([,rows])=>rows.length);
+    if (!options.length) {
+      section.append(el('p','deep-research-muted',loading ? 'Ergebnis je Aktie wird geladen …' : 'Für diesen Titel liegt derzeit kein verifiziertes Ergebnis je Aktie vor.'));
+      return section;
+    }
+    const content = el('div','deep-research-eps-body');
+    function draw(index, restoreFocus = false) {
+      const [label, rows] = options[index];
+      const latest = rows[0], [value,basis] = eps(latest);
+      const metrics = el('dl','deep-research-metrics deep-research-fiscal');
+      definition(metrics,'Ergebnis je Aktie',amount(value,filing.currency),`${reportPeriod(latest)} · ${basis}`);
+      const firstEight = rows.slice(0,8).map(row=>{
+        const [value,basis] = eps(row);
+        const url = row.epsSourceUrl ?? row.sourceUrl;
+        return [reportPeriod(row),amount(value,filing.currency),basis,reportDate(row.reportedAt),sourceUrl(url) ? sourceLink('Bericht',url) : '—'];
+      });
+      const controls = options.length>1 ? toggleGroup(options.map(([label])=>label),index,next=>draw(next,true),'EPS-Zeitraum') : null;
+      content.replaceChildren(...[controls,metrics,table(['Periode','EPS','Basis','Veröffentlicht','Originalbericht'],firstEight,'Ergebnis je Aktie · '+label)].filter(Boolean));
+      if (restoreFocus) controls?.querySelector('[aria-pressed="true"]')?.focus();
+    }
+    draw(options.length>1 ? 1 : 0);
+    section.append(content);
+    if (filing?.methods?.shareBasis) section.append(el('p','deep-research-muted',filing.methods.shareBasis));
+    return section;
   }
   function compactMetric(value) {
     if (!finite(value)) return '—';
@@ -152,7 +231,7 @@
     const section = panel('fund','Fondskennzahlen',fund.asOf ? berlinDate.format(Date.parse(fund.asOf)) : '');
     const stats = el('dl','deep-research-metrics deep-research-fiscal');
     const entries = [
-      ['Fondsvermögen',amount(fund.netAssets,filing.currency,true)], ['NAV je Anteil',finite(fund.nav)?amount(fund.nav,filing.currency):null],
+      ['Fondsvermögen',finite(fund.netAssets)?amount(fund.netAssets,filing.currency,true):null], ['NAV je Anteil',finite(fund.nav)?amount(fund.nav,filing.currency):null],
       ['Laufende Kosten (TER)',finite(fund.ter)?twoDecimals.format(fund.ter)+' %':null],
       ['Positionen',finite(fund.holdings) ? integer.format(fund.holdings) : null],
       ['KGV des Fonds',finite(fund.priceEarnings)?twoDecimals.format(fund.priceEarnings)+'×':null],
@@ -417,7 +496,10 @@
     search.append(status);
     let context, activeTicker, provider, providerState='', request, matches=[];
     const filings = new Map();
+    const epsReports = new Map();
     const readings = new Map();
+    const estimates = new Map();
+    let estimateRequest;
     const ratingStorageKey = id => 'treehouse-floyd-fair-value:' + id;
     function tabRating(id,refreshedAt) {
       if (!refreshedAt) return null;
@@ -462,6 +544,8 @@
         if (filings.get(activeTicker)===null) filings.delete(activeTicker);
         request?.abort();
         request=undefined;
+        estimateRequest?.abort();
+        estimateRequest=undefined;
         provider=null;
         providerState='';
       }
@@ -548,6 +632,7 @@
           provider = {...data,rating:displayedRating};
           readings.set(id,provider);
           providerState=data.status || 'unavailable';
+          if (refresh) requestEstimate(stock,filings.get(stock.ticker));
         }
       } catch (_) {
         if (request===controller) providerState='unavailable';
@@ -557,6 +642,88 @@
     }
     function canRequest(stock) {
       return context.project==='floyd' && licensedPilot.has(stock.ticker) && Boolean(isin(stock));
+    }
+    function estimateIsin(stock,filing) {
+      const id = filing?.isin || isin(stock);
+      return context.project==='floyd' && !filing?.fund && /^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(id ?? '') ? id : null;
+    }
+    function fairValueSection(stock,filing,loadingFiling) {
+      const section = panel('fair-value','Fair Value');
+      const id = estimateIsin(stock,filing);
+      if (!id) {
+        const message = loadingFiling ? 'Wertpapierdaten werden geladen …'
+          : filing?.fund ? 'Das Fair-Value-Modell bewertet Unternehmensaktien. Für ETFs ist der Nettoinventarwert je Anteil die Bezugsgröße.'
+          : context.project!=='floyd' ? 'Eulerpool-Bewertungen sind im persönlichen Floyd-Bereich abrufbar.'
+          : 'Für diesen Titel fehlt eine verifizierte ISIN.';
+        section.append(el('p','deep-research-muted',message));
+        return section;
+      }
+      const reading = estimates.get(id);
+      const valuation = reading?.valuation;
+      const busy = estimateRequest?.isin===id;
+      section.setAttribute('aria-busy',String(busy));
+      if (valuation) {
+        const values = el('dl','deep-research-metrics deep-research-fiscal');
+        const currency = valuation.currency;
+        definition(values,'Fair Value je Aktie',amount(valuation.value,currency));
+        if (finite(valuation.low) && finite(valuation.high)) definition(values,'Bewertungsspanne',amount(valuation.low,currency)+' – '+amount(valuation.high,currency));
+        if (finite(valuation.price)) definition(values,'Vergleichskurs',amount(valuation.price,currency),reportDate(valuation.priceDate));
+        if (finite(valuation.upside)) definition(values,'Abstand zum Kurs',signed(valuation.upside));
+        section.append(values);
+      }
+      const toolbar = el('div','deep-research-valuation-toolbar');
+      const action = button(busy && estimateRequest.refresh ? 'Lädt…' : 'Load Fair Value',()=>requestEstimate(stock,filing,true),'deep-research-action');
+      action.disabled = Boolean(busy || reading?.dailyAvailable===false || ['not-configured','rate-limited','sign-in','access-denied'].includes(reading?.status));
+      toolbar.append(action,sourceLink('Data by Eulerpool','https://eulerpool.com/'));
+      section.append(toolbar);
+      const metadata = valuation && reading.refreshedAt ? 'Abgerufen am '+berlinDate.format(Date.parse(reading.refreshedAt)) : '';
+      const status = reading?.status;
+      const messages = {
+        'not-configured':'Für den Abruf fehlt ein API-Key.', 'rate-limited':'Das Eulerpool-Abruflimit ist erreicht.',
+        'sign-in':'Bitte erneut im Floyd-Bereich anmelden.', 'access-denied':'Der Eulerpool-Zugang hat keine Berechtigung für diesen Abruf.',
+        'unavailable':'Für diesen Titel konnte Eulerpool aktuell keinen Fair Value liefern.',
+        'empty':'Ein Fair Value liegt vor, sobald Eulerpool eine Bewertung für diesen Titel liefert.'
+      };
+      const message = metadata || (reading?.dailyAvailable===false ? 'Der nächste Abruf ist ab Mitternacht (Berlin) möglich.' : messages[status]);
+      if (message) section.append(el('p','deep-research-muted',message));
+      return section;
+    }
+    function updateEstimate(stock,filing) {
+      const old = content.querySelector('#research-fair-value');
+      if (!old || stock.ticker!==activeTicker || root.hidden) return;
+      const focused = old.contains(document.activeElement);
+      const next = fairValueSection(stock,filing,false);
+      old.replaceWith(next);
+      if (focused) {
+        next.tabIndex = -1;
+        next.focus({preventScroll:true});
+      }
+    }
+    async function requestEstimate(stock,filing,refresh = false) {
+      const id = estimateIsin(stock,filing);
+      if (!id || estimateRequest) return;
+      const controller = new AbortController();
+      const pending = {isin:id,refresh,abort:()=>controller.abort()};
+      estimateRequest=pending;
+      updateEstimate(stock,filing);
+      try {
+        const response = await fetch('/api/projects/floyd/deep-research/'+encodeURIComponent(id)+'/valuation',{
+          method:refresh ? 'POST' : 'GET',signal:controller.signal,cache:'no-store'
+        });
+        const data = response.ok ? await response.json() : {status:response.status===401 ? 'sign-in' : 'unavailable'};
+        if (estimateRequest!==pending) return;
+        const existing = estimates.get(id);
+        const retained = existing?.refreshedAt===data.refreshedAt ? existing?.valuation : null;
+        estimates.set(id,{...data,valuation:data.valuation ?? retained});
+        if (refresh && canRequest(stock)) requestProvider(stock);
+      } catch (_) {
+        if (estimateRequest===pending) estimates.set(id,{...estimates.get(id),status:'unavailable'});
+      } finally {
+        if (estimateRequest===pending) {
+          estimateRequest=undefined;
+          updateEstimate(stock,filing);
+        }
+      }
     }
     function rating(stock) {
       const box = el('div','deep-research-rating');
@@ -571,13 +738,13 @@
       if (details.length) value.title = details.join(' · ');
       const busy = ['loading','reading'].includes(providerState);
       box.setAttribute('aria-busy',String(busy));
-      const action = button(providerState==='loading' ? 'Lädt…' : 'Load Fair Value',()=>requestProvider(stock,true),'deep-research-action');
+      const action = button(providerState==='loading' ? 'Lädt…' : 'Load Rating',()=>requestProvider(stock,true),'deep-research-action');
       action.disabled = busy || provider?.dailyAvailable===false || ['not-configured','rate-limited','sign-in'].includes(providerState);
       const messages = {'not-configured':'API-Key fehlt','rate-limited':'Eulerpool-Limit erreicht','sign-in':'Erneut anmelden',
-        'unavailable':'Fair Value nicht verfügbar','access-denied':'Eulerpool-Zugriff fehlt'};
+        'unavailable':'Eulerpool Rating nicht verfügbar','access-denied':'Eulerpool-Zugriff fehlt'};
       const message = messages[providerState] || (provider?.dailyAvailable===false && 'Nächster Abruf ab Mitternacht (Berlin).');
       if (message) action.title = message;
-      box.append(el('span','deep-research-muted','Fair Value'),value,action);
+      box.append(el('span','deep-research-muted','Eulerpool Rating'),value,action);
       if (finite(stars)) box.append(sourceLink('Data by Eulerpool','https://eulerpool.com/'));
       return box;
     }
@@ -678,8 +845,21 @@
         if (chart) chartSection.append(chart);
       }
       available.set('charting',chartSection);
+      const estimateId = !loadingFiling && estimateIsin(stock,currentFiling);
+      if (!currentFiling?.fund) {
+        available.set('eps',epsSection(epsReports.get(stock.ticker) ?? currentFiling,loadingFiling));
+      }
+      available.set('fair-value',fairValueSection(stock,currentFiling,loadingFiling));
+      if (!loadingFiling) available.set('filings',filingsSection(currentFiling));
       content.append(fragment(modules.map(key=>available.get(key)).filter(Boolean)));
-
+      if (estimateId && !estimates.has(estimateId)) requestEstimate(stock,currentFiling);
+      if (!loadingFiling && !currentFiling?.fund && stock.currency==='USD' && !epsReports.has(stock.ticker) && chartData) {
+        epsReports.set(stock.ticker,null);
+        chartData.chartFinancials(stock).then(report=>{
+          epsReports.set(stock.ticker,report ?? currentFiling ?? null);
+          if (report && activeTicker===stock.ticker) content.querySelector('#research-eps')?.replaceWith(epsSection(report,false));
+        }).catch(()=>{});
+      }
     }
 
     search.addEventListener('submit',event=>{
@@ -702,7 +882,10 @@
     window.addEventListener('focus',()=>{
       if (!context || root.hidden) return;
       const stock = context.catalog.find(item=>item.ticker===activeTicker);
-      if (stock && canRequest(stock)) requestProvider(stock);
+      if (stock) {
+        if (canRequest(stock)) requestProvider(stock);
+        requestEstimate(stock,filings.get(stock.ticker));
+      }
     });
     window.addEventListener('popstate',()=>{
       if (root.hidden || new URLSearchParams(location.search).get('view')!=='deep-research') return;
@@ -712,9 +895,12 @@
     clear = () => {
       request?.abort();
       request=undefined;
+      estimateRequest?.abort();
+      estimateRequest=undefined;
       provider=null;
       providerState='';
       readings.clear();
+      estimates.clear();
       if (context?.project==='floyd') for (const ticker of licensedPilot) {
         try { sessionStorage.removeItem(ratingStorageKey(identifiers[ticker])); } catch (_) {}
       }
@@ -733,9 +919,12 @@
       if (reset) {
         request?.abort();
         request=undefined;
+        estimateRequest?.abort();
+        estimateRequest=undefined;
         provider=null;
         providerState='';
         readings.clear();
+        estimates.clear();
       }
       if (reset || ticker!==activeTicker) select(ticker,false);
       else render();

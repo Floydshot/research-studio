@@ -299,10 +299,9 @@
 
 .studio-nav,
 .topbar .project-header-name {
-  font-family: var(--brand-display-font);
+  font-family: var(--heading-font);
   font-size: 14px;
-  font-weight: var(--brand-display-weight);
-  letter-spacing: var(--brand-display-tracking);
+  font-weight: 400;
 }
 
 .studio-nav-row {

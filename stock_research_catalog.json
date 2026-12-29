@@ -589,5 +589,169 @@
       ],
       "as_of": "2026-12-23T16:35:11+00:00"
     }
+  },
+  {
+    "ticker": "RDDT",
+    "isin": "US75734B1008",
+    "wkn": "A406FX",
+    "currency": "USD",
+    "name": "Reddit",
+    "cluster": "Communication Services",
+    "asset_type": "stock",
+    "instrument_subtype": "us_common_stock",
+    "exchange": "NYSE",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "share_basis": "NYSE RDDT · Class A common stock · USD",
+    "sec_cik": 1713445,
+    "country": "USA",
+    "identity_sources": [
+      "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",
+      "https://live.deutsche-boerse.com/equity/reddit-inc-cl-a"
+    ],
+    "hist_pe": 87.73664122137404,
+    "hist_ps": 21.29461679084682,
+    "hist_div": 0,
+    "field_metadata": {
+      "hist_pe": {
+        "reference_version": 1,
+        "provider": "Reddit SEC filings and Yahoo Finance NYSE closes",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",
+        "history_source_url": "https://finance.yahoo.com/quote/RDDT/history/",
+        "share_basis": "NYSE RDDT · Class A common stock · USD",
+        "currency": "USD",
+        "verified_at": "2026-12-29",
+        "period": "FY2025 · einzige positive Jahresbeobachtung seit Börsengang",
+        "sample_count": 1,
+        "observations": [
+          {
+            "fiscal_end": "2025-12-31",
+            "as_of": "2025-12-31",
+            "close": 229.87,
+            "eps": 2.62,
+            "revenue": 2202506000,
+            "shares": 190892108,
+            "pe": 87.73664122137404,
+            "ps": 19.922928185421515,
+            "div_yield_pct": 0,
+            "sources": [
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm"
+            ]
+          }
+        ],
+        "comparable_to_current": false,
+        "method": "NYSE-Schlusskurs zum Geschäftsjahresende durch verwässertes GAAP-Jahres-EPS. FY2024 und Vor-IPO-Jahre sind aus dem KGV ausgeschlossen."
+      },
+      "hist_ps": {
+        "reference_version": 1,
+        "provider": "Reddit SEC filings and Yahoo Finance NYSE closes",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",
+        "history_source_url": "https://finance.yahoo.com/quote/RDDT/history/",
+        "share_basis": "NYSE RDDT · Class A common stock · USD",
+        "currency": "USD",
+        "verified_at": "2026-12-29",
+        "period": "FY2024–FY2025",
+        "sample_count": 2,
+        "observations": [
+          {
+            "fiscal_end": "2024-12-31",
+            "as_of": "2024-12-31",
+            "close": 163.44,
+            "eps": -3.33,
+            "revenue": 1300205000,
+            "shares": 180315979,
+            "pe": null,
+            "ps": 22.666305396272126,
+            "div_yield_pct": 0,
+            "sources": [
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000018/rddt-20241231.htm"
+            ]
+          },
+          {
+            "fiscal_end": "2025-12-31",
+            "as_of": "2025-12-31",
+            "close": 229.87,
+            "eps": 2.62,
+            "revenue": 2202506000,
+            "shares": 190892108,
+            "pe": 87.73664122137404,
+            "ps": 19.922928185421515,
+            "div_yield_pct": 0,
+            "sources": [
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm"
+            ]
+          }
+        ],
+        "method": "Median von NYSE-Schlusskurs × ausstehende Stammaktien der Klassen A und B / Jahresumsatz. Beide Klassen nehmen wirtschaftlich gleich teil."
+      },
+      "hist_div": {
+        "reference_version": 1,
+        "provider": "Reddit SEC filings and Yahoo Finance NYSE closes",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",
+        "history_source_url": "https://finance.yahoo.com/quote/RDDT/history/",
+        "share_basis": "NYSE RDDT · Class A common stock · USD",
+        "currency": "USD",
+        "verified_at": "2026-12-29",
+        "period": "FY2024–FY2025",
+        "sample_count": 2,
+        "observations": [
+          {
+            "fiscal_end": "2024-12-31",
+            "as_of": "2024-12-31",
+            "close": 163.44,
+            "eps": -3.33,
+            "revenue": 1300205000,
+            "shares": 180315979,
+            "pe": null,
+            "ps": 22.666305396272126,
+            "div_yield_pct": 0,
+            "sources": [
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000018/rddt-20241231.htm"
+            ]
+          },
+          {
+            "fiscal_end": "2025-12-31",
+            "as_of": "2025-12-31",
+            "close": 229.87,
+            "eps": 2.62,
+            "revenue": 2202506000,
+            "shares": 190892108,
+            "pe": 87.73664122137404,
+            "ps": 19.922928185421515,
+            "div_yield_pct": 0,
+            "sources": [
+              "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm"
+            ]
+          }
+        ],
+        "method": "Keine Bardividende in den beobachteten Geschäftsjahren."
+      }
+    },
+    "reported_fundamentals": {
+      "currency": "USD",
+      "period": "2026-09-30",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000116/rddt-20260930.htm",
+      "sources": [
+        "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-Reports-Fourth-Quarter-and-Full-Year-2025-Results-Announces-1-Billion-Share-Repurchase-Program/",
+        "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000069/rddt-20260331.htm",
+        "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000100/rddt-20260630.htm",
+        "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000116/rddt-20260930.htm"
+      ],
+      "ttm_eps": 4.9,
+      "ttm_revenue": 3088880000,
+      "shares_outstanding": 193116334,
+      "roe_pct": 32.02960546130068
+    },
+    "buy_trigger": "Vorschlag: KUV ≤ 8×, DAUq wachsen ≥ 10 % zum Vorjahr und freie Cashflow-Marge ≥ 25 % im letzten Quartal.",
+    "buy_trigger_type": "proposal_not_backtested",
+    "buy_trigger_rationale": "Die vorgeschlagene KUV-Schwelle begrenzt das Kursniveau. Zweistelliges Nutzerwachstum sichert die Reichweite für Werbung ab. Die Cashflow-Marge prüft, ob die höhere Monetarisierung auch in Liquidität ankommt.",
+    "buy_trigger_evaluation_policy": "Nur mit frischem Class-A-Kurs in USD und vollständig berichteten Nutzer- und Quartals-Cashflowdaten auf konsistenter Basis prüfen.",
+    "buy_trigger_sources": [
+      "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-Reports-Third-Quarter-2026-Results/default.aspx",
+      "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",
+      "https://finance.yahoo.com/quote/RDDT/history/"
+    ],
+    "logo_kind": "symbol_monogram",
+    "tranche_policy": "individual_only"
   }
 ]

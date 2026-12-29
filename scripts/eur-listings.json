@@ -27,6 +27,7 @@
   "NVDA": {"symbol": "NVD.DE", "isin": "US67066G1040", "exchange": "GER", "venue": "Xetra", "identity_source": "https://www.cashmarket.deutsche-boerse.com/resource/blob/1528/9828e76070dfca875bf5ec83ee828378/data/t7-xetr-allTradableInstruments.csv"},
   "O": {"symbol": "RY6.SG", "isin": "US7561091049", "exchange": "STU", "venue": "Stuttgart", "identity_source": "https://www.boerse-stuttgart.de/en/products/equities/stuttgart/899744-realty-income-corp/"},
   "PANW": {"symbol": "5AP.DE", "isin": "US6974351057", "exchange": "GER", "venue": "Xetra", "identity_source": "https://www.cashmarket.deutsche-boerse.com/resource/blob/1528/9828e76070dfca875bf5ec83ee828378/data/t7-xetr-allTradableInstruments.csv"},
+  "RDDT": {"symbol": "6VO.DE", "isin": "US75734B1008", "exchange": "GER", "venue": "Xetra", "identity_source": "https://live.deutsche-boerse.com/equity/reddit-inc-cl-a"},
   "RIO": {"symbol": "RIOA.F", "isin": "US7672041008", "exchange": "FRA", "venue": "Frankfurt", "identity_source": "https://live.deutsche-boerse.com/equity/rio-tinto-plc-adrs"},
   "SLHN.SW": {"symbol": "SLW.DE", "isin": "CH0014852781", "exchange": "GER", "venue": "Xetra", "identity_source": "https://live.deutsche-boerse.com/aktie/swiss-life-holding-ag"},
   "SREN.SW": {"symbol": "SR9.DE", "isin": "CH0126881561", "exchange": "GER", "venue": "Xetra", "identity_source": "https://live.deutsche-boerse.com/equity/swiss-re-ag"},

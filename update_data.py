@@ -8293,7 +8293,7 @@ def calculate_dividend_growth(history: Any, ticker: str, info: dict[str, Any] | 
     start_observation = observations[0]
     status, rate, projected, years, reason = "confirmed", None, None, 10.0, ""
     if not (cash > 0).any():
-        if ticker not in {"AMZN", "NOW", "AMD", "ANET", "PANW", "CRWD", "NET"} and not accumulating:
+        if ticker not in {"AMZN", "NOW", "AMD", "ANET", "PANW", "CRWD", "NET", "RDDT"} and not accumulating:
             raise ValueError("Leere Cashhistorie eines nicht als Nichtzahler bestätigten Wertpapiers; keine Null-Dividende erfinden")
         status, projected, years = "no_dividend", 0.0, None
         reason = "Keine gemeldeten Barausschüttungen in der verfügbaren Historie; es wird keine künftige Dividende erfunden. Kein definiertes Dividendenwachstum."
@@ -9804,6 +9804,15 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
         stock["field_metadata"] = {field: dict(value) for field, value in seed.get("field_metadata", {}).items()}
     dividend, dividend_warnings = (None, []) if is_etf or is_tokio else normalize_dividend_yield(info, price)
     stock["warnings"].extend(dividend_warnings)
+    zero_dividend = None
+    if dividend is None and not is_etf and not is_tokio and info.get("currency"):
+        history = valid_dividend_growth(payload.get("dividend_growth"), seed["ticker"], info["currency"])
+        if history and history["status"] == "no_dividend":
+            dividend = 0.0
+            zero_dividend = history
+            stock.setdefault("field_metadata", {})["div_yield"] = {
+                "source_url": history["source_url"], "as_of": history["end"],
+                "currency": history["currency"], "method": "Bestätigte Barausschüttungen der letzten zwölf Monate: null."}
     roe = finite_number(info.get("returnOnEquity"))
     values = dict(current_pe=finite_number(info.get("trailingPE")), forward_pe=finite_number(info.get("forwardPE")),
                   ps_ratio=finite_number(info.get("priceToSalesTrailing12Months")), div_yield=dividend,
@@ -9872,6 +9881,8 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
             stock["field_sources"][field] = "live"
             history_field = field in {"sma200", "rsi14", *ETF_NUMERIC_FIELDS} or (field == "price" and quote_price is None) or (field == "currency" and currency_from_history)
             stock["field_updated_at"][field] = payload.get("history_retrieved_at" if history_field else "info_retrieved_at") or stamp
+            if field == "div_yield" and zero_dividend:
+                stock["field_updated_at"][field] = zero_dividend["retrieved_at"]
     if is_tokio:
         apply_tokio_issuer_metrics(stock, previous, payload, price, values["currency"], stamp)
         apply_tokio_dividend(stock, previous, payload, price, values["currency"], stamp)

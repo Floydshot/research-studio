@@ -1481,7 +1481,9 @@
         "currentAssets": 7519000000,
         "currentLiabilities": 6049000000,
         "totalLiabilities": 9046000000,
-        "operatingMarginPct": 12.88625
+        "operatingMarginPct": 12.88625,
+        "dilutedEps": 11.53,
+        "epsSourceUrl": "https://www.mtu.de/fileadmin/DE/5_Investoren/Financial_Report/2025_Results/MTUAeroEnginesAG_AnnualReport_2025_en_locked.pdf#page=57"
       },
       {
         "year": 2025,
@@ -1503,7 +1505,9 @@
         "currentAssets": 7582000000,
         "currentLiabilities": 5255000000,
         "totalLiabilities": 8345000000,
-        "operatingMarginPct": 15.73662
+        "operatingMarginPct": 15.73662,
+        "dilutedEps": 18.49,
+        "epsSourceUrl": "https://www.mtu.de/fileadmin/DE/5_Investoren/Financial_Report/2025_Results/MTUAeroEnginesAG_AnnualReport_2025_en_locked.pdf#page=57"
       }
     ],
     "quarters": [

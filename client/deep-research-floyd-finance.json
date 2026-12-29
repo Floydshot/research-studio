@@ -75,7 +75,9 @@
         "totalLiabilities": 601284000000,
         "balanceSourceUrl": "https://www-axa-com.cdn.prismic.io/www-axa-com/aeigScBOoF08xM_E_axa_urd2025_accessibleb_va.pdf#page=350",
         "financingDebt": 14416000000,
-        "assetPurchases": 476000000
+        "assetPurchases": 476000000,
+        "dilutedEps": 3.5,
+        "epsSourceUrl": "https://www-axa-com.cdn.prismic.io/www-axa-com/aeigScBOoF08xM_E_axa_urd2025_accessibleb_va.pdf#page=351"
       },
       {
         "year": 2025,
@@ -99,7 +101,9 @@
         "totalLiabilities": 585982000000,
         "balanceSourceUrl": "https://www-axa-com.cdn.prismic.io/www-axa-com/aeigScBOoF08xM_E_axa_urd2025_accessibleb_va.pdf#page=350",
         "financingDebt": 15789000000,
-        "assetPurchases": 428000000
+        "assetPurchases": 428000000,
+        "dilutedEps": 4.53,
+        "epsSourceUrl": "https://www-axa-com.cdn.prismic.io/www-axa-com/aeigScBOoF08xM_E_axa_urd2025_accessibleb_va.pdf#page=351"
       }
     ],
     "quarters": [
@@ -372,7 +376,9 @@
         "insuranceAcquisitionExpenses": 8962000000,
         "operatingCashFlow": 3143000000,
         "investingCashFlow": -505000000,
-        "financingCashFlow": -2228000000
+        "financingCashFlow": -2228000000,
+        "dilutedEps": 42.93,
+        "epsSourceUrl": "https://www.munichre.com/content/dam/munichre/mrwebsiteslaunches/2025-annual-report/MunichRe-Group-Annual-Report-2025-en.pdf#page=373"
       },
       {
         "year": 2025,
@@ -394,7 +400,9 @@
         "solvencyRatio": 298,
         "operatingCashFlow": 4906000000,
         "investingCashFlow": -1457000000,
-        "financingCashFlow": -3820000000
+        "financingCashFlow": -3820000000,
+        "dilutedEps": 47.15,
+        "epsSourceUrl": "https://www.munichre.com/content/dam/munichre/mrwebsiteslaunches/2025-annual-report/MunichRe-Group-Annual-Report-2025-en.pdf#page=373"
       }
     ],
     "quarters": [
@@ -572,7 +580,9 @@
         "operatingCashFlow": 5681900000,
         "investingCashFlow": -4412100000,
         "financingCashFlow": -1105000000,
-        "cashAndEquivalents": 1253100000
+        "cashAndEquivalents": 1253100000,
+        "dilutedEps": 19.31,
+        "epsSourceUrl": "https://assets.hannover-re.com/asset/533267266226/document_vm5644i6q91ol8khnekpbcrt3s/2025_GBKonzern_e.pdf#page=192"
       },
       {
         "year": 2025,
@@ -595,7 +605,9 @@
         "operatingCashFlow": 5686900000,
         "investingCashFlow": -4030200000,
         "financingCashFlow": -1746300000,
-        "cashAndEquivalents": 1051500000
+        "cashAndEquivalents": 1051500000,
+        "dilutedEps": 21.9,
+        "epsSourceUrl": "https://assets.hannover-re.com/asset/533267266226/document_vm5644i6q91ol8khnekpbcrt3s/2025_GBKonzern_e.pdf#page=192"
       }
     ],
     "quarters": [
@@ -1169,7 +1181,9 @@
         "cashAndEquivalents": 6929000000,
         "operatingCashFlow": -401000000,
         "investingCashFlow": 2565000000,
-        "financingCashFlow": -3411000000
+        "financingCashFlow": -3411000000,
+        "dilutedEps": 5.58,
+        "epsSourceUrl": "https://www.nn-group.com/site/binaries/content/assets/nn-group/general-meetings/annual-general-meetings/2026/nn-group-annual-report-2025.pdf/nn-group-annual-report-2025.pdf/hippogallery%3Aasset#page=163"
       },
       {
         "year": 2025,
@@ -1188,7 +1202,9 @@
         "cashAndEquivalents": 6404000000,
         "operatingCashFlow": -2346000000,
         "investingCashFlow": 1100000000,
-        "financingCashFlow": 794000000
+        "financingCashFlow": 794000000,
+        "dilutedEps": 4.17,
+        "epsSourceUrl": "https://www.nn-group.com/site/binaries/content/assets/nn-group/general-meetings/annual-general-meetings/2026/nn-group-annual-report-2025.pdf/nn-group-annual-report-2025.pdf/hippogallery%3Aasset#page=163"
       }
     ],
     "quarters": [
@@ -1389,7 +1405,9 @@
         "operatingCashFlow": 31903000000,
         "investingCashFlow": -25675000000,
         "financingCashFlow": -4364000000,
-        "cashAndEquivalents": 31637000000
+        "cashAndEquivalents": 31637000000,
+        "dilutedEps": 25.18,
+        "epsSourceUrl": "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results-reports/annual-report/ar-2025/en-allianz-group-annual-report-2025.pdf#page=275"
       },
       {
         "year": 2025,
@@ -1409,7 +1427,9 @@
         "operatingCashFlow": 33209000000,
         "investingCashFlow": -26897000000,
         "financingCashFlow": -6778000000,
-        "cashAndEquivalents": 29854000000
+        "cashAndEquivalents": 29854000000,
+        "dilutedEps": 27.67,
+        "epsSourceUrl": "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results-reports/annual-report/ar-2025/en-allianz-group-annual-report-2025.pdf#page=275"
       }
     ],
     "quarters": [
@@ -1588,7 +1608,9 @@
         "operatingCashFlow": 5606000000,
         "investingCashFlow": -2576000000,
         "financingCashFlow": -2852000000,
-        "cashAndEquivalents": 163768000000
+        "cashAndEquivalents": 163768000000,
+        "dilutedEps": 2.03,
+        "epsSourceUrl": "https://investor-relations.db.com/files/documents/other-presentations-and-events/2025/Annual-Report-2025.pdf?language_id=1#page=509"
       },
       {
         "year": 2024,
@@ -1613,7 +1635,9 @@
         "operatingCashFlow": -28584000000,
         "investingCashFlow": -6781000000,
         "financingCashFlow": -646000000,
-        "cashAndEquivalents": 130666000000
+        "cashAndEquivalents": 130666000000,
+        "dilutedEps": 1.37,
+        "epsSourceUrl": "https://investor-relations.db.com/files/documents/other-presentations-and-events/2025/Annual-Report-2025.pdf?language_id=1#page=509"
       },
       {
         "year": 2025,
@@ -1638,7 +1662,9 @@
         "operatingCashFlow": 47064000000,
         "investingCashFlow": -26311000000,
         "financingCashFlow": -6834000000,
-        "cashAndEquivalents": 138277000000
+        "cashAndEquivalents": 138277000000,
+        "dilutedEps": 3.09,
+        "epsSourceUrl": "https://investor-relations.db.com/files/documents/other-presentations-and-events/2025/Annual-Report-2025.pdf?language_id=1#page=509"
       }
     ],
     "quarters": [
