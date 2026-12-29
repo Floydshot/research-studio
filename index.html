@@ -600,19 +600,7 @@
       display:grid; grid-template-columns:repeat(3,minmax(max-content,1fr));
     }
     #project-account-profile fieldset { margin-top:10px; }
-    #project-account-default-depot legend { padding:0; margin-bottom:5px; color:var(--muted); font-size:11px; }
-    .plain-dropdown.account-depot-picker { display:grid; color:#f4fff6; --depot-picker-surface:#29583d; }
-    :root[data-theme="light"] .account-depot-picker { color:#163d24; --depot-picker-surface:#dceee0; }
-    .plain-dropdown.account-depot-picker select {
-      inline-size:100%; min-inline-size:0; min-block-size:32px; field-sizing:fixed;
-      padding-inline:8px 28px; border-radius:5px; background:var(--depot-picker-surface); color:inherit;
-      text-overflow:ellipsis;
-    }
-    .account-depot-picker select:focus-visible { outline:1px solid var(--text); outline-offset:2px; }
-    .plain-dropdown.account-depot-picker .project-menu-chevron { inset-inline-end:8px; color:inherit; }
-    .account-depot-picker option { background:var(--surface); color:var(--text); }
-    .account-depot-picker option:checked { background:var(--depot-picker-surface); }
-    @media(max-width:700px) { .account-depot-picker select { min-block-size:38px; } }
+    #project-account-default-depot-picker { min-inline-size:0; text-overflow:ellipsis; }
     .account-disclosure {
       display:flex; align-items:center; gap:5px; min-height:28px; max-width:100%;
       padding:0; border:0; background:transparent; color:var(--text); font-size:13px; font-weight:600;
@@ -637,7 +625,7 @@
     .plain-dropdown .project-menu-chevron { position:absolute; inset-inline-end:0; top:50%; translate:0 -50%; pointer-events:none; }
     @media(max-width:700px) {
       .plain-dropdown select, .account-disclosure { font-size:16px; }
-      .account-disclosure { min-height:36px; }
+      #project-account-dialog :is(.plain-dropdown select,.account-disclosure) { min-height:36px; }
       [data-project-account="open"] #project-account-logout { min-height:36px; font-size:16px; }
       .project-account-appearance:has(#project-account-font-field:not([hidden])) {
         grid-template-columns:repeat(2,minmax(0,1fr));
@@ -1161,9 +1149,9 @@
       </fieldset>
     </form>
     <fieldset id="project-account-default-depot" hidden disabled>
-      <legend id="project-account-default-depot-label">Default depot</legend>
-      <span class="plain-dropdown account-depot-picker">
-        <select id="project-account-default-depot-picker" aria-labelledby="project-account-default-depot-label"></select>
+      <label for="project-account-default-depot-picker">Default depot</label>
+      <span class="plain-dropdown">
+        <select id="project-account-default-depot-picker"></select>
         <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
       </span>
     </fieldset>
