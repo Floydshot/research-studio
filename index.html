@@ -651,18 +651,21 @@
     }
   </style>
   <style id="outlook-scenario-controls">
-    .future-settings { width:100%; }
-    .future-settings-header {
-      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
-      gap:8px 18px; margin-bottom:13px;
+    #app #future-panel .future-settings {
+      display:grid; grid-template-columns:minmax(0,1fr) max-content; align-items:start;
+      width:100%; gap:8px clamp(14px,2vw,24px); margin-bottom:12px;
     }
-    .future-settings-header .future-horizon-controls { justify-content:flex-end; margin:0 0 0 auto; max-width:100%; }
+    #app #portfolio-panel:has(> #future-panel:not([hidden])) > #summary {
+      margin-bottom:clamp(18px,2.1vw,30px);
+    }
+    .future-settings > p { grid-column:1/-1; }
+    .future-settings .future-horizon-controls { justify-content:flex-end; justify-self:end; margin:0; max-width:100%; }
     .overview-inputs .future-horizon { justify-content:flex-end; }
-    #future-input-grid { justify-content:flex-end; align-items:end; gap:10px clamp(14px,2vw,24px); }
-    #future-input-grid > .future-field { flex:0 1 auto; align-items:flex-end; text-align:end; }
+    #future-input-grid { min-width:0; justify-content:flex-start; align-items:end; gap:10px clamp(14px,2vw,24px); }
+    #future-input-grid > .future-field { flex:0 1 auto; align-items:flex-start; }
     #future-input-grid > .future-field:has(.future-input-unit) { flex-basis:140px; }
-    #future-input-grid input { text-align:end; }
-    #future-outlook-depot-options { justify-content:flex-end; }
+    .future-chart-panel { --depot-chart-height:360px; }
+    :is(#future-chart-wrap, #future-chart-fallback > svg) { height:var(--depot-chart-height); max-height:none; }
     /* Size the native controls from the visible text, including in browsers without field-sizing. */
     .future-source-picker, .future-scenario-edit { position:relative; display:inline-grid; min-width:0; }
     .future-source-picker::before, .future-scenario-edit::before {
@@ -671,12 +674,12 @@
     .future-source-picker, .future-scenario-number {
       color:var(--text); font-size:14px; font-weight:550; font-variant-numeric:tabular-nums;
     }
-    .future-source-picker { align-self:end; max-width:100%; min-height:31px; }
+    .future-source-picker { align-self:start; max-width:100%; min-height:31px; }
     .future-source-picker::before { padding-inline-end:20px; }
     .future-settings .future-source-picker select {
       position:absolute; inset:0; padding-inline:0 18px; min-height:31px;
       border:0; background:transparent; color:inherit; font:inherit; font-variant-numeric:inherit;
-      text-align-last:end; text-overflow:ellipsis;
+      text-overflow:ellipsis;
     }
     .future-source-picker .project-menu-chevron { width:12px; height:12px; }
     .future-scenario-number { display:flex; align-items:center; gap:2px; min-height:31px; }
@@ -696,9 +699,9 @@
     .future-scenario-number .future-forecast-stepper { margin-inline-start:2px; }
     .future-scenario-number .future-forecast-step { min-height:31px; }
     @media(max-width:700px) {
-      #future-input-grid {
-        width:min(100%,400px); margin-inline-start:auto; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;
-      }
+      #app #future-panel .future-settings { grid-template-columns:minmax(0,1fr); }
+      #future-input-grid { width:min(100%,400px); grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+      .future-chart-panel { --depot-chart-height:304px; }
       #future-input-grid > .future-field:has(#future-source option:checked:not([value="manual"])),
       #future-outlook-depot-options { grid-column:1/-1; }
     }
@@ -848,11 +851,7 @@
           <div id="summary" class="summary" aria-label="Depot metrics"></div>
           <div class="toolbar" hidden><div id="clusters" class="clusters dashboard-toggle-group" role="group" aria-label="Filter by sector"></div><div class="table-controls"><div class="search-wrap"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.4"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><label for="search" class="sr-only">Search positions by name or ticker</label><input id="search" class="search" type="search" autocomplete="off" placeholder="Search by name or ticker"></div></div></div>
           <section id="future-panel" class="future-panel" aria-labelledby="future-title" hidden>
-  <section class="future-settings" aria-labelledby="future-settings-title">
-    <header class="future-settings-header">
-      <h2 id="future-settings-title" class="dashboard-section-title">Projection settings</h2>
-      <div id="future-horizon-controls" class="future-horizon-controls" hidden><fieldset class="future-horizon" aria-label="Projection period"><div id="future-years" class="future-year-buttons dashboard-toggle-group"><button type="button" data-years="5">5Y</button><button type="button" data-years="10">10Y</button><button type="button" data-years="15">15Y</button><button type="button" data-years="20" aria-pressed="true">20Y</button><button type="button" data-years="30">30Y</button></div></fieldset></div>
-    </header>
+  <section class="future-settings" aria-label="Projection assumptions">
     <div id="future-input-grid" class="future-input-grid">
       <label id="future-initial-label" class="future-field" for="future-initial">Depot value <span class="future-input-unit"><input id="future-initial" type="number" min="0" max="1000000000" step="100" inputmode="decimal" value="10000"><span>€</span></span></label>
       <label class="future-field" for="future-source">Scenario return
@@ -901,6 +900,8 @@
         <label id="future-etf-cost-option" class="future-check future-reinvest-label" hidden><input id="future-include-etf-costs" class="future-reinvest-switch" type="checkbox" role="switch" aria-describedby="future-etf-cost-note"> Include ETF costs</label>
       </div>
     </div>
+
+    <div id="future-horizon-controls" class="future-horizon-controls" hidden><fieldset class="future-horizon" aria-label="Projection period"><div id="future-years" class="future-year-buttons dashboard-toggle-group"><button type="button" data-years="5">5Y</button><button type="button" data-years="10">10Y</button><button type="button" data-years="15">15Y</button><button type="button" data-years="20" aria-pressed="true">20Y</button><button type="button" data-years="30">30Y</button></div></fieldset></div>
 
     <p id="future-etf-cost-note" class="future-assumption-note" role="status" hidden></p>
     <p id="future-allocation-note" hidden class="future-allocation-note"></p>
@@ -4253,10 +4254,12 @@ const PortfolioInput = (() => {
       return {backgroundColor:color('--surface'),titleColor:color('--text'),bodyColor:color('--text'),borderColor:color('--line'),borderWidth:1,padding:11,displayColors:false,titleFont:{size:11,weight:'normal'},bodyFont:{size:12,weight:'bold'},filter:(_context,index)=>index===0,callbacks:{title:items=>items.length?'Year '+items[0].parsed.x:'',label:context=>futureMoney(rows[context.dataIndex][key],false)}};
     }
     function futureSvgValueCaption(year,value) { return 'Year '+year+'\n'+futureMoney(value,false); }
-    function futureAlignedSvg(fallback,settings,label,height=320) {
+    function futureAlignedSvg(fallback,settings,label,height) {
       const geometry=futureChartGeometry(settings),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
       svg.setAttribute('viewBox','0 0 760 320');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('role','img');svg.setAttribute('aria-label',label);
-      svg.style.minWidth=geometry.minWidth+'px';svg.style.height=height+'px';fallback.style.overflowX='auto';
+      svg.style.minWidth=geometry.minWidth+'px';
+      if (height !== undefined) svg.style.height=height+'px';
+      fallback.style.overflowX='auto';
       return {svg,x:year=>80+year/(settings.years+.5)*664};
     }
     function futureChart(result, settings) {
