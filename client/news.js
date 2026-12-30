@@ -6,9 +6,12 @@
   const timestamp = new Intl.DateTimeFormat('de-DE', {dateStyle:'short',timeStyle:'short',timeZone});
   const clock = new Intl.DateTimeFormat('de-DE', {timeStyle:'short',timeZone});
   const dayFormat = new Intl.DateTimeFormat('sv-SE', {timeZone});
-  const topics = new Map([
+  const topicFilters = [
     ['', 'Alle'], ['latest', 'Aktuell'], ['markets', 'Märkte'], ['economy', 'Wirtschaft'],
-    ['technology', 'Technologie'], ['companies', 'Unternehmen'], ['politics', 'Politik'],
+    ['technology', 'Technologie'], ['companies', 'Unternehmen'], ['politics', 'Politik']
+  ];
+  const topicLabels = new Map([
+    ...topicFilters,
     ['wealth', 'Vermögen'], ['crypto', 'Krypto'], ['sustainability', 'Nachhaltigkeit'],
     ['forecasts', 'Prognosen'], ['healthcare', 'Pharma'], ['ai', 'KI']
   ]);
@@ -105,7 +108,7 @@
     date.dateTime = item.publishedAt;
     date.title = 'Europe/Berlin';
     row.append(date);
-    const category = topics.get(topicKeys(item)[0]) ?? item.category;
+    const category = topicLabels.get(topicKeys(item)[0]) ?? item.category;
     if (category) row.append(node('span','news-category',category));
     if (item.publisher && item.publisher !== item.source) row.append(node('span',null,item.publisher));
     if (item.sourceUrl) {
@@ -135,11 +138,9 @@
 
   function renderWatchlist() {
     const stocks=watchlist();
-    const depot=selectedDepot();
     nodes.depots.hidden=project!=='floyd'||!depots.length;
     syncButtons(nodes.depots,[['','Alle Depots'],...depots.map(item=>[item.id,item.name])],'depot',depotId);
     nodes.watchlist.hidden=project!=='floyd';
-    nodes['watchlist-title'].textContent=depot?.name ?? 'Alle Depots';
     if (project==='floyd') window.TreehouseNewsMarket?.renderWatchlist(nodes['watchlist-stocks'],{
       ...marketContext,holdings:stocks,activeTicker:focusTicker,onSelect:selectStock
     });
@@ -258,7 +259,7 @@
       button.disabled=!active;
       button.setAttribute('aria-pressed',String(button.dataset.scope===scope));
     }
-    syncButtons(nodes.topics,[...topics],'topic',topic);
+    syncButtons(nodes.topics,topicFilters,'topic',topic);
     nodes.topics.hidden=!active;
     nodes.message.textContent=!active ? 'Der Newsfeed ist im Floyd-Bereich verfügbar.'
       : depotRequest ? 'Depotmeldungen werden geladen …'
@@ -418,7 +419,7 @@
   function mount(root) {
     panel=root;
     nodes=Object.fromEntries(['language','reload','scope','query','topics','message','articles','more','fetched','market',
-      'market-strip','curve','depots','watchlist','watchlist-title','watchlist-stocks','heatmap','heatmap-board',
+      'market-strip','curve','depots','watchlist','watchlist-stocks','heatmap','heatmap-board',
       'earnings','earnings-meta','earnings-dates'].map(key=>[key,root.querySelector('#news-'+key)]));
     document.addEventListener('visibilitychange',scheduleNewsRefresh);
     window.addEventListener('pageshow',event=>{if(event.persisted) scheduleNewsRefresh();});

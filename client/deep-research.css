@@ -173,7 +173,7 @@ body[data-studio="deep-research"] .page-heading { display: none; }
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   min-width: 0;
-  padding: clamp(23px, 3vw, 38px) 0;
+  padding: var(--studio-module-inset) 0;
   scroll-margin-top: 14px;
 }
 

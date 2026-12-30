@@ -444,6 +444,7 @@ a.studio-nav-link[aria-current="page"] { font-weight: 650; }
   --studio-header-inset: clamp(10px, 1.5vw, 22px);
   --studio-visual-height: 144px;
   --studio-visual-gap: clamp(8px, 1.3vw, 18px);
+  --studio-module-inset: clamp(23px, 3vw, 38px);
   --studio-depot-row-start: calc(var(--studio-header-inset) + var(--studio-visual-height) + var(--studio-visual-gap));
   --studio-depot-tab-height: 36px;
   --studio-depot-tab-font-size: 13px;

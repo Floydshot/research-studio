@@ -19,7 +19,7 @@ body[data-studio="news"] .page-heading { display: none; }
 
 #news-panel [hidden] { display: none; }
 
-.news-market-strip { margin-bottom: clamp(18px, 2.4vw, 27px); }
+.news-market-strip { margin-block-end: calc(2 * var(--studio-module-inset)); }
 
 .news-market-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .news-market-metrics dd { font-variant-numeric: tabular-nums; }
