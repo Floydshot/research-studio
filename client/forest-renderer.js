@@ -11,9 +11,12 @@ const narrow = matchMedia('(max-width: 600px) and (pointer: coarse)');
 const sceneNames = ['Misty forest canopy', 'Redwood forest', 'Treehouse above the forest', 'Oak tree',
   'River bend through a misty rainforest', 'Treehouse above the New Guinea rainforest', 'Forest-covered mountain ridges', 'Mist inside the rainforest'];
 const sceneKeys = ['canopy', 'redwood', 'treehouse', 'oak', 'quartz-run', 'new-guinea', 'mountain-canopy', 'rainforest-recovery'];
-const defaultHomeScene = sceneKeys.indexOf('canopy');
+const firmScenes = Array.from(document.querySelectorAll('#firm-quotes [data-firm-chapter]'),
+  chapter => sceneKeys.indexOf(chapter.dataset.firmChapter));
+const homeSceneOrder = ['quartz-run', 'mountain-canopy', 'rainforest-recovery']
+  .map(key => sceneKeys.indexOf(key)).filter(index => !firmScenes.includes(index));
+const defaultHomeScene = homeSceneOrder[0];
 const oakScene = sceneKeys.indexOf('oak');
-const homeSceneOrder = [defaultHomeScene, 1, 4, 6, 7];
 const focalCenters = [[.116, -.10], [0, -.09], [-.31, -.10], [0, 0], [-.38, -.08], [-.35, .03], [0, 0], [0, 0]];
 const widePulseClickCount = 5;
 const widePulseWindow = .95;
@@ -310,16 +313,21 @@ async function sampleScenes(pointCount, indices) {
 
 async function startForest() {
   const pointCount = narrow.matches ? 92_000 : 128_000;
-  const core = [defaultHomeScene, sceneKeys.indexOf('redwood'), oakScene];
+  const core = [defaultHomeScene, ...firmScenes];
   const results = await sampleScenes(pointCount, core);
-  const fallback = results.find(result => result.status === 'fulfilled')?.value;
-  if (!fallback) {
-    markUnavailable();
-    return;
+  if (results[0].status !== 'fulfilled') {
+    const remaining = homeSceneOrder.slice(1);
+    core.push(...remaining);
+    results.push(...await sampleScenes(pointCount, remaining));
   }
   const available = core.filter((_, slot) => results[slot].status === 'fulfilled');
   availableScenes = homeSceneOrder.filter(index => available.includes(index));
-  if (!availableScenes.includes(homeTarget)) homeTarget = availableScenes[0] ?? defaultHomeScene;
+  if (!availableScenes.length) {
+    markUnavailable();
+    return;
+  }
+  const fallback = results[core.indexOf(availableScenes[0])].value;
+  if (!availableScenes.includes(homeTarget)) homeTarget = availableScenes[0];
   if (!inFirm && target !== homeTarget) showForestScene(null, { duration: 0 });
   scenes = Array(sceneKeys.length).fill(null);
   results.forEach((result, slot) => { scenes[core[slot]] = result.status === 'fulfilled' ? result.value : fallback; });
