@@ -397,11 +397,12 @@
 <style id="shopping-card-layout">
   .stock-card{display:flex;flex-direction:column;align-self:start}
   .stock-card .metrics{margin-bottom:0}
-  .stock-card .valuation-row{display:flex;flex:1;flex-wrap:wrap;align-items:baseline;min-width:0;min-height:0;gap:3px 8px;margin:0;font-size:9px}
+  .stock-card .valuation-row{display:flex;flex:1;align-items:baseline;min-width:0;min-height:0;gap:8px;margin:0;font-size:9px}
   .stock-card .shopping-recommendation{max-width:100%;font-size:11px;line-height:1.2}
   .stock-card .shopping-recommendation.orange{color:#f0b58a}
   html[data-theme="light"] .stock-card .shopping-recommendation.orange{color:#955019}
-  .shopping-card-fair-value-price{min-width:0;color:var(--muted);font-size:9px;line-height:1.2;overflow-wrap:anywhere}
+  .shopping-card-fair-value-price{margin-inline-start:auto;text-align:right}
+  .shopping-card-fair-value-price>span{white-space:nowrap}
   .shopping-indicator-copy .trigger-text{min-height:0;margin:0;overflow-wrap:anywhere}
   .shopping-eulerpool-indicator{margin:0 0 11px}
   .shopping-price-sales-comparison{margin:11px 0 0}
@@ -413,7 +414,10 @@
   html[data-theme="light"] .shopping-model-upside[data-sign="negative"]{color:#a42e40}
   .shopping-indicator-note{margin:7px 0 0;color:var(--faint);font-size:9px;line-height:1.6;overflow-wrap:anywhere}
   .shopping-indicator-sources{display:flex;flex-wrap:wrap;gap:4px 10px;margin:6px 0 0;font-size:9px}
-  @media(max-width:700px){.stock-card .valuation-row{font-size:8px}}
+  @media(max-width:700px){
+    .stock-card .valuation-row{font-size:8px;column-gap:5px}
+    .shopping-card-fair-value-price{flex-shrink:4}
+  }
   @media(max-width:360px){
     #app .shopping-card-filters{max-width:100%;min-width:0}
     #app .shopping-card-filters .shopping-card-sort{min-width:0;flex-shrink:1;overflow-x:auto}
@@ -2166,14 +2170,18 @@
       element.title = 'Current price ' + fmt(row.currentPrice, 2) + ' €';
     }
 
-    function shoppingCardFairValue(row) {
+    function shoppingCardUpside(row) {
       const cell = metricCell(row?.upsidePct < 0 ? 'Downside' : 'Upside', signedPercent(row?.upsidePct), 'shopping-model-upside');
-      cell.classList.add('shopping-card-fair-value');
+      cell.classList.add('shopping-card-upside');
       describeShoppingUpside(cell.lastElementChild, row);
-      const price = el('span', 'shopping-card-fair-value-price', 'Fair Value: ' + shoppingFairValueText(row));
-      describeShoppingFairValue(price, row);
-      cell.append(price);
       return cell;
+    }
+
+    function shoppingCardFairValue(row) {
+      const price = el('span', 'shopping-card-fair-value-price');
+      price.append(el('span', '', 'Fair Value:'), ' ', el('span', '', shoppingFairValueText(row)));
+      describeShoppingFairValue(price, row);
+      return price;
     }
 
     function shoppingEulerpoolIndicator(row) {
@@ -2209,13 +2217,18 @@
         const copy = card?.querySelector('.shopping-indicator-copy');
         if (!copy) continue;
         const row = shoppingDisplayedValuation(stock);
-        const summary = card.querySelector('.shopping-card-fair-value');
+        const summary = card.querySelector('.shopping-card-upside');
         if (summary) {
-          const next = shoppingCardFairValue(row);
+          const next = shoppingCardUpside(row);
           if (!summary.isEqualNode(next)) {
             summary.replaceWith(next);
             resized = true;
           }
+        }
+        const price = card.querySelector('.shopping-card-fair-value-price');
+        if (price) {
+          const next = shoppingCardFairValue(row);
+          if (!price.isEqualNode(next)) price.replaceWith(next);
         }
         const current = copy.querySelector('.shopping-eulerpool-indicator'), indicator = shoppingEulerpoolIndicator(row);
         if (!indicator) current?.remove();
@@ -2309,8 +2322,8 @@
       if(recommendation.reason&&recommendation.reason!==trigger)copy.append(el('p','shopping-indicator-note',recommendation.reason));
       if(recommendation.retained)copy.append(el('p','shopping-indicator-note','Last confirmed: '+dateText(recommendation.asOf)));
       if (!etf) copy.append(shoppingPriceSalesComparison(stock));
-      for (const {label, note} of evidence) {
-        if (note) copy.append(el('p','shopping-indicator-note',label+' · '+note));
+      for (const {label, note, value} of evidence) {
+        if (note || value) copy.append(el('p','shopping-indicator-note',[label + (value ? ' ' + value : ''), note].filter(Boolean).join(' · ')));
       }
       const metricSources = evidence.flatMap(({label, urls}) => urls.map(url => ({label:label+' source', url})));
       const urls=new Map();
@@ -2553,18 +2566,17 @@
             const tone = field === 'current_pe' && !unavailable && positive(stock.current_pe) !== null ? ratingTone : '';
             metrics.append(metricCell(label, unavailable ? '—' : value, tone));
           }
-          metrics.append(shoppingCardFairValue(appraisal));
+          metrics.append(shoppingCardUpside(appraisal));
           valuation = el('span', 'valuation-row');
           const spread = historicalPESpread(stock);
           const spreadLabel = signedPercent(spread) + ' P/E vs Hist. P/E';
-          valuation.append(el('span', 'spread' + (spread === null ? '' : spread < 0 ? ' discount' : ' premium'), spreadLabel));
+          valuation.append(el('span', 'spread' + (spread === null ? '' : spread < 0 ? ' discount' : ' premium'), spreadLabel), shoppingCardFairValue(appraisal));
+          evidence = items.map(([label, , field]) => shoppingMetricEvidence(stock,label,field));
           if (futureModelsDividends(depot)) {
             const companions = [[dividendForecast(stock) ? 'Fwd. div. yield' : 'Div. yield', percent(stock.div_yield), 'div_yield'],
               ['ROE', percent(stock.roe), 'roe']];
-            for (const [label, value] of companions) valuation.append(el('span', '', label + ' ' + value));
-            items.push(...companions);
+            for (const [label, value, field] of companions) evidence.push({...shoppingMetricEvidence(stock,label,field), value});
           }
-          evidence = items.map(([label, , field]) => shoppingMetricEvidence(stock,label,field));
           for (const [label, field] of shoppingPriceSalesFields) evidence.push(shoppingMetricEvidence(stock, label + ' P/S', field));
         }
         summary.append(metrics);
