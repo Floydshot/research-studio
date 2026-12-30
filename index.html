@@ -655,6 +655,15 @@
       display:grid; grid-template-columns:minmax(0,1fr); align-items:start; width:100%; gap:8px;
     }
     #app #future-panel :is(.future-settings, .future-position-controls) { margin-bottom:12px; }
+    @media(min-width:701px) {
+      #app #future-panel .future-settings {
+        grid-template-columns:minmax(0,1fr) max-content; column-gap:clamp(14px,2vw,24px); align-items:end;
+        /* Keep the year controls and chart at their current height while lowering the scenario values. */
+        padding-block-start:40px;
+      }
+      .future-settings .future-horizon-controls { grid-column:2; grid-row:1; }
+      .future-settings > p { grid-column:1/-1; }
+    }
     #app #portfolio-panel:has(> #future-panel:not([hidden])) > #summary {
       margin-bottom:clamp(18px,2.1vw,30px);
     }
