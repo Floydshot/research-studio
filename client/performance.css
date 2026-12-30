@@ -396,7 +396,11 @@ body[data-studio="performance"] #summary { display: none; }
   overflow-wrap: anywhere;
 }
 
-#app #performance-overview-depots > button:hover,
+#app #performance-overview-depots > button:hover {
+  background: transparent;
+  color: var(--text);
+}
+
 #app #performance-overview-depots > button[aria-pressed="true"] {
   background: color-mix(in srgb, var(--text) 13%, var(--surface));
   color: var(--text);
