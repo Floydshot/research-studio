@@ -646,19 +646,21 @@
   </style>
   <style id="outlook-scenario-controls">
     #app #future-panel .future-settings {
-      display:grid; grid-template-columns:minmax(0,1fr) max-content; align-items:start;
-      width:100%; gap:8px clamp(14px,2vw,24px); margin-bottom:12px;
+      display:grid; grid-template-columns:minmax(0,1fr); align-items:start; width:100%; gap:8px;
     }
     #app #portfolio-panel:has(> #future-panel:not([hidden])) > #summary {
       margin-bottom:clamp(18px,2.1vw,30px);
     }
-    .future-settings > p { grid-column:1/-1; }
     .future-settings .future-horizon-controls { justify-content:flex-end; justify-self:end; margin:0; max-width:100%; }
     .overview-inputs .future-horizon { justify-content:flex-end; }
     #future-input-grid { min-width:0; justify-content:flex-start; align-items:end; gap:10px clamp(14px,2vw,24px); }
     #future-input-grid > .future-field { flex:0 1 auto; align-items:flex-start; }
     #future-input-grid > .future-field:has(.future-input-unit) { flex-basis:140px; }
-    .future-chart-panel { --depot-chart-height:360px; }
+    .future-chart-panel { --depot-chart-height:360px; --outlook-label-ink:#fff; --outlook-chart-label-size:12px; }
+    :root[data-theme="light"] .future-chart-panel { --outlook-label-ink:var(--text); }
+    .future-chart-panel .future-year-table { font-size:12px; }
+    #future-panel .future-year-table :is(th,td) { color:var(--outlook-label-ink); }
+    #future-panel .future-svg-text { fill:var(--outlook-label-ink); font-size:var(--outlook-chart-label-size); }
     :is(#future-chart-wrap, #future-chart-fallback > svg) { height:var(--depot-chart-height); max-height:none; }
     /* Size the native controls from the visible text, including in browsers without field-sizing. */
     .future-source-picker, .future-scenario-edit { position:relative; display:inline-grid; min-width:0; }
@@ -693,9 +695,10 @@
     .future-scenario-number .future-forecast-stepper { margin-inline-start:2px; }
     .future-scenario-number .future-forecast-step { min-height:31px; }
     @media(max-width:700px) {
-      #app #future-panel .future-settings { grid-template-columns:minmax(0,1fr); }
       #future-input-grid { width:min(100%,400px); grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
       .future-chart-panel { --depot-chart-height:304px; }
+      .future-chart-panel .future-year-table { font-size:clamp(10px,2.9vw,12px); }
+      .future-chart-panel .future-year-table :is(th,td):first-child { width:8ch; }
       #future-input-grid > .future-field:has(#future-source option:checked:not([value="manual"])),
       #future-outlook-depot-options { grid-column:1/-1; }
     }
@@ -895,13 +898,12 @@
       </div>
     </div>
 
-    <div id="future-horizon-controls" class="future-horizon-controls" hidden><fieldset class="future-horizon" aria-label="Projection period"><div id="future-years" class="future-year-buttons dashboard-toggle-group"><button type="button" data-years="5">5Y</button><button type="button" data-years="10">10Y</button><button type="button" data-years="15">15Y</button><button type="button" data-years="20" aria-pressed="true">20Y</button><button type="button" data-years="30">30Y</button></div></fieldset></div>
-
     <p id="future-etf-cost-note" class="future-assumption-note" role="status" hidden></p>
     <p id="future-allocation-note" hidden class="future-allocation-note"></p>
     <p id="future-assumption-note" hidden class="future-assumption-note"></p>
     <p id="future-estimate-note" class="future-estimate-note" hidden></p>
     <p id="future-extreme-note" class="future-estimate-note future-extreme-note" hidden></p>
+    <div id="future-horizon-controls" class="future-horizon-controls" hidden><fieldset class="future-horizon" aria-label="Projection period"><div id="future-years" class="future-year-buttons dashboard-toggle-group"><button type="button" data-years="5">5Y</button><button type="button" data-years="10">10Y</button><button type="button" data-years="15">15Y</button><button type="button" data-years="20" aria-pressed="true">20Y</button><button type="button" data-years="30">30Y</button></div></fieldset></div>
   </section>
   <section class="future-chart-panel chart-panel" aria-labelledby="future-title">
     <h2 id="future-title" class="sr-only">Depot projection</h2>
@@ -4187,16 +4189,19 @@ const PortfolioInput = (() => {
           source.dataset.futureScrollBound='true';source.addEventListener('scroll',()=>{const target=$(targetId);if(target&&Math.abs(target.scrollLeft-source.scrollLeft)>.5)target.scrollLeft=source.scrollLeft;},{passive:true});
         }
       }
-      return {minWidth,left:80,right:16};
+      return {minWidth,left:96,right:16};
     }
-    function futureAxisFont(color,size) {
-      return {size,weight:color('--data-number-weight')||'normal'};
+    function futureDataLabelOptions(color,fallbackSize) {
+      return {
+        color:color('--outlook-label-ink') || color('--muted'),
+        font:{size:parseFloat(color('--outlook-chart-label-size')) || fallbackSize,weight:color('--data-number-weight') || 'normal'}
+      };
     }
     function futureYearScale(settings,color,dividends=false) {
       return {type:'linear',min:0,max:settings.years+.5,offset:false,stacked:dividends,
         afterBuildTicks:scale=>{scale.ticks=Array.from({length:settings.years+1},(_,value)=>({value}));},
         title:{display:false},grid:{display:true,drawOnChartArea:false,drawTicks:true,tickLength:4,offset:false,color:color('--line')},border:{color:color('--line')},
-        ticks:{color:color('--muted'),stepSize:1,autoSkip:false,minRotation:0,maxRotation:0,font:futureAxisFont(color,9),callback(value){
+        ticks:{...futureDataLabelOptions(color,9),stepSize:1,autoSkip:false,minRotation:0,maxRotation:0,callback(value){
           const stride = Math.max(1, Math.ceil(settings.years * 22 / Math.max(1, this.width)));
           return value === settings.years || value % stride === 0 ? String(value) : '';
         }}};
@@ -4237,11 +4242,11 @@ const PortfolioInput = (() => {
     }
     function futurePortfolioAxisLabel(value) { return Math.abs(value)<1e12?new Intl.NumberFormat('en-GB',{maximumFractionDigits:0}).format(value)+' €':futureAxisMoney(value); }
     function futurePortfolioScale(axis,color,left=80) {
-      return {min:axis.min,max:axis.max,beginAtZero:false,afterFit:scale=>{scale.width=left;},afterBuildTicks:scale=>{scale.ticks=axis.ticks.map(value=>({value}));},border:{display:false},grid:{color:color('--line-soft')},ticks:{color:color('--muted'),font:futureAxisFont(color,10),crossAlign:'far',stepSize:axis.step,autoSkip:false,callback:value=>futurePortfolioAxisLabel(value)}};
+      return {min:axis.min,max:axis.max,beginAtZero:false,afterFit:scale=>{scale.width=left;},afterBuildTicks:scale=>{scale.ticks=axis.ticks.map(value=>({value}));},border:{display:false},grid:{color:color('--line-soft')},ticks:{...futureDataLabelOptions(color,10),crossAlign:'far',stepSize:axis.step,autoSkip:false,callback:value=>futurePortfolioAxisLabel(value)}};
     }
     function futureDividendScale(color,left=80) {
       return {stacked:true,beginAtZero:true,afterFit:scale=>{scale.width=left;},border:{display:false},
-        grid:{color:color('--line-soft')},ticks:{color:color('--muted'),font:futureAxisFont(color,9),
+        grid:{color:color('--line-soft')},ticks:{...futureDataLabelOptions(color,9),
           crossAlign:'far',maxTicksLimit:5,callback:futureAxisMoney}};
     }
     function futureValueTooltip(color,rows,key) {
@@ -4260,7 +4265,7 @@ const PortfolioInput = (() => {
       const wrap=$('future-chart-wrap'),fallback=$('future-chart-fallback');
       if(futureStudio.chart){futureStudio.chart.destroy();futureStudio.chart=null;}
       if(!result||result.error){wrap.hidden=true;fallback.hidden=true;return;}
-      const geometry=futureChartGeometry(settings),style=getComputedStyle($('future-panel')),color=key=>style.getPropertyValue(key).trim();
+      const geometry=futureChartGeometry(settings),style=getComputedStyle(wrap),color=key=>style.getPropertyValue(key).trim();
       const years=result.series.filter(row=>row.month%12===0);
       const sets=[{label:'Depot value',key:'portfolio',color:color('--teal'),width:2.5}];
       if((!futureUsesDividends()||settings.reinvest)&&settings.monthly>0)sets.push({label:'Contributions',key:'contributions',color:color('--muted'),width:1.5,dash:[5,4]});
@@ -4271,7 +4276,7 @@ const PortfolioInput = (() => {
           futureStudio.chart=new Chart($('future-chart'),{
             type:'line',data:{datasets:sets.map(set=>({label:set.label,data:years.map(row=>({x:row.year,y:row[set.key]})),borderColor:set.color,backgroundColor:set.color,borderWidth:set.width,borderDash:set.dash||[],pointRadius:0,pointHitRadius:8,tension:.15,fill:false}))},
             options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},layout:{autoPadding:false,padding:{top:5,left:0,right:geometry.right,bottom:0}},
-              plugins:{legend:{display:sets.length>1,position:'bottom',align:'start',labels:{color:color('--muted'),boxWidth:13,boxHeight:2,padding:17,font:{size:10}}},
+              plugins:{legend:{display:sets.length>1,position:'bottom',align:'start',labels:{...futureDataLabelOptions(color,10),boxWidth:13,boxHeight:2,padding:17}},
                 tooltip:futureValueTooltip(color,years,'portfolio')},
               scales:{x:futureYearScale(settings,color),y:futurePortfolioScale(axis,color,geometry.left)}}
           });
@@ -4295,7 +4300,7 @@ const PortfolioInput = (() => {
       const geometry=futureChartGeometry(settings),years=result.series.filter(row=>row.month>0&&row.month%12===0);
       const components=[['From starting capital','annualDividendInitialNet','--dividend-initial-blue'],['From contributions','annualDividendContributionsNet','--dividend-contribution-blue'],['From reinvestment','annualDividendReinvestedNet','--dividend-reinvestment-blue']];
       if(!years.every(row=>components.every(([,key])=>futureNumber(row[key])!==null))){wrap.hidden=true;fallback.hidden=false;fallback.append(el('p','','The annual dividend breakdown is not available yet.'));return;}
-      const fields=components.filter(([,key])=>years.some(row=>row[key]>1e-8)),style=getComputedStyle($('future-panel')),color=key=>style.getPropertyValue(key).trim();
+      const fields=components.filter(([,key])=>years.some(row=>row[key]>1e-8)),style=getComputedStyle(wrap),color=key=>style.getPropertyValue(key).trim();
       if(window.Chart){
         try{
           wrap.hidden=false;fallback.hidden=true;
