@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "securities": {
+    "AAPL": {
+      "2026-09-26": ["2026-11-02", "after-close", "https://www.sec.gov/Archives/edgar/data/320193/000032019326000024/0000320193-26-000024-index.html"]
+    },
+    "AFL": {
+      "2026-09-30": ["2026-11-04", "after-close", "https://www.sec.gov/Archives/edgar/data/4977/000162828026070181/0001628280-26-070181-index.htm"]
+    },
+    "ANET": {
+      "2026-09-30": ["2026-11-03", "after-close", "https://investors.arista.com/Communications/Press-Releases-and-Events/Press-Release-Detail/2026/Arista-Networks-to-Announce-Q3-2026-Financial-Results-on-Tuesday-November-3-2026/default.aspx"]
+    },
+    "ARCC": {
+      "2026-09-30": ["2026-10-27", "before-open", "https://www.arcc.ares.com/news/ares-capital-corporation-schedules-earnings-release-for-the-third-quarter-ended-september-30-2026/47c2ef5e-1218-459c-bc46-73fc46ce2cc9"]
+    },
+    "AVGO": {
+      "2026-11-01": ["2026-12-09", "after-close", "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announce-fourth-quarter-and-fiscal-year-2026"]
+    },
+    "CRWD": {
+      "2025-04-30": ["2025-06-03", "after-close", "https://ir.crowdstrike.com/news-releases/news-release-details/crowdstrike-reports-first-quarter-fiscal-year-2026-financial"],
+      "2025-07-31": ["2025-08-27", "after-close", "https://ir.crowdstrike.com/news-releases/news-release-details/crowdstrike-announces-date-fiscal-second-quarter-2026-financial/"],
+      "2025-10-31": ["2025-12-02", "after-close", "https://ir.crowdstrike.com/news-releases/news-release-details/crowdstrike-announces-date-fiscal-third-quarter-2026-financial/"],
+      "2026-01-31": ["2026-03-03", "after-close", "https://ir.crowdstrike.com/news-releases/news-release-details/crowdstrike-announces-date-fourth-quarter-and-fiscal-year-2026/"],
+      "2026-04-30": ["2026-06-03", "after-close", "https://ir.crowdstrike.com/news-releases/news-release-details/crowdstrike-announces-date-fiscal-first-quarter-2027-financial/"],
+      "2026-07-31": ["2026-08-26", "after-close", "https://ir.crowdstrike.com/news-releases/news-release-details/crowdstrike-announces-date-fiscal-second-quarter-2027-financial/"],
+      "2026-10-31": ["2026-11-23", "before-open", "https://ir.crowdstrike.com/news-releases/news-release-details/crowdstrike-acquire-zscaler-bringing-network-security-and-zero", "CrowdStrike kündigte gleichzeitig die Übernahme von Zscaler an."]
+    },
+    "CSWC": {
+      "2026-09-30": ["2026-11-02", "after-close", "https://ir.capitalsouthwest.com/news-releases/news-release-details/capital-southwest-announces-preliminary-estimate-second-1"]
+    },
+    "DHL.DE": {
+      "2026-09-30": ["2026-11-05", "before-open", "https://group.dhl.com/en/media-relations/press-releases/2026/dhl-group-financial-figures-q3-2026.html"]
+    },
+    "GOOGL": {
+      "2026-09-30": ["2026-10-28", "after-close", "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/0001652044-26-000080-index.html"]
+    },
+    "GS": {
+      "2026-09-30": ["2026-10-13", "before-open", "https://www.goldmansachs.com/pressroom/press-releases/2025/updated-conference-call-number-for-4q25-and-2026-earnings-results"]
+    },
+    "JNJ": {
+      "2026-09-27": ["2026-10-13", "before-open", "https://www.investor.jnj.com/events-and-presentations/events/event-details/2026/Johnson--Johnson-Third-Quarter-2026-Earnings-Call/"]
+    },
+    "JPM": {
+      "2026-09-30": ["2026-10-13", "before-open", "https://www.jpmorganchase.com/ir/news/2026/jpmc-to-host-third-quarter-2026-earnings-call"]
+    },
+    "KO": {
+      "2026-10-02": ["2026-10-27", "before-open", "https://investors.coca-colacompany.com/news-events/press-releases/detail/1173/the-coca-cola-company-announces-timing-of-third-quarter-2026-earnings-release"]
+    },
+    "MAIN": {
+      "2026-09-30": ["2026-11-05", "after-close", "https://www.mainstcapital.com/investors/news-events/press-releases/detail/2772/main-street-announces-preliminary-estimate-of-third-quarter"]
+    },
+    "META": {
+      "2025-12-31": ["2026-01-28", "after-close", "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-to-Announce-Fourth-Quarter-and-Full-Year-2025-Results/default.aspx"],
+      "2026-03-31": ["2026-04-29", "after-close", "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-to-Announce-First-Quarter-2026-Results/default.aspx"],
+      "2026-06-30": ["2026-07-29", "after-close", "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-to-Announce-Second-Quarter-2026-Results/default.aspx"],
+      "2026-09-30": ["2026-10-21", "after-close", "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-to-Announce-Third-Quarter-2026-Results/default.aspx"]
+    },
+    "MS": {
+      "2026-09-30": ["2026-10-14", "before-open", "https://www.morganstanley.com/about-us-ir/morgan-stanley-third-quarter-2026-investor-conference-call"]
+    },
+    "MU": {
+      "2026-12-03": ["2026-12-17", "after-close", "https://www.sec.gov/Archives/edgar/data/723125/000072312526000042/0000723125-26-000042-index.htm"]
+    },
+    "MUV2.DE": {
+      "2026-09-30": ["2026-11-12", "before-open", "https://www.munichre.com/en/company/media-relations/event-calendar.html"]
+    },
+    "NET": {
+      "2025-03-31": ["2025-05-08", "after-close", "https://www.cloudflare.net/news/news-details/2025/Cloudflare-Announces-Date-of-First-Quarter-2025-Financial-Results/default.aspx"],
+      "2025-06-30": ["2025-07-31", "after-close", "https://www.cloudflare.net/news/news-details/2025/Cloudflare-Announces-Date-of-Second-Quarter-2025-Financial-Results/default.aspx"],
+      "2025-09-30": ["2025-10-30", "after-close", "https://www.cloudflare.net/news/news-details/2025/Cloudflare-Announces-Date-of-Third-Quarter-2025-Financial-Results/default.aspx"],
+      "2025-12-31": ["2026-02-10", "after-close", "https://www.cloudflare.net/news/news-details/2026/Cloudflare-Announces-Date-of-Fourth-Quarter-2025-Financial-Results/default.aspx"],
+      "2026-03-31": ["2026-05-07", "after-close", "https://www.cloudflare.net/news/news-details/2026/Cloudflare-Announces-Date-of-First-Quarter-2026-Financial-Results-and-Investor-Day/default.aspx"],
+      "2026-06-30": ["2026-08-06", "after-close", "https://www.cloudflare.net/news/news-details/2026/Cloudflare-Announces-Date-of-Second-Quarter-2026-Financial-Results/default.aspx"],
+      "2026-09-30": ["2026-11-05", "after-close", "https://www.cloudflare.net/news/news-details/2026/Cloudflare-Announces-Date-of-Third-Quarter-2026-Financial-Results/default.aspx"]
+    },
+    "NOW": {
+      "2026-09-30": ["2026-10-28", "after-close", "https://investor.servicenow.com/news/news-details/2026/ServiceNow-to-Announce-Third-Quarter-2026-Financial-Results-on-October-28/default.aspx"]
+    },
+    "NVDA": {
+      "2026-10-25": ["2026-11-17", "after-close", "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Sets-Conference-Call-for-Third-Quarter-Financial-Results/"]
+    },
+    "O": {
+      "2026-09-30": ["2026-11-02", "after-close", "https://www.sec.gov/Archives/edgar/data/726728/000072672826000056/0000726728-26-000056-index.htm"]
+    },
+    "PANW": {
+      "2026-10-31": ["2026-11-18", "after-close", "https://investors.paloaltonetworks.com/news-releases/news-release-details/palo-alto-networks-announce-fiscal-first-quarter-2027-financial"]
+    },
+    "RDDT": {
+      "2025-12-31": ["2026-02-05", "after-close", "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-to-Announce-Fourth-Quarter-and-Full-Year-2025-Results-on-Thursday-February-5-2026/default.aspx"],
+      "2026-03-31": ["2026-04-30", "after-close", "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-to-Announce-First-Quarter-Results-on-Thursday-April-30-2026/default.aspx"],
+      "2026-06-30": ["2026-07-30", "after-close", "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-to-Announce-Second-Quarter-Results-on-Thursday-July-30-2026/default.aspx"],
+      "2026-09-30": ["2026-10-29", "after-close", "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-to-Announce-Third-Quarter-Results-on-Thursday-October-29-2026/default.aspx"]
+    },
+    "SAP.DE": {
+      "2026-09-30": ["2026-10-21", "after-close", "https://www.sap.com/investors/en.html"]
+    },
+    "TRIN": {
+      "2026-09-30": ["2026-11-04", "before-open", "https://ir.trinitycap.com/news-releases/news-release-details/trinity-capital-announce-third-quarter-2026-financial-results"]
+    },
+    "TSM": {
+      "2025-03-31": ["2025-04-17", "before-open", "https://investor.tsmc.com/english/quarterly-results/2025/q1"],
+      "2025-06-30": ["2025-07-17", "before-open", "https://investor.tsmc.com/english/quarterly-results/2025/q2"],
+      "2025-09-30": ["2025-10-16", "before-open", "https://investor.tsmc.com/english/quarterly-results/2025/q3"],
+      "2025-12-31": ["2026-01-15", "before-open", "https://investor.tsmc.com/english/quarterly-results/2025/q4"],
+      "2026-03-31": ["2026-04-16", "before-open", "https://investor.tsmc.com/english/quarterly-results/2026/q1"],
+      "2026-06-30": ["2026-07-16", "before-open", "https://investor.tsmc.com/english/quarterly-results/2026/q2"],
+      "2026-09-30": ["2026-10-15", "before-open", "https://investor.tsmc.com/english/quarterly-results/2026/q3"]
+    }
+  }
+}

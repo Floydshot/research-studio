@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { createEarningsDocuments } from '../server/earnings-documents.mjs';
 import {fairValueRows} from '../purchase-timing/fair-value.mjs';
 import {purchaseRatingUpdates} from './build-purchase-rating-updates.mjs';
 import DepotTrees from '../client/depot-trees.js';
@@ -113,6 +115,22 @@ for (const [file,tickerKey] of researchReportFiles) {
     assets[path]={type:'application/json; charset=utf-8',body:JSON.stringify(report)};
   }
 }
+const earningsSourceCatalogue = JSON.parse(await readFile(root+'/client/deep-research-earnings-documents.json','utf8'));
+const earningsFilings = Object.entries(assets).flatMap(([path, asset]) =>
+  /^\/client\/deep-research-(?:filing\/[^/]+|meta|amazon)\.json$/.test(path) ? [JSON.parse(asset.body)] : []);
+const earningsDocuments = createEarningsDocuments(earningsFilings, earningsSourceCatalogue,
+  url => createHash('sha256').update(url).digest('hex').slice(0, 24));
+assets['/client/deep-research-earnings-documents.json'] = {
+  type: 'application/json; charset=utf-8', body: JSON.stringify(earningsDocuments.listings)
+};
+const archivedEarningsPdfs = await readdir(root+'/public/research/earnings-pdf');
+for (const name of archivedEarningsPdfs) {
+  const path = '/research/earnings-pdf/'+name;
+  if (!Object.hasOwn(earningsDocuments.sources,path) ||
+      !(await readFile(root+'/public'+path)).subarray(0,5).equals(Buffer.from('%PDF-'))) {
+    throw new Error('Unmatched earnings PDF archive: '+name);
+  }
+}
 const researchListings = Object.entries(assets).flatMap(([path,asset])=>{
   if (!/^\/client\/deep-research-(?:filing\/[^/]+|meta|amazon)\.json$/.test(path)) return [];
   const { fund, isin, ticker } = JSON.parse(asset.body);
@@ -144,6 +162,15 @@ const filedEarnings = JSON.parse(growthEarnings);
 const fxByDate = new Map(amdMarket.rows.map(row => [row.date,row.fx]));
 const sentiment = new Map(amdMarket.rows.filter(row => row.fear != null).map(row => [row.date,[row.fear,row.mood]]));
 const safeJSON = value => JSON.stringify(value).replaceAll('<','\\u003c');
+const earningsEvents = JSON.parse(await readFile(root+'/client/deep-research-earnings-events.json','utf8'));
+earningsEvents.securities.AMD = Object.fromEntries(amdMarket.earnings.flatMap(row => {
+  const time = row.releaseTimeET?.slice(11);
+  const timing = time>='16:00:00' ? 'after-close' : time<'09:30:00' ? 'before-open' : null;
+  return timing ? [[row.fiscalPeriodEnd,[row.releaseDate,timing,row.sourceUrl]]] : [];
+}));
+assets['/client/deep-research-earnings-events.json'] = {
+  type:'application/json; charset=utf-8',body:safeJSON(earningsEvents)
+};
 const chartShell = chartTemplate
   .replace('<!-- APPEARANCE -->', '<link rel="stylesheet" href="/client/appearance.css">\n<script src="/client/appearance.js"></script>')
   .replace('<!-- BUY_DATA -->', '<script id="buy-data" type="application/json">""</script>')
@@ -214,7 +241,8 @@ const firmVideoPaths=['/media/our-firm.mp4','/media/our-firm-portrait.mp4','/med
 const firmVideoSizes=Object.fromEntries(await Promise.all(firmVideoPaths.map(async path=>[
   path,(await stat(root+'public'+path)).size
 ])));
-const code=api+"\nimport {serveFirmVideo} from '../server/firm-video.mjs';\n"
+const code=api+"\nimport {serveFirmVideo} from '../server/firm-video.mjs';\nimport {serveEarningsPdf} from '../server/earnings-documents.mjs';\n"
+  +'const EARNINGS_PDF_SOURCES='+JSON.stringify(earningsDocuments.sources)+';\n'
   +'const FIRM_VIDEO_SIZES='+JSON.stringify(firmVideoSizes)+';\n'
   +'const RESEARCH_LISTINGS='+JSON.stringify(researchListings)+';\n'
   +'const RESEARCH_ISINS=new Set(RESEARCH_LISTINGS.map(stock=>stock.isin));\n'
@@ -250,6 +278,7 @@ export default {
   try {
    if(url.pathname.startsWith('/api/'))return await handleProjectApi(request,withStockRequestMailer(env),context,RESEARCH_ISINS,RESEARCH_LISTINGS)||new Response('Not found',{status:404});
    if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Methode nicht erlaubt',{status:405,headers:{Allow:'GET, HEAD'}});
+   if(Object.hasOwn(EARNINGS_PDF_SOURCES,url.pathname))return await serveEarningsPdf(request,EARNINGS_PDF_SOURCES[url.pathname]);
    if(Object.hasOwn(FIRM_VIDEO_SIZES,url.pathname))return await serveFirmVideo(request,env.ASSETS,FIRM_VIDEO_SIZES[url.pathname]);
    if(url.pathname==='/client/fx-history-ecb.xml') {
     const file=url.searchParams.has('full')?'eurofxref-hist.xml':'eurofxref-hist-90d.xml';

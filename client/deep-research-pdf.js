@@ -8,6 +8,8 @@ let pdfModule;
 function sourceUrl(address) {
   try {
     const url = new URL(address);
+    if (url.origin===location.origin && /^\/research\/earnings-pdf\/[a-f0-9]{24}\.pdf$/.test(url.pathname)
+        && !url.search && !url.hash && !url.username && !url.password) return url.href;
     const allowedPath = presentationSources.get(url.origin);
     if (!allowedPath?.test(url.pathname) || url.username || url.password || url.search || url.hash) return null;
     return url.href;
@@ -34,7 +36,7 @@ function element(tag, className = '', text) {
   return node;
 }
 
-export function create(address, title) {
+export function create(address, title, {isReport = false, onError} = {}) {
   const url = sourceUrl(address);
   if (!url) return null;
 
@@ -46,10 +48,11 @@ export function create(address, title) {
   const next = element('button', 'research-earnings-step', '›');
   previous.type = 'button';
   next.type = 'button';
-  previous.setAttribute('aria-label', 'Vorige Folie');
-  next.setAttribute('aria-label', 'Nächste Folie');
-  const count = element('output', '', 'Folie 1');
-  const status = element('p', 'research-pdf-status deep-research-muted', 'Präsentation wird geladen …');
+  const unit = isReport ? 'Seite' : 'Folie';
+  previous.setAttribute('aria-label', 'Vorige '+unit);
+  next.setAttribute('aria-label', 'Nächste '+unit);
+  const count = element('output', '', unit+' 1');
+  const status = element('p', 'research-pdf-status deep-research-muted', 'PDF wird geladen …');
   status.setAttribute('role', 'status');
   const viewportNode = element('div', 'research-pdf-viewport');
   viewportNode.setAttribute('aria-busy', 'true');
@@ -69,7 +72,7 @@ export function create(address, title) {
   function updateControls() {
     previous.disabled = !report || pageNumber <= 1;
     next.disabled = !report || pageNumber >= report.numPages;
-    count.textContent = report ? `Folie ${pageNumber} / ${report.numPages}` : `Folie ${pageNumber}`;
+    count.textContent = report ? `${unit} ${pageNumber} / ${report.numPages}` : `${unit} ${pageNumber}`;
   }
   updateControls();
 
@@ -91,7 +94,7 @@ export function create(address, title) {
       canvas.style.width = `${viewport.width}px`;
       canvas.style.height = `${viewport.height}px`;
       canvas.setAttribute('role', 'img');
-      canvas.setAttribute('aria-label', `${title}, Folie ${pageNumber} von ${report.numPages}`);
+      canvas.setAttribute('aria-label', `${title}, ${unit} ${pageNumber} von ${report.numPages}`);
       renderTask = slide.render({
         canvas,
         viewport,
@@ -105,7 +108,7 @@ export function create(address, title) {
     } catch (error) {
       if (disposed || version !== renderVersion || error?.name === 'RenderingCancelledException') return;
       viewportNode.replaceChildren();
-      status.textContent = 'Diese Folie konnte nicht geladen werden.';
+      status.textContent = unit+' konnte nicht geladen werden.';
       status.hidden = false;
     } finally {
       if (version === renderVersion && !disposed) viewportNode.setAttribute('aria-busy', 'false');
@@ -133,8 +136,9 @@ export function create(address, title) {
     }).catch(() => {
       if (disposed) return;
       viewportNode.setAttribute('aria-busy', 'false');
-      status.textContent = 'Die Präsentation konnte nicht geladen werden.';
+      status.textContent = 'Das PDF konnte nicht geladen werden.';
       status.hidden = false;
+      onError?.();
     });
   }
 

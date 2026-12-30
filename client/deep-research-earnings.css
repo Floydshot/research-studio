@@ -46,8 +46,9 @@
 .research-earnings-quarter-eps, .research-earnings-quarter-return { font-size: 12px; font-variant-numeric: tabular-nums; }
 .research-earnings-quarter-eps { margin-top: 6px; }
 .research-earnings-quarter-return { color: var(--muted); }
-#research-earnings-call .is-positive { color: var(--teal); }
-#research-earnings-call .is-negative { color: var(--danger, #cc494d); }
+#research-earnings-call .is-positive { color: var(--fresh-green, #43d5b3); }
+#research-earnings-call .is-negative { color: var(--danger, #f3949c); }
+html[data-theme="light"] #research-earnings-call .is-negative { color: var(--danger, #b83243); }
 .research-earnings-detail-heading { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
 .research-earnings-detail-heading h4 { margin: 0; font-size: 17px; font-weight: 650; }
 .research-earnings-play { margin-inline-start: auto; }
@@ -60,6 +61,9 @@
   border-radius: 8px;
 }
 .research-earnings-player { aspect-ratio: 16 / 9; background: #101113; }
+.research-earnings-document { min-width: 0; }
+.research-earnings-document:empty { display: none; }
+.research-earnings-document-picker { width: fit-content; max-width: 100%; min-width: 0; }
 .research-earnings-presentation { display: grid; min-width: 0; gap: 8px; }
 .research-earnings-presentation-toolbar,
 .research-earnings-presentation-results,
