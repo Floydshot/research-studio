@@ -550,35 +550,38 @@ eq(freshness.shoppingCurrentPESpread(stock({field_sources:{current_pe:'previous'
 eq(freshness.shoppingValuationCurrent('2026-11-20T08:00:00Z'),true,'A Fair Value from the current rotation remains actionable');
 eq(freshness.shoppingValuationCurrent('2026-11-10T08:00:00Z'),false,'A Fair Value outside the rotation cannot produce a buy');
 
-const officialIsin = 'DE000BASF111';
-const officialTicker = 'BAS.DE';
-const officialStock = {ticker:officialTicker, isin:officialIsin, currency:'EUR', price:51};
-const watchlist = new Map(), apiCache = new Map();
-const official = vm.createContext({
-  Date:{now:()=>now,parse:Date.parse}, shoppingWatchlistData:watchlist, shoppingEulerpoolData:apiCache,
-  shoppingWatchlistObservation:value=>now - Date.parse(value) < 86400000 ? Date.parse(value) : NaN,
+const valuationTicker = 'BAS.DE';
+const valuationIsin = 'DE000BASF111';
+const valuationStock = {ticker:valuationTicker, isin:valuationIsin, currency:'EUR', price:50};
+const modelRows = new Map(), watchlist = new Map();
+let displayedQuote = {date:'2026-11-24',value:50};
+const modelContext = vm.createContext({
+  Date:{now:()=>now,parse:Date.parse}, shoppingWatchlistData:watchlist, shoppingEulerpoolData:modelRows,
   shoppingHasEulerpool:()=>true, isETF:candidate=>candidate.asset_type==='etf',
-  window:{TreehouseDeepResearch:{securityIsin:candidate=>candidate.isin,shoppingValuation:()=>null}}
+  positive:value=>Number.isFinite(value) && value>0 ? value : null, dateText:value=>value,
+  quoteEUR:()=>displayedQuote, eurRates:currency=>({rate:currency==='EUR'?1:1.10}),
+  window:{TreehouseDeepResearch:{securityIsin:candidate=>candidate.isin,shoppingValuation:()=>({value:200})}}
 });
-vm.runInContext(['shoppingValuationCurrent','officialShoppingValuation','shoppingDisplayedValuation'].map(declaration).join('\n'),official);
-const appraisal = () => official.shoppingDisplayedValuation(officialStock);
-const cached = {isin:officialIsin, asOf:end, currency:'USD', fairValue:99.25, upsidePct:19.1};
-eq(appraisal(),null,'An unavailable valuation has no local model fallback');
-apiCache.set(officialTicker,cached);
-eq(appraisal().currency,'USD','An official denomination is preserved');
-eq(appraisal().fairValue,99.25,'An official Fair Value is preserved');
-eq(appraisal().upsidePct,19.1,'The official Upside travels with its own Fair Value');
-watchlist.set(officialTicker,{isin:officialIsin,observedAt:end,currency:'EUR',fairValue:80.39,upsidePct:58.1});
-eq(appraisal().source,'Eulerpool Watchlist','A verified Watchlist reading takes priority');
-eq(appraisal().fairValue,80.39,'The Watchlist Fair Value is displayed unchanged');
-eq(appraisal().upsidePct,58.1,'The Watchlist Upside is displayed unchanged');
-watchlist.clear();
-apiCache.set(officialTicker,{...cached,upsidePct:null});
-eq(appraisal().upsidePct,null,'A missing provider Upside stays missing despite a known local price');
-apiCache.set(officialTicker,{...cached,isin:'US5949181045'});
-eq(appraisal(),null,'An API reading for a different security is unavailable');
-apiCache.set(officialTicker,{...cached,asOf:'2026-11-10T08:00:00Z'});
-eq(appraisal(),null,'An expired API reading is unavailable');
+vm.runInContext(['shoppingValuationCurrent','shoppingDisplayedValuation'].map(declaration).join('\n'),modelContext);
+const appraisal = () => modelContext.shoppingDisplayedValuation(valuationStock);
+const cached = {isin:valuationIsin, asOf:end, currency:'EUR', fairValue:55, fairValueEur:55, upsidePct:19.1, method:'earnings'};
+watchlist.set(valuationTicker,{isin:valuationIsin,observedAt:end,currency:'EUR',fairValue:80.39,upsidePct:58.1});
+eq(appraisal(),null,'A Watchlist or Research reading cannot supply a missing model valuation');
+modelRows.set(valuationTicker,cached);
+eq(appraisal().currency,'EUR','The model is expressed in EUR');
+eq(appraisal().fairValue,55,'The filed-figures Fair Value is preserved');
+eq(Math.round(appraisal().upsidePct),10,'Upside compares independent Fair Value to the current quote');
+modelRows.set(valuationTicker,{...cached,currency:'USD',fairValue:55,fairValueEur:48});
+eq(Math.round(appraisal().fairValue),50,'Foreign Fair Value is converted at the comparable quote date');
+eq(Math.round(appraisal().upsidePct),0,'FX is incorporated in the comparison');
+displayedQuote = {date:'2026-11-01',value:50};
+eq(appraisal().upsidePct,null,'An expired quote cannot supply Upside');
+eq(appraisal().fairValue,48,'The dated EUR valuation remains visible without a comparable live price');
+displayedQuote = {date:'2026-11-24',value:50};
+modelRows.set(valuationTicker,{...cached,isin:'US5949181045'});
+eq(appraisal(),null,'A valuation for a different security is unavailable');
+modelRows.set(valuationTicker,{...cached,asOf:'2026-11-10T08:00:00Z'});
+eq(appraisal().upsidePct,null,'An expired model valuation cannot produce a signal');
 
 console.log('PASS', checks, 'actual shopping recommendation and card ordering checks: existing policy, current batch, per-field provenance, personal screen integrity, neutral cases and selectable P/E sorting');
 

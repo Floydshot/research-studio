@@ -283,7 +283,7 @@ export default {
      });
      if(upstream.ok) {
       const model=await upstream.json(), dated=Date.parse(model?.asOf), baseline=Date.parse(JSON.parse(snapshot.body).asOf);
-      if(model?.methodologyVersion==='1.0.0'&&Array.isArray(model.items)&&model.items.length>0&&model.items.length<=1000&&
+      if(model?.methodologyVersion==='1.0.0'&&model.calculationBasis==='reported-financials-v1'&&Array.isArray(model.items)&&model.items.length>0&&model.items.length<=1000&&
        Number.isFinite(dated)&&dated>=baseline&&dated<=Date.now()) {
        return new Response(request.method==='HEAD'?null:JSON.stringify(model),{headers:publicHeaders(snapshot.type,'public, max-age=300')});
       }

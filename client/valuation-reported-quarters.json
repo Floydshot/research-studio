@@ -1,0 +1,140 @@
+{
+  "AMD": [
+    {
+      "period": "Q4 2025",
+      "periodEnd": "2025-12-27",
+      "reportedAt": "2026-02-03",
+      "dilutedEps": 0.92,
+      "dilutedShares": 1649000000,
+      "sourceUrl": "https://ir.amd.com/financial-information/sec-filings/content/0000002488-26-000014/q42025991.htm"
+    }
+  ],
+  "ANET": [
+    {
+      "period": "Q4 2025",
+      "periodEnd": "2025-12-31",
+      "reportedAt": "2026-02-12",
+      "dilutedEps": 0.75,
+      "dilutedShares": 1275800000,
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000010/ex991q425-earningsrelease.htm"
+    }
+  ],
+  "CRWD": [
+    {
+      "period": "Q4 2026",
+      "periodEnd": "2026-01-31",
+      "reportedAt": "2026-03-03",
+      "dilutedEps": 0.0375,
+      "dilutedShares": 1032532000,
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000007/crwd-20260303xex991.htm",
+      "splitSourceUrl": "https://ir.crowdstrike.com/node/16826/ixbrl-viewer"
+    }
+  ],
+  "GOOGL": [
+    {
+      "period": "Q4 2025",
+      "periodEnd": "2025-12-31",
+      "reportedAt": "2026-02-04",
+      "dilutedEps": 2.82,
+      "dilutedShares": 12228000000,
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000012/googexhibit991q42025.htm"
+    }
+  ],
+  "MSFT": [
+    {
+      "period": "Q4 2026",
+      "periodEnd": "2026-06-30",
+      "reportedAt": "2026-07-29",
+      "dilutedEps": 4.81,
+      "dilutedShares": 7443000000,
+      "sourceUrl": "https://www.microsoft.com/en-us/investor/earnings/fy-2026-q4/press-release-webcast"
+    }
+  ],
+  "NET": [
+    {
+      "period": "Q4 2025",
+      "periodEnd": "2025-12-31",
+      "reportedAt": "2026-02-10",
+      "dilutedEps": -0.03,
+      "dilutedShares": 351087000,
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000008/q425exhibit991.htm"
+    }
+  ],
+  "NOW": [
+    {
+      "period": "Q4 2025",
+      "periodEnd": "2025-12-31",
+      "reportedAt": "2026-01-28",
+      "dilutedEps": 0.38,
+      "dilutedShares": 1047000000,
+      "sourceUrl": "https://investor.servicenow.com/news/news-details/2026/ServiceNow-Reports-Fourth-Quarter-and-Full-Year-2025-Financial-Results-Board-of-Directors-Authorizes-Additional-5B-for-Share-Repurchase-Program/default.aspx"
+    }
+  ],
+  "NVDA": [
+    {
+      "period": "Q4 2026",
+      "periodEnd": "2026-01-25",
+      "reportedAt": "2026-02-25",
+      "dilutedEps": 1.76,
+      "dilutedShares": 24432000000,
+      "sourceUrl": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026"
+    }
+  ],
+  "PANW": [
+    {
+      "period": "Q4 2026",
+      "periodEnd": "2026-07-31",
+      "reportedAt": "2026-09-01",
+      "dilutedEps": -0.35,
+      "dilutedShares": 817000000,
+      "sourceUrl": "https://investors.paloaltonetworks.com/news-releases/news-release-details/palo-alto-networks-reports-fiscal-fourth-quarter-and-fiscal-10"
+    }
+  ],
+  "AMZN": [
+    {
+      "period": "Q4 2025",
+      "periodEnd": "2025-12-31",
+      "reportedAt": "2026-02-05",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000002/amzn-20251231xex991.htm"
+    },
+    {
+      "period": "Q1 2026",
+      "periodEnd": "2026-03-31",
+      "reportedAt": "2026-04-29",
+      "sourceUrl": "https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-First-Quarter-Results/"
+    },
+    {
+      "period": "Q2 2026",
+      "periodEnd": "2026-06-30",
+      "reportedAt": "2026-07-30",
+      "sourceUrl": "https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Second-Quarter-Results/"
+    }
+  ],
+  "META": [
+    {
+      "period": "Q4 2025",
+      "periodEnd": "2025-12-31",
+      "reportedAt": "2026-01-28",
+      "dilutedShares": 2565000000,
+      "sourceUrl": "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Fourth-Quarter-and-Full-Year-2025-Results/"
+    },
+    {
+      "period": "Q1 2026",
+      "periodEnd": "2026-03-31",
+      "reportedAt": "2026-04-29",
+      "sourceUrl": "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-First-Quarter-2026-Results/default.aspx"
+    },
+    {
+      "period": "Q2 2026",
+      "periodEnd": "2026-06-30",
+      "reportedAt": "2026-07-29",
+      "sourceUrl": "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Second-Quarter-2026-Results/"
+    },
+    {
+      "period": "Q3 2026",
+      "periodEnd": "2026-09-30",
+      "reportedAt": "2026-10-21",
+      "sourceUrl": "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Third-Quarter-2026-Results/default.aspx"
+    }
+  ]
+}

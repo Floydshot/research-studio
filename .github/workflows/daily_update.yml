@@ -78,6 +78,7 @@ on:
       - server/eulerpool-valuation-model.mjs
       - server/eulerpool-quality-score.mjs
       - client/valuation-model.json
+      - client/valuation-reported-quarters.json
       - purchase-timing/fair-value.mjs
       - purchase-timing/rating-sources.json
       - .github/workflows/daily_update.yml

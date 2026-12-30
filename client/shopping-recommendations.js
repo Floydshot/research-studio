@@ -40,7 +40,7 @@
 
   function comparisonRating(mode, value) {
     const fairValue = mode === 'eulerpool';
-    const basis = fairValue ? 'Eulerpool Fair Value' : 'P/E vs. Historic P/E';
+    const basis = fairValue ? 'Eulerpool Methodology' : 'P/E vs. Historic P/E';
     if (!Number.isFinite(value)) {
       return {...result('watch',basis,'Current, comparable data is required for this rating.'),color:'slate'};
     }

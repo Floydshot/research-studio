@@ -1086,7 +1086,7 @@
           <div id="shopping-position-grid" class="cards position-grid">
             <div id="cards" class="cards" aria-live="polite" aria-label="Stock and ETF valuations"></div>
             <div id="shopping-card-filters" class="shopping-card-filters">
-              <div class="metric-switch shopping-card-sort dashboard-toggle-group" role="group" aria-label="Card sort order"><button id="shopping-sort-recommendation" class="metric-btn" type="button" aria-pressed="false">Individual Recommendation</button><button id="shopping-sort-pe" class="metric-btn" type="button" aria-pressed="true">P/E</button><button id="shopping-sort-eulerpool" class="metric-btn" type="button" aria-pressed="false" title="Sort by upside to Fair Value (highest first)" hidden>Eulerpool</button></div>
+              <div class="metric-switch shopping-card-sort dashboard-toggle-group" role="group" aria-label="Card sort order"><button id="shopping-sort-recommendation" class="metric-btn" type="button" aria-pressed="false">Individual Recommendation</button><button id="shopping-sort-pe" class="metric-btn" type="button" aria-pressed="true">P/E</button><button id="shopping-sort-eulerpool" class="metric-btn" type="button" aria-pressed="false" title="Sort by upside to the independently calculated Fair Value" hidden>Eulerpool</button></div>
               <button type="button" class="section-info" data-info-title="Position details" data-info-text="Card metrics, abbreviations and valuation gaps." aria-label="About position details" title="About position details"><span aria-hidden="true">i</span></button>
               <p id="shopping-eulerpool-status" class="shopping-eulerpool-status" role="status" hidden></p>
             </div>
@@ -1948,12 +1948,12 @@
       return actions;
     }
     function shoppingHasEulerpool() {
-      const workspace = window.ProjectWorkspaces;
-      return workspace?.id === 'floyd' && workspace.unlocked;
+      return state.projectReady;
     }
 
     function shoppingWatchlistReady() {
-      return window.top === window && shoppingHasEulerpool() && state.projectReady && Boolean(state.data);
+      const workspace = window.ProjectWorkspaces;
+      return window.top === window && workspace?.id === 'floyd' && workspace.unlocked && state.projectReady && Boolean(state.data);
     }
 
     function shoppingWatchlistSecurities() {
@@ -2008,7 +2008,6 @@
           if (!Number.isFinite(shoppingWatchlistObservation(item.observedAt))) shoppingWatchlistData.delete(ticker);
         }
         persistShoppingWatchlist();
-        syncMountedShoppingEulerpool();
         scheduleShoppingWatchlistExpiry();
       }, Math.max(0, expiresAt - Date.now()));
     }
@@ -2063,47 +2062,35 @@
       }
       const persisted = persistShoppingWatchlist();
       scheduleShoppingWatchlistExpiry();
-      syncMountedShoppingEulerpool();
       return {accepted, rejected, persisted};
     }
 
     window.TreehouseShoppingWatchlist = Object.freeze({update:updateShoppingWatchlist});
 
     function shoppingValuationCurrent(asOf) {
-      // The Fair Value refresh rotates across the holdings within two weeks.
       const timestamp = Date.parse(asOf), now = Date.now();
       return Number.isFinite(timestamp) && timestamp <= now + 300000 && now - timestamp <= 14 * 86400000;
     }
 
-    function officialShoppingValuation(raw, source) {
-      if (!raw || !/^[A-Z]{3}$/.test(raw.currency) || !shoppingValuationCurrent(raw.asOf)
-        || !Number.isFinite(raw.fairValue) || raw.fairValue <= 0) return null;
-      return {
-        fairValue:raw.fairValue, currency:raw.currency,
-        upsidePct:Number.isFinite(raw.upsidePct) ? raw.upsidePct : null,
-        asOf:raw.asOf, source
-      };
-    }
-
     function shoppingDisplayedValuation(stock) {
       if (!shoppingHasEulerpool() || isETF(stock)) return null;
-      const research = window.TreehouseDeepResearch;
-      const isin = research?.securityIsin(stock);
-      if (!isin) return null;
-      const observed = shoppingWatchlistData.get(stock.ticker);
-      if (observed?.isin === isin && Number.isFinite(shoppingWatchlistObservation(observed.observedAt))) {
-        const watchlist = officialShoppingValuation({...observed, asOf:observed.observedAt}, 'Eulerpool Watchlist');
-        if (watchlist) return watchlist;
-      }
-      const remote = shoppingEulerpoolData.get(stock.ticker);
-      const cache = remote?.isin === isin ? officialShoppingValuation(remote,'Eulerpool API') : null;
-      const local = research.shoppingValuation?.(isin);
-      const valuation = local?.valuation;
-      const session = local?.isin === isin && valuation ? officialShoppingValuation({
-        currency:valuation.currency, fairValue:valuation.value,
-        upsidePct:valuation.upside, asOf:local.refreshedAt
-      },'Eulerpool API') : null;
-      return session && (!cache || Date.parse(session.asOf) >= Date.parse(cache.asOf)) ? session : cache;
+      const isin = window.TreehouseDeepResearch?.securityIsin(stock);
+      const model = shoppingEulerpoolData.get(stock.ticker);
+      if (!isin || model?.isin !== isin || positive(model.fairValue) === null) return null;
+      const candidate = stock.eur_quote?.isin === isin ? stock : {...stock, eur_quote: null};
+      const quote = quoteEUR(candidate);
+      const timestamp = Date.parse(quote?.date), now = Date.now();
+      const quoteCurrent = Number.isFinite(timestamp) && timestamp <= now && now - timestamp <= 8 * 86400000;
+      const fx = quoteCurrent ? eurRates(model.currency, quote.date) : null;
+      const comparablePrice = quoteCurrent && positive(quote?.value) !== null && positive(fx?.rate) !== null;
+      const fairValue = comparablePrice ? model.fairValue / fx.rate : positive(model.fairValueEur);
+      const upside = comparablePrice && shoppingValuationCurrent(model.asOf) ? (fairValue / quote.value - 1) * 100 : null;
+      const upsidePct = Number.isFinite(upside) ? (Math.abs(upside) < 1e-10 ? 0 : upside) : null;
+      const period = model.headlinePeriodEnd ? dateText(model.headlinePeriodEnd) : null;
+      const measure = model.method?.includes('sales') ? 'Sales' : model.method === 'operating-profit' ? 'Operating profit' : 'Earnings';
+      return {fairValue: fairValue ?? model.fairValue, currency: fairValue === null ? model.currency : 'EUR',
+        upsidePct, asOf:model.asOf,
+        source:['Eulerpool Methodology', 'Reported ' + measure.toLowerCase(), period].filter(Boolean).join(' · ')};
     }
 
     function shoppingFairValueText(row) {
@@ -2111,7 +2098,7 @@
     }
 
     function describeShoppingFairValue(element, row) {
-      element.title = row ? row.source + ' · ' + dateText(row.asOf) : 'Eulerpool Fair Value unavailable';
+      element.title = row ? row.source + ' · ' + dateText(row.asOf) : 'Fair Value unavailable under the Eulerpool methodology';
     }
 
     function describeShoppingUpside(element, row) {
@@ -2127,17 +2114,21 @@
       return cell;
     }
 
-    function shoppingCardFairValue(row) {
+    function shoppingCardFairValue(row, stock) {
       const price = el('span', 'shopping-card-fair-value-price');
       price.append(el('span', '', 'Fair Value:'), ' ', el('span', '', shoppingFairValueText(row)));
       describeShoppingFairValue(price, row);
+      const model = shoppingEulerpoolData.get(stock.ticker);
+      if (!row && model?.reason === 'three-consecutive-fiscal-year-price-means-required') {
+        price.title = 'Three complete fiscal years with comparable price history are needed.';
+      }
       return price;
     }
 
     function shoppingEulerpoolIndicator(row) {
       if (!row) return null;
       const indicator = el('div', 'shopping-eulerpool-indicator');
-      indicator.append(el('span', 'trigger-label', 'Eulerpool Buy Indicator'));
+      indicator.append(el('span', 'trigger-label', 'Eulerpool Methodology'));
       const values = el('p', 'trigger-text shopping-eulerpool-value');
       const fairValue = el('span', 'shopping-model-fair-value', 'Fair Value ' + shoppingFairValueText(row));
       const upside = el('span', 'shopping-model-upside', (row.upsidePct < 0 ? 'Downside ' : 'Upside ') + signedPercent(row.upsidePct));
@@ -2152,7 +2143,7 @@
       const status = $('shopping-eulerpool-status');
       status.hidden = !shoppingHasEulerpool() || state.cardSort !== 'eulerpool'
         || state.visible.some(stock => Number.isFinite(shoppingDisplayedValuation(stock)?.upsidePct));
-      status.textContent = status.hidden ? '' : shoppingEulerpoolRequest ? 'Loading Eulerpool valuations…' : 'Eulerpool upside is unavailable for this depot.';
+      status.textContent = status.hidden ? '' : shoppingEulerpoolRequest ? 'Loading methodology valuations…' : 'Fair Value upside is unavailable for this depot.';
     }
 
     function syncMountedShoppingEulerpool() {
@@ -2174,7 +2165,7 @@
         }
         const price = card.querySelector('.shopping-card-fair-value-price');
         if (price) {
-          const next = shoppingCardFairValue(row);
+          const next = shoppingCardFairValue(row, stock);
           if (!price.isEqualNode(next)) price.replaceWith(next);
         }
         const current = copy.querySelector('.shopping-eulerpool-indicator'), indicator = shoppingEulerpoolIndicator(row);
@@ -2196,21 +2187,21 @@
       button.setAttribute('aria-busy', 'true');
       syncShoppingEulerpoolAvailability();
       try {
-        const response = await window.ProjectWorkspaces.authenticatedRequest('floyd', 'shopping/eulerpool', {signal:request.signal});
+        const response = await fetch('/research/valuation-model.json', {signal:request.signal});
         if (!response.ok) return;
-        const {items} = await response.json();
-        if (shoppingEulerpoolRequest !== request || !shoppingHasEulerpool() || !Array.isArray(items)) return;
+        const {items, asOf, calculationBasis} = await response.json();
+        if (shoppingEulerpoolRequest !== request || calculationBasis !== 'reported-financials-v1'
+          || !Array.isArray(items) || !Number.isFinite(Date.parse(asOf))) return;
         shoppingEulerpoolData.clear();
         for (const item of items) {
-          if (typeof item?.ticker !== 'string' || typeof item.isin !== 'string') continue;
-          if (/^[A-Z]{3}$/.test(item.currency) || (item.fairValue === null && item.upsidePct === null)) {
-            shoppingEulerpoolData.set(item.ticker, item);
+          if (typeof item?.ticker === 'string' && typeof item.isin === 'string' && /^[A-Z]{3}$/.test(item.currency)) {
+            shoppingEulerpoolData.set(item.ticker, {...item, asOf});
           }
         }
         shoppingEulerpoolNextRead = Date.now() + 5 * 60_000;
         syncMountedShoppingEulerpool();
       } catch {
-        // The private valuation dataset may be temporarily unavailable.
+        // Keep the last successfully loaded methodology snapshot after a failed refresh.
       } finally {
         if (shoppingEulerpoolRequest === request) {
           shoppingEulerpoolRequest = null;
@@ -2500,9 +2491,9 @@
           }
           metrics.append(shoppingCardUpside(appraisal));
           valuation = el('span', 'valuation-row');
-          const spread = historicalPESpread(stock);
+          const spread = shoppingCurrentPESpread(stock);
           const spreadLabel = signedPercent(spread) + ' P/E vs Hist. P/E';
-          valuation.append(el('span', 'spread' + (spread === null ? '' : spread < 0 ? ' discount' : ' premium'), spreadLabel), shoppingCardFairValue(appraisal));
+          valuation.append(el('span', 'spread' + (spread === null ? '' : spread < 0 ? ' discount' : ' premium'), spreadLabel), shoppingCardFairValue(appraisal, stock));
           evidence = items.map(([label, , field]) => shoppingMetricEvidence(stock,label,field));
           if (futureModelsDividends(depot)) {
             const companions = [[dividendForecast(stock) ? 'Fwd. div. yield' : 'Div. yield', percent(stock.div_yield), 'div_yield'],
@@ -2984,7 +2975,6 @@
     document.querySelector('.tabs').addEventListener('click',event=>{const tab=event.target.closest('[data-portfolio]');if(tab)changePortfolio(tab.dataset.portfolio);});
     document.querySelector('.tabs').addEventListener('keydown',event=>{if(!event.target.closest('[data-portfolio]')||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const ids=visiblePortfolioIds(),index=ids.indexOf(state.overview?'overview':state.portfolio),id=event.key==='Home'?ids[0]:event.key==='End'?ids[ids.length-1]:ids[(index+(event.key==='ArrowRight'?1:-1)+ids.length)%ids.length];changePortfolio(id);$('tab-'+id)?.focus();});
     for(const [id,mode] of [['shopping-sort-pe','historical'],['shopping-sort-recommendation','recommendation'],['shopping-sort-eulerpool','eulerpool']])$(id).addEventListener('click',()=>sortShoppingCards(mode));
-    window.addEventListener('treehouse:eulerpool-valuation', syncMountedShoppingEulerpool);
     $('search').addEventListener('input', event => { state.search = event.target.value; render(); });
     $('reset-filters').addEventListener('click', () => { state.cluster = 'Alle'; state.search = ''; $('search').value = ''; renderFilters(); render(); $('search').focus(); });
     window.addEventListener('load', () => { if (!state.data) return; if (state.view === 'future') renderFutureStudio(); else if (state.view==='performance') renderPerformance(); });

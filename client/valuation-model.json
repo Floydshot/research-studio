@@ -1,6 +1,7 @@
 {
-  "asOf": "2026-12-30T14:59:47.000Z",
+  "asOf": "2026-12-30T18:11:51.000Z",
   "methodologyVersion": "1.0.0",
+  "calculationBasis": "reported-financials-v1",
   "methodologyUrl": "https://eulerpool.com/financial-data-api/intelligence/methodology",
   "items": [
     {
@@ -13,12 +14,44 @@
       "fxRate": 173.57,
       "method": "financial-insurance-sales-fallback",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 3899.2458139993555,
+          "multiple": 0.6626253550336604,
+          "historicalMultiples": [
+            0.8316950741116393,
+            0.6925451988883571,
+            0.4636357921009848
+          ],
+          "dispersion": 1.7938543319590978,
+          "originalDispersion": 3.407962876068948,
+          "perShare": 5884.540614660421,
+          "basis": "sales-fallback",
+          "inputBasis": "last-annual",
+          "periodEnd": "2026-03-31"
+        },
+        "sales": {
+          "value": 3899.2458139993555,
+          "multiple": 0.6626253550336604,
+          "historicalMultiples": [
+            0.8316950741116393,
+            0.6925451988883571,
+            0.4636357921009848
+          ],
+          "dispersion": 1.7938543319590978,
+          "perShare": 5884.540614660421,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2026-03-31"
+        }
+      },
       "fiscalYears": [
         2026,
         2025,
         2024
       ],
       "fiscalPeriodEnd": "2026-03-31",
+      "headlinePeriodEnd": "2026-03-31",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -34,9 +67,6 @@
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/8630.T/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "JPY",
         "shareBasis": null,
         "salesBasis": "IFRS 17 insurance revenue"
@@ -52,12 +82,29 @@
       "fxRate": 173.57,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 4018.1299733702763,
+          "multiple": 11.716714216394344,
+          "historicalMultiples": [
+            10.198905653811257,
+            16.946105486838523,
+            8.005131508533252
+          ],
+          "dispersion": 2.116905321139876,
+          "perShare": 342.94,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2026-03-31"
+        }
+      },
       "fiscalYears": [
         2026,
         2025,
         2024
       ],
       "fiscalPeriodEnd": "2026-03-31",
+      "headlinePeriodEnd": "2026-03-31",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -72,9 +119,6 @@
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/8725.T/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "JPY",
         "shareBasis": null,
         "salesBasis": null
@@ -90,12 +134,29 @@
       "fxRate": 173.57,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 339.87512967223944,
+          "multiple": 18.263037596573856,
+          "historicalMultiples": [
+            21.447485475169433,
+            23.498171433451244,
+            9.843455881100898
+          ],
+          "dispersion": 2.387187154317107,
+          "perShare": 18.61,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2026-03-31"
+        }
+      },
       "fiscalYears": [
         2026,
         2025,
         2024
       ],
       "fiscalPeriodEnd": "2026-03-31",
+      "headlinePeriodEnd": "2026-03-31",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -110,9 +171,6 @@
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/8766.T/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "JPY",
         "shareBasis": null,
         "salesBasis": null
@@ -122,18 +180,63 @@
       "ticker": "AAPL",
       "isin": "US0378331005",
       "currency": "USD",
-      "fairValue": 283.4541694374832,
-      "fairValueEur": 265.85459523305497,
+      "fairValue": 279.7835538906737,
+      "fairValueEur": 262.41188697305734,
       "fxDate": "2026-12-29",
       "fxRate": 1.0662,
       "method": "earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 279.7835538906737,
+          "multiple": 31.156297760654088,
+          "historicalMultiples": [
+            31.561425332661987,
+            29.978546882213,
+            31.928921067087273
+          ],
+          "dispersion": 1.0650589967731718,
+          "perShare": 8.98,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2026-09-26"
+        },
+        "sales": {
+          "value": 264.8449648935061,
+          "multiple": 8.141859027954713,
+          "historicalMultiples": [
+            8.71294158615004,
+            8.063345275051097,
+            7.649290222663002
+          ],
+          "dispersion": 1.1390522953797326,
+          "perShare": 32.52880748538787,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2026-09-26"
+        },
+        "operatingProfit": {
+          "value": 271.6344351913449,
+          "multiple": 25.297141052325752,
+          "historicalMultiples": [
+            26.394872117210024,
+            25.220968305227657,
+            24.275582734539565
+          ],
+          "dispersion": 1.0873012774130077,
+          "perShare": 10.737752326616036,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2026-09-26"
+        }
+      },
       "fiscalYears": [
         2026,
         2025,
         2024
       ],
       "fiscalPeriodEnd": "2026-09-26",
+      "headlinePeriodEnd": "2026-09-26",
       "qualityScore": 93.33333333333333,
       "qualityPeerCount": 16,
       "qualityMeasuredWeight": 90,
@@ -154,9 +257,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/AAPL/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://finance.yahoo.com/quote/AAPL/analysis/",
-        "consensusDate": "2026-12-30",
-        "consensusWeight": 0.2618065695743656,
         "reportingCurrency": "USD",
         "shareBasis": "NASDAQ-Stammaktie; EPS und Kurse auf der Aktienbasis nach dem 4:1-Split 2020; keine ADS-Umrechnung.",
         "salesBasis": null
@@ -172,12 +272,58 @@
       "fxRate": 1,
       "method": "loss-recovery-sales",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 205.5353619611628,
+          "multiple": 1.4792426639500416,
+          "historicalMultiples": [
+            1.4442504376376002,
+            1.6119778787888783,
+            1.3814996754236457
+          ],
+          "dispersion": 1.1668318910712412,
+          "perShare": 138.94634529558454,
+          "basis": "sales-fallback",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        },
+        "sales": {
+          "value": 205.5353619611628,
+          "multiple": 1.4792426639500416,
+          "historicalMultiples": [
+            1.4442504376376002,
+            1.6119778787888783,
+            1.3814996754236457
+          ],
+          "dispersion": 1.1668318910712412,
+          "perShare": 138.94634529558454,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        },
+        "operatingProfit": {
+          "value": 205.5353619611628,
+          "multiple": 1.4792426639500416,
+          "historicalMultiples": [
+            1.4442504376376002,
+            1.6119778787888783,
+            1.3814996754236457
+          ],
+          "dispersion": 1.1668318910712412,
+          "originalDispersion": 6.337437605607653,
+          "perShare": 138.94634529558454,
+          "basis": "sales-fallback",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": 63.63636363636363,
       "qualityPeerCount": 12,
       "qualityMeasuredWeight": 75,
@@ -198,9 +344,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/ADS.DE/history/",
         "fxSource": null,
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "EUR",
         "shareBasis": "Registered ordinary share; German listing; no ADS conversion",
         "salesBasis": null
@@ -210,18 +353,35 @@
       "ticker": "AFL",
       "isin": "US0010551028",
       "currency": "USD",
-      "fairValue": 89.32783275389227,
-      "fairValueEur": 83.78149761197923,
+      "fairValue": 79.13441689516512,
+      "fairValueEur": 74.22098752125784,
       "fxDate": "2026-12-29",
       "fxRate": 1.0662,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 79.13441689516512,
+          "multiple": 11.603286934774943,
+          "historicalMultiples": [
+            15.63097947643649,
+            9.848588252052238,
+            9.330293075836103
+          ],
+          "dispersion": 1.675293514296792,
+          "perShare": 6.82,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -231,14 +391,14 @@
         "filingSources": [
           "https://www.sec.gov/Archives/edgar/data/4977/000000497724000053/0000004977-24-000053-index.html",
           "https://www.sec.gov/Archives/edgar/data/4977/000000497725000047/0000004977-25-000047-index.html",
-          "https://www.sec.gov/Archives/edgar/data/4977/000162828026011402/0001628280-26-011402-index.html"
+          "https://www.sec.gov/Archives/edgar/data/4977/000162828026011402/0001628280-26-011402-index.html",
+          "https://www.sec.gov/Archives/edgar/data/4977/000162828026030923/0001628280-26-030923-index.html",
+          "https://www.sec.gov/Archives/edgar/data/4977/000162828026054618/0001628280-26-054618-index.html",
+          "https://www.sec.gov/Archives/edgar/data/4977/000162828026070776/0001628280-26-070776-index.html"
         ],
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/AFL/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://finance.yahoo.com/quote/AFL/analysis/",
-        "consensusDate": "2026-12-29",
-        "consensusWeight": 0.9982884313129009,
         "reportingCurrency": "USD",
         "shareBasis": null,
         "salesBasis": null
@@ -248,18 +408,35 @@
       "ticker": "ALV.DE",
       "isin": "DE0008404005",
       "currency": "EUR",
-      "fairValue": 310.7610019701432,
-      "fairValueEur": 310.7610019701432,
+      "fairValue": 342.76927286334546,
+      "fairValueEur": 342.76927286334546,
       "fxDate": null,
       "fxRate": 1,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 342.76927286334546,
+          "multiple": 11.230972243228882,
+          "historicalMultiples": [
+            12.592168281394633,
+            10.733396702368989,
+            10.367351745923026
+          ],
+          "dispersion": 1.2145983458453138,
+          "perShare": 30.52,
+          "basis": "own-multiple",
+          "inputBasis": "fiscal-year-plus-matched-interim-change",
+          "periodEnd": "2026-09-30"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2026-09-30",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -269,14 +446,12 @@
         "filingSources": [
           "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results-reports/annual-report/ar-2025/en-allianz-group-annual-report-2025.pdf",
           "https://www.allianz.com/en/investor_relations/results-reports/key-figures.html",
-          "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results-reports/annual-report/ar-2025/en-allianz-group-annual-report-2025.pdf#page=275"
+          "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results-reports/annual-report/ar-2025/en-allianz-group-annual-report-2025.pdf#page=275",
+          "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results/2026-3q/3q-2026-financial-supplement-allianz.pdf"
         ],
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/ALV.DE/history/",
         "fxSource": null,
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "EUR",
         "shareBasis": "Xetra registered ordinary shares, ISINDE0008404005",
         "salesBasis": null
@@ -286,18 +461,65 @@
       "ticker": "AMD",
       "isin": "US0079031078",
       "currency": "USD",
-      "fairValue": 261.5148111602637,
-      "fairValueEur": 245.27744434464802,
+      "fairValue": 224.76143743564182,
+      "fairValueEur": 210.80607525383775,
       "fxDate": "2026-12-29",
       "fxRate": 1.0662,
       "method": "earnings-sales-fallback",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 224.76143743564182,
+          "multiple": 8.188291503506056,
+          "historicalMultiples": [
+            7.155041633973501,
+            10.027879180450174,
+            7.3819536960944925
+          ],
+          "dispersion": 1.4015123452022826,
+          "originalDispersion": 3.400453139161549,
+          "perShare": 27.449125051227554,
+          "basis": "sales-fallback",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-26"
+        },
+        "sales": {
+          "value": 224.76143743564182,
+          "multiple": 8.188291503506056,
+          "historicalMultiples": [
+            7.155041633973501,
+            10.027879180450174,
+            7.3819536960944925
+          ],
+          "dispersion": 1.4015123452022826,
+          "perShare": 27.449125051227554,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-26"
+        },
+        "operatingProfit": {
+          "value": 224.76143743564182,
+          "multiple": 8.188291503506056,
+          "historicalMultiples": [
+            7.155041633973501,
+            10.027879180450174,
+            7.3819536960944925
+          ],
+          "dispersion": 1.4015123452022826,
+          "originalDispersion": 6.222850599998168,
+          "perShare": 27.449125051227554,
+          "basis": "sales-fallback",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-26"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-27",
+      "headlinePeriodEnd": "2026-09-26",
       "qualityScore": 20,
       "qualityPeerCount": 16,
       "qualityMeasuredWeight": 85,
@@ -307,7 +529,11 @@
         "filingSources": [
           "https://www.sec.gov/Archives/edgar/data/2488/000000248824000012/0000002488-24-000012-index.html",
           "https://www.sec.gov/Archives/edgar/data/2488/000000248825000012/0000002488-25-000012-index.html",
-          "https://www.sec.gov/Archives/edgar/data/2488/000000248826000018/0000002488-26-000018-index.html"
+          "https://www.sec.gov/Archives/edgar/data/2488/000000248826000018/0000002488-26-000018-index.html",
+          "https://ir.amd.com/financial-information/sec-filings/content/0000002488-26-000014/q42025991.htm",
+          "https://www.sec.gov/Archives/edgar/data/2488/000000248826000076/0000002488-26-000076-index.html",
+          "https://www.sec.gov/Archives/edgar/data/2488/000000248826000123/0000002488-26-000123-index.html",
+          "https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/0000002488-26-000191-index.html"
         ],
         "qualitySources": [
           "https://www.sec.gov/Archives/edgar/data/2488/000000248822000016/0000002488-22-000016-index.html",
@@ -318,9 +544,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/AMD/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://finance.yahoo.com/quote/AMD/analysis/",
-        "consensusDate": "2026-12-30",
-        "consensusWeight": 1,
         "reportingCurrency": "USD",
         "shareBasis": null,
         "salesBasis": null
@@ -330,18 +553,63 @@
       "ticker": "AMZN",
       "isin": "US0231351067",
       "currency": "USD",
-      "fairValue": 450.21339649162366,
-      "fairValueEur": 422.2597978724664,
+      "fairValue": 435.41683191732665,
+      "fairValueEur": 408.38194702431684,
       "fxDate": "2026-12-29",
       "fxRate": 1.0662,
       "method": "earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 435.41683191732665,
+          "multiple": 35.19942052686553,
+          "historicalMultiples": [
+            30.358828492743203,
+            33.38674331061065,
+            41.85268977724272
+          ],
+          "dispersion": 1.3786002904310668,
+          "perShare": 12.370000000000001,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        },
+        "sales": {
+          "value": 210.01291323682582,
+          "multiple": 2.8685084073367535,
+          "historicalMultiples": [
+            3.2872988054130876,
+            3.102713796549314,
+            2.215512620047859
+          ],
+          "dispersion": 1.4837644234868208,
+          "perShare": 73.21328140425805,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        },
+        "operatingProfit": {
+          "value": 296.6126000535967,
+          "multiple": 30.960448947888455,
+          "historicalMultiples": [
+            29.46850151637353,
+            28.85723311318653,
+            34.55561221410531
+          ],
+          "dispersion": 1.1974679650875766,
+          "perShare": 9.580371413633072,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2026-09-30",
       "qualityScore": 53.333333333333336,
       "qualityPeerCount": 16,
       "qualityMeasuredWeight": 85,
@@ -349,7 +617,11 @@
       "qualityFiscalYear": 2025,
       "provenance": {
         "filingSources": [
-          "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm"
+          "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm",
+          "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000002/amzn-20251231xex991.htm",
+          "https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-First-Quarter-Results/",
+          "https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Second-Quarter-Results/",
+          "https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Third-Quarter-Results/"
         ],
         "qualitySources": [
           "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000005/0001018724-22-000005-index.html",
@@ -360,9 +632,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/AMZN/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://finance.yahoo.com/quote/AMZN/analysis/?.tsrc=fin-srch&p=AMZN",
-        "consensusDate": "2026-12-29",
-        "consensusWeight": 0.9982884313129009,
         "reportingCurrency": "USD",
         "shareBasis": null,
         "salesBasis": null
@@ -372,18 +641,63 @@
       "ticker": "ANET",
       "isin": "US0404132054",
       "currency": "USD",
-      "fairValue": 152.6543981131291,
-      "fairValueEur": 143.17613779134226,
+      "fairValue": 129.73431533411468,
+      "fairValueEur": 121.67915525615707,
       "fxDate": "2026-12-29",
       "fxRate": 1.0662,
       "method": "earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 129.73431533411468,
+          "multiple": 34.87481595003083,
+          "historicalMultiples": [
+            41.45384706809304,
+            37.28936675502971,
+            25.88123402696975
+          ],
+          "dispersion": 1.6016951519736549,
+          "perShare": 3.7199999999999998,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        },
+        "sales": {
+          "value": 126.0193138857142,
+          "multiple": 13.525305475133244,
+          "historicalMultiples": [
+            16.148367138379836,
+            15.211495906352091,
+            9.216053380667804
+          ],
+          "dispersion": 1.7521998269078722,
+          "perShare": 9.317298904442875,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        },
+        "operatingProfit": {
+          "value": 133.1426815552274,
+          "multiple": 32.605736486548615,
+          "historicalMultiples": [
+            37.713583656572,
+            36.177323871970415,
+            23.926301931103428
+          ],
+          "dispersion": 1.5762395611812265,
+          "perShare": 4.083412794866786,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2026-09-30",
       "qualityScore": 60,
       "qualityPeerCount": 16,
       "qualityMeasuredWeight": 65,
@@ -393,7 +707,11 @@
         "filingSources": [
           "https://www.sec.gov/Archives/edgar/data/1596532/000159653224000043/0001596532-24-000043-index.html",
           "https://www.sec.gov/Archives/edgar/data/1596532/000159653225000028/0001596532-25-000028-index.html",
-          "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000013/0001596532-26-000013-index.html"
+          "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000013/0001596532-26-000013-index.html",
+          "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000010/ex991q425-earningsrelease.htm",
+          "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000078/0001596532-26-000078-index.html",
+          "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000175/0001596532-26-000175-index.html",
+          "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000254/0001596532-26-000254-index.html"
         ],
         "qualitySources": [
           "https://www.sec.gov/Archives/edgar/data/1596532/000159653222000026/0001596532-22-000026-index.html",
@@ -404,9 +722,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/ANET/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://finance.yahoo.com/quote/ANET/analysis/",
-        "consensusDate": "2026-12-30",
-        "consensusWeight": 0.9982884313129009,
         "reportingCurrency": "USD",
         "shareBasis": null,
         "salesBasis": null
@@ -422,12 +737,29 @@
       "fxRate": 1.0662,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 16.90872241459609,
+          "multiple": 9.090710975589296,
+          "historicalMultiples": [
+            11.599118279898038,
+            8.55750716231994,
+            7.115507484549907
+          ],
+          "dispersion": 1.6301182038081634,
+          "perShare": 1.86,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -442,9 +774,6 @@
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/ARCC/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "USD",
         "shareBasis": "Eine an der US-Heimatbörse notierte Common Share; keine ADR-/ADS-Umrechnung.",
         "salesBasis": null
@@ -460,12 +789,44 @@
       "fxRate": 1,
       "method": "financial-insurance-sales-fallback",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 49.64874447841349,
+          "multiple": 1.09689169309467,
+          "historicalMultiples": [
+            1.2196250446197245,
+            1.079711557744299,
+            0.9913384769199861
+          ],
+          "dispersion": 1.230281153223274,
+          "originalDispersion": 3.358483455402519,
+          "perShare": 45.26312378056129,
+          "basis": "sales-fallback",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        },
+        "sales": {
+          "value": 49.64874447841349,
+          "multiple": 1.09689169309467,
+          "historicalMultiples": [
+            1.2196250446197245,
+            1.079711557744299,
+            0.9913384769199861
+          ],
+          "dispersion": 1.230281153223274,
+          "perShare": 45.26312378056129,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -482,9 +843,6 @@
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/ASRNL.AS/history/",
         "fxSource": null,
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "EUR",
         "shareBasis": "Eine in EUR auf Euronext Amsterdam gehandelte Stammaktie von ASR Nederland (NL0011872643).",
         "salesBasis": "IFRS 17 insurance revenue"
@@ -494,18 +852,64 @@
       "ticker": "AVGO",
       "isin": "US11135F1012",
       "currency": "USD",
-      "fairValue": 444.588427831467,
-      "fairValueEur": 416.98408162771244,
+      "fairValue": 351.1074194699688,
+      "fairValueEur": 329.30727768708385,
       "fxDate": "2026-12-29",
       "fxRate": 1.0662,
       "method": "earnings-sales-fallback",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 351.1074194699688,
+          "multiple": 16.093508267751712,
+          "historicalMultiples": [
+            16.771363909059986,
+            18.74579218614853,
+            12.763368708046615
+          ],
+          "dispersion": 1.4687182212584928,
+          "originalDispersion": 2.8499477209533355,
+          "perShare": 21.81671103829613,
+          "basis": "sales-fallback",
+          "inputBasis": "last-annual",
+          "periodEnd": "2026-11-01"
+        },
+        "sales": {
+          "value": 351.1074194699688,
+          "multiple": 16.093508267751712,
+          "historicalMultiples": [
+            16.771363909059986,
+            18.74579218614853,
+            12.763368708046615
+          ],
+          "dispersion": 1.4687182212584928,
+          "perShare": 21.81671103829613,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2026-11-01"
+        },
+        "operatingProfit": {
+          "value": 480.29219634216093,
+          "multiple": 42.84218323661488,
+          "historicalMultiples": [
+            32.63801411340596,
+            46.99468001084882,
+            48.89385558558985
+          ],
+          "dispersion": 1.4980646621360107,
+          "perShare": 11.210731107925456,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2026-11-01"
+        }
+      },
       "fiscalYears": [
         2026,
         2025,
         2024
       ],
       "fiscalPeriodEnd": "2026-11-01",
+      "headlinePeriodEnd": "2026-11-01",
       "qualityScore": 46.666666666666664,
       "qualityPeerCount": 16,
       "qualityMeasuredWeight": 85,
@@ -526,9 +930,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/AVGO/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://ca.finance.yahoo.com/quote/AVGO/analysis/",
-        "consensusDate": "2026-12-29",
-        "consensusWeight": 0.16324394123760996,
         "reportingCurrency": "USD",
         "shareBasis": null,
         "salesBasis": null
@@ -538,18 +939,64 @@
       "ticker": "BAS.DE",
       "isin": "DE000BASF111",
       "currency": "EUR",
-      "fairValue": 47.04586834690013,
-      "fairValueEur": 47.04586834690013,
+      "fairValue": 47.17065808098568,
+      "fairValueEur": 47.17065808098568,
       "fxDate": null,
       "fxRate": 1,
       "method": "earnings-sales-fallback",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 47.17065808098568,
+          "multiple": 0.6486486209128289,
+          "historicalMultiples": [
+            0.6676496363624956,
+            0.671503392816056,
+            0.6067928335599354
+          ],
+          "dispersion": 1.1066435786271178,
+          "originalDispersion": 7.5911158760563735,
+          "perShare": 72.72143431771033,
+          "basis": "sales-fallback",
+          "inputBasis": "fiscal-year-plus-matched-interim-change",
+          "periodEnd": "2026-09-30"
+        },
+        "sales": {
+          "value": 47.17065808098568,
+          "multiple": 0.6486486209128289,
+          "historicalMultiples": [
+            0.6676496363624956,
+            0.671503392816056,
+            0.6067928335599354
+          ],
+          "dispersion": 1.1066435786271178,
+          "perShare": 72.72143431771033,
+          "basis": "own-multiple",
+          "inputBasis": "fiscal-year-plus-matched-interim-change",
+          "periodEnd": "2026-09-30"
+        },
+        "operatingProfit": {
+          "value": 49.25126038162267,
+          "multiple": 21.945362736930807,
+          "historicalMultiples": [
+            24.37574930016977,
+            22.795499706182177,
+            18.66483920444048
+          ],
+          "dispersion": 1.3059715668148177,
+          "perShare": 2.244267318431701,
+          "basis": "own-multiple",
+          "inputBasis": "fiscal-year-plus-matched-interim-change",
+          "periodEnd": "2026-09-30"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2026-09-30",
       "qualityScore": 0,
       "qualityPeerCount": 12,
       "qualityMeasuredWeight": 100,
@@ -560,7 +1007,8 @@
           "https://report.basf.com/2024/en/financial-statements/statement-of-income.html",
           "https://report.basf.com/2024/en/financial-statements/notes/earnings-per-share.html",
           "https://report.basf.com/2025/en/financial-statements/statement-of-income.html",
-          "https://report.basf.com/2025/en/financial-statements/notes/earnings-per-share.html"
+          "https://report.basf.com/2025/en/financial-statements/notes/earnings-per-share.html",
+          "https://www.basf.com/dam/jcr%3A9d4392ff-1402-43f6-be6e-8055826f4f0a/basf/www/global/documents/en/investor-relations/calendar-and-publications/reports/2026/BASF_Quarterly-Statement_03-2026.pdf#page=4"
         ],
         "qualitySources": [
           "https://report.basf.com/2025/en/overviews/ten-year-summary.html",
@@ -569,30 +1017,75 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/BAS.DE/history/",
         "fxSource": null,
-        "consensusSource": "https://www.basf.com/global/en/investors/share-and-adrs/analysts/analyst-estimates",
-        "consensusDate": "2026-12-07",
-        "consensusWeight": 0.9982884313129009,
         "reportingCurrency": "EUR",
         "shareBasis": "BASF SE ordinary registered share, Xetra BAS.DE",
-        "salesBasis": null
+        "salesBasis": null,
+        "filingNotes": [
+          "The FY 2025 and nine-month sales and EBIT exclude discontinued Coatings. FY 2023 reported historical ratios include that business. Consolidated EPS includes the 2026 Coatings disposal gain."
+        ]
       }
     },
     {
       "ticker": "BMW.DE",
       "isin": "DE0005190003",
       "currency": "EUR",
-      "fairValue": 36.36980692387414,
-      "fairValueEur": 36.36980692387414,
+      "fairValue": 80.06424376309569,
+      "fairValueEur": 80.06424376309569,
       "fxDate": null,
       "fxRate": 1,
       "method": "earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 80.06424376309569,
+          "multiple": 6.733746321538746,
+          "historicalMultiples": [
+            6.8841388719271155,
+            7.68428720392585,
+            5.6328128887632705
+          ],
+          "dispersion": 1.3642006854612558,
+          "perShare": 11.89,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        },
+        "sales": {
+          "value": 85.47071562104544,
+          "multiple": 0.39289174450785685,
+          "historicalMultiples": [
+            0.37625912442460174,
+            0.3934432765600467,
+            0.4089728325389222
+          ],
+          "dispersion": 1.086944624038947,
+          "perShare": 217.54266109130793,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        },
+        "operatingProfit": {
+          "value": 73.26825928939807,
+          "multiple": 4.412615703316707,
+          "historicalMultiples": [
+            4.929600327099585,
+            4.867360649632413,
+            3.4408861332181218
+          ],
+          "dispersion": 1.4326543036427448,
+          "perShare": 16.60426926240746,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": 9.090909090909092,
       "qualityPeerCount": 12,
       "qualityMeasuredWeight": 65,
@@ -610,9 +1103,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/BMW.DE/history/",
         "fxSource": null,
-        "consensusSource": "https://uk.finance.yahoo.com/quote/BMW.DE/analysis/",
-        "consensusDate": "2026-12-30",
-        "consensusWeight": 0.9982884313129009,
         "reportingCurrency": "EUR",
         "shareBasis": "Ordinary share; NOT BMW3.DE preference",
         "salesBasis": null
@@ -622,18 +1112,35 @@
       "ticker": "BNP.PA",
       "isin": "FR0000131104",
       "currency": "EUR",
-      "fairValue": 77.7930283174891,
-      "fairValueEur": 77.7930283174891,
+      "fairValue": 70.35338430184792,
+      "fairValueEur": 70.35338430184792,
       "fxDate": null,
       "fxRate": 1,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 70.35338430184792,
+          "multiple": 6.837063586185416,
+          "historicalMultiples": [
+            7.206326370938536,
+            6.475640019030157,
+            6.829224368587556
+          ],
+          "dispersion": 1.1128361597866911,
+          "perShare": 10.29,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -647,9 +1154,6 @@
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/BNP.PA/history/",
         "fxSource": null,
-        "consensusSource": "https://finance.yahoo.com/quote/BNP.PA/analysis/?p=BNP.PA",
-        "consensusDate": "2026-12-30",
-        "consensusWeight": 0.9982884313129009,
         "reportingCurrency": "EUR",
         "shareBasis": "Eine in EUR in Euronext Paris gehandelte Stammaktie von BNP Paribas (FR0000131104).",
         "salesBasis": null
@@ -659,18 +1163,35 @@
       "ticker": "CBK.DE",
       "isin": "DE000CBK1001",
       "currency": "EUR",
-      "fairValue": 18.11749083539581,
-      "fairValueEur": 18.11749083539581,
+      "fairValue": 25.241358591061154,
+      "fairValueEur": 25.241358591061154,
       "fxDate": null,
       "fxRate": 1,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 25.241358591061154,
+          "multiple": 8.794898463784373,
+          "historicalMultiples": [
+            13.37198284125309,
+            6.722307157811746,
+            6.290405392288287
+          ],
+          "dispersion": 2.125774414737475,
+          "perShare": 2.8700000000000006,
+          "basis": "own-multiple",
+          "inputBasis": "fiscal-year-plus-matched-interim-change",
+          "periodEnd": "2026-09-30"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2026-09-30",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -681,14 +1202,13 @@
           "https://investor-relations.commerzbank.com/media/document/5ff718a1-4462-4291-9eef-7ef59d5e69f1/assets/2023_Q4_Analysts_Presentation_Final.pdf?disposition=inline",
           "https://investor-relations.commerzbank.com/media/document/465882c6-f153-48db-bdb0-5e45dba25056/assets/Commerzbank%20Group_Annual%20Report%202023.pdf?disposition=inline",
           "https://investor-relations.commerzbank.com/media/document/f9ee6b2d-6b81-45b1-b773-9d38407b3b1f/assets/Commerzbank_Group_Annual_Report_2025.pdf?disposition=inline",
-          "https://investor-relations.commerzbank.com/media/document/630f424f-282e-4582-9276-a38357e911db/assets/Commerzbank_Group_Annual_Report_2025.pdf?disposition=inline"
+          "https://investor-relations.commerzbank.com/media/document/630f424f-282e-4582-9276-a38357e911db/assets/Commerzbank_Group_Annual_Report_2025.pdf?disposition=inline",
+          "https://investor-relations.commerzbank.com/media/document/c8e7f6bd-3b5c-4dd0-8c74-ce7f1d083766/assets/2025_Q3_Analyst_Presentation.pdf#page=36",
+          "https://investor-relations.commerzbank.com/media/document/153e5d75-822d-4756-976d-72c8b9d82ece/assets/2026_Q3_Analyst_Presentation.pdf?disposition=inline#page=39"
         ],
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/CBK.DE/history/",
         "fxSource": null,
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "EUR",
         "shareBasis": "Commerzbank AG ordinary bearer share, Xetra CBK.DE, ISINDE000CBK1001",
         "salesBasis": null
@@ -698,18 +1218,63 @@
       "ticker": "CRWD",
       "isin": "US22788C1053",
       "currency": "USD",
-      "fairValue": 113.20314494792252,
-      "fairValueEur": 106.1743996885411,
+      "fairValue": 104.92068559016026,
+      "fairValueEur": 98.40619545128519,
       "fxDate": "2026-12-29",
       "fxRate": 1.0662,
-      "method": "earnings-sales-fallback",
+      "method": "loss-recovery-sales",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 104.92068559016026,
+          "multiple": 19.005018452207693,
+          "historicalMultiples": [
+            23.586652701115494,
+            19.877519969506942,
+            13.550882686000644
+          ],
+          "dispersion": 1.7405989888380302,
+          "perShare": 5.5206831739735716,
+          "basis": "sales-fallback",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-10-31"
+        },
+        "sales": {
+          "value": 104.92068559016026,
+          "multiple": 19.005018452207693,
+          "historicalMultiples": [
+            23.586652701115494,
+            19.877519969506942,
+            13.550882686000644
+          ],
+          "dispersion": 1.7405989888380302,
+          "perShare": 5.5206831739735716,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-10-31"
+        },
+        "operatingProfit": {
+          "value": 104.92068559016026,
+          "multiple": 19.005018452207693,
+          "historicalMultiples": [
+            23.586652701115494,
+            19.877519969506942,
+            13.550882686000644
+          ],
+          "dispersion": 1.7405989888380302,
+          "perShare": 5.5206831739735716,
+          "basis": "sales-fallback",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-10-31"
+        }
+      },
       "fiscalYears": [
         2026,
         2025,
         2024
       ],
       "fiscalPeriodEnd": "2026-01-31",
+      "headlinePeriodEnd": "2026-10-31",
       "qualityScore": 33.333333333333336,
       "qualityPeerCount": 16,
       "qualityMeasuredWeight": 75,
@@ -719,7 +1284,12 @@
         "filingSources": [
           "https://www.sec.gov/Archives/edgar/data/1535527/000153552724000007/0001535527-24-000007-index.html",
           "https://www.sec.gov/Archives/edgar/data/1535527/000153552725000009/0001535527-25-000009-index.html",
-          "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000010/0001535527-26-000010-index.html"
+          "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000010/0001535527-26-000010-index.html",
+          "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000007/crwd-20260303xex991.htm",
+          "https://ir.crowdstrike.com/node/16826/ixbrl-viewer",
+          "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000025/0001535527-26-000025-index.html",
+          "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000031/0001535527-26-000031-index.html",
+          "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000038/0001535527-26-000038-index.html"
         ],
         "qualitySources": [
           "https://www.sec.gov/Archives/edgar/data/1535527/000153552722000006/0001535527-22-000006-index.html",
@@ -730,9 +1300,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/CRWD/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://uk.finance.yahoo.com/quote/CRWD/analysis/",
-        "consensusDate": "2026-12-29",
-        "consensusWeight": 0.9134150569118057,
         "reportingCurrency": "USD",
         "shareBasis": null,
         "salesBasis": null
@@ -748,12 +1315,29 @@
       "fxRate": 1,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 40.95355764870479,
+          "multiple": 9.040520452252713,
+          "historicalMultiples": [
+            8.741011976839706,
+            9.44654573074409,
+            8.934003649174342
+          ],
+          "dispersion": 1.0807153400285658,
+          "perShare": 4.53,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -769,9 +1353,6 @@
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/CS.PA/history/",
         "fxSource": null,
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "EUR",
         "shareBasis": null,
         "salesBasis": null
@@ -787,12 +1368,29 @@
       "fxRate": 1.0662,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 24.42711395008229,
+          "multiple": 12.856375763201205,
+          "historicalMultiples": [
+            11.459593197963953,
+            16.530829046910917,
+            10.578705044728745
+          ],
+          "dispersion": 1.5626514754892473,
+          "perShare": 1.9,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2026-03-31"
+        }
+      },
       "fiscalYears": [
         2026,
         2025,
         2024
       ],
       "fiscalPeriodEnd": "2026-03-31",
+      "headlinePeriodEnd": "2026-03-31",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -807,9 +1405,6 @@
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/CSWC/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "USD",
         "shareBasis": "Eine an der US-Heimatbörse in USD gehandelte Stammaktie. Kein ADR.",
         "salesBasis": null
@@ -819,18 +1414,35 @@
       "ticker": "D05.SI",
       "isin": "SG1L01001701",
       "currency": "SGD",
-      "fairValue": 40.72773478089535,
-      "fairValueEur": 29.376611930824687,
+      "fairValue": 38.41853598384071,
+      "fairValueEur": 27.71100402758274,
       "fxDate": "2026-12-29",
       "fxRate": 1.3864,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 38.41853598384071,
+          "multiple": 10.057208372733172,
+          "historicalMultiples": [
+            12.56530997977633,
+            9.09701984094465,
+            8.509295297478532
+          ],
+          "dispersion": 1.4766569428492713,
+          "perShare": 3.82,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -843,9 +1455,6 @@
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/D05.SI/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://finance.yahoo.com/quote/D05.SI/analysis/",
-        "consensusDate": "2026-12-30",
-        "consensusWeight": 0.9982884313129009,
         "reportingCurrency": "SGD",
         "shareBasis": null,
         "salesBasis": null
@@ -855,18 +1464,35 @@
       "ticker": "DBK.DE",
       "isin": "DE0005140008",
       "currency": "EUR",
-      "fairValue": 24.88568158278247,
-      "fairValueEur": 24.88568158278247,
+      "fairValue": 26.657477682527503,
+      "fairValueEur": 26.657477682527503,
       "fxDate": null,
       "fxRate": 1,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 26.657477682527503,
+          "multiple": 8.053618635204684,
+          "historicalMultiples": [
+            8.352006353789669,
+            10.67709065256492,
+            5.131758899259462
+          ],
+          "dispersion": 2.080590858254404,
+          "perShare": 3.31,
+          "basis": "own-multiple",
+          "inputBasis": "fiscal-year-plus-matched-interim-change",
+          "periodEnd": "2026-09-30"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2026-09-30",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -875,14 +1501,12 @@
       "provenance": {
         "filingSources": [
           "https://investor-relations.db.com/files/documents/other-presentations-and-events/2025/Annual-Report-2025.pdf",
-          "https://investor-relations.db.com/files/documents/other-presentations-and-events/2025/Annual-Report-2025.pdf?language_id=1#page=509"
+          "https://investor-relations.db.com/files/documents/other-presentations-and-events/2025/Annual-Report-2025.pdf?language_id=1#page=509",
+          "https://investor-relations.db.com/files/documents/quarterly-results/2026/Earnings-Report-as-of-September-30-2026.pdf?language_id=1#page=3"
         ],
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/DBK.DE/history/",
         "fxSource": null,
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "EUR",
         "shareBasis": "Deutsche Bank AG ordinary registered share, Xetra DBK.DE",
         "salesBasis": null
@@ -892,18 +1516,63 @@
       "ticker": "DHL.DE",
       "isin": "DE0005552004",
       "currency": "EUR",
-      "fairValue": 49.11018548878212,
-      "fairValueEur": 49.11018548878212,
+      "fairValue": 45.199356197286896,
+      "fairValueEur": 45.199356197286896,
       "fxDate": null,
       "fxRate": 1,
       "method": "earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 45.199356197286896,
+          "multiple": 13.532741376433203,
+          "historicalMultiples": [
+            12.953505328571024,
+            13.919963863927686,
+            13.724754936800899
+          ],
+          "dispersion": 1.0746098072175863,
+          "perShare": 3.34,
+          "basis": "own-multiple",
+          "inputBasis": "fiscal-year-plus-matched-interim-change",
+          "periodEnd": "2026-09-30"
+        },
+        "sales": {
+          "value": 44.27083688047724,
+          "multiple": 0.5717356927949586,
+          "historicalMultiples": [
+            0.5473444228510911,
+            0.5509386310622555,
+            0.6169240244715294
+          ],
+          "dispersion": 1.1271221532833047,
+          "perShare": 77.43234756615777,
+          "basis": "own-multiple",
+          "inputBasis": "fiscal-year-plus-matched-interim-change",
+          "periodEnd": "2026-09-30"
+        },
+        "operatingProfit": {
+          "value": 47.16263565083291,
+          "multiple": 7.754193184968,
+          "historicalMultiples": [
+            7.430808152601533,
+            7.8799387690463885,
+            7.951832633256078
+          ],
+          "dispersion": 1.0701167988669085,
+          "perShare": 6.08221055702619,
+          "basis": "own-multiple",
+          "inputBasis": "fiscal-year-plus-matched-interim-change",
+          "periodEnd": "2026-09-30"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2026-09-30",
       "qualityScore": null,
       "qualityPeerCount": 12,
       "qualityMeasuredWeight": 10,
@@ -913,7 +1582,8 @@
         "filingSources": [
           "https://reporting-hub.group.dhl.com/2024-fy/en/consolidated-financial-statements/income-statement/",
           "https://reporting-hub.group.dhl.com/2025-fy/en/the-company/key-figures/",
-          "https://reporting-hub.group.dhl.com/2025-fy/en/consolidated-financial-statements/income-statement/"
+          "https://reporting-hub.group.dhl.com/2025-fy/en/consolidated-financial-statements/income-statement/",
+          "https://reporting-hub.group.dhl.com/2026-q3/en/selected-financial-information/"
         ],
         "qualitySources": [
           "https://reporting-hub.group.dhl.com/2024-fy/en/consolidated-financial-statements/income-statement/",
@@ -921,9 +1591,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/DHL.DE/history/",
         "fxSource": null,
-        "consensusSource": "https://group.dhl.com/en/investors/shares/consensus.html",
-        "consensusDate": "2026-12-17",
-        "consensusWeight": 0.9982884313129009,
         "reportingCurrency": "EUR",
         "shareBasis": "DHL AG ordinary registered share, Xetra DHL.DE; formerly Deutsche Post AG",
         "salesBasis": null
@@ -939,12 +1606,58 @@
       "fxRate": 1,
       "method": "earnings-sales-fallback",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 26.264956854542646,
+          "multiple": 1.0758362804250006,
+          "historicalMultiples": [
+            1.262387426119999,
+            1.0450275143915642,
+            0.9200939007634381
+          ],
+          "dispersion": 1.3720202091031648,
+          "originalDispersion": 2.701159506757596,
+          "perShare": 24.413525861171816,
+          "basis": "sales-fallback",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        },
+        "sales": {
+          "value": 26.264956854542646,
+          "multiple": 1.0758362804250006,
+          "historicalMultiples": [
+            1.262387426119999,
+            1.0450275143915642,
+            0.9200939007634381
+          ],
+          "dispersion": 1.3720202091031648,
+          "perShare": 24.413525861171816,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        },
+        "operatingProfit": {
+          "value": 23.253103600128142,
+          "multiple": 4.569367858413453,
+          "historicalMultiples": [
+            6.056174244210602,
+            4.604094467161281,
+            3.0478348638684745
+          ],
+          "dispersion": 1.9870414621229784,
+          "perShare": 5.0889103965032785,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": null,
       "qualityPeerCount": 12,
       "qualityMeasuredWeight": 10,
@@ -959,9 +1672,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/DTE.DE/history/",
         "fxSource": null,
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "EUR",
         "shareBasis": "Deutsche Telekom AG ordinary registered share, Xetra DTE.DE",
         "salesBasis": null
@@ -971,18 +1681,35 @@
       "ticker": "DTG.DE",
       "isin": "DE000DTR0CK8",
       "currency": "EUR",
-      "fairValue": 27.268402841354376,
-      "fairValueEur": 27.268402841354376,
+      "fairValue": 39.19832908444691,
+      "fairValueEur": 39.19832908444691,
       "fxDate": null,
       "fxRate": 1,
       "method": "earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 39.19832908444691,
+          "multiple": 10.651719859904054,
+          "historicalMultiples": [
+            14.96391734586874,
+            10.236382711363815,
+            6.754859522479609
+          ],
+          "dispersion": 2.2152817976554617,
+          "perShare": 3.6799999999999997,
+          "basis": "own-multiple",
+          "inputBasis": "fiscal-year-plus-matched-interim-change",
+          "periodEnd": "2026-09-30"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2026-09-30",
       "qualityScore": 54.54545454545455,
       "qualityPeerCount": 12,
       "qualityMeasuredWeight": 75,
@@ -991,7 +1718,8 @@
       "provenance": {
         "filingSources": [
           "https://www.daimlertruck.com/fileadmin/user_upload/documents/investors/reports/annual-reports/2024/daimler-truck-ir-annual-report-2024-incl-combined-management-report-dth-ag.pdf",
-          "https://www.daimlertruck.com/fileadmin/user_upload/documents/investors/reports/annual-reports/2025/daimler-truck-ir-annual-report-2025-incl-combined-management-report-dth-ag.pdf"
+          "https://www.daimlertruck.com/fileadmin/user_upload/documents/investors/reports/annual-reports/2025/daimler-truck-ir-annual-report-2025-incl-combined-management-report-dth-ag.pdf",
+          "https://www.daimlertruck.com/fileadmin/user_upload/documents/investors/reports/interim-reports/q3/2026/daimler-truck-ir-interim-report-q3-2026.pdf#page=29"
         ],
         "qualitySources": [
           "https://www.daimlertruck.com/fileadmin/user_upload/documents/investors/reports/annual-reports/2022/daimler-truck-ir-annual-report-2022-incl-combined-management-report-dth-ag.pdf#page=180",
@@ -1000,30 +1728,77 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/DTG.DE/history/",
         "fxSource": null,
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "EUR",
         "shareBasis": "Registered ordinary share after Daimler spin-off; standalone listed from December2021",
-        "salesBasis": null
+        "salesBasis": null,
+        "filingNotes": [
+          "Consolidated EPS includes discontinued Mitsubishi Fuso. Sales and EBIT omit Fuso in the 2024 and 2025 comparatives. The 2023 filing includes it."
+        ]
       }
     },
     {
       "ticker": "EOAN.DE",
       "isin": "DE000ENAG999",
       "currency": "EUR",
-      "fairValue": 12.091615709930243,
-      "fairValueEur": 12.091615709930243,
+      "fairValue": 11.707215101569108,
+      "fairValueEur": 11.707215101569108,
       "fxDate": null,
       "fxRate": 1,
       "method": "earnings-sales-fallback",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 11.707215101569108,
+          "multiple": 0.4014458204163413,
+          "historicalMultiples": [
+            0.4868633846160367,
+            0.4055133087992252,
+            0.31196076783376187
+          ],
+          "dispersion": 1.5606558093724054,
+          "originalDispersion": 7.784244230153832,
+          "perShare": 29.162627946723923,
+          "basis": "sales-fallback",
+          "inputBasis": "fiscal-year-plus-matched-interim-change",
+          "periodEnd": "2026-09-30"
+        },
+        "sales": {
+          "value": 11.707215101569108,
+          "multiple": 0.4014458204163413,
+          "historicalMultiples": [
+            0.4868633846160367,
+            0.4055133087992252,
+            0.31196076783376187
+          ],
+          "dispersion": 1.5606558093724054,
+          "perShare": 29.162627946723923,
+          "basis": "own-multiple",
+          "inputBasis": "fiscal-year-plus-matched-interim-change",
+          "periodEnd": "2026-09-30"
+        },
+        "operatingProfit": {
+          "value": 11.707215101569108,
+          "multiple": 0.4014458204163413,
+          "historicalMultiples": [
+            0.4868633846160367,
+            0.4055133087992252,
+            0.31196076783376187
+          ],
+          "dispersion": 1.5606558093724054,
+          "originalDispersion": 6.272135054151397,
+          "perShare": 29.162627946723923,
+          "basis": "sales-fallback",
+          "inputBasis": "fiscal-year-plus-matched-interim-change",
+          "periodEnd": "2026-09-30"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2026-09-30",
       "qualityScore": null,
       "qualityPeerCount": 12,
       "qualityMeasuredWeight": 10,
@@ -1034,7 +1809,8 @@
           "https://annualreport.eon.com/content/dam/eon-annualreport/documents/en/GB24-gesamt-EN_final.pdf",
           "https://annualreport.eon.com/content/dam/eon-annualreport/documents/en/GB24-gesamt-EN_final.pdf#page=159",
           "https://annualreport.eon.com/content/dam/eon-annualreport/documents/de/GB25-gesamt-DE_final.pdf",
-          "https://annualreport.eon.com/content/dam/eon-annualreport/documents/de/GB25-gesamt-DE_final.pdf#page=192"
+          "https://annualreport.eon.com/content/dam/eon-annualreport/documents/de/GB25-gesamt-DE_final.pdf#page=192",
+          "https://www.eon.com/content/dam/eon/eon-com/eon-com-assets/documents/investor-relations/en/quarterly-statement/9m-2026/20261111-eon-q3-en.pdf#page=26"
         ],
         "qualitySources": [
           "https://annualreport.eon.com/content/dam/eon-annualreport/documents/en/GB24-gesamt-EN_final.pdf",
@@ -1042,9 +1818,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/EOAN.DE/history/",
         "fxSource": null,
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "EUR",
         "shareBasis": "E.ON SE ordinary registered share, Xetra EOAN.DE",
         "salesBasis": null
@@ -1060,12 +1833,29 @@
       "fxRate": 1,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 26.685200640260724,
+          "multiple": 9.883407644541009,
+          "historicalMultiples": [
+            11.944944156330518,
+            10.01003087170752,
+            7.695247905584988
+          ],
+          "dispersion": 1.5522494275540135,
+          "perShare": 2.7,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -1079,9 +1869,6 @@
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/G.MI/history/",
         "fxSource": null,
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "EUR",
         "shareBasis": "Eine in EUR in Euronext Milan gehandelte Stammaktie von Generali (IT0000062072).",
         "salesBasis": null
@@ -1091,18 +1878,63 @@
       "ticker": "GOOGL",
       "isin": "US02079K3059",
       "currency": "USD",
-      "fairValue": 392.67475965622486,
-      "fairValueEur": 368.29371567832004,
+      "fairValue": 385.53007602304535,
+      "fairValueEur": 361.5926430529407,
       "fxDate": "2026-12-29",
       "fxRate": 1.0662,
       "method": "earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 385.53007602304535,
+          "multiple": 20.12161148345748,
+          "historicalMultiples": [
+            19.508839968417554,
+            20.374146169050793,
+            20.481848312904095
+          ],
+          "dispersion": 1.0498752537855518,
+          "perShare": 19.16,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        },
+        "sales": {
+          "value": 217.78867723989333,
+          "multiple": 5.681010289841502,
+          "historicalMultiples": [
+            6.402584549336708,
+            5.825185729945456,
+            4.815260590242338
+          ],
+          "dispersion": 1.3296444562753111,
+          "perShare": 38.33625818797268,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        },
+        "operatingProfit": {
+          "value": 237.1478323473969,
+          "multiple": 18.563042185028973,
+          "historicalMultiples": [
+            19.987690151943223,
+            18.14147040505426,
+            17.55996599808944
+          ],
+          "dispersion": 1.1382533516362119,
+          "perShare": 12.775267651907605,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2026-09-30",
       "qualityScore": 80,
       "qualityPeerCount": 16,
       "qualityMeasuredWeight": 85,
@@ -1112,7 +1944,11 @@
         "filingSources": [
           "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000022/0001652044-24-000022-index.html",
           "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000014/0001652044-25-000014-index.html",
-          "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/0001652044-26-000018-index.html"
+          "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/0001652044-26-000018-index.html",
+          "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000012/googexhibit991q42025.htm",
+          "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000048/0001652044-26-000048-index.html",
+          "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000071/0001652044-26-000071-index.html",
+          "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/0001652044-26-000084-index.html"
         ],
         "qualitySources": [
           "https://www.sec.gov/Archives/edgar/data/1652044/000165204422000019/0001652044-22-000019-index.html",
@@ -1123,9 +1959,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/GOOGL/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://finance.yahoo.com/quote/GOOGL/analysis/",
-        "consensusDate": "2026-12-30",
-        "consensusWeight": 0.9982884313129009,
         "reportingCurrency": "USD",
         "shareBasis": null,
         "salesBasis": null
@@ -1135,18 +1968,35 @@
       "ticker": "GS",
       "isin": "US38141G1040",
       "currency": "USD",
-      "fairValue": 941.5050437052186,
-      "fairValueEur": 883.0473116724991,
+      "fairValue": 678.4727383739545,
+      "fairValueEur": 636.3465938603962,
       "fxDate": "2026-12-29",
       "fxRate": 1.0662,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 678.4727383739545,
+          "multiple": 13.220435276187734,
+          "historicalMultiples": [
+            13.380854268122352,
+            11.581509729106475,
+            14.698941831334375
+          ],
+          "dispersion": 1.2691732058380278,
+          "perShare": 51.32,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -1161,9 +2011,6 @@
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/GS/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://finance.yahoo.com/quote/GS/analysis/",
-        "consensusDate": "2026-12-30",
-        "consensusWeight": 0.9982884313129009,
         "reportingCurrency": "USD",
         "shareBasis": null,
         "salesBasis": null
@@ -1173,18 +2020,35 @@
       "ticker": "HNR1.DE",
       "isin": "DE0008402215",
       "currency": "EUR",
-      "fairValue": 287.23632519819205,
-      "fairValueEur": 287.23632519819205,
+      "fairValue": 271.7519189820472,
+      "fairValueEur": 271.7519189820472,
       "fxDate": null,
       "fxRate": 1,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 271.7519189820472,
+          "multiple": 12.40876342383777,
+          "historicalMultiples": [
+            11.966141454559063,
+            12.349971665045254,
+            12.910177151908997
+          ],
+          "dispersion": 1.0788922394854574,
+          "perShare": 21.9,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -1199,9 +2063,6 @@
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/HNR1.DE/history/",
         "fxSource": null,
-        "consensusSource": "https://finance.yahoo.com/quote/HNR1.DE/analysis/",
-        "consensusDate": "2026-12-30",
-        "consensusWeight": 0.9982884313129009,
         "reportingCurrency": "EUR",
         "shareBasis": null,
         "salesBasis": null
@@ -1211,18 +2072,63 @@
       "ticker": "JNJ",
       "isin": "US4781601046",
       "currency": "USD",
-      "fairValue": 189.6478496819432,
-      "fairValueEur": 177.8726783736102,
+      "fairValue": 198.27637743998417,
+      "fairValueEur": 185.96546374037158,
       "fxDate": "2026-12-29",
       "fxRate": 1.0662,
       "method": "earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 198.27637743998417,
+          "multiple": 17.976099495918785,
+          "historicalMultiples": [
+            15.36717677245132,
+            26.877789348806537,
+            11.683332366498497
+          ],
+          "dispersion": 2.3005242430556505,
+          "perShare": 11.03,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-28"
+        },
+        "sales": {
+          "value": 173.7983920829146,
+          "multiple": 4.482560420904236,
+          "historicalMultiples": [
+            4.371696435387506,
+            4.256527840946461,
+            4.819456986378743
+          ],
+          "dispersion": 1.132250784316992,
+          "perShare": 38.77212480447847,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-28"
+        },
+        "operatingProfit": {
+          "value": 173.7983920829146,
+          "multiple": 4.482560420904236,
+          "historicalMultiples": [
+            4.371696435387506,
+            4.256527840946461,
+            4.819456986378743
+          ],
+          "dispersion": 1.132250784316992,
+          "perShare": 38.77212480447847,
+          "basis": "sales-fallback",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-28"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-28",
+      "headlinePeriodEnd": "2025-12-28",
       "qualityScore": 6.666666666666667,
       "qualityPeerCount": 16,
       "qualityMeasuredWeight": 60,
@@ -1243,9 +2149,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/JNJ/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://finance.yahoo.com/quote/JNJ/analysis/",
-        "consensusDate": "2026-12-30",
-        "consensusWeight": 1,
         "reportingCurrency": "USD",
         "shareBasis": "NYSE common stock, USD1 par; no ADS conversion",
         "salesBasis": null
@@ -1255,18 +2158,35 @@
       "ticker": "JPM",
       "isin": "US46625H1005",
       "currency": "USD",
-      "fairValue": 264.3373056821538,
-      "fairValueEur": 247.92469112938826,
+      "fairValue": 221.8562863907945,
+      "fairValueEur": 208.08130406189693,
       "fxDate": "2026-12-29",
       "fxRate": 1.0662,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 221.8562863907945,
+          "multiple": 11.081732586952773,
+          "historicalMultiples": [
+            13.979482513946015,
+            10.389929662776899,
+            8.875785584135402
+          ],
+          "dispersion": 1.5750135445963198,
+          "perShare": 20.02,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -1281,9 +2201,6 @@
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/JPM/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://finance.yahoo.com/quote/JPM/analysis/?ltr=1",
-        "consensusDate": "2026-12-29",
-        "consensusWeight": 0.9982884313129009,
         "reportingCurrency": "USD",
         "shareBasis": null,
         "salesBasis": null
@@ -1299,12 +2216,58 @@
       "fxRate": 1,
       "method": "earnings-sales-fallback",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 31.206836612446153,
+          "multiple": 0.5785240788916064,
+          "historicalMultiples": [
+            0.5921010824267767,
+            0.56822845696252,
+            0.5752426972855225
+          ],
+          "dispersion": 1.0420123722628545,
+          "originalDispersion": 2.9318425348439705,
+          "perShare": 53.9421568627451,
+          "basis": "sales-fallback",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        },
+        "sales": {
+          "value": 31.206836612446153,
+          "multiple": 0.5785240788916064,
+          "historicalMultiples": [
+            0.5921010824267767,
+            0.56822845696252,
+            0.5752426972855225
+          ],
+          "dispersion": 1.0420123722628545,
+          "perShare": 53.9421568627451,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        },
+        "operatingProfit": {
+          "value": 21.449823930181264,
+          "multiple": 9.579168305072193,
+          "historicalMultiples": [
+            14.263569902015622,
+            7.054641991932331,
+            7.419293021268623
+          ],
+          "dispersion": 2.0218701272619364,
+          "perShare": 2.23921568627451,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": 72.72727272727273,
       "qualityPeerCount": 12,
       "qualityMeasuredWeight": 75,
@@ -1321,9 +2284,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/JUN3.DE/history/",
         "fxSource": null,
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "EUR",
         "shareBasis": "Listed non-voting preference share, ISIN DE0006219934; NOT unlisted ordinary shares",
         "salesBasis": null
@@ -1333,18 +2293,63 @@
       "ticker": "KO",
       "isin": "US1912161007",
       "currency": "USD",
-      "fairValue": 81.50396338350423,
-      "fairValueEur": 76.4434096637631,
+      "fairValue": 73.97352179778022,
+      "fairValueEur": 69.38053066758603,
       "fxDate": "2026-12-29",
       "fxRate": 1.0662,
       "method": "earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 73.97352179778022,
+          "multiple": 24.33339532821718,
+          "historicalMultiples": [
+            22.750249993173696,
+            26.010146512110197,
+            24.239789479367644
+          ],
+          "dispersion": 1.1432905800997635,
+          "perShare": 3.04,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        },
+        "sales": {
+          "value": 65.8534245446948,
+          "multiple": 5.924486766259959,
+          "historicalMultiples": [
+            6.22203036629392,
+            5.873547714955005,
+            5.677882217530953
+          ],
+          "dispersion": 1.0958364629479038,
+          "perShare": 11.115464873637839,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        },
+        "operatingProfit": {
+          "value": 76.90521253761555,
+          "multiple": 24.10203325641156,
+          "historicalMultiples": [
+            21.674927902230547,
+            27.66363380839647,
+            22.967538058607662
+          ],
+          "dispersion": 1.276296462584756,
+          "perShare": 3.190818455831208,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": 26.666666666666668,
       "qualityPeerCount": 16,
       "qualityMeasuredWeight": 75,
@@ -1365,9 +2370,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/KO/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://finance.yahoo.com/quote/KO/analysis/?nvile=consensus",
-        "consensusDate": "2026-12-29",
-        "consensusWeight": 0.9982884313129009,
         "reportingCurrency": "USD",
         "shareBasis": "NYSE common stock USD0.25par; 2012split predates all observations",
         "salesBasis": null
@@ -1383,12 +2385,29 @@
       "fxRate": 1.0662,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 49.54025200163032,
+          "multiple": 8.974683333628683,
+          "historicalMultiples": [
+            10.799956512451173,
+            8.439458695151496,
+            7.684634793283378
+          ],
+          "dispersion": 1.4053961968226114,
+          "perShare": 5.52,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -1404,9 +2423,6 @@
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/MAIN/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "USD",
         "shareBasis": "Eine an der US-Heimatbörse notierte Common Share; keine ADR-/ADS-Umrechnung.",
         "salesBasis": null
@@ -1416,18 +2432,63 @@
       "ticker": "MBG.DE",
       "isin": "DE0007100000",
       "currency": "EUR",
-      "fairValue": 38.20991523390857,
-      "fairValueEur": 38.20991523390857,
+      "fairValue": 40.78586457552038,
+      "fairValueEur": 40.78586457552038,
       "fxDate": null,
       "fxRate": 1,
       "method": "earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 40.78586457552038,
+          "multiple": 7.155414837810594,
+          "historicalMultiples": [
+            10.244504157161767,
+            6.181009642243082,
+            5.040730714026932
+          ],
+          "dispersion": 2.032345058357155,
+          "perShare": 5.699999999999999,
+          "basis": "own-multiple",
+          "inputBasis": "fiscal-year-plus-matched-interim-change",
+          "periodEnd": "2026-09-30"
+        },
+        "sales": {
+          "value": 58.94101584768687,
+          "multiple": 0.43446495087912146,
+          "historicalMultiples": [
+            0.39834658865149414,
+            0.4333253116088241,
+            0.47172295237704615
+          ],
+          "dispersion": 1.1842023148081924,
+          "perShare": 135.663453929764,
+          "basis": "own-multiple",
+          "inputBasis": "fiscal-year-plus-matched-interim-change",
+          "periodEnd": "2026-09-30"
+        },
+        "operatingProfit": {
+          "value": 41.277798927852466,
+          "multiple": 5.7816814982636044,
+          "historicalMultiples": [
+            9.049312005492894,
+            4.639279757215615,
+            3.6564527320823026
+          ],
+          "dispersion": 2.4748882779456656,
+          "perShare": 7.13941073029521,
+          "basis": "own-multiple",
+          "inputBasis": "fiscal-year-plus-matched-interim-change",
+          "periodEnd": "2026-09-30"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2026-09-30",
       "qualityScore": 36.36363636363637,
       "qualityPeerCount": 12,
       "qualityMeasuredWeight": 75,
@@ -1436,7 +2497,8 @@
       "provenance": {
         "filingSources": [
           "https://group.mercedes-benz.com/documents/investors/reports/annual-report/mercedes-benz/mercedes-benz-annual-report-2024-incl-combined-management-report-mbg-ag.pdf",
-          "https://group.mercedes-benz.com/documents/investors/reports/annual-report/mercedes-benz/mercedes-benz-annual-report-2025-incl-combined-management-report-mbg-ag.pdf"
+          "https://group.mercedes-benz.com/documents/investors/reports/annual-report/mercedes-benz/mercedes-benz-annual-report-2025-incl-combined-management-report-mbg-ag.pdf",
+          "https://group.mercedes-benz.com/documents/investors/reports/interim-reports/q3/mercedes-benz-interim-report-q3-2026.pdf#page=21"
         ],
         "qualitySources": [
           "https://group.mercedes-benz.com/documents/investors/reports/annual-report/mercedes-benz/mercedes-benz-annual-report-2022-incl-combined-management-report-mbg-ag.pdf#page=196",
@@ -1445,9 +2507,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/MBG.DE/history/",
         "fxSource": null,
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "EUR",
         "shareBasis": "Xetra MBG · Mercedes-Benz Group AG registered ordinary share · DE0007100000 · EUR",
         "salesBasis": null
@@ -1457,18 +2516,63 @@
       "ticker": "META",
       "isin": "US30303M1027",
       "currency": "USD",
-      "fairValue": 651.5968919272614,
-      "fairValueEur": 611.1394596954243,
+      "fairValue": 659.225994188408,
+      "fairValueEur": 618.2948735588144,
       "fxDate": "2026-12-29",
       "fxRate": 1.0662,
       "method": "earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 659.225994188408,
+          "multiple": 22.47616754818984,
+          "historicalMultiples": [
+            28.504452994043344,
+            21.34339867754287,
+            17.580650972983303
+          ],
+          "dispersion": 1.6213536710242962,
+          "perShare": 29.33,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        },
+        "sales": {
+          "value": 682.7345192513329,
+          "multiple": 7.2543053467952126,
+          "historicalMultiples": [
+            8.575938977422156,
+            8.092282899522166,
+            5.094694163441313
+          ],
+          "dispersion": 1.6833079086398715,
+          "perShare": 94.11438954013006,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        },
+        "operatingProfit": {
+          "value": 562.7997415548274,
+          "multiple": 18.194594383991795,
+          "historicalMultiples": [
+            20.69590461281307,
+            19.18692172462231,
+            14.700956814540012
+          ],
+          "dispersion": 1.4077930350998475,
+          "perShare": 30.932249968155222,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2026-09-30",
       "qualityScore": 73.33333333333333,
       "qualityPeerCount": 16,
       "qualityMeasuredWeight": 75,
@@ -1476,7 +2580,12 @@
       "qualityFiscalYear": 2025,
       "provenance": {
         "filingSources": [
-          "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/meta-20251231.htm"
+          "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/meta-20251231.htm",
+          "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Fourth-Quarter-and-Full-Year-2025-Results/default.aspx",
+          "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Fourth-Quarter-and-Full-Year-2025-Results/",
+          "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-First-Quarter-2026-Results/default.aspx",
+          "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Second-Quarter-2026-Results/default.aspx",
+          "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Third-Quarter-2026-Results/default.aspx"
         ],
         "qualitySources": [
           "https://www.sec.gov/Archives/edgar/data/1326801/000132680122000018/0001326801-22-000018-index.html",
@@ -1487,9 +2596,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/META/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://uk.finance.yahoo.com/quote/META/analysis/",
-        "consensusDate": "2026-12-30",
-        "consensusWeight": 0.9982884313129009,
         "reportingCurrency": "USD",
         "shareBasis": null,
         "salesBasis": null
@@ -1499,18 +2605,35 @@
       "ticker": "MS",
       "isin": "US6174464486",
       "currency": "USD",
-      "fairValue": 185.69349337809504,
-      "fairValueEur": 174.16384672490625,
+      "fairValue": 147.70992777629047,
+      "fairValueEur": 138.53866795750372,
       "fxDate": "2026-12-29",
       "fxRate": 1.0662,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 147.70992777629047,
+          "multiple": 14.46718195654167,
+          "historicalMultiples": [
+            13.896936304165264,
+            12.826370177564595,
+            16.67823938789515
+          ],
+          "dispersion": 1.3003085952616664,
+          "perShare": 10.21,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -1525,9 +2648,6 @@
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/MS/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://finance.yahoo.com/quote/MS/analysis/",
-        "consensusDate": "2026-12-30",
-        "consensusWeight": 0.9982884313129009,
         "reportingCurrency": "USD",
         "shareBasis": null,
         "salesBasis": null
@@ -1537,18 +2657,63 @@
       "ticker": "MSFT",
       "isin": "US5949181045",
       "currency": "USD",
-      "fairValue": 562.590228627257,
-      "fairValueEur": 527.6591902337807,
+      "fairValue": 566.7065190348134,
+      "fairValueEur": 531.5199015520666,
       "fxDate": "2026-12-29",
       "fxRate": 1.0662,
       "method": "earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 566.7065190348134,
+          "multiple": 29.577584500773145,
+          "historicalMultiples": [
+            25.598013484721022,
+            31.08668911841608,
+            32.048050899182336
+          ],
+          "dispersion": 1.2519741392554238,
+          "perShare": 19.159999999999997,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        },
+        "sales": {
+          "value": 512.8644377839156,
+          "multiple": 11.02612990813026,
+          "historicalMultiples": [
+            10.319874400851564,
+            11.235562151001806,
+            11.522953172537415
+          ],
+          "dispersion": 1.1165788191750257,
+          "perShare": 46.51354936474568,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        },
+        "operatingProfit": {
+          "value": 529.4745083006377,
+          "multiple": 24.166056348320936,
+          "historicalMultiples": [
+            22.06005527872983,
+            24.627532611017312,
+            25.810581155215665
+          ],
+          "dispersion": 1.1700143462515287,
+          "perShare": 21.90984332192976,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        }
+      },
       "fiscalYears": [
         2026,
         2025,
         2024
       ],
       "fiscalPeriodEnd": "2026-06-30",
+      "headlinePeriodEnd": "2026-09-30",
       "qualityScore": 40,
       "qualityPeerCount": 16,
       "qualityMeasuredWeight": 90,
@@ -1558,7 +2723,11 @@
         "filingSources": [
           "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/0000950170-24-087843-index.html",
           "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/0000950170-25-100235-index.html",
-          "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/0001193125-26-323660-index.html"
+          "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/0001193125-26-323660-index.html",
+          "https://www.sec.gov/Archives/edgar/data/789019/000119312526027207/0001193125-26-027207-index.html",
+          "https://www.sec.gov/Archives/edgar/data/789019/000119312526191507/0001193125-26-191507-index.html",
+          "https://www.microsoft.com/en-us/investor/earnings/fy-2026-q4/press-release-webcast",
+          "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/0001193125-26-436133-index.html"
         ],
         "qualitySources": [
           "https://www.sec.gov/Archives/edgar/data/789019/000156459022026876/0001564590-22-026876-index.html",
@@ -1569,9 +2738,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/MSFT/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://finance.yahoo.com/quote/MSFT/analysis/",
-        "consensusDate": "2026-12-30",
-        "consensusWeight": 0.5027374388419905,
         "reportingCurrency": "USD",
         "shareBasis": "NASDAQ-Stammaktie, Nennwert 0,00000625 USD; keine ADS-Umrechnung; letzter Split 2003 vor dem Beobachtungszeitraum.",
         "salesBasis": null
@@ -1581,18 +2747,63 @@
       "ticker": "MTX.DE",
       "isin": "DE000A0D9PT0",
       "currency": "EUR",
-      "fairValue": 365.7711232279021,
-      "fairValueEur": 365.7711232279021,
+      "fairValue": 328.5988966268053,
+      "fairValueEur": 328.5988966268053,
       "fxDate": null,
       "fxRate": 1,
       "method": "loss-recovery-sales",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 328.5988966268053,
+          "multiple": 2.0664217040474533,
+          "historicalMultiples": [
+            2.201754991323178,
+            1.8898515066488975,
+            2.1076586141702847
+          ],
+          "dispersion": 1.1650412657168767,
+          "perShare": 159.0183145982188,
+          "basis": "sales-fallback",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        },
+        "sales": {
+          "value": 328.5988966268053,
+          "multiple": 2.0664217040474533,
+          "historicalMultiples": [
+            2.201754991323178,
+            1.8898515066488975,
+            2.1076586141702847
+          ],
+          "dispersion": 1.1650412657168767,
+          "perShare": 159.0183145982188,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        },
+        "operatingProfit": {
+          "value": 328.5988966268053,
+          "multiple": 2.0664217040474533,
+          "historicalMultiples": [
+            2.201754991323178,
+            1.8898515066488975,
+            2.1076586141702847
+          ],
+          "dispersion": 1.1650412657168767,
+          "perShare": 159.0183145982188,
+          "basis": "sales-fallback",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": 27.272727272727273,
       "qualityPeerCount": 12,
       "qualityMeasuredWeight": 65,
@@ -1611,9 +2822,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/MTX.DE/history/",
         "fxSource": null,
-        "consensusSource": "https://www.mtu.de/fileadmin/EN/5_Investors/5_MTU_Share/Recommendations/Market_Consensus_MTU_Q3_2026.pdf",
-        "consensusDate": "2026-10-14",
-        "consensusWeight": 0.9982884313129009,
         "reportingCurrency": "EUR",
         "shareBasis": "Registered ordinary share; official exchange symbol MTX, ISIN DE000A0D9PT0",
         "salesBasis": null
@@ -1623,18 +2831,65 @@
       "ticker": "MU",
       "isin": "US5951121038",
       "currency": "USD",
-      "fairValue": 617.1043978518343,
-      "fairValueEur": 578.7885929955302,
+      "fairValue": 625.6476985159023,
+      "fairValueEur": 586.8014429899665,
       "fxDate": "2026-12-29",
       "fxRate": 1.0662,
       "method": "earnings-sales-fallback",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 625.6476985159023,
+          "multiple": 3.913061762450545,
+          "historicalMultiples": [
+            4.402343142482526,
+            3.0122697981806907,
+            4.324572346688418
+          ],
+          "dispersion": 1.4614703985484279,
+          "originalDispersion": 20.106140189918378,
+          "perShare": 159.8869980841018,
+          "basis": "sales-fallback",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-12-03"
+        },
+        "sales": {
+          "value": 625.6476985159023,
+          "multiple": 3.913061762450545,
+          "historicalMultiples": [
+            4.402343142482526,
+            3.0122697981806907,
+            4.324572346688418
+          ],
+          "dispersion": 1.4614703985484279,
+          "perShare": 159.8869980841018,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-12-03"
+        },
+        "operatingProfit": {
+          "value": 625.6476985159023,
+          "multiple": 3.913061762450545,
+          "historicalMultiples": [
+            4.402343142482526,
+            3.0122697981806907,
+            4.324572346688418
+          ],
+          "dispersion": 1.4614703985484279,
+          "originalDispersion": 14.109276712490388,
+          "perShare": 159.8869980841018,
+          "basis": "sales-fallback",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-12-03"
+        }
+      },
       "fiscalYears": [
         2026,
         2025,
         2024
       ],
       "fiscalPeriodEnd": "2026-09-03",
+      "headlinePeriodEnd": "2026-12-03",
       "qualityScore": 86.66666666666667,
       "qualityPeerCount": 16,
       "qualityMeasuredWeight": 75,
@@ -1644,7 +2899,11 @@
         "filingSources": [
           "https://www.sec.gov/Archives/edgar/data/723125/000072312524000027/mu-20240829.htm",
           "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
-          "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm"
+          "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+          "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+          "https://www.sec.gov/Archives/edgar/data/723125/000072312526000015/mu-20260528.htm",
+          "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Fiscal-Fourth-Quarter-and-Full-Year-2026-Results/default.aspx",
+          "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm"
         ],
         "qualitySources": [
           "https://www.sec.gov/Archives/edgar/data/723125/000072312522000048/0000723125-22-000048-index.html",
@@ -1655,9 +2914,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/MU/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://uk.finance.yahoo.com/quote/MU/analysis/",
-        "consensusDate": "2026-12-30",
-        "consensusWeight": 0.32477713767840394,
         "reportingCurrency": "USD",
         "shareBasis": "Nasdaq MU · US-Stammaktie · USD",
         "salesBasis": null
@@ -1667,18 +2923,35 @@
       "ticker": "MUV2.DE",
       "isin": "DE0008430026",
       "currency": "EUR",
-      "fairValue": 576.0286059843476,
-      "fairValueEur": 576.0286059843476,
+      "fairValue": 510.6209820979284,
+      "fairValueEur": 510.6209820979284,
       "fxDate": null,
       "fxRate": 1,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 510.6209820979284,
+          "multiple": 10.829713300062108,
+          "historicalMultiples": [
+            11.716253324698004,
+            10.535196454586684,
+            10.237690120901634
+          ],
+          "dispersion": 1.1444235160798315,
+          "perShare": 47.15,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -1693,9 +2966,6 @@
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/MUV2.DE/history/",
         "fxSource": null,
-        "consensusSource": "https://finance.yahoo.com/quote/MUV2.DE/analysis/?p=MUV2.DE",
-        "consensusDate": "2026-12-30",
-        "consensusWeight": 0.9982884313129009,
         "reportingCurrency": "EUR",
         "shareBasis": "Xetra registeredordinaryshares; nootherclassorADSconversion",
         "salesBasis": null
@@ -1711,12 +2981,29 @@
       "fxRate": 1,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 11.344649696534084,
+          "multiple": 8.161618486715168,
+          "historicalMultiples": [
+            9.383553956395431,
+            7.559274017626124,
+            7.542027486123949
+          ],
+          "dispersion": 1.2441686235776226,
+          "perShare": 1.39,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -1730,9 +3017,6 @@
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/NDA-FI.HE/history/",
         "fxSource": null,
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "EUR",
         "shareBasis": "Eine in EUR in Nasdaq Helsinki gehandelte Stammaktie von Nordea Bank (FI4000297767).",
         "salesBasis": null
@@ -1742,18 +3026,63 @@
       "ticker": "NET",
       "isin": "US18915M1071",
       "currency": "USD",
-      "fairValue": 176.81466312846112,
-      "fairValueEur": 165.83630006421038,
+      "fairValue": 159.14025861550175,
+      "fairValueEur": 149.2592933928923,
       "fxDate": "2026-12-29",
       "fxRate": 1.0662,
       "method": "earnings-sales-fallback",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 159.14025861550175,
+          "multiple": 20.613694169224296,
+          "historicalMultiples": [
+            28.002027383548626,
+            17.854762499408743,
+            15.984292624715515
+          ],
+          "dispersion": 1.7518465183908631,
+          "perShare": 7.720123201065725,
+          "basis": "sales-fallback",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        },
+        "sales": {
+          "value": 159.14025861550175,
+          "multiple": 20.613694169224296,
+          "historicalMultiples": [
+            28.002027383548626,
+            17.854762499408743,
+            15.984292624715515
+          ],
+          "dispersion": 1.7518465183908631,
+          "perShare": 7.720123201065725,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        },
+        "operatingProfit": {
+          "value": 159.14025861550175,
+          "multiple": 20.613694169224296,
+          "historicalMultiples": [
+            28.002027383548626,
+            17.854762499408743,
+            15.984292624715515
+          ],
+          "dispersion": 1.7518465183908631,
+          "perShare": 7.720123201065725,
+          "basis": "sales-fallback",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2026-09-30",
       "qualityScore": 13.333333333333334,
       "qualityPeerCount": 16,
       "qualityMeasuredWeight": 75,
@@ -1763,7 +3092,11 @@
         "filingSources": [
           "https://www.sec.gov/Archives/edgar/data/1477333/000147733324000013/0001477333-24-000013-index.html",
           "https://www.sec.gov/Archives/edgar/data/1477333/000147733325000043/0001477333-25-000043-index.html",
-          "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000016/0001477333-26-000016-index.html"
+          "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000016/0001477333-26-000016-index.html",
+          "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000008/q425exhibit991.htm",
+          "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000038/0001477333-26-000038-index.html",
+          "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000054/0001477333-26-000054-index.html",
+          "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000061/0001477333-26-000061-index.html"
         ],
         "qualitySources": [
           "https://www.sec.gov/Archives/edgar/data/1477333/000147733322000008/0001477333-22-000008-index.html",
@@ -1774,9 +3107,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/NET/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://uk.finance.yahoo.com/quote/NET/analysis/",
-        "consensusDate": "2026-12-30",
-        "consensusWeight": 0.9982884313129009,
         "reportingCurrency": "USD",
         "shareBasis": null,
         "salesBasis": null
@@ -1792,12 +3122,29 @@
       "fxRate": 1,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 40.97362165419587,
+          "multiple": 9.825808550166874,
+          "historicalMultiples": [
+            13.20664879229429,
+            7.666379635265651,
+            8.604397222940678
+          ],
+          "dispersion": 1.7226708590771036,
+          "perShare": 4.17,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -1813,9 +3160,6 @@
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/NN.AS/history/",
         "fxSource": null,
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "EUR",
         "shareBasis": "Eine in EUR auf Euronext Amsterdam gehandelte Stammaktie von NN Group (NL0010773842).",
         "salesBasis": null
@@ -1825,18 +3169,63 @@
       "ticker": "NOW",
       "isin": "US81762P1021",
       "currency": "USD",
-      "fairValue": 389.19446393321095,
-      "fairValueEur": 365.0295103481626,
+      "fairValue": 137.09247882264802,
+      "fairValueEur": 128.58045284435192,
       "fxDate": "2026-12-29",
       "fxRate": 1.0662,
       "method": "earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 137.09247882264802,
+          "multiple": 98.62768260622158,
+          "historicalMultiples": [
+            110.64582015168881,
+            121.75404955769142,
+            63.48317810928454
+          ],
+          "dispersion": 1.917894679880317,
+          "perShare": 1.3900000000000001,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        },
+        "sales": {
+          "value": 210.59931504036922,
+          "multiple": 14.206099355129453,
+          "historicalMultiples": [
+            14.565899496494461,
+            15.802457648705845,
+            12.249940920188052
+          ],
+          "dispersion": 1.2900027642307401,
+          "perShare": 14.824570050914595,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        },
+        "operatingProfit": {
+          "value": 180.26759484944574,
+          "multiple": 125.83531454263637,
+          "historicalMultiples": [
+            106.03399863731002,
+            127.2538085142119,
+            144.21813647638717
+          ],
+          "dispersion": 1.360112212401668,
+          "perShare": 1.4325676023829246,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2026-09-30",
       "qualityScore": 66.66666666666667,
       "qualityPeerCount": 16,
       "qualityMeasuredWeight": 65,
@@ -1846,7 +3235,11 @@
         "filingSources": [
           "https://www.sec.gov/Archives/edgar/data/1373715/000137371524000030/0001373715-24-000030-index.html",
           "https://www.sec.gov/Archives/edgar/data/1373715/000137371525000010/0001373715-25-000010-index.html",
-          "https://www.sec.gov/Archives/edgar/data/1373715/000137371526000007/0001373715-26-000007-index.html"
+          "https://www.sec.gov/Archives/edgar/data/1373715/000137371526000007/0001373715-26-000007-index.html",
+          "https://investor.servicenow.com/news/news-details/2026/ServiceNow-Reports-Fourth-Quarter-and-Full-Year-2025-Financial-Results-Board-of-Directors-Authorizes-Additional-5B-for-Share-Repurchase-Program/default.aspx",
+          "https://www.sec.gov/Archives/edgar/data/1373715/000137371526000056/0001373715-26-000056-index.html",
+          "https://www.sec.gov/Archives/edgar/data/1373715/000137371526000076/0001373715-26-000076-index.html",
+          "https://www.sec.gov/Archives/edgar/data/1373715/000137371526000096/0001373715-26-000096-index.html"
         ],
         "qualitySources": [
           "https://www.sec.gov/Archives/edgar/data/1373715/000137371522000024/0001373715-22-000024-index.html",
@@ -1857,9 +3250,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/NOW/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://finance.yahoo.com/quote/NOW/analysis/?nvile=consensus",
-        "consensusDate": "2026-12-29",
-        "consensusWeight": 0.9982884313129009,
         "reportingCurrency": "USD",
         "shareBasis": null,
         "salesBasis": null
@@ -1869,18 +3259,63 @@
       "ticker": "NVDA",
       "isin": "US67066G1040",
       "currency": "USD",
-      "fairValue": 321.59330803042207,
-      "fairValueEur": 301.6256875168093,
+      "fairValue": 321.3603039380041,
+      "fairValueEur": 301.40715057025335,
       "fxDate": "2026-12-29",
       "fxRate": 1.0662,
       "method": "earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 321.3603039380041,
+          "multiple": 34.51775552502729,
+          "historicalMultiples": [
+            31.968391910475123,
+            38.62519325840178,
+            32.95968140620498
+          ],
+          "dispersion": 1.2082307226015148,
+          "perShare": 9.31,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-10-25"
+        },
+        "sales": {
+          "value": 275.221362581512,
+          "multiple": 18.488088511158697,
+          "historicalMultiples": [
+            17.78287508700459,
+            21.584360737253036,
+            16.097029709218464
+          ],
+          "dispersion": 1.3408909051644529,
+          "perShare": 14.886415240569569,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-10-25"
+        },
+        "operatingProfit": {
+          "value": 307.50397171540095,
+          "multiple": 31.257896592566752,
+          "historicalMultiples": [
+            29.450777152151648,
+            34.580608733003196,
+            29.742303892545408
+          ],
+          "dispersion": 1.1741832330722304,
+          "perShare": 9.837641211869853,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-10-25"
+        }
+      },
       "fiscalYears": [
         2026,
         2025,
         2024
       ],
       "fiscalPeriodEnd": "2026-01-25",
+      "headlinePeriodEnd": "2026-10-25",
       "qualityScore": 100,
       "qualityPeerCount": 16,
       "qualityMeasuredWeight": 100,
@@ -1890,7 +3325,11 @@
         "filingSources": [
           "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/0001045810-24-000029-index.html",
           "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/0001045810-25-000023-index.html",
-          "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/0001045810-26-000021-index.html"
+          "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/0001045810-26-000021-index.html",
+          "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026",
+          "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/0001045810-26-000052-index.html",
+          "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.html",
+          "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/0001045810-26-000101-index.html"
         ],
         "qualitySources": [
           "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000036/0001045810-22-000036-index.html",
@@ -1901,9 +3340,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/NVDA/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://uk.finance.yahoo.com/quote/NVDA/analysis/",
-        "consensusDate": "2026-12-30",
-        "consensusWeight": 0.9298421616345983,
         "reportingCurrency": "USD",
         "shareBasis": null,
         "salesBasis": null
@@ -1919,12 +3355,57 @@
       "fxRate": 1.0662,
       "method": "earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 59.68217450460169,
+          "multiple": 51.010405559488625,
+          "historicalMultiples": [
+            48.75528201893864,
+            57.51101393741352,
+            46.764920722113715
+          ],
+          "dispersion": 1.2297896168616471,
+          "perShare": 1.17,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        },
+        "sales": {
+          "value": 62.362278139398185,
+          "multiple": 9.419793028829442,
+          "historicalMultiples": [
+            9.012231063426004,
+            9.23594975737815,
+            10.011198265684175
+          ],
+          "dispersion": 1.1108457156976637,
+          "perShare": 6.620344836509394,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        },
+        "operatingProfit": {
+          "value": 62.362278139398185,
+          "multiple": 9.419793028829442,
+          "historicalMultiples": [
+            9.012231063426004,
+            9.23594975737815,
+            10.011198265684175
+          ],
+          "dispersion": 1.1108457156976637,
+          "perShare": 6.620344836509394,
+          "basis": "sales-fallback",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": null,
       "qualityPeerCount": 16,
       "qualityMeasuredWeight": 10,
@@ -1934,7 +3415,10 @@
         "filingSources": [
           "https://www.sec.gov/Archives/edgar/data/726728/000072672824000047/0000726728-24-000047-index.html",
           "https://www.sec.gov/Archives/edgar/data/726728/000072672825000055/0000726728-25-000055-index.html",
-          "https://www.sec.gov/Archives/edgar/data/726728/000072672826000011/0000726728-26-000011-index.html"
+          "https://www.sec.gov/Archives/edgar/data/726728/000072672826000011/0000726728-26-000011-index.html",
+          "https://www.sec.gov/Archives/edgar/data/726728/000072672826000030/0000726728-26-000030-index.html",
+          "https://www.sec.gov/Archives/edgar/data/726728/000072672826000048/0000726728-26-000048-index.html",
+          "https://www.sec.gov/Archives/edgar/data/726728/000072672826000059/0000726728-26-000059-index.html"
         ],
         "qualitySources": [
           "https://www.sec.gov/Archives/edgar/data/726728/000072672822000046/0000726728-22-000046-index.html",
@@ -1945,9 +3429,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/O/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://uk.finance.yahoo.com/quote/O/analysis/",
-        "consensusDate": "2026-12-30",
-        "consensusWeight": 0.9982884313129009,
         "reportingCurrency": "USD",
         "shareBasis": "1 common share, USD0.01 par value. No ADR conversion.",
         "salesBasis": null
@@ -1957,18 +3438,64 @@
       "ticker": "PANW",
       "isin": "US6974351057",
       "currency": "USD",
-      "fairValue": 227.29730314343743,
-      "fairValueEur": 213.1844899113088,
+      "fairValue": 213.2904152216354,
+      "fairValueEur": 200.0472849574521,
       "fxDate": "2026-12-29",
       "fxRate": 1.0662,
       "method": "earnings-sales-fallback",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 213.2904152216354,
+          "multiple": 13.60185240313273,
+          "historicalMultiples": [
+            13.974313210158874,
+            14.191064273835263,
+            12.640179725404051
+          ],
+          "dispersion": 1.1226948178050242,
+          "originalDispersion": 13.332760849268448,
+          "perShare": 15.680982920569784,
+          "basis": "sales-fallback",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-10-31"
+        },
+        "sales": {
+          "value": 213.2904152216354,
+          "multiple": 13.60185240313273,
+          "historicalMultiples": [
+            13.974313210158874,
+            14.191064273835263,
+            12.640179725404051
+          ],
+          "dispersion": 1.1226948178050242,
+          "perShare": 15.680982920569784,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-10-31"
+        },
+        "operatingProfit": {
+          "value": 105.77723156023524,
+          "multiple": 161.4947022505987,
+          "historicalMultiples": [
+            230.82750453614943,
+            105.28835723000392,
+            148.3682449856427
+          ],
+          "dispersion": 2.192336461589038,
+          "perShare": 0.6549888639448734,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-10-31"
+        }
+      },
       "fiscalYears": [
         2026,
         2025,
         2024
       ],
       "fiscalPeriodEnd": "2026-07-31",
+      "headlinePeriodEnd": "2026-10-31",
       "qualityScore": 0,
       "qualityPeerCount": 16,
       "qualityMeasuredWeight": 65,
@@ -1978,7 +3505,11 @@
         "filingSources": [
           "https://www.sec.gov/Archives/edgar/data/1327567/000132756724000029/0001327567-24-000029-index.html",
           "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000027/0001327567-25-000027-index.html",
-          "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000023/0001327567-26-000023-index.html"
+          "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000023/0001327567-26-000023-index.html",
+          "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000005/0001327567-26-000005-index.html",
+          "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000015/0001327567-26-000015-index.html",
+          "https://investors.paloaltonetworks.com/news-releases/news-release-details/palo-alto-networks-reports-fiscal-fourth-quarter-and-fiscal-10",
+          "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000033/0001327567-26-000033-index.html"
         ],
         "qualitySources": [
           "https://www.sec.gov/Archives/edgar/data/1327567/000132756722000028/0001327567-22-000028-index.html",
@@ -1989,9 +3520,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/PANW/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://finance.yahoo.com/quote/PANW/analysis/?nvile=consensus",
-        "consensusDate": "2026-12-29",
-        "consensusWeight": 0.41786406444089536,
         "reportingCurrency": "USD",
         "shareBasis": null,
         "salesBasis": null
@@ -2001,17 +3529,16 @@
       "ticker": "RDDT",
       "isin": "US75734B1008",
       "currency": "USD",
-      "fairValue": 230.5952007688649,
-      "fairValueEur": 216.2776221805148,
-      "fxDate": "2026-12-29",
-      "fxRate": 1.0662,
-      "method": "limited-history-sales",
-      "reason": null,
-      "fiscalYears": [
-        2025,
-        2024
-      ],
+      "fairValue": null,
+      "fairValueEur": null,
+      "fxDate": null,
+      "fxRate": null,
+      "method": null,
+      "reason": "three-consecutive-fiscal-year-price-means-required",
+      "components": {},
+      "fiscalYears": [],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": null,
       "qualityScore": null,
       "qualityPeerCount": 16,
       "qualityMeasuredWeight": 40,
@@ -2021,7 +3548,11 @@
         "filingSources": [
           "https://www.sec.gov/Archives/edgar/data/1713445/000162828024012380/reddit-final424b4.htm",
           "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000018/rddt-20241231.htm",
-          "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm"
+          "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",
+          "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-Reports-Fourth-Quarter-and-Full-Year-2025-Results-Announces-1-Billion-Share-Repurchase-Program/",
+          "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000069/rddt-20260331.htm",
+          "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000100/rddt-20260630.htm",
+          "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000116/rddt-20260930.htm"
         ],
         "qualitySources": [
           "https://www.sec.gov/Archives/edgar/data/1713445/000162828024012380/reddit-final424b4.htm",
@@ -2029,31 +3560,10 @@
           "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm"
         ],
         "priceSource": "https://finance.yahoo.com/quote/RDDT/history/",
-        "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://finance.yahoo.com/quote/RDDT/analysis/",
-        "consensusDate": "2026-12-29",
-        "consensusWeight": 0.9982884313129009,
+        "fxSource": null,
         "reportingCurrency": "USD",
         "shareBasis": "NYSE RDDT · Class A common stock · USD",
-        "salesBasis": "reported revenue per common share outstanding at fiscal year-end",
-        "listingHistory": {
-          "listedOn": "2024-03-21",
-          "source": "https://www.sec.gov/Archives/edgar/data/1713445/000171344524000102/rddt-20240930.htm",
-          "pricePeriods": [
-            {
-              "year": 2024,
-              "start": "2024-03-21",
-              "end": "2024-12-31",
-              "priceDays": 197
-            },
-            {
-              "year": 2025,
-              "start": "2025-01-01",
-              "end": "2025-12-31",
-              "priceDays": 250
-            }
-          ]
-        }
+        "salesBasis": null
       }
     },
     {
@@ -2066,12 +3576,57 @@
       "fxRate": 1.0662,
       "method": "earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 62.096066871185165,
+          "multiple": 10.206454120839114,
+          "historicalMultiples": [
+            10.465969752826478,
+            9.297963562243236,
+            10.85542904744763
+          ],
+          "dispersion": 1.167506086120716,
+          "perShare": 6.084,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        },
+        "sales": {
+          "value": 68.40016185095858,
+          "multiple": 1.9439267862343002,
+          "historicalMultiples": [
+            1.8096369505650558,
+            2.0017532347652516,
+            2.0203901733725926
+          ],
+          "dispersion": 1.1164616044901876,
+          "perShare": 35.186593618302226,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        },
+        "operatingProfit": {
+          "value": 64.4682923382261,
+          "multiple": 7.070392753578553,
+          "historicalMultiples": [
+            6.983386084404706,
+            6.861948193383625,
+            7.36584398294733
+          ],
+          "dispersion": 1.0734333421592381,
+          "perShare": 9.118063816977724,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": 45.45454545454545,
       "qualityPeerCount": 12,
       "qualityMeasuredWeight": 60,
@@ -2090,9 +3645,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/RIO/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "USD",
         "shareBasis": "1 NYSE ADS represents 1 Rio Tinto plc ordinary share since 2010-04-30; earlier ADR ratio was 1:4. Do not use Rio Tinto Limited/Australian share prices.",
         "salesBasis": null
@@ -2108,12 +3660,29 @@
       "fxRate": 1,
       "method": "earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 121.48069140301143,
+          "multiple": 19.070752182576364,
+          "historicalMultiples": [
+            14.14413152017117,
+            21.060427841698882,
+            22.007697185859037
+          ],
+          "dispersion": 1.5559595974113725,
+          "perShare": 6.37,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": 81.81818181818181,
       "qualityPeerCount": 12,
       "qualityMeasuredWeight": 60,
@@ -2132,9 +3701,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/SAN.PA/history/",
         "fxSource": null,
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "EUR",
         "shareBasis": "Eine in EUR in Euronext Paris gehandelte Stammaktie von Sanofi (FR0000120578).",
         "salesBasis": null
@@ -2144,18 +3710,64 @@
       "ticker": "SAP.DE",
       "isin": "DE0007164600",
       "currency": "EUR",
-      "fairValue": 216.91271217222172,
-      "fairValueEur": 216.91271217222172,
+      "fairValue": 213.08712549644684,
+      "fairValueEur": 213.08712549644684,
       "fxDate": null,
       "fxRate": 1,
       "method": "earnings-sales-fallback",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 213.08712549644684,
+          "multiple": 6.299566374582298,
+          "historicalMultiples": [
+            7.76039642221556,
+            6.508993747652064,
+            4.62930895387927
+          ],
+          "dispersion": 1.6763617420074115,
+          "originalDispersion": 3.0215123113251896,
+          "perShare": 33.82568145582495,
+          "basis": "sales-fallback",
+          "inputBasis": "fiscal-year-plus-matched-interim-change",
+          "periodEnd": "2026-09-30"
+        },
+        "sales": {
+          "value": 213.08712549644684,
+          "multiple": 6.299566374582298,
+          "historicalMultiples": [
+            7.76039642221556,
+            6.508993747652064,
+            4.62930895387927
+          ],
+          "dispersion": 1.6763617420074115,
+          "perShare": 33.82568145582495,
+          "basis": "own-multiple",
+          "inputBasis": "fiscal-year-plus-matched-interim-change",
+          "periodEnd": "2026-09-30"
+        },
+        "operatingProfit": {
+          "value": 312.0809696920217,
+          "multiple": 34.09771780315409,
+          "historicalMultiples": [
+            29.695600326248584,
+            47.68518120466387,
+            24.91237187854981
+          ],
+          "dispersion": 1.9141164653905167,
+          "perShare": 9.152547143878168,
+          "basis": "own-multiple",
+          "inputBasis": "fiscal-year-plus-matched-interim-change",
+          "periodEnd": "2026-09-30"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2026-09-30",
       "qualityScore": 90.9090909090909,
       "qualityPeerCount": 12,
       "qualityMeasuredWeight": 100,
@@ -2164,7 +3776,8 @@
       "provenance": {
         "filingSources": [
           "https://www.sap.com/integrated-reports/2025/en/datahub/financial-data.html",
-          "https://www.sap.com/docs/download/investors/2025/sap-2025-annual-report-form-20f.pdf#page=179"
+          "https://www.sap.com/docs/download/investors/2025/sap-2025-annual-report-form-20f.pdf#page=179",
+          "https://www.sap.com/docs/download/investors/2026/sap-2026-q3-mitteilung.pdf#page=9"
         ],
         "qualitySources": [
           "https://www.sec.gov/Archives/edgar/data/1000184/000110465922029675/0001104659-22-029675-index.html",
@@ -2175,9 +3788,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/SAP.DE/history/",
         "fxSource": null,
-        "consensusSource": "https://www.sap.com/investors/en/financial-documents-and-events/consensus.html",
-        "consensusDate": "2026-12-08",
-        "consensusWeight": 0.9982884313129009,
         "reportingCurrency": "EUR",
         "shareBasis": "SAP SE ordinary share, Xetra SAP.DE; EUR per ordinary share, no ADS currency conversion; SAP ADS 1:1 not used for price",
         "salesBasis": null
@@ -2193,12 +3803,29 @@
       "fxRate": 0.9242,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 717.5928378041297,
+          "multiple": 16.507771746126746,
+          "historicalMultiples": [
+            18.917205510644273,
+            15.618311661066079,
+            14.987798066669884
+          ],
+          "dispersion": 1.262173764718159,
+          "perShare": 43.47,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -2212,9 +3839,6 @@
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/SLHN.SW/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "CHF",
         "shareBasis": null,
         "salesBasis": null
@@ -2230,12 +3854,29 @@
       "fxRate": 0.9242,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 141.21792860891307,
+          "multiple": 10.92795438354468,
+          "historicalMultiples": [
+            11.054871546498765,
+            11.716169608344861,
+            10.012821995790416
+          ],
+          "dispersion": 1.1701166377741026,
+          "perShare": 12.922631597141283,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -2249,9 +3890,6 @@
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/SREN.SW/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "USD",
         "shareBasis": null,
         "salesBasis": null
@@ -2267,12 +3905,29 @@
       "fxRate": 1.0662,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 14.203987154878215,
+          "multiple": 7.246932221876641,
+          "historicalMultiples": [
+            7.698969395306645,
+            6.831509820097608,
+            7.210317450225669
+          ],
+          "dispersion": 1.1269791887961662,
+          "perShare": 1.96,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -2287,9 +3942,6 @@
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/TRIN/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "USD",
         "shareBasis": "Eine an der US-Heimatbörse in USD gehandelte Stammaktie. Kein ADR.",
         "salesBasis": null
@@ -2299,18 +3951,63 @@
       "ticker": "TSM",
       "isin": "US8740391003",
       "currency": "USD",
-      "fairValue": 363.7776253914023,
-      "fairValueEur": 341.1907947771546,
+      "fairValue": 221.5330867837559,
+      "fairValueEur": 207.778171809938,
       "fxDate": "2026-12-29",
       "fxRate": 1.0662,
       "method": "earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 221.5330867837559,
+          "multiple": 20.80122880598647,
+          "historicalMultiples": [
+            21.624383086441828,
+            22.786199031626165,
+            17.99310429989141
+          ],
+          "dispersion": 1.2663850913020984,
+          "perShare": 10.65,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        },
+        "sales": {
+          "value": 204.30847569678804,
+          "multiple": 8.654912291881631,
+          "historicalMultiples": [
+            9.755951256210384,
+            9.234334077769358,
+            6.974451541665152
+          ],
+          "dispersion": 1.3988126805281593,
+          "perShare": 23.60607118900914,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        },
+        "operatingProfit": {
+          "value": 223.0628502626318,
+          "multiple": 18.590658678414048,
+          "historicalMultiples": [
+            19.193795547674334,
+            20.216287248401965,
+            16.361893239165852
+          ],
+          "dispersion": 1.235571394636029,
+          "perShare": 11.99865234047001,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": 100,
       "qualityPeerCount": 12,
       "qualityMeasuredWeight": 65,
@@ -2333,9 +4030,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/TSM/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": "https://finance.yahoo.com/quote/TSM/analysis/",
-        "consensusDate": "2026-12-30",
-        "consensusWeight": 0.9982884313129009,
         "reportingCurrency": "TWD",
         "shareBasis": {
           "earningsPerShare": "ordinary",
@@ -2352,18 +4046,63 @@
       "ticker": "TTE.PA",
       "isin": "FR0000120271",
       "currency": "EUR",
-      "fairValue": 112.86087628626915,
-      "fairValueEur": 112.86087628626915,
+      "fairValue": 79.7573106647004,
+      "fairValueEur": 79.7573106647004,
       "fxDate": null,
       "fxRate": 1,
       "method": "earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 79.7573106647004,
+          "multiple": 9.24420332340897,
+          "historicalMultiples": [
+            10.583590186742073,
+            9.917960777730634,
+            7.231059005754205
+          ],
+          "dispersion": 1.463629349217044,
+          "perShare": 8.627818739418252,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        },
+        "sales": {
+          "value": 62.322838184711486,
+          "multiple": 0.7557117267070098,
+          "historicalMultiples": [
+            0.7619158753858817,
+            0.7989736002018268,
+            0.7062457045333208
+          ],
+          "dispersion": 1.1312969340178565,
+          "perShare": 82.46906324489802,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        },
+        "operatingProfit": {
+          "value": 76.8028710379079,
+          "multiple": 5.717057990420666,
+          "historicalMultiples": [
+            6.489970027624758,
+            6.035887148475625,
+            4.6253167951616145
+          ],
+          "dispersion": 1.4031406528551067,
+          "perShare": 13.433984956352818,
+          "basis": "own-multiple",
+          "inputBasis": "trailing-four-quarters",
+          "periodEnd": "2026-09-30"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2026-09-30",
       "qualityScore": null,
       "qualityPeerCount": 12,
       "qualityMeasuredWeight": 20,
@@ -2371,7 +4110,9 @@
       "qualityFiscalYear": 2025,
       "provenance": {
         "filingSources": [
-          "https://www.sec.gov/Archives/edgar/data/879764/000110465926035876/tot-20251231x20f.htm"
+          "https://www.sec.gov/Archives/edgar/data/879764/000110465926035876/tot-20251231x20f.htm",
+          "https://totalenergies.com/system/files/documents/totalenergies_1q26-consolidated-statement-of-income_2026.pdf",
+          "https://totalenergies.com/system/files/documents/totalenergies_accounts-results-3q26_2026_en.pdf"
         ],
         "qualitySources": [
           "https://www.sec.gov/Archives/edgar/data/879764/000110465922037947/0001104659-22-037947-index.html",
@@ -2382,9 +4123,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/TTE.PA/history/",
         "fxSource": null,
-        "consensusSource": "https://uk.finance.yahoo.com/quote/TTE.PA/analysis/",
-        "consensusDate": "2026-12-30",
-        "consensusWeight": 0.9982884313129009,
         "reportingCurrency": "USD",
         "shareBasis": "1 Paris ordinary share; no ADR multiplier. NYSE ADS programme ended with ordinary-share listing from2025-12-08; do not splice USD/EUR histories.",
         "salesBasis": null
@@ -2400,12 +4138,29 @@
       "fxRate": 1,
       "method": "earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 70.407270099706,
+          "multiple": 5.273952816457379,
+          "historicalMultiples": [
+            7.201119165530228,
+            4.8914124776236285,
+            3.72932680621828
+          ],
+          "dispersion": 1.930943448968613,
+          "perShare": 13.35,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": 18.181818181818183,
       "qualityPeerCount": 12,
       "qualityMeasuredWeight": 75,
@@ -2423,9 +4178,6 @@
         ],
         "priceSource": "https://finance.yahoo.com/quote/VOW3.DE/history/",
         "fxSource": null,
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "EUR",
         "shareBasis": "Non-voting preference share; NOT ordinary VOW.DE",
         "salesBasis": null
@@ -2441,12 +4193,29 @@
       "fxRate": 0.9242,
       "method": "financial-earnings",
       "reason": null,
+      "components": {
+        "earnings": {
+          "value": 579.817008735627,
+          "multiple": 14.781836092879336,
+          "historicalMultiples": [
+            14.568256536078719,
+            13.714482694971908,
+            16.06276904758738
+          ],
+          "dispersion": 1.1712267538517087,
+          "perShare": 39.22496536238383,
+          "basis": "own-multiple",
+          "inputBasis": "last-annual",
+          "periodEnd": "2025-12-31"
+        }
+      },
       "fiscalYears": [
         2025,
         2024,
         2023
       ],
       "fiscalPeriodEnd": "2025-12-31",
+      "headlinePeriodEnd": "2025-12-31",
       "qualityScore": null,
       "qualityPeerCount": 0,
       "qualityMeasuredWeight": 0,
@@ -2460,9 +4229,6 @@
         "qualitySources": [],
         "priceSource": "https://finance.yahoo.com/quote/ZURN.SW/history/",
         "fxSource": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-        "consensusSource": null,
-        "consensusDate": null,
-        "consensusWeight": 0,
         "reportingCurrency": "USD",
         "shareBasis": {
           "earningsPerShare": "ordinary",

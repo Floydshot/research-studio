@@ -1,0 +1,83 @@
+{
+  "SAP.DE": {
+    "periodEnd": "2026-09-30",
+    "comparativePeriodEnd": "2025-09-30",
+    "reportedAt": "2026-10-21",
+    "sourceUrl": "https://www.sap.com/docs/download/investors/2026/sap-2026-q3-mitteilung.pdf#page=9",
+    "current": {"eps": 5.48, "revenueMillions": 29703, "operatingProfitMillions": 8313, "sharesMillions": 1161},
+    "prior": {"eps": 4.67, "revenueMillions": 27116, "operatingProfitMillions": 7276, "sharesMillions": 1175},
+    "sharesBasis": "weighted-average-diluted-shares"
+  },
+  "BAS.DE": {
+    "periodEnd": "2026-09-30",
+    "comparativePeriodEnd": "2025-09-30",
+    "reportedAt": "2026-10-28",
+    "sourceUrl": "https://www.basf.com/dam/jcr%3A9d4392ff-1402-43f6-be6e-8055826f4f0a/basf/www/global/documents/en/investor-relations/calendar-and-publications/reports/2026/BASF_Quarterly-Statement_03-2026.pdf#page=4",
+    "current": {"eps": 6, "revenueMillions": 49586, "operatingProfitMillions": 2100, "sharesMillions": 868.186714},
+    "prior": {"eps": 1.19, "revenueMillions": 45625, "operatingProfitMillions": 1787, "sharesMillions": 892.522164},
+    "sharesBasis": "weighted-average-outstanding-shares",
+    "note": "The FY 2025 and nine-month sales and EBIT exclude discontinued Coatings. FY 2023 reported historical ratios include that business. Consolidated EPS includes the 2026 Coatings disposal gain."
+  },
+  "EOAN.DE": {
+    "periodEnd": "2026-09-30",
+    "comparativePeriodEnd": "2025-09-30",
+    "reportedAt": "2026-11-11",
+    "sourceUrl": "https://www.eon.com/content/dam/eon/eon-com/eon-com-assets/documents/investor-relations/en/quarterly-statement/9m-2026/20261111-eon-q3-en.pdf#page=26",
+    "current": {"eps": 1.37, "revenueMillions": 55033, "operatingProfitMillions": 6641, "sharesMillions": 2614},
+    "prior": {"eps": 0.35, "revenueMillions": 57514, "operatingProfitMillions": 2649, "sharesMillions": 2613},
+    "sharesBasis": "weighted-average-outstanding-shares"
+  },
+  "DBK.DE": {
+    "periodEnd": "2026-09-30",
+    "comparativePeriodEnd": "2025-09-30",
+    "reportedAt": "2026-10-28",
+    "sourceUrl": "https://investor-relations.db.com/files/documents/quarterly-results/2026/Earnings-Report-as-of-September-30-2026.pdf?language_id=1#page=3",
+    "current": {"eps": 2.57},
+    "prior": {"eps": 2.35}
+  },
+  "DHL.DE": {
+    "periodEnd": "2026-09-30",
+    "comparativePeriodEnd": "2025-09-30",
+    "reportedAt": "2026-11-05",
+    "sourceUrl": "https://reporting-hub.group.dhl.com/2026-q3/en/selected-financial-information/",
+    "current": {"eps": 2.42, "revenueMillions": 65445, "operatingProfitMillions": 5052, "sharesMillions": 1125.658429},
+    "prior": {"eps": 2.12, "revenueMillions": 60763, "operatingProfitMillions": 4276, "sharesMillions": 1154.051671},
+    "sharesBasis": "weighted-average-diluted-shares"
+  },
+  "ALV.DE": {
+    "periodEnd": "2026-09-30",
+    "comparativePeriodEnd": "2025-09-30",
+    "reportedAt": "2026-11-12",
+    "sourceUrl": "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results/2026-3q/3q-2026-financial-supplement-allianz.pdf",
+    "current": {"eps": 23.54},
+    "prior": {"eps": 20.69}
+  },
+  "MBG.DE": {
+    "periodEnd": "2026-09-30",
+    "comparativePeriodEnd": "2025-09-30",
+    "reportedAt": "2026-10-28",
+    "sourceUrl": "https://group.mercedes-benz.com/documents/investors/reports/interim-reports/q3/mercedes-benz-interim-report-q3-2026.pdf#page=21",
+    "current": {"eps": 4.27, "revenueMillions": 94361, "operatingProfitMillions": 5224, "sharesMillions": 937.5},
+    "prior": {"eps": 3.91, "revenueMillions": 98524, "operatingProfitMillions": 4312, "sharesMillions": 962.9},
+    "sharesBasis": "weighted-average-outstanding-shares"
+  },
+  "CBK.DE": {
+    "periodEnd": "2026-09-30",
+    "comparativePeriodEnd": "2025-09-30",
+    "reportedAt": "2026-11-05",
+    "sourceUrl": "https://investor-relations.commerzbank.com/media/document/153e5d75-822d-4756-976d-72c8b9d82ece/assets/2026_Q3_Analyst_Presentation.pdf?disposition=inline#page=39",
+    "comparativeSourceUrl": "https://investor-relations.commerzbank.com/media/document/c8e7f6bd-3b5c-4dd0-8c74-ce7f1d083766/assets/2025_Q3_Analyst_Presentation.pdf#page=36",
+    "current": {"eps": 2.25},
+    "prior": {"eps": 1.44}
+  },
+  "DTG.DE": {
+    "periodEnd": "2026-09-30",
+    "comparativePeriodEnd": "2025-09-30",
+    "reportedAt": "2026-11-06",
+    "sourceUrl": "https://www.daimlertruck.com/fileadmin/user_upload/documents/investors/reports/interim-reports/q3/2026/daimler-truck-ir-interim-report-q3-2026.pdf#page=29",
+    "current": {"eps": 3.04},
+    "prior": {"eps": 1.92},
+    "excludeHistoricalMeasures": ["salesPerShare", "operatingProfitPerShare"],
+    "note": "Consolidated EPS includes discontinued Mitsubishi Fuso. Sales and EBIT omit Fuso in the 2024 and 2025 comparatives. The 2023 filing includes it."
+  }
+}

@@ -310,6 +310,7 @@ function shareMetrics(row, report, stock, targetCurrency, start, fx) {
     sharesSourceUrl: row.sharesSourceUrl ?? row.sourceUrl ?? report.sources?.[0]?.url ?? null,
     epsBasis: finite(row.dilutedEps) ? 'diluted-eps' : finite(row.basicEps) ? 'basic-eps' : null,
     epsSourceUrl: special?.eps_source_url ?? row.epsSourceUrl ?? row.sourceUrl ?? null,
+    supplementReportedAt: row.supplementReportedAt, splitSourceUrl: row.splitSourceUrl,
     fxRate: rate, fxSource: special?.eps_source_url ?? (report.currency !== targetCurrency ? fx.source : null)
   };
 }
@@ -354,6 +355,65 @@ function limitedSalesHistory(listing, isin, report, series, annual, history) {
 
 const valuationMetrics = ['eps', 'salesPerShare', 'operatingProfitPerShare'];
 
+function withReportedQuarters(report, supplemental, asOf) {
+  if (!report || !supplemental) return report;
+  const rows = new Map((report.quarters ?? []).map(row => [row.periodEnd, row]));
+  for (const filing of supplemental) {
+    if (!reportedDate(filing) || !useRow(filing, asOf, false)) continue;
+    const base = rows.get(filing.periodEnd);
+    if (base?.period !== undefined && base.period !== filing.period) continue;
+    rows.set(filing.periodEnd, {
+      ...filing, ...base, reportedAt: reportedDate(base ?? {}) ?? reportedDate(filing),
+      dilutedEps: filing.dilutedEps ?? base?.dilutedEps,
+      dilutedShares: filing.dilutedShares ?? base?.dilutedShares,
+      epsSourceUrl: finite(filing.dilutedEps) ? filing.sourceUrl : base?.epsSourceUrl,
+      sharesSourceUrl: positive(filing.dilutedShares) ? filing.sourceUrl : base?.sharesSourceUrl,
+      supplementReportedAt: reportedDate(filing), splitSourceUrl: filing.splitSourceUrl ?? base?.splitSourceUrl
+    });
+  }
+  return {...report, quarters: [...rows.values()]};
+}
+
+// Replace the previous year's year-to-date observations with the matched current ones.
+// Per-share figures use share counts disclosed for each observation, even across buybacks.
+function interimBridge(annual, filing, asOf) {
+  if (!annual || !filing || !reportedDate(filing) || !useRow(filing, asOf, false)
+    || filing.comparativePeriodEnd !== priorYear(filing.periodEnd)
+    || filing.comparativePeriodEnd >= annual.periodEnd || filing.periodEnd <= annual.periodEnd) return null;
+  const daysToInterim = daysBetween(annual.periodEnd, filing.periodEnd);
+  if (daysToInterim < 70 || daysToInterim > 300) return null;
+  function perShare(row, field) {
+    const total = row[field];
+    return positive(row.sharesMillions) && finite(total) ? total / row.sharesMillions : null;
+  }
+  const joins = {
+    eps: [filing.current.eps, filing.prior.eps],
+    salesPerShare: [perShare(filing.current, 'revenueMillions'), perShare(filing.prior, 'revenueMillions')],
+    operatingProfitPerShare: [perShare(filing.current, 'operatingProfitMillions'), perShare(filing.prior, 'operatingProfitMillions')]
+  };
+  const omit = filing.excludeHistoricalMeasures ?? [];
+  const basisByMeasure = {};
+  const metrics = {};
+  for (const key of valuationMetrics) {
+    const [current, prior] = joins[key];
+    const complete = !omit.includes(key) && [annual[key], current, prior].every(finite);
+    metrics[key] = complete ? annual[key] + current - prior : (omit.includes(key) ? null : annual[key]);
+    basisByMeasure[key] = complete ? 'fiscal-year-plus-matched-interim-change' : finite(metrics[key]) ? 'last-annual' : 'missing';
+  }
+  if (!Object.values(basisByMeasure).includes('fiscal-year-plus-matched-interim-change')) return null;
+  return {...metrics, year: annual.year, periodEnd: filing.periodEnd,
+    reportedAt: filing.reportedAt, sourceUrl: filing.sourceUrl,
+    basis: 'fiscal-year-plus-matched-interim-change', basisByMeasure,
+    sharesMillions: filing.current.sharesMillions ?? annual.sharesMillions,
+    sharesBasis: filing.sharesBasis ?? annual.sharesBasis,
+    interimSources: [
+      {periodEnd: annual.periodEnd, reportedAt: annual.reportedAt, sourceUrl: annual.sourceUrl,
+        epsSourceUrl: annual.epsSourceUrl, sharesSourceUrl: annual.sharesSourceUrl},
+      {periodEnd: filing.comparativePeriodEnd, sourceUrl: filing.comparativeSourceUrl ?? filing.sourceUrl},
+      {periodEnd: filing.periodEnd, reportedAt: filing.reportedAt, sourceUrl: filing.sourceUrl}
+    ], notes: filing.note ? [filing.note] : []};
+}
+
 function ttmMetrics(annual, report, stock, currency, asOf, allowUndated, fx) {
   const quarters = (report.quarters ?? []).filter(row => /^Q[1-4]\s+\d{4}$/.test(row.period ?? '')
     && useRow(row, asOf, allowUndated)).sort((left, right) => left.periodEnd.localeCompare(right.periodEnd)).slice(-4);
@@ -382,7 +442,8 @@ function ttmMetrics(annual, report, stock, currency, asOf, allowUndated, fx) {
     basis: 'trailing-four-quarters-where-complete', basisByMeasure, sharesMillions,
     sharesBasis: trailingShares.every(positive) ? 'average-of-four-quarter-share-counts' : annual.sharesBasis,
     quarterSources: converted.map(row => ({periodEnd: row.periodEnd, reportedAt: row.reportedAt, sourceUrl: row.sourceUrl,
-      epsSourceUrl: row.epsSourceUrl, sharesBasis: row.sharesBasis})) };
+      epsSourceUrl: row.epsSourceUrl, sharesSourceUrl: row.sharesSourceUrl, sharesBasis: row.sharesBasis,
+      supplementReportedAt: row.supplementReportedAt, splitSourceUrl: row.splitSourceUrl})) };
 }
 
 async function localHistories() {
@@ -402,7 +463,7 @@ async function localHistories() {
   return histories;
 }
 
-function chooseSecurity(stock, report, prices, fallbacks, asOf, fx, allowUndated) {
+function chooseSecurity(stock, report, prices, fallbacks, asOf, fx, allowUndated, interimFiling) {
   const ticker = stock.ticker;
   const candidates = [...new Set([stock.isin, stock.eur_quote?.isin, report?.isin].filter(validResearchIsin))];
   const isin = candidates.length === 1 ? candidates[0] : null;
@@ -425,11 +486,19 @@ function chooseSecurity(stock, report, prices, fallbacks, asOf, fx, allowUndated
   }).slice(-3);
   const latestAnnual = history.at(-1) ?? null;
   const listingHistory = limitedSalesHistory(recentListings[ticker], isin, report, series, annual, history);
-  const latestTtm = latestAnnual && ttmMetrics(latestAnnual, report, stock, currency, asOf, allowUndated, fx);
+  const quarterlyTtm = latestAnnual && ttmMetrics(latestAnnual, report, stock, currency, asOf, allowUndated, fx);
+  const interimTtm = currency === 'EUR' && report?.currency === 'EUR' ? interimBridge(latestAnnual, interimFiling, asOf) : null;
+  const latestTtm = interimTtm && (!quarterlyTtm || interimTtm.periodEnd >= quarterlyTtm.periodEnd) ? interimTtm : quarterlyTtm;
   const latest = latestTtm ?? latestAnnual;
+  const excludedMeasures = interimTtm ? (interimFiling.excludeHistoricalMeasures ?? []) : [];
+  const comparableHistory = excludedMeasures.length ? history.map(row => {
+    const comparable = {...row};
+    for (const measure of excludedMeasures) comparable[measure] = null;
+    return comparable;
+  }) : history;
   const input = {
     ticker, name: report?.profile?.name ?? stock.name, isin, currency, latestAnnual, latestTtm, listingHistory,
-    fairInput: { history, latest, quote, currency, financial,
+    fairInput: { history: comparableHistory, latest, quote, currency, financial,
       insuranceSales: history.length === 3 && history.every(row => row.salesBasis === 'IFRS 17 insurance revenue') },
     provenance: {
       quoteDate: nativeQuote ? quoteDate : close?.[0] ?? null,
@@ -443,6 +512,7 @@ function chooseSecurity(stock, report, prices, fallbacks, asOf, fx, allowUndated
         !series && 'no-like-for-like-native-history', !positive(quote) && 'no-recent-quote',
         history.length < 3 && 'fewer-than-three-reported-fiscal-years',
         history.some(row => !positive(row.meanPrice)) && 'incomplete-daily-fiscal-price-history',
+        excludedMeasures.length > 0 && 'historical-reporting-scope-change',
         latestAnnual && !latestAnnual.epsBasis && 'no-reported-eps',
         stock.ticker === '8766.T' && 'historical-jgaap-to-ifrs-transition',
         stock.ticker === '8725.T' && 'historical-jgaap-to-ifrs-transition'
@@ -455,10 +525,11 @@ function chooseSecurity(stock, report, prices, fallbacks, asOf, fx, allowUndated
 export async function loadReplayInputs({ asOf, quotesByTicker = {}, market = null }) {
   if (!isDay(asOf)) throw new TypeError('Expected an ISO valuation day');
   const snapshot = market ?? await json('data.json');
-  const [data, hp, referenceFX, fallbacks] = await Promise.all([
+  const [data, hp, referenceFX, fallbacks, supplementalQuarters, interimFilings] = await Promise.all([
     Promise.all(reportFiles.map(file => json('client/deep-research-' + file + '.json'))),
     Promise.all(['aapl-msft-googl', 'amd-nvda-anet-panw', 'crwd-net-now'].map(file => json('client/deep-research-hp-' + file + '.json'))),
-    json('client/fx-history.json'), localHistories()
+    json('client/fx-history.json'), localHistories(), json('client/valuation-reported-quarters.json'),
+    json('scripts/data/eulerpool-filing-interim-jm-v1.json')
   ]);
   const overlay = Object.assign({}, ...hp);
   const reports = new Map(data.flatMap(group => group.ticker ? [[group.ticker, group]] : Object.entries(group)));
@@ -470,8 +541,10 @@ export async function loadReplayInputs({ asOf, quotesByTicker = {}, market = nul
   const qualityEntries = [];
   for (const [ticker, stock] of stocks) {
     const base = reports.get(ticker);
-    const report = overlay[ticker] && base ? {...base, ...overlay[ticker]} : base;
-    const {input, qualityEntry} = chooseSecurity(stock, report, quotesByTicker[ticker], fallbacks.get(ticker), asOf, fx, allowUndated);
+    const merged = overlay[ticker] && base ? {...base, ...overlay[ticker]} : base;
+    const report = withReportedQuarters(merged, supplementalQuarters[ticker], asOf);
+    const {input, qualityEntry} = chooseSecurity(stock, report, quotesByTicker[ticker], fallbacks.get(ticker),
+      asOf, fx, allowUndated, interimFilings[ticker]);
     if (!qualityEntry.fund) inputByTicker.set(ticker, input);
     qualityEntries.push(qualityEntry);
   }
