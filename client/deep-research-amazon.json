@@ -3,6 +3,27 @@
   "isin": "US0231351067",
   "wkn": "906866",
   "currency": "USD",
+  "trendSnapshot": {
+    "ticker": "AMZN",
+    "isin": "US0231351067",
+    "currency": "USD",
+    "sourceUrl": "https://www.nasdaq.com/market-activity/stocks/amzn/historical",
+    "from": "2025-12-30",
+    "asOf": "2026-12-29",
+    "basis": "Nasdaq · reguläre Handelssitzungen",
+    "close": 273.99,
+    "rangeLow": {"date": "2026-02-17", "price": 196},
+    "rangeHigh": {"date": "2026-08-03", "price": 287.2},
+    "atrPercent": 2.3980310415370916,
+    "rsi14": 63.409418499753954,
+    "averageDailyVolume20": 38480686,
+    "movingAverages": [
+      {"days": 20, "price": 261.4475, "distancePct": 4.79733024794653, "slopePct": 0.2924986094328341},
+      {"days": 50, "price": 258.5636, "distancePct": 5.966191683593514, "slopePct": 0.18590860797926823},
+      {"days": 100, "price": 257.8198, "distancePct": 6.271899985959184, "slopePct": 0.006710563318823581},
+      {"days": 200, "price": 251.5425, "distancePct": 8.923939294552618, "slopePct": 0.1320006416918984}
+    ]
+  },
   "profile": {
     "name": "Amazon",
     "legalName": "Amazon.com, Inc.",
@@ -934,6 +955,21 @@
       "period": "Q3 2026",
       "periodEnd": "2026-09-30",
       "sourceUrl": "https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Third-Quarter-Results/",
+      "reportedAt": "2026-10-29",
+      "epsConsensus": {
+        "value": 1.97,
+        "currency": "USD",
+        "provider": "FactSet",
+        "sourceUrl": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_103026.pdf#page=4"
+      },
+      "reportReaction": {
+        "timing": "after-close",
+        "symbol": "AMZN",
+        "currency": "USD",
+        "baseline": {"date": "2026-10-29", "close": 243.79},
+        "nextSession": {"date": "2026-10-30", "close": 240.35},
+        "sourceUrl": "https://finance.yahoo.com/quote/AMZN/history/"
+      },
       "revenue": 201944000000,
       "costOfRevenue": 94573000000,
       "fulfillment": 29997000000,

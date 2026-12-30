@@ -171,6 +171,7 @@
   height: clamp(245px, 35vw, 410px);
   color: var(--muted);
 }
+.research-chart-summary .research-chart-viewport { height: clamp(185px, 24vw, 290px); }
 .research-chart-display:has(.research-chart-pane:nth-child(2)) .research-chart-viewport {
   height: clamp(205px, 27vw, 310px);
 }

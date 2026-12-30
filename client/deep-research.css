@@ -181,6 +181,8 @@ body[data-studio="deep-research"] .page-heading { display: none; }
 .deep-research-module-head h3 { font-size: clamp(18px, 2vw, 23px); font-weight: 560; }
 .deep-research-year-summary { line-height: 1.55; }
 .deep-research-module a { font-size: 12px; }
+.deep-research-market-body { display: grid; min-width: 0; gap: 14px; }
+.deep-research-market-body > .dashboard-toggle-group { justify-self: start; }
 
 .deep-research-metrics {
   display: grid;

@@ -201,6 +201,8 @@
     const rows = [...byDate.values()].sort((a,b) => a.date.localeCompare(b.date));
     return {
       ticker:stock.ticker,currency:'EUR',rows,
+      quoteSymbol:usesListing ? market.quoteSymbol : stock.ticker,
+      quoteCurrency:usesListing ? 'EUR' : stock.currency,
       basis:usesListing ? `Schlusskurse ${market.quoteSymbol} in EUR` : direct ? 'Schlusskurse in EUR' : 'Schlusskurse in EUR zum historischen EZB-Referenzkurs',
       sources:[...sources].map(([url,label]) => [label,url]),
       coverageStart:rows[0]?.date,coverageEnd:rows.at(-1)?.date

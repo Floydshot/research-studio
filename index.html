@@ -704,10 +704,10 @@
   </style>
   <link rel="stylesheet" href="client/appearance.css?v=studio-depot-preferences">
   <link rel="stylesheet" href="client/performance.css?v=positions-table-type">
-  <link rel="stylesheet" href="client/deep-research.css?v=research-filings-eps-valuation">
+  <link rel="stylesheet" href="client/deep-research.css?v=research-terminal-order">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=forest-themes">
-  <link rel="stylesheet" href="client/deep-research-chart.css?v=forest-themes">
-  <link rel="stylesheet" href="client/news.css">
+  <link rel="stylesheet" href="client/deep-research-chart.css?v=research-terminal-order">
+  <link rel="stylesheet" href="client/news.css?v=portfolio-feed">
   <link rel="stylesheet" href="client/depot-trees.css?v=depot-tree-grid">
 </head>
 <body>
@@ -1122,10 +1122,6 @@
                 <header class="news-feed-header">
                   <h3 id="news-feed-title">News</h3>
                   <div class="news-controls">
-                    <div id="news-scope" class="dashboard-toggle-group" role="group" aria-label="Nachrichtenfilter">
-                      <button type="button" data-scope="all" aria-pressed="true">Alle</button>
-                      <button type="button" data-scope="holdings" aria-pressed="false">Watchlist</button>
-                    </div>
                     <label class="sr-only" for="news-query">News durchsuchen</label>
                     <input id="news-query" type="search" placeholder="News durchsuchen" autocomplete="off">
                     <button id="news-language" class="dashboard-filter-action" type="button" value="de" aria-label="Zu englischen Nachrichten wechseln" title="Zu englischen Nachrichten wechseln"><span aria-hidden="true">🇬🇧</span></button>
@@ -1297,15 +1293,15 @@
   <script src="client/performance.js?v=positions-table-identity"></script>
   <script src="client/deep-research-breakdown.js?v=research-chart-workspace"></script>
   <script src="client/deep-research-sankey.js?v=research-depots"></script>
-  <script src="client/deep-research-chart-data.js?v=research-report-coverage"></script>
+  <script src="client/deep-research-chart-data.js?v=research-terminal-order"></script>
   <script src="client/deep-research-formula.js?v=research-chart-workspace"></script>
   <script src="client/deep-research-chart-valuation.js?v=research-chart-workspace"></script>
   <script src="client/deep-research-chart-export.js?v=research-chart-workspace"></script>
-  <script src="client/deep-research-chart.js?v=chart-columns"></script>
-  <script src="client/deep-research.js?v=research-listing-isins"></script>
-  <script src="client/news-market.js"></script>
+  <script src="client/deep-research-chart.js?v=research-terminal-order"></script>
+  <script src="client/deep-research.js?v=research-terminal-order"></script>
+  <script src="client/news-market.js?v=portfolio-feed"></script>
   <script src="client/news-context.js"></script>
-  <script src="client/news.js"></script>
+  <script src="client/news.js?v=portfolio-feed"></script>
   <script>
   'use strict';
   (() => {

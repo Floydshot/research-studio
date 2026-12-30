@@ -67,7 +67,14 @@ body[data-studio="news"] .page-heading { display: none; }
   margin-top: 16px;
 }
 
-.news-feed-header { grid-area: controls; min-width: 0; }
+.news-feed-header {
+  grid-area: controls;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
 .news-editorial { grid-area: feed; min-width: 0; }
 .news-sidebar { grid-area: rankings; min-width: 0; }
 .news-market { display: grid; gap: 8px; min-width: 0; }
@@ -88,7 +95,7 @@ body[data-studio="news"] .page-heading { display: none; }
   font: 650 clamp(22px, 3vw, 30px)/1.15 var(--heading-font);
 }
 
-.news-controls { margin-top: 12px; }
+.news-controls { flex: 1 1 auto; min-width: 0; }
 .news-controls input {
   height: 32px;
   padding: 0 9px;
@@ -103,7 +110,7 @@ body[data-studio="news"] .page-heading { display: none; }
   margin-inline-start: auto;
 }
 
-#news-scope, #news-language, #news-reload { flex: none; }
+#news-language, #news-reload { flex: none; }
 #app #news-language { inline-size: 32px; padding: 0; font-size: 17px; }
 #app .news-controls > button:hover { background: var(--surface-2); color: var(--text); }
 .news-reload-mark { display: none; }
@@ -303,7 +310,6 @@ body[data-studio="news"] .page-heading { display: none; }
   .news-desk { grid-template-areas: "controls" "rankings" "feed"; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; row-gap: 12px; }
   .news-controls { gap: 4px; }
   .news-controls input { padding-inline: 6px; font-size: 11px; }
-  #app #news-scope > button { padding-inline: 6px; }
   #app #news-reload { inline-size: 32px; padding: 0; }
   .news-reload-label { display: none; }
   .news-reload-mark { display: inline; font-size: 19px; line-height: 1; }

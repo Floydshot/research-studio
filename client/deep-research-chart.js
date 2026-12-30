@@ -311,6 +311,46 @@
   }
   const cleanups = new WeakMap();
 
+  function summary(series, label) {
+    const host = el('div','research-chart research-chart-summary');
+    const viewport = el('div','research-chart-viewport');
+    host.append(viewport);
+    let chart;
+    function paint() {
+      chart?.destroy();
+      const canvas = el('canvas');
+      const readout = el('span','sr-only research-chart-readout');
+      canvas.tabIndex = 0;
+      canvas.setAttribute('role','img');
+      canvas.setAttribute('aria-label',label + '. Pfeiltasten zeigen einzelne Datenpunkte.');
+      readout.setAttribute('aria-live','polite');
+      viewport.replaceChildren(canvas,readout);
+      try {
+        chart = draw(canvas,[series],{hiddenSeries:[]});
+        if (!chart) throw new Error('Chart unavailable');
+      } catch (_) {
+        window.Chart?.getChart(canvas)?.destroy();
+        viewport.replaceChildren(el('p','deep-research-muted','Diagramm nicht verfügbar.'));
+      }
+    }
+    const observer = new MutationObserver(changes=>{
+      if (!host.isConnected) cleanups.get(host)?.();
+      else if (changes.some(change=>change.type==='attributes')) paint();
+    });
+    cleanups.set(host,()=>{
+      observer.disconnect();
+      chart?.destroy();
+      cleanups.delete(host);
+    });
+    queueMicrotask(()=>{
+      if (!host.isConnected || !cleanups.has(host)) return;
+      observer.observe(host.closest('#deep-research-content') ?? host.parentElement,{childList:true});
+      observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-background']});
+      paint();
+    });
+    return host;
+  }
+
   function render({stock,holdings=[],project,financials,fxRate}) {
     const source = window.TreehouseResearchChartData;
     const host = el('div','research-chart');
@@ -1068,5 +1108,5 @@
     return host;
   }
 
-  window.TreehouseResearchCharting = {render,dispose:host=>cleanups.get(host)?.()};
+  window.TreehouseResearchCharting = {render,summary,dispose:host=>cleanups.get(host)?.()};
 })();

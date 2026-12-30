@@ -285,6 +285,7 @@
   function createRanking(depotId) {
     const card = element('details', 'news-widget news-depot-ranking');
     card.dataset.depotId = depotId;
+    card.open = true;
     const summary = element('summary', 'news-ranking-heading');
     const panel = element('div', 'news-ranking-content');
     const ranking = { card, summary, panel };

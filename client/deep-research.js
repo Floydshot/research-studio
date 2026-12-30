@@ -24,7 +24,9 @@
   const signed = (value, suffix = '%') => (value > 0 ? '+' : '') + percentage.format(value) + suffix;
   const percentOf = (value, base) => finite(value) && finite(base) && base > 0 ? 100 * value / base : null;
 
-  const modules = ['fiscal-year','fund','business','segments','charting','eps','fair-value','revenue-flow','f-score','statements','geography','filings'];
+  const modules = ['fiscal-year','fund','business','price-history','charting','segments','revenue-flow','geography',
+    'range-trend','statements','quarterly-results','filings','eps','fair-value','f-score'];
+  const dayMs = 86400000;
   const income = [
     ['Umsatz','revenue'], ['Herstellungskosten','costOfRevenue'], ['Bruttogewinn','grossProfit'],
     ['Forschung und Entwicklung','researchAndDevelopment'], ['Technologie und Infrastruktur','technologyAndInfrastructure'],
@@ -146,6 +148,177 @@
   const reportPeriod = row => row.period ?? (row.year ? String(row.year) : row.periodEnd);
   const reportDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') && finite(Date.parse(value))
     ? berlinDate.format(Date.parse(value)) : '—';
+
+  function withHistoricalPrices(section, history, paint) {
+    const body = el('div','deep-research-market-body');
+    const message = el('p','deep-research-muted','Schlusskurse werden geladen …');
+    message.setAttribute('role','status');
+    body.append(message);
+    section.append(body);
+    history.then(result=>{
+      if (!section.isConnected) return;
+      if ((result?.rows?.length ?? 0) < 2) {
+        message.textContent = 'Für diesen Titel liegen derzeit keine vergleichbaren Schlusskurse vor.';
+        return;
+      }
+      paint(body,result);
+    });
+    return section;
+  }
+
+  function priceHistory(stock, history, chartData) {
+    const section = panel('price-history',label(stock) + ' · Kursverlauf');
+    return withHistoricalPrices(section,history,(body,report)=>{
+      const options = [['1 Monat','1m'],['3 Monate','3m'],['1 Jahr','1y'],['Alle','max']];
+      function show(index, restoreFocus = false) {
+        const period = chartData.view([report],{range:options[index][1]});
+        const rows = period.series[0].rows;
+        const metrics = el('dl','deep-research-metrics');
+        const change = percentOf(rows.at(-1).close-rows[0].close,rows[0].close);
+        definition(metrics,'Letzter Schlusskurs',amount(rows.at(-1).close,report.currency),reportDate(period.through));
+        definition(metrics,'Kursveränderung',signed(change),`${reportDate(period.from)} – ${reportDate(period.through)}`);
+        const controls = toggleGroup(options.map(([name])=>name),index,next=>show(next,true),'Zeitraum des Kursverlaufs');
+        const charting = window.TreehouseResearchCharting;
+        charting?.dispose(body.querySelector('.research-chart-summary'));
+        const chart = charting?.summary({ticker:stock.ticker,label:'Schlusskurs',currency:report.currency,
+          unit:'per-share',type:'line',isPrice:true,color:1,points:rows},'Schlusskurse von ' + label(stock));
+        const attribution = el('p','deep-research-muted',report.basis);
+        const provider = report.sources?.find(([,url])=>sourceUrl(url));
+        if (provider) attribution.append(' · ',sourceLink(provider[0],provider[1]));
+        body.replaceChildren(...[controls,metrics,chart,attribution].filter(Boolean));
+        if (restoreFocus) controls.querySelector('[aria-pressed="true"]')?.focus();
+      }
+      show(2);
+    });
+  }
+
+  function relativeStrength(rows) {
+    const size = 14;
+    if (rows.length <= size) return null;
+    let up = 0, down = 0;
+    for (let index=1;index<rows.length;index++) {
+      const delta = rows[index].close-rows[index-1].close;
+      const gain = Math.max(delta,0), loss = Math.max(-delta,0);
+      up = index<=size ? up+gain/size : (up*(size-1)+gain)/size;
+      down = index<=size ? down+loss/size : (down*(size-1)+loss)/size;
+    }
+    return up+down ? 100*up/(up+down) : 50;
+  }
+
+  function closingTrend(stock, report) {
+    const rows = report.rows, last = rows.at(-1);
+    const through = Date.parse(last.date);
+    const windowRows = rows.filter(row=>Date.parse(row.date)>=through-364*dayMs);
+    const fullYear = rows.length>=240 && Date.parse(rows[0].date)<=through-357*dayMs;
+    const low = windowRows.reduce((best,row)=>row.close<=best.close ? row : best);
+    const high = windowRows.reduce((best,row)=>row.close>=best.close ? row : best);
+    const volume = stock.trading_volume;
+    const volumes = volume?.unit==='shares' && volume.symbol===report.quoteSymbol &&
+      volume.currency===report.quoteCurrency && Array.isArray(volume.rows) && new Map(volume.rows.map(row=>[row.date,row.volume]));
+    const volumes20 = rows.length>=20 && volumes ? rows.slice(-20).map(row=>volumes.get(row.date)) : [];
+    const averageDailyVolume20 = volumes20.length===20 && volumes20.every(value=>finite(value) && value>=0)
+      ? volumes20.reduce((sum,value)=>sum+value,0)/20 : null;
+    const movingAverages = [20,50,100,200].filter(days=>rows.length>=days).map(days=>{
+      const price = rows.slice(-days).reduce((sum,row)=>sum+row.close,0)/days;
+      const previous = rows.length>days ? rows.slice(-days-1,-1).reduce((sum,row)=>sum+row.close,0)/days : null;
+      return {days,price,distancePct:percentOf(last.close-price,price),slopePct:previous ? percentOf(price-previous,previous) : null};
+    });
+    return {fullYear,currency:report.currency,close:last.close,asOf:last.date,from:windowRows[0].date,basis:report.basis,
+      rangeLow:{date:low.date,price:low.close},rangeHigh:{date:high.date,price:high.close},
+      rsi14:relativeStrength(rows),averageDailyVolume20,movingAverages};
+  }
+
+  function rangeAndTrend(stock, history, filing) {
+    const section = panel('range-trend','Spanne und Trend');
+    return withHistoricalPrices(section,history,(body,report)=>{
+      const snapshot = filing?.trendSnapshot;
+      const age = Date.now()-Date.parse(snapshot?.asOf);
+      const native = snapshot?.ticker===stock.ticker && snapshot?.isin===isin(stock) && snapshot?.currency===stock.currency &&
+        age>=0 && age<=8*dayMs && snapshot.asOf>=report.rows.at(-1).date && finite(snapshot.close) && snapshot.close>0 &&
+        finite(snapshot.rangeLow?.price) && snapshot.rangeLow.price>0 && finite(snapshot.rangeHigh?.price) &&
+        snapshot.rangeHigh.price>=snapshot.rangeLow.price && Array.isArray(snapshot.movingAverages) && sourceUrl(snapshot.sourceUrl);
+      const trend = native ? {...snapshot,fullYear:true} : closingTrend(stock,report);
+      const metrics = el('dl','deep-research-metrics');
+      for (const [heading,row] of [['Tief',trend.rangeLow],['Hoch',trend.rangeHigh]]) {
+        definition(metrics,(trend.fullYear ? '52-Wochen-' : '')+heading,amount(row.price,trend.currency),
+          `${reportDate(row.date)} · ${signed(percentOf(trend.close-row.price,row.price))} vom Extremwert`);
+      }
+      if (finite(trend.rsi14)) definition(metrics,'RSI (14)',oneDecimal.format(trend.rsi14));
+      if (finite(trend.atrPercent)) definition(metrics,'ATR (14) in % des Kurses',twoDecimals.format(trend.atrPercent)+' %');
+      if (finite(trend.averageDailyVolume20)) definition(metrics,'Ø Handelsvolumen (20 Tage)',integer.format(trend.averageDailyVolume20));
+      const means = trend.movingAverages.map(({days,price,distancePct,slopePct})=>[
+        `SMA ${days}`,amount(price,trend.currency),finite(distancePct) ? signed(distancePct) : '—',finite(slopePct) ? signed(slopePct) : '—'
+      ]);
+      const attribution = el('p','deep-research-muted',`${trend.basis} · ${reportDate(trend.from)} – ${reportDate(trend.asOf)}`);
+      if (native) attribution.append(' · ',sourceLink('Nasdaq-Kurshistorie',trend.sourceUrl));
+      body.replaceChildren(metrics);
+      if (means.length) body.append(table(['Durchschnitt','Wert','Kurs vs. SMA','Trend vs. Vortag'],means,'Gleitende Durchschnitte'));
+      body.append(attribution);
+    });
+  }
+
+  function quarterlyResults(stock, filing) {
+    const fields = [['Umsatz','revenue'],['EBIT','operatingIncome'],['Gewinn','netIncome'],['Verwässertes EPS','dilutedEps']];
+    const rows = (filing?.quarters ?? []).filter(row=>reportPeriod(row) && fields.some(([,key])=>finite(row[key])))
+      .sort((a,b)=>(b.periodEnd ?? '').localeCompare(a.periodEnd ?? ''));
+    if (!rows.length) return null;
+    const latest = rows[0], guidance = filing.annualGuidance;
+    const reportedAt = row => row.reportedAt ?? (row.sourceUrl && row.sourceUrl===guidance?.sourceUrl &&
+      guidance.asOf>=row.periodEnd ? guidance.asOf : null);
+    const section = panel('quarterly-results',label(stock) + ' · ' + reportPeriod(latest),filing.currency);
+    const body = el('div','deep-research-market-body');
+    function show(row) {
+      section.querySelector('h3').textContent = label(stock) + ' · ' + reportPeriod(row);
+      const metrics = el('dl','deep-research-metrics deep-research-fiscal');
+      for (const [title,key] of fields) if (finite(row[key])) {
+        definition(metrics,title,amount(row[key],filing.currency,key!=='dilutedEps'));
+      }
+      const date = reportedAt(row);
+      const detail = el('p','deep-research-muted',date ? 'Veröffentlicht am '+reportDate(date) : '');
+      if (sourceUrl(row.sourceUrl)) detail.append(date ? ' · ' : '',sourceLink('Originalbericht',row.sourceUrl));
+      const consensus = row.epsConsensus;
+      if (consensus?.currency===filing.currency && sourceUrl(consensus.sourceUrl) && finite(row.dilutedEps) &&
+          finite(consensus.value) && consensus.value>0) {
+        const change = percentOf(row.dilutedEps-consensus.value,consensus.value);
+        definition(metrics,'EPS-Abweichung',(change>0 ? '+' : '')+twoDecimals.format(change)+' %',
+          'Konsens '+amount(consensus.value,filing.currency)+' · '+consensus.provider);
+        if (detail.childNodes.length) detail.append(' · ');
+        detail.append(sourceLink('EPS-Konsens · '+consensus.provider,consensus.sourceUrl));
+      }
+      const event = row.reportReaction;
+      if (event?.timing==='after-close' && event.symbol===stock.ticker && event.currency===stock.currency &&
+          date && event.baseline?.date===date && event.nextSession?.date>date &&
+          finite(event.baseline.close) && event.baseline.close>0 && finite(event.nextSession.close) && event.nextSession.close>0 &&
+          sourceUrl(event.sourceUrl)) {
+        const change = percentOf(event.nextSession.close-event.baseline.close,event.baseline.close);
+        definition(metrics,'Kursreaktion am Folgetag',(change>0 ? '+' : '')+twoDecimals.format(change)+' %',
+          `Schlusskurse · ${event.symbol} · ${event.currency}`);
+        if (detail.childNodes.length) detail.append(' · ');
+        detail.append(sourceLink('Historische Schlusskurse',event.sourceUrl));
+      }
+      body.replaceChildren(...[metrics,detail.childNodes.length ? detail : null].filter(Boolean));
+    }
+    const recent = rows.slice(0,8);
+    if (recent.length>1) {
+      const periods = el('select','research-chart-select');
+      periods.setAttribute('aria-label','Berichtsperiode auswählen');
+      for (const [index,row] of recent.entries()) {
+        const option = el('option','',reportPeriod(row));
+        option.value = String(index);
+        periods.append(option);
+      }
+      periods.addEventListener('change',()=>show(recent[Number(periods.value)]));
+      const controls = el('div','research-chart-controls');
+      controls.append(periods);
+      section.append(controls);
+    }
+    show(latest);
+    section.append(body,table(['Periode','Veröffentlicht',...fields.map(([title])=>title),'Bericht'],recent.map(row=>[
+      reportPeriod(row),reportDate(reportedAt(row)),...fields.map(([,key])=>amount(row[key],filing.currency,key!=='dilutedEps')),
+      sourceUrl(row.sourceUrl) ? sourceLink('Originalbericht',row.sourceUrl) : '—'
+    ]),'Zuletzt veröffentlichte Ergebnisse'));
+    return section;
+  }
 
   function filingsSection(filing) {
     const section = panel('filings','Filings');
@@ -496,6 +669,7 @@
     search.append(status);
     let context, activeTicker, provider, providerState='', request, matches=[];
     const filings = new Map();
+    const priceReports = new WeakMap();
     const epsReports = new Map();
     const readings = new Map();
     const estimates = new Map();
@@ -818,6 +992,14 @@
       }
       available.set('business',company);
       if (currentFiling?.fund) available.set('fund',fundOverview(currentFiling));
+      if (chartData?.load && !priceReports.has(stock)) {
+        priceReports.set(stock,chartData.load(stock,{fxRate:context.fxRate}).catch(()=>null));
+      }
+      const prices = priceReports.get(stock);
+      if (prices) {
+        available.set('price-history',priceHistory(stock,prices,chartData));
+        if (!currentFiling?.fund) available.set('range-trend',rangeAndTrend(stock,prices,currentFiling));
+      }
       if (years.length && currency) {
         const year = years.at(-1);
         available.set('fiscal-year',fiscal(years,currency,currentFiling));
@@ -850,6 +1032,7 @@
       const estimateId = !loadingFiling && estimateIsin(stock,currentFiling);
       if (!currentFiling?.fund) {
         available.set('eps',epsSection(epsReports.get(stock.ticker) ?? currentFiling,loadingFiling));
+        available.set('quarterly-results',quarterlyResults(stock,currentFiling));
       }
       available.set('fair-value',fairValueSection(stock,currentFiling,loadingFiling));
       if (!loadingFiling) available.set('filings',filingsSection(currentFiling));
