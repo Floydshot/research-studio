@@ -658,14 +658,14 @@
     @media(min-width:701px) {
       #app #future-panel .future-settings {
         grid-template-columns:minmax(0,1fr) max-content; column-gap:clamp(14px,2vw,24px); align-items:end;
-        /* Keep the year controls and chart at their current height while lowering the scenario values. */
-        padding-block-start:40px;
       }
       .future-settings .future-horizon-controls { grid-column:2; grid-row:1; }
       .future-settings > p { grid-column:1/-1; }
     }
+    body[data-studio="future"] { --outlook-summary-gap:clamp(10px,1.2vw,16px); }
+    body[data-studio="future"] .page-heading,
     #app #portfolio-panel:has(> #future-panel:not([hidden])) > #summary {
-      margin-bottom:clamp(18px,2.1vw,30px);
+      margin-block-end:var(--outlook-summary-gap);
     }
     .future-settings .future-horizon-controls { justify-content:flex-end; justify-self:end; margin:0; max-width:100%; }
     .overview-inputs .future-horizon { justify-content:flex-end; }
