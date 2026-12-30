@@ -203,10 +203,49 @@ body[data-studio="deep-research"] .page-heading { display: none; }
 .deep-research-table-scroll :is(th,td):first-child { padding-left: 0; text-align: left; }
 .deep-research-table-scroll th { color: var(--muted); font-weight: 550; }
 .deep-research-table-scroll tbody tr:last-child > * { border-bottom: 0; }
-#research-filings td:last-child { white-space: normal; }
-#research-filings ul { display: grid; gap: 6px; margin: 8px 0 0; padding-inline-start: 18px; }
-.deep-research-filing-sources summary { width: fit-content; cursor: pointer; color: var(--muted); font-size: 13px; }
-.deep-research-filing-sources[open] summary { margin-block-end: 10px; }
+#research-price-history .research-price-workspace { gap: 16px; }
+.research-price-toolbar,
+.research-price-footer,
+.research-price-legend { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
+.research-price-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); max-width: 480px; }
+.research-price-metrics .is-positive { color: var(--teal); }
+.research-price-metrics .is-negative { color: var(--danger, var(--amber)); }
+.research-price-field { display: grid; gap: 4px; min-width: 0; color: var(--muted); font-size: 12px; }
+.research-price-field select { width: 100%; max-width: min(165px,100%); }
+.research-price-switch { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; font-size: 12px; }
+.research-price-switch input { accent-color: var(--teal); }
+.research-price-plot { min-width: 0; }
+.research-price-plot .research-chart-summary .research-chart-viewport { height: clamp(250px, 34vw, 460px); }
+#research-price-history .research-price-legend { display: flex; font-size: 12px; color: var(--muted); }
+.research-price-legend span::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--research-price-swatch,var(--teal));
+}
+.research-price-footer { align-items: center; }
+.research-price-footer > :first-child { margin-right: auto; }
+.research-price-footer [role="status"]:empty { display: none; }
+.research-price-workspace:is(:fullscreen,.is-expanded) {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  align-content: start;
+  padding: clamp(16px,4vw,36px);
+  overflow: auto;
+  background: var(--bg);
+  color: var(--text);
+}
+.research-price-workspace:is(:fullscreen,.is-expanded) .research-chart-summary .research-chart-viewport {
+  height: clamp(230px,55vh,800px);
+}
+@media (max-width: 600px) {
+  .research-price-toolbar { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .research-price-footer > :first-child { flex-basis: 100%; }
+}
 
 .deep-research-toggles,
 .deep-research-statement-controls,

@@ -25,7 +25,7 @@
   const percentOf = (value, base) => finite(value) && finite(base) && base > 0 ? 100 * value / base : null;
 
   const modules = ['fiscal-year','fund','business','price-history','charting','segments','revenue-flow','geography',
-    'range-trend','statements','quarterly-results','filings'];
+    'dividends-per-share','range-trend','statements','earnings-call'];
   const dayMs = 86400000;
   const income = [
     ['Umsatz','revenue'], ['Herstellungskosten','costOfRevenue'], ['Bruttogewinn','grossProfit'],
@@ -166,29 +166,13 @@
     return section;
   }
 
-  function priceHistory(stock, history, chartData) {
+  function priceHistory(stock, history, chartData, options) {
     const section = panel('price-history',label(stock) + ' · Kursverlauf');
     return withHistoricalPrices(section,history,(body,report)=>{
-      const options = [['1 Monat','1m'],['3 Monate','3m'],['1 Jahr','1y'],['Alle','max']];
-      function show(index, restoreFocus = false) {
-        const period = chartData.view([report],{range:options[index][1]});
-        const rows = period.series[0].rows;
-        const metrics = el('dl','deep-research-metrics');
-        const change = percentOf(rows.at(-1).close-rows[0].close,rows[0].close);
-        definition(metrics,'Letzter Schlusskurs',amount(rows.at(-1).close,report.currency),reportDate(period.through));
-        definition(metrics,'Kursveränderung',signed(change),`${reportDate(period.from)} – ${reportDate(period.through)}`);
-        const controls = toggleGroup(options.map(([name])=>name),index,next=>show(next,true),'Zeitraum des Kursverlaufs');
-        const charting = window.TreehouseResearchCharting;
-        charting?.dispose(body.querySelector('.research-chart-summary'));
-        const chart = charting?.summary({ticker:stock.ticker,label:'Schlusskurs',currency:report.currency,
-          unit:'per-share',type:'line',isPrice:true,color:1,points:rows},'Schlusskurse von ' + label(stock));
-        const attribution = el('p','deep-research-muted',report.basis);
-        const provider = report.sources?.find(([,url])=>sourceUrl(url));
-        if (provider) attribution.append(' · ',sourceLink(provider[0],provider[1]));
-        body.replaceChildren(...[controls,metrics,chart,attribution].filter(Boolean));
-        if (restoreFocus) controls.querySelector('[aria-pressed="true"]')?.focus();
-      }
-      show(2);
+      window.TreehouseResearchPrice?.render({
+        body, stock, report, chartData, ...options,
+        el, amount, signed, reportDate, definition, sourceLink, sourceUrl, toggleGroup
+      });
     });
   }
 
@@ -255,106 +239,6 @@
       if (means.length) body.append(table(['Durchschnitt','Wert','Kurs vs. SMA','Trend vs. Vortag'],means,'Gleitende Durchschnitte'));
       body.append(attribution);
     });
-  }
-
-  function quarterlyResults(stock, filing) {
-    const fields = [['Umsatz','revenue'],['EBIT','operatingIncome'],['Gewinn','netIncome'],['Verwässertes EPS','dilutedEps']];
-    const rows = (filing?.quarters ?? []).filter(row=>reportPeriod(row) && fields.some(([,key])=>finite(row[key])))
-      .sort((a,b)=>(b.periodEnd ?? '').localeCompare(a.periodEnd ?? ''));
-    if (!rows.length) return null;
-    const latest = rows[0], guidance = filing.annualGuidance;
-    const reportedAt = row => row.reportedAt ?? (row.sourceUrl && row.sourceUrl===guidance?.sourceUrl &&
-      guidance.asOf>=row.periodEnd ? guidance.asOf : null);
-    const section = panel('quarterly-results',label(stock) + ' · ' + reportPeriod(latest),filing.currency);
-    const body = el('div','deep-research-market-body');
-    function show(row) {
-      section.querySelector('h3').textContent = label(stock) + ' · ' + reportPeriod(row);
-      const metrics = el('dl','deep-research-metrics deep-research-fiscal');
-      for (const [title,key] of fields) if (finite(row[key])) {
-        definition(metrics,title,amount(row[key],filing.currency,key!=='dilutedEps'));
-      }
-      const date = reportedAt(row);
-      const detail = el('p','deep-research-muted',date ? 'Veröffentlicht am '+reportDate(date) : '');
-      if (sourceUrl(row.sourceUrl)) detail.append(date ? ' · ' : '',sourceLink('Originalbericht',row.sourceUrl));
-      const consensus = row.epsConsensus;
-      if (consensus?.currency===filing.currency && sourceUrl(consensus.sourceUrl) && finite(row.dilutedEps) &&
-          finite(consensus.value) && consensus.value>0) {
-        const change = percentOf(row.dilutedEps-consensus.value,consensus.value);
-        definition(metrics,'EPS-Abweichung',(change>0 ? '+' : '')+twoDecimals.format(change)+' %',
-          'Konsens '+amount(consensus.value,filing.currency)+' · '+consensus.provider);
-        if (detail.childNodes.length) detail.append(' · ');
-        detail.append(sourceLink('EPS-Konsens · '+consensus.provider,consensus.sourceUrl));
-      }
-      const event = row.reportReaction;
-      if (event?.timing==='after-close' && event.symbol===stock.ticker && event.currency===stock.currency &&
-          date && event.baseline?.date===date && event.nextSession?.date>date &&
-          finite(event.baseline.close) && event.baseline.close>0 && finite(event.nextSession.close) && event.nextSession.close>0 &&
-          sourceUrl(event.sourceUrl)) {
-        const change = percentOf(event.nextSession.close-event.baseline.close,event.baseline.close);
-        definition(metrics,'Kursreaktion am Folgetag',(change>0 ? '+' : '')+twoDecimals.format(change)+' %',
-          `Schlusskurse · ${event.symbol} · ${event.currency}`);
-        if (detail.childNodes.length) detail.append(' · ');
-        detail.append(sourceLink('Historische Schlusskurse',event.sourceUrl));
-      }
-      body.replaceChildren(...[metrics,detail.childNodes.length ? detail : null].filter(Boolean));
-    }
-    const recent = rows.slice(0,8);
-    if (recent.length>1) {
-      const periods = el('select','research-chart-select');
-      periods.setAttribute('aria-label','Berichtsperiode auswählen');
-      for (const [index,row] of recent.entries()) {
-        const option = el('option','',reportPeriod(row));
-        option.value = String(index);
-        periods.append(option);
-      }
-      periods.addEventListener('change',()=>show(recent[Number(periods.value)]));
-      const controls = el('div','research-chart-controls');
-      controls.append(periods);
-      section.append(controls);
-    }
-    show(latest);
-    section.append(body,table(['Periode','Veröffentlicht',...fields.map(([title])=>title),'Bericht'],recent.map(row=>[
-      reportPeriod(row),reportDate(reportedAt(row)),...fields.map(([,key])=>amount(row[key],filing.currency,key!=='dilutedEps')),
-      sourceUrl(row.sourceUrl) ? sourceLink('Originalbericht',row.sourceUrl) : '—'
-    ]),'Zuletzt veröffentlichte Ergebnisse'));
-    return section;
-  }
-
-  function filingsSection(filing) {
-    const section = panel('filings','Filings');
-    const sources = new Map((filing?.sources ?? []).filter(({url})=>sourceUrl(url)).map(({label,url})=>[url,label]));
-    const reports = [
-      ...(filing?.annual ?? []).map(row=>({row,kind:'Geschäftsjahr'})),
-      ...(filing?.quarters ?? []).map(row=>({row,kind:row.periodType==='interim' ? 'Zwischenbericht' : 'Quartal'}))
-    ].filter(({row})=>sourceUrl(row.sourceUrl)).sort((a,b)=>(b.row.periodEnd ?? '').localeCompare(a.row.periodEnd ?? ''));
-    const listed = new Set();
-    const rows = reports.flatMap(({row,kind})=>{
-      const period = reportPeriod(row);
-      if (!period || listed.has(row.sourceUrl)) return [];
-      listed.add(row.sourceUrl);
-      const link = sourceLink(sources.get(row.sourceUrl) ?? 'Originalbericht',row.sourceUrl);
-      sources.delete(row.sourceUrl);
-      return [[period,kind,reportDate(row.reportedAt),link]];
-    });
-    if (rows.length) {
-      section.append(table(['Berichtsperiode','Berichtstyp','Veröffentlicht','Originalbericht'],rows.slice(0,8),'Veröffentlichte Unternehmensberichte'));
-    }
-    if (rows.length>8 || sources.size) {
-      const details = el('details','deep-research-filing-sources');
-      const list = el('ul');
-      for (const [url,label] of sources) {
-        const item = el('li');
-        item.append(sourceLink(label || 'Originaldokument',url));
-        list.append(item);
-      }
-      if (rows.length) details.append(el('summary','','Weitere Berichte und Unternehmensquellen'));
-      const target = rows.length ? details : section;
-      if (rows.length>8) target.append(table(['Berichtsperiode','Berichtstyp','Veröffentlicht','Originalbericht'],rows.slice(8),'Weitere veröffentlichte Berichte'));
-      if (list.childElementCount) target.append(list);
-      if (rows.length) section.append(details);
-    }
-    if (!section.querySelector('a')) section.append(el('p','deep-research-muted','Für diesen Titel liegt derzeit kein verifizierter Berichtslink vor.'));
-    return section;
   }
 
   function compactMetric(value) {
@@ -580,6 +464,7 @@
     let context, activeTicker, provider, providerState='', request, matches=[];
     const filings = new Map();
     const priceReports = new WeakMap();
+    let lastAnchor;
     const readings = new Map();
     const estimates = new Map();
     shoppingValuation = id => context?.project==='floyd' ? estimates.get(id) ?? null : null;
@@ -843,12 +728,17 @@
       }
       available.set('business',company);
       if (currentFiling?.fund) available.set('fund',fundOverview(currentFiling));
-      if (chartData?.load && !priceReports.has(stock)) {
-        priceReports.set(stock,chartData.load(stock,{fxRate:context.fxRate}).catch(()=>null));
-      }
-      const prices = priceReports.get(stock);
+      const loadPrices = item => {
+        if (chartData?.load && !priceReports.has(item)) {
+          priceReports.set(item,chartData.load(item,{fxRate:context.fxRate}).catch(()=>null));
+        }
+        return priceReports.get(item);
+      };
+      const prices = loadPrices(stock);
       if (prices) {
-        available.set('price-history',priceHistory(stock,prices,chartData));
+        available.set('price-history',priceHistory(stock,prices,chartData,{
+          filing:currentFiling, peers:context.holdings ?? [], loadPrices
+        }));
         if (!currentFiling?.fund) available.set('range-trend',rangeAndTrend(stock,prices,currentFiling));
       }
       if (years.length && currency) {
@@ -879,11 +769,19 @@
       }
       available.set('charting',chartSection);
       const estimateId = !loadingFiling && estimateIsin(stock,currentFiling);
-      if (!currentFiling?.fund) {
-        available.set('quarterly-results',quarterlyResults(stock,currentFiling));
+      if (!loadingFiling) {
+        available.set('dividends-per-share',window.TreehouseResearchDividends?.render(stock,currentFiling));
+        if (!currentFiling?.fund) available.set('earnings-call',window.TreehouseResearchEarnings?.render({
+          stock, filing:currentFiling, panel, amount, definition, reportPeriod, reportDate, prices
+        }));
       }
-      if (!loadingFiling) available.set('filings',filingsSection(currentFiling));
       content.append(fragment(modules.map(key=>available.get(key)).filter(Boolean)));
+      const anchor = location.hash === '#research-price-history' && stock.ticker;
+      if (anchor && anchor!==lastAnchor) {
+        lastAnchor = anchor;
+        content.querySelector('#research-price-history')?.scrollIntoView();
+      }
+      if (!anchor) lastAnchor = undefined;
       if (estimateId && !estimates.has(estimateId)) requestEstimate(stock,currentFiling);
     }
 

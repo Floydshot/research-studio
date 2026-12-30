@@ -1,0 +1,117 @@
+.research-dividend-content {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.research-dividend-toolbar,
+.research-dividend-filters,
+.research-dividend-actions,
+.research-dividend-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.research-dividend-toolbar { justify-content: space-between; }
+.research-dividend-actions { gap: 4px; }
+.research-dividend-description,
+.research-dividend-source,
+.research-dividend-status { margin: 0; }
+.research-dividend-status:empty { display: none; }
+.research-dividend-source { font-size: 12px; }
+
+.research-dividend-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.research-dividend-select select,
+.research-dividend-share-link {
+  max-width: 100%;
+  min-height: 32px;
+  padding: 3px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--surface);
+  font: inherit;
+}
+
+.research-dividend-share-link { width: min(460px, 100%); }
+.research-dividend-plot { min-width: 0; }
+.research-dividend-plot .research-chart-summary .research-chart-viewport { height: clamp(210px, 26vw, 350px); }
+.research-dividend-export { position: relative; }
+.research-dividend-export > summary { cursor: pointer; list-style: none; }
+.research-dividend-export > summary::-webkit-details-marker { display: none; }
+.research-dividend-export-menu {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: calc(100% + 4px);
+  inset-inline-end: 0;
+  min-width: 100px;
+  padding: 4px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.research-dividend-export-menu button {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+}
+
+.research-dividend-export-menu button:hover { background: var(--surface-2); }
+.research-dividend-legend { justify-content: center; color: var(--muted); font-size: 12px; }
+.research-dividend-regular,
+.research-dividend-special { display: inline-flex; align-items: center; gap: 6px; }
+.research-dividend-regular::before {
+  width: 12px;
+  height: 8px;
+  border-radius: 2px;
+  background: #9ce0c2;
+  content: '';
+}
+:root[data-theme="light"] .research-dividend-regular::before { background: #1b7257; }
+.research-dividend-special input { accent-color: var(--teal); }
+.research-dividend-metrics { margin-block-start: 4px; }
+.research-dividend-dialog-title { display: none; }
+
+.research-dividend-dialog {
+  box-sizing: border-box;
+  width: min(1180px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100% - 24px);
+  padding: clamp(14px, 2.8vw, 30px);
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: var(--bg, var(--surface));
+  color: var(--text);
+}
+
+.research-dividend-dialog::backdrop { background: rgb(0 0 0 / 65%); }
+.research-dividend-dialog .research-dividend-dialog-title {
+  display: block;
+  margin: 0;
+  font: 560 clamp(18px, 2vw, 24px)/1.2 var(--font);
+}
+.research-dividend-dialog .research-dividend-plot .research-chart-viewport { height: min(50dvh, 500px); }
+
+@media (max-width: 620px) {
+  .research-dividend-toolbar,
+  .research-dividend-filters { gap: 8px 12px; }
+  .research-dividend-toolbar { justify-content: start; }
+  .research-dividend-actions { width: 100%; }
+  .research-dividend-export-menu { inset-inline: 0 auto; }
+}

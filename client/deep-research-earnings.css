@@ -1,0 +1,92 @@
+.research-earnings-archive { display: grid; min-width: 0; gap: 10px; }
+.research-earnings-archive[hidden] { display: none; }
+.research-earnings-archive-toolbar { display: flex; justify-content: flex-end; gap: 6px; }
+.research-earnings-step {
+  min-height: 32px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.research-earnings-step:hover { background: var(--surface); }
+.research-earnings-step:disabled { cursor: default; opacity: .4; }
+.research-earnings-quarters {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(125px, min(29vw, 146px));
+  gap: 8px;
+  overflow: auto hidden;
+  overscroll-behavior-inline: contain;
+  padding: 3px 3px 8px;
+  scroll-snap-type: inline proximity;
+}
+.research-earnings-quarter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 105px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+.research-earnings-quarter[aria-pressed='true'], .research-earnings-quarter:hover { background: var(--surface); }
+.research-earnings-quarter[aria-pressed='true'] { border-color: var(--muted); }
+.research-earnings-quarter-title { font-weight: 650; margin-bottom: 3px; }
+.research-earnings-quarter-eps, .research-earnings-quarter-return { font-size: 12px; font-variant-numeric: tabular-nums; }
+.research-earnings-quarter-eps { margin-top: 6px; }
+.research-earnings-quarter-return { color: var(--muted); }
+#research-earnings-call .is-positive { color: var(--teal); }
+#research-earnings-call .is-negative { color: var(--danger, #cc494d); }
+.research-earnings-detail-heading { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.research-earnings-detail-heading h4 { margin: 0; font-size: 17px; font-weight: 650; }
+.research-earnings-play { margin-inline-start: auto; }
+.research-earnings-market-note { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.research-earnings-market-note:empty { display: none; }
+.research-earnings-tabs { display: flex; flex-wrap: wrap; }
+.research-earnings-view { display: grid; min-width: 0; justify-items: start; gap: 10px; }
+.research-earnings-view h5, .research-earnings-topic h5 { margin: 0; font: inherit; font-size: 14px; font-weight: 600; }
+.research-earnings-player, .research-earnings-document {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.research-earnings-player { aspect-ratio: 16 / 9; background: #101113; }
+.research-earnings-document { height: min(74vh, 830px); background: #fff; }
+.research-earnings-document-toolbar, .research-earnings-search { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.research-earnings-search input { width: min(270px, 100%); }
+.research-earnings-topics, .research-earnings-search-results { display: grid; width: 100%; min-width: 0; gap: 8px; }
+.research-earnings-topic { display: grid; justify-items: start; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.research-earnings-topic p { margin: 0; font-size: 14px; line-height: 1.55; }
+.research-earnings-dialog {
+  width: min(96vw, 1180px);
+  max-width: 96vw;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+}
+.research-earnings-dialog::backdrop { background: #000a; }
+.research-earnings-dialog iframe { height: 82dvh; margin-top: 8px; }
+
+.research-earnings-transcript-search { display: grid; width: 100%; gap: 8px; }
+.research-earnings-transcript-matches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 6px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.research-earnings-transcript-matches li { display: grid; gap: 3px; padding: 8px; border-bottom: 1px solid var(--line); font-size: 13px; }

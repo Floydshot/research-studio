@@ -38,6 +38,14 @@ for (const [path, type, file=path] of [
   ['/client/inline-date-picker.js', 'text/javascript; charset=utf-8'],
   ['/client/research-copy.js', 'text/javascript; charset=utf-8'],
   ['/client/deep-research.js', 'text/javascript; charset=utf-8'],
+  ['/client/deep-research-price.js', 'text/javascript; charset=utf-8'],
+  ['/client/deep-research-dividends.js', 'text/javascript; charset=utf-8'],
+  ['/client/deep-research-dividends.css', 'text/css; charset=utf-8'],
+  ['/client/deep-research-msft-dividends.json', 'application/json; charset=utf-8'],
+  ['/client/deep-research-earnings.js', 'text/javascript; charset=utf-8'],
+  ['/client/deep-research-earnings.css', 'text/css; charset=utf-8'],
+  ['/client/deep-research-msft-calls.json', 'application/json; charset=utf-8'],
+  ['/client/deep-research-msft-transcript-index.json', 'application/json; charset=utf-8'],
   ['/client/deep-research-chart-data.js', 'text/javascript; charset=utf-8'],
   ['/client/deep-research-formula.js', 'text/javascript; charset=utf-8'],
   ['/client/deep-research-chart-valuation.js', 'text/javascript; charset=utf-8'],
@@ -208,7 +216,7 @@ const code=api+"\nimport {serveFirmVideo} from '../server/firm-video.mjs';\n"
   +'const RESEARCH_ISINS=new Set(RESEARCH_LISTINGS.map(stock=>stock.isin));\n'
   +'const PUBLIC_ASSETS='+JSON.stringify(assets)+';\n'+String.raw`
 async function stockMailConfigured(env){const get=async name=>{try{const regional=env['SECRET_'+name],value=regional!==undefined?regional&&typeof regional.get==='function'?await regional.get():null:env[name];return typeof value==='string'&&value.trim()?value:null;}catch(_){return null;}};const[from,to]=await Promise.all([get('STOCK_REQUEST_FROM'),get('STOCK_REQUEST_TO')]);if(!from||from.length>320||/[\r\n]/.test(from)||!to||!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(to))return false;if(typeof env.STOCK_REQUEST_EMAIL?.send==='function')return true;const key=await get('RESEND_API_KEY');return !!key&&key.trim().length>=20&&!/[\r\n]/.test(key);}
-function publicHeaders(type,cache='no-cache',embeddable=false) {return {'Content-Type':type,'Cache-Control':cache,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; font-src 'self'; frame-ancestors "+(embeddable?"'self'":"'none'")+"; base-uri 'none'; form-action 'self'"};}
+function publicHeaders(type,cache='no-cache',embeddable=false,researchFrames=false) {return {'Content-Type':type,'Cache-Control':cache,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; font-src 'self'; frame-ancestors "+(embeddable?"'self'":"'none'")+"; base-uri 'none'; form-action 'self'"+(researchFrames?"; frame-src 'self' https://medius.microsoft.com https://www.microsoft.com https://view.officeapps.live.com":"")};}
 export default {
  async scheduled(controller,env,context) {
   if(controller.cron===FAIR_VALUE_CRON){
@@ -284,7 +292,7 @@ export default {
    if(!asset)return new Response('Not found',{status:404,headers:publicHeaders('text/plain; charset=utf-8')});
    const body=key==='/index.html'&&!await stockMailConfigured(env)?asset.body.replace('<meta name="stock-requests-enabled" content="true">','<meta name="stock-requests-enabled" content="false">'):asset.body;
    const payload=request.method==='HEAD'?null:asset.binary?Uint8Array.from(atob(body),character=>character.charCodeAt(0)):body;
-   return new Response(payload,{headers:publicHeaders(asset.type,asset.binary?'public, max-age=86400':'no-cache',asset.embeddable)});
+   return new Response(payload,{headers:publicHeaders(asset.type,asset.binary?'public, max-age=86400':'no-cache',asset.embeddable,key==='/index.html')});
   } catch (_) { return new Response('Temporarily unavailable.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}}); }
  }
 };

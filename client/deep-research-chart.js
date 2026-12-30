@@ -13,7 +13,9 @@
     currentAssets: ['Umlaufvermögen', 'money', 'closing'], currentLiabilities: ['Kurzfristige Verbindlichkeiten', 'money', 'closing'],
     totalAssets: ['Bilanzsumme', 'money', 'closing'], totalLiabilities: ['Verbindlichkeiten', 'money', 'closing'],
     equity: ['Eigenkapital', 'money', 'closing'], equityRatio: ['Eigenkapitalquote', 'percent'],
+    employees: ['Mitarbeiter', 'count', 'closing'],
     dilutedEps: ['Verwässertes EPS', 'per-share'], dividendsPerShare: ['Dividende je Aktie', 'per-share'],
+    comparableEps: ['Gemeldetes EPS zum Konsens', 'per-share'], consensusEps: ['EPS-Konsens', 'per-share'],
     dilutedShares: ['Verwässerte Aktienzahl', 'shares', 'average'], sharesOutstanding: ['Ausstehende Aktien', 'shares', 'closing'],
     grossMarginPct: ['Bruttomarge', 'percent'], operatingMarginPct: ['EBIT-Marge', 'percent'],
     netMarginPct: ['Nettomarge', 'percent'], freeCashFlowMargin: ['Free-Cashflow-Marge', 'percent'],
@@ -30,6 +32,7 @@
     ['Ergebnis', ['revenue', 'operatingIncome', 'netIncome']],
     ['Umsatz und Marge', ['revenue', 'operatingMarginPct']],
     ['Wachstum', ['revenueGrowth', 'earningsGrowth']],
+    ['Wachstum je Jahr', ['revenueGrowth', 'earningsGrowth'], {interval:'annual'}],
     ['Margen', ['grossMarginPct', 'operatingMarginPct', 'netMarginPct', 'freeCashFlowMargin']],
     ['Cashflow', ['operatingCashFlow', 'freeCashFlow', 'cashConversion']],
     ['Cashflow und Gewinn', ['operatingCashFlow', 'freeCashFlow', 'netIncome', 'cashConversion']],
@@ -41,8 +44,10 @@
     ['Wachstum und Bewertung', ['revenueGrowth', 'earningsGrowth', 'priceEarnings']],
     ['Bewertung', ['priceEarnings', 'priceSales', 'priceFreeCashFlow']],
     ['KGV und historischer Median', ['priceEarnings', 'medianPriceEarnings']],
+    ['Ergebnis gegen Konsens', ['comparableEps','consensusEps'], {interval:'quarter', required:true}],
     ['Je Aktie', ['dilutedEps', 'revenuePerShare', 'freeCashFlowPerShare', 'dividendsPerShare']],
     ['Aktienzahl', ['dilutedShares', 'sharesOutstanding']],
+    ['Mitarbeiter', ['employees'], {interval:'annual'}],
     ['Working Capital', ['workingCapital', 'currentAssets', 'currentLiabilities']],
     ['Bilanz und Finanzierung', ['totalAssets','totalLiabilities','equity','equityRatio']],
     ['Rule of 40 mit EBIT-Marge', ['revenueGrowth','operatingMarginPct','ruleOf40']],
@@ -110,9 +115,18 @@
   function financialRows(filing, interval) {
     const source = interval === 'annual' ? filing?.annual : filing?.quarters;
     const reported = [...(source ?? [])].filter(row => Number.isFinite(day(row.periodEnd))).sort((a,b) => a.periodEnd.localeCompare(b.periodEnd));
-    let rows = reported.map(row => ({
-      ...row, date:row.periodEnd, annual:interval === 'annual', label:interval === 'annual' ? String(row.year) : row.period
-    }));
+    let rows = reported.map(row => {
+      const {epsConsensus} = row;
+      const observableConsensus = interval === 'quarter' && epsConsensus?.currency === filing?.currency &&
+        /^https:\/\//.test(epsConsensus?.sourceUrl ?? '') && valid(epsConsensus?.value) && valid(row.dilutedEps);
+      const historicalHeadcount = filing?.profile?.employeeHistory?.find(item=>item.date===row.periodEnd);
+      const employees = row.employees ?? historicalHeadcount?.value ??
+        (row.periodEnd === filing?.profile?.employeesAsOf ? filing.profile.employees : null);
+      return {...row, employees, date:row.periodEnd, annual:interval === 'annual',
+        label:interval === 'annual' ? String(row.year) : row.period,
+        comparableEps:observableConsensus ? row.dilutedEps : null,
+        consensusEps:observableConsensus ? epsConsensus.value : null};
+    });
     if (interval === 'ttm') {
       const catalogue = metricCatalog(filing);
       rows = rows.flatMap((last,index,all) => {
@@ -199,6 +213,33 @@
   }
   const normalizedKey = (unit,currency) => unit + (unit === 'money' || unit === 'per-share' ? ':' + currency : '');
   const seriesId = item => [item.ticker,item.metric ?? 'price',item.estimate ? item.label : ''].join(':');
+  const valuationMetrics = ['priceEarnings','priceSales','priceFreeCashFlow','medianPriceEarnings'];
+
+  function closestDate(dates,time) {
+    let left = 0;
+    let right = dates.length - 1;
+    while (left < right) {
+      const middle = Math.floor((left + right) / 2);
+      if (dates[middle] < time) left = middle + 1;
+      else right = middle;
+    }
+    return left > 0 && time - dates[left - 1] < dates[left] - time ? left - 1 : left;
+  }
+
+  function paintReadout(readout, caption, items, eventLabels) {
+    if (!readout) return;
+    const date = el('span','research-chart-observation-date',caption);
+    const values = items.map(({item,value,paint})=>{
+      const name = el('span','',item.label + ' ');
+      const figure = el('strong','',formatValue(value,item.unit,item.currency,item.unit==='money' && !item.isPrice));
+      name.style.setProperty('--research-series-color',paint);
+      name.classList.add('research-chart-observation-value');
+      name.append(figure);
+      return name;
+    });
+    const events = eventLabels.map(label=>el('span','research-chart-event-label',label));
+    readout.replaceChildren(date,...values,...events);
+  }
 
   function draw(canvas, series, settings) {
     const Chart = window.Chart;
@@ -207,16 +248,17 @@
     const axisText = getComputedStyle(canvas).color;
     const font = getComputedStyle(canvas).fontFamily;
     const keys = [...new Set(series.map(item => normalizedKey(item.unit,item.currency)))];
-    const datasets = series.map(item => {
+    const datasets = series.map((item,index) => {
       const axis = keys.indexOf(normalizedKey(item.unit,item.currency));
-      const paint = color(seriesColors[item.color % seriesColors.length]);
+      const paint = color(seriesColors[(item.color ?? index) % seriesColors.length]);
       const byDay = new Map(item.points.map(row=>[row.date,row.value]));
       const plotDates = item.periodDates ?? item.points.map(row=>row.date);
       const common = {label:item.label,data:plotDates.map(date => {
         const value = byDay.get(date);
         return {x:day(date),y:!valid(value) || settings.logarithmic && value<=0 ? null : value};
       }),
-        yAxisID:'scale' + axis, borderColor:paint, backgroundColor:paint,
+        yAxisID:'scale' + axis, borderColor:paint, backgroundColor:item.fill ? paint + '22' : paint,
+        fill:item.type==='line' && item.fill ? 'origin' : false,
         pointHoverRadius:5, pointStyle:item.estimate ? 'triangle' : 'circle',
         pointRadius:item.estimate ? 5 : item.points.length > 100 ? 0 : 3, borderWidth:2,
         hidden:settings.hiddenSeries.includes(seriesId(item)),
@@ -225,14 +267,26 @@
     });
     const dateLabels = new Map(series.flatMap(item => item.points.map(row => [day(row.date),row.label ?? dateFormat.format(day(row.date))])));
     const dates = [...dateLabels.keys()].sort((a,b)=>a-b);
+    const eventRows = (settings.events ?? []).map(item=>({...item,time:day(item.date)}))
+      .filter(item=>Number.isFinite(item.time) && item.time>=dates[0] && item.time<=dates.at(-1));
+    const eventsByPoint = new Map();
+    for (const event of eventRows) {
+      const index = closestDate(dates,event.time);
+      const labels = eventsByPoint.get(index) ?? [];
+      labels.push(event.label);
+      eventsByPoint.set(index,labels);
+    }
     const shortPeriod = dates.at(-1)-dates[0]<=90*86400000;
     const axisDate = new Intl.DateTimeFormat('de-DE',{timeZone:'UTC',month:'short',...(shortPeriod ? {day:'numeric'} : {year:'numeric'})});
+    const axisLabel = value=>series[0].isPrice ? axisDate.format(value) : dateLabels.get(value) ?? axisDate.format(value);
+    const axisLabelLength = dates.reduce((longest,value)=>Math.max(longest,axisLabel(value).length),0);
     const scales = { x:{type:'linear', bounds:'data', grid:{display:false},
       afterBuildTicks:axis=>{
-        const count = Math.min(dates.length,7);
+        const labelSpace = Math.max(50,axisLabelLength*6 + 13);
+        const axisBudget = axis.chart.width - (keys.length===1 ? 80 : 132);
+        const count = Math.min(dates.length,10,Math.max(2,Math.floor(axisBudget/labelSpace)));
         axis.ticks = Array.from({length:count},(_,index)=>({value:dates[count===1 ? 0 : Math.round(index*(dates.length-1)/(count-1))]}));
-      },ticks:{maxTicksLimit:7, color:axisText,font:{family:font,size:11},
-        callback:value=>series[0].isPrice ? axisDate.format(value) : dateLabels.get(value) ?? axisDate.format(value)}} };
+      },ticks:{autoSkip:false,maxRotation:0,color:axisText,font:{family:font,size:11},callback:axisLabel}} };
     for (const [i,key] of keys.entries()) {
       const item = series.find(seriesItem => normalizedKey(seriesItem.unit,seriesItem.currency) === key);
       scales['scale'+i] = {type:settings.logarithmic ? 'logarithmic' : 'linear',
@@ -272,49 +326,105 @@
         ctx.restore();
       }
     };
-    const chart = new Chart(canvas,{type:'line',data:{datasets},plugins:[dataLabels],options:{
+    const viewport = canvas.parentElement;
+    const visibleReadout = viewport.parentElement.querySelector('.research-chart-observation');
+    let inspected = -1;
+    const indices = datasets.map(dataset=>new Map(dataset.data.map((point,index)=>[point.x,index])));
+    function inspect(chart,index) {
+      const time = dates[index];
+      return datasets.flatMap((dataset,datasetIndex)=>{
+        const index = indices[datasetIndex].get(time);
+        const value = dataset.data[index]?.y;
+        if (!chart.isDatasetVisible(datasetIndex) || !valid(value)) return [];
+        return [{datasetIndex,index,value,item:series[datasetIndex],paint:dataset.borderColor}];
+      });
+    }
+    let readoutKey;
+    const focus = {
+      id:'researchChartFocus',
+      afterEvent(chart,args) {
+        const {event,inChartArea} = args;
+        const next = inChartArea && event.x != null ? closestDate(dates,chart.scales.x.getValueForPixel(event.x)) : -1;
+        if (inspected===next) return;
+        inspected = next;
+        args.changed = true;
+      },
+      afterDraw(chart) {
+        const {ctx,chartArea:{top,bottom},scales:{x}} = chart;
+        if (inspected>=0 || eventRows.length) {
+          ctx.save();
+          ctx.strokeStyle = color('grid');
+          ctx.fillStyle = color('event');
+          for (const item of eventRows) {
+            const position = x.getPixelForValue(item.time);
+            ctx.fillRect(position-2,top,4,4);
+            ctx.beginPath();
+            ctx.moveTo(position,top+7);
+            ctx.lineTo(position,bottom);
+            ctx.stroke();
+          }
+          if (inspected>=0) {
+            const position = x.getPixelForValue(dates[inspected]);
+            ctx.strokeStyle = color('cursor');
+            ctx.setLineDash([3,4]);
+            ctx.beginPath();
+            ctx.moveTo(position,top);
+            ctx.lineTo(position,bottom);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        const index = inspected < 0 ? dates.length-1 : inspected;
+        const key = index + ':' + datasets.map((_,datasetIndex)=>chart.isDatasetVisible(datasetIndex)).join(',');
+        if (key !== readoutKey) {
+          readoutKey = key;
+          paintReadout(visibleReadout,dateLabels.get(dates[index]),inspect(chart,index),eventsByPoint.get(index) ?? []);
+        }
+      }
+    };
+    const chart = new Chart(canvas,{type:'line',data:{datasets},plugins:[dataLabels,focus],options:{
       responsive:true,maintainAspectRatio:false,animation:false,resizeDelay:40,
-      layout:{padding:{top:settings.valueLabels ? 16 : 0}},
+      layout:{padding:{right:9,top:settings.valueLabels ? 16 : 4}},
       interaction:{mode:'nearest',axis:'x',intersect:false},scales,
       plugins:{legend:{display:false},tooltip:{
         backgroundColor:color('tip'),titleColor:color('tip-text'),bodyColor:color('tip-text'),
         callbacks:{title:items=>dateLabels.get(items[0]?.parsed.x) ?? '',
           label:item=>{const entry = series[item.datasetIndex];return entry.label + '  ' +
-            formatValue(item.parsed.y,entry.unit,entry.currency,entry.unit==='money');}}
+            formatValue(item.parsed.y,entry.unit,entry.currency,entry.unit==='money' && !entry.isPrice);}}
       }}
     }});
-    let keyDate = -1;
-    const ordered = dates;
     canvas.addEventListener('keydown',event => {
-      if (!['ArrowRight','ArrowLeft','Home','End'].includes(event.key)) return;
+      if (!['ArrowRight','ArrowLeft','Home','End','Escape'].includes(event.key)) return;
+      if (event.key === 'Escape' && inspected < 0) return;
       event.preventDefault();
-      keyDate = event.key === 'Home' ? 0 : event.key === 'End' ? ordered.length-1 :
-        Math.max(0,Math.min(ordered.length-1,keyDate+(event.key === 'ArrowRight' ? 1 : -1)));
-      const active = datasets.flatMap((dataset,datasetIndex)=>{
-        if (!chart.isDatasetVisible(datasetIndex)) return [];
-        const index = dataset.data.findIndex(point=>point.x===ordered[keyDate] && valid(point.y));
-        return index < 0 ? [] : [{datasetIndex,index}];
-      });
+      if (event.key === 'Escape') {
+        inspected = -1;
+        chart.setActiveElements([]);
+        chart.tooltip?.setActiveElements([],{x:0,y:0});
+        chart.update('none');
+        return;
+      }
+      inspected = event.key === 'Home' ? 0 : event.key === 'End' ? dates.length-1 :
+        Math.max(0,Math.min(dates.length-1,inspected+(event.key === 'ArrowRight' ? 1 : -1)));
+      const observations = inspect(chart,inspected);
+      const active = observations.map(({datasetIndex,index})=>({datasetIndex,index}));
       const first = active[0];
       const coordinates = first && chart.getDatasetMeta(first.datasetIndex).data[first.index];
-      if (!coordinates) return;
       chart.setActiveElements(active);
-      chart.tooltip.setActiveElements(active,{x:coordinates.x,y:coordinates.y});
+      chart.tooltip?.setActiveElements(active,{x:coordinates?.x ?? 0,y:coordinates?.y ?? 0});
       chart.update('none');
-      canvas.parentElement.querySelector('.research-chart-readout').textContent =
-        [dateLabels.get(ordered[keyDate]), ...active.map(({datasetIndex,index})=>{
-          const item = series[datasetIndex];
-          return item.label + ' ' + formatValue(datasets[datasetIndex].data[index].y,item.unit,item.currency,item.unit==='money');
-        })].join(' · ');
+      viewport.querySelector('.research-chart-readout').textContent = [dateLabels.get(dates[inspected]),...observations.map(({item,value})=>
+        item.label + ' ' + formatValue(value,item.unit,item.currency,item.unit==='money' && !item.isPrice))].join(' · ');
     });
     return chart;
   }
   const cleanups = new WeakMap();
 
-  function summary(series, label) {
+  function summary(seriesOrArray, label, {logarithmic=false,valueLabels=false,events=[]} = {}) {
+    const series = Array.isArray(seriesOrArray) ? seriesOrArray : [seriesOrArray];
     const host = el('div','research-chart research-chart-summary');
     const viewport = el('div','research-chart-viewport');
-    host.append(viewport);
+    host.append(el('div','research-chart-observation'),viewport);
     let chart;
     function paint() {
       chart?.destroy();
@@ -326,7 +436,7 @@
       readout.setAttribute('aria-live','polite');
       viewport.replaceChildren(canvas,readout);
       try {
-        chart = draw(canvas,[series],{hiddenSeries:[]});
+        chart = draw(canvas,series,{hiddenSeries:[],logarithmic,valueLabels,events});
         if (!chart) throw new Error('Chart unavailable');
       } catch (_) {
         window.Chart?.getChart(canvas)?.destroy();
@@ -362,6 +472,8 @@
     const metricPanel = el('div','research-chart-controls');
     const chips = el('div','research-chart-series');
     const comparePanel = el('div','research-chart-compare');
+    const toolbar = el('div','research-chart-toolbar');
+    const metricEditor = el('div','research-chart-metric-editor');
     const display = el('div','research-chart-display');
     const note = el('p','research-chart-note deep-research-muted');
     const message = el('p','deep-research-muted');
@@ -750,6 +862,7 @@
     function renderMetrics() {
       metricPanel.replaceChildren();
       chips.replaceChildren();
+      metricEditor.hidden = settings.mode!=='financials';
       if (settings.mode!=='financials') return;
       const filing = filings.get(stock.ticker);
       const catalog = metricCatalog(filing);
@@ -758,16 +871,21 @@
         settings.interval==='annual' && settings.estimates && forecastRows(filing,id));
       const breakdowns = [['Segmente','segments'],['Produkte / Umsatzarten','revenueSources'],['Regionen','geography']]
         .map(([name,type])=>[name,keys.filter(id=>id.startsWith(type+':'))]);
-      const availablePresets = [...presets,...breakdowns]
-        .filter(([, ,options])=>!options?.estimates || settings.interval==='annual' && filing?.annualGuidance)
-        .map(([label,ids,options])=>[label,ids.filter(id=>keys.includes(id)),options]).filter(([,ids])=>ids.length);
+      const availablePresets = [...presets,...breakdowns].flatMap(([label,ids,options])=>{
+        if (options?.estimates && (settings.interval!=='annual' || !filing?.annualGuidance)) return [];
+        const alternateRows = options?.interval && options.interval!==settings.interval ? financialRows(filing,options.interval) : null;
+        const included = ids.filter(id=>alternateRows ? alternateRows.some(row=>valid(financialValue(filing,row,id))) :
+          keys.includes(id) || valuationMetrics.includes(id) && rows.some(row=>valid(row.dilutedEps)));
+        return included.length && (!options?.required || included.length===ids.length) ? [[label,included,options]] : [];
+      });
       const activePreset = availablePresets.findIndex(([,items])=>items.length===settings.keys.length &&
         items.every((item,index)=>item===settings.keys[index]));
       const preset = select('Chart-Preset',[['','Preset auswählen'],...availablePresets.map(([label],index)=>[String(index),label])],
         activePreset<0 ? '' : String(activePreset),index=>{
           if (index==='') return;
           const [,ids,options] = availablePresets[Number(index)];
-          change({keys:ids.slice(0,maxSeries),overrides:{},...options},false);
+          change({keys:ids.slice(0,maxSeries),overrides:{},interval:options?.interval ?? settings.interval,
+            estimates:options?.estimates ?? false},Boolean(options?.interval && options.interval!==settings.interval));
         });
       const additions = keys.filter(id=>!settings.keys.includes(id));
       const addLabel = el('span','deep-research-muted','Kennzahlen');
@@ -877,16 +995,23 @@
       return label;
     }
 
+    function controlGroup(name, control) {
+      const group = el('div','research-chart-control-group');
+      group.append(el('span','research-chart-control-label',name),control);
+      return group;
+    }
+
     function controls() {
       searchPanel.replaceChildren();
       if (!financials?.fund) searchPanel.append(
-        toggles('Chart-Daten',[['financials','Fundamentaldaten'],['price','Aktienkurs']],settings.mode, mode=>{
+        controlGroup('Daten',toggles('Chart-Daten',[['financials','Fundamentaldaten'],['price','Aktienkurs']],settings.mode, mode=>{
           const report = filings.get(stock.ticker);
           if (mode === 'financials' && report?.partial && report.quarters?.length) {
             change({mode,interval:'quarter',keys:['dilutedEps']});
           } else change({mode});
-        })
+        }))
       );
+      const viewOptions = el('div','research-chart-view-options');
       if (settings.mode==='financials') {
         const report = filings.get(stock.ticker);
         const cumulative = window.TreehouseResearchChartData?.interimPeriods(report);
@@ -894,22 +1019,22 @@
         if (!cumulative) periods.push(['ttm','TTM']);
         if (cumulative && settings.interval==='ttm') settings.interval='quarter';
         searchPanel.append(
-          toggles('Berichtsperiode',periods,settings.interval,interval=>change({interval})),
-          toggles('Jahreszeitraum',[['5','5J'],['10','10J'],['20','20J'],['max','MAX']],settings.years,years=>change({years})),
-          toggles('Diagramme',[['combined','Kombiniert'],['units','Je Einheit'],['separate','Je Kennzahl']],settings.view,view=>change({view},false))
+          controlGroup('Intervall',toggles('Berichtsperiode',periods,settings.interval,interval=>change({interval}))),
+          controlGroup('Zeitraum',toggles('Jahreszeitraum',[['5','5J'],['10','10J'],['20','20J'],['max','MAX']],settings.years,years=>change({years})))
         );
-        searchPanel.append(displayToggle('priceOverlay','Aktienkurs einblenden'));
+        viewOptions.append(toggles('Diagramme',[['combined','Kombiniert'],['units','Je Einheit'],['separate','Je Kennzahl']],settings.view,view=>change({view},false)),
+          displayToggle('priceOverlay','Aktienkurs einblenden'));
         if (settings.interval==='annual' && filings.get(stock.ticker)?.annualGuidance) {
-          searchPanel.append(displayToggle('estimates','Unternehmensausblick',true));
+          viewOptions.append(displayToggle('estimates','Unternehmensausblick',true));
         }
       } else {
-        searchPanel.append(toggles('Kurszeitraum',[['1d','1T'],['1w','1W'],['1m','1M'],['3m','3M'],['6m','6M'],['ytd','YTD'],['1y','1J'],
-          ['3y','3J'],['5y','5J'],['10y','10J'],['max','MAX']],settings.range,range=>change({range})),
-          toggles('Kursdarstellung',[['line','Linie'],['bar','Säulen']],settings.priceType,priceType=>change({priceType},false)));
+        searchPanel.append(controlGroup('Zeitraum',toggles('Kurszeitraum',[['1d','1T'],['1w','1W'],['1m','1M'],['3m','3M'],['6m','6M'],['ytd','YTD'],['1y','1J'],
+          ['3y','3J'],['5y','5J'],['10y','10J'],['max','MAX']],settings.range,range=>change({range}))),
+          controlGroup('Diagramm',toggles('Kursdarstellung',[['bar','Säulen'],['line','Linie']],settings.priceType,priceType=>change({priceType},false))));
       }
-      searchPanel.append(displayToggle('logarithmic','Logarithmische Skala'),displayToggle('valueLabels','Werte im Chart'));
+      viewOptions.append(displayToggle('logarithmic','Logarithmische Skala'),displayToggle('valueLabels','Werte im Chart'));
+      searchPanel.append(controlGroup('Anzeige',viewOptions));
       renderComparison();
-      renderMetrics();
     }
 
     function drawCharts() {
@@ -938,7 +1063,7 @@
         const legendButtons = [];
         for (const [index,item] of items.entries()) {
           const legendItem = el('li');
-          const dot = el('span',item.estimate ? 'is-forecast' : '');
+          const dot = el('span',item.estimate ? 'is-forecast' : item.type==='bar' ? 'is-bar' : '');
           dot.style.color = 'var(--research-chart-' + seriesColors[item.color%seriesColors.length] + ')';
           dot.setAttribute('aria-hidden','true');
           const toggle = button('',()=>{
@@ -965,7 +1090,7 @@
         readout.setAttribute('aria-live','polite');
         const viewport = el('div','research-chart-viewport');
         viewport.append(canvas,readout);
-        pane.append(legend,viewport);
+        pane.append(legend,el('div','research-chart-observation'),viewport);
         display.append(pane);
         try {
           chart = draw(canvas,items,settings);
@@ -1013,40 +1138,75 @@
     function renderBounds() {
       bounds.replaceChildren();
       if (lastDateSet.length<3) return;
-      const legend = el('span','deep-research-muted','Zeitraum eingrenzen');
+      const heading = el('div','research-chart-range-heading');
+      const label = el('span','research-chart-control-label','Zeitraum eingrenzen');
+      const reset = button('Alle Daten im Zeitraum',()=>{
+        settings.bounds = null;
+        update(false);
+        sync(lastDateSet[0],lastDateSet.at(-1));
+      },'research-chart-range-reset');
+      heading.append(label,reset);
       const [from,through] = settings.bounds ?? [lastDateSet[0],lastDateSet.at(-1)];
-      const left = el('input');
-      const right = el('input');
-      for(const [item,label,start] of [[left,'Von',from],[right,'Bis',through]]){
-        const wrap = el('label','deep-research-muted');
-        const text = el('span','',label + ' ' + dateFormat.format(day(start)));
-        item.type = 'range';
-        item.min = '0';
-        item.max = String(lastDateSet.length-1);
-        item.value = String(Math.max(0,lastDateSet.indexOf(start)));
-        item.setAttribute('aria-label',label);
-        item.setAttribute('aria-valuetext',dateFormat.format(day(start)));
-        item.addEventListener('input',()=>{
-          if (item===left && Number(left.value)>=Number(right.value)) left.value = String(Number(right.value)-1);
-          if (item===right && Number(right.value)<=Number(left.value)) right.value = String(Number(left.value)+1);
-          const date = lastDateSet[Number(item.value)];
-          text.textContent = label + ' ' + dateFormat.format(day(date));
-          item.setAttribute('aria-valuetext',dateFormat.format(day(date)));
+      const fields = el('div','research-chart-range-fields');
+      const controls = ['Von','Bis'].map((caption,index)=>{
+        const row = el('div','research-chart-range-field');
+        const label = el('label','deep-research-muted',caption);
+        const date = el('input','research-chart-select');
+        date.type = 'date';
+        const slider = el('input');
+        slider.type = 'range';
+        slider.min = '0';
+        slider.max = String(lastDateSet.length-1);
+        slider.setAttribute('aria-label',caption + ' verschieben');
+        label.append(date);
+        row.append(label,slider);
+        fields.append(row);
+        date.addEventListener('change',()=>{
+          const other = controls[1-index].date.value;
+          const match = !date.value ? -1 : index ? lastDateSet.findLastIndex(value=>value<=date.value) :
+            lastDateSet.findIndex(value=>value>=date.value);
+          const otherIndex = lastDateSet.indexOf(other);
+          if (match<0 || index===0 && match>=otherIndex || index===1 && match<=otherIndex) {
+            date.value = lastDateSet[Number(slider.value)];
+            return;
+          }
+          const selected = lastDateSet[match];
+          settings.bounds = index ? [other,selected] : [selected,other];
+          update(false);
+          sync(...settings.bounds);
         });
-        item.addEventListener('change',()=>{
-          settings.bounds = [lastDateSet[Number(left.value)],lastDateSet[Number(right.value)]];
+        slider.addEventListener('input',()=>{
+          const other = Number(controls[1-index].slider.value);
+          const value = Number(slider.value);
+          slider.value = String(index ? Math.max(value,other+1) : Math.min(value,other-1));
+          sync(...controls.map(({slider})=>lastDateSet[Number(slider.value)]));
+        });
+        slider.addEventListener('change',()=>{
+          settings.bounds = controls.map(({date})=>date.value);
           update(false);
         });
-        wrap.append(text,item);
-        bounds.append(wrap);
+        return {date,slider};
+      });
+      function sync(first,last) {
+        for (const [index,value] of [first,last].entries()) {
+          const {date,slider} = controls[index];
+          date.value = value;
+          date.min = index ? lastDateSet[lastDateSet.indexOf(first)+1] : lastDateSet[0];
+          date.max = index ? lastDateSet.at(-1) : lastDateSet[lastDateSet.indexOf(last)-1];
+          slider.value = String(lastDateSet.indexOf(value));
+          slider.setAttribute('aria-valuetext',dateFormat.format(day(value)));
+        }
+        reset.disabled = first===lastDateSet[0] && last===lastDateSet.at(-1);
       }
-      bounds.prepend(legend);
+      sync(from,through);
+      bounds.append(heading,fields);
     }
     function update(resetBounds = true) {
       periodCache.clear();
       for (const item of [stock,...settings.peers.map(ticker=>peerIndex.get(ticker)).filter(Boolean)]) {
         startLoad(item,settings.mode);
-        if (settings.mode==='financials' && (settings.priceOverlay || item.ticker==='AMZN')) startLoad(item,'price');
+        if (settings.mode==='financials' && (settings.priceOverlay || item.ticker==='AMZN' ||
+          settings.keys.some(id=>valuationMetrics.includes(id)))) startLoad(item,'price');
       }
       const primary = filings.get(stock.ticker);
       if (settings.mode==='financials' && primary?.partial && settings.interval==='annual' && settings.keys.every(id=>id!=='dilutedEps')) {
@@ -1072,8 +1232,14 @@
       if (describesTtmEps) notes.push('Das TTM-EPS ist die Summe der vier Quartalswerte.');
       if (settings.mode==='financials' && settings.priceOverlay) notes.push(records.some(item=>item.metric==='stock-close') ?
         'EUR-Schlusskurs am oder kurz vor dem Ende der Berichtsperiode.' : 'Für diese Berichtsperioden liegt kein vergleichbarer EUR-Schlusskurs vor.');
-      if (records.some(item=>['priceEarnings','priceSales','priceFreeCashFlow','medianPriceEarnings'].includes(item.metric))) {
+      if (records.some(item=>valuationMetrics.includes(item.metric))) {
         notes.push('Historische Bewertungsmultiplikatoren verbinden den Schlusskurs mit den später veröffentlichten Zahlen der jeweiligen Berichtsperiode.');
+      }
+      if (records.some(item=>item.metric==='consensusEps')) {
+        notes.push('Der Chart zeigt Quartale mit veröffentlichtem EPS-Konsens und gemeldetem EPS in derselben Währung.');
+      }
+      if (stock.ticker==='MSFT' && records.some(item=>item.metric==='employees')) {
+        notes.push('Für Microsoft ist die ungefähre Zahl der Vollzeitkräfte am Geschäftsjahresende angegeben.');
       }
       if (settings.logarithmic && records.some(item=>item.points.some(point=>point.value<=0))) notes.push('Die logarithmische Skala zeigt nur positive Werte.');
       note.hidden = !records.length || !notes.length;
@@ -1085,7 +1251,9 @@
       renderTable();
     }
 
-    host.append(searchPanel,comparePanel,metricPanel,chips,note,message,display,bounds,actions,tables);
+    toolbar.append(searchPanel,comparePanel);
+    metricEditor.append(metricPanel,chips);
+    host.append(toolbar,metricEditor,message,display,bounds,note,actions,tables);
     const observer = new MutationObserver(changes=>{
       if (!host.isConnected) {cleanups.get(host)?.();return;}
       if (changes.some(change=>change.type==='attributes')) drawCharts();

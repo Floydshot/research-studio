@@ -162,6 +162,18 @@
       "ceo": "Satya Nadella",
       "employees": 223000,
       "employeesAsOf": "2026-06-30",
+      "employeeHistory": [
+        {"date":"2017-06-30","value":124000,"sourceUrl":"https://www.microsoft.com/investor/reports/ar17/"},
+        {"date":"2018-06-30","value":131000,"sourceUrl":"https://www.microsoft.com/investor/reports/ar18/"},
+        {"date":"2019-06-30","value":144000,"sourceUrl":"https://www.microsoft.com/investor/reports/ar19/"},
+        {"date":"2020-06-30","value":163000,"sourceUrl":"https://www.microsoft.com/investor/reports/ar20/"},
+        {"date":"2021-06-30","value":181000,"sourceUrl":"https://www.microsoft.com/investor/reports/ar21/"},
+        {"date":"2022-06-30","value":221000,"sourceUrl":"https://www.microsoft.com/investor/reports/ar22/"},
+        {"date":"2023-06-30","value":221000,"sourceUrl":"https://www.microsoft.com/investor/reports/ar23/"},
+        {"date":"2024-06-30","value":228000,"sourceUrl":"https://www.microsoft.com/investor/reports/ar24/"},
+        {"date":"2025-06-30","value":228000,"sourceUrl":"https://www.microsoft.com/investor/reports/ar25/"},
+        {"date":"2026-06-30","value":223000,"sourceUrl":"https://www.microsoft.com/investor/reports/ar26/"}
+      ],
       "founded": "1975",
       "exchange": "Nasdaq",
       "fiscalYearEnd": "30. Juni",
