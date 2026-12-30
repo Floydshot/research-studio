@@ -472,8 +472,8 @@ body[data-studio="performance"] #summary { display: none; }
 }
 
 .performance-position-trigger .stock-title {
-  font-size: var(--performance-position-logo-size);
-  line-height: 1;
+  font-size: 18px;
+  line-height: 1.2;
 }
 
 .performance-position-trigger .stock-category { display: none; }
@@ -1024,6 +1024,7 @@ button.performance-rating { border: 0; cursor: pointer; }
     max-inline-size: none;
   }
   .performance-position-trigger .stock-head { gap: 5px; }
+  .performance-position-trigger .stock-title { font-size: 15px; }
   #app {
     --position-card-height: 212px;
     --position-card-inset: 12px;
