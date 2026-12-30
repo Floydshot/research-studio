@@ -66,6 +66,12 @@ on:
       - purchase-timing/benchmarks.json
       - scripts/refresh-purchase-rating-sources.py
       - scripts/build-purchase-rating-updates.mjs
+      - scripts/build-catalog-valuations.mjs
+      - scripts/lib/eulerpool-replay-inputs.mjs
+      - scripts/data/eulerpool-*.json
+      - server/eulerpool-valuation-model.mjs
+      - server/eulerpool-quality-score.mjs
+      - client/valuation-model.json
       - purchase-timing/fair-value.mjs
       - purchase-timing/rating-sources.json
       - .github/workflows/daily_update.yml
@@ -170,19 +176,6 @@ jobs:
         if: env.STOCK_RESEARCH == 'true'
         run: python scripts/research_stock_requests.py
 
-      - name: Commit verified additions
-        if: steps.research.outputs.publish == 'true'
-        shell: bash
-        run: |
-          set -euo pipefail
-          node scripts/record-shopping-recommendations.mjs record
-          git add -- stock_research_catalog.json data.json shopping-ratings.json
-          if git diff --cached --quiet; then exit 0; fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'chore: publish verified stock requests'
-          git push origin HEAD:main
-
       - name: Verify refresh logic
         if: steps.refresh-plan.outputs.refresh == 'true'
         run: python -m unittest discover -s scripts -p 'test_*.py'
@@ -203,13 +196,32 @@ jobs:
         if: steps.refresh-plan.outputs.refresh == 'true'
         run: python scripts/refresh-purchase-rating-sources.py
 
+      - name: Refresh catalogue Fair Value and Quality Score
+        if: steps.refresh-plan.outputs.refresh == 'true' || steps.research.outputs.publish == 'true'
+        continue-on-error: true
+        timeout-minutes: 5
+        run: node scripts/build-catalog-valuations.mjs --market data.json --asOf "$(date -u +%FT%TZ)" --fetch-prices --out client/valuation-model.json
+
+      - name: Commit verified additions
+        if: steps.research.outputs.publish == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/record-shopping-recommendations.mjs record
+          git add -- stock_research_catalog.json data.json shopping-ratings.json client/valuation-model.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: publish verified stock requests'
+          git push origin HEAD:main
+
       - name: Commit updated market and purchase data
         if: steps.refresh-plan.outputs.refresh == 'true'
         shell: bash
         run: |
           set -euo pipefail
           node scripts/record-shopping-recommendations.mjs record
-          git add -- data.json purchase-timing/benchmarks.json purchase-timing/rating-sources.json shopping-ratings.json
+          git add -- data.json purchase-timing/benchmarks.json purchase-timing/rating-sources.json shopping-ratings.json client/valuation-model.json
           if git diff --cached --quiet; then
             echo 'No data changes to commit.'
             exit 0
@@ -235,6 +247,7 @@ jobs:
           mkdir -p _site
           cp -- public-redirect.html _site/index.html
           cp -- data.json _site/
+          cp -- client/valuation-model.json _site/valuation-model.json
           node scripts/record-shopping-recommendations.mjs stage
           cp -- purchase-timing/benchmarks.json _site/performance-benchmarks.json
           node scripts/build-purchase-rating-updates.mjs _site/purchase-history-updates.json

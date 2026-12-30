@@ -152,8 +152,28 @@ const shareCountReferences = {
   ],
   'SAP.DE': [[2023, 1180000000], [2024, 1180000000], [2025, 1175000000]].map(([year, shares]) => [
     year, shares, '2026-07-01', 'https://www.sap.com/docs/download/investors/2025/sap-2025-annual-report-form-20f.pdf#page=179'
-  ])
+  ]),
+  '8630.T': [
+    [2024, 991331000, '2025-06-27', 'https://www.sompo-hd.com/-/media/hd/en/files/doc/pdf/e_news2025/e_20250627_1.pdf?la=en#page=18'],
+    [2025, 969006000, '2025-06-27', 'https://www.sompo-hd.com/-/media/hd/en/files/doc/pdf/e_news2025/e_20250627_1.pdf?la=en#page=18'],
+    [2026, 913057000, '2026-05-20', 'https://www.sompo-hd.com/-/media/hd/en/files/doc/pdf/e_news2026/e_20260520_1.pdf?la=ja-JP#page=18']
+  ],
+  'ASRNL.AS': [
+    [2023, 200483751, '2025-07-01', 'https://carbonaccountingfinancials.com/files/institutions_downloads/ASR-Annual-Report-2024.pdf#page=315'],
+    [2024, 232443759, '2026-07-01', 'https://www.asrnl.com/-/media/files/asrnederland-nl/investor-relations/jaarverslagen/2025/2025-annual-report-asr.pdf#page=314'],
+    [2025, 228088544, '2026-07-01', 'https://www.asrnl.com/-/media/files/asrnederland-nl/investor-relations/jaarverslagen/2025/2025-annual-report-asr.pdf#page=314']
+  ]
 };
+
+const comparableInsuranceYears = new Map([
+  ['8630.T', new Set([2024, 2025, 2026])],
+  ['ASRNL.AS', new Set([2023, 2024, 2025])]
+]);
+const asrInsuranceRevenue = new Map([
+  [2023, [8095000000, '2025-07-01', 'https://carbonaccountingfinancials.com/files/institutions_downloads/ASR-Annual-Report-2024.pdf#page=264']],
+  [2024, [9601000000, '2026-07-01', 'https://www.asrnl.com/-/media/files/asrnederland-nl/investor-relations/jaarverslagen/2025/2025-annual-report-asr.pdf#page=263']],
+  [2025, [10324000000, '2026-07-01', 'https://www.asrnl.com/-/media/files/asrnederland-nl/investor-relations/jaarverslagen/2025/2025-annual-report-asr.pdf#page=263']]
+]);
 
 function reportedDate(row) {
   return day(row.reportedAt ?? row.filedAt ?? row.publishedAt);
@@ -198,7 +218,9 @@ function annualRows(report, stock, asOf, allowUndated) {
       const shares = sharesByYear.get(row.year);
       if (!shares) return {...row, ...verifiedEps};
       const shareEps = finite(shares.dilutedEps) ? {dilutedEps: shares.dilutedEps, epsSourceUrl: shares.sourceUrl} : {};
-      return {...row, ...verifiedEps, ...shareEps, dilutedShares: shares.dilutedShares, sharesSourceUrl: shares.sourceUrl};
+      const insurance = stock.ticker === 'ASRNL.AS' && asrInsuranceRevenue.get(row.year);
+      const revenue = insurance && insurance[1] <= asOf ? { insuranceRevenue:insurance[0], revenueSourceUrl:insurance[2] } : {};
+      return {...row, ...verifiedEps, ...shareEps, ...revenue, dilutedShares: shares.dilutedShares, sharesSourceUrl: shares.sourceUrl};
     })
     .sort((left, right) => left.periodEnd.localeCompare(right.periodEnd));
 }
@@ -274,11 +296,14 @@ function shareMetrics(row, report, stock, targetCurrency, start, fx) {
   const rate = special && positive(special.annual_average_usd_twd)
     ? 1 / special.annual_average_usd_twd : fx.rate(report.currency, targetCurrency, start, end);
   const normalize = value => positive(rate) && finite(value) ? value * ratio * rate : null;
+  const insuranceRevenue = comparableInsuranceYears.get(stock.ticker)?.has(row.year) && positive(row.insuranceRevenue);
   return {
     year: row.year, periodEnd: end, reportedAt: reportedDate(row), knownBy: row.knownBy ?? null,
     sourceUrl: row.sourceUrl ?? report.sources?.[0]?.url ?? report.sources?.[0]?.[1] ?? null,
     eps: special && finite(special.diluted_eps) ? special.diluted_eps : normalize(eps),
-    salesPerShare: positive(shares) ? normalize(row.revenue / shares) : null,
+    salesPerShare: positive(shares) ? normalize((insuranceRevenue ? row.insuranceRevenue : row.revenue) / shares) : null,
+    salesBasis: insuranceRevenue ? 'IFRS 17 insurance revenue' : null,
+    revenueSourceUrl: row.revenueSourceUrl ?? null,
     operatingProfitPerShare: positive(shares) ? normalize(row.operatingIncome / shares) : null,
     sharesMillions: positive(shares) ? shares / ratio / 1e6 : null,
     sharesBasis: issued ? 'filed-shares' : impliedDilutedShares ? 'implied-from-attributable-profit-and-eps' : null,
@@ -372,7 +397,8 @@ function chooseSecurity(stock, report, prices, fallbacks, asOf, fx, allowUndated
   const latest = latestTtm ?? latestAnnual;
   const input = {
     ticker, name: report?.profile?.name ?? stock.name, isin, currency, latestAnnual, latestTtm,
-    fairInput: { history, latest, quote, currency, financial },
+    fairInput: { history, latest, quote, currency, financial,
+      insuranceSales: history.length === 3 && history.every(row => row.salesBasis === 'IFRS 17 insurance revenue') },
     provenance: {
       quoteDate: nativeQuote ? quoteDate : close?.[0] ?? null,
       quoteSource: nativeQuote ? yahooHistory(ticker) : series?.source ?? null,

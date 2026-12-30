@@ -22,7 +22,10 @@ ISSUERS = {
     'MSFT': 789019, 'MU': 723125, 'NET': 1477333, 'NOW': 1373715, 'NVDA': 1045810,
     'O': 726728, 'PANW': 1327567, 'RDDT': 1713445,
 }
-FOREIGN_ISSUERS = {'RIO': (863064, 'USD'), 'SAP.DE': (1000184, 'EUR'), 'TSM': (1046179, 'TWD'), 'TTE.PA': (879764, 'USD')}
+FOREIGN_ISSUERS = {
+    'RIO': (863064, 'USD'), 'SAN.PA': (1121404, 'EUR'), 'SAP.DE': (1000184, 'EUR'),
+    'TSM': (1046179, 'TWD'), 'TTE.PA': (879764, 'USD'),
+}
 FLOW_FIELDS = ('revenue', 'costOfRevenue', 'grossProfit', 'operatingIncome', 'incomeBeforeTax',
                'taxProvision', 'netIncome', 'operatingCashFlow', 'capitalExpenditures')
 FLOW_TAGS = {field: importer.FLOWS[field] for field in FLOW_FIELDS}
@@ -167,7 +170,7 @@ def main():
     parser.add_argument('companyfacts', type=Path, help='Directory with one file per unpadded CIK')
     parser.add_argument('--as-of', required=True)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--include-ifrs', action='store_true', help='Include four additional 20-F issuers')
+    parser.add_argument('--include-ifrs', action='store_true', help='Include the international 20-F issuers')
     args = parser.parse_args()
     as_of = date.fromisoformat(args.as_of).isoformat()
     issuers = {}

@@ -60,6 +60,7 @@ for (const [path, type, file=path] of [
   ['/client/open-project-demo.js', 'text/javascript; charset=utf-8'],
   ['/client/research-buy-rating.js', 'text/javascript; charset=utf-8'],
   ['/client/shopping-recommendations.js', 'text/javascript; charset=utf-8'],
+  ['/research/valuation-model.json', 'application/json; charset=utf-8', '/client/valuation-model.json'],
   ['/client/fx-history.json', 'application/json; charset=utf-8'],
   ['/client/performance-model.js', 'text/javascript; charset=utf-8'],
   ['/client/performance.js', 'text/javascript; charset=utf-8'],
@@ -254,6 +255,23 @@ export default {
      if(upstream.ok)return new Response(request.method==='HEAD'?null:upstream.body,{headers:publicHeaders('application/json; charset=utf-8',ttl?'public, max-age='+ttl:'no-store')});
     } catch (_) {
      // Keep the dated release snapshot available during a Pages outage.
+    }
+   }
+   if(url.pathname==='/research/valuation-model.json') {
+    const snapshot=PUBLIC_ASSETS[url.pathname];
+    try {
+     const upstream=await fetch('https://floydshot.github.io/research-studio/valuation-model.json',{
+      headers:{Accept:'application/json'},cf:{cacheTtl:300},signal:AbortSignal.timeout(2500)
+     });
+     if(upstream.ok) {
+      const model=await upstream.json(), dated=Date.parse(model?.asOf), baseline=Date.parse(JSON.parse(snapshot.body).asOf);
+      if(model?.methodologyVersion==='1.0.0'&&Array.isArray(model.items)&&model.items.length>0&&model.items.length<=1000&&
+       Number.isFinite(dated)&&dated>=baseline&&dated<=Date.now()) {
+       return new Response(request.method==='HEAD'?null:JSON.stringify(model),{headers:publicHeaders(snapshot.type,'public, max-age=300')});
+      }
+     }
+    } catch (_) {
+     // Keep the deployed catalogue snapshot available while the refresh source is unreachable.
     }
    }
    const key=url.pathname==='/'||url.pathname==='/landing.html'?'/forest':url.pathname,asset=PUBLIC_ASSETS[key];

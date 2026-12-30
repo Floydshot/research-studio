@@ -403,12 +403,13 @@
   html[data-theme="light"] .stock-card .shopping-recommendation.orange{color:#955019}
   .shopping-indicator-copy .trigger-text{min-height:0;margin:0;overflow-wrap:anywhere}
   .shopping-eulerpool-indicator{margin:0 0 11px}
+  .shopping-eulerpool-indicator>.shopping-indicator-note+.shopping-eulerpool-model{margin-top:9px}
   .shopping-card-filters:has(.shopping-eulerpool-status:not([hidden])){flex-wrap:wrap;justify-content:flex-end;max-width:100%}
   .shopping-eulerpool-status{flex-basis:100%;margin:0;color:var(--muted);font-size:11px;text-align:right}
   .shopping-eulerpool-value{display:flex;flex-wrap:wrap;gap:2px 10px;font-variant-numeric:tabular-nums}
-  .shopping-eulerpool-upside[data-sign="positive"]{color:var(--fresh-green)}
-  .shopping-eulerpool-upside[data-sign="negative"]{color:#f0a3ab}
-  html[data-theme="light"] .shopping-eulerpool-upside[data-sign="negative"]{color:#a42e40}
+  :is(.shopping-eulerpool-upside,.shopping-model-upside)[data-sign="positive"]{color:var(--fresh-green)}
+  :is(.shopping-eulerpool-upside,.shopping-model-upside)[data-sign="negative"]{color:#f0a3ab}
+  html[data-theme="light"] :is(.shopping-eulerpool-upside,.shopping-model-upside)[data-sign="negative"]{color:#a42e40}
   .shopping-indicator-note{margin:7px 0 0;color:var(--faint);font-size:9px;line-height:1.6;overflow-wrap:anywhere}
   .shopping-indicator-sources{display:flex;flex-wrap:wrap;gap:4px 10px;margin:6px 0 0;font-size:9px}
   @media(max-width:700px){.stock-card .valuation-row{font-size:8px}}
@@ -1480,6 +1481,7 @@
     const state = { data: null, view: 'performance', portfolio: 'tech', overview: false, projectReady: false, cluster: 'Alle', cardSort: 'recommendation', search: '', selected: null, visible: [], request: null, refreshFailed: false };
     let toastTimer = null, refreshSequence = 0;
     let shoppingEulerpoolRequest = null, shoppingEulerpoolNextRead = 0;
+    let shoppingModelSnapshot = null, shoppingModelLoading = false, shoppingModelNextRead = 0;
     const shoppingEulerpoolData = new Map();
     const shoppingWatchlistData = new Map();
     const shoppingWatchlistKey = 'treehouse-floyd-eulerpool-watchlist-v1';
@@ -2108,11 +2110,7 @@
       return cache ? normalizeShoppingEulerpool(cache) : null;
     }
 
-    function shoppingEulerpoolIndicator(stock) {
-      const row = shoppingEulerpoolRow(stock);
-      if (!row) return null;
-      const indicator = el('div', 'shopping-eulerpool-indicator');
-      indicator.append(el('span', 'trigger-label', 'Eulerpool Buy Indicator'));
+    function appendShoppingEulerpoolProvider(indicator, row) {
       const values = el('p', 'trigger-text shopping-eulerpool-value');
       const upside = row.upsidePct;
       const change = el('span', 'shopping-eulerpool-upside', upside === null ? 'Upside/Downside unavailable'
@@ -2129,6 +2127,115 @@
         row.asOf && (row.watchlist ? 'Observed ' : 'Retrieved ') + dateText(row.asOf)
       ].filter(Boolean);
       indicator.append(el('p', 'shopping-indicator-note', provenance.join(' · ')));
+    }
+
+    function shoppingModelQuote(stock, row) {
+      const quote = quoteEUR(stock);
+      if (!quote || !Number.isFinite(quote.value) || quote.value <= 0) return null;
+      const timestamp = Date.parse(quote.date), now = Date.now();
+      if (!Number.isFinite(timestamp) || timestamp > now || now - timestamp > 8 * 86400000) return null;
+      if (quote.eurQuote ? quote.eurQuote.isin !== row.isin : stock.currency !== row.currency) return null;
+      const fx = eurRates(row.currency, quote.date);
+      return Number.isFinite(fx?.rate) && fx.rate > 0 ? { quote, fx } : null;
+    }
+
+    const shoppingModelReasons = {
+      'missing-currency': 'Reporting currency unavailable',
+      'three-consecutive-fiscal-year-price-means-required': 'Three comparable fiscal years of prices are required',
+      'currency-or-share-basis-mismatch': 'Currency or share basis could not be matched',
+      'no-comparable-financial-earnings-multiple': 'Comparable earnings multiples unavailable',
+      'no-comparable-valuation-multiple': 'Comparable valuation multiples unavailable',
+      'excluded-financial': 'Quality Score does not apply to financial firms',
+      'insufficient-weight': 'Insufficient comparable financial data for Quality Score',
+      'insufficient-peers': 'Insufficient peer data for Quality Score',
+      'unclassified-market': 'Market for Quality Score unavailable'
+    };
+    const shoppingModelMethods = {
+      'earnings': 'Earnings multiple',
+      'financial-earnings': 'Earnings multiple',
+      'earnings-sales-fallback': 'Sales multiple',
+      'loss-recovery-sales': 'Sales multiple',
+      'financial-insurance-sales-fallback': 'IFRS 17 insurance revenue multiple',
+      'sales': 'Sales multiple',
+      'operating-profit': 'Operating profit multiple'
+    };
+
+    function shoppingModelIndicator(stock) {
+      const snapshot = shoppingModelSnapshot;
+      if (!snapshot) return null;
+      const isin = window.TreehouseDeepResearch?.securityIsin(stock);
+      const entry = snapshot.items.get(stock.ticker);
+      const row = isin && entry?.isin === isin ? entry : null;
+      const model = el('div', 'shopping-eulerpool-model');
+      model.append(el('span', 'trigger-label', 'Treehouse methodology estimate'));
+
+      const offered = Number.isFinite(row?.fairValue) && row.fairValue > 0 ? row.fairValue : null;
+      const comparable = offered !== null ? shoppingModelQuote(stock, row) : null;
+      const fairValue = comparable ? offered / comparable.fx.rate
+        : offered !== null && row.currency === 'EUR' ? offered
+        : offered !== null && Number.isFinite(row.fairValueEur) && row.fairValueEur > 0 && /^\d{4}-\d{2}-\d{2}$/.test(row.fxDate)
+          ? row.fairValueEur : null;
+      const upside = comparable ? 100 * (fairValue / comparable.quote.value - 1) : null;
+      const fairValueLabel = el('span', 'shopping-model-fair-value', fairValue === null
+        ? 'Fair Value unavailable' : 'Fair Value ' + fmt(fairValue, 2) + ' €');
+      if (fairValue === null) fairValueLabel.title = offered !== null ? 'Verified EUR conversion unavailable'
+        : shoppingModelReasons[row?.reason] || 'Comparable annual financial or price data unavailable';
+
+      const quality = row?.qualityStatus === 'proxy' && Number.isFinite(row.qualityScore) && row.qualityScore >= 0 && row.qualityScore <= 100;
+      const qualityLabel = el('span', 'shopping-model-quality', quality
+        ? 'Quality Score ' + fmt(row.qualityScore, 0) + '/100' : 'Quality Score unavailable');
+      if (!quality) qualityLabel.title = shoppingModelReasons[row?.qualityStatus] || 'Comparable financial and peer data unavailable';
+      const values = el('p', 'trigger-text shopping-eulerpool-value');
+      values.append(fairValueLabel);
+      if (Number.isFinite(upside)) {
+        const change = el('span', 'shopping-model-upside', (upside < 0 ? 'Downside ' : 'Upside ') + signedPercent(upside));
+        if (upside) change.dataset.sign = upside > 0 ? 'positive' : 'negative';
+        values.append(change);
+      }
+      values.append(qualityLabel);
+      model.append(values);
+
+      const fxDate = comparable ? comparable.fx.as_of : fairValue !== null ? row?.fxDate : null;
+      const fiscalYears = Array.isArray(row?.fiscalYears) ? row.fiscalYears.filter(Number.isInteger).sort((a,b)=>a-b) : [];
+      const provenance = [
+        'Model ' + snapshot.asOf.slice(0, 10),
+        fairValue !== null && shoppingModelMethods[row?.method],
+        fiscalYears.length > 1 && 'FY ' + fiscalYears[0] + '–' + fiscalYears.at(-1),
+        fxDate && 'ECB rate ' + fxDate,
+        comparable && 'Quote ' + comparable.quote.date + ' · ' + (comparable.quote.eurQuote?.venue || stock.ticker),
+        quality && Number.isInteger(row.qualityFiscalYear) && 'Quality FY ' + row.qualityFiscalYear,
+        quality && Number.isInteger(row.qualityPeerCount) && row.qualityPeerCount > 0 && row.qualityPeerCount + ' stocks in comparison group',
+        quality && Number.isFinite(row.qualityMeasuredWeight) && row.qualityMeasuredWeight + '% quality inputs',
+        fairValue === null && fairValueLabel.title,
+        !quality && qualityLabel.title
+      ].filter(Boolean);
+      model.append(el('p', 'shopping-indicator-note', [...new Set(provenance)].join(' · ')));
+      const inputs = row?.provenance;
+      const filings = Array.isArray(inputs?.filingSources) ? inputs.filingSources : [];
+      const filing = filings.at(-1);
+      const qualityFiling = Array.isArray(inputs?.qualitySources) ? inputs.qualitySources.at(-1) : null;
+      const urls = [[snapshot.methodologyUrl, 'Methodology'], [typeof filing === 'string' ? filing : filing?.url, 'Filing'],
+        [inputs?.priceSource, 'Price history'], [inputs?.consensusSource, 'Consensus'],
+        [quality && qualityFiling !== filing && qualityFiling, 'Quality filing']];
+      const links = el('p', 'shopping-indicator-sources');
+      for (const [source, label] of urls) {
+        const url = httpsSource(source);
+        if (!url) continue;
+        const link = el('a', '', label + ' ↗');
+        link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer'; links.append(link);
+      }
+      if (links.childElementCount) model.append(links);
+      return model;
+    }
+
+    function shoppingEulerpoolIndicator(stock) {
+      if (isETF(stock)) return null;
+      const provider = shoppingEulerpoolRow(stock), model = shoppingModelIndicator(stock);
+      if (!provider && !model) return null;
+      const indicator = el('div', 'shopping-eulerpool-indicator');
+      indicator.append(el('span', 'trigger-label', 'Eulerpool Buy Indicator'));
+      if (provider) appendShoppingEulerpoolProvider(indicator, provider);
+      if (model) indicator.append(model);
       return indicator;
     }
 
@@ -2141,17 +2248,43 @@
     }
 
     function syncMountedShoppingEulerpool() {
-      if (state.view !== 'research' || !shoppingHasEulerpool()) return;
+      if (state.view !== 'research' || !state.projectReady) return;
       const byTicker = new Map(Array.from($('cards').children, card => [card.dataset.ticker, card]));
       for (const stock of state.visible) {
         const copy = byTicker.get(stock.ticker)?.querySelector('.shopping-indicator-copy');
         if (!copy) continue;
-        copy.querySelector('.shopping-eulerpool-indicator')?.remove();
-        const indicator = shoppingEulerpoolIndicator(stock);
-        if (indicator) copy.prepend(indicator);
+        const current = copy.querySelector('.shopping-eulerpool-indicator'), indicator = shoppingEulerpoolIndicator(stock);
+        if (!indicator) current?.remove();
+        else if (!current) copy.prepend(indicator);
+        else if (!current.isEqualNode(indicator)) current.replaceWith(indicator);
       }
-      if (state.cardSort === 'eulerpool') orderMountedShoppingCards();
+      if (shoppingHasEulerpool() && state.cardSort === 'eulerpool') orderMountedShoppingCards();
       syncShoppingEulerpoolAvailability();
+    }
+
+    async function loadShoppingModel() {
+      if (shoppingModelLoading || Date.now() < shoppingModelNextRead) return;
+      shoppingModelLoading = true;
+      shoppingModelNextRead = Date.now() + 30_000;
+      try {
+        const response = await fetch('research/valuation-model.json', {signal:AbortSignal.timeout(6000)});
+        if (!response.ok) return;
+        const data = await response.json();
+        const timestamp = typeof data?.asOf === 'string' ? Date.parse(data.asOf) : NaN;
+        if (!Number.isFinite(timestamp) || timestamp > Date.now() + 300_000 || !Array.isArray(data.items)) return;
+        const items = new Map();
+        for (const row of data.items) {
+          if (typeof row?.ticker !== 'string' || !/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(row.isin)) continue;
+          items.set(row.ticker, items.has(row.ticker) ? null : row);
+        }
+        shoppingModelSnapshot = { asOf:data.asOf, methodologyUrl:data.methodologyUrl, items };
+        shoppingModelNextRead = Date.now() + 5 * 60_000;
+        syncMountedShoppingEulerpool();
+      } catch {
+        // A later Shopping render can retry the public model snapshot.
+      } finally {
+        shoppingModelLoading = false;
+      }
     }
 
     async function loadShoppingEulerpool() {
@@ -2729,6 +2862,7 @@
       restoreShoppingWatchlist();
       renderCards(overviewPositions);renderReturns();
       loadShoppingEulerpool();
+      loadShoppingModel();
       $('announcer').textContent = state.visible.length + ' positions shown.';
     }
     function projectHasOverview() {

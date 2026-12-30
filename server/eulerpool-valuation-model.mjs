@@ -41,7 +41,8 @@ function component(raw, sales, mayUseSales) {
 
 function selectHeadline(components, financial, recovered, headline) {
   const {earnings, sales, operatingProfit} = components;
-  if (financial) return {value: earnings?.value, method: 'financial-earnings'};
+  if (financial) return {value: earnings?.value, method: earnings?.basis === 'sales-fallback'
+    ? 'financial-insurance-sales-fallback' : 'financial-earnings'};
   if (recovered) return {value: sales?.value, method: 'loss-recovery-sales'};
   if (headline === 'mean-of-components') {
     const observations = [earnings, sales, operatingProfit].filter(Boolean);
@@ -56,14 +57,14 @@ function selectHeadline(components, financial, recovered, headline) {
 // The provider describes the individual measures but does not publish the headline
 // aggregation, the analyst blend weight or the uncertainty classifier. The choices
 // below apply to this approximation and remain explicit in each result.
-export function estimateFairValue({history, latest, estimates, quote, currency, financial = false} = {}, {
+export function estimateFairValue({history, latest, estimates, quote, currency, financial = false, insuranceSales = false} = {}, {
   analystWeight = 0.5,
   headline = 'earnings-first'
 } = {}) {
   if (!Number.isFinite(analystWeight) || analystWeight < 0 || analystWeight > 1) throw new RangeError('Analyst weight must be between zero and one.');
   if (headline !== 'earnings-first' && headline !== 'mean-of-components') throw new RangeError('Unknown headline rule.');
   const assumptions = {headline, analystWeight, dispersionThreshold, financialUsesEarnings: financial === true,
-    methodology, methodologyVersion: version};
+    insuranceRevenueFallback: financial === true && insuranceSales === true, methodology, methodologyVersion: version};
   const empty = {fairValue: null, upsidePct: null, currency: /^[A-Z]{3}$/.test(currency ?? '') ? currency : null,
     method: null, components: null, fiscalYears: [], assumptions};
   if (!empty.currency) return {...empty, reason: 'missing-currency'};
@@ -83,9 +84,10 @@ export function estimateFairValue({history, latest, estimates, quote, currency, 
     ? estimates : null;
   const recovered = !financial && positive(current.eps)
     && rows.some(row => Number.isFinite(row.eps) && row.eps <= 0);
-  const sales = financial ? null : rawComponent(rows, current, forecast, 'sales', analystWeight);
+  const rawSales = !financial || insuranceSales ? rawComponent(rows, current, forecast, 'sales', analystWeight) : null;
+  const sales = financial && rawSales?.dispersion > dispersionThreshold ? null : rawSales;
   const components = {
-    earnings: component(rawComponent(rows, current, forecast, 'earnings', analystWeight), sales, !financial),
+    earnings: component(rawComponent(rows, current, forecast, 'earnings', analystWeight), sales, !financial || insuranceSales),
     sales: sales && {...sales, basis: 'own-multiple'},
     operatingProfit: financial ? null : component(rawComponent(rows, current, forecast, 'operatingProfit', analystWeight), sales, true)
   };
