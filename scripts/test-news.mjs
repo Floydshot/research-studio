@@ -37,7 +37,7 @@ const fetcher = async (target, options) => {
   assert.equal(url.searchParams.has('token'), false);
   assert.equal(new Headers(options.headers).has('Authorization'), false);
   assert.equal(options.cache, 'no-store');
-  assert.equal(options.redirect, 'error');
+  assert.equal(options.redirect, 'manual');
   calls++;
   return response();
 };
@@ -46,6 +46,9 @@ assert.equal((await readNews('en', fetcher)).language, 'en');
 await assert.rejects(readNews('invalid', fetcher), { status: 400 });
 assert.equal(calls, 2);
 await assert.rejects(readNews('de', async () => new Response('private response', { status: 429 })), { status: 429, retryAfter: 60 });
+await assert.rejects(readNews('de', async () => new Response(null, {
+  status: 302, headers: { Location: 'https://other.example/feed' }
+})), { status: 503 });
 await assert.rejects(readNews('de', async () => { throw new Error('private upstream error'); }), { status: 503 });
 await assert.rejects(readNews('de', async () => new Response(sample)), { status: 502 });
 await assert.rejects(readNews('de', async () => response(' '.repeat(1_000_001))), { status: 502 });

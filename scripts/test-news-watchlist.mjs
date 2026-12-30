@@ -33,7 +33,7 @@ const fetcher = async (target, options) => {
   assert.equal(request.origin, 'https://api.eulerpool.com');
   assert.equal(new Headers(options.headers).get('Authorization'), 'Bearer ' + token);
   assert.equal(options.cache, 'no-store');
-  assert.equal(options.redirect, 'error');
+  assert.equal(options.redirect, 'manual');
   assert.ok(options.signal instanceof AbortSignal);
   assert.equal(request.searchParams.has('token'), false);
   calls++;

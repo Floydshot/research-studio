@@ -93,8 +93,9 @@ export async function readText(response, contentType, maxBytes = MAX_FEED_BYTES)
 export async function requestProvider(url, { accept, token, fetcher }) {
   const headers = { Accept: accept };
   if (token) headers.Authorization = 'Bearer ' + token;
+  // Keep the request on the configured host and reject redirect responses below.
   const upstream = await fetcher(url.href, {
-    headers, cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(8000)
+    headers, cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(8000)
   }).catch(() => { throw new NewsFeedError(503, 'Eulerpool is temporarily unavailable.'); });
   if (upstream.ok) return upstream;
   await upstream.body?.cancel().catch(() => {});
@@ -361,7 +362,7 @@ async function fetchTreasuryMonth(month, day, fetcher) {
   const url = new URL(TREASURY_PATH + '/pages/xml', TREASURY_ORIGIN);
   url.search = new URLSearchParams({ data:'daily_treasury_yield_curve', field_tdr_date_value_month:month.replace('-', '') }).toString();
   const response = await fetcher(url.href, {
-    headers: { Accept:'application/xml' }, redirect:'error', signal:AbortSignal.timeout(8000)
+    headers: { Accept:'application/xml' }, redirect:'manual', signal:AbortSignal.timeout(8000)
   }).catch(() => null);
   if (!response?.ok) {
     await response?.body?.cancel().catch(() => {});
@@ -413,7 +414,7 @@ async function fetchPublicMarket({ now, fetcher }) {
   const url = new URL('/graph/fredgraph.csv', FRED_ORIGIN);
   url.search = new URLSearchParams({ id:BRENT_SERIES, cosd:shiftDate(day, -21), coed:day }).toString();
   const response = await fetcher(url.href, {
-    headers:{ Accept:'application/csv, text/csv' }, redirect:'error', signal:AbortSignal.timeout(8000)
+    headers:{ Accept:'application/csv, text/csv' }, redirect:'manual', signal:AbortSignal.timeout(8000)
   }).catch(() => null);
   if (!response?.ok) {
     await response?.body?.cancel().catch(() => {});
