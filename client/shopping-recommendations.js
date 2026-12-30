@@ -38,6 +38,19 @@
     color:{buy:'emerald',watch:'amber',unavailable:'orange',individual:'slate',etf:'slate'}[key]
   });
 
+  function comparisonRating(mode, value) {
+    const fairValue = mode === 'eulerpool';
+    const basis = fairValue ? 'Eulerpool Fair Value' : 'P/E vs. Historic P/E';
+    if (!Number.isFinite(value)) {
+      return {...result('watch',basis,'Current, comparable data is required for this rating.'),color:'slate'};
+    }
+    const buy = fairValue ? value > 0 : value < 0;
+    const comparison = fairValue
+      ? (buy ? 'Fair Value is above the current price.' : 'Fair Value is at or below the current price.')
+      : (buy ? 'P/E is below its historical reference.' : 'P/E is at or above its historical reference.');
+    return result(buy ? 'buy' : 'watch',basis,comparison);
+  }
+
   function listingIdentity(stock) {
     const known = stock.currency==='USD' && Object.hasOwn(knownUsListings,stock.ticker) ? knownUsListings[stock.ticker] : {};
     return {isin:stock.isin ?? known.isin, wkn:stock.wkn ?? known.wkn};
@@ -395,7 +408,7 @@
     return records;
   }
 
-  const recommendations = Object.freeze({batchCurrent,trancheKey,evaluate,display,updateStoredRatings,listingIdentity,tokioReport,historicalETFMedian});
+  const recommendations = Object.freeze({batchCurrent,trancheKey,evaluate,display,comparisonRating,updateStoredRatings,listingIdentity,tokioReport,historicalETFMedian});
   if (typeof module !== 'undefined' && module.exports) module.exports = recommendations;
   else globalThis.TreehouseShoppingRecommendations = recommendations;
 })();

@@ -452,18 +452,30 @@ const sortListener = html.split('\n').find(line => line.includes("['shopping-sor
 assert.ok(sortListener, 'actual card sort controls are wired'); checks++;
 assert.match(html, /id="shopping-sort-pe"/); checks++;
 assert.match(html, /id="shopping-sort-recommendation"/); checks++;
-const sorting = vm.createContext({ console, $:id=>controls.get(id) });
+function ratingNode(label) {
+  return {
+    textContent:label,
+    isEqualNode(other) { return this.textContent === other.textContent && this.title === other.title; }
+  };
+}
+const sorting = vm.createContext({
+  console, $:id=>controls.get(id), window:{TreehouseShoppingRecommendations:shopping},
+  el:(_tag,_classes,label)=>ratingNode(label), queuePositionCardSizing:()=>{}
+});
 vm.runInContext(`
 ${constant('state')}
 // Recommendation correctness is tested above; here the real sorter consumes
 // its key and the historical comparison helper's nullable-number contract.
-function shoppingRecommendation(stock){return {key:stock.fixtureKey};}
+function shoppingRecommendation(stock){
+  return {key:stock.fixtureKey,label:stock.fixtureKey==='buy'?'Buy':'Hold',basis:'Personal indicator'};
+}
+function shoppingCurrentPESpread(stock){return stock.fixtureSpread;}
 function historicalPESpread(stock){return stock.fixtureSpread;}
 function shoppingDisplayedValuation(stock){return {upsidePct:stock.fixtureUpside};}
 function shoppingHasEulerpool(){return true;}
 function loadShoppingEulerpool(){}
 function syncShoppingEulerpoolAvailability(){}
-${['shoppingCardStocks','orderPositionNodes','orderMountedShoppingCards','syncShoppingSort','sortShoppingCards'].map(declaration).join('\n')}
+${['activeShoppingRating','shoppingRatingBadge','shoppingCardStocks','orderPositionNodes','orderMountedShoppingCards','syncShoppingSort','sortShoppingCards'].map(declaration).join('\n')}
 ${sortListener}
 `, sorting);
 eq(vm.runInContext('state.cardSort', sorting), 'recommendation', 'actual application default is recommendation ordering');
@@ -477,16 +489,31 @@ vm.runInContext('state.visible=fixtureVisible', sorting);
 const order = () => Array.from(vm.runInContext('shoppingCardStocks().map(stock=>stock.ticker)', sorting));
 const recommendationOrder = ['BUY_DISCOUNT','BUY_WIDE','WATCH_A','HOLD_DISCOUNT','WATCH_B','HOLD_MISSING','INDIVIDUAL','ETF','UNAVAILABLE'];
 eq(order(), recommendationOrder, 'buy precedes Hold, with the largest historical discount first within each group');
-grid.children = recommendationOrder.map(ticker => ({
-  dataset:{ticker}, parentElement:grid,
-  get nextElementSibling() { return grid.children[grid.children.indexOf(this)+1] ?? null; }
-}));
+grid.children = recommendationOrder.map(ticker => {
+  const personal = mixed.find(stock=>stock.ticker===ticker).fixtureKey === 'buy' ? 'BUY' : 'HOLD';
+  let badge = ratingNode(personal);
+  const card = {
+    dataset:{ticker}, parentElement:grid, green:false,
+    get nextElementSibling() { return grid.children[grid.children.indexOf(this)+1] ?? null; },
+    querySelector(selector) {
+      return selector === '.shopping-recommendation' ? badge : {classList:{toggle:(_name,value) => {card.green=value;}}};
+    }
+  };
+  const setBadge = node => { badge=node; badge.replaceWith=setBadge; };
+  setBadge(badge);
+  return card;
+});
+const badgeFor = ticker => grid.children.find(card=>card.dataset.ticker===ticker).querySelector('.shopping-recommendation').textContent;
 const shownOrder = () => grid.children.map(card=>card.dataset.ticker);
 eq(JSON.stringify(sorting.fixtureVisible), JSON.stringify(mixed), 'sorting does not mutate the underlying stock order or records');
 controls.get('shopping-sort-pe').click();
 eq(vm.runInContext('state.cardSort', sorting), 'historical', 'actual P/E control remains selectable');
 eq(shownOrder(), ['UNAVAILABLE','INDIVIDUAL','WATCH_A','HOLD_DISCOUNT','WATCH_B','BUY_DISCOUNT','BUY_WIDE','ETF','HOLD_MISSING'], 'P/E mode orders all cards by historical discount instead of recommendation priority');
 eq(controls.get('shopping-sort-pe').attributes['aria-pressed'], 'true', 'the P/E control is marked as current');
+eq(badgeFor('HOLD_DISCOUNT'),'BUY','A historical P/E discount sets the mounted badge to Buy on the P/E filter');
+eq(badgeFor('BUY_WIDE'),'HOLD','A historical premium sets the mounted badge to Hold on the P/E filter');
+eq(badgeFor('ETF'),'HOLD','Missing comparable P/E stays Hold');
+eq(grid.children.find(card=>card.dataset.ticker==='HOLD_DISCOUNT').green,true,'The current P/E highlights on the active buy signal');
 const movesAfterSort = grid.moves;
 controls.get('shopping-sort-pe').click();
 eq(grid.moves, movesAfterSort, 're-selecting the active sort leaves the cards untouched');
@@ -494,6 +521,34 @@ controls.get('shopping-sort-recommendation').click();
 eq(vm.runInContext('state.cardSort', sorting), 'recommendation', 'actual recommendation control can be selected again');
 eq(shownOrder(), recommendationOrder, 'switching back restores recommendation priority');
 eq(JSON.stringify(sorting.fixtureVisible), JSON.stringify(mixed), 'switching sort modes preserves source order and records');
+eq(badgeFor('HOLD_DISCOUNT'),'HOLD','Switching back restores the personal Hold');
+eq(badgeFor('BUY_WIDE'),'BUY','Switching back restores the personal Buy');
+sorting.fixtureVisible.find(stock=>stock.ticker==='HOLD_DISCOUNT').fixtureUpside=20;
+sorting.fixtureVisible.find(stock=>stock.ticker==='WATCH_B').fixtureUpside=3.25;
+sorting.fixtureVisible.find(stock=>stock.ticker==='BUY_WIDE').fixtureUpside=-5;
+sorting.fixtureVisible.find(stock=>stock.ticker==='BUY_DISCOUNT').fixtureUpside=0;
+controls.get('shopping-sort-eulerpool').click();
+eq(shownOrder().slice(0,4),['HOLD_DISCOUNT','WATCH_B','BUY_DISCOUNT','BUY_WIDE'],'Eulerpool orders by highest verified upside');
+eq(badgeFor('HOLD_DISCOUNT'),'BUY','Positive upside sets Buy');
+eq(badgeFor('BUY_WIDE'),'HOLD','Downside sets Hold');
+eq(badgeFor('BUY_DISCOUNT'),'HOLD','Flat Fair Value sets Hold');
+eq(badgeFor('ETF'),'HOLD','Missing comparable upside stays Hold');
+sorting.fixtureVisible.find(stock=>stock.ticker==='BUY_WIDE').fixtureUpside=50;
+vm.runInContext('orderMountedShoppingCards()',sorting);
+eq(shownOrder()[0],'BUY_WIDE','An asynchronously updated valuation moves the card');
+eq(badgeFor('BUY_WIDE'),'BUY','An asynchronously updated valuation updates the mounted badge');
+
+const freshness = vm.createContext({
+  Date:{now:()=>now,parse:Date.parse}, state:{refreshFailed:false},
+  mode:()=> 'live', source:candidate=>candidate.field_sources.current_pe,
+  historicalPESpread:()=>-65
+});
+vm.runInContext(['shoppingCurrentPESpread','shoppingValuationCurrent'].map(declaration).join('\n'),freshness);
+eq(freshness.shoppingCurrentPESpread(stock()),-65,'Fresh comparable P/E remains actionable');
+eq(freshness.shoppingCurrentPESpread(stock({as_of:'2026-11-18T21:00:00Z'})),null,'An old quote cannot produce a P/E buy');
+eq(freshness.shoppingCurrentPESpread(stock({field_sources:{current_pe:'previous'}})),null,'A carried P/E cannot produce a buy');
+eq(freshness.shoppingValuationCurrent('2026-11-20T08:00:00Z'),true,'A Fair Value from the current rotation remains actionable');
+eq(freshness.shoppingValuationCurrent('2026-11-10T08:00:00Z'),false,'A Fair Value outside the rotation cannot produce a buy');
 
 console.log('PASS', checks, 'actual shopping recommendation and card ordering checks: existing policy, current batch, per-field provenance, personal screen integrity, neutral cases and selectable P/E sorting');
 

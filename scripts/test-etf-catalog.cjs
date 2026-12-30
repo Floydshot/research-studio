@@ -40,7 +40,7 @@ const $ = id => {if(!nodes.has(id))nodes.set(id,new Node()); return nodes.get(id
 const context = vm.createContext({
   state:{data,view:'research',visible:[qdve],cardSort:'recommendation'}, window:{TreehouseShoppingRecommendations:{historicalETFMedian}}, URL, sectorLabel, researchText,
   $, el:(...args)=>new Node(...args), companyLogo:()=>new Node(),
-  shoppingCardStocks:()=>context.state.visible,
+  shoppingCardStocks:()=>context.state.visible, shoppingDisplayedValuation:()=>null,
   shoppingRecommendation:()=>({key:'etf',color:'slate',label:'Hold',pending:true,basis:'ETF assessment'}),
   syncShoppingSort:()=>{},
   renderPositionCards:(container, rows, key, update)=>{
@@ -63,7 +63,7 @@ const inputStart = html.indexOf('const PortfolioInput = (() => {');
 const inputEnd = html.indexOf('\n    const futureStudio = ', inputStart);
 assert.ok(inputStart >= 0 && inputEnd > inputStart);
 vm.runInContext(html.slice(inputStart,inputEnd) + '\nglobalThis.PortfolioInput = PortfolioInput;', context);
-for(const name of ['futureCatalog','futureCatalogNormalize','futureCatalogMatches','isETF','stockCardHead','metricCell','shoppingFundDetails','positionCardFooter','renderCards'])vm.runInContext(declaration(name),context);
+for(const name of ['futureCatalog','futureCatalogNormalize','futureCatalogMatches','isETF','stockCardHead','metricCell','shoppingFundDetails','positionCardFooter','positionActionButtons','activeShoppingRating','shoppingRatingBadge','renderCards'])vm.runInContext(declaration(name),context);
 for(const name of ['source','httpsSource','issuerMetric','fieldSourceText','dateText','provenance','returnDate'])vm.runInContext(declaration(name),context);
 vm.runInContext(html.match(/^    const sourceText = [^\n]+/m)[0],context);
 const matches = query => context.futureCatalogMatches(query).map(stock=>stock.ticker);
