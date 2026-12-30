@@ -15,7 +15,7 @@ const RAW_DATA = `https://raw.githubusercontent.com/${REPOSITORY}/main/data.json
 const API = `https://api.github.com/repos/${REPOSITORY}/actions/workflows/${WORKFLOW}`;
 const schemaPromises = new WeakMap();
 export const INTRADAY_CRON = '*/10 0-21 * * MON-FRI';
-export const NEWS_CRON = '23 */2 * * *';
+export const NEWS_CRON = '23,53 * * * *';
 const intradaySchemaPromises = new WeakMap();
 const newsSchemaPromises = new WeakMap();
 const tradingWindows = [
@@ -342,6 +342,8 @@ export async function runNewsScheduler(controller, env, dependencies = {}) {
   const scheduled = controller?.scheduledTime, now = (dependencies.now || Date.now)();
   if (!Number.isFinite(scheduled) || now-scheduled>=10*MINUTE || scheduled>now+CLOCK_SKEW_MS) return {outcome:'old_scheduled_event'};
   const slot = Math.floor(scheduled/MINUTE)*MINUTE;
+  const time = new Date(slot);
+  if (time.getUTCMinutes() !== 23 || time.getUTCHours() % 2 !== 0) return {outcome:'issuer_schedule_not_due'};
   const db = env.DB, token = await tokenFrom(env), fetchFn = dependencies.fetchFn || globalThis.fetch;
   if (!newsSchemaPromises.has(db)) {
     const schema = db.prepare(`CREATE TABLE IF NOT EXISTS news_scheduler (
@@ -354,7 +356,7 @@ export async function runNewsScheduler(controller, env, dependencies = {}) {
     ON CONFLICT(id) DO UPDATE SET last_slot=excluded.last_slot WHERE last_slot<excluded.last_slot
     RETURNING last_slot`).bind(slot).first();
   if (!claim) return {outcome:'slot_already_claimed'};
-  const instant = new Date(slot).toISOString();
+  const instant = time.toISOString();
   const response = await requestJson(fetchFn,`${API}/dispatches`,{
     method:'POST',redirect:'manual',headers:{...githubHeaders(token),'Content-Type':'application/json'},
     body:JSON.stringify({ref:'main',inputs:{news_only:true,news_slot:instant}})

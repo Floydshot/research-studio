@@ -7,7 +7,9 @@ import { readResendKey } from './stock-request-mail.mjs';
 import { isDeepResearchPilotIsin, validResearchIsin } from './deep-research.mjs';
 import { readFairValue, readShoppingFairValues, refreshFairValue, runFairValueSchedule } from './fair-value.mjs';
 import { buildFairValuePilotEntries } from './fair-value-priority.mjs';
-import { NewsFeedError, readNews, readNewsContext } from './news.mjs';
+import { NewsFeedError, readNewsContext } from './news.mjs';
+import { readNewsWire } from './news-wire.mjs';
+import { readIndexHeatmap } from './news-index-heatmap.mjs';
 import { loadNewsWatchlist } from './news-watchlist.mjs';
 import { handleNewsDepotRefresh, readNewsDepotSnapshot } from './news-depot-snapshot.mjs';
 import { handleNewsMarketRefresh, readNewsMarketBoard } from './news-market-board.mjs';
@@ -927,9 +929,9 @@ export async function handleProjectApi(request, env, context, researchIsins, sho
     if (pathname === '/api/projects/news-market-refresh') return await handleNewsMarketRefresh(request, env);
     if (pathname === '/api/projects/news-issuer-refresh') return await handleNewsDepotRefresh(request, env);
     if (pathname === '/api/projects/stock-research') return await handleStockResearch(request, env);
-    const newsRoute = /^\/api\/projects\/floyd\/news(?:\/(watchlist)|\/context\/([a-z-]+))?$/.exec(pathname);
+    const newsRoute = /^\/api\/projects\/floyd\/news(?:\/(watchlist)|\/context\/([a-z-]+)|\/index\/([a-z0-9-]+))?$/.exec(pathname);
     if (newsRoute) {
-      const [,watchlist,section] = newsRoute;
+      const [,watchlist,section,index] = newsRoute;
       const method = watchlist || section ? 'POST' : 'GET';
       if (request.method !== method) throw new ApiError(405, 'This method is not allowed.', { Allow: method });
       if (method === 'POST') assertSameOrigin(request);
@@ -951,7 +953,8 @@ export async function handleProjectApi(request, env, context, researchIsins, sho
           const token = isPublicDataset ? null : await readSecret(env, 'EULERPOOL_API_KEY').catch(() => null);
           return json(await readNewsContext(env.DB, section, { token }));
         }
-        return json(await readNews(new URL(request.url).searchParams.get('language') ?? 'de'));
+        if (index) return json(await readIndexHeatmap(env.DB,index));
+        return json(await readNewsWire(env.DB, new URL(request.url).searchParams.get('language') ?? 'de'));
       } catch (error) {
         if (!(error instanceof NewsFeedError)) throw error;
         const headers = error.retryAfter ? { 'Retry-After': String(error.retryAfter) } : undefined;

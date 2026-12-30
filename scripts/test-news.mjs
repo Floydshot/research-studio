@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { parseNewsFeed, readNews, readNewsContext } from '../server/news.mjs';
 import { handleProjectApi } from '../server/project-api.mjs';
+import { readNewsWire, refreshNewsWire } from '../server/news-wire.mjs';
 
 const feed = rows => '<?xml version="1.0"?><rss version="2.0"><channel>' + rows.join('') + '</channel></rss>';
 const item = ({ title = 'Company reports &amp; outlook', link = 'https://eulerpool.com/news/markets/example',
@@ -57,6 +58,64 @@ const running = readNews('de', () => new Promise(resolve => { complete = resolve
 await assert.rejects(readNews('de', fetcher), { status: 429, retryAfter: 3 });
 complete(response());
 assert.equal((await running).items.length, 2);
+
+// Exercise the real retention and compare-and-swap statements against SQLite.
+const wireSqlite = new DatabaseSync(':memory:');
+const wireDb = {
+  prepare(query) {
+    return {
+      async run() { return wireSqlite.prepare(query).run(); },
+      async first() { return wireSqlite.prepare(query).get(); },
+      bind(...values) { return { async first() { return wireSqlite.prepare(query).get(...values); } }; }
+    };
+  }
+};
+const wireBase = Date.parse('2026-12-30T10:10:00Z');
+const halfHour = 30 * 60_000;
+let wireClock = wireBase;
+let wireInput = sample;
+let wireCalls = 0;
+const wireOptions = {
+  now: () => wireClock,
+  fetcher: async (...args) => {
+    await fetcher(...args);
+    assert.equal(new URL(args[0]).searchParams.get('language'), 'en');
+    wireCalls++;
+    return wireInput === null ? new Response(null, {status:503}) : response(wireInput);
+  }
+};
+const initialWire = await Promise.all([readNewsWire(wireDb, 'en', wireOptions), refreshNewsWire(wireDb, wireOptions)]);
+assert.deepEqual(initialWire[0], initialWire[1]);
+assert.equal(wireCalls, 1, 'overlapping initial view and cron share one fetch');
+assert.equal(initialWire[0].fetchedAt, new Date(wireBase).toISOString());
+assert.equal(initialWire[0].items.length, 2);
+assert.ok(initialWire[0].items.every(article => !('summary' in article)));
+wireClock += halfHour - 1;
+assert.deepEqual(await readNewsWire(wireDb, 'en', wireOptions), initialWire[0]);
+assert.equal(wireCalls, 1, 'fresh view reads the durable wire without another fetch');
+wireClock += 2;
+wireInput = feed([item({ title:'AI earnings forecasts',link:'https://eulerpool.com/news/technology/new',
+  date:new Date(wireClock).toUTCString() }), item()]);
+const mergedWire = await refreshNewsWire(wireDb, wireOptions);
+assert.deepEqual(mergedWire.items.map(article => article.title),
+  ['AI earnings forecasts', 'Company reports & outlook', 'Q&A about company results']);
+assert.equal(mergedWire.fetchedAt, new Date(wireClock).toISOString());
+wireClock += halfHour + 1;
+wireInput = null;
+const staleWire = await readNewsWire(wireDb, 'en', wireOptions);
+assert.deepEqual(staleWire, { ...mergedWire, stale: true });
+assert.equal(wireCalls, 3);
+wireClock += 72 * 60 * 60_000 + 1;
+await assert.rejects(readNewsWire(wireDb, 'en', wireOptions), {status:503});
+wireInput = feed([item({date:new Date(wireClock).toUTCString()})]);
+const recoveredWire = await refreshNewsWire(wireDb, wireOptions);
+assert.deepEqual(recoveredWire.items.map(article => article.title), ['Company reports & outlook']);
+assert.equal(recoveredWire.fetchedAt, new Date(wireClock).toISOString());
+const storedWire = wireSqlite.prepare('SELECT items FROM news_wire WHERE id=1').get();
+assert.equal(JSON.parse(storedWire.items).length, 1);
+assert.ok(!storedWire.items.includes('summary') && !storedWire.items.includes('tickers'));
+wireSqlite.close();
+console.log('PASS 30-minute English wire cache, headline-only rolling retention and stale fallback');
 
 const contextCases = {
   economic: {

@@ -431,6 +431,11 @@ console.log(`PASS ${checks} scheduler checks: DST, full-provider freshness, real
   eq(parallel.map(result=>result.outcome).sort(),['dispatched','slot_already_claimed']);
   eq(f.state.posts,[{ref:'main',inputs:{news_only:true,news_slot:'2026-12-19T02:23:00.000Z'}}],
     'one News-only workflow refresh per slot even on Saturday night');
+  for (const offset of [30, 60, 90]) {
+    const wireSlot=saturday+offset*minute;
+    f.clock.value=wireSlot;
+    eq((await run(wireSlot)).outcome,'issuer_schedule_not_due','wire-only slots avoid additional Actions runs');
+  }
   const nextSlot=saturday+120*minute;
   f.clock.value=nextSlot;
   eq((await run(saturday)).outcome,'old_scheduled_event');

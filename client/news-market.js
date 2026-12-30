@@ -19,15 +19,17 @@
     return node;
   }
 
-  function listingMove(stock, quote, market, now) {
-    const start = market.listingHistory(stock, now).findLast(row => row.date < quote.date);
-    if (!start) return null;
+  function listingMove(stock, quote, market, now, range) {
+    const weekly = range === '1w';
+    const target = Date.parse(quote.date) - (weekly ? 7 : 1) * 86_400_000;
+    const start = market.listingHistory(stock, now).findLast(row => Date.parse(row.date) <= target);
+    if (!start || (weekly && target - Date.parse(start.date) > 4 * 86_400_000)) return null;
     return { start: start.date, end: quote.date, change: quote.value / start.close - 1 };
   }
 
-  function nativeMove(stock, market, fxRate, now) {
+  function nativeMove(stock, market, fxRate, now, range) {
     const history = stock.price_returns;
-    const period = history?.periods?.['1d'];
+    const period = history?.periods?.[range];
     const sourceTime = Date.parse(history?.retrieved_at);
     if (history?.source_status !== 'live' || history.basis !== 'price_return'
       || history.currency !== stock.currency || period?.annualized !== false
@@ -50,10 +52,11 @@
     return [...sessions].sort(([a, first], [b, second]) => second.length - first.length || b.localeCompare(a))[0];
   }
 
-  function holdingMove(stock, quote, fxRate, now, today) {
+  function holdingMove(stock, quote, fxRate, now, today, range = '1d') {
     const market = window.TreehouseEurMarket;
     if (!market) return null;
-    const move = quote?.eurQuote ? listingMove(stock, quote, market, now) : nativeMove(stock, market, fxRate, now);
+    const listing = quote?.eurQuote ? listingMove(stock, quote, market, now, range) : null;
+    const move = listing ?? (range === '1w' || !quote?.eurQuote ? nativeMove(stock, market, fxRate, now, range) : null);
     if (!move || !Number.isFinite(move.change) || !chartDay(move.start) || !chartDay(move.end)
       || move.start >= move.end || move.end > today) return null;
     return move;
@@ -154,20 +157,21 @@
     for (const old of existing.values()) old.remove();
   }
 
-  function heatmapTile({ stock, value, move }, weighted, companyLogo) {
+  function heatmapTile({ stock, value, move }, { weighted, companyLogo, periodLabel, index }) {
     const cell = element('li', 'news-heatmap-cell');
     cell.dataset.ticker = stock.ticker;
     cell.dataset.sign = changeSign(move?.change);
     cell.style.setProperty('--heat-strength', String(Math.min(Math.abs(move?.change ?? 0) / .06, 1)));
-    const link = researchLink(stock);
+    const link = index ? element('div') : researchLink(stock);
     link.className = 'news-heatmap-stock';
     const logo = companyLogo?.(stock.ticker, 'news-heatmap-logo');
     const symbol = element('span', 'news-heatmap-name', stock.ticker);
     const change = element('strong', 'news-heatmap-change', move ? percent.format(move.change) : '—');
     link.replaceChildren(...[logo, symbol, change].filter(Boolean));
-    const summary = move ? change.textContent + ' (1D in EUR, ' + moveDates(move) + ')' : 'Keine verifizierte 1D-Kursänderung';
-    link.title = [stock.name || stock.ticker, summary, weighted ? 'Depotwert ' + euros.format(value) : ''].filter(Boolean).join(' · ');
-    link.setAttribute('aria-label', link.title + ' · Research');
+    const summary = move ? change.textContent + ' (' + periodLabel + ', ' + moveDates(move) + ')' : 'Keine verifizierte Kursänderung';
+    link.title = [stock.name || stock.ticker, summary, weighted
+      ? index ? 'ETF-Gewicht ' + percent.format(value).replace(/^\+/, '') : 'Depotwert ' + euros.format(value) : ''].filter(Boolean).join(' · ');
+    link.setAttribute('aria-label', link.title + (index ? '' : ' · Research'));
     cell.append(link);
     return cell;
   }
@@ -209,30 +213,52 @@
     return readable;
   }
 
-  function renderHeatmap(container, { holdings = [], quoteEUR, fxRate, positionValue, companyLogo }) {
+  function clearHeatmap(container, message) {
     heatmapObservers.get(container)?.disconnect();
     heatmapObservers.delete(container);
+    container.replaceChildren(...(message ? [element('p', 'news-heatmap-empty', message)] : []));
+  }
+
+  function renderHeatmap(container, { holdings = [], quoteEUR, fxRate, positionValue, companyLogo, range = '1d' }) {
     const stocks = distinctHoldings(holdings);
     if (!stocks.length) {
-      container.replaceChildren(element('p', 'news-heatmap-empty', 'Für dieses Depot sind keine Titel hinterlegt.'));
+      clearHeatmap(container, 'Für dieses Depot sind keine Titel hinterlegt.');
       return;
     }
     const now = Date.now(), today = berlinDay.format(now);
     const positions = stocks.map(stock => ({
-      stock, value: positionValue?.(stock), move: holdingMove(stock, quoteEUR?.(stock), fxRate, now, today)
+      stock, value: positionValue?.(stock), move: holdingMove(stock, quoteEUR?.(stock), fxRate, now, today, range)
     }));
+    drawHeatmap(container, positions, { range, companyLogo });
+  }
+
+  function renderIndexHeatmap(container, { asOf, sourceUrl, fund, currency, holdings }, range) {
+    const positions = holdings.map(({ ticker, name, weight, returns }) => ({
+      stock: { ticker, name }, value: weight,
+      move: returns[range] ? { ...returns[range], end: asOf } : null
+    }));
+    drawHeatmap(container, positions, { range, index: { sourceUrl, fund, asOf, currency } });
+  }
+
+  function drawHeatmap(container, positions, { range, companyLogo, index }) {
+    clearHeatmap(container);
+    const periodLabel = range.toUpperCase() + ' in ' + (index ? index.currency || 'Fondswährung' : 'EUR');
     const weighted = positions.every(({ value }) => Number.isFinite(value) && value > 0);
     const wrapper = element('div', 'news-heatmap');
     const moves = positions.flatMap(({ move }) => move ? [move] : []);
     const sameSession = moves.every(({ start, end }) => start === moves[0]?.start && end === moves[0]?.end);
     const prices = moves.length
-      ? '1D in EUR · ' + (sameSession ? moveDates(moves[0]) : 'Jeweils letzter verfügbarer Handelstag') + ' · ' + moves.length + '/' + stocks.length + ' Titel'
-      : 'Keine verifizierten 1D-Kurse in EUR';
+      ? periodLabel + ' · ' + (sameSession ? moveDates(moves[0]) : 'Jeweils letzter verfügbarer Handelstag') + ' · ' + moves.length + '/' + positions.length + ' Titel'
+      : 'Keine verifizierten ' + periodLabel + '-Kurse';
     const caption = element('p', 'news-heatmap-caption');
     const board = element('ul', 'news-heatmap-board');
-    board.setAttribute('aria-label', 'Depot-Heatmap');
+    board.setAttribute('aria-label', index ? 'Index-Heatmap' : 'Depot-Heatmap');
+    if (index) {
+      board.dataset.index = '';
+      board.tabIndex = 0;
+    }
     const entries = positions.map(position => ({
-      cell: heatmapTile(position, weighted, companyLogo),
+      cell: heatmapTile(position, { weighted, companyLogo, periodLabel, index }),
       weight: weighted ? position.value : 1
     })).sort((a, b) => b.weight - a.weight);
     board.append(...entries.map(entry => entry.cell));
@@ -241,9 +267,17 @@
     function layout(width) {
       if (!width) return;
       const treemapHeight = parseFloat(getComputedStyle(board).minHeight) || board.clientHeight;
-      const fits = placeHeatmap(entries, width, treemapHeight);
+      const fits = entries.length * 62 * 32 <= width * treemapHeight && placeHeatmap(entries, width, treemapHeight);
       board.dataset.layout = fits ? 'treemap' : 'grid';
-      caption.textContent = (fits && weighted ? 'Fläche nach Depotwert' : 'Alle Titel gleich groß') + ' · ' + prices;
+      caption.textContent = (fits && weighted ? index ? 'Fläche nach ETF-Gewicht' : 'Fläche nach Depotwert'
+        : 'Alle Titel gleich groß') + ' · ' + prices;
+      if (index) {
+        const source = element('a', 'news-heatmap-source', 'iShares ' + index.fund);
+        source.href = index.sourceUrl;
+        source.target = '_blank';
+        source.rel = 'noopener noreferrer';
+        caption.append(' · ETF-Bestand vom ' + dateLabel.format(Date.parse(index.asOf)) + ' · ', source);
+      }
     }
     layout(board.clientWidth);
     if (typeof ResizeObserver === 'function') {
@@ -321,5 +355,5 @@
     depotRankings.set(container, current);
   }
 
-  window.TreehouseNewsMarket = Object.freeze({ render, renderWatchlist, renderHeatmap });
+  window.TreehouseNewsMarket = Object.freeze({ render, renderWatchlist, renderHeatmap, renderIndexHeatmap, clearHeatmap });
 })();

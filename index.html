@@ -757,7 +757,7 @@
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
   <link rel="stylesheet" href="client/deep-research-dividends.css?v=research-chart-calls">
   <link rel="stylesheet" href="client/deep-research-earnings.css?v=earnings-reader-nvidia">
-  <link rel="stylesheet" href="client/news.css?v=heatmap-coverage">
+  <link rel="stylesheet" href="client/news.css?v=index-heatmaps">
   <link rel="stylesheet" href="client/depot-trees.css?v=depot-tree-grid">
 </head>
 <body>
@@ -1183,7 +1183,6 @@
                   <div class="news-controls">
                     <label class="sr-only" for="news-query">News durchsuchen</label>
                     <input id="news-query" type="search" placeholder="News durchsuchen" autocomplete="off">
-                    <button id="news-reload" class="dashboard-filter-action" type="button" aria-label="Aktualisieren" title="Aktualisieren"><span class="news-reload-mark" aria-hidden="true">↻</span><span class="news-reload-label">Aktualisieren</span></button>
                   </div>
                 </header>
                 <aside class="news-sidebar" aria-label="Gewinner und Verlierer nach Depot">
@@ -1197,7 +1196,17 @@
               </div>
               <div class="news-lower">
                 <section id="news-heatmap" class="news-widget" aria-labelledby="news-heatmap-title" hidden>
-                  <header class="news-section-header"><h3 id="news-heatmap-title">Heatmap</h3></header>
+                  <header class="news-section-header news-heatmap-header">
+                    <h3 id="news-heatmap-title">Heatmap</h3>
+                    <div class="news-heatmap-controls">
+                      <label class="sr-only" for="news-heatmap-universe">Index oder Depot</label>
+                      <select id="news-heatmap-universe"></select>
+                      <div id="news-heatmap-period" class="dashboard-toggle-group" role="group" aria-label="Heatmap-Zeitraum">
+                        <button type="button" value="1d" aria-pressed="true" aria-label="1 Tag">1D</button>
+                        <button type="button" value="1w" aria-pressed="false" aria-label="1 Woche">1W</button>
+                      </div>
+                    </div>
+                  </header>
                   <div id="news-heatmap-board"></div>
                 </section>
                 <section id="news-earnings" class="news-widget" aria-labelledby="news-earnings-title" hidden>
@@ -1358,9 +1367,9 @@
   <script src="client/deep-research-dividends.js?v=research-chart-calls"></script>
   <script src="client/deep-research-earnings.js?v=earnings-reader-nvidia"></script>
   <script src="client/deep-research.js?v=research-chart-calls"></script>
-  <script src="client/news-market.js?v=heatmap-coverage"></script>
+  <script src="client/news-market.js?v=index-heatmaps"></script>
   <script src="client/news-context.js"></script>
-  <script src="client/news.js?v=english-feed"></script>
+  <script src="client/news.js?v=agency-topics"></script>
   <script>
   'use strict';
   (() => {

@@ -236,7 +236,7 @@ assets['/purchase-history/markets.js'] = {
   body:'window.PurchaseHistoryMarkets = Object.freeze('+safeJSON(chartCurrencies)+');'+
     'window.PerformancePriceArchives = Object.freeze('+safeJSON(priceArchiveCurrencies)+');'
 };
-const api="import {FAIR_VALUE_CRON,handleProjectApi,scheduleProjectFairValue} from '../server/project-api.mjs';\nimport {withStockRequestMailer} from '../server/stock-request-mail.mjs';\nimport {INTRADAY_CRON,NEWS_CRON,runIntradayScheduler,runNewsScheduler,runRefreshScheduler} from '../server/refresh-scheduler.mjs';\nimport {retryStockResearch} from '../server/stock-research.mjs';\nexport {ProjectPasswordVerifier} from '../server/password-verifier.mjs';\n";
+const api="import {FAIR_VALUE_CRON,handleProjectApi,scheduleProjectFairValue} from '../server/project-api.mjs';\nimport {withStockRequestMailer} from '../server/stock-request-mail.mjs';\nimport {INTRADAY_CRON,NEWS_CRON,runIntradayScheduler,runNewsScheduler,runRefreshScheduler} from '../server/refresh-scheduler.mjs';\nimport {refreshNewsWire} from '../server/news-wire.mjs';\nimport {retryStockResearch} from '../server/stock-research.mjs';\nexport {ProjectPasswordVerifier} from '../server/password-verifier.mjs';\n";
 const firmVideoPaths=['/media/our-firm.mp4','/media/our-firm-portrait.mp4','/media/our-firm-mobile-wide.mp4'];
 const firmVideoSizes=Object.fromEntries(await Promise.all(firmVideoPaths.map(async path=>[
   path,(await stat(root+'public'+path)).size
@@ -257,6 +257,9 @@ export default {
    return;
   }
   if(controller.cron===NEWS_CRON){
+   context.waitUntil(refreshNewsWire(env.DB)
+    .then(({fetchedAt,items})=>console.log('news-wire-refresh',fetchedAt,items.length))
+    .catch(error=>console.error('news-wire-refresh',error.name,error.status??'')));
    const outcome=await runNewsScheduler(controller,env);
    console.log('news-refresh-scheduler',JSON.stringify(outcome));
    if(outcome.outcome==='dispatch_rejected')throw new Error('GitHub rejected the scheduled News refresh');
