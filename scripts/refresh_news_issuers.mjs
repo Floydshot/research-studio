@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { NEWS_ISSUER_AUDIENCE } from '../server/news-depot-snapshot.mjs';
+import { newsExcerpt } from '../server/news.mjs';
 import { issuerNewsLanguage, loadDepotNews, MAX_DEPOT_NEWS_HOLDINGS } from '../server/news-watchlist.mjs';
 
 const UPLOAD_URL = 'https://research-studio.research-studio.workers.dev/api/projects/news-issuer-refresh';
@@ -19,8 +20,9 @@ function publicCatalogue(snapshot) {
   return [...listings.values()].sort((first, second) => first.ticker.localeCompare(second.ticker));
 }
 
-function headlineMetadata({ title, url, publishedAt, providerLogo, image }) {
-  return { title, url, publishedAt, providerLogo, image };
+function headlineMetadata({ title, url, publishedAt, providerLogo, image, summary }) {
+  const excerpt = newsExcerpt(summary, title);
+  return { title, url, publishedAt, providerLogo, image, ...(excerpt ? { summary: excerpt } : {}) };
 }
 
 async function collectSnapshot(listings) {

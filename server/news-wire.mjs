@@ -1,4 +1,4 @@
-import { readNews } from './news.mjs';
+import { newsExcerpt, readNews } from './news.mjs';
 
 const REFRESH_MS = 30 * 60_000;
 const RETENTION_MS = 72 * 60 * 60_000;
@@ -43,8 +43,9 @@ async function storedWire(db) {
 
 function merge(old, incoming, now) {
   const byLink = new Map(old.map(item => [item.url, item]));
-  for (const { title, url, category, publishedAt } of incoming) {
-    byLink.set(url, { title, url, category, publishedAt });
+  for (const { title, url, category, publishedAt, summary } of incoming) {
+    const excerpt = newsExcerpt(summary, title) || byLink.get(url)?.summary;
+    byLink.set(url, { title, url, category, publishedAt, ...(excerpt ? { summary: excerpt } : {}) });
   }
   return recentItems([...byLink.values()], now)
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, MAX_HEADLINES);

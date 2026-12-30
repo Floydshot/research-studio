@@ -757,7 +757,7 @@
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
   <link rel="stylesheet" href="client/deep-research-dividends.css?v=research-chart-calls">
   <link rel="stylesheet" href="client/deep-research-earnings.css?v=earnings-reader-nvidia">
-  <link rel="stylesheet" href="client/news.css?v=index-heatmap-controls">
+  <link rel="stylesheet" href="client/news.css?v=article-reader">
   <link rel="stylesheet" href="client/depot-trees.css?v=depot-tree-grid">
 </head>
 <body>
@@ -1194,6 +1194,20 @@
                   <button id="news-more" class="dashboard-filter-action" type="button" hidden>Weitere Meldungen</button>
                 </section>
               </div>
+              <dialog id="news-reader" class="news-reader" aria-labelledby="news-reader-title">
+                <button id="news-reader-close" class="popup-close" type="button" aria-label="Leseansicht schließen" autofocus>×</button>
+                <header class="news-reader-header">
+                  <div id="news-reader-byline" class="news-reader-byline"></div>
+                  <h2 id="news-reader-title"></h2>
+                </header>
+                <iframe id="news-reader-frame" title="Originalartikel" sandbox referrerpolicy="no-referrer" hidden></iframe>
+                <div id="news-reader-preview" class="news-reader-preview" hidden>
+                  <p id="news-reader-excerpt"></p>
+                </div>
+                <footer class="news-reader-footer">
+                  <a id="news-reader-original" target="_blank" rel="noopener noreferrer">Original öffnen <span aria-hidden="true">↗</span></a>
+                </footer>
+              </dialog>
               <div class="news-lower">
                 <section id="news-heatmap" class="news-widget" aria-labelledby="news-heatmap-title" hidden>
                   <header class="news-section-header news-heatmap-header">
@@ -1369,7 +1383,7 @@
   <script src="client/deep-research.js?v=research-chart-calls"></script>
   <script src="client/news-market.js?v=index-heatmaps"></script>
   <script src="client/news-context.js"></script>
-  <script src="client/news.js?v=agency-topics"></script>
+  <script src="client/news.js?v=article-reader"></script>
   <script>
   'use strict';
   (() => {

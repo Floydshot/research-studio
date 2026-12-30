@@ -38,6 +38,15 @@ function articleUrl(value) {
   }
 }
 
+export function newsExcerpt(value, title) {
+  if (typeof value !== 'string' || /<\/?[a-z][^>]*>/i.test(value)) return '';
+  const plain = value.replace(/[\s\u0000-\u001f]+/g, ' ').trim();
+  if (!plain || plain === title) return '';
+  const excerpt = plain.split(' ').slice(0, 20).join(' ');
+  return excerpt === plain && excerpt.length <= 150 ? excerpt
+    : excerpt.slice(0, 149).replace(/[\uD800-\uDBFF]$/, '').trimEnd() + '…';
+}
+
 export function parseNewsFeed(xml) {
   if (typeof xml !== 'string' || /<!\s*(?:DOCTYPE|ENTITY)\b/i.test(xml)
       || !/<rss(?:\s[^>]*)?>\s*<channel(?:\s[^>]*)?>[\s\S]*<\/channel\s*>\s*<\/rss\s*>\s*$/i.test(xml)) {
@@ -53,9 +62,7 @@ export function parseNewsFeed(xml) {
     const url = articleUrl(field('link'));
     const date = Date.parse(field('pubDate'));
     if (!title || !url || !Number.isFinite(date) || rows.has(url)) continue;
-    const description = field('description').replace(/<[^<>]*>/g, ' ').replace(/\s+/g,' ').trim();
-    const extract = description.split(' ').slice(0, 20).join(' ').slice(0, 150).trimEnd();
-    const summary = extract && extract !== title ? extract + (description.length > extract.length ? '…' : '') : '';
+    const summary = newsExcerpt(field('description').replace(/<[^<>]*>/g, ' '), title);
     rows.set(url, {
       title, url, source: 'Eulerpool', publishedAt: new Date(date).toISOString(),
       category: field('category').slice(0, 60), tickers: [], ...(summary ? {summary} : {})

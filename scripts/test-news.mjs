@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
-import { parseNewsFeed, readNews, readNewsContext } from '../server/news.mjs';
+import { newsExcerpt, parseNewsFeed, readNews, readNewsContext } from '../server/news.mjs';
 import { handleProjectApi } from '../server/project-api.mjs';
 import { readNewsWire, refreshNewsWire } from '../server/news-wire.mjs';
 
@@ -24,6 +24,12 @@ assert.deepEqual(articles, [
   { title: 'Q&A about company results', url: 'https://eulerpool.com/news/markets/older', source: 'Eulerpool',
     publishedAt: '2026-12-30T09:00:00.000Z', category: 'Markets', tickers: [], summary: 'Article body with and Ignored' }
 ]);
+assert.equal(newsExcerpt('First  sentence.\nSecond sentence.'), 'First sentence. Second sentence.');
+assert.equal(newsExcerpt('Repeated headline', 'Repeated headline'), '');
+assert.equal(newsExcerpt('<b>Untrusted markup</b>'), '');
+assert.equal(newsExcerpt(Array(21).fill('word').join(' ')), Array(20).fill('word').join(' ') + '…');
+assert.equal(newsExcerpt('a'.repeat(148) + '😀' + 'b').length, 149);
+assert.equal(newsExcerpt('a'.repeat(151)).length, 150);
 assert.deepEqual(parseNewsFeed(feed([])), []);
 assert.throws(() => parseNewsFeed('<html>Unexpected response</html>'), { status: 502 });
 assert.throws(() => parseNewsFeed('<!DOCTYPE rss SYSTEM "file:///test">' + sample), { status: 502 });
@@ -89,7 +95,7 @@ assert.deepEqual(initialWire[0], initialWire[1]);
 assert.equal(wireCalls, 1, 'overlapping initial view and cron share one fetch');
 assert.equal(initialWire[0].fetchedAt, new Date(wireBase).toISOString());
 assert.equal(initialWire[0].items.length, 2);
-assert.ok(initialWire[0].items.every(article => !('summary' in article)));
+assert.ok(initialWire[0].items.every(article => article.summary === 'Article body with and Ignored'));
 wireClock += halfHour - 1;
 assert.deepEqual(await readNewsWire(wireDb, 'en', wireOptions), initialWire[0]);
 assert.equal(wireCalls, 1, 'fresh view reads the durable wire without another fetch');
@@ -113,9 +119,10 @@ assert.deepEqual(recoveredWire.items.map(article => article.title), ['Company re
 assert.equal(recoveredWire.fetchedAt, new Date(wireClock).toISOString());
 const storedWire = wireSqlite.prepare('SELECT items FROM news_wire WHERE id=1').get();
 assert.equal(JSON.parse(storedWire.items).length, 1);
-assert.ok(!storedWire.items.includes('summary') && !storedWire.items.includes('tickers'));
+assert.equal(JSON.parse(storedWire.items)[0].summary, 'Article body with and Ignored');
+assert.ok(!storedWire.items.includes('tickers'));
 wireSqlite.close();
-console.log('PASS 30-minute English wire cache, headline-only rolling retention and stale fallback');
+console.log('PASS 30-minute English wire cache, bounded preview retention and stale fallback');
 
 const contextCases = {
   economic: {

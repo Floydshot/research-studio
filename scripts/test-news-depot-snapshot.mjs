@@ -35,13 +35,14 @@ const holdings = [
 const logo = 'https://s.yimg.com/finance/yahoo.png';
 const article = (title, slug, offset = -3600_000) => ({
   title, url: 'https://example.org/' + slug + '?.tsrc=rss', publishedAt: iso(offset), providerLogo: logo,
-  image: 'https://unrelated.example.net/marketing.png', summary: 'A field that should never be stored.', personalIdentifier: 'Private data'
+  image: 'https://unrelated.example.net/marketing.png', personalIdentifier: 'Private data'
 });
 const feed = (ticker, language, items) => ({ ticker, language, items });
-const joint = article('Apple and Amazon approve new works','joint');
+const summaryPrefix = Array(20).fill('word').join(' ');
+const joint = { ...article('Apple and Amazon approve new works','joint'), summary: summaryPrefix + ' word' };
 const payload = { generatedAt: iso(0), feeds: [
   feed('AAPL','en',[joint]), feed('AMZN','en',[joint]), feed('ALV.DE','de',[article('Allianz steigt in Frankfurt','allianz-de')]),
-  feed('ALV.DE','en',[article('Allianz reports results','allianz-en',-7200_000)]), feed('8766.T','en',[])
+  feed('ALV.DE','en',[{ ...article('Allianz reports results','allianz-en',-7200_000), summary: '<b>HTML is omitted</b>' }]), feed('8766.T','en',[])
 ] };
 
 try {
@@ -63,7 +64,9 @@ try {
   assert.equal(items[joint.title].sourceUrl, 'https://finance.yahoo.com/quote/AAPL/news/');
   assert.equal(items[joint.title].providerLogo, logo);
   assert.equal(items[joint.title].image, '');
-  assert.equal(items[joint.title].summary, undefined);
+  assert.equal(items[joint.title].summary, summaryPrefix + '…');
+  assert.equal(items['Allianz steigt in Frankfurt'].summary, undefined);
+  assert.equal(items['Allianz reports results'].summary, undefined);
   assert.equal(items['Allianz steigt in Frankfurt'].url, payload.feeds[2].items[0].url);
   assert.ok(items['Allianz reports results']);
   const english = await readNewsDepotSnapshot(db, { holdings, language: 'en', now });
@@ -72,7 +75,7 @@ try {
 
   const rows = sqlite.prepare('SELECT ticker, language, expires_at, items FROM news_issuer_headlines').all();
   assert.equal(rows.every(row => row.expires_at === now + 240 * 60_000), true);
-  assert.equal(rows.every(row => !/summary|privateIdentifier|personalIdentifier|US0378331005/.test(row.items)), true);
+  assert.equal(rows.every(row => !/privateIdentifier|personalIdentifier|US0378331005/.test(row.items)), true);
   const repeated = { generatedAt: iso(-500), feeds: [feed('AAPL','en',[article('Older observation','old')])] };
   assert.deepEqual(await storeNewsDepotSnapshot(db, repeated, { now }), { received: 1, updated: 0 });
   assert.equal((await readNewsDepotSnapshot(db, { holdings, now })).items.some(item=>item.title === joint.title), true);

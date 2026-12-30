@@ -1,4 +1,5 @@
 import { verifyDashboardWorkflow } from './stock-research.mjs';
+import { newsExcerpt } from './news.mjs';
 import { collectArticles, issuerNewsLanguage, validateNewsHoldings } from './news-watchlist.mjs';
 
 export const NEWS_ISSUER_AUDIENCE = 'research-studio-news-issuers';
@@ -50,8 +51,9 @@ function normalizeFeed(feed, generatedAt) {
     const url = publicLink(raw?.url);
     if (typeof raw?.title !== 'string' || !raw.title.trim() || raw.title.length > 320 || !url
         || publishedAt === null || publishedAt > generatedAt + 5 * MAX_CLOCK_SKEW_MS || generatedAt - publishedAt > MAX_NEWS_AGE_MS) return null;
+    const summary = newsExcerpt(raw.summary, raw.title);
     return { title: raw.title, url: url.href, publishedAt: raw.publishedAt,
-      providerLogo: providerImage(raw.providerLogo), image: providerImage(raw.image) };
+      providerLogo: providerImage(raw.providerLogo), image: providerImage(raw.image), ...(summary ? { summary } : {}) };
   });
   return headlines.some(item => !item) ? null : { ticker, language, items: headlines };
 }

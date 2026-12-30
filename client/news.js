@@ -49,6 +49,7 @@
   let depots = [], depotId = '', focusTicker = '', topic = '', limit = pageSize;
   let missingIssuers = 0;
   let heatmapScope, heatmapRange = '1d', heatmapRequest;
+  let readerTrigger;
 
   function node(tag, className, content) {
     const element = document.createElement(tag);
@@ -107,11 +108,57 @@
     return [...keys];
   }
 
+  function articleLink(value) {
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' && !url.username && !url.password ? url : null;
+    } catch { return null; }
+  }
+
+  function canEmbedArticle(url) {
+    return ['https://eulerpool.com','https://www.eulerpool.com'].includes(url.origin)
+      && /^\/(?:[a-z]{2}\/)?news\/[^/]+\/[^/]+\/?$/.test(url.pathname);
+  }
+
+  function openReader(item, url, trigger) {
+    const dialog = nodes.reader, frame = nodes['reader-frame'];
+    const embedded = canEmbedArticle(url);
+    readerTrigger = trigger;
+    nodes['reader-title'].textContent = item.title;
+    nodes['reader-byline'].replaceChildren(byline(item));
+    nodes['reader-original'].href = url.href;
+    nodes['reader-preview'].hidden = embedded;
+    nodes['reader-excerpt'].textContent = embedded ? '' : item.summary || 'Der vollständige Artikel ist bei der Originalquelle verfügbar.';
+    frame.hidden = !embedded;
+    dialog.toggleAttribute('data-embedded', embedded);
+    if (!dialog.open) dialog.showModal();
+    if (embedded) {
+      frame.title = 'Originalartikel bei Eulerpool';
+      frame.src = url.href;
+    } else {
+      frame.removeAttribute('src');
+    }
+  }
+
+  function closeReader() {
+    if (nodes.reader.open) nodes.reader.close();
+    nodes['reader-frame'].removeAttribute('src');
+  }
+
   function link(item) {
+    const url = articleLink(item.url);
+    if (!url) return node('span','news-headline',item.title);
     const headline = node('a','news-headline',item.title);
-    headline.href = item.url;
+    headline.href = url.href;
     headline.target = '_blank';
     headline.rel = 'noopener noreferrer';
+    headline.setAttribute('aria-haspopup','dialog');
+    headline.setAttribute('aria-controls','news-reader');
+    headline.addEventListener('click',event=>{
+      if (event.defaultPrevented || event.button!==0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      openReader(item,url,headline);
+    });
     return headline;
   }
 
@@ -197,8 +244,15 @@
     nodes['earnings-dates'].append(list);
   }
 
+  function focusHeadline(url) {
+    const headline=[...nodes.articles.querySelectorAll('a.news-headline')].find(link=>link.href===url);
+    (headline ?? nodes.query).focus({preventScroll:true});
+  }
+
   function render() {
     const active=project==='floyd';
+    const focused=document.activeElement;
+    const focusedHeadline=nodes.articles.contains(focused) && focused.matches('a.news-headline') ? focused.href : null;
     const stocks=selectedNewsStocks();
     const issuerData=stocks.map(({ticker})=>issuerFeeds.get(ticker)).filter(Boolean);
     const articles=new Map((feed?.items ?? []).map(item=>[item.url,item]));
@@ -207,7 +261,8 @@
       articles.set(item.url,previous ? {...previous,
         tickers:[...new Set([...(previous.tickers ?? []),...(item.tickers ?? [])])],
         isins:[...new Set([...(previous.isins ?? []),...(item.isins ?? [])])],
-        topics:[...new Set([...(previous.topics ?? []),item.category,...(item.topics ?? [])].filter(Boolean))]
+        topics:[...new Set([...(previous.topics ?? []),item.category,...(item.topics ?? [])].filter(Boolean))],
+        summary:previous.summary || item.summary
       } : item);
     }
     const search=words(nodes.query.value);
@@ -225,6 +280,7 @@
       entry.append(byline(item),heading);
       return entry;
     }));
+    if (focusedHeadline) focusHeadline(focusedHeadline);
     nodes.more.hidden=visible.length<=limit;
     const fetchedAt=[feed?.fetchedAt,...issuerData.map(data=>data.fetchedAt)]
       .filter(value=>Number.isFinite(Date.parse(value))).sort().at(-1);
@@ -450,7 +506,17 @@
     panel=root;
     nodes=Object.fromEntries(['query','topics','message','articles','more','fetched','market',
       'market-strip','curve','depots','watchlist','watchlist-stocks','heatmap','heatmap-board','heatmap-universe','heatmap-period',
-      'earnings','earnings-meta','earnings-dates'].map(key=>[key,root.querySelector('#news-'+key)]));
+      'earnings','earnings-meta','earnings-dates','reader','reader-title','reader-byline','reader-close',
+      'reader-frame','reader-preview','reader-excerpt','reader-original'].map(key=>[key,root.querySelector('#news-'+key)]));
+    nodes['reader-close'].addEventListener('click',closeReader);
+    nodes.reader.addEventListener('close',()=>{
+      if (nodes.reader.open) return;
+      nodes['reader-frame'].removeAttribute('src');
+      const trigger=readerTrigger;
+      readerTrigger=null;
+      if (!trigger || panel.hidden) return;
+      focusHeadline(trigger.href);
+    });
     document.addEventListener('visibilitychange',scheduleNewsRefresh);
     window.addEventListener('pageshow',event=>{if(event.persisted) scheduleNewsRefresh();});
     window.TreehouseNewsContext?.mount(nodes['market-strip'],nodes.curve);
@@ -510,6 +576,8 @@
 
   function reset() {
     if (!nodes) return;
+    readerTrigger=null;
+    closeReader();
     clearTimeout(refreshTimer);
     request?.abort();
     depotRequest?.abort();
