@@ -652,19 +652,29 @@
     @media(min-width:701px) {
       #app #future-panel .future-settings {
         grid-template-columns:minmax(0,1fr) max-content; column-gap:clamp(14px,2vw,24px); align-items:end;
-        /* Keep the year controls and chart at their current height while lowering the scenario values. */
-        padding-block-start:40px;
       }
       .future-settings .future-horizon-controls { grid-column:2; grid-row:1; }
       .future-settings > p { grid-column:1/-1; }
     }
+    body[data-studio="future"] {
+      --outlook-summary-gap:clamp(10px,1.2vw,12px); --outlook-summary-text-adjustment:8px;
+    }
+    :root[data-font="clove"] body[data-studio="future"] { --outlook-summary-text-adjustment:9px; }
+    /* Include the tab's bottom padding and the two fonts' text edges in the visible gap. */
+    body[data-studio="future"] .page-heading {
+      margin-block-end:calc(var(--outlook-summary-gap) - var(--outlook-summary-text-adjustment));
+    }
     #app #portfolio-panel:has(> #future-panel:not([hidden])) > #summary {
-      margin-bottom:clamp(18px,2.1vw,30px);
+      margin-block-end:calc(var(--outlook-summary-gap) + var(--outlook-summary-text-adjustment));
+    }
+    @media(max-width:850px) {
+      body[data-studio="future"] .page-heading:has(> #outlook-photo:not([hidden])) { grid-template-areas:"visual" "depots"; }
     }
     .future-settings .future-horizon-controls { justify-content:flex-end; justify-self:end; margin:0; max-width:100%; }
     .overview-inputs .future-horizon { justify-content:flex-end; }
     #future-input-grid { min-width:0; justify-content:flex-start; align-items:end; gap:10px clamp(14px,2vw,24px); }
     #future-input-grid > .future-field { flex:0 1 auto; align-items:flex-start; }
+    #future-input-grid > label[for="future-source"] { align-self:start; }
     #future-input-grid > .future-field:has(.future-input-unit) { flex-basis:140px; }
     .future-chart-panel { --depot-chart-height:360px; --outlook-label-ink:#fff; --outlook-chart-label-size:12px; }
     :root[data-theme="light"] .future-chart-panel { --outlook-label-ink:var(--text); }
@@ -860,13 +870,13 @@
           <section id="future-panel" class="future-panel" aria-labelledby="future-title" hidden>
   <section class="future-settings" aria-label="Projection assumptions">
     <div id="future-input-grid" class="future-input-grid">
-      <label id="future-initial-label" class="future-field" for="future-initial">Depot value <span class="future-input-unit"><input id="future-initial" type="number" min="0" max="1000000000" step="100" inputmode="decimal" value="10000"><span>€</span></span></label>
       <label class="future-field" for="future-source">Scenario return
         <span class="plain-dropdown future-source-picker" data-display="Set Manually">
           <select id="future-source"><option value="manual">Set Manually</option><option value="5y">Historical basis · 5 years</option><option value="10y">Historical basis · 10 years</option><option value="all">Historical basis · All Time</option></select>
           <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
         </span>
       </label>
+      <label id="future-initial-label" class="future-field" for="future-initial">Depot value <span class="future-input-unit"><input id="future-initial" type="number" min="0" max="1000000000" step="100" inputmode="decimal" value="10000"><span>€</span></span></label>
       <div class="future-field">
         <label id="future-monthly-label" for="future-monthly">Monthly contribution</label>
         <div class="future-scenario-number">
