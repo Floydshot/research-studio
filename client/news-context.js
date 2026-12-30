@@ -49,27 +49,24 @@
     strip.hidden=project!=='floyd';
     if (strip.hidden) return;
 
-    const list=node('dl','news-market-tiles');
+    const list=node('dl','news-market-metrics deep-research-metrics deep-research-fiscal');
     for (const [symbol,label] of product) {
-      const row=node('div','news-market-tile');
+      const row=node('div');
       const quote=quotes.get(symbol) ?? (symbol==='eurusd' ? ecbQuote() : null);
       const heading=node('dt',null,label);
       if (quote?.sourceUrl) heading.replaceChildren(external(label,quote.sourceUrl));
       const value=Number.isFinite(quote?.value)
         ? (symbol==='eurusd' ? fx : number).format(quote.value) + (quote.unit==='percent' ? ' %' : '') : '–';
-      const figures=node('dd');
-      const current=node('strong',null,value);
+      const current=node('dd',null,value);
       if (quote) current.title=[quote.currency,quote.source,quote.priceKind,displayDate(quote.date)].filter(Boolean).join(' · ');
+      row.append(heading,current);
       const change=changeFor(quote);
-      const note=quote?.priceKind?.includes('Future') ? 'Futures' : '';
-      const sourceDate=node('small','news-market-date',[displayDate(quote?.date),note].filter(Boolean).join(' · '));
-      figures.append(current);
       if (change!==null) {
-        const direction=change>0 ? 'is-positive' : change<0 ? 'is-negative' : '';
         const shown=(change>0 ? '+' : '') + number.format(change) + (quote.unit==='percent' ? ' bp' : ' %');
-        figures.append(node('span',direction,shown));
+        const delta=node('dd','deep-research-muted deep-research-delta',shown);
+        if (change!==0) delta.dataset.sign=change>0 ? 'positive' : 'negative';
+        row.append(delta);
       }
-      row.append(heading,figures,sourceDate);
       list.append(row);
     }
     const actions=node('div','news-strip-actions');
