@@ -4,16 +4,18 @@
   const microsoftIsin = 'US5949181045';
   const dayMs = 86400000;
   const archivePath = '/client/deep-research-msft-calls.json';
-  const transcriptPath = '/client/deep-research-msft-transcript-index.json';
+  const presentationIndexPath = '/client/deep-research-presentation-index.json';
   const number = new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:'exceptZero'});
   const fields = [['Umsatz','revenue'],['Operatives Ergebnis','operatingIncome'],['Gewinn','netIncome'],['Verwässertes EPS','dilutedEps']];
   const frameHosts = new Set(['www.microsoft.com','medius.microsoft.com','view.officeapps.live.com']);
+  const pdfPresentationHosts = new Set(['s2.q4cdn.com','s21.q4cdn.com']);
+  const officeDocumentHosts = new Set(['cdn-dynmedia-1.microsoft.com','download.microsoft.com','c.s-microsoft.com']);
   const finite = Number.isFinite;
   const day = value => /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') && finite(Date.parse(value));
   const pct = value => finite(value) ? `${number.format(value)} %` : '—';
   const direction = value => value>0 ? 'is-positive' : value<0 ? 'is-negative' : '';
   const states = new WeakMap();
-  let microsoftRequest, transcriptRequest;
+  let microsoftRequest, presentationIndexRequest;
 
   function element(tag,className='',text) {
     const node = document.createElement(tag);
@@ -47,25 +49,135 @@
     return node;
   }
 
-  function embed(address,title,webcast=false) {
+  function presentationUrl(address) {
     const url = https(address);
-    if (!url || !frameHosts.has(url.hostname)) return null;
+    if (!url) return null;
     if (url.hostname==='view.officeapps.live.com') {
+      const original = url.href;
       if (!['/op/view.aspx','/op/embed.aspx'].includes(url.pathname)) return null;
-      const documentUrl = https(url.searchParams.get('src'));
-      if (!documentUrl || !['cdn-dynmedia-1.microsoft.com','download.microsoft.com','c.s-microsoft.com'].includes(documentUrl.hostname)) return null;
+      const source = https(url.searchParams.get('src'));
+      if (!source || !officeDocumentHosts.has(source.hostname) || !/(?:\.pptx|\/SlidesFY\d{2}q[1-4])$/i.test(source.pathname)) return null;
       url.pathname = '/op/embed.aspx';
+      return {url,indexKey:source.href,original};
     }
-    const frame = element('iframe',webcast ? 'research-earnings-player' : 'research-earnings-document');
-    frame.src = url.href;
-    frame.title = title;
-    frame.loading = 'lazy';
-    frame.referrerPolicy = 'no-referrer';
-    if (webcast) {
-      frame.allow = 'fullscreen; encrypted-media; picture-in-picture';
-      frame.allowFullscreen = true;
+    if (!pdfPresentationHosts.has(url.hostname) || !/\.pdf$/i.test(url.pathname)) return null;
+    return {url,indexKey:url.href,original:url.href};
+  }
+
+  function frame(address,title,className) {
+    const node = element('iframe',className);
+    node.src = address;
+    node.title = title;
+    node.loading = 'lazy';
+    node.referrerPolicy = 'no-referrer';
+    node.allowFullscreen = true;
+    return node;
+  }
+
+  function presentationIndex() {
+    presentationIndexRequest ??= fetch(presentationIndexPath,{signal:AbortSignal.timeout(8000)})
+      .then(response => {
+        if (!response.ok) throw new Error('Presentation index unavailable');
+        return response.json();
+      }).catch(() => {
+        presentationIndexRequest = undefined;
+        return null;
+      });
+    return presentationIndexRequest;
+  }
+
+  function presentationView(presentation,period,latest) {
+    const total = element('span','deep-research-muted research-earnings-presentation-count');
+    const heading = element('h5','',(latest ? 'Neueste Präsentation · ' : 'Präsentation · ')+period);
+    const toolbar = element('div','research-earnings-presentation-toolbar');
+    const search = element('input','research-chart-compare-input');
+    search.type = 'search';
+    search.placeholder = 'Folien durchsuchen';
+    search.setAttribute('aria-label',search.placeholder);
+    const results = element('div','research-earnings-presentation-results');
+    const status = element('span','deep-research-muted');
+    status.setAttribute('role','status');
+    const hits = element('div','research-earnings-presentation-hits');
+    const wrap = element('div','research-earnings-presentation');
+    const title = 'Präsentation '+period;
+    const office = presentation.url.hostname==='view.officeapps.live.com';
+    const deck = office ? frame(presentation.url.href,title,'research-earnings-deck') : element('div','research-earnings-pdf');
+    const loading = element('div','research-earnings-deck-loading','Präsentation wird geladen …');
+    loading.setAttribute('role','status');
+    const viewport = element('div','research-earnings-deck-viewport');
+    viewport.append(deck);
+    if (office) {
+      viewport.append(loading);
+      deck.addEventListener('load',() => { loading.hidden = true; });
     }
-    return frame;
+    const original = link('Original öffnen',presentation.original);
+    toolbar.append(heading,total,search,original);
+    results.append(status,hits);
+    wrap.append(toolbar,results,viewport);
+
+    let pdf, selectedSlide;
+    if (!office) {
+      import('/client/deep-research-pdf.js').then(module => {
+        if (!wrap.isConnected) return;
+        pdf = module.create(presentation.url.href,title);
+        if (!pdf) throw new Error('Unsupported presentation');
+        deck.append(pdf.node);
+        if (selectedSlide) pdf.showPage(selectedSlide);
+      }).catch(() => {
+        if (wrap.isConnected) deck.append(element('p','deep-research-muted','Die Präsentation konnte nicht geladen werden.'));
+      });
+    }
+
+    function showSlide(number) {
+      selectedSlide = number;
+      if (office) {
+        const url = new URL(presentation.url);
+        url.searchParams.set('wdSlideIndex',number);
+        loading.hidden = false;
+        deck.src = url.href;
+      } else pdf?.showPage(number);
+      for (const hit of hits.children) hit.setAttribute('aria-pressed',String(Number(hit.dataset.slide)===number));
+    }
+
+    let index;
+    function find() {
+      hits.replaceChildren();
+      status.textContent = '';
+      const terms = [...new Set(search.value.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])];
+      if (!terms.length) return;
+      if (!index) {
+        status.textContent = 'Suchindex wird geladen …';
+        return;
+      }
+      const postings = terms.map(term => Object.hasOwn(index.terms,term) ? index.terms[term] : []);
+      const slides = postings[0].filter(slide => postings.every(entry => entry.includes(slide)));
+      status.textContent = slides.length===1 ? '1 Folie gefunden' : slides.length+' Folien gefunden';
+      for (const slide of slides) {
+        const hit = control('Folie '+slide,() => showSlide(slide),'research-earnings-step');
+        hit.dataset.slide = slide;
+        hit.setAttribute('aria-pressed','false');
+        hits.append(hit);
+      }
+    }
+    search.addEventListener('input',find);
+    search.addEventListener('keydown',event => {
+      if (event.key!=='Enter' || !hits.firstElementChild) return;
+      event.preventDefault();
+      hits.firstElementChild.click();
+    });
+
+    presentationIndex().then(document => {
+      if (!wrap.isConnected) return;
+      index = document && Object.hasOwn(document,presentation.indexKey) ? document[presentation.indexKey] : null;
+      if (!index?.pages || !index.terms) {
+        search.hidden = true;
+        status.textContent = '';
+        return;
+      }
+      total.textContent = index.pages+' Folien';
+      find();
+    });
+    return {node:wrap,destroy:() => pdf?.destroy()};
   }
 
   function microsoftArchive() {
@@ -125,140 +237,6 @@
     return 100*(row.dilutedEps/expected.value-1);
   }
 
-  function documentView(parent,address,label,title=label,webcast=false) {
-    const url = https(address);
-    if (!url) {
-      parent.append(element('p','deep-research-muted',`${label} ist für dieses Quartal nicht hinterlegt.`));
-      return;
-    }
-    const frame = embed(url.href,title,webcast);
-    const toolbar = element('div','research-earnings-document-toolbar');
-    toolbar.append(link(`${label} im Original öffnen`,url.href));
-    if (frame && !webcast) {
-      toolbar.append(control('Vergrößern',() => {
-        const dialog = element('dialog','research-earnings-dialog');
-        dialog.setAttribute('aria-label',title);
-        const close = control('Schließen',() => dialog.close(),'research-earnings-step');
-        dialog.append(close,embed(url.href,title));
-        dialog.addEventListener('close',() => dialog.remove(),{once:true});
-        parent.append(dialog);
-        dialog.showModal();
-      },'research-earnings-step'));
-    }
-    parent.append(toolbar);
-    if (frame) parent.append(frame);
-  }
-
-  function topicsList(parent,topics,onDocument) {
-    const list = element('div','research-earnings-topics');
-    topics.forEach(topic => {
-      const item = element('article','research-earnings-topic');
-      item.append(element('h5','',topic.title),element('p','',topic.text));
-      if (topic.speaker) item.append(element('span','deep-research-muted',topic.speaker));
-      if (onDocument) item.append(control('Im Transkript zeigen',onDocument,'research-earnings-step'));
-      list.append(item);
-    });
-    parent.append(list);
-  }
-
-  function transcriptSearch(parent,topics,onDocument) {
-    if (!topics.length) return;
-    const toolbar = element('div','research-earnings-search');
-    const search = element('input','research-chart-compare-input');
-    search.type = 'search';
-    search.placeholder = 'Call-Themen durchsuchen';
-    search.setAttribute('aria-label',search.placeholder);
-    const speakers = [...new Set(topics.map(topic => topic.speaker).filter(Boolean))].sort();
-    const filter = element('select','research-chart-select');
-    filter.setAttribute('aria-label','Sprecher');
-    for (const speaker of ['',...speakers]) {
-      const option = element('option','',speaker || 'Alle Sprecher');
-      option.value = speaker;
-      filter.append(option);
-    }
-    const results = element('div','research-earnings-search-results');
-    const match = () => {
-      const query = search.value.trim().toLocaleLowerCase('de');
-      const matches = topics.filter(topic => (!filter.value || topic.speaker===filter.value) &&
-        `${topic.title} ${topic.text} ${topic.speaker ?? ''} ${topic.keywords ?? ''}`.toLocaleLowerCase('de').includes(query));
-      results.replaceChildren();
-      if (matches.length) topicsList(results,matches,onDocument);
-      else results.append(element('p','deep-research-muted','Keine passenden Call-Themen.'));
-    };
-    search.addEventListener('input',match);
-    filter.addEventListener('change',match);
-    toolbar.append(search);
-    if (speakers.length>1) toolbar.append(filter);
-    parent.append(toolbar,results);
-    match();
-  }
-
-  function indexedTranscriptSearch(parent,period) {
-    const group = element('div','research-earnings-transcript-search');
-    const toolbar = element('div','research-earnings-search');
-    const query = element('input','research-chart-compare-input');
-    query.type = 'search';
-    query.placeholder = 'Transkript durchsuchen';
-    query.setAttribute('aria-label',query.placeholder);
-    const range = element('select','research-chart-select');
-    range.setAttribute('aria-label','Transkriptabschnitt');
-    for (const [value,label] of [['all','Ganzer Call'],['0','Vortrag'],['1','Fragen']]) {
-      const option = element('option','',label);
-      option.value = value;
-      range.append(option);
-    }
-    const hits = element('div','research-earnings-search-results');
-    hits.setAttribute('role','status');
-    toolbar.append(query,range);
-    group.append(toolbar,hits);
-    parent.append(group);
-    let index;
-    function search() {
-      hits.replaceChildren();
-      const terms = [...new Set(query.value.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])];
-      if (!terms.length || !index) return;
-      const counts = terms.map(term => {
-        const postings = Object.hasOwn(index.terms,term) ? index.terms[term] : [];
-        const occurrences = new Map();
-        for (let i=0;i<postings.length;i+=2) occurrences.set(postings[i],postings[i+1]);
-        return occurrences;
-      });
-      const matches = index.speakers.flatMap(([part,speaker],i) => {
-        if (range.value!=='all' && String(part)!==range.value) return [];
-        if (!counts.every(count => count.has(i))) return [];
-        const count = counts.reduce((total,term) => total+term.get(i),0);
-        return [{speaker,part,count}];
-      }).sort((a,b) => b.count-a.count);
-      if (!matches.length) hits.append(element('p','deep-research-muted','Keine Treffer in diesem Abschnitt.'));
-      else {
-        const list = element('ul','research-earnings-transcript-matches');
-        for (const {speaker,part,count} of matches) {
-          const item = element('li');
-          item.append(element('strong','',speaker),element('span','deep-research-muted',
-            `${part===1 ? 'Q&A' : 'Vortrag'} · ${count} Treffer`));
-          list.append(item);
-        }
-        hits.append(list);
-      }
-    }
-    query.addEventListener('input',search);
-    range.addEventListener('change',search);
-    transcriptRequest ??= fetch(transcriptPath,{signal:AbortSignal.timeout(8000)})
-      .then(response => {
-        if (!response.ok) throw new Error('Transcript index unavailable');
-        return response.json();
-      }).then(data => data.isin===microsoftIsin ? data.periods : null).catch(() => {
-        transcriptRequest = undefined;
-        return null;
-      });
-    transcriptRequest.then(data => {
-      if (!group.isConnected) return;
-      index = data?.[period];
-      if (index) search();
-      else group.remove();
-    });
-  }
-
   function render({stock,filing,panel,amount,definition,reportPeriod,reportDate,prices}) {
     const microsoft = stock.ticker==='MSFT' && (!stock.isin || stock.isin===microsoftIsin);
     if (filing?.fund) return null;
@@ -269,10 +247,10 @@
     const shelf = element('div','research-earnings-archive');
     const body = element('div','deep-research-market-body research-earnings-details');
     section.append(shelf,body);
-    const state = states.get(stock) ?? {period:null,view:'Bericht'};
+    const state = states.get(stock) ?? {period:null};
     states.set(stock,state);
     let rows = initialRows, currency = filing?.currency ?? 'USD', history;
-    let currentMetrics, marketNote;
+    let currentMetrics, marketNote, currentDeck;
     const cards = new Map();
     const toolbar = element('div','research-earnings-archive-toolbar');
     const page = element('select','research-chart-select');
@@ -375,74 +353,41 @@
       }
     }
     function show(row) {
+      currentDeck?.destroy();
+      currentDeck = undefined;
       const heading = element('div','research-earnings-detail-heading');
       heading.append(element('h4','',reportPeriod(row)));
       if (dateFor(row)) heading.append(element('span','deep-research-muted',dateFor(row)));
       currentMetrics = element('dl','deep-research-metrics deep-research-fiscal');
       marketNote = element('div','research-earnings-market-note');
       paintMetrics(row);
-      const tabs = element('div','dashboard-toggle-group deep-research-toggles research-earnings-tabs');
-      tabs.setAttribute('role','group');
-      tabs.setAttribute('aria-label','Earnings-Call-Ansicht');
-      const content = element('div','research-earnings-view');
-      const updates = row.topics ?? [];
-      const groups = {'Bericht':row.reportUrl ?? row.sourceUrl,'Ganzer Call':row.playerUrl ?? row.webcastUrl,
-        'Vortrag':row.presentationUrl ?? (updates.some(item=>item.kind==='vortrag') ? row.transcriptUrl : null),
-        'Q&A':row.transcriptUrl,
-        'Transkript':row.transcriptUrl};
-      const keys = Object.keys(groups).filter(key => https(groups[key]));
-      const changeView = (tab,focusFrame=false) => {
-        state.view = tab;
-        for (const button of tabs.children) button.setAttribute('aria-pressed',String(button.textContent===tab));
-        content.replaceChildren();
-        const goToTranscript = row.transcriptUrl ? () => changeView('Transkript',true) : null;
-        switch (tab) {
-          case 'Ganzer Call':
-            documentView(content,row.playerUrl ?? row.webcastUrl,'Webcast',`Earnings Call ${reportPeriod(row)}`,true);
-            break;
-          case 'Vortrag': {
-            const notes = updates.filter(topic => topic.kind==='vortrag' || topic.kind==='guidance');
-            if (notes.length) topicsList(content,notes,goToTranscript);
-            documentView(content,row.presentationUrl ?? row.transcriptUrl,'Vortrag',`Vortrag ${reportPeriod(row)}`);
-            break;
+      const webcast = https(row.playerUrl ?? row.webcastUrl);
+      const media = element('div','research-earnings-media');
+      media.hidden = true;
+      if (webcast && frameHosts.has(webcast.hostname)) {
+        const play = control('▶ Abspielen',() => {
+          media.hidden = !media.hidden;
+          play.setAttribute('aria-expanded',String(!media.hidden));
+          play.textContent = media.hidden ? '▶ Abspielen' : 'Webcast schließen';
+          if (media.hidden) media.replaceChildren();
+          else {
+            const player = frame(webcast.href,'Earnings Call '+reportPeriod(row),'research-earnings-player');
+            player.allow = 'fullscreen; encrypted-media; picture-in-picture';
+            media.append(player);
           }
-          case 'Q&A': {
-            const questions = updates.filter(topic => topic.kind==='qa');
-            content.append(element('h5','','Fragen der Analysten'));
-            if (questions.length) transcriptSearch(content,questions,goToTranscript);
-            else documentView(content,row.transcriptUrl,'Originaltranskript',`Q&A ${reportPeriod(row)}`);
-            break;
-          }
-          case 'Transkript':
-            if (microsoft && row.transcriptUrl) indexedTranscriptSearch(content,row.periodEnd);
-            else transcriptSearch(content,updates,null);
-            documentView(content,row.transcriptUrl,'Originaltranskript',`Transkript ${reportPeriod(row)}`);
-            if (focusFrame) {
-              const frame = content.querySelector('iframe');
-              frame?.focus();
-              frame?.scrollIntoView({block:'nearest'});
-            }
-            break;
-          default: docReport(content,row);
-        }
-      };
-      if (row.playerUrl || row.webcastUrl) {
-        const play = control('▶ Abspielen',() => changeView('Ganzer Call'),'research-earnings-step research-earnings-play');
+        },'research-earnings-step research-earnings-play');
+        play.setAttribute('aria-expanded','false');
         heading.append(play);
       }
-      for (const tab of keys) tabs.append(control(tab,() => changeView(tab)));
-      body.replaceChildren(heading,currentMetrics,marketNote);
-      if (keys.length) {
-        body.append(tabs,content);
-        changeView(keys.includes(state.view) ? state.view : keys[0]);
+      body.replaceChildren(heading,currentMetrics,marketNote,media);
+      const slides = presentationUrl(row.presentationUrl);
+      const latestDeck = slides ? row : rows.find(item => presentationUrl(item.presentationUrl));
+      if (latestDeck) {
+        currentDeck = presentationView(slides ?? presentationUrl(latestDeck.presentationUrl),reportPeriod(latestDeck),!slides);
+        body.append(currentDeck.node);
+      } else if (rows.length) {
+        body.append(element('p','deep-research-muted','Keine Präsentation hinterlegt.'));
       }
-    }
-    function docReport(target,row) {
-      const url = https(row.reportUrl ?? row.sourceUrl);
-      if (url?.hostname==='www.microsoft.com' && url.pathname.endsWith('/press-release-webcast') && row.hasReportAnchor) url.hash = 'erHeader';
-      const topics = (row.topics ?? []).filter(topic => topic.kind==='vortrag' || topic.kind==='guidance');
-      if (topics.length) topicsList(target,topics,null);
-      documentView(target,url?.href,'Quartalsbericht',`Bericht ${reportPeriod(row)}`);
     }
     if (rows.length) fillCards();
     else shelf.hidden = true;
@@ -473,6 +418,16 @@
         } else if (!rows.length) section.remove();
       }).catch(() => { if (!rows.length) section.remove(); });
     }
+    queueMicrotask(() => {
+      const content = section.parentElement;
+      if (!content) return;
+      const observer = new MutationObserver(() => {
+        if (section.isConnected) return;
+        currentDeck?.destroy();
+        observer.disconnect();
+      });
+      observer.observe(content,{childList:true});
+    });
     Promise.resolve(prices).then(result => {
       if (!result || !section.isConnected) return;
       history = result;

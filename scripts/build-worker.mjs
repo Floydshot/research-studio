@@ -44,8 +44,12 @@ for (const [path, type, file=path] of [
   ['/client/deep-research-msft-dividends.json', 'application/json; charset=utf-8'],
   ['/client/deep-research-earnings.js', 'text/javascript; charset=utf-8'],
   ['/client/deep-research-earnings.css', 'text/css; charset=utf-8'],
+  ['/client/deep-research-pdf.js', 'text/javascript; charset=utf-8'],
+  ['/vendor/pdfjs/pdf.min.mjs', 'text/javascript; charset=utf-8'],
+  ['/vendor/pdfjs/pdf.worker.min.mjs', 'text/javascript; charset=utf-8'],
+  ['/vendor/pdfjs/LICENSE', 'text/plain; charset=utf-8'],
   ['/client/deep-research-msft-calls.json', 'application/json; charset=utf-8'],
-  ['/client/deep-research-msft-transcript-index.json', 'application/json; charset=utf-8'],
+  ['/client/deep-research-presentation-index.json', 'application/json; charset=utf-8'],
   ['/client/deep-research-chart-data.js', 'text/javascript; charset=utf-8'],
   ['/client/deep-research-formula.js', 'text/javascript; charset=utf-8'],
   ['/client/deep-research-chart-valuation.js', 'text/javascript; charset=utf-8'],
@@ -216,7 +220,7 @@ const code=api+"\nimport {serveFirmVideo} from '../server/firm-video.mjs';\n"
   +'const RESEARCH_ISINS=new Set(RESEARCH_LISTINGS.map(stock=>stock.isin));\n'
   +'const PUBLIC_ASSETS='+JSON.stringify(assets)+';\n'+String.raw`
 async function stockMailConfigured(env){const get=async name=>{try{const regional=env['SECRET_'+name],value=regional!==undefined?regional&&typeof regional.get==='function'?await regional.get():null:env[name];return typeof value==='string'&&value.trim()?value:null;}catch(_){return null;}};const[from,to]=await Promise.all([get('STOCK_REQUEST_FROM'),get('STOCK_REQUEST_TO')]);if(!from||from.length>320||/[\r\n]/.test(from)||!to||!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(to))return false;if(typeof env.STOCK_REQUEST_EMAIL?.send==='function')return true;const key=await get('RESEND_API_KEY');return !!key&&key.trim().length>=20&&!/[\r\n]/.test(key);}
-function publicHeaders(type,cache='no-cache',embeddable=false,researchFrames=false) {return {'Content-Type':type,'Cache-Control':cache,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; font-src 'self'; frame-ancestors "+(embeddable?"'self'":"'none'")+"; base-uri 'none'; form-action 'self'"+(researchFrames?"; frame-src 'self' https://medius.microsoft.com https://www.microsoft.com https://view.officeapps.live.com":"")};}
+function publicHeaders(type,cache='no-cache',embeddable=false,researchFrames=false) {return {'Content-Type':type,'Cache-Control':cache,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'"+(researchFrames?" https://s2.q4cdn.com https://s21.q4cdn.com":"")+"; font-src 'self'; frame-ancestors "+(embeddable?"'self'":"'none'")+"; base-uri 'none'; form-action 'self'"+(researchFrames?"; frame-src 'self' https://medius.microsoft.com https://www.microsoft.com https://view.officeapps.live.com":"")};}
 export default {
  async scheduled(controller,env,context) {
   if(controller.cron===FAIR_VALUE_CRON){
