@@ -5,6 +5,12 @@
       "periodEnd": "2026-09-30",
       "title": "Sompo Results Presentation H1 FY2026",
       "url": "https://www.sompo-hd.com/-/media/hd/en/files/doc/pdf/e_ir/2026/e_ir_20261119_2.pdf?la=ja-JP"
+    },
+    {
+      "kind": "report",
+      "periodEnd": "2026-09-30",
+      "title": "Sompo Konzernzahlen H1 FY2026 (englische Übersetzung)",
+      "url": "https://tdnet-pdf.kabutan.jp/20261119/140120261118582862.pdf"
     }
   ],
   "8725.T": [
@@ -203,6 +209,14 @@
       "url": "https://ir.capitalsouthwest.com/static-files/8218b821-28a7-4dc2-8f77-3fd540de398b"
     }
   ],
+  "D05.SI": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "DBS CFO Presentation Q3 2026",
+      "url": "https://links.sgx.com/FileOpen/3Q26_CFO_presentation.ashx?App=Announcement&FileID=910441"
+    }
+  ],
   "DBK.DE": [
     {
       "kind": "presentation",
@@ -231,6 +245,12 @@
       "periodEnd": "2026-09-30",
       "title": "Deutsche Telekom Ergebnispräsentation Q3 2026",
       "url": "https://corporate-media.telekom.com/adobe/assets/urn%3Aaaid%3Aaem%3A826ac2b2-cb2b-4eb5-a97d-8cc4f2cb0ca2/original/as/dt-26q3-praesentation.pdf?attachment=true"
+    },
+    {
+      "kind": "report",
+      "periodEnd": "2026-09-30",
+      "title": "Deutsche Telekom Zwischenbericht 9M 2026",
+      "url": "https://report.telekom.com/interim-report-q3-2026/_assets/downloads/entire-dtag-ir326.pdf"
     }
   ],
   "DTG.DE": [
@@ -247,6 +267,12 @@
       "periodEnd": "2026-09-30",
       "title": "E.ON Ergebnispräsentation 9M 2026",
       "url": "https://www.eon.com/content/dam/eon/eon-com/eon-com-assets/documents/investor-relations/en/quarterly-statement/9m-2026/20261111-eon-9m-2026-results.pdf"
+    },
+    {
+      "kind": "report",
+      "periodEnd": "2026-09-30",
+      "title": "E.ON Quartalsmitteilung Q3 2026",
+      "url": "https://www.eqs-news.com/media/document/7ed3db58-4047-4061-ab39-0d61514bcf0e/assets/DE000ENAG999-Q3-2026-EQ-E-00.pdf"
     }
   ],
   "G.MI": [
@@ -306,6 +332,12 @@
     }
   ],
   "KO": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-10-02",
+      "title": "Coca-Cola Investor Overview Q3 2026",
+      "url": "https://investors.coca-colacompany.com/_assets/_95db39ba8a4973a8d1cbabe47cd47ec4/cocacolacompany/db/861/11143/pdf/Q3%2726_IR_Overview_Presentation.pdf"
+    },
     {
       "kind": "report",
       "periodEnd": "2026-10-02",
