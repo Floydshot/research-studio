@@ -30,10 +30,12 @@
     GOOGL:['Google'], META:['Meta Platforms'], AMD:['Advanced Micro Devices'],
     'CS.PA':['AXA'], 'MUV2.DE':['Münchener Rück'], 'D05.SI':['DBS Bank','DBS Group']
   };
-  const feeds = new Map();
-  const extraFeeds = new Map();
-  let nodes, project, marketContext, request, extraRequest, extraError = '', message = '';
+  const feeds = new Map(), issuerFeeds = new Map();
+  const issuerBatchSize = 12;
+  const issuerRefreshMs = 15 * 60 * 1000;
+  let nodes, project, marketContext, request, depotRequest, message = '';
   let depots = [], depotId = '', focusTicker = '', scope = 'all', topic = '', limit = pageSize;
+  let missingIssuers = 0;
 
   function node(tag, className, content) {
     const element = document.createElement(tag);
@@ -102,7 +104,14 @@
     row.append(date);
     const category = topics.get(topicKeys(item)[0]) ?? item.category;
     if (category) row.append(node('span','news-category',category));
-    row.append(node('span',null,item.source));
+    if (item.publisher && item.publisher !== item.source) row.append(node('span',null,item.publisher));
+    if (item.sourceUrl) {
+      const provider=node('a','news-provider',item.source);
+      provider.href=item.sourceUrl;
+      provider.target='_blank';
+      provider.rel='noopener noreferrer';
+      row.append(provider);
+    } else row.append(node('span',null,item.source));
     if (item.matches.length) row.append(node('span','news-holding-label',item.matches.join(', ')));
     return row;
   }
@@ -122,87 +131,183 @@
     for (const obsolete of existing.values()) obsolete.remove();
   }
 
-  function renderWatchlist(stocks) {
-    const depot = selectedDepot();
-    nodes.depots.hidden = project !== 'floyd' || !depots.length;
+  function renderWatchlist() {
+    const stocks=watchlist();
+    const depot=selectedDepot();
+    nodes.depots.hidden=project!=='floyd'||!depots.length;
     syncButtons(nodes.depots,[['','Alle Depots'],...depots.map(item=>[item.id,item.name])],'depot',depotId,'tab');
-    nodes.watchlist.hidden = project !== 'floyd';
-    nodes['watchlist-meta'].textContent = (depot?.name ?? 'Alle Depots') + ' · ' + stocks.length + ' Titel';
-    const everyStock = stocks.map(({stock,ticker})=>[ticker,stock.name,ticker]);
-    if (everyStock.length) everyStock.unshift(['','Alle Titel']);
-    syncButtons(nodes['watchlist-stocks'],everyStock,'stock',focusTicker,'news-watchlist-stock');
-    if (!stocks.length) nodes['watchlist-status'].textContent = 'Für dieses Depot sind keine Titel hinterlegt.';
-    else nodes['watchlist-status'].textContent = extraError;
-    const focused = stocks.find(stock=>stock.ticker===focusTicker);
-    const identifier = focused?.isin || focused?.ticker;
-    nodes['watchlist-load'].hidden = !stocks.length || extraFeeds.has(identifier ?? '');
-    nodes['watchlist-load'].disabled = Boolean(extraRequest);
-    nodes['watchlist-load'].textContent = extraRequest ? 'Meldungen werden geladen …'
-      : focused ? 'Weitere Meldungen zu ' + focused.stock.name : 'Weitere Depotmeldungen laden';
-    return identifier;
+    nodes.watchlist.hidden=project!=='floyd';
+    nodes['watchlist-meta'].textContent=(depot?.name ?? 'Alle Depots')+' · '+stocks.length+' Titel';
+    if (project==='floyd') window.TreehouseNewsMarket?.renderWatchlist(nodes['watchlist-stocks'],{
+      ...marketContext,holdings:stocks,activeTicker:focusTicker,onSelect:selectStock
+    });
+  }
+
+  function renderEarnings() {
+    const current=selectedDepot();
+    const dividendTickers=new Set(current?.dividendTickers ?? depots.flatMap(depot=>depot.dividendTickers ?? []));
+    const stocks=watchlist().filter(stock=>dividendTickers.has(stock.ticker));
+    nodes.earnings.hidden=project!=='floyd'||!stocks.length;
+    if (nodes.earnings.hidden) return;
+    const today=dayFormat.format(new Date());
+    const releases=stocks.filter(({earnings_date: event})=>event?.source==='Yahoo Finance' &&
+      /^\d{4}-\d{2}-\d{2}$/.test(event.start) && /^\d{4}-\d{2}-\d{2}$/.test(event.end) &&
+      event.end>=today && event.start<=event.end && Number.isFinite(Date.parse(event.start)) &&
+      Number.isFinite(Date.parse(event.end)) && Date.now()-Date.parse(event.as_of)<10*86400000)
+      .sort((a,b)=>a.earnings_date.start.localeCompare(b.earnings_date.start));
+    nodes['earnings-meta'].textContent=releases.length+'/'+stocks.length+' Dividendenaktien · Yahoo Finance';
+    nodes['earnings-dates'].replaceChildren();
+    if (!releases.length) {
+      nodes['earnings-dates'].append(node('p','news-message','Aktuell sind für diese Titel keine Veröffentlichungstermine verfügbar.'));
+      return;
+    }
+    const format=new Intl.DateTimeFormat('de-DE',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+    const list=node('ul','news-earnings-list');
+    for (const stock of releases) {
+      const event=stock.earnings_date;
+      const start=format.format(new Date(event.start)), end=format.format(new Date(event.end));
+      const row=node('li');
+      const identity=node('span',null,stock.name);
+      const schedule=node('div','news-earnings-date');
+      const when=node('time',null,start===end ? start : start+' – '+end);
+      when.dateTime=event.start;
+      schedule.append(when);
+      if (event.estimated!==false) schedule.append(node('small',null,'Erwartet'));
+      row.append(identity,schedule);
+      list.append(row);
+    }
+    nodes['earnings-dates'].append(list);
+  }
+
+  function relatedThemes(stocks) {
+    const sectors=words(stocks.map(({stock})=>[stock.sector,stock.category,stock.cluster].join(' ')).join(' '));
+    const themes=[
+      [/technology|semiconductors|chip|software|tech/,/technologie|halbleiter|chip|software|cloud|artificial intelligence|kunstliche intelligenz|\bki\b/],
+      [/financial|banken|banks|insurance|versicherung/,/banken|banking|versicher|insurance|ruckversicher|reinsur/],
+      [/energy|energie|oil|gas/,/erdoel|erdol|oil|opec|olpreis|petroleum|brent|energie/],
+      [/industrial|industrie|aerospace/,/industry|industrie|lieferketten|aerospace|luftfahrt|maschinenbau/],
+      [/health|pharma|gesundheit/,/pharma|biotech|healthcare|gesundheits|medikament/],
+      [/real estate|immobilien/,/real estate|reits|immobilien/]
+    ];
+    return themes.filter(([pattern])=>pattern.test(sectors)).map(([,pattern])=>pattern);
+  }
+
+  function reduceIssuerRepetition(items) {
+    const counts=new Map();
+    return items.filter(item=>{
+      if (!item.matches.length) return true;
+      if (item.matches.every(ticker=>(counts.get(ticker) ?? 0)>=4)) return false;
+      for (const ticker of item.matches) counts.set(ticker,(counts.get(ticker) ?? 0)+1);
+      return true;
+    });
+  }
+
+  function articleArtwork(item) {
+    const art=node('div','news-lead-art');
+    art.setAttribute('aria-hidden','true');
+    const fallback=()=>{
+      const stock=watchlist().find(stock=>item.matches.includes(stock.ticker));
+      if (stock && marketContext?.companyLogo) art.replaceChildren(marketContext.companyLogo(stock.ticker,'news-lead-logo',undefined,true));
+      else art.replaceChildren(node('span','news-lead-mark'));
+    };
+    let imageUrl;
+    try {
+      const url=new URL(item.image);
+      if (url.protocol==='https:' && !url.username && !url.password) imageUrl=url.href;
+    } catch {}
+    if (imageUrl) {
+      const image=node('img','news-lead-image');
+      image.alt='';
+      image.referrerPolicy='no-referrer';
+      image.addEventListener('error',fallback,{once:true});
+      image.src=imageUrl;
+      art.append(image);
+    } else fallback();
+    return art;
   }
 
   function render() {
-    const feed = feeds.get(nodes.language.value);
-    const active = project === 'floyd';
-    const stocks = watchlist().map(newsStock);
-    const identifier = renderWatchlist(stocks);
-    const supplemental = [
-      ...(extraFeeds.get('')?.items ?? []), ...(identifier ? extraFeeds.get(identifier)?.items ?? [] : [])
-    ];
-    const articles = new Map((feed?.items ?? []).map(item=>[item.url,item]));
-    if (scope === 'holdings' || depotId || focusTicker) {
-      for (const item of supplemental) articles.set(item.url,item);
+    const language=nodes.language.value;
+    const feed=feeds.get(language);
+    const active=project==='floyd';
+    const stocks=watchlist().map(newsStock);
+    const supplemental=stocks.flatMap(({ticker})=>issuerFeeds.get(language+':'+ticker)?.items ?? []);
+    const articles=new Map((feed?.items ?? []).map(item=>[item.url,item]));
+    if (scope==='holdings'||depotId||focusTicker) {
+      for (const item of supplemental) {
+        const previous=articles.get(item.url);
+        articles.set(item.url,previous ? {...previous,...item,
+          tickers:[...new Set([...(previous.tickers ?? []),...(item.tickers ?? [])])],
+          isins:[...new Set([...(previous.isins ?? []),...(item.isins ?? [])])]
+        } : item);
+      }
     }
-    const search = words(nodes.query.value);
-    const matched = [...articles.values()].sort((first,second)=>second.publishedAt.localeCompare(first.publishedAt))
+    const search=words(nodes.query.value);
+    const themes=depotId&&scope==='all' ? relatedThemes(stocks) : [];
+    const matched=[...articles.values()].sort((first,second)=>second.publishedAt.localeCompare(first.publishedAt))
       .map(item=>({...item,matches:matchHoldings(item,stocks)}));
-    const scoped = depotId || scope === 'holdings' ? matched.filter(item=>item.matches.length) : matched;
-    const visible = scoped.filter(item=>(!focusTicker || item.matches.includes(focusTicker)) &&
-      (!topic || topic === 'latest' || topicKeys(item).includes(topic)) &&
-      (!search || words([item.title,item.source,item.category,...item.matches].join(' ')).includes(search)));
-    const spotlight = active && !search && scope === 'all' && !depotId && !topic ? visible[0] : null;
-    const list = spotlight ? visible.slice(1) : visible;
-    nodes.lead.hidden = !spotlight;
+    const scoped=depotId||scope==='holdings' ? matched.filter(item=>item.matches.length ||
+      themes.some(pattern=>pattern.test(words(item.title)))) : matched;
+    const filtered=scoped.filter(item=>(!focusTicker||item.matches.includes(focusTicker)) &&
+      (!topic||topic==='latest'||topicKeys(item).includes(topic)) &&
+      (!search||words([item.title,item.source,item.category,...item.matches].join(' ')).includes(search)));
+    const visible=(depotId||scope==='holdings')&&!focusTicker ? reduceIssuerRepetition(filtered) : filtered;
+    const spotlight=active&&!search ? visible[0] : null;
+    const list=spotlight ? visible.slice(1) : visible;
+    nodes.lead.hidden=!spotlight;
     nodes.lead.replaceChildren();
     if (spotlight) {
-      const heading = node('h3');
+      const editorial=node('div','news-lead-copy');
+      const heading=node('h3');
       heading.append(link(spotlight));
-      nodes.lead.append(byline(spotlight),heading);
+      editorial.append(byline(spotlight),heading);
+      if (spotlight.summary) editorial.append(node('p','news-lead-summary',spotlight.summary));
+      nodes.lead.append(editorial,articleArtwork(spotlight));
     }
     nodes.articles.replaceChildren(...list.slice(0,limit).map(item=>{
-      const entry = node('li');
-      const heading = node('h4');
+      const entry=node('li');
+      const heading=node('h4');
       heading.append(link(item));
       entry.append(byline(item),heading);
       return entry;
     }));
-    nodes.more.hidden = list.length <= limit;
-    nodes.fetched.hidden = !feed;
+    nodes.more.hidden=list.length<=limit;
+    nodes.fetched.hidden=!feed;
     if (feed) {
-      nodes.fetched.dateTime = feed.fetchedAt;
-      nodes.fetched.textContent = 'Abgerufen am ' + timestamp.format(new Date(feed.fetchedAt));
+      nodes.fetched.dateTime=feed.fetchedAt;
+      nodes.fetched.textContent='Abgerufen am '+timestamp.format(new Date(feed.fetchedAt));
     }
-    nodes.reload.disabled = !active || Boolean(request);
-    nodes.language.disabled = !active;
-    nodes.query.disabled = !active;
+    nodes.reload.disabled=!active||Boolean(request||depotRequest);
+    nodes.language.disabled=!active;
+    nodes.query.disabled=!active;
     for (const button of nodes.scope.children) {
-      button.disabled = !active;
+      button.disabled=!active;
       button.setAttribute('aria-pressed',String(button.dataset.scope===scope));
     }
     syncButtons(nodes.topics,[...topics],'topic',topic,'news-topic');
-    nodes.topics.hidden = !active;
-    nodes.message.textContent = !active ? 'Der Newsfeed ist im Floyd-Bereich verfügbar.'
-      : message || (!visible.length && (feed || supplemental.length)
-        ? !scoped.length && (depotId || scope === 'holdings') ? 'Keine passenden Depotmeldungen im geladenen Feed.'
+    nodes.topics.hidden=!active;
+    nodes.message.textContent=!active ? 'Der Newsfeed ist im Floyd-Bereich verfügbar.'
+      : depotRequest ? 'Depotmeldungen werden geladen …'
+      : missingIssuers ? 'Für '+missingIssuers+' Titel antwortet die Nachrichtenquelle gerade nicht.'
+      : message || (!visible.length && (feed||supplemental.length)
+        ? !scoped.length && (depotId||scope==='holdings') ? 'Keine passenden Depotmeldungen im geladenen Zeitraum.'
           : 'Keine Meldungen für diese Auswahl.'
         : '');
   }
 
   function renderMarket() {
-    if (project==='floyd' && marketContext) {
-      window.TreehouseNewsMarket?.render(nodes.market,{...marketContext,holdings:watchlist()});
-    }
+    if (project!=='floyd'||!marketContext) return;
+    const holdings=watchlist();
+    const selected=selectedDepot();
+    const bases=selected ? [selected] : depots;
+    const positionValue=stock=>{
+      const units=bases.reduce((sum,depot)=>sum+(Number(depot.shares?.[stock.ticker])||0),0);
+      return units*(marketContext.quoteEUR?.(stock)?.value ?? 0);
+    };
+    nodes.heatmap.hidden=!holdings.length;
+    window.TreehouseNewsMarket?.render(nodes.market,{...marketContext,holdings});
+    window.TreehouseNewsMarket?.renderHeatmap(nodes['heatmap-board'],{...marketContext,holdings,positionValue});
+    renderEarnings();
   }
 
   async function load() {
@@ -237,76 +342,108 @@
     }
   }
 
-  async function loadWatchlist() {
-    if (project !== 'floyd' || extraRequest) return;
-    const focused = watchlist().map(newsStock).find(stock=>stock.ticker===focusTicker);
-    const identifier = focused?.isin || focused?.ticker || '';
-    if (extraFeeds.has(identifier)) return;
-    const current = new AbortController();
-    const url = '/api/projects/floyd/news/watchlist' + (identifier ? '?identifier=' + encodeURIComponent(identifier) : '');
-    extraRequest = current;
-    extraError = '';
-    scope = 'holdings';
+  async function loadWatchlist(force=false) {
+    depotRequest?.abort();
+    depotRequest=null;
+    missingIssuers=0;
+    if (project!=='floyd'||(!depotId&&scope!=='holdings')) {
+      render();
+      return;
+    }
+    const language=nodes.language.value;
+    const cutoff=Date.now()-issuerRefreshMs;
+    const holdings=watchlist().map(newsStock).filter(({ticker})=>force || (issuerFeeds.get(language+':'+ticker)?.at ?? 0)<cutoff);
+    if (!holdings.length) {
+      render();
+      return;
+    }
+    const current=new AbortController();
+    depotRequest=current;
     render();
+    let unavailable=0;
     try {
-      const response = await fetch(url,{method:'POST',cache:'no-store',signal:current.signal});
-      if (extraRequest !== current) return;
-      if (!response.ok) {
-        extraError = response.status === 429 ? 'Der zusätzliche Feed ist heute bereits ausgeschöpft.'
-          : 'Der zusätzliche Eulerpool-Feed ist gerade nicht verfügbar.';
-        return;
+      for (let index=0;index<holdings.length;index+=issuerBatchSize) {
+        const batch=holdings.slice(index,index+issuerBatchSize);
+        try {
+          const response=await fetch('/api/projects/floyd/news/watchlist',{
+            method:'POST', cache:'no-store', signal:current.signal, headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({language,holdings:batch.map(({stock,ticker,isin})=>({
+              ticker,isin,name:stock.name,aliases:[...(Array.isArray(stock.aliases) ? stock.aliases : []),...(issuerAliases[ticker] ?? [])]
+            }))})
+          });
+          if (depotRequest!==current) return;
+          if (!response.ok) {
+            unavailable+=batch.length;
+            continue;
+          }
+          const data=await response.json();
+          if (depotRequest!==current) return;
+          if (!Array.isArray(data?.items)) {
+            unavailable+=batch.length;
+            continue;
+          }
+          const missing=new Set(data.unavailable ?? []);
+          const at=Date.now();
+          for (const stock of batch) {
+            if (missing.has(stock.ticker)) {
+              unavailable++;
+              continue;
+            }
+            issuerFeeds.set(language+':'+stock.ticker,{at,items:data.items.filter(item=>matchHoldings(item,[stock]).length)});
+          }
+          render();
+        } catch (error) {
+          if (depotRequest!==current||error.name==='AbortError') return;
+          unavailable+=batch.length;
+        }
       }
-      const data = await response.json();
-      if (extraRequest !== current) return;
-      if (!Array.isArray(data?.items)) throw new Error('Invalid watchlist feed');
-      extraFeeds.set(identifier,data);
-      if (!data.items.length) extraError = 'Eulerpool hat keine zusätzlichen Meldungen geliefert.';
-    } catch (error) {
-      if (extraRequest === current && error.name !== 'AbortError') extraError = 'Zusätzliche Meldungen konnten nicht geladen werden.';
     } finally {
-      if (extraRequest === current) {
-        extraRequest = null;
+      if (depotRequest===current) {
+        depotRequest=null;
+        missingIssuers=unavailable;
         render();
       }
     }
   }
 
+  function selectStock(ticker) {
+    focusTicker=focusTicker===ticker ? '' : ticker;
+    scope='holdings';
+    limit=pageSize;
+    renderWatchlist();
+    render();
+    if (!depotRequest) loadWatchlist();
+  }
+
   function mount(root) {
-    nodes = Object.fromEntries(['today','lead','language','reload','scope','query','topics','message','articles','more','fetched','market',
-      'market-strip','curve','depots','watchlist','watchlist-meta','watchlist-stocks','watchlist-load','watchlist-status']
-      .map(key=>[key,root.querySelector('#news-'+key)]));
+    nodes=Object.fromEntries(['today','lead','language','reload','scope','query','topics','message','articles','more','fetched','market',
+      'market-strip','curve','depots','watchlist','watchlist-meta','watchlist-stocks','heatmap','heatmap-board',
+      'earnings','earnings-meta','earnings-dates'].map(key=>[key,root.querySelector('#news-'+key)]));
     window.TreehouseNewsContext?.mount(nodes['market-strip'],nodes.curve);
     nodes.query.addEventListener('input',()=>{limit=pageSize;render();});
     nodes.scope.addEventListener('click',event=>{
-      const button = event.target.closest('button[data-scope]');
-      if (!button) return;
+      const button=event.target.closest('button[data-scope]');
+      if (!button||scope===button.dataset.scope) return;
       scope=button.dataset.scope;
       if (scope==='all') focusTicker='';
       limit=pageSize;
+      renderWatchlist();
       render();
+      if (!depotRequest||(!depotId&&scope==='all')) loadWatchlist();
     });
     nodes.depots.addEventListener('click',event=>{
-      const button = event.target.closest('button[data-depot]');
-      if (!button) return;
+      const button=event.target.closest('button[data-depot]');
+      if (!button||depotId===button.dataset.depot) return;
       depotId=button.dataset.depot;
       focusTicker='';
       scope=depotId ? 'holdings' : 'all';
+      topic='';
       limit=pageSize;
-      extraError='';
       nodes.query.value='';
-      render();
+      renderWatchlist();
       renderMarket();
+      loadWatchlist();
     });
-    nodes['watchlist-stocks'].addEventListener('click',event=>{
-      const button = event.target.closest('button[data-stock]');
-      if (!button) return;
-      focusTicker=focusTicker===button.dataset.stock ? '' : button.dataset.stock;
-      scope='holdings';
-      limit=pageSize;
-      extraError='';
-      render();
-    });
-    nodes['watchlist-load'].addEventListener('click',loadWatchlist);
     nodes.topics.addEventListener('click',event=>{
       const button=event.target.closest('button[data-topic]');
       if (!button) return;
@@ -320,7 +457,7 @@
       render();
       nodes.articles.children[offset]?.querySelector('a').focus({preventScroll:true});
     });
-    nodes.reload.addEventListener('click',load);
+    nodes.reload.addEventListener('click',()=>{load();loadWatchlist(true);});
     nodes.language.addEventListener('change',()=>{
       limit=pageSize;
       message='';
@@ -328,14 +465,14 @@
       else {
         request?.abort();
         request=null;
-        render();
       }
+      loadWatchlist();
     });
   }
 
   function update(context) {
     if (!nodes) return;
-    const changedProject=project !== context.project;
+    const changedProject=project!==context.project;
     project=context.project;
     marketContext=context;
     depots=project==='floyd' ? context.depots : [];
@@ -345,21 +482,22 @@
     nodes.today.textContent=dateFormat.format(now);
     nodes.today.dateTime=dayFormat.format(now);
     window.TreehouseNewsContext?.update(project,context.snapshot);
+    renderWatchlist();
     render();
     renderMarket();
-    if (changedProject && project==='floyd') load();
+    if (changedProject&&project==='floyd') load();
   }
 
   function reset() {
     if (!nodes) return;
     request?.abort();
-    extraRequest?.abort();
+    depotRequest?.abort();
     request=null;
-    extraRequest=null;
+    depotRequest=null;
     project=null;
     marketContext=null;
     message='';
-    extraError='';
+    missingIssuers=0;
     depots=[];
     depotId='';
     focusTicker='';
@@ -367,11 +505,17 @@
     topic='';
     limit=pageSize;
     feeds.clear();
-    extraFeeds.clear();
+    issuerFeeds.clear();
     nodes.query.value='';
     nodes.language.value='de';
     nodes.market.replaceChildren();
+    nodes['watchlist-stocks'].replaceChildren();
+    nodes['heatmap-board'].replaceChildren();
+    nodes['earnings-dates'].replaceChildren();
+    nodes.heatmap.hidden=true;
+    nodes.earnings.hidden=true;
     window.TreehouseNewsContext?.reset();
+    renderWatchlist();
     render();
   }
 

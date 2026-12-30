@@ -1742,6 +1742,13 @@
                 "volume": 22901800
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-03",
+            "end": "2027-02-03",
+            "estimated": true,
+            "as_of": "2026-12-30T12:02:51+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -3471,6 +3478,13 @@
                 "volume": 7700800
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-01-27",
+            "end": "2027-01-27",
+            "estimated": true,
+            "as_of": "2026-12-30T12:02:52+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -5392,6 +5406,13 @@
                 "volume": 13252500
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-03-03",
+            "end": "2027-03-03",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:51+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -7053,6 +7074,13 @@
                 "volume": 18740300
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-04",
+            "end": "2027-02-04",
+            "estimated": true,
+            "as_of": "2026-12-30T12:02:51+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -8978,6 +9006,13 @@
                 "volume": 135419300
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-24",
+            "end": "2027-02-24",
+            "estimated": true,
+            "as_of": "2026-12-30T12:02:52+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -10913,6 +10948,13 @@
                 "volume": 11737300
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-01-27",
+            "end": "2027-01-27",
+            "estimated": true,
+            "as_of": "2026-12-30T12:02:52+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -12562,6 +12604,13 @@
                 "volume": 12537800
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-01-27",
+            "end": "2027-01-27",
+            "estimated": true,
+            "as_of": "2026-12-30T12:02:52+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -14497,6 +14546,13 @@
                 "volume": 20664300
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-01-28",
+            "end": "2027-01-28",
+            "estimated": true,
+            "as_of": "2026-12-30T12:02:50+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -16158,6 +16214,13 @@
                 "volume": 10882800
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-02",
+            "end": "2027-02-02",
+            "estimated": true,
+            "as_of": "2026-12-30T12:02:50+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -17807,6 +17870,13 @@
                 "volume": 5004400
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-09",
+            "end": "2027-02-09",
+            "estimated": true,
+            "as_of": "2026-12-30T12:02:50+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -19957,6 +20027,13 @@
                 "volume": 8040200
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-01-14",
+            "end": "2027-01-14",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:53+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -21608,6 +21685,13 @@
                 "volume": 5284700
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-16",
+            "end": "2027-02-16",
+            "estimated": true,
+            "as_of": "2026-12-30T12:02:52+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -23261,6 +23345,13 @@
                 "volume": 6293300
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-03-02",
+            "end": "2027-03-02",
+            "estimated": true,
+            "as_of": "2026-12-30T12:02:51+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -24969,6 +25060,13 @@
                 "volume": 2000800
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-09",
+            "end": "2027-02-09",
+            "estimated": true,
+            "as_of": "2026-12-30T12:02:52+01:00",
+            "source": "Yahoo Finance"
           }
         }
       ]
@@ -26859,6 +26957,13 @@
                 "volume": 1423292
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-25",
+            "end": "2027-02-25",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:51+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -28636,6 +28741,13 @@
                 "volume": 2112700
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-11",
+            "end": "2027-02-11",
+            "estimated": true,
+            "as_of": "2026-12-30T12:02:50+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -30410,6 +30522,13 @@
                 "volume": 127647
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-17",
+            "end": "2027-02-17",
+            "estimated": true,
+            "as_of": "2026-12-30T12:02:53+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -32276,6 +32395,13 @@
                 "volume": 316012
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-26",
+            "end": "2027-02-26",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:53+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -34147,6 +34273,13 @@
                 "volume": 143427
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-25",
+            "end": "2027-02-25",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:52+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -36018,6 +36151,13 @@
                 "volume": 102783
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-03-11",
+            "end": "2027-03-11",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:51+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -37795,6 +37935,13 @@
                 "volume": 2371300
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-12",
+            "end": "2027-02-12",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:50+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -39666,6 +39813,13 @@
                 "volume": 310469
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-24",
+            "end": "2027-02-24",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:50+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -41592,6 +41746,13 @@
                 "volume": 62298700
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-10",
+            "end": "2027-02-10",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:50+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -43522,6 +43683,13 @@
                 "volume": 3554000
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-15",
+            "end": "2027-02-15",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:51+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -45388,6 +45556,13 @@
                 "volume": 25997
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-03-03",
+            "end": "2027-03-03",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:52+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -47412,6 +47587,13 @@
                 "volume": 1276400
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-01-19",
+            "end": "2027-01-19",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:51+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -49448,6 +49630,13 @@
                 "volume": 5222400
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-01-14",
+            "end": "2027-01-14",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:51+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -51484,6 +51673,13 @@
                 "volume": 3988700
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-01-14",
+            "end": "2027-01-14",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:52+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -53520,6 +53716,13 @@
                 "volume": 1488000
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-03",
+            "end": "2027-02-03",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:50+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -57797,6 +58000,13 @@
                 "volume": 246634
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-03-03",
+            "end": "2027-03-03",
+            "estimated": true,
+            "as_of": "2026-12-30T12:02:50+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -59831,6 +60041,13 @@
                 "volume": 143427
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-25",
+            "end": "2027-02-25",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:52+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -61968,6 +62185,13 @@
                 "volume": 11737300
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-01-27",
+            "end": "2027-01-27",
+            "estimated": true,
+            "as_of": "2026-12-30T12:02:52+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -64019,6 +64243,13 @@
                 "volume": 310469
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-24",
+            "end": "2027-02-24",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:50+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -66081,6 +66312,13 @@
                 "volume": 685450
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-03-09",
+            "end": "2027-03-09",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:53+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -68221,6 +68459,13 @@
                 "volume": 4443500
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-01-26",
+            "end": "2027-01-26",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:51+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -70288,6 +70533,13 @@
                 "volume": 136625
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-24",
+            "end": "2027-02-24",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:52+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -72356,6 +72608,13 @@
                 "volume": 1129510
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-01-28",
+            "end": "2027-01-28",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:52+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -74497,6 +74756,13 @@
                 "volume": 20664300
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-01-28",
+            "end": "2027-01-28",
+            "estimated": true,
+            "as_of": "2026-12-30T12:02:50+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -76554,6 +76820,13 @@
                 "volume": 763907
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-03-11",
+            "end": "2027-03-11",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:51+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -78688,6 +78961,13 @@
                 "volume": 13512700
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-09",
+            "end": "2027-02-09",
+            "estimated": true,
+            "as_of": "2026-12-30T12:02:52+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -80797,6 +81077,13 @@
                 "volume": 130993
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-03-24",
+            "end": "2027-03-24",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:52+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -82863,6 +83150,13 @@
                 "volume": 3096029
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-25",
+            "end": "2027-02-25",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:51+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -84875,6 +85169,13 @@
                 "volume": 2260489
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-01-28",
+            "end": "2027-01-28",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:51+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -86940,6 +87241,13 @@
                 "volume": 1039809
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-26",
+            "end": "2027-02-26",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:51+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -89014,6 +89322,13 @@
                 "volume": 2105036
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-24",
+            "end": "2027-02-24",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:51+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -91046,6 +91361,13 @@
                 "volume": 2092296
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-02-11",
+            "end": "2027-02-11",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:51+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -93038,6 +93360,13 @@
                 "volume": 510453
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-03-11",
+            "end": "2027-03-11",
+            "estimated": true,
+            "as_of": "2026-12-30T12:02:51+01:00",
+            "source": "Yahoo Finance"
           }
         },
         {
@@ -95100,6 +95429,13 @@
                 "volume": 679977
               }
             ]
+          },
+          "earnings_date": {
+            "start": "2027-03-05",
+            "end": "2027-03-05",
+            "estimated": false,
+            "as_of": "2026-12-30T12:02:51+01:00",
+            "source": "Yahoo Finance"
           }
         }
       ],
@@ -97403,6 +97739,13 @@
               "volume": 1869200
             }
           ]
+        },
+        "earnings_date": {
+          "start": "2027-02-18",
+          "end": "2027-02-18",
+          "estimated": true,
+          "as_of": "2026-12-30T12:02:52+01:00",
+          "source": "Yahoo Finance"
         }
       },
       {
@@ -100543,6 +100886,13 @@
               "volume": 447800
             }
           ]
+        },
+        "earnings_date": {
+          "start": "2027-02-25",
+          "end": "2027-02-25",
+          "estimated": true,
+          "as_of": "2026-12-30T12:02:52+01:00",
+          "source": "Yahoo Finance"
         }
       },
       {
@@ -103092,6 +103442,13 @@
               "volume": 6850900
             }
           ]
+        },
+        "earnings_date": {
+          "start": "2027-02-03",
+          "end": "2027-02-03",
+          "estimated": true,
+          "as_of": "2026-12-30T12:02:51+01:00",
+          "source": "Yahoo Finance"
         }
       },
       {
@@ -106036,6 +106393,13 @@
               "volume": 3263700
             }
           ]
+        },
+        "earnings_date": {
+          "start": "2027-02-23",
+          "end": "2027-02-23",
+          "estimated": true,
+          "as_of": "2026-12-30T12:02:52+01:00",
+          "source": "Yahoo Finance"
         }
       },
       {
@@ -108552,6 +108916,13 @@
               "volume": 2539515
             }
           ]
+        },
+        "earnings_date": {
+          "start": "2027-02-10",
+          "end": "2027-02-10",
+          "estimated": false,
+          "as_of": "2026-12-30T12:02:53+01:00",
+          "source": "Yahoo Finance"
         }
       },
       {
@@ -120427,6 +120798,13 @@
               "volume": 1155705
             }
           ]
+        },
+        "earnings_date": {
+          "start": "2027-02-02",
+          "end": "2027-02-02",
+          "estimated": false,
+          "as_of": "2026-12-30T12:02:51+01:00",
+          "source": "Yahoo Finance"
         }
       },
       {
@@ -122512,6 +122890,13 @@
               "volume": 987247
             }
           ]
+        },
+        "earnings_date": {
+          "start": "2027-03-09",
+          "end": "2027-03-09",
+          "estimated": false,
+          "as_of": "2026-12-30T12:02:51+01:00",
+          "source": "Yahoo Finance"
         }
       },
       {
@@ -124585,6 +124970,13 @@
               "volume": 2581940
             }
           ]
+        },
+        "earnings_date": {
+          "start": "2027-01-28",
+          "end": "2027-01-28",
+          "estimated": false,
+          "as_of": "2026-12-30T12:02:52+01:00",
+          "source": "Yahoo Finance"
         }
       },
       {
@@ -126660,6 +127052,13 @@
               "volume": 1309678
             }
           ]
+        },
+        "earnings_date": {
+          "start": "2027-01-28",
+          "end": "2027-01-28",
+          "estimated": false,
+          "as_of": "2026-12-30T12:02:52+01:00",
+          "source": "Yahoo Finance"
         }
       },
       {
@@ -128924,6 +129323,13 @@
               "volume": 274400
             }
           ]
+        },
+        "earnings_date": {
+          "start": "2027-02-01",
+          "end": "2027-02-01",
+          "estimated": true,
+          "as_of": "2026-12-30T12:02:51+01:00",
+          "source": "Yahoo Finance"
         }
       },
       {
@@ -131022,6 +131428,13 @@
               "volume": 873500
             }
           ]
+        },
+        "earnings_date": {
+          "start": "2027-02-24",
+          "end": "2027-02-24",
+          "estimated": true,
+          "as_of": "2026-12-30T12:02:53+01:00",
+          "source": "Yahoo Finance"
         }
       },
       {
@@ -135763,6 +136176,13 @@
               "volume": 327163
             }
           ]
+        },
+        "earnings_date": {
+          "start": "2027-02-10",
+          "end": "2027-02-10",
+          "estimated": false,
+          "as_of": "2026-12-30T12:02:52+01:00",
+          "source": "Yahoo Finance"
         }
       },
       {
@@ -137873,6 +138293,13 @@
               "volume": 270635
             }
           ]
+        },
+        "earnings_date": {
+          "start": "2027-02-17",
+          "end": "2027-02-17",
+          "estimated": false,
+          "as_of": "2026-12-30T12:02:51+01:00",
+          "source": "Yahoo Finance"
         }
       },
       {
@@ -139998,6 +140425,13 @@
               "volume": 28677700
             }
           ]
+        },
+        "earnings_date": {
+          "start": "2027-03-24",
+          "end": "2027-03-24",
+          "estimated": true,
+          "as_of": "2026-12-30T12:02:52+01:00",
+          "source": "Yahoo Finance"
         }
       },
       {
@@ -142295,6 +142729,13 @@
               "volume": 1794802
             }
           ]
+        },
+        "earnings_date": {
+          "start": "2027-02-18",
+          "end": "2027-02-18",
+          "estimated": false,
+          "as_of": "2026-12-30T12:02:52+01:00",
+          "source": "Yahoo Finance"
         }
       },
       {
@@ -144572,6 +145013,13 @@
               "volume": 5193000
             }
           ]
+        },
+        "earnings_date": {
+          "start": "2027-02-04",
+          "end": "2027-02-04",
+          "estimated": true,
+          "as_of": "2026-12-30T12:02:52+01:00",
+          "source": "Yahoo Finance"
         }
       }
     ],

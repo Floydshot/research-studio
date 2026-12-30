@@ -43,9 +43,8 @@ export function parseNewsFeed(xml) {
       || !/<rss(?:\s[^>]*)?>\s*<channel(?:\s[^>]*)?>[\s\S]*<\/channel\s*>\s*<\/rss\s*>\s*$/i.test(xml)) {
     throw new NewsFeedError(502, 'Eulerpool returned an unreadable news feed.');
   }
-  // Keep the RSS metadata only. CDATA in descriptions can contain HTML with
-  // identical tag names, so remove descriptions before extracting item fields.
-  const metadata = xml.replace(/<!--[\s\S]*?-->|<description(?:\s[^>]*)?>(?:\s*<!\[CDATA\[[\s\S]*?\]\]>\s*|[\s\S]*?)<\/description\s*>|<!\[CDATA\[([\s\S]*?)\]\]>/gi,
+  // Encode CDATA before extracting fields so markup in a description cannot create an item.
+  const metadata = xml.replace(/<!--[\s\S]*?-->|<!\[CDATA\[([\s\S]*?)\]\]>/gi,
     (_, literal) => literal === undefined ? '' : literal.replace(/[&<>]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[char]));
   const rows = new Map();
   for (const [, item] of metadata.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item\s*>/gi)) {
@@ -54,9 +53,12 @@ export function parseNewsFeed(xml) {
     const url = articleUrl(field('link'));
     const date = Date.parse(field('pubDate'));
     if (!title || !url || !Number.isFinite(date) || rows.has(url)) continue;
+    const description = field('description').replace(/<[^<>]*>/g, ' ').replace(/\s+/g,' ').trim();
+    const extract = description.split(' ').slice(0, 20).join(' ').slice(0, 150).trimEnd();
+    const summary = extract && extract !== title ? extract + (description.length > extract.length ? '…' : '') : '';
     rows.set(url, {
       title, url, source: 'Eulerpool', publishedAt: new Date(date).toISOString(),
-      category: field('category').slice(0, 60), tickers: []
+      category: field('category').slice(0, 60), tickers: [], ...(summary ? {summary} : {})
     });
   }
   if (!rows.size && /<item\b/i.test(metadata)) throw new NewsFeedError(502, 'Eulerpool returned unreadable news items.');

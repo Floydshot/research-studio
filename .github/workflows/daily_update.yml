@@ -47,6 +47,8 @@ on:
       - requirements.txt
       - scripts/refresh_due.py
       - scripts/refresh_intraday.py
+      - scripts/refresh_news_market.py
+      - server/news-market-board.mjs
       - scripts/eur-listings.json
       - scripts/record-shopping-recommendations.mjs
       - scripts/research_stock_requests.py
@@ -103,15 +105,23 @@ jobs:
         run: python3 scripts/refresh_due.py --data data.json --event-name "$EVENT_NAME" --scheduler-day "$SCHEDULER_DAY" --request-id "$REQUEST_ID"
 
       - name: Set up Python 3.11
-        if: steps.refresh-plan.outputs.refresh == 'true' || env.QUOTES_ONLY == 'true' || env.STOCK_RESEARCH == 'true'
+        if: steps.refresh-plan.outputs.refresh == 'true' || env.QUOTES_ONLY == 'true' || env.STOCK_RESEARCH == 'true' || github.event_name == 'push'
         uses: actions/setup-python@v7
         with:
           python-version: '3.11'
           cache: pip
 
       - name: Install dependencies
-        if: steps.refresh-plan.outputs.refresh == 'true' || env.QUOTES_ONLY == 'true' || env.STOCK_RESEARCH == 'true'
+        if: steps.refresh-plan.outputs.refresh == 'true' || env.QUOTES_ONLY == 'true' || env.STOCK_RESEARCH == 'true' || github.event_name == 'push'
         run: python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Refresh the private Floyd News market board
+        if: >-
+          env.STOCK_RESEARCH != 'true' &&
+          (steps.refresh-plan.outputs.refresh == 'true' || github.event_name == 'push' ||
+          (env.QUOTES_ONLY == 'true' && (contains(inputs.quote_slot, ':00:') || contains(inputs.quote_slot, ':30:'))))
+        continue-on-error: true
+        run: python scripts/refresh_news_market.py --upload
 
       - name: Validate and research queued securities
         id: research

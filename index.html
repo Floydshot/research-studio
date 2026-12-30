@@ -1101,11 +1101,18 @@
                 <time id="news-today"></time>
               </header>
               <div id="news-market-strip" class="news-market-strip" aria-label="Marktüberblick"></div>
-              <div id="news-topics" class="news-topics" role="group" aria-label="Nachrichtenthemen"></div>
               <nav id="news-depots" class="tabs news-depots" aria-label="Depots für News" hidden></nav>
+              <div id="news-topics" class="news-topics" role="group" aria-label="Nachrichtenthemen"></div>
+              <article id="news-lead" class="news-lead" hidden></article>
+              <section id="news-watchlist" class="news-watchlist" aria-labelledby="news-watchlist-title" hidden>
+                <header class="news-section-header">
+                  <h3 id="news-watchlist-title">Watchlist</h3>
+                  <small id="news-watchlist-meta"></small>
+                </header>
+                <div id="news-watchlist-stocks"></div>
+              </section>
               <div class="news-desk">
                 <section class="news-editorial" aria-label="Finanznachrichten">
-                  <article id="news-lead" class="news-lead" hidden></article>
                   <div class="news-feed">
                     <div class="news-feed-header">
                       <h3>Aktuell</h3>
@@ -1132,19 +1139,23 @@
                     </div>
                   </div>
                 </section>
-                <aside class="news-sidebar" aria-label="Watchlist und Marktdaten">
-                  <section id="news-watchlist" class="news-widget news-watchlist" aria-labelledby="news-watchlist-title" hidden>
-                    <header class="news-widget-header">
-                      <h3 id="news-watchlist-title">Watchlist</h3>
-                      <small id="news-watchlist-meta"></small>
-                    </header>
-                    <div id="news-watchlist-stocks" class="news-watchlist-stocks"></div>
-                    <button id="news-watchlist-load" class="dashboard-filter-action" type="button" hidden></button>
-                    <p id="news-watchlist-status" class="news-message" role="status"></p>
-                  </section>
+                <aside class="news-sidebar" aria-label="Aktienranking">
                   <section id="news-market" class="news-market" aria-label="Aktienranking"></section>
-                  <section id="news-curve" class="news-widget" aria-labelledby="news-curve-title"></section>
                 </aside>
+              </div>
+              <div class="news-lower">
+                <section id="news-heatmap" class="news-widget" aria-labelledby="news-heatmap-title" hidden>
+                  <header class="news-section-header"><h3 id="news-heatmap-title">Heatmap</h3></header>
+                  <div id="news-heatmap-board"></div>
+                </section>
+                <section id="news-earnings" class="news-widget" aria-labelledby="news-earnings-title" hidden>
+                  <header class="news-section-header">
+                    <h3 id="news-earnings-title">Earnings-Kalender</h3>
+                    <small id="news-earnings-meta"></small>
+                  </header>
+                  <div id="news-earnings-dates"></div>
+                </section>
+                <section id="news-curve" class="news-widget" aria-labelledby="news-curve-title"></section>
               </div>
             </section>
             <section id="overview-panel" role="tabpanel" aria-labelledby="tab-overview" hidden>
@@ -2393,8 +2404,17 @@
       if (!state.data || !state.projectReady) return;
       if(state.view==='deep-research'){renderDeepResearch();return;}
       if(state.view==='news'){
-        const depots=projectDepotStocks().map(depot=>({...depot,name:basePortfolio(depot.id)?.name||depot.id}));
-        window.TreehouseNews?.update({project:window.ProjectWorkspaces?.id,snapshot:state.data,depots,quoteEUR,fxRate:eurRates});
+        const depots=projectDepotStocks().map(depot=>{
+          const dividends=futureModelsDividends(depot.id);
+          const dividendTickers=dividends ? depot.stocks.filter(stock=>{
+            if(isETF(stock))return false;
+            const yieldPct=futureDividendBasis(stock,quoteEUR(stock),true).dividendYieldPct;
+            return Number.isFinite(yieldPct)&&yieldPct>=GROWTH_YIELD_BELOW;
+          }).map(stock=>stock.ticker) : [];
+          const shares=futureSettings(depot.id).shares;
+          return {...depot,name:basePortfolio(depot.id)?.name||depot.id,dividendTickers,shares};
+        });
+        window.TreehouseNews?.update({project:window.ProjectWorkspaces?.id,snapshot:state.data,depots,quoteEUR,fxRate:eurRates,companyLogo});
         return;
       }
       if(!projectDepotIds().length&&!state.overview){syncProjectPanels();return;}

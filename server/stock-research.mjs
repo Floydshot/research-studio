@@ -77,7 +77,9 @@ export async function retryStockResearch(controller,env,now=Date.now()) {
   return dispatchStockResearch(env,now);
 }
 
-async function githubRun(request,now=Date.now()) {
+export async function verifyDashboardWorkflow(request, {
+  audience = AUDIENCE, events = ['workflow_dispatch'], now = Date.now()
+} = {}) {
   const auth=request.headers.get('Authorization') || '';
   if (auth.length>12000 || !/^Bearer [\w.-]+$/.test(auth)) return null;
   const parts=auth.slice(7).split('.');
@@ -86,9 +88,9 @@ async function githubRun(request,now=Date.now()) {
   const sec=now/1000;
   const audiences=Array.isArray(claims.aud)?claims.aud:[claims.aud];
   const workflow=claims.workflow_ref ?? claims.job_workflow_ref;
-  if (jwt.alg!=='RS256' || typeof jwt.kid!=='string' || claims.iss!==ISSUER || !audiences.includes(AUDIENCE) ||
+  if (jwt.alg!=='RS256' || typeof jwt.kid!=='string' || claims.iss!==ISSUER || !audiences.includes(audience) ||
       claims.repository!==REPO || String(claims.repository_id)!=='1429576660' || claims.ref!=='refs/heads/main' ||
-      workflow!==WORKFLOW || claims.event_name!=='workflow_dispatch' ||
+      workflow!==WORKFLOW || !events.includes(claims.event_name) ||
       !/^\d+$/.test(String(claims.run_id)) || !Number.isFinite(claims.exp) ||
       claims.exp<=sec || claims.exp>sec+600 || (claims.nbf!=null && (!Number.isFinite(claims.nbf) || claims.nbf>sec+30))) {
     console.warn('stock-research-oidc claim policy');
@@ -113,7 +115,7 @@ async function githubRun(request,now=Date.now()) {
 }
 
 export async function handleStockResearch(request,env) {
-  const run=await githubRun(request).catch(error=>{console.warn('stock-research-oidc verification error',error.name, String(error.message).slice(0,160));return null;});
+  const run=await verifyDashboardWorkflow(request).catch(error=>{console.warn('stock-research-oidc verification error',error.name, String(error.message).slice(0,160));return null;});
   if (!run) return json({error:'Unauthorized'},401);
   const db=env.DB, now=Date.now();
   await initializeStockResearch(db);

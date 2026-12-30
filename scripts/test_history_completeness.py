@@ -37,6 +37,23 @@ def history(*, recovered=False, intraday=True, holiday=False, zone="Europe/Paris
     return frame
 
 
+class UpcomingEarningsTests(unittest.TestCase):
+    def test_only_exact_listing_and_future_window(self):
+        stamp = "2026-12-30T12:00:00+00:00"
+        january = int(datetime.fromisoformat("2027-01-26T14:30:00+00:00").timestamp())
+        info = {
+            "symbol": "JNJ", "quoteType": "EQUITY", "exchangeTimezoneName": "America/New_York",
+            "earningsTimestamp": january, "earningsTimestampStart": january,
+            "earningsTimestampEnd": january, "isEarningsDateEstimate": False
+        }
+        confirmed = m.upcoming_earnings(info, "JNJ", stamp)
+        self.assertEqual((confirmed["start"], confirmed["end"], confirmed["estimated"]), ("2027-01-26", "2027-01-26", False))
+        estimate = m.upcoming_earnings({**info, "earningsTimestampEnd": january + 86400}, "JNJ", stamp)
+        self.assertEqual((estimate["end"], estimate["estimated"]), ("2027-01-27", True))
+        self.assertIsNone(m.upcoming_earnings(info, "KO", stamp))
+        self.assertIsNone(m.upcoming_earnings(info, "JNJ", "2027-01-29T12:00:00+00:00"))
+
+
 class CapturedPipe:
     def __init__(self):
         self.messages = []

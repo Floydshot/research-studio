@@ -19,9 +19,9 @@ const sample = feed([
 const articles = parseNewsFeed(sample);
 assert.deepEqual(articles, [
   { title: 'Company reports & outlook', url: 'https://eulerpool.com/news/markets/example', source: 'Eulerpool',
-    publishedAt: '2026-12-30T10:00:00.000Z', category: 'Markets', tickers: [] },
+    publishedAt: '2026-12-30T10:00:00.000Z', category: 'Markets', tickers: [], summary: 'Article body with and Ignored' },
   { title: 'Q&A about company results', url: 'https://eulerpool.com/news/markets/older', source: 'Eulerpool',
-    publishedAt: '2026-12-30T09:00:00.000Z', category: 'Markets', tickers: [] }
+    publishedAt: '2026-12-30T09:00:00.000Z', category: 'Markets', tickers: [], summary: 'Article body with and Ignored' }
 ]);
 assert.deepEqual(parseNewsFeed(feed([])), []);
 assert.throws(() => parseNewsFeed('<html>Unexpected response</html>'), { status: 502 });

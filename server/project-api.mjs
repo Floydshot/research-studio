@@ -8,7 +8,8 @@ import { isDeepResearchPilotIsin, validResearchIsin } from './deep-research.mjs'
 import { readFairValue, refreshFairValue, runFairValueSchedule } from './fair-value.mjs';
 import { buildFairValuePilotEntries } from './fair-value-priority.mjs';
 import { NewsFeedError, readNews, readNewsContext } from './news.mjs';
-import { loadNewsWatchlist } from './news-watchlist.mjs';
+import { loadDepotNews, loadNewsWatchlist } from './news-watchlist.mjs';
+import { handleNewsMarketRefresh, readNewsMarketBoard } from './news-market-board.mjs';
 
 /**
  * Private project API for the Research Studio Cloudflare Worker.
@@ -922,6 +923,7 @@ export async function handleProjectApi(request, env, context, researchIsins) {
       if (request.method !== 'GET') throw new ApiError(405, 'This method is not allowed.', { Allow: 'GET' });
       return json({ projects: [] });
     }
+    if (pathname === '/api/projects/news-market-refresh') return await handleNewsMarketRefresh(request, env);
     if (pathname === '/api/projects/stock-research') return await handleStockResearch(request, env);
     const newsRoute = /^\/api\/projects\/floyd\/news(?:\/(watchlist)|\/context\/([a-z-]+))?$/.exec(pathname);
     if (newsRoute) {
@@ -933,12 +935,18 @@ export async function handleProjectApi(request, env, context, researchIsins) {
       await requireSession(request, env, 'floyd');
       try {
         if (method === 'POST') {
-          const isPublicDataset = section === 'yield-curve' || section === 'market-public';
-          const token = isPublicDataset ? null : await readSecret(env, 'EULERPOOL_API_KEY').catch(() => null);
           if (watchlist) {
             const identifier = new URL(request.url).searchParams.get('identifier');
+            if (!identifier) {
+              const {holdings,language} = await readJson(request, 16384);
+              return json(await loadDepotNews({ holdings, language }));
+            }
+            const token = await readSecret(env, 'EULERPOOL_API_KEY').catch(() => null);
             return json(await loadNewsWatchlist(env.DB, { token, identifier }));
           }
+          if (section === 'market-public') return json(await readNewsMarketBoard(env.DB));
+          const isPublicDataset = section === 'yield-curve';
+          const token = isPublicDataset ? null : await readSecret(env, 'EULERPOOL_API_KEY').catch(() => null);
           return json(await readNewsContext(env.DB, section, { token }));
         }
         return json(await readNews(new URL(request.url).searchParams.get('language') ?? 'de'));

@@ -10,7 +10,7 @@
   const date = new Intl.DateTimeFormat('de-DE',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
   const api = '/api/projects/floyd/news/context/';
   const pending = new Map(), quotes = new Map();
-  let strip, curve, project, snapshot, curveData, curveNote = '', stripNote = '', attempted = false;
+  let strip, curve, project, snapshot, curveData, curveNote = '', stripNote = '';
   let chart;
 
   function node(tag,className,content) {
@@ -48,7 +48,7 @@
   function renderStrip() {
     strip.hidden=project!=='floyd';
     if (strip.hidden) return;
-    const missing=product.filter(([symbol])=>symbol!=='eurusd' && symbol!=='tnx_10y' && !quotes.has(symbol));
+
     const list=node('dl','news-market-tiles');
     for (const [symbol,label] of product) {
       const row=node('div','news-market-tile');
@@ -59,9 +59,10 @@
         ? (symbol==='eurusd' ? fx : number).format(quote.value) + (quote.unit==='percent' ? ' %' : '') : '–';
       const figures=node('dd');
       const current=node('strong',null,value);
-      if (quote) current.title=[quote.currency,quote.source,displayDate(quote.date)].filter(Boolean).join(' · ');
+      if (quote) current.title=[quote.currency,quote.source,quote.priceKind,displayDate(quote.date)].filter(Boolean).join(' · ');
       const change=changeFor(quote);
-      const sourceDate=node('small','news-market-date',displayDate(quote?.date));
+      const note=quote?.priceKind?.includes('Future') ? 'Futures' : '';
+      const sourceDate=node('small','news-market-date',[displayDate(quote?.date),note].filter(Boolean).join(' · '));
       figures.append(current);
       if (change!==null) {
         const direction=change>0 ? 'is-positive' : change<0 ? 'is-negative' : '';
@@ -75,13 +76,6 @@
     const status=node('span','news-message',stripNote);
     status.setAttribute('role','status');
     actions.append(status);
-    if (missing.length && !attempted) {
-      const button=node('button','dashboard-filter-action','Eulerpool-Kurse laden');
-      button.type='button';
-      button.disabled=pending.has('market-strip');
-      button.addEventListener('click',()=>load('market-strip'));
-      actions.append(button);
-    }
     strip.replaceChildren(list,actions);
   }
 
@@ -155,12 +149,11 @@
     if (project!=='floyd' || pending.has(section)) return;
     const controller=new AbortController();
     const isCurve=section==='yield-curve';
-    const isPublic=section==='market-public';
     pending.set(section,controller);
     if (isCurve) {
       curveNote='';
       renderCurve();
-    } else if (!isPublic) {
+    } else {
       stripNote='Marktkurse werden geladen …';
       renderStrip();
     }
@@ -169,7 +162,7 @@
       if (pending.get(section)!==controller) return;
       if (!response.ok) {
         if (isCurve) curveNote='US-Zinskurve konnte nicht geladen werden.';
-        else if (!isPublic) stripNote=response.status===429 ? 'Das Eulerpool-Abruflimit für heute ist erreicht.' : 'Eulerpool-Marktkurse sind gerade nicht verfügbar.';
+        else stripNote='Der aktuelle Marktüberblick ist gerade nicht verfügbar.';
         return;
       }
       const data=await response.json();
@@ -177,24 +170,25 @@
       if (!Array.isArray(data?.items)) throw new Error('Invalid market data');
       if (isCurve) {
         curveData=data;
-        if (data.benchmark) quotes.set('tnx_10y',data.benchmark);
+        if (data.benchmark && (!quotes.has('tnx_10y') || quotes.get('tnx_10y').date<data.benchmark.date)) {
+          quotes.set('tnx_10y',data.benchmark);
+        }
       } else {
         for (const item of data.items) {
-          if (Number.isFinite(item.value) && (!isPublic || !quotes.has(item.symbol))) {
+          if (Number.isFinite(item.value) && (!quotes.has(item.symbol) || quotes.get(item.symbol).date<=item.date)) {
             quotes.set(item.symbol,{source:data.source,sourceUrl:data.sourceUrl,...item});
           }
         }
-        if (!isPublic) stripNote=data.unavailable?.length ? 'Einige Marktkurse sind aktuell nicht verfügbar.' : '';
+        stripNote=data.unavailable?.length ? 'Einige Marktkurse sind aktuell nicht verfügbar.' : '';
       }
     } catch (error) {
       if (pending.get(section)===controller && error.name!=='AbortError') {
         if (isCurve) curveNote='US-Zinskurve konnte nicht geladen werden.';
-        else if (!isPublic) stripNote='Marktkurse konnten nicht geladen werden.';
+        else stripNote='Marktkurse konnten nicht geladen werden.';
       }
     } finally {
       if (pending.get(section)===controller) {
         pending.delete(section);
-        if (!isCurve && !isPublic) attempted=true;
         renderStrip();
         if (isCurve) renderCurve();
       }
@@ -230,7 +224,6 @@
     curveData=null;
     curveNote='';
     stripNote='';
-    attempted=false;
     strip?.replaceChildren();
     renderStrip();
     renderCurve();

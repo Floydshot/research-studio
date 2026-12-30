@@ -10051,6 +10051,17 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
     apply_period_returns(stock, previous, payload, iso_now())
     apply_price_returns(stock, previous, payload, iso_now())
     apply_trading_volume(stock, previous, payload, datetime.fromisoformat(iso_now()))
+    release = upcoming_earnings(info, stock["ticker"], payload.get("info_retrieved_at") or stamp)
+    if release is None and isinstance(previous.get("earnings_date"), dict):
+        last_release = previous["earnings_date"]
+        updated = _batch_instant(last_release.get("as_of"))
+        now = datetime.now(timezone.utc)
+        if updated and 0 <= (now - updated).days <= 7 and last_release.get("end", "") >= now.date().isoformat():
+            release = last_release
+    if release:
+        stock["earnings_date"] = release
+    else:
+        stock.pop("earnings_date", None)
     if portfolio_id != 'universe':
         apply_dividend_growth(stock, previous, payload)
     if portfolio_id == 'universe':
@@ -10074,6 +10085,39 @@ def _batch_instant(value: Any) -> datetime | None:
         return instant.astimezone(timezone.utc) if instant.tzinfo is not None else None
     except (ValueError, TypeError, OverflowError):
         return None
+
+
+def upcoming_earnings(info: dict[str, Any], ticker: str, retrieved_at: str) -> dict[str, Any] | None:
+    """A date or date window from the verified listing's existing fundamentals request."""
+    retrieved = _batch_instant(retrieved_at)
+    if not retrieved or info.get("symbol") != ticker or info.get("quoteType") != "EQUITY":
+        return None
+    try:
+        exchange_zone = ZoneInfo(info.get("exchangeTimezoneName") or "UTC")
+    except (TypeError, ValueError, KeyError):
+        return None
+    today = retrieved.astimezone(exchange_zone).date()
+
+    def observation(value: Any) -> date | None:
+        epoch = finite_number(value)
+        if epoch is None:
+            return None
+        try:
+            result = datetime.fromtimestamp(epoch, exchange_zone).date()
+        except (ValueError, OverflowError, OSError):
+            return None
+        return result if 0 <= (result - today).days <= 180 else None
+
+    exact = observation(info.get("earningsTimestamp"))
+    start = observation(info.get("earningsTimestampStart")) or exact
+    end = observation(info.get("earningsTimestampEnd")) or start
+    if not start or not end or start > end:
+        return None
+    estimated = not (info.get("isEarningsDateEstimate") is False and exact == start == end)
+    return {
+        "start": start.isoformat(), "end": end.isoformat(), "estimated": estimated,
+        "as_of": retrieved_at, "source": "Yahoo Finance",
+    }
 
 
 def static_refresh_fields(stock: dict[str, Any], portfolio_id: str) -> list[str]:
