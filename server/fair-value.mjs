@@ -130,6 +130,28 @@ export async function readFairValue(env, isin, { now = Date.now(), kind = 'ratin
   };
 }
 
+/** Shopping reads the same licensed numerical estimates as Research. */
+export async function readShoppingFairValues(env, listings) {
+  if (!supportsStorage(env)) return { items: [] };
+  const supported = new Map(listings.map(({ ticker, isin }) => [ticker, isin]));
+  if (!supported.size) return { items: [] };
+  const { DB: db } = env;
+  await ensureSchema(db);
+  const { results } = await db.prepare('SELECT isin, refreshed_at, valuation FROM fair_value_estimates').all();
+  const snapshots = new Map(results.map(row => [row.isin, row]));
+  const items = [];
+  for (const [ticker, isin] of supported) {
+    const row = snapshots.get(isin);
+    if (!row || !Number.isFinite(Date.parse(row.refreshed_at))) continue;
+    const value = JSON.parse(row.valuation);
+    if (!/^[A-Z]{3}$/.test(value?.currency ?? '') || !positive(value.value)) continue;
+    items.push({ ticker, isin, fairValue: value.value, currency: value.currency,
+      upsidePct: Number.isFinite(value.upside) ? value.upside : null,
+      priceDate: isoDay(value.priceDate), asOf: row.refreshed_at });
+  }
+  return { items };
+}
+
 /** A unique D1 day claim serializes manual loads and scheduler invocations. */
 export async function refreshFairValue(env, isin, { token, now = Date.now(), fetcher = globalThis.fetch, source = 'manual', kind = 'rating' } = {}) {
   if (!supportsKind(isin,kind)) throw new TypeError('Unknown Research valuation security.');

@@ -484,7 +484,7 @@
     return period?.end===quote.date && finite(period.value) ? {value:period.value,from:period.start,through:period.end} : null;
   }
 
-  let mounted,clear;
+  let mounted,clear,shoppingValuation;
   function mount({root,search}) {
     if (mounted) return;
     const headline = root.querySelector('#deep-research-heading');
@@ -499,6 +499,7 @@
     const epsReports = new Map();
     const readings = new Map();
     const estimates = new Map();
+    shoppingValuation = id => context?.project==='floyd' ? estimates.get(id) ?? null : null;
     let estimateRequest;
     const ratingStorageKey = id => 'treehouse-floyd-fair-value:' + id;
     function tabRating(id,refreshedAt) {
@@ -715,6 +716,7 @@
         const existing = estimates.get(id);
         const retained = existing?.refreshedAt===data.refreshedAt ? existing?.valuation : null;
         estimates.set(id,{...data,valuation:data.valuation ?? retained});
+        if (data.valuation) window.dispatchEvent(new Event('treehouse:eulerpool-valuation'));
         if (refresh && canRequest(stock)) requestProvider(stock);
       } catch (_) {
         if (estimateRequest===pending) estimates.set(id,{...estimates.get(id),status:'unavailable'});
@@ -930,5 +932,5 @@
       else render();
     };
   }
-  window.TreehouseDeepResearch = {mount,reset:()=>clear?.(),update:context=>mounted?.(context),securityIsin:isin};
+  window.TreehouseDeepResearch = {mount,reset:()=>clear?.(),update:context=>mounted?.(context),securityIsin:isin,shoppingValuation:id=>shoppingValuation?.(id) ?? null};
 })();

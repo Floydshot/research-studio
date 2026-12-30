@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { readFairValue, refreshFairValue, runFairValueSchedule } from '../server/fair-value.mjs';
+import { readFairValue, readShoppingFairValues, refreshFairValue, runFairValueSchedule } from '../server/fair-value.mjs';
 
 const META = 'US30303M1027';
 const APPLE = 'US0378331005';
@@ -101,5 +101,21 @@ try {
   const nextSchedule = date('2026-07-15T20:00:00Z');
   assert.deepEqual(await runFairValueSchedule(licensed, { token, now: nextSchedule, entries, fetcher }), { outcome: 'ready', isin: META });
   assert.equal(successes.length, 4);
+  const valuationDay = date('2026-07-16T19:00:00Z');
+  const valuation = await refreshFairValue(licensed, META, {
+    token, now: valuationDay, kind: 'valuation',
+    fetcher: async () => Response.json({
+      isin: META, currency: 'USD', value: 293.147, price_date: '2026-07-15', upside: -15.19
+    })
+  });
+  assert.equal(valuation.status, 'ready');
+  const catalogue = [{ticker:'META',isin:META}, {ticker:'AAPL',isin:APPLE}];
+  const savedValuations = await readShoppingFairValues(licensed, catalogue);
+  assert.deepEqual(savedValuations.items, [{
+    ticker:'META', isin:META, fairValue:293.147, currency:'USD', upsidePct:-15.19,
+    priceDate:'2026-07-15', asOf:'2026-07-16T19:00:00.000Z'
+  }]);
+  assert.deepEqual(await readShoppingFairValues({DB:licensed.DB}, catalogue), {items:[]});
+
 } finally { free.DB.close(); licensed.DB.close(); }
 console.log('PASS Fair Value one-call daily claims, licensed storage, retained metadata and Berlin evening rotation');

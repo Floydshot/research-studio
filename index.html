@@ -402,9 +402,21 @@
   .stock-card .shopping-recommendation.orange{color:#f0b58a}
   html[data-theme="light"] .stock-card .shopping-recommendation.orange{color:#955019}
   .shopping-indicator-copy .trigger-text{min-height:0;margin:0;overflow-wrap:anywhere}
+  .shopping-eulerpool-indicator{margin:0 0 11px}
+  .shopping-card-filters:has(.shopping-eulerpool-status:not([hidden])){flex-wrap:wrap;justify-content:flex-end;max-width:100%}
+  .shopping-eulerpool-status{flex-basis:100%;margin:0;color:var(--muted);font-size:11px;text-align:right}
+  .shopping-eulerpool-value{display:flex;flex-wrap:wrap;gap:2px 10px;font-variant-numeric:tabular-nums}
+  .shopping-eulerpool-upside[data-sign="positive"]{color:var(--fresh-green)}
+  .shopping-eulerpool-upside[data-sign="negative"]{color:#f0a3ab}
+  html[data-theme="light"] .shopping-eulerpool-upside[data-sign="negative"]{color:#a42e40}
   .shopping-indicator-note{margin:7px 0 0;color:var(--faint);font-size:9px;line-height:1.6;overflow-wrap:anywhere}
   .shopping-indicator-sources{display:flex;flex-wrap:wrap;gap:4px 10px;margin:6px 0 0;font-size:9px}
   @media(max-width:700px){.stock-card .valuation-row{font-size:8px}}
+  @media(max-width:360px){
+    #app .shopping-card-filters{max-width:100%;min-width:0}
+    #app .shopping-card-filters .shopping-card-sort{min-width:0;flex-shrink:1;overflow-x:auto}
+    #app .shopping-card-filters .shopping-card-sort>button{flex:none;padding-inline:5px}
+  }
 </style>
 <style id="uniform-position-cards">
   .cards{grid-auto-rows:1fr;align-items:stretch}
@@ -1066,8 +1078,9 @@
           <div id="shopping-position-grid" class="cards position-grid">
             <div id="cards" class="cards" aria-live="polite" aria-label="Stock and ETF valuations"></div>
             <div id="shopping-card-filters" class="shopping-card-filters">
-              <div class="metric-switch shopping-card-sort dashboard-toggle-group" role="group" aria-label="Card sort order"><button id="shopping-sort-recommendation" class="metric-btn" type="button" aria-pressed="false">individual recommendation</button><button id="shopping-sort-pe" class="metric-btn" type="button" aria-pressed="true">P/E</button></div>
+              <div class="metric-switch shopping-card-sort dashboard-toggle-group" role="group" aria-label="Card sort order"><button id="shopping-sort-recommendation" class="metric-btn" type="button" aria-pressed="false">individual recommendation</button><button id="shopping-sort-pe" class="metric-btn" type="button" aria-pressed="true">P/E</button><button id="shopping-sort-eulerpool" class="metric-btn" type="button" aria-pressed="false" title="Sort by Eulerpool upside (highest first)" hidden>Eulerpool</button></div>
               <button type="button" class="section-info" data-info-title="Position details" data-info-text="Card metrics, abbreviations and valuation gaps." aria-label="About position details" title="About position details"><span aria-hidden="true">i</span></button>
+              <p id="shopping-eulerpool-status" class="shopping-eulerpool-status" role="status" hidden></p>
             </div>
           </div>
           <div id="empty" class="empty" hidden><strong>No matching positions</strong><p>No positions match this sector and search.</p><button type="button" id="reset-filters">Reset filters</button></div>
@@ -1466,6 +1479,8 @@
     const PORTFOLIO_IDS = ['tech', 'value', 'classic'];
     const state = { data: null, view: 'performance', portfolio: 'tech', overview: false, projectReady: false, cluster: 'Alle', cardSort: 'recommendation', search: '', selected: null, visible: [], request: null, refreshFailed: false };
     let toastTimer = null, refreshSequence = 0;
+    let shoppingEulerpoolRequest = null, shoppingEulerpoolNextRead = 0;
+    const shoppingEulerpoolData = new Map();
     const returnColumns = [['1d', '1D'], ['1w', '1W'], ['1m', '1M'], ['6m', '6M'], ['ytd', 'YTD'], ['1y', '1Y'], ['3y', '3Y*'], ['5y', '5Y*'], ['10y', '10Y*'], ['all', 'ALL TIME*']];
     const returnsSort = Object.fromEntries(PORTFOLIO_IDS.map(id => [id, { key: 'category', direction: 1 }]));
 
@@ -1917,8 +1932,133 @@
       }
       return actions;
     }
+    function shoppingHasEulerpool() {
+      const workspace = window.ProjectWorkspaces;
+      return workspace?.id === 'floyd' && workspace.unlocked;
+    }
+
+    function normalizeShoppingEulerpool(raw) {
+      const now = Date.now();
+      const timestamp = typeof raw.asOf === 'string' ? Date.parse(raw.asOf) : NaN;
+      const asOf = Number.isFinite(timestamp) && timestamp <= now ? raw.asOf : null;
+      const marketDay = typeof raw.priceDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.priceDate)
+        ? Date.parse(raw.priceDate) : NaN;
+      const priceDate = Number.isFinite(marketDay) && marketDay <= now
+        && new Date(marketDay).toISOString().slice(0, 10) === raw.priceDate ? raw.priceDate : null;
+      const value = asOf && Number.isFinite(raw.fairValue) && raw.fairValue > 0 ? raw.fairValue : null;
+      const rate = value !== null && raw.currency !== 'EUR' && priceDate
+        ? eurRates(raw.currency, priceDate, {historical:true}) : null;
+      const fairValue = raw.currency === 'EUR' ? value
+        : Number.isFinite(rate?.rate) && rate.rate > 0 ? value / rate.rate : null;
+      return {
+        fairValue, asOf, priceDate, fxDate:rate?.as_of ?? null,
+        upsidePct:asOf && Number.isFinite(raw.upsidePct) ? raw.upsidePct : null
+      };
+    }
+
+    function shoppingEulerpoolRow(stock) {
+      if (!shoppingHasEulerpool() || isETF(stock)) return null;
+      const research = window.TreehouseDeepResearch;
+      const isin = research?.securityIsin(stock);
+      if (!isin) return null;
+      const remote = shoppingEulerpoolData.get(stock.ticker);
+      const cache = remote?.isin === isin ? remote : null;
+      const local = research.shoppingValuation?.(isin);
+      const valuation = local?.valuation;
+      const localTime = Date.parse(local?.refreshedAt);
+      const cachedTime = Date.parse(cache?.asOf);
+      if (valuation && (!local.isin || local.isin === isin) && /^[A-Z]{3}$/.test(valuation.currency)
+        && Number.isFinite(localTime) && localTime <= Date.now() && (!Number.isFinite(cachedTime) || localTime >= cachedTime)) {
+        return normalizeShoppingEulerpool({
+          currency:valuation.currency, fairValue:valuation.value, upsidePct:valuation.upside,
+          asOf:local.refreshedAt, priceDate:valuation.priceDate
+        });
+      }
+      return cache ? normalizeShoppingEulerpool(cache) : null;
+    }
+
+    function shoppingEulerpoolIndicator(stock) {
+      const row = shoppingEulerpoolRow(stock);
+      if (!row) return null;
+      const indicator = el('div', 'shopping-eulerpool-indicator');
+      indicator.append(el('span', 'trigger-label', 'Eulerpool Buy Indicator'));
+      const values = el('p', 'trigger-text shopping-eulerpool-value');
+      const upside = row.upsidePct;
+      const change = el('span', 'shopping-eulerpool-upside', upside === null ? 'Upside/Downside unavailable'
+        : (upside < 0 ? 'Downside ' : 'Upside ') + signedPercent(upside));
+      if (upside) change.dataset.sign = upside > 0 ? 'positive' : 'negative';
+      values.append(el('span', 'shopping-eulerpool-fair-value',
+        row.fairValue === null ? 'Fair Value unavailable' : 'Fair Value ' + fmt(row.fairValue, 2) + ' €'), change);
+      indicator.append(values);
+      const provenance = [
+        'Eulerpool Financial Data API',
+        row.priceDate && 'Price date ' + row.priceDate,
+        row.fxDate && 'ECB rate ' + row.fxDate,
+        row.asOf && 'Retrieved ' + dateText(row.asOf)
+      ].filter(Boolean);
+      indicator.append(el('p', 'shopping-indicator-note', provenance.join(' · ')));
+      return indicator;
+    }
+
+    function syncShoppingEulerpoolAvailability() {
+      const status = $('shopping-eulerpool-status');
+      status.hidden = !shoppingHasEulerpool() || state.cardSort !== 'eulerpool'
+        || state.visible.some(stock => Number.isFinite(shoppingEulerpoolRow(stock)?.upsidePct));
+      status.textContent = status.hidden ? '' : shoppingEulerpoolRequest
+        ? 'Loading Eulerpool valuations…' : 'No verified Eulerpool upside is available for this depot.';
+    }
+
+    function syncMountedShoppingEulerpool() {
+      if (state.view !== 'research' || !shoppingHasEulerpool()) return;
+      const byTicker = new Map(Array.from($('cards').children, card => [card.dataset.ticker, card]));
+      for (const stock of state.visible) {
+        const copy = byTicker.get(stock.ticker)?.querySelector('.shopping-indicator-copy');
+        if (!copy) continue;
+        copy.querySelector('.shopping-eulerpool-indicator')?.remove();
+        const indicator = shoppingEulerpoolIndicator(stock);
+        if (indicator) copy.prepend(indicator);
+      }
+      if (state.cardSort === 'eulerpool') orderMountedShoppingCards();
+      syncShoppingEulerpoolAvailability();
+    }
+
+    async function loadShoppingEulerpool() {
+      if (!shoppingHasEulerpool() || shoppingEulerpoolRequest || Date.now() < shoppingEulerpoolNextRead) return;
+      const request = new AbortController();
+      shoppingEulerpoolRequest = request;
+      shoppingEulerpoolNextRead = Date.now() + 30_000;
+      const button = $('shopping-sort-eulerpool');
+      button.setAttribute('aria-busy', 'true');
+      syncShoppingEulerpoolAvailability();
+      try {
+        const response = await window.ProjectWorkspaces.authenticatedRequest('floyd', 'shopping/eulerpool', {signal:request.signal});
+        if (!response.ok) return;
+        const {items} = await response.json();
+        if (shoppingEulerpoolRequest !== request || !shoppingHasEulerpool() || !Array.isArray(items)) return;
+        shoppingEulerpoolData.clear();
+        for (const item of items) {
+          if (typeof item?.ticker !== 'string' || typeof item.isin !== 'string') continue;
+          if (/^[A-Z]{3}$/.test(item.currency) || (item.fairValue === null && item.upsidePct === null)) {
+            shoppingEulerpoolData.set(item.ticker, item);
+          }
+        }
+        shoppingEulerpoolNextRead = Date.now() + 5 * 60_000;
+        syncMountedShoppingEulerpool();
+      } catch {
+        // The private valuation dataset may be temporarily unavailable.
+      } finally {
+        if (shoppingEulerpoolRequest === request) {
+          shoppingEulerpoolRequest = null;
+          button.removeAttribute('aria-busy');
+          syncShoppingEulerpoolAvailability();
+        }
+      }
+    }
+
     function shoppingIndicatorCopy(stock, recommendation, evidence) {
       const copy=el('div','shopping-indicator-copy'), trigger=displayTrigger(stock);
+      const eulerpool = shoppingEulerpoolIndicator(stock);
+      if (eulerpool) copy.append(eulerpool);
       copy.append(el('span','trigger-label',isETF(stock)?'ETF assessment':'Personal buy indicator'),el('p','trigger-text',trigger||'No verified personal rule available.'));
       copy.append(el('p','shopping-indicator-note',recommendation.basis==='Forward P/E rule'?'The rating follows the Forward P/E rule. The personal indicator is a separate suggestion without backtesting.':isETF(stock)?researchText(stock.shopping_etf_valuation?.method)||'The assessment requires verified valuation history.':'Personal suggestion without backtesting.'));
       if(recommendation.reason&&recommendation.reason!==trigger)copy.append(el('p','shopping-indicator-note',recommendation.reason));
@@ -1939,7 +2079,18 @@
     }
     function shoppingCardStocks(overviewPositions) {
       const byRecommendation=state.cardSort==='recommendation',rank={buy:0,watch:1,individual:2,etf:3,unavailable:4};
-      return state.visible.map(stock=>({stock,spread:historicalPESpread(stock),priority:byRecommendation?(rank[shoppingRecommendation(stock,overviewPositions?.get(stock.ticker)?.depot).key]??5):0})).sort((a,b)=>{
+      const byEulerpool=state.cardSort==='eulerpool';
+      return state.visible.map(stock=>({
+        stock,
+        spread: historicalPESpread(stock),
+        priority: byRecommendation ? (rank[shoppingRecommendation(stock,overviewPositions?.get(stock.ticker)?.depot).key] ?? 5) : 0,
+        upside: byEulerpool ? shoppingEulerpoolRow(stock)?.upsidePct ?? null : null
+      })).sort((a,b)=>{
+        if (byEulerpool && a.upside !== b.upside) {
+          if (a.upside === null) return 1;
+          if (b.upside === null) return -1;
+          return b.upside-a.upside;
+        }
         const recommendation=a.priority-b.priority;
         if(recommendation)return recommendation;
         const spread=a.spread===null?(b.spread===null?0:1):b.spread===null?-1:a.spread-b.spread;
@@ -2084,17 +2235,31 @@
     function syncShoppingSort() {
       $('shopping-sort-pe').setAttribute('aria-pressed',String(state.cardSort==='historical'));
       $('shopping-sort-recommendation').setAttribute('aria-pressed',String(state.cardSort==='recommendation'));
+      const eulerpool = $('shopping-sort-eulerpool');
+      eulerpool.hidden = !shoppingHasEulerpool();
+      eulerpool.setAttribute('aria-pressed',String(state.cardSort==='eulerpool'));
+      syncShoppingEulerpoolAvailability();
     }
 
-    function sortShoppingCards(mode) {
-      if (state.cardSort === mode) return;
-      state.cardSort = mode;
-      syncShoppingSort();
+    function orderMountedShoppingCards() {
       const container = $('cards');
       const byTicker = new Map(Array.from(container.children, card => [card.dataset.ticker,card]));
       const overviewPositions=state.overview ? uniqueDepotStocks(projectDepotStocks()) : null;
       orderPositionNodes(container,shoppingCardStocks(overviewPositions).map(stock => byTicker.get(stock.ticker)).filter(Boolean));
-      $('announcer').textContent = mode==='historical' ? 'Cards sorted by P/E discount to the historical reference.' : 'Cards sorted by buy rating.';
+    }
+
+    function sortShoppingCards(mode) {
+      if (mode === 'eulerpool') loadShoppingEulerpool();
+      if (state.cardSort === mode) return;
+      state.cardSort = mode;
+      syncShoppingSort();
+      orderMountedShoppingCards();
+      const messages = {
+        historical:'Cards sorted by P/E discount to the historical reference.',
+        recommendation:'Cards sorted by buy rating.',
+        eulerpool:'Cards sorted by Eulerpool upside, highest first.'
+      };
+      $('announcer').textContent = messages[mode];
     }
 
     function renderCards(overviewPositions) {
@@ -2430,6 +2595,7 @@
       if (state.selected && !state.visible.some(stock => stock.ticker === state.selected)) state.selected = null;
       if(!state.overview)renderSummary();
       renderCards(overviewPositions);renderReturns();
+      loadShoppingEulerpool();
       $('announcer').textContent = state.visible.length + ' positions shown.';
     }
     function projectHasOverview() {
@@ -2623,7 +2789,8 @@
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('refresh-toast').hidden) dismissToast(); });
     document.querySelector('.tabs').addEventListener('click',event=>{const tab=event.target.closest('[data-portfolio]');if(tab)changePortfolio(tab.dataset.portfolio);});
     document.querySelector('.tabs').addEventListener('keydown',event=>{if(!event.target.closest('[data-portfolio]')||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const ids=visiblePortfolioIds(),index=ids.indexOf(state.overview?'overview':state.portfolio),id=event.key==='Home'?ids[0]:event.key==='End'?ids[ids.length-1]:ids[(index+(event.key==='ArrowRight'?1:-1)+ids.length)%ids.length];changePortfolio(id);$('tab-'+id)?.focus();});
-    for(const [id,mode] of [['shopping-sort-pe','historical'],['shopping-sort-recommendation','recommendation']])$(id).addEventListener('click',()=>sortShoppingCards(mode));
+    for(const [id,mode] of [['shopping-sort-pe','historical'],['shopping-sort-recommendation','recommendation'],['shopping-sort-eulerpool','eulerpool']])$(id).addEventListener('click',()=>sortShoppingCards(mode));
+    window.addEventListener('treehouse:eulerpool-valuation', syncMountedShoppingEulerpool);
     $('search').addEventListener('input', event => { state.search = event.target.value; render(); });
     $('reset-filters').addEventListener('click', () => { state.cluster = 'Alle'; state.search = ''; $('search').value = ''; renderFilters(); render(); $('search').focus(); });
     window.addEventListener('load', () => { if (!state.data) return; if (state.view === 'future') renderFutureStudio(); else if (state.view==='performance') renderPerformance(); });
@@ -4116,6 +4283,12 @@ const PortfolioInput = (() => {
     function resetProjectView() {
       for(const id of ['returns-head','returns-body'])$(id).replaceChildren();
       window.StockRequests?.reset();
+      shoppingEulerpoolRequest?.abort();
+      shoppingEulerpoolRequest = null;
+      shoppingEulerpoolNextRead = 0;
+      shoppingEulerpoolData.clear();
+      $('shopping-sort-eulerpool').removeAttribute('aria-busy');
+      if (state.cardSort === 'eulerpool') state.cardSort = 'recommendation';
       window.TreehousePerformance?.reset();
       window.TreehouseDeepResearch?.reset?.();
       $('deep-research-search').hidden=true;

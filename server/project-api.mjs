@@ -5,7 +5,7 @@ import { handleStockRequests } from './stock-requests.mjs';
 import { handleStockResearch } from './stock-research.mjs';
 import { readResendKey } from './stock-request-mail.mjs';
 import { isDeepResearchPilotIsin, validResearchIsin } from './deep-research.mjs';
-import { readFairValue, refreshFairValue, runFairValueSchedule } from './fair-value.mjs';
+import { readFairValue, readShoppingFairValues, refreshFairValue, runFairValueSchedule } from './fair-value.mjs';
 import { buildFairValuePilotEntries } from './fair-value-priority.mjs';
 import { NewsFeedError, readNews, readNewsContext } from './news.mjs';
 import { loadNewsWatchlist } from './news-watchlist.mjs';
@@ -916,7 +916,7 @@ export async function scheduleProjectFairValue(env, now = Date.now()) {
   return runFairValueSchedule(env, {now,token,entries});
 }
 
-export async function handleProjectApi(request, env, context, researchIsins) {
+export async function handleProjectApi(request, env, context, researchIsins, shoppingListings = []) {
   const pathname = new URL(request.url).pathname;
   if (pathname !== '/api/projects' && !pathname.startsWith('/api/projects/')) return null;
   try {
@@ -957,6 +957,12 @@ export async function handleProjectApi(request, env, context, researchIsins) {
         const headers = error.retryAfter ? { 'Retry-After': String(error.retryAfter) } : undefined;
         throw new ApiError(error.status, error.message, headers);
       }
+    }
+    if (pathname === '/api/projects/floyd/shopping/eulerpool') {
+      if (request.method !== 'GET') throw new ApiError(405, 'This method is not allowed.', { Allow: 'GET' });
+      await ensureSchema(env.DB);
+      await requireSession(request, env, 'floyd');
+      return json(await readShoppingFairValues(env, shoppingListings));
     }
     const deepResearchRoute = /^\/api\/projects\/floyd\/deep-research\/([^/]+)(\/valuation)?$/.exec(pathname);
     if (deepResearchRoute) {

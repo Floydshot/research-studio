@@ -100,10 +100,10 @@ for (const [file,tickerKey] of researchReportFiles) {
     assets[path]={type:'application/json; charset=utf-8',body:JSON.stringify(report)};
   }
 }
-const researchIsins = Object.entries(assets).flatMap(([path,asset])=>{
+const researchListings = Object.entries(assets).flatMap(([path,asset])=>{
   if (!/^\/client\/deep-research-(?:filing\/[^/]+|meta|amazon)\.json$/.test(path)) return [];
-  const {fund,isin} = JSON.parse(asset.body);
-  return !fund && validResearchIsin(isin) ? [isin] : [];
+  const { fund, isin, ticker } = JSON.parse(asset.body);
+  return !fund && validResearchIsin(isin) && /^[A-Z0-9][A-Z0-9.-]{0,20}$/.test(ticker ?? '') ? [{ticker,isin}] : [];
 });
 for (const family of ['google-sans','cousine','source-serif-4']) {
   const license = '/vendor/fonts/' + family + '.OFL.txt';
@@ -200,7 +200,8 @@ const firmVideoSizes=Object.fromEntries(await Promise.all(firmVideoPaths.map(asy
 ])));
 const code=api+"\nimport {serveFirmVideo} from '../server/firm-video.mjs';\n"
   +'const FIRM_VIDEO_SIZES='+JSON.stringify(firmVideoSizes)+';\n'
-  +'const RESEARCH_ISINS=new Set('+JSON.stringify(researchIsins)+');\n'
+  +'const RESEARCH_LISTINGS='+JSON.stringify(researchListings)+';\n'
+  +'const RESEARCH_ISINS=new Set(RESEARCH_LISTINGS.map(stock=>stock.isin));\n'
   +'const PUBLIC_ASSETS='+JSON.stringify(assets)+';\n'+String.raw`
 async function stockMailConfigured(env){const get=async name=>{try{const regional=env['SECRET_'+name],value=regional!==undefined?regional&&typeof regional.get==='function'?await regional.get():null:env[name];return typeof value==='string'&&value.trim()?value:null;}catch(_){return null;}};const[from,to]=await Promise.all([get('STOCK_REQUEST_FROM'),get('STOCK_REQUEST_TO')]);if(!from||from.length>320||/[\r\n]/.test(from)||!to||!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(to))return false;if(typeof env.STOCK_REQUEST_EMAIL?.send==='function')return true;const key=await get('RESEND_API_KEY');return !!key&&key.trim().length>=20&&!/[\r\n]/.test(key);}
 function publicHeaders(type,cache='no-cache',embeddable=false) {return {'Content-Type':type,'Cache-Control':cache,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; font-src 'self'; frame-ancestors "+(embeddable?"'self'":"'none'")+"; base-uri 'none'; form-action 'self'"};}
@@ -225,7 +226,7 @@ export default {
  async fetch(request,env,context) {
   const url=new URL(request.url);
   try {
-   if(url.pathname.startsWith('/api/'))return await handleProjectApi(request,withStockRequestMailer(env),context,RESEARCH_ISINS)||new Response('Not found',{status:404});
+   if(url.pathname.startsWith('/api/'))return await handleProjectApi(request,withStockRequestMailer(env),context,RESEARCH_ISINS,RESEARCH_LISTINGS)||new Response('Not found',{status:404});
    if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Methode nicht erlaubt',{status:405,headers:{Allow:'GET, HEAD'}});
    if(Object.hasOwn(FIRM_VIDEO_SIZES,url.pathname))return await serveFirmVideo(request,env.ASSETS,FIRM_VIDEO_SIZES[url.pathname]);
    if(url.pathname==='/client/fx-history-ecb.xml') {
