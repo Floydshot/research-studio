@@ -383,6 +383,7 @@
     if(!section) return;
     for(const id of ['performance-positions-body','performance-purchases','performance-ratings','performance-benchmark-cards']) $(id).replaceChildren();
     $('performance-position-table').hidden=true;
+    $('performance-overview-depots').hidden=true;
     $('performance-benchmarks').hidden=true;
     renderPurchaseVolume(null);
     $('performance-buy-dialog').close();
@@ -681,6 +682,10 @@
       selectedPurchaseBand=band===selectedPurchaseBand ? null : band;
       refreshPurchaseSelection();
     });
+    $('performance-overview-depots').addEventListener('click',event=>{
+      const control=event.target.closest('button[data-overview-depot]');
+      if(control) context?.setDepotIncluded?.(control.dataset.overviewDepot,control.getAttribute('aria-pressed')!=='true');
+    });
     $('performance-layers').addEventListener('click',event=>{
       const key=event.target.closest('button[data-layer]')?.dataset.layer;
       if(!key) return;
@@ -742,6 +747,24 @@
     });
   }
 
+  function renderOverviewDepotFilters(depots=[]) {
+    const group=$('performance-overview-depots');
+    group.hidden=depots.length===0;
+    if(group.children.length!==depots.length || depots.some(({id},index)=>group.children[index].dataset.overviewDepot!==id)) {
+      group.replaceChildren(...depots.map(({id})=>{
+        const control=button(null);
+        control.dataset.overviewDepot=id;
+        control.setAttribute('aria-controls','performance-chart performance-position-table');
+        return control;
+      }));
+    }
+    depots.forEach(({name,included},index)=>{
+      const control=group.children[index];
+      if(control.textContent!==name)control.textContent=name;
+      control.setAttribute('aria-pressed',String(included));
+    });
+  }
+
   async function update(next) {
     const change=!context || context.project!==next.project || context.depot!==next.depot;
     if (change) {
@@ -757,6 +780,7 @@
     }
     if(change) purchaseHistories=null;
     context=next;
+    renderOverviewDepotFilters(next.overviewDepots);
     loadBenchmarks(next.refreshes?.at(-1)?.retrieved_at);
     purchaseSyncFailed=false;
     const generation=++request;
@@ -983,7 +1007,8 @@
     canvas.hidden=rows.length===0 || !window.Chart;
     $('performance-chart-empty').hidden=rows.length>0 && Boolean(window.Chart);
     $('performance-sync-status').hidden=!purchaseSyncFailed;
-    $('performance-chart-empty').textContent=pending ? 'Loading price history …'
+    $('performance-chart-empty').textContent=context.overviewDepots?.length && context.depots.length===0 ? 'Select a depot to view its performance.'
+      : pending ? 'Loading price history …'
       : !window.Chart ? 'Could not load the chart.'
       : priceHistory ? 'Comparable EUR prices for every holding are needed for this period.'
       : range==='1d' && (current?.quotes.length || portfolioClose) ? 'Two comparable price snapshots are needed for the 1D view.'
@@ -1776,7 +1801,7 @@
     const portfolioLedger=priceHistory ? holdingsHistory : model.combinedLedger(tracked.map(item=>item.ledger));
     const portfolioClose=portfolioLedger.at(-1);
     const ledger=current ? current.quotes : portfolioLedger;
-    $('performance-migration-note').hidden=pending || !privateProject(context.project) || positions.some(item=>item.trades.length);
+    $('performance-migration-note').hidden=pending || !privateProject(context.project) || (context.readOnly && !positions.length) || positions.some(item=>item.trades.length);
     const historical=(current ? [current] : positions).flatMap(item=>item.trades.map(trade=>({...trade,stockName:item.stock.name,ticker:item.stock.ticker})))
       .sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
     const recordedPurchases=historical.filter(trade=>trade.type!=='transfer');

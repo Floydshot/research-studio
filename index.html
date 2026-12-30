@@ -750,7 +750,7 @@
     }
   </style>
   <link rel="stylesheet" href="client/appearance.css?v=studio-focus">
-  <link rel="stylesheet" href="client/performance.css?v=positions-table-type">
+  <link rel="stylesheet" href="client/performance.css?v=overview-depots">
   <link rel="stylesheet" href="client/deep-research.css?v=research-chart-calls">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=forest-themes">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
@@ -1018,6 +1018,7 @@
               <p id="performance-sync-status" role="status" hidden>Purchase history could not be fully synced.</p>
               <p id="performance-migration-note" role="status" hidden>If you entered purchases on another device, open Performance there to sync them.</p>
               <div class="performance-layer-row">
+                <div id="performance-overview-depots" class="dashboard-toggle-group" role="group" aria-label="Depots in Overview" hidden></div>
                 <section id="performance-purchase-volume" aria-label="Purchase volume by sentiment" hidden>
                   <div id="performance-purchase-volume-legend" role="group" aria-label="Filter purchases by Fear score"></div>
                   <p id="performance-purchase-volume-coverage" hidden></p>
@@ -1346,7 +1347,7 @@
   <script src="client/eur-market.js?v=eur-listings"></script>
   <script src="client/open-project-demo.js?v=3"></script>
   <script src="client/performance-model.js?v=benchmark-refresh"></script>
-  <script src="client/performance.js?v=positions-table-identity"></script>
+  <script src="client/performance.js?v=overview-depots"></script>
   <script src="client/deep-research-breakdown.js?v=research-chart-workspace"></script>
   <script src="client/deep-research-sankey.js?v=research-depots"></script>
   <script src="client/deep-research-chart-data.js?v=research-terminal-order"></script>
@@ -2743,8 +2744,15 @@
         demoPositions:project==='open'?state.demoPositions:undefined
       };
       if(state.overview){
-        const depots=projectDepotStocks();
-        return {...shared,depot:'overview',depots,readOnly:true,
+        const overviewDepots=projectDepotIds().map(id=>({
+          id,name:basePortfolio(id)?.name ?? id,included:futureSettings(id).includeInOverview!==false
+        }));
+        const depots=projectDepotStocks(overviewDepots.filter(depot=>depot.included).map(depot=>depot.id));
+        return {...shared,overviewDepots,setDepotIncluded(id,included) {
+          futureSettings(id).includeInOverview=included;
+          saveFutureSettings();
+          renderPerformance();
+        },depot:'overview',depots,readOnly:true,
           stocks:[...uniqueDepotStocks(depots).values()].map(({stock})=>stock),
           currentShares:(stock,id)=>futureNumber(futureStudio.settings[id]?.shares?.[stock.ticker])
         };
@@ -3703,8 +3711,8 @@ const PortfolioInput = (() => {
       for(const ticker of settings.extraTickers||[]){if(seen.has(ticker)||!catalog.has(ticker))continue;seen.add(ticker);stocks.push(catalog.get(ticker));}
       return stocks.filter(stock=>settings.removed[stock.ticker]!==true);
     }
-    function projectDepotStocks() {
-      return projectDepotIds().map(id=>({id,stocks:futureScenarioStocks(futureSettings(id),id)}));
+    function projectDepotStocks(ids=projectDepotIds()) {
+      return ids.map(id=>({id,stocks:futureScenarioStocks(futureSettings(id),id)}));
     }
     function uniqueDepotStocks(depots) {
       const positions=new Map();
