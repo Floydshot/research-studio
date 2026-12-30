@@ -321,6 +321,37 @@ function fiscalPrice(series, start, end) {
     priceSource: series?.source ?? null };
 }
 
+const recentListings = {
+  RDDT: {
+    isin: 'US75734B1008', listedOn: '2024-03-21', currency: 'USD',
+    source: 'https://www.sec.gov/Archives/edgar/data/1713445/000171344524000102/rddt-20240930.htm'
+  }
+};
+
+function limitedSalesHistory(listing, isin, report, series, annual, history) {
+  if (!listing || isin !== listing.isin || report?.currency !== listing.currency
+    || series?.currency !== listing.currency || series.rows?.[0]?.[0] !== listing.listedOn
+    || series.splits?.some(split => split.date >= listing.listedOn)) return null;
+  const firstYear = Number(listing.listedOn.slice(0, 4));
+  const periods = history.filter(row => row.year >= firstYear);
+  if (periods.length < 2 || periods[0].year !== firstYear || periods[0].fiscalStart >= listing.listedOn) return null;
+  const listingStart = new Date(Date.parse(listing.listedOn) - dayMs).toISOString().slice(0, 10);
+  const rows = periods.map(row => {
+    const filing = annual.find(({periodEnd}) => periodEnd === row.periodEnd);
+    const start = row.year === firstYear ? listingStart : row.fiscalStart;
+    const prices = fiscalPrice(series, start, row.periodEnd);
+    // The IPO converted preferred shares midyear. Year-end common shares avoid mixing pre- and post-IPO share counts.
+    const shares = filing?.sharesOutstanding;
+    return {
+      year: row.year, periodEnd: row.periodEnd, currency: listing.currency, ...prices,
+      salesPerShare: positive(shares) && positive(filing?.revenue) ? filing.revenue / shares : null,
+      sharesMillions: positive(shares) ? shares / 1e6 : null,
+      start: row.year === firstYear ? listing.listedOn : new Date(Date.parse(start) + dayMs).toISOString().slice(0, 10)
+    };
+  });
+  return { ...listing, rows, salesBasis: 'reported revenue per common share outstanding at fiscal year-end' };
+}
+
 const valuationMetrics = ['eps', 'salesPerShare', 'operatingProfitPerShare'];
 
 function ttmMetrics(annual, report, stock, currency, asOf, allowUndated, fx) {
@@ -393,10 +424,11 @@ function chooseSecurity(stock, report, prices, fallbacks, asOf, fx, allowUndated
     return { ...shareMetrics(row, report, stock, currency, start, fx), ...fiscalPrice(series, start, row.periodEnd), fiscalStart: start };
   }).slice(-3);
   const latestAnnual = history.at(-1) ?? null;
+  const listingHistory = limitedSalesHistory(recentListings[ticker], isin, report, series, annual, history);
   const latestTtm = latestAnnual && ttmMetrics(latestAnnual, report, stock, currency, asOf, allowUndated, fx);
   const latest = latestTtm ?? latestAnnual;
   const input = {
-    ticker, name: report?.profile?.name ?? stock.name, isin, currency, latestAnnual, latestTtm,
+    ticker, name: report?.profile?.name ?? stock.name, isin, currency, latestAnnual, latestTtm, listingHistory,
     fairInput: { history, latest, quote, currency, financial,
       insuranceSales: history.length === 3 && history.every(row => row.salesBasis === 'IFRS 17 insurance revenue') },
     provenance: {

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { estimateFairValue } from '../server/eulerpool-valuation-model.mjs';
+import { estimateFairValue, estimateListedSalesFairValue } from '../server/eulerpool-valuation-model.mjs';
 
 const row = (year, meanPrice, eps, salesPerShare, operatingProfitPerShare) => ({
   year, meanPrice, eps, salesPerShare, operatingProfitPerShare, currency: 'USD', shareBasis: 'ordinary'
@@ -54,4 +54,23 @@ assert.equal(estimateFairValue({...input, latest: {...history[2], shareBasis: 'A
 assert.equal(estimateFairValue({...input, currency: undefined}).reason, 'missing-currency');
 assert.throws(() => estimateFairValue(input, {analystWeight: 1.01}), RangeError);
 
-console.log('PASS Fair Value multiples, dispersion and loss fallbacks, estimate blend and unit validation');
+const listedOn = '2024-03-21';
+const listedHistory = [
+  {...row(2024, 60, -3, 10, -1), start: listedOn, priceDays: 197},
+  {...row(2025, 65, 5, 13, 5), start: '2025-01-01', priceDays: 250}
+];
+const listedInput = {history: listedHistory, listedOn, currency: 'USD', estimates: {...estimates, currency: 'USD'}};
+const listedEstimate = estimateListedSalesFairValue(listedInput, {analystWeight: 0.5});
+assert.equal(listedEstimate.method, 'limited-history-sales');
+assert.equal(listedEstimate.fairValue, ((6 + 5) / 2) * 15);
+assert.deepEqual(listedEstimate.fiscalYears, [2025, 2024]);
+assert.equal(estimateListedSalesFairValue({...listedInput, estimates: {...estimates, currency: 'EUR'}}, {analystWeight: 0.5}).fairValue, 5.5 * 13);
+assert.equal(estimateListedSalesFairValue({...listedInput, listedOn: '2024-03-20'}, {analystWeight: 0.5}), null);
+assert.equal(estimateListedSalesFairValue({...listedInput, history: [listedHistory[0]]}, {analystWeight: 0.5}), null);
+assert.equal(estimateListedSalesFairValue({...listedInput, history: [{...listedHistory[0], priceDays: 120}, listedHistory[1]]}, {analystWeight: 0.5}), null);
+assert.equal(estimateListedSalesFairValue({...listedInput, history: [listedHistory[0], {...listedHistory[1], year: 2026}]}, {analystWeight: 0.5}), null);
+assert.equal(estimateListedSalesFairValue({...listedInput, history: [listedHistory[0], {...listedHistory[1], currency: 'EUR'}]}, {analystWeight: 0.5}), null);
+assert.equal(estimateListedSalesFairValue({...listedInput, history: [{...listedHistory[0], salesPerShare: 4}, listedHistory[1]]}, {analystWeight: 0.5}), null);
+assert.equal(estimateFairValue({...input, history: listedHistory}).fairValue, null);
+
+console.log('PASS Fair Value multiples, dispersion and loss fallbacks, estimate blend, unit validation and limited listing history');

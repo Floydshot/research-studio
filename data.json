@@ -143317,6 +143317,17 @@
         "buy_trigger_type": "proposal_not_backtested",
         "buy_trigger_rationale": "Die vorgeschlagene KUV-Schwelle begrenzt das Kursniveau. Zweistelliges Nutzerwachstum sichert die Reichweite für Werbung ab. Die Cashflow-Marge prüft, ob die höhere Monetarisierung auch in Liquidität ankommt.",
         "buy_trigger_evaluation_policy": "Nur mit frischem Class-A-Kurs in USD und vollständig berichteten Nutzer- und Quartals-Cashflowdaten auf konsistenter Basis prüfen.",
+        "shopping_company_rule": {
+          "isin": "US75734B1008",
+          "currency": "USD",
+          "metric": "sales_growth_cash_flow",
+          "period_end": "2026-09-30",
+          "expires": "2027-02-12",
+          "maximum_multiple": 8,
+          "minimum_dauq_growth": 10,
+          "minimum_fcf_margin": 25,
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000114/earningspressreleaseq326.htm"
+        },
         "buy_trigger_sources": [
           "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000114/earningspressreleaseq326.htm",
           "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",

@@ -98,3 +98,19 @@ export function estimateFairValue({history, latest, estimates, quote, currency, 
   return {...empty, fairValue: selected.value, upsidePct: Number.isFinite(upside) ? upside : null,
     method: selected.method, components, fiscalYears, reason: null};
 }
+
+// Shares outstanding and each price series have already been verified against the listing.
+// The listing year can be partial. At least one consecutive full fiscal year is required.
+export function estimateListedSalesFairValue({history, listedOn, estimates, currency}, {analystWeight}) {
+  if (!Array.isArray(history) || history.length < 2 || history.length > 3
+    || !/^[A-Z]{3}$/.test(currency ?? '') || !Number.isFinite(analystWeight) || analystWeight < 0 || analystWeight > 1) return null;
+  const firstYear = Number(listedOn?.slice(0, 4));
+  if (history[0]?.start !== listedOn || history[0]?.year !== firstYear || history.some((row, index) =>
+    row?.year !== firstYear + index || row.currency !== currency || !Number.isInteger(row.priceDays)
+    || row.priceDays < 190 || !positive(row.meanPrice))) return null;
+  const latest = history.at(-1);
+  const forecast = estimates?.year === latest.year + 1 && estimates.currency === currency ? estimates : null;
+  const sales = rawComponent(history, latest, forecast, 'sales', analystWeight);
+  if (!sales || sales.dispersion > dispersionThreshold) return null;
+  return {fairValue: sales.value, method: 'limited-history-sales', components: {sales}, fiscalYears: history.map(row => row.year).reverse()};
+}

@@ -72,6 +72,16 @@ def company_rule(stock):
     ticker = stock["ticker"]
     if ticker in COMPANY_RULES:
         return COMPANY_RULES[ticker]
+    if ticker == "RDDT":
+        report = stock.get("reported_fundamentals") or {}
+        operating = report.get("latest_operating_metrics") or {}
+        period_end = report.get("period")
+        if not period_end or operating.get("period") != period_end or not operating.get("source_url"):
+            return None
+        return dict(isin="US75734B1008", currency="USD", metric="sales_growth_cash_flow",
+                    period_end=period_end, expires=(date.fromisoformat(period_end) + timedelta(days=135)).isoformat(),
+                    maximum_multiple=8, minimum_dauq_growth=10, minimum_fcf_margin=25,
+                    source_url=operating["source_url"])
     if ticker not in BDC_RULES:
         return None
     snapshot = stock.get("issuer_snapshot") or {}

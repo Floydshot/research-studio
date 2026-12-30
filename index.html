@@ -401,11 +401,13 @@
   .stock-card .shopping-recommendation{max-width:100%;font-size:11px;line-height:1.2}
   .stock-card .shopping-recommendation.orange{color:#f0b58a}
   html[data-theme="light"] .stock-card .shopping-recommendation.orange{color:#955019}
+  .shopping-card-fair-value-price{min-width:0;color:var(--muted);font-size:9px;line-height:1.2;overflow-wrap:anywhere}
   .shopping-indicator-copy .trigger-text{min-height:0;margin:0;overflow-wrap:anywhere}
   .shopping-eulerpool-indicator{margin:0 0 11px}
+  .shopping-price-sales-comparison{margin:11px 0 0}
   .shopping-card-filters:has(.shopping-eulerpool-status:not([hidden])){flex-wrap:wrap;justify-content:flex-end;max-width:100%}
   .shopping-eulerpool-status{flex-basis:100%;margin:0;color:var(--muted);font-size:11px;text-align:right}
-  .shopping-eulerpool-value{display:flex;flex-wrap:wrap;gap:2px 10px;font-variant-numeric:tabular-nums}
+  :is(.shopping-eulerpool-value,.shopping-price-sales-values){display:flex;flex-wrap:wrap;gap:2px 10px;font-variant-numeric:tabular-nums}
   .shopping-model-upside[data-sign="positive"]{color:var(--fresh-green)}
   .shopping-model-upside[data-sign="negative"]{color:#f0a3ab}
   html[data-theme="light"] .shopping-model-upside[data-sign="negative"]{color:#a42e40}
@@ -2144,22 +2146,46 @@
       const quality = model?.qualityStatus === 'proxy' && Number.isFinite(model.qualityScore) && model.qualityScore >= 0 && model.qualityScore <= 100;
       return {fairValue:value?.fairValue ?? null, upsidePct:value?.upsidePct ?? null, qualityScore:quality ? model.qualityScore : null,
         fairValueReason:shoppingModelReasons[model?.reason] || 'Comparable valuation unavailable',
+        fairValueNote:estimate && model?.method === 'limited-history-sales' ? 'Estimate based on the available post-IPO price history.' : '',
         qualityReason:shoppingModelReasons[model?.qualityStatus] || 'Comparable financial and peer data unavailable',
         currentPrice:quote?.value ?? null};
     }
 
-    function shoppingEulerpoolIndicator(stock) {
-      const row = shoppingDisplayedValuation(stock);
+    function shoppingFairValueText(row) {
+      return row?.fairValue == null ? '—' : fmt(row.fairValue, 2) + ' €';
+    }
+
+    function describeShoppingFairValue(element, row) {
+      const note = row?.fairValueNote || (row?.fairValue === null ? row.fairValueReason : '');
+      if (note) element.title = note;
+    }
+
+    function describeShoppingUpside(element, row) {
+      if (!Number.isFinite(row?.upsidePct)) return;
+      if (row.upsidePct) element.dataset.sign = row.upsidePct > 0 ? 'positive' : 'negative';
+      element.title = 'Current price ' + fmt(row.currentPrice, 2) + ' €';
+    }
+
+    function shoppingCardFairValue(row) {
+      const cell = metricCell(row?.upsidePct < 0 ? 'Downside' : 'Upside', signedPercent(row?.upsidePct), 'shopping-model-upside');
+      cell.classList.add('shopping-card-fair-value');
+      describeShoppingUpside(cell.lastElementChild, row);
+      const price = el('span', 'shopping-card-fair-value-price', 'Fair Value: ' + shoppingFairValueText(row));
+      describeShoppingFairValue(price, row);
+      cell.append(price);
+      return cell;
+    }
+
+    function shoppingEulerpoolIndicator(row) {
       if (!row) return null;
       const indicator = el('div', 'shopping-eulerpool-indicator');
       indicator.append(el('span', 'trigger-label', 'Eulerpool Buy Indicator'));
       const values = el('p', 'trigger-text shopping-eulerpool-value');
-      const fairValue = el('span', 'shopping-model-fair-value', 'Fair Value ' + (row.fairValue === null ? '—' : fmt(row.fairValue, 2) + ' €'));
+      const fairValue = el('span', 'shopping-model-fair-value', 'Fair Value ' + shoppingFairValueText(row));
       const upside = el('span', 'shopping-model-upside', (row.upsidePct < 0 ? 'Downside ' : 'Upside ') + signedPercent(row.upsidePct));
       const quality = el('span', 'shopping-model-quality', 'Quality Score ' + (row.qualityScore === null ? '—' : fmt(row.qualityScore, 0) + '/100'));
-      if (row.fairValue === null) fairValue.title = row.fairValueReason;
-      if (row.upsidePct) upside.dataset.sign = row.upsidePct > 0 ? 'positive' : 'negative';
-      if (Number.isFinite(row.upsidePct)) upside.title = 'Current price ' + fmt(row.currentPrice, 2) + ' €';
+      describeShoppingFairValue(fairValue, row);
+      describeShoppingUpside(upside, row);
       if (row.qualityScore === null) quality.title = row.qualityReason;
       values.append(fairValue, upside, quality);
       indicator.append(values);
@@ -2177,14 +2203,26 @@
     function syncMountedShoppingEulerpool() {
       if (state.view !== 'research' || !state.projectReady) return;
       const byTicker = new Map(Array.from($('cards').children, card => [card.dataset.ticker, card]));
+      let resized = false;
       for (const stock of state.visible) {
-        const copy = byTicker.get(stock.ticker)?.querySelector('.shopping-indicator-copy');
+        const card = byTicker.get(stock.ticker);
+        const copy = card?.querySelector('.shopping-indicator-copy');
         if (!copy) continue;
-        const current = copy.querySelector('.shopping-eulerpool-indicator'), indicator = shoppingEulerpoolIndicator(stock);
+        const row = shoppingDisplayedValuation(stock);
+        const summary = card.querySelector('.shopping-card-fair-value');
+        if (summary) {
+          const next = shoppingCardFairValue(row);
+          if (!summary.isEqualNode(next)) {
+            summary.replaceWith(next);
+            resized = true;
+          }
+        }
+        const current = copy.querySelector('.shopping-eulerpool-indicator'), indicator = shoppingEulerpoolIndicator(row);
         if (!indicator) current?.remove();
         else if (!current) copy.prepend(indicator);
         else if (!current.isEqualNode(indicator)) current.replaceWith(indicator);
       }
+      if (resized) queuePositionCardSizing();
       if (shoppingHasEulerpool() && state.cardSort === 'eulerpool') orderMountedShoppingCards();
       syncShoppingEulerpoolAvailability();
     }
@@ -2248,14 +2286,29 @@
       }
     }
 
-    function shoppingIndicatorCopy(stock, recommendation, evidence) {
+    const shoppingPriceSalesFields = [['Current', 'ps_ratio'], ['Historical', 'hist_ps']];
+
+    function shoppingPriceSalesComparison(stock) {
+      const comparison = el('div', 'shopping-price-sales-comparison');
+      comparison.append(el('span', 'trigger-label', 'Price/Sales'));
+      const values = el('p', 'trigger-text shopping-price-sales-values');
+      for (const [label, field] of shoppingPriceSalesFields) {
+        const multiple = issuerMetric(stock, field)?.unavailable_reason ? null : positive(stock[field]);
+        values.append(el('span', 'shopping-price-sales-' + label.toLowerCase(), label + ' ' + (multiple === null ? '—' : fmt(multiple) + '×')));
+      }
+      comparison.append(values);
+      return comparison;
+    }
+
+    function shoppingIndicatorCopy(stock, recommendation, evidence, appraisal) {
       const copy=el('div','shopping-indicator-copy'), trigger=displayTrigger(stock);
-      const eulerpool = shoppingEulerpoolIndicator(stock);
+      const etf = isETF(stock), eulerpool = shoppingEulerpoolIndicator(appraisal);
       if (eulerpool) copy.append(eulerpool);
-      copy.append(el('span','trigger-label',isETF(stock)?'ETF assessment':'Personal buy indicator'),el('p','trigger-text',trigger||'No verified personal rule available.'));
-      copy.append(el('p','shopping-indicator-note',recommendation.basis==='Forward P/E rule'?'The rating follows the Forward P/E rule. The personal indicator is a separate suggestion without backtesting.':isETF(stock)?researchText(stock.shopping_etf_valuation?.method)||'The assessment requires verified valuation history.':'Personal suggestion without backtesting.'));
+      copy.append(el('span','trigger-label',etf?'ETF assessment':'Personal buy indicator'),el('p','trigger-text',trigger||'No verified personal rule available.'));
+      copy.append(el('p','shopping-indicator-note',recommendation.basis==='Forward P/E rule'?'The rating follows the Forward P/E rule. The personal indicator is a separate suggestion without backtesting.':etf?researchText(stock.shopping_etf_valuation?.method)||'The assessment requires verified valuation history.':'Personal suggestion without backtesting.'));
       if(recommendation.reason&&recommendation.reason!==trigger)copy.append(el('p','shopping-indicator-note',recommendation.reason));
       if(recommendation.retained)copy.append(el('p','shopping-indicator-note','Last confirmed: '+dateText(recommendation.asOf)));
+      if (!etf) copy.append(shoppingPriceSalesComparison(stock));
       for (const {label, note} of evidence) {
         if (note) copy.append(el('p','shopping-indicator-note',label+' · '+note));
       }
@@ -2486,33 +2539,36 @@
           quote.append(' ',badge);
         }
         const metrics = el('div', 'metrics');
+        const appraisal = shoppingDisplayedValuation(stock);
         let valuation, evidence;
         if (etf) {
           const fund = shoppingFundDetails(stock, ratingTone);
           metrics.append(...fund.cells);
           evidence = fund.evidence;
         } else {
-          const dividends = futureModelsDividends(depot);
-          const fourth = dividends ? [dividendForecast(stock) ? 'Fwd. div. yield' : 'Div. yield', percent(stock.div_yield), 'div_yield']
-            : ['P/S', number(stock.ps_ratio) === null ? '—' : fmt(stock.ps_ratio) + '×', 'ps_ratio'];
           const items = [['P/E', peText(stock.current_pe), 'current_pe'], ['Hist. P/E', peText(stock.hist_pe), 'hist_pe'],
-            ['Forward P/E', peText(stock.forward_pe), 'forward_pe'], fourth];
+            ['Forward P/E', peText(stock.forward_pe), 'forward_pe']];
           for (const [label, value, field] of items) {
             const unavailable = issuerMetric(stock,field)?.unavailable_reason;
             const tone = field === 'current_pe' && !unavailable && positive(stock.current_pe) !== null ? ratingTone : '';
             metrics.append(metricCell(label, unavailable ? '—' : value, tone));
           }
+          metrics.append(shoppingCardFairValue(appraisal));
           valuation = el('span', 'valuation-row');
           const spread = historicalPESpread(stock);
           const spreadLabel = signedPercent(spread) + ' P/E vs Hist. P/E';
           valuation.append(el('span', 'spread' + (spread === null ? '' : spread < 0 ? ' discount' : ' premium'), spreadLabel));
-          const companion = dividends ? ['ROE', percent(stock.roe), 'roe']
-            : ['Hist. P/S', number(stock.hist_ps) === null ? '—' : fmt(stock.hist_ps) + '×', 'hist_ps'];
-          valuation.append(el('span', '', companion[0] + ' ' + companion[1]));
-          evidence = [...items, companion].map(([label, , field]) => shoppingMetricEvidence(stock,label,field));
+          if (futureModelsDividends(depot)) {
+            const companions = [[dividendForecast(stock) ? 'Fwd. div. yield' : 'Div. yield', percent(stock.div_yield), 'div_yield'],
+              ['ROE', percent(stock.roe), 'roe']];
+            for (const [label, value] of companions) valuation.append(el('span', '', label + ' ' + value));
+            items.push(...companions);
+          }
+          evidence = items.map(([label, , field]) => shoppingMetricEvidence(stock,label,field));
+          for (const [label, field] of shoppingPriceSalesFields) evidence.push(shoppingMetricEvidence(stock, label + ' P/S', field));
         }
         summary.append(metrics);
-        positionCardFooter(card,summary,stock,valuation,shoppingIndicatorCopy(stock,recommendation,evidence));
+        positionCardFooter(card,summary,stock,valuation,shoppingIndicatorCopy(stock,recommendation,evidence,appraisal));
       });
       $('empty').hidden = !!state.visible.length;
     }

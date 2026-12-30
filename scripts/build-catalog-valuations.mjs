@@ -3,7 +3,7 @@ import { readFile, readdir, realpath, rename, rm, writeFile } from 'node:fs/prom
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { computeQualityScores, QUALITY_SCORE_METHOD } from '../server/eulerpool-quality-score.mjs';
-import { estimateFairValue } from '../server/eulerpool-valuation-model.mjs';
+import { estimateFairValue, estimateListedSalesFairValue } from '../server/eulerpool-valuation-model.mjs';
 import { downloadReplayQuotes, loadReplayInputs, replayTickerUniverse } from './lib/eulerpool-replay-inputs.mjs';
 
 const snapshotsDirectory = new URL('./data/', import.meta.url);
@@ -94,11 +94,25 @@ function bestQualityEntry(entry, snapshots = [], asOf) {
 }
 
 function estimateCatalogEntry(input, quality, qualityInput, issuer, fx, asOf, date) {
-  const { ticker, isin, currency, fairInput, latestAnnual, provenance } = input;
+  const { ticker, isin, currency, fairInput, latestAnnual, provenance, listingHistory } = input;
   const progress = (Date.parse(asOf) - Date.parse(latestAnnual?.periodEnd)) / (365.25 * dayMs);
   const analystWeight = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0;
-  const estimates = forecastValue(latestAnnual, issuer, currency, date, fx, provenance.shareBasis);
-  const valuation = isin ? estimateFairValue({ ...fairInput, latest: latestAnnual, estimates }, { analystWeight, headline: 'earnings-first' }) : null;
+  let estimates = forecastValue(latestAnnual, issuer, currency, date, fx, provenance.shareBasis);
+  let valuation = isin ? estimateFairValue({ ...fairInput, latest: latestAnnual, estimates }, { analystWeight, headline: 'earnings-first' }) : null;
+  let listingProvenance;
+  if (listingHistory && !fairInput.financial && valuation?.reason === 'three-consecutive-fiscal-year-price-means-required') {
+    const listingEstimate = forecastValue(listingHistory.rows.at(-1), issuer, currency, date, fx, provenance.shareBasis);
+    const limitedValuation = estimateListedSalesFairValue({ history: listingHistory.rows, listedOn: listingHistory.listedOn,
+      estimates: listingEstimate, currency }, { analystWeight });
+    if (limitedValuation) {
+      estimates = listingEstimate;
+      valuation = limitedValuation;
+      listingProvenance = {
+        listedOn: listingHistory.listedOn, source: listingHistory.source,
+        pricePeriods: listingHistory.rows.map(({year, start, periodEnd, priceDays}) => ({year, start, end: periodEnd, priceDays}))
+      };
+    }
+  }
   const forecastsUsed = Object.values(valuation?.components ?? {}).filter(component => component?.weight > 0);
   const conversionRate = currency === 'EUR' ? 1 : fx?.rates?.[currency];
   const fairValue = valuation?.fairValue ?? null;
@@ -120,7 +134,8 @@ function estimateCatalogEntry(input, quality, qualityInput, issuer, fx, asOf, da
       priceSource: httpsUrl(provenance.priceSource), fxSource: fairValueEur !== null && currency !== 'EUR' ? fx.source : null,
       consensusSource: forecastsUsed.length ? estimates.source : null, consensusDate: forecastsUsed.length ? estimates.publishedAt : null,
       consensusWeight: forecastsUsed.length ? analystWeight : 0, reportingCurrency: provenance.reportingCurrency,
-      shareBasis: provenance.shareBasis, salesBasis: latestAnnual?.salesBasis ?? null
+      shareBasis: provenance.shareBasis, salesBasis: listingProvenance ? listingHistory.salesBasis : latestAnnual?.salesBasis ?? null,
+      ...(listingProvenance && { listingHistory: listingProvenance })
     }
   };
 }

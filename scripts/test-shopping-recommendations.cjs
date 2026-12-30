@@ -300,6 +300,51 @@ const partialBnp={...bnp,shopping_company_rule:missingSafety};
 const priorBnp=shopping.display(partialBnp,{...marketData(),shopping_ratings:bnpRatings},{},afterWeekend);
 eq([priorBnp.key,priorBnp.asOf,priorBnp.retained],['buy',end,true],'a missing current safety measurement can retain a previous confirmed rating');
 
+const redditPeriod = '2026-09-30';
+const redditFiling = 'https://www.sec.gov/Archives/edgar/data/1713445/000171344526000116/rddt-20260930.htm';
+const redditRelease = 'https://www.sec.gov/Archives/edgar/data/1713445/000171344526000114/earningspressreleaseq326.htm';
+const shareBasis = 'NYSE RDDT · Class A common stock · USD';
+const reddit = stock({
+  ticker:'RDDT', isin:'US75734B1008', sec_cik:1713445, share_basis:shareBasis, tranche_policy:'individual_only',
+  price:107.67, ps_ratio:6.731513,
+  shopping_company_rule:{metric:'sales_growth_cash_flow',isin:'US75734B1008',currency:'USD',period_end:redditPeriod,
+    expires:'2027-02-12',maximum_multiple:8,minimum_dauq_growth:10,minimum_fcf_margin:25,source_url:redditRelease},
+  reported_fundamentals:{period:redditPeriod,filed_at:'2026-10-30',currency:'USD',share_basis:shareBasis,
+    accounting_basis:'US-GAAP',ttm_revenue:3088880000,shares_outstanding:193116334,source_url:redditFiling,
+    latest_operating_metrics:{period:redditPeriod,currency:'USD',global_dauq_yoy_pct:12,revenue:894957000,
+      free_cash_flow:362568000,source_url:redditRelease}},
+  field_metadata:{ps_ratio:{currency:'USD',share_basis:shareBasis,accounting_basis:'US-GAAP',as_of:redditPeriod,source_url:redditFiling}},
+});
+reddit.field_sources.ps_ratio = 'live';
+reddit.field_updated_at.ps_ratio = retrieved;
+expectKey(reddit,'buy','fresh verified P/S and quarterly operating metrics support the Reddit proposal',{policy:'individual_only'});
+const expensiveReddit = {...reddit,price:200,ps_ratio:200 * 193116334 / 3088880000};
+expectKey(expensiveReddit,'watch','a valuation above the company-specific P/S limit is Hold');
+const slowerReddit = structuredClone(reddit);
+slowerReddit.reported_fundamentals.latest_operating_metrics.global_dauq_yoy_pct = 9;
+expectKey(slowerReddit,'watch','slower reported user growth is Hold');
+const lowerCashFlow = structuredClone(reddit);
+lowerCashFlow.reported_fundamentals.latest_operating_metrics.free_cash_flow = -1;
+expectKey(lowerCashFlow,'watch','insufficient free cash flow is Hold');
+for (const [description, mutate] of [
+  ['different share identity', stock => { stock.isin = 'OTHER'; }],
+  ['changed share basis', stock => { stock.field_metadata.ps_ratio.share_basis = 'ADS'; }],
+  ['different statement currency', stock => { stock.reported_fundamentals.latest_operating_metrics.currency = 'EUR'; }],
+  ['mismatched periods', stock => { stock.reported_fundamentals.latest_operating_metrics.period = '2026-06-30'; }],
+  ['expired quarter', stock => { stock.shopping_company_rule.expires = '2026-11-25'; }],
+  ['absent cash flow', stock => { stock.reported_fundamentals.latest_operating_metrics.free_cash_flow = null; }],
+  ['unverified filing URL', stock => { stock.reported_fundamentals.latest_operating_metrics.source_url = 'https://example.com'; }],
+  ['stale price-to-sales', stock => { stock.field_sources.ps_ratio = 'previous'; }],
+  ['ratio disagrees with disclosed denominator', stock => { stock.price = 200; }],
+]) {
+  const candidate = structuredClone(reddit);
+  mutate(candidate);
+  unavailable(candidate,'Reddit requires consistent data: '+description);
+}
+const redditMarket = {...marketData(),security_universe:{stocks:[reddit]}};
+eq(shopping.updateStoredRatings(redditMarket,{},now),{},'Reddit current personal screen is not carried forward');
+eq(shopping.display(reddit,redditMarket,{refreshFailed:true},now).pending,true,'a failed refresh never presents a current Reddit Buy');
+
 const noHistory={...etf,shopping_etf_valuation:null};
 const pending=shopping.display(noHistory,marketData(),{},now);
 eq([pending.key,pending.label,pending.color,pending.pending,pending.asOf],['unavailable','Hold','slate',true,undefined],
@@ -389,7 +434,7 @@ for (const stamp of [null, '2026-11-20T21:00:00Z', '2026-11-27T21:00:00Z', '2026
 // exercised above. The deliberately opposing P/E spreads catch a regression
 // where historical discount would accidentally outrank the recommendation.
 const controls = new Map();
-for (const id of ['shopping-sort-pe', 'shopping-sort-recommendation', 'announcer']) {
+for (const id of ['shopping-sort-pe', 'shopping-sort-recommendation', 'shopping-sort-eulerpool', 'announcer']) {
   controls.set(id, { textContent:'', listeners:[], attributes:{}, setAttribute(name,value) { this.attributes[name]=value; },
     addEventListener(type, listener) { if (type === 'click') this.listeners.push(listener); }, click() { for (const listener of this.listeners) listener(); } });
 }
@@ -414,7 +459,11 @@ ${constant('state')}
 // its key and the historical comparison helper's nullable-number contract.
 function shoppingRecommendation(stock){return {key:stock.fixtureKey};}
 function historicalPESpread(stock){return stock.fixtureSpread;}
-${['shoppingCardStocks','orderPositionCards','syncShoppingSort','sortShoppingCards'].map(declaration).join('\n')}
+function shoppingDisplayedValuation(stock){return {upsidePct:stock.fixtureUpside};}
+function shoppingHasEulerpool(){return true;}
+function loadShoppingEulerpool(){}
+function syncShoppingEulerpoolAvailability(){}
+${['shoppingCardStocks','orderPositionNodes','orderMountedShoppingCards','syncShoppingSort','sortShoppingCards'].map(declaration).join('\n')}
 ${sortListener}
 `, sorting);
 eq(vm.runInContext('state.cardSort', sorting), 'recommendation', 'actual application default is recommendation ordering');

@@ -163,6 +163,35 @@
     const rule=stock.shopping_company_rule,price=positive(stock.price);
     if(rule.isin!==stock.isin||rule.currency!==stock.currency||!(Date.parse(rule.period_end)<=now&&now<Date.parse(rule.expires))||!freshQuote())
       return unavailable('The personal rule requires a verified price and company filings.');
+    if (rule.metric === 'sales_growth_cash_flow') {
+      const report = stock.reported_fundamentals;
+      const operating = report?.latest_operating_metrics;
+      const meta = stock.field_metadata?.ps_ratio;
+      const filingPrefix = `https://www.sec.gov/Archives/edgar/data/${stock.sec_cik}/`;
+      const issuerFiling = url => typeof url === 'string' && url.startsWith(filingPrefix);
+      const filedAt = Date.parse(report?.filed_at);
+      if (!stock.share_basis || !Number.isSafeInteger(stock.sec_cik) ||
+          report?.share_basis !== stock.share_basis || meta?.share_basis !== stock.share_basis ||
+          report.currency !== rule.currency || meta.currency !== rule.currency || operating?.currency !== rule.currency ||
+          report.accounting_basis !== 'US-GAAP' || meta.accounting_basis !== report.accounting_basis ||
+          report.period !== rule.period_end || meta.as_of !== rule.period_end || operating.period !== rule.period_end ||
+          !(Date.parse(rule.period_end) <= filedAt && filedAt <= now) ||
+          !issuerFiling(report.source_url) || !issuerFiling(operating.source_url) ||
+          meta.source_url !== report.source_url || rule.source_url !== operating.source_url ||
+          !fieldFromBatch(stock, 'ps_ratio', batch)) {
+        return unavailable('This personal indicator requires a comparable P/S ratio and the latest verified quarterly operating figures.');
+      }
+      const multiple = positive(stock.ps_ratio), shares = positive(report.shares_outstanding);
+      const sales = positive(report.ttm_revenue), quarterSales = positive(operating.revenue);
+      const users = number(operating.global_dauq_yoy_pct), cashFlow = number(operating.free_cash_flow);
+      const limit = positive(rule.maximum_multiple), minGrowth = number(rule.minimum_dauq_growth);
+      const minMargin = number(rule.minimum_fcf_margin);
+      if ([multiple, shares, sales, quarterSales, users, cashFlow, limit, minGrowth, minMargin].includes(null) ||
+          Math.abs(multiple - price * shares / sales) > .00001) {
+        return unavailable('The reported sales, user growth or free cash flow figures are incomplete.');
+      }
+      return result(multiple <= limit && users >= minGrowth && cashFlow / quarterSales * 100 >= minMargin ? 'buy' : 'watch', basis);
+    }
     if(['forward_pe_regular_yield','forward_affo'].includes(rule.metric)&&
       (stock.issuer_snapshot?.status!=='matched_latest_provider_quarter'||stock.issuer_snapshot.as_of!==rule.period_end))
       return unavailable('The latest company filing has not yet been matched to this rule.');
@@ -278,6 +307,8 @@
       rule = ['sales',netBuyMax];
     } else if (stock.shopping_company_rule) {
       const configured = stock.shopping_company_rule;
+      // The Reddit proposal can only display a positive signal on a current, fully verified batch.
+      if (configured.metric === 'sales_growth_cash_flow') return null;
       if (configured.metric==='forward_pe_regular_yield') {
         rule = ['company',configured.metric,configured.currency,configured.isin,configured.maximum_multiple,configured.minimum_yield,configured.forward_basis_verified];
       } else if (configured.metric==='forward_affo') {
@@ -337,6 +368,7 @@
     if (hasAction(latest)) return {...latest,asOf:payload.refresh_batch.completed_at};
     if (latest.key==='individual') return pendingDisplay(latest);
     const identity = ratingIdentity(stock,context);
+    if (!identity) return pendingDisplay(latest);
     const verified = verifiedAt(stock,payload,context,identity,now);
     if (verified?.key==='individual') return pendingDisplay(verified);
     const saved = newestRating(verified?.record,payload?.shopping_ratings?.[ratingStorageKey(stock)],identity,now);
