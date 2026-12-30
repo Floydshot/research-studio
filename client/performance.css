@@ -455,6 +455,7 @@ body[data-studio="performance"] #summary { display: none; }
 }
 
 .performance-position-trigger {
+  --performance-position-logo-size: 31px;
   display: block;
   inline-size: 100%;
   min-inline-size: clamp(110px, 14vw, 210px);
@@ -465,7 +466,17 @@ body[data-studio="performance"] #summary { display: none; }
   text-align: start;
 }
 
-.performance-position-price { display: none; }
+.performance-position-trigger .stock-symbol {
+  inline-size: var(--performance-position-logo-size);
+  block-size: var(--performance-position-logo-size);
+}
+
+.performance-position-trigger .stock-title {
+  font-size: var(--performance-position-logo-size);
+  line-height: 1;
+}
+
+.performance-position-trigger .stock-category { display: none; }
 
 .performance-positions-table :is(#performance-position-actions, .performance-position-action-cell) { text-align: center; }
 
@@ -994,10 +1005,10 @@ button.performance-rating { border: 0; cursor: pointer; }
     table-layout: fixed;
     font-size: clamp(11px, 3.1vw, 14px);
   }
-  .performance-positions-table th:first-child { inline-size: 32cqi; }
-  .performance-positions-table thead th:nth-child(2) { inline-size: 23cqi; }
-  .performance-positions-table thead th:nth-child(3) { inline-size: 21cqi; }
-  .performance-positions-table thead th:nth-child(4) { inline-size: 24cqi; }
+  .performance-positions-table th:first-child { inline-size: 38cqi; }
+  .performance-positions-table thead th:nth-child(2) { inline-size: 21cqi; }
+  .performance-positions-table thead th:nth-child(3) { inline-size: 19cqi; }
+  .performance-positions-table thead th:nth-child(4) { inline-size: 22cqi; }
   .performance-positions-table :is(th,td) { padding-inline: 3px; }
   .performance-positions-table th:first-child { padding-inline-start: 0; }
   .performance-positions-table :is(th,td):nth-child(4) {
@@ -1007,16 +1018,12 @@ button.performance-rating { border: 0; cursor: pointer; }
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  .performance-position-trigger { min-inline-size: 0; max-inline-size: none; }
-  .performance-position-trigger .stock-head { gap: 5px; }
-  .performance-position-trigger .stock-symbol { inline-size: 23px; block-size: 23px; }
-  .performance-position-trigger .stock-category { display: none; }
-  .performance-position-price {
-    display: block;
-    font-size: 10px;
-    font-weight: 400;
-    color: var(--muted);
+  .performance-position-trigger {
+    --performance-position-logo-size: 23px;
+    min-inline-size: 0;
+    max-inline-size: none;
   }
+  .performance-position-trigger .stock-head { gap: 5px; }
   #app {
     --position-card-height: 212px;
     --position-card-inset: 12px;

@@ -1167,11 +1167,11 @@
     const changeStart=rows[0]?.date ?? fallback?.start;
     const changeEnd=point?.date ?? fallback?.end;
     const allocationBasis=isConfirmedEmpty(item,shares) ? 0 : positionValue ?? NaN;
-    return {item,useLedger,growth,shares,fromTrades,positionValue,allocationBasis,profits,cagr,latest,liveEuro,
+    return {item,useLedger,growth,shares,fromTrades,positionValue,allocationBasis,profits,cagr,latest,
       annualStart:annualRows[0]?.date,annualEnd:annualRows.at(-1)?.date,changeStart,changeEnd};
   }
 
-  function positionTableRow(row,{item,useLedger,growth,shares,fromTrades,positionValue,allocationBasis,profits,cagr,latest,liveEuro,
+  function positionTableRow(row,{item,useLedger,growth,shares,fromTrades,positionValue,allocationBasis,profits,cagr,latest,
     annualStart,annualEnd,changeStart,changeEnd},totalValue) {
     const {ticker,name}=item.stock;
     const dates=(start,end)=>start && end ? ' · '+dateText(start)+' – '+dateText(end) : '';
@@ -1214,15 +1214,7 @@
     const focusButton=row.cells[0].firstElementChild;
     const previousHead=focusButton.firstElementChild;
     const head=context.cardHead(item.stock,previousHead);
-    if(!previousHead) {
-      const price=el('span','performance-position-price');
-      price.title='Current share price in EUR';
-      head.querySelector('.stock-names').append(price);
-      focusButton.append(head);
-    }
-    const price=head.querySelector('.performance-position-price');
-    const priceLabel=Number.isFinite(liveEuro) ? execution.format(liveEuro) : '—';
-    if(price.textContent!==priceLabel) price.textContent=priceLabel;
+    if(!previousHead) focusButton.append(head);
     focusButton.setAttribute('aria-label',name+' in the performance chart');
     values.forEach(([value,title,signed],index)=>{
       const cell=row.cells[index+1];
