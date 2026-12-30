@@ -165,7 +165,7 @@
     const symbol = element('span', 'news-heatmap-name', stock.ticker);
     const change = element('strong', 'news-heatmap-change', move ? percent.format(move.change) : '—');
     link.replaceChildren(...[logo, symbol, change].filter(Boolean));
-    const summary = move ? change.textContent + ' (1D in EUR, ' + moveDates(move) + ')' : 'Keine vergleichbare 1D-Kursänderung';
+    const summary = move ? change.textContent + ' (1D in EUR, ' + moveDates(move) + ')' : 'Keine verifizierte 1D-Kursänderung';
     link.title = [stock.name || stock.ticker, summary, weighted ? 'Depotwert ' + euros.format(value) : ''].filter(Boolean).join(' · ');
     link.setAttribute('aria-label', link.title + ' · Research');
     cell.append(link);
@@ -173,7 +173,8 @@
   }
 
   function placeHeatmap(entries, width, height) {
-    // Recursively bisect along the long axis. Each cell's area is its exact portfolio weight.
+    let readable = true;
+    // Recursively bisect along the long axis to preserve exact weights when labels fit.
     function place(first, last, x, y, w, h, total) {
       if (last - first === 1) {
         const { cell } = entries[first];
@@ -181,7 +182,8 @@
         cell.style.setProperty('--heat-y', (100 * y / height) + '%');
         cell.style.setProperty('--heat-w', (100 * w / width) + '%');
         cell.style.setProperty('--heat-h', (100 * h / height) + '%');
-        cell.dataset.size = w < 62 || h < 32 ? 'tiny' : w < 98 || h < 56 ? 'small' : 'regular';
+        cell.dataset.size = w < 98 || h < 56 ? 'small' : 'regular';
+        if (w < 62 || h < 32) readable = false;
         return;
       }
 
@@ -203,7 +205,8 @@
       }
     }
 
-    if (width > 0 && height > 0) place(0, entries.length, 0, 0, width, height, entries.reduce((sum, item) => sum + item.weight, 0));
+    place(0, entries.length, 0, 0, width, height, entries.reduce((sum, item) => sum + item.weight, 0));
+    return readable;
   }
 
   function renderHeatmap(container, { holdings = [], quoteEUR, fxRate, positionValue, companyLogo }) {
@@ -214,16 +217,18 @@
       container.replaceChildren(element('p', 'news-heatmap-empty', 'Für dieses Depot sind keine Titel hinterlegt.'));
       return;
     }
-    const comparable = comparableMoves(stocks, quoteEUR, fxRate, Date.now());
-    const moves = new Map(comparable.map(move => [move.stock.ticker, move]));
-    const positions = stocks.map(stock => ({ stock, value: positionValue?.(stock), move: moves.get(stock.ticker) }));
+    const now = Date.now(), today = berlinDay.format(now);
+    const positions = stocks.map(stock => ({
+      stock, value: positionValue?.(stock), move: holdingMove(stock, quoteEUR?.(stock), fxRate, now, today)
+    }));
     const weighted = positions.every(({ value }) => Number.isFinite(value) && value > 0);
     const wrapper = element('div', 'news-heatmap');
-    const sizes = weighted ? 'Fläche nach Depotwert' : 'Alle Titel gleich groß';
-    const prices = comparable.length
-      ? '1D in EUR · ' + moveDates(comparable[0]) + ' · ' + comparable.length + '/' + stocks.length + ' Titel'
-      : 'Keine vergleichbaren 1D-Kurse in EUR';
-    const caption = element('p', 'news-heatmap-caption', sizes + ' · ' + prices);
+    const moves = positions.flatMap(({ move }) => move ? [move] : []);
+    const sameSession = moves.every(({ start, end }) => start === moves[0]?.start && end === moves[0]?.end);
+    const prices = moves.length
+      ? '1D in EUR · ' + (sameSession ? moveDates(moves[0]) : 'Jeweils letzter verfügbarer Handelstag') + ' · ' + moves.length + '/' + stocks.length + ' Titel'
+      : 'Keine verifizierten 1D-Kurse in EUR';
+    const caption = element('p', 'news-heatmap-caption');
     const board = element('ul', 'news-heatmap-board');
     board.setAttribute('aria-label', 'Depot-Heatmap');
     const entries = positions.map(position => ({
@@ -233,10 +238,16 @@
     board.append(...entries.map(entry => entry.cell));
     wrapper.append(caption, board);
     container.replaceChildren(wrapper);
-    const { width, height } = board.getBoundingClientRect();
-    placeHeatmap(entries, width, height);
+    function layout(width) {
+      if (!width) return;
+      const treemapHeight = parseFloat(getComputedStyle(board).minHeight) || board.clientHeight;
+      const fits = placeHeatmap(entries, width, treemapHeight);
+      board.dataset.layout = fits ? 'treemap' : 'grid';
+      caption.textContent = (fits && weighted ? 'Fläche nach Depotwert' : 'Alle Titel gleich groß') + ' · ' + prices;
+    }
+    layout(board.clientWidth);
     if (typeof ResizeObserver === 'function') {
-      const observer = new ResizeObserver(([entry]) => placeHeatmap(entries, entry.contentRect.width, entry.contentRect.height));
+      const observer = new ResizeObserver(([entry]) => layout(entry.contentRect.width));
       observer.observe(board);
       heatmapObservers.set(container, observer);
     }

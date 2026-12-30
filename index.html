@@ -443,10 +443,11 @@
   body>.shell{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
   body>.shell>.topbar{flex-shrink:0}
   body>.shell>main{flex:1 0 auto;min-width:0}
-  .market-update{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-top:12px;color:var(--text);font-size:13px;font-weight:400;text-align:right}
+  .market-update{display:inline-flex;align-items:center;gap:7px;padding:4px 8px;border:1px solid var(--line-soft);border-radius:6px;background:var(--surface);color:var(--text);font-size:11px;font-weight:400}
+  .shell:not(:has(>main #app:not([hidden]))) .market-update{display:none}
   .overview-holdings-head:has(>.sr-only){justify-content:flex-end}
   .overview-composition-heading:has(>.sr-only){justify-content:flex-end}
-  .site-footer{display:grid;justify-content:end;justify-items:end;gap:3px;flex:none;margin:40px 0 0;padding:0 0 24px;color:var(--faint);font-size:10px;line-height:1.5;text-align:right}
+  .site-footer{display:grid;justify-content:end;justify-items:end;gap:5px;flex:none;margin:40px 0 0;padding:0 0 24px;color:var(--faint);font-size:10px;line-height:1.5;text-align:right}
 </style>
 <style>
   body[data-studio="research"] #summary,
@@ -756,7 +757,7 @@
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
   <link rel="stylesheet" href="client/deep-research-dividends.css?v=research-chart-calls">
   <link rel="stylesheet" href="client/deep-research-earnings.css?v=earnings-reader-nvidia">
-  <link rel="stylesheet" href="client/news.css?v=portfolio-feed">
+  <link rel="stylesheet" href="client/news.css?v=heatmap-coverage">
   <link rel="stylesheet" href="client/depot-trees.css?v=depot-tree-grid">
 </head>
 <body>
@@ -1175,11 +1176,13 @@
               </section>
               <div class="news-desk">
                 <header class="news-feed-header">
-                  <h3 id="news-feed-title">News</h3>
+                  <div class="news-feed-title-row">
+                    <h3 id="news-feed-title">News</h3>
+                    <time id="news-fetched" title="Datenstand (Europe/Berlin)" hidden></time>
+                  </div>
                   <div class="news-controls">
                     <label class="sr-only" for="news-query">News durchsuchen</label>
                     <input id="news-query" type="search" placeholder="News durchsuchen" autocomplete="off">
-                    <button id="news-language" class="dashboard-filter-action" type="button" value="de" aria-label="Zu englischen Nachrichten wechseln" title="Zu englischen Nachrichten wechseln"><span aria-hidden="true">🇬🇧</span></button>
                     <button id="news-reload" class="dashboard-filter-action" type="button" aria-label="Aktualisieren" title="Aktualisieren"><span class="news-reload-mark" aria-hidden="true">↻</span><span class="news-reload-label">Aktualisieren</span></button>
                   </div>
                 </header>
@@ -1190,10 +1193,6 @@
                   <p id="news-message" class="news-message" role="status"></p>
                   <ol id="news-articles" class="news-articles" aria-label="Aktuelle Schlagzeilen"></ol>
                   <button id="news-more" class="dashboard-filter-action" type="button" hidden>Weitere Meldungen</button>
-                  <div class="news-credit">
-                    <a href="https://eulerpool.com/de/news" target="_blank" rel="noopener noreferrer">Financial Data provided by Eulerpool Research Systems</a>
-                    <time id="news-fetched" hidden></time>
-                  </div>
                 </section>
               </div>
               <div class="news-lower">
@@ -1228,12 +1227,12 @@
 </section>
 
         <p id="research-explanation" hidden>P/E and its historical reference show the valuation gap. ETFs use fund metrics. Each metric shows its source status.</p>
-        <div id="market-update" class="market-update" role="status"><span id="status-dot" class="status-dot" aria-hidden="true"></span><span id="timestamp">Updated - —</span><span id="status-text" class="sr-only">Loading data</span></div>
       </div>
       <p id="announcer" class="sr-only" aria-live="polite"></p>
     </main>
     <footer class="site-footer">
-      <span>@Treehouse Capital 2026</span>
+      <div id="market-update" class="market-update" role="status"><span id="status-dot" class="status-dot" aria-hidden="true"></span><span id="timestamp">Updated - —</span><span id="status-text" class="sr-only">Loading data</span></div>
+      <span>Treehouse Capital 2027</span>
     </footer>
   </div>
 <dialog id="project-account-dialog" class="project-login-dialog" aria-labelledby="project-account-title">
@@ -1359,9 +1358,9 @@
   <script src="client/deep-research-dividends.js?v=research-chart-calls"></script>
   <script src="client/deep-research-earnings.js?v=earnings-reader-nvidia"></script>
   <script src="client/deep-research.js?v=research-chart-calls"></script>
-  <script src="client/news-market.js?v=portfolio-feed"></script>
+  <script src="client/news-market.js?v=heatmap-coverage"></script>
   <script src="client/news-context.js"></script>
-  <script src="client/news.js?v=portfolio-feed"></script>
+  <script src="client/news.js?v=english-feed"></script>
   <script>
   'use strict';
   (() => {
