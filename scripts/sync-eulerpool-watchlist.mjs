@@ -191,7 +191,7 @@ export function dashboardValuations(maxRows) {
   const scope = header?.closest('article');
   if (!scope) return { status: 'dashboard-values-unavailable' };
   const tables = [...scope.querySelectorAll('table')].filter(visible).flatMap(table => {
-    const labels = [...table.querySelectorAll('thead th')].map(cell => visible(cell) ? text(cell.innerText) : '');
+    const labels = [...table.querySelectorAll('thead th')].map(cell => visible(cell) ? text(cell.innerText).replace(/\s*[↑↓↕]$/, '') : '');
     const fairValue = labels.indexOf('Fair Value');
     const upside = labels.indexOf('Upside');
     return fairValue >= 0 && upside >= 0 ? [{ table, fairValue, upside, quote: labels.indexOf('Kurs') }] : [];

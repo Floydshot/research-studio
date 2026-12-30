@@ -1470,12 +1470,10 @@
     const state = { data: null, view: 'performance', portfolio: 'tech', overview: false, projectReady: false, cluster: 'Alle', cardSort: 'recommendation', search: '', selected: null, visible: [], request: null, refreshFailed: false };
     let toastTimer = null, refreshSequence = 0;
     let shoppingEulerpoolRequest = null, shoppingEulerpoolNextRead = 0;
-    let shoppingModelSnapshot = null, shoppingModelAsOf = null, shoppingModelLoading = false, shoppingModelNextRead = 0;
     const shoppingEulerpoolData = new Map();
     const shoppingWatchlistData = new Map();
     const shoppingWatchlistKey = 'treehouse-floyd-eulerpool-watchlist-v1';
     const shoppingWatchlistMaxAge = 24 * 60 * 60 * 1000;
-    const shoppingWatchlistDay = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Berlin'});
     let shoppingWatchlistRestored = false, shoppingWatchlistTimer = null;
     const returnColumns = [['1d', '1D'], ['1w', '1W'], ['1m', '1M'], ['6m', '6M'], ['ytd', 'YTD'], ['1y', '1Y'], ['3y', '3Y*'], ['5y', '5Y*'], ['10y', '10Y*'], ['all', 'ALL TIME*']];
     const returnsSort = Object.fromEntries(PORTFOLIO_IDS.map(id => [id, { key: 'category', direction: 1 }]));
@@ -2071,116 +2069,55 @@
 
     window.TreehouseShoppingWatchlist = Object.freeze({update:updateShoppingWatchlist});
 
-    function normalizeShoppingEulerpool(raw) {
-      const now = Date.now();
-      const timestamp = typeof raw.asOf === 'string' ? Date.parse(raw.asOf) : NaN;
-      const asOf = Number.isFinite(timestamp) && timestamp <= now ? raw.asOf : null;
-      const marketDay = typeof raw.priceDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.priceDate)
-        ? Date.parse(raw.priceDate) : NaN;
-      const priceDate = Number.isFinite(marketDay) && raw.priceDate <= shoppingWatchlistDay.format(now)
-        && new Date(marketDay).toISOString().slice(0, 10) === raw.priceDate ? raw.priceDate : null;
-      const value = asOf && Number.isFinite(raw.fairValue) && raw.fairValue > 0 ? raw.fairValue : null;
-      const rate = value !== null && raw.currency !== 'EUR' && priceDate
-        ? eurRates(raw.currency, priceDate, {historical:true}) : null;
-      const fairValueEur = raw.currency === 'EUR' ? value
-        : Number.isFinite(rate?.rate) && rate.rate > 0 ? value / rate.rate : null;
-      return { fairValue:value, fairValueEur, currency:raw.currency, asOf };
-    }
-
-    function shoppingEulerpoolRow(stock) {
-      if (!shoppingHasEulerpool() || isETF(stock)) return null;
-      const research = window.TreehouseDeepResearch;
-      const isin = research?.securityIsin(stock);
-      if (!isin) return null;
-      const observed = shoppingWatchlistData.get(stock.ticker);
-      const observation = shoppingWatchlistObservation(observed?.observedAt);
-      if (observed?.isin === isin && Number.isFinite(observation)) {
-        return normalizeShoppingEulerpool({...observed, asOf:observed.observedAt, priceDate:shoppingWatchlistDay.format(observation)});
-      }
-      const remote = shoppingEulerpoolData.get(stock.ticker);
-      const cache = remote?.isin === isin ? remote : null;
-      const local = research.shoppingValuation?.(isin);
-      const valuation = local?.valuation;
-      const localTime = Date.parse(local?.refreshedAt);
-      const cachedTime = Date.parse(cache?.asOf);
-      if (valuation && (!local.isin || local.isin === isin) && /^[A-Z]{3}$/.test(valuation.currency)
-        && Number.isFinite(localTime) && localTime <= Date.now() && (!Number.isFinite(cachedTime) || localTime >= cachedTime)) {
-        return normalizeShoppingEulerpool({
-          currency:valuation.currency, fairValue:valuation.value,
-          asOf:local.refreshedAt, priceDate:valuation.priceDate
-        });
-      }
-      return cache ? normalizeShoppingEulerpool(cache) : null;
-    }
-
-    const shoppingModelReasons = {
-      'missing-currency': 'Reporting currency unavailable',
-      'three-consecutive-fiscal-year-price-means-required': 'Three comparable fiscal years of prices are required',
-      'currency-or-share-basis-mismatch': 'Currency or share basis could not be matched',
-      'no-comparable-financial-earnings-multiple': 'Comparable earnings multiples unavailable',
-      'no-comparable-valuation-multiple': 'Comparable valuation multiples unavailable',
-      'excluded-financial': 'Quality Score does not apply to financial firms',
-      'insufficient-weight': 'Insufficient comparable financial data for Quality Score',
-      'insufficient-peers': 'Insufficient peer data for Quality Score',
-      'unclassified-market': 'Market for Quality Score unavailable'
-    };
-    function shoppingComparableQuote(stock, isin) {
-      if (!isin) return null;
-      const quote = quoteEUR(stock);
-      if (!quote || positive(quote.value) === null || (quote.eurQuote && quote.eurQuote.isin !== isin)) return null;
-      const timestamp = Date.parse(quote.date), now = Date.now();
-      return Number.isFinite(timestamp) && timestamp <= now && now - timestamp <= 8 * 86400000 ? quote : null;
-    }
-
     function shoppingValuationCurrent(asOf) {
       // The Fair Value refresh rotates across the holdings within two weeks.
       const timestamp = Date.parse(asOf), now = Date.now();
       return Number.isFinite(timestamp) && timestamp <= now + 300000 && now - timestamp <= 14 * 86400000;
     }
 
-    function shoppingFairValue(row, stock, quote, fallback, asOf) {
-      if (!Number.isFinite(row?.fairValue) || row.fairValue <= 0) return null;
-      const comparable = quote && (row.currency === 'EUR' || row.currency === stock.currency);
-      const rate = comparable ? positive(eurRates(row.currency, quote.date)?.rate) : null;
-      const fairValue = rate !== null ? row.fairValue / rate : row.currency === 'EUR' ? row.fairValue : positive(fallback);
-      if (fairValue === null) return null;
-      const upsidePct = rate !== null && shoppingValuationCurrent(asOf) ? 100 * (fairValue / quote.value - 1) : null;
-      return {fairValue, upsidePct};
+    function officialShoppingValuation(raw, source) {
+      if (!raw || !/^[A-Z]{3}$/.test(raw.currency) || !shoppingValuationCurrent(raw.asOf)
+        || !Number.isFinite(raw.fairValue) || raw.fairValue <= 0) return null;
+      return {
+        fairValue:raw.fairValue, currency:raw.currency,
+        upsidePct:Number.isFinite(raw.upsidePct) ? raw.upsidePct : null,
+        asOf:raw.asOf, source
+      };
     }
 
     function shoppingDisplayedValuation(stock) {
-      if (isETF(stock)) return null;
-      const isin = window.TreehouseDeepResearch?.securityIsin(stock);
-      const entry = shoppingModelSnapshot?.get(stock.ticker);
-      const model = isin && entry?.isin === isin ? entry : null;
-      const quote = shoppingComparableQuote(stock, isin);
-      const estimate = shoppingFairValue(model, stock, quote,
-        /^\d{4}-\d{2}-\d{2}$/.test(model?.fxDate) ? model.fairValueEur : null, shoppingModelAsOf);
-      const provider = Number.isFinite(estimate?.upsidePct) ? null : shoppingEulerpoolRow(stock);
-      if (!shoppingModelSnapshot && !provider) return null;
-      const reported = shoppingFairValue(provider, stock, quote, provider?.fairValueEur, provider?.asOf);
-      const value = Number.isFinite(reported?.upsidePct) ? reported : estimate ?? reported;
-      const quality = model?.qualityStatus === 'proxy' && Number.isFinite(model.qualityScore) && model.qualityScore >= 0 && model.qualityScore <= 100;
-      return {fairValue:value?.fairValue ?? null, upsidePct:value?.upsidePct ?? null, qualityScore:quality ? model.qualityScore : null,
-        fairValueReason:shoppingModelReasons[model?.reason] || 'Comparable valuation unavailable',
-        fairValueNote:estimate && model?.method === 'limited-history-sales' ? 'Estimate based on the available post-IPO price history.' : '',
-        qualityReason:shoppingModelReasons[model?.qualityStatus] || 'Comparable financial and peer data unavailable',
-        currentPrice:quote?.value ?? null};
+      if (!shoppingHasEulerpool() || isETF(stock)) return null;
+      const research = window.TreehouseDeepResearch;
+      const isin = research?.securityIsin(stock);
+      if (!isin) return null;
+      const observed = shoppingWatchlistData.get(stock.ticker);
+      if (observed?.isin === isin && Number.isFinite(shoppingWatchlistObservation(observed.observedAt))) {
+        const watchlist = officialShoppingValuation({...observed, asOf:observed.observedAt}, 'Eulerpool Watchlist');
+        if (watchlist) return watchlist;
+      }
+      const remote = shoppingEulerpoolData.get(stock.ticker);
+      const cache = remote?.isin === isin ? officialShoppingValuation(remote,'Eulerpool API') : null;
+      const local = research.shoppingValuation?.(isin);
+      const valuation = local?.valuation;
+      const session = local?.isin === isin && valuation ? officialShoppingValuation({
+        currency:valuation.currency, fairValue:valuation.value,
+        upsidePct:valuation.upside, asOf:local.refreshedAt
+      },'Eulerpool API') : null;
+      return session && (!cache || Date.parse(session.asOf) >= Date.parse(cache.asOf)) ? session : cache;
     }
 
     function shoppingFairValueText(row) {
-      return row?.fairValue == null ? '—' : fmt(row.fairValue, 2) + ' €';
+      return row ? fmt(row.fairValue, 2) + ' ' + (row.currency === 'EUR' ? '€' : row.currency) : '—';
     }
 
     function describeShoppingFairValue(element, row) {
-      const note = row?.fairValueNote || (row?.fairValue === null ? row.fairValueReason : '');
-      if (note) element.title = note;
+      element.title = row ? row.source + ' · ' + dateText(row.asOf) : 'Eulerpool Fair Value unavailable';
     }
 
     function describeShoppingUpside(element, row) {
       if (!Number.isFinite(row?.upsidePct)) return;
       if (row.upsidePct) element.dataset.sign = row.upsidePct > 0 ? 'positive' : 'negative';
-      element.title = 'Current price ' + fmt(row.currentPrice, 2) + ' €';
+      element.title = row.source + ' · ' + dateText(row.asOf);
     }
 
     function shoppingCardUpside(row) {
@@ -2204,11 +2141,9 @@
       const values = el('p', 'trigger-text shopping-eulerpool-value');
       const fairValue = el('span', 'shopping-model-fair-value', 'Fair Value ' + shoppingFairValueText(row));
       const upside = el('span', 'shopping-model-upside', (row.upsidePct < 0 ? 'Downside ' : 'Upside ') + signedPercent(row.upsidePct));
-      const quality = el('span', 'shopping-model-quality', 'Quality Score ' + (row.qualityScore === null ? '—' : fmt(row.qualityScore, 0) + '/100'));
       describeShoppingFairValue(fairValue, row);
       describeShoppingUpside(upside, row);
-      if (row.qualityScore === null) quality.title = row.qualityReason;
-      values.append(fairValue, upside, quality);
+      values.append(fairValue, upside);
       indicator.append(values);
       return indicator;
     }
@@ -2217,8 +2152,7 @@
       const status = $('shopping-eulerpool-status');
       status.hidden = !shoppingHasEulerpool() || state.cardSort !== 'eulerpool'
         || state.visible.some(stock => Number.isFinite(shoppingDisplayedValuation(stock)?.upsidePct));
-      status.textContent = status.hidden ? '' : shoppingEulerpoolRequest || shoppingModelLoading
-        ? 'Loading valuations…' : 'No comparable upside is available for this depot.';
+      status.textContent = status.hidden ? '' : shoppingEulerpoolRequest ? 'Loading Eulerpool valuations…' : 'Eulerpool upside is unavailable for this depot.';
     }
 
     function syncMountedShoppingEulerpool() {
@@ -2251,33 +2185,6 @@
       if (resized) queuePositionCardSizing();
       if (shoppingHasEulerpool() && state.cardSort === 'eulerpool') orderMountedShoppingCards();
       syncShoppingEulerpoolAvailability();
-    }
-
-    async function loadShoppingModel() {
-      if (shoppingModelLoading || Date.now() < shoppingModelNextRead) return;
-      shoppingModelLoading = true;
-      shoppingModelNextRead = Date.now() + 30_000;
-      try {
-        const response = await fetch('research/valuation-model.json', {signal:AbortSignal.timeout(6000)});
-        if (!response.ok) return;
-        const data = await response.json();
-        const timestamp = typeof data?.asOf === 'string' ? Date.parse(data.asOf) : NaN;
-        if (!Number.isFinite(timestamp) || timestamp > Date.now() + 300_000 || !Array.isArray(data.items)) return;
-        const items = new Map();
-        for (const row of data.items) {
-          if (typeof row?.ticker !== 'string' || !/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(row.isin)) continue;
-          items.set(row.ticker, items.has(row.ticker) ? null : row);
-        }
-        shoppingModelSnapshot = items;
-        shoppingModelAsOf = data.asOf;
-        shoppingModelNextRead = Date.now() + 5 * 60_000;
-        syncMountedShoppingEulerpool();
-      } catch {
-        // A later Shopping render can retry the public model snapshot.
-      } finally {
-        shoppingModelLoading = false;
-        syncShoppingEulerpoolAvailability();
-      }
     }
 
     async function loadShoppingEulerpool() {
@@ -2355,7 +2262,7 @@
       const byEulerpool=state.cardSort==='eulerpool';
       return state.visible.map(stock=>({
         stock,
-        spread: state.cardSort==='historical' ? shoppingCurrentPESpread(stock) : historicalPESpread(stock),
+        spread: byEulerpool ? null : state.cardSort==='historical' ? shoppingCurrentPESpread(stock) : historicalPESpread(stock),
         priority: byRecommendation ? (rank[shoppingRecommendation(stock,overviewPositions?.get(stock.ticker)?.depot).key] ?? 5) : 0,
         upside: byEulerpool ? shoppingDisplayedValuation(stock)?.upsidePct ?? null : null
       })).sort((a,b)=>{
@@ -2883,7 +2790,6 @@
       restoreShoppingWatchlist();
       renderCards(overviewPositions);renderReturns();
       loadShoppingEulerpool();
-      loadShoppingModel();
       $('announcer').textContent = state.visible.length + ' positions shown.';
     }
     function projectHasOverview() {

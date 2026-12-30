@@ -550,6 +550,36 @@ eq(freshness.shoppingCurrentPESpread(stock({field_sources:{current_pe:'previous'
 eq(freshness.shoppingValuationCurrent('2026-11-20T08:00:00Z'),true,'A Fair Value from the current rotation remains actionable');
 eq(freshness.shoppingValuationCurrent('2026-11-10T08:00:00Z'),false,'A Fair Value outside the rotation cannot produce a buy');
 
+const officialIsin = 'DE000BASF111';
+const officialTicker = 'BAS.DE';
+const officialStock = {ticker:officialTicker, isin:officialIsin, currency:'EUR', price:51};
+const watchlist = new Map(), apiCache = new Map();
+const official = vm.createContext({
+  Date:{now:()=>now,parse:Date.parse}, shoppingWatchlistData:watchlist, shoppingEulerpoolData:apiCache,
+  shoppingWatchlistObservation:value=>now - Date.parse(value) < 86400000 ? Date.parse(value) : NaN,
+  shoppingHasEulerpool:()=>true, isETF:candidate=>candidate.asset_type==='etf',
+  window:{TreehouseDeepResearch:{securityIsin:candidate=>candidate.isin,shoppingValuation:()=>null}}
+});
+vm.runInContext(['shoppingValuationCurrent','officialShoppingValuation','shoppingDisplayedValuation'].map(declaration).join('\n'),official);
+const appraisal = () => official.shoppingDisplayedValuation(officialStock);
+const cached = {isin:officialIsin, asOf:end, currency:'USD', fairValue:99.25, upsidePct:19.1};
+eq(appraisal(),null,'An unavailable valuation has no local model fallback');
+apiCache.set(officialTicker,cached);
+eq(appraisal().currency,'USD','An official denomination is preserved');
+eq(appraisal().fairValue,99.25,'An official Fair Value is preserved');
+eq(appraisal().upsidePct,19.1,'The official Upside travels with its own Fair Value');
+watchlist.set(officialTicker,{isin:officialIsin,observedAt:end,currency:'EUR',fairValue:80.39,upsidePct:58.1});
+eq(appraisal().source,'Eulerpool Watchlist','A verified Watchlist reading takes priority');
+eq(appraisal().fairValue,80.39,'The Watchlist Fair Value is displayed unchanged');
+eq(appraisal().upsidePct,58.1,'The Watchlist Upside is displayed unchanged');
+watchlist.clear();
+apiCache.set(officialTicker,{...cached,upsidePct:null});
+eq(appraisal().upsidePct,null,'A missing provider Upside stays missing despite a known local price');
+apiCache.set(officialTicker,{...cached,isin:'US5949181045'});
+eq(appraisal(),null,'An API reading for a different security is unavailable');
+apiCache.set(officialTicker,{...cached,asOf:'2026-11-10T08:00:00Z'});
+eq(appraisal(),null,'An expired API reading is unavailable');
+
 console.log('PASS', checks, 'actual shopping recommendation and card ordering checks: existing policy, current batch, per-field provenance, personal screen integrity, neutral cases and selectable P/E sorting');
 
 const newSecurity=stock({
