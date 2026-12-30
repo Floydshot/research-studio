@@ -689,6 +689,7 @@
   <link rel="stylesheet" href="client/deep-research.css?v=research-filings-eps-valuation">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=forest-themes">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=forest-themes">
+  <link rel="stylesheet" href="client/news.css">
   <link rel="stylesheet" href="client/depot-trees.css?v=depot-tree-grid">
 </head>
 <body>
@@ -734,6 +735,7 @@
           <a class="studio-nav-link" data-studio-view="future" href="?view=future">Outlook</a>
           <a class="studio-nav-link" data-studio-view="research" href="?view=research">Shopping</a>
           <a class="studio-nav-link" data-studio-view="deep-research" href="?view=deep-research">Research</a>
+          <a class="studio-nav-link" data-studio-view="news" href="?view=news">News</a>
         </div>
         <details id="studio-picker" class="studio-picker">
           <summary id="studio-nav-trigger" class="studio-nav-trigger">
@@ -1090,7 +1092,52 @@
           </div>
           <div id="deep-research-content"></div>
         </section>
-        <section id="overview-panel" role="tabpanel" aria-labelledby="tab-overview" hidden>
+            <section id="news-panel" aria-labelledby="studio-title" hidden>
+              <header class="news-masthead">
+                <h2>news</h2>
+                <div class="news-masthead-meta">
+                  <time id="news-today"></time>
+                  <button type="button" class="dashboard-filter-action" id="news-market-jump" hidden>Market tools ↓</button>
+                </div>
+              </header>
+              <div class="news-desk">
+                <section class="news-editorial" aria-label="Financial news">
+                  <article id="news-lead" class="news-lead" hidden></article>
+                  <div class="news-feed">
+                    <div class="news-feed-header">
+                      <h3>Latest</h3>
+                      <div class="news-feed-actions">
+                        <label class="sr-only" for="news-language">News language</label>
+                        <select id="news-language"><option value="de">Deutsch</option><option value="en">English</option></select>
+                        <button id="news-reload" type="button" class="dashboard-filter-action">Refresh feed</button>
+                      </div>
+                    </div>
+                    <div class="news-controls">
+                      <div id="news-scope" class="dashboard-toggle-group" role="group" aria-label="News scope">
+                        <button type="button" data-scope="all" aria-pressed="true">All news</button>
+                        <button type="button" data-scope="holdings" aria-pressed="false">My holdings</button>
+                      </div>
+                      <label class="sr-only" for="news-query">Search news</label>
+                      <input id="news-query" type="search" placeholder="Search news" autocomplete="off">
+                    </div>
+                    <div id="news-topics" class="dashboard-toggle-group" role="group" aria-label="News topics" hidden></div>
+                    <p id="news-message" class="news-message" role="status"></p>
+                    <ol id="news-articles" class="news-articles" aria-label="Latest headlines"></ol>
+                    <button id="news-more" class="dashboard-filter-action" type="button" hidden>Show more</button>
+                    <div class="news-credit">
+                      <a href="https://eulerpool.com/de/news/" target="_blank" rel="noopener noreferrer">Data by Eulerpool</a>
+                      <time id="news-fetched" hidden></time>
+                    </div>
+                  </div>
+                </section>
+                <aside id="news-market" class="news-market" aria-label="Market context"></aside>
+              </div>
+              <section id="news-context" class="news-context" aria-labelledby="news-context-title" hidden>
+                <header><h3 id="news-context-title" tabindex="-1">Market tools</h3></header>
+                <div id="news-context-grid" class="news-context-grid"></div>
+              </section>
+            </section>
+            <section id="overview-panel" role="tabpanel" aria-labelledby="tab-overview" hidden>
   <div id="overview-summary" class="summary" aria-label="Included depots combined"></div>
   <div class="overview-inputs"><fieldset class="future-horizon"><legend>Period</legend><div id="overview-years" class="future-year-buttons dashboard-toggle-group"><button type="button" data-years="5">5Y</button><button type="button" data-years="10">10Y</button><button type="button" data-years="15">15Y</button><button type="button" data-years="20">20Y</button><button type="button" data-years="30">30Y</button></div></fieldset></div>
   <div id="outlook-depot-create-overview" class="outlook-depot-create"></div>
@@ -1233,6 +1280,9 @@
   <script src="client/deep-research-chart-export.js?v=research-chart-workspace"></script>
   <script src="client/deep-research-chart.js?v=chart-columns"></script>
   <script src="client/deep-research.js?v=research-filings-eps-valuation"></script>
+  <script src="client/news-market.js"></script>
+  <script src="client/news-context.js"></script>
+  <script src="client/news.js"></script>
   <script>
   'use strict';
   (() => {
@@ -2332,6 +2382,11 @@
     function render() {
       if (!state.data || !state.projectReady) return;
       if(state.view==='deep-research'){renderDeepResearch();return;}
+      if(state.view==='news'){
+        const holdings=[...uniqueDepotStocks(projectDepotStocks()).values()].map(({stock})=>stock);
+        window.TreehouseNews?.update({project:window.ProjectWorkspaces?.id,snapshot:state.data,holdings,quoteEUR,fxRate:eurRates});
+        return;
+      }
       if(!projectDepotIds().length&&!state.overview){syncProjectPanels();return;}
       placeDepotCatalogSearch();
       if(state.view==='future'){
@@ -2371,10 +2426,12 @@
       const overview=state.overview&&overviewAvailable;
       const outlookOverview=overview&&state.view==='future';
       const deepResearch=state.view==='deep-research';
+      const news=state.view==='news';
       const noDepots=!projectDepotIds().length;
-      $('portfolio-panel').hidden=deepResearch||outlookOverview||noDepots;$('overview-panel').hidden=!outlookOverview;
-      $('portfolio-empty').hidden=deepResearch||outlookOverview||!noDepots;
+      $('portfolio-panel').hidden=deepResearch||news||outlookOverview||noDepots;$('overview-panel').hidden=!outlookOverview;
+      $('portfolio-empty').hidden=deepResearch||news||outlookOverview||!noDepots;
       $('deep-research-panel').hidden=!deepResearch;
+      $('news-panel').hidden=!news;
       if (!deepResearch||!state.projectReady) $('deep-research-search').hidden=true;
       $('portfolio-panel').setAttribute('aria-labelledby','tab-'+(overview?'overview':state.portfolio));
       $('future-overview-option').hidden=state.view==='performance'||!state.projectReady||!window.ProjectWorkspaces?.private||overview||noDepots;
@@ -2483,7 +2540,7 @@
       window.ProjectRemoval?.reset();
       state.view=view;
       syncStudioView();
-      if(view!=='performance'&&view!=='deep-research')renderFilters();
+      if(view!=='performance'&&view!=='deep-research'&&view!=='news')renderFilters();
       render();
     }
     const studioPicker = $('studio-picker');
@@ -4032,6 +4089,7 @@ const PortfolioInput = (() => {
       window.TreehousePerformance?.reset();
       window.TreehouseDeepResearch?.reset?.();
       $('deep-research-search').hidden=true;
+      window.TreehouseNews?.reset();
       window.ProjectAccount?.reset();
       
       window.ProjectRemoval?.reset();
@@ -4837,6 +4895,7 @@ const PortfolioInput = (() => {
     initSectionInfo();
     window.TreehousePerformance?.mount($('performance-panel'));
     window.TreehouseDeepResearch?.mount({root:$('deep-research-panel'),search:$('deep-research-search')});
+    window.TreehouseNews?.mount($('news-panel'));
     state.view=studioViewFromUrl();
     initFutureStudio();
     syncStudioView();

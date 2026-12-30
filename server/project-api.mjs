@@ -7,6 +7,7 @@ import { readResendKey } from './stock-request-mail.mjs';
 import { isDeepResearchPilotIsin, validResearchIsin } from './deep-research.mjs';
 import { readFairValue, refreshFairValue, runFairValueSchedule } from './fair-value.mjs';
 import { buildFairValuePilotEntries } from './fair-value-priority.mjs';
+import { NewsFeedError, readNews, readNewsContext } from './news.mjs';
 
 /**
  * Private project API for the Research Studio Cloudflare Worker.
@@ -921,6 +922,26 @@ export async function handleProjectApi(request, env, context, researchIsins) {
       return json({ projects: [] });
     }
     if (pathname === '/api/projects/stock-research') return await handleStockResearch(request, env);
+    const newsRoute = /^\/api\/projects\/floyd\/news(?:\/context\/([a-z-]+))?$/.exec(pathname);
+    if (newsRoute) {
+      const [,section] = newsRoute;
+      const method = section ? 'POST' : 'GET';
+      if (request.method !== method) throw new ApiError(405, 'This method is not allowed.', { Allow: method });
+      if (section) assertSameOrigin(request);
+      await ensureSchema(env.DB);
+      await requireSession(request, env, 'floyd');
+      try {
+        if (section) {
+          const token = await readSecret(env, 'EULERPOOL_API_KEY').catch(() => null);
+          return json(await readNewsContext(env.DB, section, { token }));
+        }
+        return json(await readNews(new URL(request.url).searchParams.get('language') ?? 'de'));
+      } catch (error) {
+        if (!(error instanceof NewsFeedError)) throw error;
+        const headers = error.retryAfter ? { 'Retry-After': String(error.retryAfter) } : undefined;
+        throw new ApiError(error.status, error.message, headers);
+      }
+    }
     const deepResearchRoute = /^\/api\/projects\/floyd\/deep-research\/([^/]+)(\/valuation)?$/.exec(pathname);
     if (deepResearchRoute) {
       if (!['GET','POST'].includes(request.method)) throw new ApiError(405, 'This method is not allowed.', { Allow: 'GET, POST' });
