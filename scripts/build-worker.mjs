@@ -105,6 +105,9 @@ const researchListings = Object.entries(assets).flatMap(([path,asset])=>{
   const { fund, isin, ticker } = JSON.parse(asset.body);
   return !fund && validResearchIsin(isin) && /^[A-Z0-9][A-Z0-9.-]{0,20}$/.test(ticker ?? '') ? [{ticker,isin}] : [];
 });
+const researchIsinByTicker = Object.fromEntries(researchListings.map(({ticker, isin}) => [ticker, isin]));
+assets['/client/deep-research.js'].body = 'window.TreehouseResearchListingIsins = Object.freeze('
+  + JSON.stringify(researchIsinByTicker) + ');\n' + assets['/client/deep-research.js'].body;
 for (const family of ['google-sans','cousine','source-serif-4']) {
   const license = '/vendor/fonts/' + family + '.OFL.txt';
   assets[license] = {type:'text/plain; charset=utf-8',body:await readFile(root + license,'utf8')};

@@ -18,7 +18,7 @@
   const berlinDate = new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',day:'numeric',month:'short',year:'numeric'});
   const finite = value => typeof value === 'number' && Number.isFinite(value);
   const label = stock => names[stock.ticker] ?? stock.name;
-  const isin = stock => stock.isin || stock.eur_quote?.isin || identifiers[stock.ticker];
+  const isin = stock => stock.isin || stock.eur_quote?.isin || window.TreehouseResearchListingIsins?.[stock.ticker] || identifiers[stock.ticker];
   const wkn = stock => stock.wkn || wkns[stock.ticker];
   const pct = value => finite(value) ? percentage.format(value) + '%' : '—';
   const signed = (value, suffix = '%') => (value > 0 ? '+' : '') + percentage.format(value) + suffix;
