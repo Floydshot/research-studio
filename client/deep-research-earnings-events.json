@@ -7,6 +7,15 @@
     "AFL": {
       "2026-09-30": ["2026-11-04", "after-close", "https://www.sec.gov/Archives/edgar/data/4977/000162828026070181/0001628280-26-070181-index.htm"]
     },
+    "AMZN": {
+      "2025-03-31": ["2025-05-01", "after-close", "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000034/0001018724-25-000034-index.html"],
+      "2025-06-30": ["2025-07-31", "after-close", "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000084/0001018724-25-000084-index.html"],
+      "2025-09-30": ["2025-10-30", "after-close", "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000121/0001018724-25-000121-index.htm"],
+      "2025-12-31": ["2026-02-05", "after-close", "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000002/0001018724-26-000002-index.htm"],
+      "2026-03-31": ["2026-04-29", "after-close", "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000012/0001018724-26-000012-index.htm", "Im GAAP-EPS steckt ein nicht operativer Vorsteuergewinn von 16,8 Mrd. USD aus der Anthropic-Beteiligung."],
+      "2026-06-30": ["2026-07-30", "after-close", "https://www.nasdaq.com/press-release/amazoncom-announces-second-quarter-results-2026-07-30", "Im GAAP-EPS stecken 53,4 Mrd. USD nicht operativer Vorsteuerertrag, vor allem aus der Anthropic-Beteiligung."],
+      "2026-09-30": ["2026-10-29", "after-close", "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000038/0001018724-26-000038-index.htm"]
+    },
     "ANET": {
       "2026-09-30": ["2026-11-03", "after-close", "https://investors.arista.com/Communications/Press-Releases-and-Events/Press-Release-Detail/2026/Arista-Networks-to-Announce-Q3-2026-Financial-Results-on-Tuesday-November-3-2026/default.aspx"]
     },

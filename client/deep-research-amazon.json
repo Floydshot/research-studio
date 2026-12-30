@@ -572,6 +572,22 @@
     {
       "period": "Q1 2025",
       "periodEnd": "2025-03-31",
+      "reportedAt": "2025-05-01",
+      "epsConsensus": {
+        "value": 1.37,
+        "currency": "USD",
+        "provider": "FactSet",
+        "basis": "GAAP",
+        "sourceUrl": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_050225.pdf#page=10"
+      },
+      "reportReaction": {
+        "timing": "after-close",
+        "symbol": "AMZN",
+        "currency": "USD",
+        "baseline": {"date": "2025-05-01", "close": 190.2},
+        "nextSession": {"date": "2025-05-02", "close": 189.98},
+        "sourceUrl": "https://www.statmuse.com/money/ask/amazon-stock-price-may-2025"
+      },
       "sourceUrl": "https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-First-Quarter-Results/",
       "balanceSourceUrl": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000036/amzn-20250331.htm",
       "revenue": 155667000000,
@@ -636,6 +652,22 @@
     {
       "period": "Q2 2025",
       "periodEnd": "2025-06-30",
+      "reportedAt": "2025-07-31",
+      "epsConsensus": {
+        "value": 1.33,
+        "currency": "USD",
+        "provider": "FactSet",
+        "basis": "GAAP",
+        "sourceUrl": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_080125.pdf#page=11"
+      },
+      "reportReaction": {
+        "timing": "after-close",
+        "symbol": "AMZN",
+        "currency": "USD",
+        "baseline": {"date": "2025-07-31", "close": 234.11},
+        "nextSession": {"date": "2025-08-01", "close": 214.75},
+        "sourceUrl": "https://finviz.com/stock?t=AMZN&ty=ea"
+      },
       "sourceUrl": "https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Second-Quarter-Results/",
       "balanceSourceUrl": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000086/amzn-20250630.htm",
       "revenue": 167702000000,
@@ -700,6 +732,22 @@
     {
       "period": "Q3 2025",
       "periodEnd": "2025-09-30",
+      "reportedAt": "2025-10-30",
+      "epsConsensus": {
+        "value": 1.57,
+        "currency": "USD",
+        "provider": "FactSet",
+        "basis": "GAAP",
+        "sourceUrl": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_103125.pdf#page=3"
+      },
+      "reportReaction": {
+        "timing": "after-close",
+        "symbol": "AMZN",
+        "currency": "USD",
+        "baseline": {"date": "2025-10-30", "close": 222.86},
+        "nextSession": {"date": "2025-10-31", "close": 244.22},
+        "sourceUrl": "https://ca.finance.yahoo.com/quote/AMZN/history/"
+      },
       "sourceUrl": "https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Third-Quarter-Results/",
       "balanceSourceUrl": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000123/amzn-20250930.htm",
       "revenue": 180169000000,
@@ -764,6 +812,22 @@
     {
       "period": "Q4 2025",
       "periodEnd": "2025-12-31",
+      "reportedAt": "2026-02-05",
+      "epsConsensus": {
+        "value": 1.97,
+        "currency": "USD",
+        "provider": "FactSet",
+        "basis": "GAAP",
+        "sourceUrl": "https://apnews.com/article/f4cfda9dd8ee6e2cdfcfcd90265cf0bb"
+      },
+      "reportReaction": {
+        "timing": "after-close",
+        "symbol": "AMZN",
+        "currency": "USD",
+        "baseline": {"date": "2026-02-05", "close": 222.69},
+        "nextSession": {"date": "2026-02-06", "close": 210.32},
+        "sourceUrl": "https://finance.yahoo.com/quote/AMZN/history/"
+      },
       "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000002/amzn-20251231xex991.htm",
       "balanceSourceUrl": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm",
       "revenue": 213386000000,
@@ -828,6 +892,22 @@
     {
       "period": "Q1 2026",
       "periodEnd": "2026-03-31",
+      "reportedAt": "2026-04-29",
+      "epsConsensus": {
+        "value": 1.63,
+        "currency": "USD",
+        "provider": "FactSet",
+        "basis": "GAAP",
+        "sourceUrl": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_050126.pdf#page=3"
+      },
+      "reportReaction": {
+        "timing": "after-close",
+        "symbol": "AMZN",
+        "currency": "USD",
+        "baseline": {"date": "2026-04-29", "close": 263.04},
+        "nextSession": {"date": "2026-04-30", "close": 265.06},
+        "sourceUrl": "https://finance.yahoo.com/quote/AMZN/history/"
+      },
       "sourceUrl": "https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-First-Quarter-Results/",
       "revenue": 181519000000,
       "costOfRevenue": 87463000000,
@@ -891,6 +971,23 @@
     {
       "period": "Q2 2026",
       "periodEnd": "2026-06-30",
+      "presentationUrl": "https://s2.q4cdn.com/299287126/files/doc_earnings/2026/q2/presentation/Webslides_Q226.pdf",
+      "reportedAt": "2026-07-30",
+      "epsConsensus": {
+        "value": 1.82,
+        "currency": "USD",
+        "provider": "FactSet",
+        "basis": "GAAP",
+        "sourceUrl": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_073126.pdf#page=3"
+      },
+      "reportReaction": {
+        "timing": "after-close",
+        "symbol": "AMZN",
+        "currency": "USD",
+        "baseline": {"date": "2026-07-30", "close": 235.5},
+        "nextSession": {"date": "2026-07-31", "close": 271.58},
+        "sourceUrl": "https://finance.yahoo.com/quote/AMZN/history/"
+      },
       "sourceUrl": "https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Second-Quarter-Results/",
       "revenue": 200606000000,
       "costOfRevenue": 95778000000,
@@ -961,6 +1058,7 @@
         "value": 1.97,
         "currency": "USD",
         "provider": "FactSet",
+        "basis": "GAAP",
         "sourceUrl": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_103026.pdf#page=4"
       },
       "reportReaction": {

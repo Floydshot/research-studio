@@ -32,7 +32,6 @@ body[data-studio="deep-research"] .page-heading { display: none; }
   font-size: var(--studio-depot-tab-font-size);
 }
 #deep-research-query::placeholder { color: var(--muted); }
-#deep-research-query:focus-visible { border-color: var(--teal); }
 
 #deep-research-results {
   position: absolute;
@@ -64,7 +63,6 @@ body[data-studio="deep-research"] .page-heading { display: none; }
 
 .deep-research-result { border: 0; }
 .deep-research-stock-link { min-height: 48px; }
-:is(.deep-research-result, .deep-research-stock-link):is(:hover, :focus-visible) strong { text-decoration: underline; }
 
 :is(.deep-research-result, .deep-research-stock-link) strong {
   overflow: hidden;
@@ -120,7 +118,7 @@ body[data-studio="deep-research"] .page-heading { display: none; }
   color: var(--muted);
   white-space: nowrap;
 }
-:is(.deep-research-action, .deep-research-back):hover { color: var(--text); text-decoration: underline; }
+:is(.deep-research-action, .deep-research-back):hover { color: var(--text); }
 .deep-research-action:disabled { cursor: default; }
 
 .deep-research-company {
@@ -313,7 +311,6 @@ html[data-theme="light"] .deep-research-revenue {
 }
 .deep-research-revenue-column[aria-pressed="true"] { color: var(--text); }
 .deep-research-revenue-column[aria-pressed="true"] .deep-research-revenue-plot-year { text-decoration: underline; text-underline-offset: .3em; }
-.deep-research-revenue-column:focus-visible { outline: 1px solid currentColor; outline-offset: -2px; }
 .deep-research-revenue-stack { display: flex; flex-direction: column-reverse; height: 100%; width: min(76%, 176px); }
 .deep-research-revenue-slice { display: block; flex-shrink: 0; background: var(--revenue-series-color); }
 .deep-research-revenue-legend, .deep-research-revenue-years { flex-wrap: wrap; }

@@ -375,6 +375,92 @@
       "url": "https://www.morganstanley.com/content/dam/msdotcom/en/about-us-ir/shareholder/10q0926.pdf"
     }
   ],
+  "MSFT": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "Microsoft Earnings Presentation Q1 FY2027",
+      "url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY27q1.pptx"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-30",
+      "title": "Microsoft Earnings Presentation Q4 FY2026",
+      "url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY26Q4.pptx"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-03-31",
+      "title": "Microsoft Earnings Presentation Q3 FY2026",
+      "url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY26q3"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "Microsoft Earnings Presentation Q2 FY2026",
+      "url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY26q2"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-09-30",
+      "title": "Microsoft Earnings Presentation Q1 FY2026",
+      "url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY26Q1.pptx"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-06-30",
+      "title": "Microsoft Earnings Presentation Q4 FY2025",
+      "url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY25q4.pptx"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-03-31",
+      "title": "Microsoft Earnings Presentation Q3 FY2025",
+      "url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY25Q3"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2024-12-31",
+      "title": "Microsoft Earnings Presentation Q2 FY2025",
+      "url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY25Q2"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2024-09-30",
+      "title": "Microsoft Earnings Presentation Q1 FY2025",
+      "url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY25Q1"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2024-06-30",
+      "title": "Microsoft Earnings Presentation Q4 FY2024",
+      "url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY24Q4"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2024-03-31",
+      "title": "Microsoft Earnings Presentation Q3 FY2024",
+      "url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY24Q3"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2023-12-31",
+      "title": "Microsoft Earnings Presentation Q2 FY2024",
+      "url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY24Q2"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2023-09-30",
+      "title": "Microsoft Earnings Presentation Q1 FY2024",
+      "url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY24Q1"
+    },
+    {
+      "kind": "annual",
+      "periodEnd": "2026-06-30",
+      "title": "Microsoft Annual Report FY2026",
+      "url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/2026_AnnualReport.docx"
+    }
+  ],
   "MTX.DE": [
     {
       "kind": "presentation",

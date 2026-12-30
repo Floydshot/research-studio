@@ -58,7 +58,7 @@
       pointer-events: none;
       background: radial-gradient(ellipse at 55% 40%, transparent 35%, rgb(78 64 44 / .10));
     }
-    header a { display: block; width: fit-content; }
+    header a { display: block; width: fit-content; text-decoration: none; }
     header img { filter: brightness(.24); }
     main { display: grid; place-items: center; min-height: 0; min-width: 0; margin-inline: clamp(-18px, -1vw, -10px); container-type: size; }
     .showcase {
@@ -112,9 +112,7 @@
     .sound-toggle[hidden], .sound-toggle[aria-pressed="false"] .mute-slash { display: none; }
     .sound-toggle[aria-pressed="true"] .sound-waves { display: none; }
     .sound-toggle svg { width: 16px; height: 16px; filter: drop-shadow(0 0 2px rgb(255 248 225 / .7)); }
-    .sound-toggle:hover, .sound-toggle:focus-visible { color: #111711; }
-    :focus { outline: none; }
-    :focus-visible > svg { opacity: .65; }
+    .sound-toggle:hover { color: #111711; }
     @media (max-width: 700px) {
       .showcase { --frame-ratio: 1.778; }
       figcaption { width: 93%; }

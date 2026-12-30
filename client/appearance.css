@@ -331,12 +331,6 @@
 
 .studio-nav-trigger::-webkit-details-marker { display: none; }
 
-.studio-picker > .studio-nav-trigger:focus-visible {
-  outline: 1px solid var(--text);
-  outline-offset: 3px;
-  text-decoration: none;
-}
-
 .studio-nav-chevron.project-menu-chevron {
   position: absolute;
   inset-block-end: 0;
@@ -513,19 +507,6 @@ main:has(> #app[hidden]) .page-heading > :is(.tabs, .custom-depot-tabs) { displa
 :root { -webkit-tap-highlight-color: transparent; }
 :focus { outline: none; }
 
-:is(a, button, summary, [role="button"], [role="tab"]):focus-visible {
-  text-decoration: underline;
-  text-underline-offset: .2em;
-}
-
-:is(button, input, select, textarea, summary, [role="button"], [role="tab"]):focus-visible {
-  --keyboard-highlight: color-mix(in srgb, currentColor 14%, transparent);
-  background-image: linear-gradient(var(--keyboard-highlight), var(--keyboard-highlight));
-}
-
-:focus-visible > svg { opacity: .7; }
-svg g[tabindex]:focus-visible { opacity: .68; }
-
 dialog[open] {
   box-sizing: border-box;
   max-inline-size: calc(100% - 24px);
@@ -616,10 +597,6 @@ dialog :is(.project-login-actions, .future-import-actions, .performance-buy-acti
 .inline-calendar-heading button { font-size: 20px; }
 .inline-calendar button[aria-current="date"] { border-color: var(--line); }
 .inline-calendar button[aria-pressed="true"] { background: var(--text); color: var(--surface); }
-@media (hover: hover) {
-  .inline-calendar button:hover, .inline-date-toggle:hover { border-color: var(--line); }
-}
-
 dialog > .popup-close,
 #landing-projects > .popup-close {
   position: absolute;
@@ -651,11 +628,6 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
   background: transparent;
   border: 0;
   color: #d3636d;
-}
-
-#project-account-logout:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .appearance-controls {
@@ -694,11 +666,6 @@ dialog:has(> .popup-close) :is(h2,h3)[id$="-title"] {
   height: 100%;
   opacity: 0;
   cursor: pointer;
-}
-
-.appearance-selection:has(select:focus-visible) {
-  text-decoration: underline;
-  text-underline-offset: .2em;
 }
 
 @media (max-width: 700px) {

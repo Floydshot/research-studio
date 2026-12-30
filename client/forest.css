@@ -147,12 +147,6 @@
 
 #forest-switch:disabled, .forest-footer button:disabled { cursor: default; }
 
-:is(.forest-footer a, .forest-footer button, #forest-switch):focus-visible {
-  outline: 1px solid currentColor;
-  outline-offset: 4px;
-  border-radius: 2px;
-}
-
 .forest-page .landing-login {
   --member-dialog-surface: var(--forest-black);
   --member-dialog-ink: var(--forest-ink);
@@ -172,23 +166,5 @@
   inset: 0;
   background: #0009;
   pointer-events: none;
-  content: "";
-}
-
-.forest-page .landing-login :is(button, input):focus-visible {
-  outline: 1px solid currentColor;
-  outline-offset: 3px;
-}
-
-#forest-stage:focus-visible { outline: 0; }
-#forest-stage:focus-visible::after {
-  position: absolute;
-  inset-inline-start: 50%;
-  inset-block-end: max(1.25rem, env(safe-area-inset-bottom));
-  inline-size: 6px;
-  block-size: 6px;
-  transform: translateX(-50%);
-  border: 1px solid currentColor;
-  border-radius: 50%;
   content: "";
 }

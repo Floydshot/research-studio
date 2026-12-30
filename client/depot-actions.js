@@ -224,7 +224,6 @@
       .depot-tree-carousel button{grid-row:1;z-index:1;display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-size:23px;line-height:1;cursor:pointer}
       #depot-tree-previous{grid-column:1}
       #depot-tree-next{grid-column:3}
-      .depot-tree-carousel button:focus-visible{outline:none;background-image:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
       .depot-tree-carousel button:disabled{opacity:.5;cursor:default}
       .depot-drop-name{margin:0;color:var(--muted);overflow-wrap:anywhere}
       .depot-action-error{color:var(--form-validation-color,#ffabb2);font-size:11px;margin:12px 0 0}
@@ -233,7 +232,6 @@
       .depot-action-buttons button{min-height:33px;padding:5px 13px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--text);font:inherit;font-size:12px;font-weight:400;cursor:pointer}
       .depot-action-buttons button:disabled{opacity:.5;cursor:default}
       .depot-action-buttons #drop-depot{margin-inline-end:auto;padding-inline:0;border:0;background:transparent;color:var(--form-validation-color,#ffabb2)}
-      #drop-depot:hover:not(:disabled){text-decoration:underline;text-underline-offset:3px}
       .depot-action-buttons #depot-rename-save{background:var(--text);color:var(--bg);border-color:transparent}
       .depot-action-buttons #depot-drop-yes{border-color:transparent;background:#b73542;color:#fff}
       @media(max-width:700px){.depot-action-dialog{padding:18px}}

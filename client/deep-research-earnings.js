@@ -8,14 +8,16 @@
   const presentationIndexPath = '/client/deep-research-presentation-index.json';
   const documentsPath = '/client/deep-research-earnings-documents.json';
   const number = new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:'exceptZero'});
+  const cardNumber = new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1,signDisplay:'exceptZero'});
+  const cardDate = new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
   const fields = [['Umsatz','revenue'],['Operatives Ergebnis','operatingIncome'],['Gewinn','netIncome'],['Verwässertes EPS','dilutedEps']];
-  const frameHosts = new Set(['www.microsoft.com','medius.microsoft.com','view.officeapps.live.com']);
+  const frameHosts = new Set(['www.microsoft.com','medius.microsoft.com']);
   const pdfPresentationHosts = new Set(['s2.q4cdn.com','s21.q4cdn.com']);
-  const officeDocumentHosts = new Set(['cdn-dynmedia-1.microsoft.com','download.microsoft.com','c.s-microsoft.com']);
   const finite = Number.isFinite;
   const day = value => /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') && finite(Date.parse(value)) &&
     new Date(value).toISOString().slice(0,10)===value;
   const pct = value => finite(value) ? `${number.format(value)} %` : '—';
+  const cardPct = value => finite(value) ? cardNumber.format(value)+'%' : '—';
   const direction = value => value>0 ? 'is-positive' : value<0 ? 'is-negative' : '';
   const states = new WeakMap();
   let microsoftRequest, presentationIndexRequest, documentsRequest, releaseEventsRequest;
@@ -55,14 +57,6 @@
   function presentationUrl(address) {
     const url = https(address);
     if (!url) return null;
-    if (url.hostname==='view.officeapps.live.com') {
-      const original = url.href;
-      if (!['/op/view.aspx','/op/embed.aspx'].includes(url.pathname)) return null;
-      const source = https(url.searchParams.get('src'));
-      if (!source || !officeDocumentHosts.has(source.hostname) || !/(?:\.pptx|\/SlidesFY\d{2}q[1-4])$/i.test(source.pathname)) return null;
-      url.pathname = '/op/embed.aspx';
-      return {url,indexKey:source.href,original};
-    }
     if (!pdfPresentationHosts.has(url.hostname) || !/\.pdf$/i.test(url.pathname)) return null;
     return {url,indexKey:url.href,original:url.href};
   }
@@ -115,44 +109,28 @@
     status.setAttribute('role','status');
     const hits = element('div','research-earnings-presentation-hits');
     const wrap = element('div','research-earnings-presentation');
-    const office = presentation.url.hostname==='view.officeapps.live.com';
-    const deck = office ? frame(presentation.url.href,title,'research-earnings-deck') : element('div','research-earnings-pdf');
-    const loading = element('div','research-earnings-deck-loading','Präsentation wird geladen …');
-    loading.setAttribute('role','status');
-    const viewport = element('div','research-earnings-deck-viewport');
-    viewport.append(deck);
-    if (office) {
-      viewport.append(loading);
-      deck.addEventListener('load',() => { loading.hidden = true; });
-    }
+    const deck = element('div','research-earnings-pdf');
     const original = link('Original öffnen',presentation.original);
     toolbar.append(heading,total,search,original);
     results.append(status,hits);
-    wrap.append(toolbar,results,viewport);
+    wrap.append(toolbar,results,deck);
 
     let pdf, selectedSlide;
-    if (!office) {
-      import('/client/deep-research-pdf.js').then(module => {
-        if (!wrap.isConnected) return;
-        pdf = module.create(presentation.url.href,title,{isReport,onError});
-        if (!pdf) throw new Error('Unsupported earnings document');
-        deck.append(pdf.node);
-        if (selectedSlide) pdf.showPage(selectedSlide);
-      }).catch(() => {
-        if (!wrap.isConnected) return;
-        deck.append(element('p','deep-research-muted','Das PDF konnte nicht geladen werden.'));
-        onError?.();
-      });
-    }
+    import('/client/deep-research-pdf.js').then(module => {
+      if (!wrap.isConnected) return;
+      pdf = module.create(presentation.url.href,title,{isReport,onError});
+      if (!pdf) throw new Error('Unsupported earnings document');
+      deck.append(pdf.node);
+      if (selectedSlide) pdf.showPage(selectedSlide);
+    }).catch(() => {
+      if (!wrap.isConnected) return;
+      deck.append(element('p','deep-research-muted','Das PDF konnte nicht geladen werden.'));
+      onError?.();
+    });
 
     function showSlide(number) {
       selectedSlide = number;
-      if (office) {
-        const url = new URL(presentation.url);
-        url.searchParams.set('wdSlideIndex',number);
-        loading.hidden = false;
-        deck.src = url.href;
-      } else pdf?.showPage(number);
+      pdf?.showPage(number);
       for (const hit of hits.children) hit.setAttribute('aria-pressed',String(Number(hit.dataset.slide)===number));
     }
 
@@ -305,8 +283,15 @@
   function epsSurprise(row,currency) {
     const expected = row.epsConsensus;
     if (expected?.currency!==currency || !https(expected.sourceUrl) || !finite(expected.value) ||
-        expected.value<=0 || !finite(row.dilutedEps)) return null;
-    return 100*(row.dilutedEps/expected.value-1);
+        expected.value<=0) return null;
+    const actual = expected.basis==='adjusted' ? expected.actual : row.dilutedEps;
+    return finite(actual) ? 100*(actual/expected.value-1) : null;
+  }
+
+  function cardMetric(label,value) {
+    const row = element('span','research-earnings-quarter-metric');
+    row.append(element('span','deep-research-muted',label),value);
+    return row;
   }
 
   function render({stock,filing,panel,amount,definition,reportPeriod,reportDate,prices}) {
@@ -381,13 +366,13 @@
         const button = control('',() => choose(row),'research-earnings-quarter');
         button.dataset.period = row.periodEnd;
         const top = element('span','research-earnings-quarter-title',reportPeriod(row));
-        const date = element('span','deep-research-muted',dateFor(row));
+        const date = element('span','deep-research-muted research-earnings-quarter-date');
         const surprise = epsSurprise(row,currency);
-        const reportedEps = finite(row.dilutedEps) ? row.dilutedEps : row.basicEps;
-        const eps = element('span',`research-earnings-quarter-eps ${direction(surprise)}`,finite(surprise)
-          ? `EPS vs. Konsens ${pct(surprise)}` : finite(reportedEps) ? `EPS ${amount(reportedEps,currency)}` : '');
+        const eps = element('span','research-earnings-quarter-eps '+direction(surprise),cardPct(surprise));
         const event = element('span','research-earnings-quarter-return');
-        button.append(top,date,eps,event);
+        const epsRow = cardMetric('EPS',eps);
+        epsRow.title = row.epsConsensus?.basis==='adjusted' ? 'Bereinigtes EPS gegenüber dem Konsens' : 'EPS gegenüber dem Konsens';
+        button.append(top,date,epsRow,cardMetric('1 Tag',event));
         cards.set(row.periodEnd,{button,event,date});
         rail.append(button);
       }
@@ -401,8 +386,9 @@
         const card = cards.get(row.periodEnd);
         if (!card) continue;
         const quote = reactionFor(row);
-        card.date.textContent = dateFor(row);
-        card.event.textContent = quote ? `${pct(quote.value)} · 1 Handelstag` : '';
+        const {date} = releaseEvent(row,events);
+        card.date.textContent = day(date) ? cardDate.format(Date.parse(date)) : '—';
+        card.event.textContent = cardPct(quote?.value);
         card.event.className = `research-earnings-quarter-return ${direction(quote?.value)}`;
         card.event.title = quote?.basis ?? '';
       }
@@ -426,8 +412,14 @@
       }
       const surprise = epsSurprise(row,currency);
       if (finite(surprise)) {
-        definition(currentMetrics,'EPS vs. Konsens',pct(surprise),`Konsens ${amount(row.epsConsensus.value,currency)}`);
-        marketNote.append(link(row.epsConsensus.provider || 'EPS-Konsens',row.epsConsensus.sourceUrl));
+        const expected = row.epsConsensus;
+        const adjusted = expected.basis==='adjusted';
+        const consensus = 'Konsens '+amount(expected.value,currency);
+        const context = adjusted ? 'Ist '+amount(expected.actual,currency)+' / '+consensus : consensus;
+        definition(currentMetrics,adjusted ? 'Bereinigtes EPS vs. Konsens' : 'EPS vs. Konsens',pct(surprise),context);
+        const color = direction(surprise);
+        if (color) currentMetrics.lastElementChild.querySelector('dd')?.classList.add(color);
+        marketNote.append(link(expected.provider || 'EPS-Konsens',expected.sourceUrl));
       }
       const release = releaseEvent(row,events);
       const quote = reactionFor(row);
@@ -469,11 +461,6 @@
       }
 
       const builtIn = existing && {...existing,title:'Präsentation '+reportPeriod(row)};
-      if (builtIn?.url.hostname==='view.officeapps.live.com') {
-        showSource([builtIn]);
-        return;
-      }
-
       issuerDocuments().then(catalogue => {
         if (!host.isConnected || currentDocumentHost!==host) return;
         const documents = Object.hasOwn(catalogue,stock.ticker) ? catalogue[stock.ticker] : [];

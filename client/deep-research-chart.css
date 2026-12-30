@@ -174,7 +174,7 @@
   font-size: 12px;
   text-align: left;
 }
-.research-chart-compare-option:is(:hover, :focus-visible) { background: var(--surface-2); }
+.research-chart-compare-option:hover { background: var(--surface-2); }
 .research-chart-display {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));

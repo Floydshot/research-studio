@@ -24,7 +24,7 @@ body[data-studio="news"] .page-heading { display: none; }
 .news-market-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .news-market-metrics dd { font-variant-numeric: tabular-nums; }
 .news-market-metrics dt a, .news-widget-header small a { color: inherit; text-underline-offset: .15em; }
-.news-market-metrics dt a:not(:hover):not(:focus-visible) { text-decoration: none; }
+.news-market-metrics dt a { text-decoration: none; }
 .news-strip-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: 6px; }
 .news-strip-actions:has(.news-message:empty):not(:has(button)) { display: none; }
 
@@ -82,7 +82,6 @@ body[data-studio="news"] .page-heading { display: none; }
 .news-provider { color: inherit; text-underline-offset: .15em; }
 
 .news-headline { color: var(--text); text-decoration: none; text-underline-offset: .18em; }
-.news-headline:is(:hover, :focus-visible) { text-decoration: underline; }
 
 .news-controls, .news-credit {
   display: flex;
@@ -170,7 +169,6 @@ body[data-studio="news"] .page-heading { display: none; }
 }
 
 .news-watchlist-stock[aria-pressed="true"] { border-color: var(--news-accent); }
-.news-watchlist-stock:hover { border-color: var(--news-muted); }
 .news-watchlist-all { display: block; flex-basis: auto; white-space: nowrap; padding-inline: 12px; }
 .news-watchlist-logo { width: 24px; height: 24px; }
 .news-watchlist-identity, .news-watchlist-metrics { display: grid; min-width: 0; gap: 1px; }
@@ -283,7 +281,6 @@ body[data-studio="news"] .page-heading { display: none; }
 .news-heatmap-cell[data-sign="negative"] .news-heatmap-stock {
   background: color-mix(in srgb,var(--news-negative) calc(20% + var(--heat-strength) * 47%),var(--bg));
 }
-.news-heatmap-stock:is(:hover,:focus-visible) { outline: 1px solid var(--text); outline-offset: -2px; }
 .news-heatmap-logo { width: 19px; height: 19px; }
 .news-heatmap-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
 .news-heatmap-change { white-space: nowrap; font-size: 11px; font-variant-numeric: tabular-nums; }

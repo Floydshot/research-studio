@@ -922,7 +922,16 @@
       "dilutedEps": 3.65,
       "playerUrl": "https://medius.microsoft.com/Embed/video-nc/15ea4a91-4aea-4da4-b94b-77b4613af6f5?r=681481682673",
       "transcriptUrl": "https://view.officeapps.live.com/op/view.aspx?src=https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/TranscriptQandAFY25q4.docx",
-      "presentationUrl": "https://view.officeapps.live.com/op/view.aspx?src=https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY25q4.pptx"
+      "presentationUrl": "https://view.officeapps.live.com/op/view.aspx?src=https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY25q4.pptx",
+      "epsConsensus": {
+        "value": 3.35,
+        "currency": "USD",
+        "provider": "Zacks",
+        "sourceUrl": "https://www.zacks.com/stock/news/2640447/microsoft-msft-q4-earnings-and-revenues-beat-estimates",
+        "actual": 3.65,
+        "basis": "adjusted",
+        "actualSourceUrl": "https://www.microsoft.com/en-us/investor/earnings/fy-2025-q4/press-release-webcast"
+      }
     },
     {
       "period": "Q1 FY2026",
@@ -940,7 +949,16 @@
       "dilutedEps": 3.72,
       "playerUrl": "https://medius.microsoft.com/Embed/video-nc/3877d0ae-114a-4e2e-9a17-85f3b7a81502",
       "transcriptUrl": "https://view.officeapps.live.com/op/view.aspx?src=https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/TranscriptFY26Q1.docx",
-      "presentationUrl": "https://view.officeapps.live.com/op/view.aspx?src=https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY26Q1.pptx"
+      "presentationUrl": "https://view.officeapps.live.com/op/view.aspx?src=https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY26Q1.pptx",
+      "epsConsensus": {
+        "value": 3.65,
+        "currency": "USD",
+        "provider": "Zacks",
+        "sourceUrl": "https://www.zacks.com/stock/news/2780652/microsoft-msft-surpasses-q1-earnings-and-revenue-estimates",
+        "actual": 4.13,
+        "basis": "adjusted",
+        "actualSourceUrl": "https://www.microsoft.com/en-us/investor/earnings/fy-2026-q1/press-release-webcast"
+      }
     },
     {
       "period": "Q2 FY2026",
@@ -958,7 +976,16 @@
       "dilutedEps": 5.16,
       "playerUrl": "https://medius.microsoft.com/Embed/video-nc/61d9a257-6b57-4953-98f0-7c49ed2dce32?r=64992262542",
       "transcriptUrl": "https://view.officeapps.live.com/op/view.aspx?src=https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/TranscriptQandAFY26q2",
-      "presentationUrl": "https://view.officeapps.live.com/op/view.aspx?src=https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY26q2"
+      "presentationUrl": "https://view.officeapps.live.com/op/view.aspx?src=https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY26q2",
+      "epsConsensus": {
+        "value": 3.88,
+        "currency": "USD",
+        "provider": "Zacks",
+        "sourceUrl": "https://www.zacks.com/stock/news/2824689/microsoft-msft-tops-q2-earnings-and-revenue-estimates",
+        "actual": 4.14,
+        "basis": "adjusted",
+        "actualSourceUrl": "https://www.microsoft.com/en-us/investor/earnings/fy-2026-q2/press-release-webcast"
+      }
     },
     {
       "period": "Q3 FY2026",
@@ -976,7 +1003,16 @@
       "dilutedEps": 4.27,
       "playerUrl": "https://medius.microsoft.com/Embed/video-nc/547ca906-a8b4-4f7a-bd53-844a9032fb54",
       "transcriptUrl": "https://view.officeapps.live.com/op/view.aspx?src=https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/TranscriptQandAFY26Q3",
-      "presentationUrl": "https://view.officeapps.live.com/op/view.aspx?src=https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY26q3"
+      "presentationUrl": "https://view.officeapps.live.com/op/view.aspx?src=https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/SlidesFY26q3",
+      "epsConsensus": {
+        "value": 4.07,
+        "currency": "USD",
+        "provider": "Zacks",
+        "sourceUrl": "https://www.zacks.com/stock/news/2911230/microsoft-msft-beats-q3-earnings-and-revenue-estimates",
+        "actual": 4.27,
+        "basis": "adjusted",
+        "actualSourceUrl": "https://www.microsoft.com/en-us/investor/earnings/fy-2026-q3/press-release-webcast"
+      }
     },
     {
       "period": "Q4 FY2026",
@@ -1051,7 +1087,16 @@
           "text": "Wie entwickeln sich Rendite und Kosteneffizienz der KI-Investitionen? Hood sprach über effizientere Anwendungen und Infrastruktur, den Einsatz eigener Chips sowie die Auswahl günstigerer geeigneter Modelle.",
           "keywords": "ROI CapEx cost margins silicon"
         }
-      ]
+      ],
+      "epsConsensus": {
+        "value": 4.21,
+        "currency": "USD",
+        "provider": "Zacks",
+        "sourceUrl": "https://www.zacks.com/stock/news/2963949/microsoft-msft-reports-q4-earnings-what-key-metrics-have-to-say",
+        "actual": 4.74,
+        "basis": "adjusted",
+        "actualSourceUrl": "https://www.microsoft.com/en-us/investor/earnings/fy-2026-q4/press-release-webcast"
+      }
     },
     {
       "period": "Q1 FY2027",
@@ -1133,7 +1178,16 @@
           "text": "Welche Finanzierungsmöglichkeiten will Microsoft nutzen? Hood nannte Leasing und den Zugang zu den Fremdkapitalmärkten. Sie bestätigte, dass Microsoft für dieses Quartal keine aktualisierte Copilot-Nutzerzahl veröffentlichte.",
           "keywords": "capital debt equity leasing financing"
         }
-      ]
+      ],
+      "epsConsensus": {
+        "value": 4.71,
+        "currency": "USD",
+        "provider": "Zacks",
+        "sourceUrl": "https://www.zacks.com/stock/news/3017694/microsoft-msft-beats-q1-earnings-and-revenue-estimates",
+        "actual": 4.89,
+        "basis": "adjusted",
+        "actualSourceUrl": "https://www.microsoft.com/en-us/investor/earnings/fy-2027-q1/press-release-webcast"
+      }
     }
   ]
 }
