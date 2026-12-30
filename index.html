@@ -1481,6 +1481,12 @@
     let toastTimer = null, refreshSequence = 0;
     let shoppingEulerpoolRequest = null, shoppingEulerpoolNextRead = 0;
     const shoppingEulerpoolData = new Map();
+    const shoppingWatchlistData = new Map();
+    const shoppingWatchlistKey = 'treehouse-floyd-eulerpool-watchlist-v1';
+    const shoppingWatchlistMaxAge = 24 * 60 * 60 * 1000;
+    const shoppingWatchlistDay = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Berlin'});
+    const shoppingWatchlistPercent = new Intl.NumberFormat('en-GB', {maximumFractionDigits:20, signDisplay:'exceptZero'});
+    let shoppingWatchlistRestored = false, shoppingWatchlistTimer = null;
     const returnColumns = [['1d', '1D'], ['1w', '1W'], ['1m', '1M'], ['6m', '6M'], ['ytd', 'YTD'], ['1y', '1Y'], ['3y', '3Y*'], ['5y', '5Y*'], ['10y', '10Y*'], ['all', 'ALL TIME*']];
     const returnsSort = Object.fromEntries(PORTFOLIO_IDS.map(id => [id, { key: 'category', direction: 1 }]));
 
@@ -1937,13 +1943,130 @@
       return workspace?.id === 'floyd' && workspace.unlocked;
     }
 
+    function shoppingWatchlistReady() {
+      return window.top === window && shoppingHasEulerpool() && state.projectReady && Boolean(state.data);
+    }
+
+    function shoppingWatchlistSecurities() {
+      const securities = new Map();
+      for (const {stocks} of projectDepotStocks()) {
+        for (const stock of stocks) {
+          if (isETF(stock)) continue;
+          const isin = window.TreehouseDeepResearch?.securityIsin(stock);
+          if (!isin) continue;
+          if (!securities.has(stock.ticker)) securities.set(stock.ticker, isin);
+          else if (securities.get(stock.ticker) !== isin) securities.set(stock.ticker, null);
+        }
+      }
+      return securities;
+    }
+
+    function shoppingWatchlistObservation(observedAt) {
+      if (typeof observedAt !== 'string') return NaN;
+      const timestamp = Date.parse(observedAt), now = Date.now();
+      return Number.isFinite(timestamp) && new Date(timestamp).toISOString() === observedAt
+        && timestamp <= now && now - timestamp < shoppingWatchlistMaxAge ? timestamp : NaN;
+    }
+
+    function validateShoppingWatchlistRow(item, securities) {
+      if (typeof item?.ticker !== 'string' || !securities.has(item.ticker)) return 'unknown-ticker';
+      if (typeof item.isin !== 'string' || !/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(item.isin)
+        || securities.get(item.ticker) !== item.isin) return 'isin-mismatch';
+      if (typeof item.currency !== 'string' || !/^[A-Z]{3}$/.test(item.currency)
+        || (item.fairValue !== null && (!Number.isFinite(item.fairValue) || item.fairValue <= 0))
+        || (item.upsidePct !== null && !Number.isFinite(item.upsidePct))
+        || (item.fairValue === null && item.upsidePct === null)) return 'invalid-valuation';
+      return '';
+    }
+
+    function persistShoppingWatchlist() {
+      try {
+        if (shoppingWatchlistData.size) sessionStorage.setItem(shoppingWatchlistKey, JSON.stringify([...shoppingWatchlistData.values()]));
+        else sessionStorage.removeItem(shoppingWatchlistKey);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function scheduleShoppingWatchlistExpiry() {
+      clearTimeout(shoppingWatchlistTimer);
+      shoppingWatchlistTimer = null;
+      if (!shoppingWatchlistData.size) return;
+      const expiresAt = Math.min(...[...shoppingWatchlistData.values()].map(item => Date.parse(item.observedAt) + shoppingWatchlistMaxAge));
+      shoppingWatchlistTimer = setTimeout(() => {
+        for (const [ticker, item] of shoppingWatchlistData) {
+          if (!Number.isFinite(shoppingWatchlistObservation(item.observedAt))) shoppingWatchlistData.delete(ticker);
+        }
+        persistShoppingWatchlist();
+        syncMountedShoppingEulerpool();
+        scheduleShoppingWatchlistExpiry();
+      }, Math.max(0, expiresAt - Date.now()));
+    }
+
+    function restoreShoppingWatchlist() {
+      if (shoppingWatchlistRestored || !shoppingWatchlistReady()) return;
+      shoppingWatchlistRestored = true;
+      let saved;
+      try {
+        saved = JSON.parse(sessionStorage.getItem(shoppingWatchlistKey));
+      } catch {
+        persistShoppingWatchlist();
+        return;
+      }
+      if (!Array.isArray(saved)) return;
+      const securities = shoppingWatchlistSecurities();
+      for (const item of saved) {
+        if (!validateShoppingWatchlistRow(item, securities) && Number.isFinite(shoppingWatchlistObservation(item.observedAt))) {
+          rememberShoppingWatchlistRow(item, item.observedAt);
+        }
+      }
+      persistShoppingWatchlist();
+      scheduleShoppingWatchlistExpiry();
+    }
+
+    function rememberShoppingWatchlistRow(item, observedAt) {
+      const previous = shoppingWatchlistData.get(item.ticker);
+      if (previous && item.isin === previous.isin && Date.parse(previous.observedAt) > Date.parse(observedAt)) return false;
+      const {ticker, isin, fairValue, currency, upsidePct} = item;
+      shoppingWatchlistData.set(ticker, {ticker, isin, fairValue, currency, upsidePct, observedAt});
+      return true;
+    }
+
+    function updateShoppingWatchlist(payload) {
+      if (!shoppingWatchlistReady()) return {accepted:0, rejected:[], persisted:false, reason:'floyd-not-ready'};
+      if (!Array.isArray(payload?.items) || !Number.isFinite(shoppingWatchlistObservation(payload.observedAt))) {
+        return {accepted:0, rejected:[], persisted:false, reason:'invalid-observation'};
+      }
+      restoreShoppingWatchlist();
+      const securities = shoppingWatchlistSecurities();
+      const seen = new Set(), rejected = [];
+      let accepted = 0;
+      for (const item of payload.items) {
+        const ticker = typeof item?.ticker === 'string' ? item.ticker : null;
+        const reason = validateShoppingWatchlistRow(item, securities) || (seen.has(ticker) ? 'duplicate-ticker' : '');
+        if (reason) rejected.push({ticker, reason});
+        else {
+          seen.add(ticker);
+          if (rememberShoppingWatchlistRow(item, payload.observedAt)) accepted++;
+          else rejected.push({ticker, reason:'older-observation'});
+        }
+      }
+      const persisted = persistShoppingWatchlist();
+      scheduleShoppingWatchlistExpiry();
+      syncMountedShoppingEulerpool();
+      return {accepted, rejected, persisted};
+    }
+
+    window.TreehouseShoppingWatchlist = Object.freeze({update:updateShoppingWatchlist});
+
     function normalizeShoppingEulerpool(raw) {
       const now = Date.now();
       const timestamp = typeof raw.asOf === 'string' ? Date.parse(raw.asOf) : NaN;
       const asOf = Number.isFinite(timestamp) && timestamp <= now ? raw.asOf : null;
       const marketDay = typeof raw.priceDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.priceDate)
         ? Date.parse(raw.priceDate) : NaN;
-      const priceDate = Number.isFinite(marketDay) && marketDay <= now
+      const priceDate = Number.isFinite(marketDay) && raw.priceDate <= shoppingWatchlistDay.format(now)
         && new Date(marketDay).toISOString().slice(0, 10) === raw.priceDate ? raw.priceDate : null;
       const value = asOf && Number.isFinite(raw.fairValue) && raw.fairValue > 0 ? raw.fairValue : null;
       const rate = value !== null && raw.currency !== 'EUR' && priceDate
@@ -1961,6 +2084,14 @@
       const research = window.TreehouseDeepResearch;
       const isin = research?.securityIsin(stock);
       if (!isin) return null;
+      const observed = shoppingWatchlistData.get(stock.ticker);
+      const observation = shoppingWatchlistObservation(observed?.observedAt);
+      if (observed?.isin === isin && Number.isFinite(observation)) {
+        return {
+          ...normalizeShoppingEulerpool({...observed, asOf:observed.observedAt, priceDate:shoppingWatchlistDay.format(observation)}),
+          watchlist:true
+        };
+      }
       const remote = shoppingEulerpoolData.get(stock.ticker);
       const cache = remote?.isin === isin ? remote : null;
       const local = research.shoppingValuation?.(isin);
@@ -1985,16 +2116,17 @@
       const values = el('p', 'trigger-text shopping-eulerpool-value');
       const upside = row.upsidePct;
       const change = el('span', 'shopping-eulerpool-upside', upside === null ? 'Upside/Downside unavailable'
-        : (upside < 0 ? 'Downside ' : 'Upside ') + signedPercent(upside));
+        : (upside < 0 ? 'Downside ' : 'Upside ')
+          + (row.watchlist ? shoppingWatchlistPercent.format(upside) + '%' : signedPercent(upside)));
       if (upside) change.dataset.sign = upside > 0 ? 'positive' : 'negative';
       values.append(el('span', 'shopping-eulerpool-fair-value',
         row.fairValue === null ? 'Fair Value unavailable' : 'Fair Value ' + fmt(row.fairValue, 2) + ' €'), change);
       indicator.append(values);
       const provenance = [
-        'Eulerpool Financial Data API',
-        row.priceDate && 'Price date ' + row.priceDate,
+        row.watchlist ? 'Eulerpool Watchlist' : 'Eulerpool Financial Data API',
+        !row.watchlist && row.priceDate && 'Price date ' + row.priceDate,
         row.fxDate && 'ECB rate ' + row.fxDate,
-        row.asOf && 'Retrieved ' + dateText(row.asOf)
+        row.asOf && (row.watchlist ? 'Observed ' : 'Retrieved ') + dateText(row.asOf)
       ].filter(Boolean);
       indicator.append(el('p', 'shopping-indicator-note', provenance.join(' · ')));
       return indicator;
@@ -2594,6 +2726,7 @@
       state.visible=overviewPositions ? stocks([...overviewPositions.values()].map(({stock})=>stock)) : stocks();
       if (state.selected && !state.visible.some(stock => stock.ticker === state.selected)) state.selected = null;
       if(!state.overview)renderSummary();
+      restoreShoppingWatchlist();
       renderCards(overviewPositions);renderReturns();
       loadShoppingEulerpool();
       $('announcer').textContent = state.visible.length + ' positions shown.';
@@ -4287,6 +4420,10 @@ const PortfolioInput = (() => {
       shoppingEulerpoolRequest = null;
       shoppingEulerpoolNextRead = 0;
       shoppingEulerpoolData.clear();
+      clearTimeout(shoppingWatchlistTimer);
+      shoppingWatchlistTimer = null;
+      shoppingWatchlistData.clear();
+      shoppingWatchlistRestored = false;
       $('shopping-sort-eulerpool').removeAttribute('aria-busy');
       if (state.cardSort === 'eulerpool') state.cardSort = 'recommendation';
       window.TreehousePerformance?.reset();
@@ -4371,7 +4508,13 @@ const PortfolioInput = (() => {
       await window.ProjectWorkspaces.init({
         initialProject:new URLSearchParams(location.search).get('project'),
         getSettings:projectSettingsSnapshot,
-        onLock:id=>{resetProjectView();syncProjectIdentity(id);},
+        onLock:id=>{
+          const discardWatchlist = id !== 'floyd' || state.projectReady || window.ProjectWorkspaces.status === 'locked';
+          resetProjectView();
+          // The first loading callback on an ordinary Floyd reload precedes session validation.
+          if (discardWatchlist) persistShoppingWatchlist();
+          syncProjectIdentity(id);
+        },
         onActivate:async(id,settings)=>{
           resetProjectView();
           syncProjectIdentity(id);
