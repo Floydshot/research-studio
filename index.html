@@ -648,7 +648,20 @@
     #app #future-panel .future-settings {
       display:grid; grid-template-columns:minmax(0,1fr); align-items:start; width:100%; gap:8px;
     }
-    #app #future-panel :is(.future-settings, .future-position-controls) { margin-bottom:12px; }
+    #app #future-panel :is(.future-settings, .future-position-controls) { margin-bottom:var(--outlook-toolbar-gap); }
+    #app #overview-panel .overview-inputs {
+      display:flex; justify-content:space-between; align-items:flex-end; gap:8px;
+      min-block-size:var(--overview-toolbar-height,32px);
+      margin-block-end:calc(var(--outlook-toolbar-gap) + var(--overview-toolbar-extra-gap,0px));
+    }
+    #app #outlook-depot-create-overview { justify-content:flex-start; margin:0; }
+    #outlook-depot-create-overview .custom-depot-open { padding-inline-start:0; }
+    #app #portfolio-panel[data-measure-outlook] {
+      display:block !important; position:fixed; inset:0 auto auto 0; width:var(--measure-outlook-width);
+      visibility:hidden; pointer-events:none;
+    }
+    #portfolio-panel[data-measure-outlook] > :not(#summary, #future-panel),
+    #portfolio-panel[data-measure-outlook] #future-panel > :not(.future-settings) { display:none !important; }
     @media(min-width:701px) {
       #app #future-panel .future-settings {
         grid-template-columns:minmax(0,1fr) max-content; column-gap:clamp(14px,2vw,24px); align-items:end;
@@ -657,14 +670,15 @@
       .future-settings > p { grid-column:1/-1; }
     }
     body[data-studio="future"] {
-      --outlook-summary-gap:clamp(10px,1.2vw,12px); --outlook-summary-text-adjustment:8px;
+      --outlook-summary-gap:clamp(10px,1.2vw,12px); --outlook-summary-text-adjustment:8px; --outlook-toolbar-gap:12px;
     }
     :root[data-font="clove"] body[data-studio="future"] { --outlook-summary-text-adjustment:9px; }
     /* Include the tab's bottom padding and the two fonts' text edges in the visible gap. */
     body[data-studio="future"] .page-heading {
       margin-block-end:calc(var(--outlook-summary-gap) - var(--outlook-summary-text-adjustment));
     }
-    #app #portfolio-panel:has(> #future-panel:not([hidden])) > #summary {
+    #app #portfolio-panel:has(> #future-panel:not([hidden])) > #summary,
+    #app #overview-panel > #overview-summary {
       margin-block-end:calc(var(--outlook-summary-gap) + var(--outlook-summary-text-adjustment));
     }
     @media(max-width:850px) {
@@ -675,7 +689,7 @@
     }
     .future-settings .future-horizon-controls > * { flex:none; }
     @media(max-width:360px) {
-      #app .future-horizon-controls .dashboard-toggle-group > button { padding-inline:8px; }
+      #app :is(.future-horizon-controls .dashboard-toggle-group, #overview-years) > button { padding-inline:8px; }
     }
     .overview-inputs .future-horizon { justify-content:flex-end; }
     #future-input-grid { min-width:0; justify-content:flex-start; align-items:end; gap:10px clamp(14px,2vw,24px); }
@@ -1198,8 +1212,10 @@
             </section>
             <section id="overview-panel" role="tabpanel" aria-labelledby="tab-overview" hidden>
   <div id="overview-summary" class="summary" aria-label="Included depots combined"></div>
-  <div class="overview-inputs"><fieldset class="future-horizon" aria-label="Projection period"><div id="overview-years" class="future-year-buttons dashboard-toggle-group"><button type="button" data-years="5">5Y</button><button type="button" data-years="10">10Y</button><button type="button" data-years="15">15Y</button><button type="button" data-years="20">20Y</button><button type="button" data-years="30">30Y</button></div></fieldset></div>
-  <div id="outlook-depot-create-overview" class="outlook-depot-create"></div>
+  <div id="overview-inputs" class="overview-inputs">
+    <div id="outlook-depot-create-overview" class="outlook-depot-create"></div>
+    <fieldset class="future-horizon" aria-label="Projection period"><div id="overview-years" class="future-year-buttons dashboard-toggle-group"><button type="button" data-years="5">5Y</button><button type="button" data-years="10">10Y</button><button type="button" data-years="15">15Y</button><button type="button" data-years="20">20Y</button><button type="button" data-years="30">30Y</button></div></fieldset>
+  </div>
   <div id="overview-depots" class="overview-depots"></div>
   <section class="chart-panel overview-chart-panel" aria-labelledby="overview-chart-title"><h2 id="overview-chart-title" class="sr-only">Depot projections</h2><p id="overview-error" class="overview-error" role="status" hidden></p><div id="overview-chart-wrap" class="overview-chart-wrap"><div id="overview-chart-inner" class="overview-chart-inner"><canvas id="overview-chart" role="img" aria-label="Projected total value of the included depots by year."></canvas></div></div><div id="overview-chart-fallback" class="future-chart-fallback" hidden></div>
     <section id="overview-dividends-panel" class="overview-dividends-panel" aria-labelledby="overview-dividends-title"><h3 id="overview-dividends-title" class="dashboard-section-title">Net dividends</h3><div id="overview-dividends-wrap" class="overview-chart-wrap"><div id="overview-dividends-inner" class="overview-chart-inner"><canvas id="overview-dividends-chart" role="img" aria-label="Annual net dividends across the included dividend depots, broken down by starting capital, contributions and reinvestment."></canvas></div></div><div id="overview-dividends-fallback" class="future-chart-fallback" hidden></div></section>
@@ -4505,6 +4521,16 @@ const PortfolioInput = (() => {
       if (calendar.unavailable.length) root.append(el('p','dividend-calendar-basis','Totals use available data. Missing data for '+calendar.unavailable.join(', ')+'.'));
     }
 
+    function renderFutureHeader(settings, result, rows, initial, retirement, dpsGrowth, etfs) {
+      syncFutureControls(settings,result,rows,initial,retirement,dpsGrowth,etfs);
+      futureSummary(rows,settings,result,initial,retirement);
+      const dividendNote = $('future-extreme-note');
+      const yieldWarnings = result.dividendYieldWarnings || [];
+      dividendNote.hidden = !yieldWarnings.length;
+      dividendNote.textContent = yieldWarnings.length ? 'At least one projected annual dividend reaches the share price. Check the dividend growth rate.' : '';
+      dividendNote.title = yieldWarnings.map(({id, firstYear}) => `${rows.find(row => row.id === id)?.stock.name || id} from year ${firstYear}`).join(' · ');
+    }
+
     function renderFutureStudio() {
       setChartFont();
       if(!futureStudio.initialized||!state.data||!state.projectReady||state.view!=='future')return;
@@ -4528,13 +4554,8 @@ const PortfolioInput = (() => {
       if (result.code === 'dividend_growth' && dpsGrowth !== undefined) inputIssues.push({id:'future-growth-manual',label:'Annual dividend increase'});
       const etfs = futureScenarioStocks(settings).filter(stock=>stock.asset_type === 'etf')
         .map(stock=>futureStockAssumptions(stock,settings)).filter(row=>row.included);
-      syncFutureControls(settings,result,rows,initial,retirement,dpsGrowth,etfs);futureSummary(rows,settings,result,initial,retirement);
+      renderFutureHeader(settings,result,rows,initial,retirement,dpsGrowth,etfs);
       const estimates=included.filter(row=>row.estimated||futureUsesDividends()&&row.growth&&!['confirmed','no_dividend'].includes(row.growth.status)),estimateNote=$('future-estimate-note');estimateNote.hidden=true;estimateNote.textContent=estimates.length?'≈ '+estimates.length+' position'+(estimates.length===1?'':'s')+' with shorter history or a fallback assumption: '+estimates.map(row=>row.stock.name).join(', ')+'. Each metric lists its period and sources.':'';
-      const dividendNote = $('future-extreme-note');
-      const yieldWarnings = result.dividendYieldWarnings || [];
-      dividendNote.hidden = !yieldWarnings.length;
-      dividendNote.textContent = yieldWarnings.length ? 'At least one projected annual dividend reaches the share price. Check the dividend growth rate.' : '';
-      dividendNote.title = yieldWarnings.map(({id, firstYear}) => `${included.find(row => row.id === id)?.stock.name || id} from year ${firstYear}`).join(' · ');
       $('future-chart-caption').textContent=result.error?'The projection requires a complete set of assumptions.':!futureUsesDividends()?'Performance based on the selected total return, before taxes.':settings.reinvest?'Depot value includes reinvested net dividends. Net reinvestment total: '+futureMoney(result.final.dividendsNetCumulative)+'.':'Depot value + cash without interest = '+futureMoney(result.final.wealth)+' in total assets. Net dividends paid: '+futureMoney(result.final.cash)+'.';
       futureChart(result,settings);futureDividendChart(result,settings);futureYearTable(result,settings,retirement);
       const cards=$('future-cards');
@@ -4648,6 +4669,8 @@ const PortfolioInput = (() => {
     async function initProjects() {
       for(const pair of [['overview-chart-wrap','overview-dividends-wrap'],['overview-chart-fallback','overview-dividends-fallback']])for(const[sourceId,targetId]of[pair,[...pair].reverse()])$(sourceId).addEventListener('scroll',()=>{const source=$(sourceId),target=$(targetId);if(Math.abs(source.scrollLeft-target.scrollLeft)>.5)target.scrollLeft=source.scrollLeft;},{passive:true});
       $('overview-years').addEventListener('click',event=>{const button=event.target.closest('[data-years]');if(!button)return;setFutureHorizon(Number(button.dataset.years));renderOverview();});
+      window.addEventListener('resize',alignOverviewToolbar);
+      document.fonts?.addEventListener('loadingdone',alignOverviewToolbar);
       if(!window.ProjectWorkspaces){$('loading').hidden=true;$('error').hidden=false;$('error').textContent='Could not load the project selector.';return;}
       window.DepotActions?.init({getContext:depotActionContext,onRename:renameProjectDepot,onDrop:dropProjectDepot,trees:window.DepotTrees?.options});
       window.CustomDepots?.init({
@@ -5363,6 +5386,34 @@ const PortfolioInput = (() => {
         if(!isBars&&sets.length>1){const legend=el('ul','legend');for(const set of sets){const item=el('li'),swatch=el('span','legend-swatch');swatch.style.backgroundColor=set.color;item.append(swatch,document.createTextNode(set.label));legend.append(item);}fallback.append(legend);}
       }
     }
+    function alignOverviewToolbar() {
+      const overview = $('overview-panel');
+      if (overview.hidden || !state.projectReady) return;
+      const toolbar = $('overview-inputs');
+      if (!projectDepotIds().includes(state.portfolio)) {
+        toolbar.style.removeProperty('--overview-toolbar-height');
+        toolbar.style.removeProperty('--overview-toolbar-extra-gap');
+        return;
+      }
+      const depot = $('portfolio-panel');
+      depot.style.setProperty('--measure-outlook-width', overview.getBoundingClientRect().width + 'px');
+      depot.setAttribute('data-measure-outlook', '');
+      let yearBottom, settingsBottom;
+      try {
+        // Use the responsive depot layout, including wrapped labels and any scenario notes.
+        const summaryTop = $('summary').getBoundingClientRect().top;
+        yearBottom = $('future-years').getBoundingClientRect().bottom - summaryTop;
+        settingsBottom = depot.querySelector('.future-settings').getBoundingClientRect().bottom - summaryTop;
+      } finally {
+        depot.removeAttribute('data-measure-outlook');
+        depot.style.removeProperty('--measure-outlook-width');
+      }
+      const overviewTop = $('overview-summary').getBoundingClientRect().top;
+      const toolbarTop = toolbar.getBoundingClientRect().top;
+      toolbar.style.setProperty('--overview-toolbar-height', Math.max(32, overviewTop + yearBottom - toolbarTop) + 'px');
+      toolbar.style.setProperty('--overview-toolbar-extra-gap', Math.max(0, settingsBottom - yearBottom) + 'px');
+    }
+
     function renderOverview() {
       if(!state.projectReady||!state.data||!state.overview||!projectHasOverview())return;
       const years=futureStudio.overviewYears||20,entries=projectDepotIds().map(id=>calculateProjectDepot(id,years)),result=window.aggregateOverview(entries,years);
@@ -5376,6 +5427,13 @@ const PortfolioInput = (() => {
       const sectorOrder = [...(basePortfolio('tech')?.cluster_order || []),...overviewSectorRows(composition.dividends,'dividends').map(sector=>sector.name)];
       $('overview-dividends-wrap').hidden=false;
       overviewSummary(result,years,holdings);overviewDepotCards(entries);overviewComposition(composition);
+      const reference = entries.find(entry=>entry.id===state.portfolio);
+      if (reference) {
+        const {id,settings,result:depotResult,rows,currentValue} = reference;
+        const etfs = rows.filter(row=>row.included && isETF(row.stock));
+        renderFutureHeader(settings,depotResult,rows,currentValue,futureIsRetirementDepot(id),futureDpsGrowthRate(settings,id),etfs);
+      }
+      alignOverviewToolbar();
       renderHoldingsChart($('overview-holdings'),holdings,{order:sectorOrder,sectorForPosition,entries,scope:'overview'});
       renderDividendCalendar($('overview-dividend-calendar'),entries.filter(entry=>entry.includeInOverview),{overview:true});
       $('overview-years').querySelectorAll('[data-years]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.years)===years)));
