@@ -25,7 +25,7 @@
   const percentOf = (value, base) => finite(value) && finite(base) && base > 0 ? 100 * value / base : null;
 
   const modules = ['fiscal-year','fund','business','price-history','charting','segments','revenue-flow','geography',
-    'range-trend','statements','quarterly-results','filings','eps','fair-value','f-score'];
+    'range-trend','statements','quarterly-results','filings'];
   const dayMs = 86400000;
   const income = [
     ['Umsatz','revenue'], ['Herstellungskosten','costOfRevenue'], ['Bruttogewinn','grossProfit'],
@@ -357,39 +357,6 @@
     return section;
   }
 
-  function epsSection(filing, loading) {
-    const section = panel('eps','EPS',filing?.currency);
-    const eps = row => finite(row.dilutedEps) ? [row.dilutedEps,row.dilutedEpsBasis ?? 'Verwässert']
-      : finite(row.basicEps) ? [row.basicEps,row.basicEpsBasis ?? 'Unverwässert'] : null;
-    const options = [
-      ['Geschäftsjahre',filing?.annual],
-      [(filing?.quarters ?? []).some(row=>row.periodType==='interim') ? 'Zwischenberichte' : 'Quartale',filing?.quarters]
-    ].map(([label,rows])=>[label,(rows ?? []).filter(row=>reportPeriod(row) && eps(row)).slice().reverse()])
-      .filter(([,rows])=>rows.length);
-    if (!options.length) {
-      section.append(el('p','deep-research-muted',loading ? 'Ergebnis je Aktie wird geladen …' : 'Für diesen Titel liegt derzeit kein verifiziertes Ergebnis je Aktie vor.'));
-      return section;
-    }
-    const content = el('div','deep-research-eps-body');
-    function draw(index, restoreFocus = false) {
-      const [label, rows] = options[index];
-      const latest = rows[0], [value,basis] = eps(latest);
-      const metrics = el('dl','deep-research-metrics deep-research-fiscal');
-      definition(metrics,'Ergebnis je Aktie',amount(value,filing.currency),`${reportPeriod(latest)} · ${basis}`);
-      const firstEight = rows.slice(0,8).map(row=>{
-        const [value,basis] = eps(row);
-        const url = row.epsSourceUrl ?? row.sourceUrl;
-        return [reportPeriod(row),amount(value,filing.currency),basis,reportDate(row.reportedAt),sourceUrl(url) ? sourceLink('Bericht',url) : '—'];
-      });
-      const controls = options.length>1 ? toggleGroup(options.map(([label])=>label),index,next=>draw(next,true),'EPS-Zeitraum') : null;
-      content.replaceChildren(...[controls,metrics,table(['Periode','EPS','Basis','Veröffentlicht','Originalbericht'],firstEight,'Ergebnis je Aktie · '+label)].filter(Boolean));
-      if (restoreFocus) controls?.querySelector('[aria-pressed="true"]')?.focus();
-    }
-    draw(options.length>1 ? 1 : 0);
-    section.append(content);
-    if (filing?.methods?.shareBasis) section.append(el('p','deep-research-muted',filing.methods.shareBasis));
-    return section;
-  }
   function compactMetric(value) {
     if (!finite(value)) return '—';
     if (Math.abs(value) >= 1e9) return oneDecimal.format(value/1e9) + ' Mrd.';
@@ -487,63 +454,6 @@
       interimLabel:window.TreehouseResearchChartData?.interimPeriods(filing) ? 'Zwischenbericht' : 'Quartal',
       subtractFinanceLeases:filing.freeCashFlowBasis!=='cashCapex'});
     if (flow) section.append(flow);
-    return section;
-  }
-  function piotroskiPeriods(filing) {
-    const annual = filing.annual;
-    if (annual.some(row=>row.fScoreFactors?.length===9)) return annual.filter(row=>row.fScoreFactors?.length===9);
-    if (filing.breakdownBase==='rentalRevenue' || annual.some(row=>finite(row.bankTotalIncome) ||
-      finite(row.insuranceRevenue) || finite(row.reinsuranceRevenue) || finite(row.businessVolume) ||
-      finite(row.grossWrittenPremiumsAndOtherRevenue) || finite(row.operatingCapitalGeneration))) return [];
-    const ratio = (value,base)=>finite(value) && finite(base) && base>0 ? value/base : null;
-    const factors = (current,prior,earlier) => {
-      const newerReturn=ratio(current.netIncome,prior?.totalAssets);
-      const earlierReturn=ratio(prior?.netIncome,earlier?.totalAssets);
-      const leverage=(a,b)=>ratio(a?.longTermDebt,(a?.totalAssets+b?.totalAssets)/2);
-      const compare=(a,b,direction=1)=>finite(a) && finite(b) ? direction*(a-b)>0 : null;
-      return [
-        ['Positive Gesamtkapitalrendite',compare(newerReturn,0)],
-        ['Positiver operativer Cashflow',compare(current.operatingCashFlow,0)],
-        ['Höhere Gesamtkapitalrendite',compare(newerReturn,earlierReturn)],
-        ['Operativer Cashflow über Nettogewinn',compare(current.operatingCashFlow,current.netIncome)],
-        ['Geringere langfristige Verschuldung',compare(leverage(current,prior),leverage(prior,earlier),-1)],
-        ['Höherer Liquiditätsgrad',compare(ratio(current.currentAssets,current.currentLiabilities),ratio(prior?.currentAssets,prior?.currentLiabilities))],
-        ['Keine Ausgabe von Stammaktien',finite(current.commonSharesIssued)?current.commonSharesIssued===0:null],
-        ['Höhere Bruttomarge',compare(ratio(current.grossProfit,current.revenue),ratio(prior?.grossProfit,prior?.revenue))],
-        ['Höherer Kapitalumschlag',compare(ratio(current.revenue,prior?.totalAssets),ratio(prior?.revenue,earlier?.totalAssets))]
-      ].map(([label,passed])=>({label,passed}));
-    };
-    return annual.flatMap((row,index)=>{
-      const prior=annual[index-1], earlier=annual[index-2];
-      if (!prior || prior.year!==row.year-1 || !finite(row.revenue)) return [];
-      const score=factors(row,prior,earlier?.year===row.year-2?earlier:undefined);
-      return score.some(({passed})=>passed!==null) ? [{...row,fScoreFactors:score}] : [];
-    });
-  }
-  function piotroski(periods, year) {
-    const section = panel('f-score','Piotroski F-Score');
-    const details = el('div');
-    function draw(index) {
-      const {year,fScoreFactors} = periods[index];
-      const selected = toggleGroup(periods.map(row=>String(row.year)),index,draw,'Geschäftsjahr für Piotroski F-Score');
-      const scores = fScoreFactors.map(item=>item.passed);
-      const passed = scores.filter(value=>value===true).length;
-      const unknown = scores.filter(value=>typeof value!=='boolean').length;
-      const score = el('p','deep-research-flow-total',(unknown ? passed + '–' + (passed+unknown) : passed) + ' / 9');
-      const result = el('div','deep-research-piotroski-result');
-      result.append(el('span','deep-research-muted','Score ' + year),score);
-      if (unknown) result.append(el('span','deep-research-muted',unknown + (unknown===1 ? ' Test offen' : ' Tests offen')));
-      const layout = el('div','deep-research-piotroski-layout');
-      const focus = details.contains(document.activeElement);
-      layout.append(table(['Test '+year,'Ergebnis'],fScoreFactors.map((item,i)=>[
-        item.label,scores[i]===true ? 'Erfüllt' : scores[i]===false ? 'Nicht erfüllt' : '—'
-      ]),'Piotroski F-Score'),result);
-      details.replaceChildren(selected,layout);
-      if (focus) selected.querySelector('[aria-pressed="true"]')?.focus();
-    }
-    if (!periods.length) return section;
-    section.append(details);
-    draw(Math.max(0,periods.findIndex(row=>row.year===year)));
     return section;
   }
   function statements(years,currency,filing) {
@@ -670,7 +580,6 @@
     let context, activeTicker, provider, providerState='', request, matches=[];
     const filings = new Map();
     const priceReports = new WeakMap();
-    const epsReports = new Map();
     const readings = new Map();
     const estimates = new Map();
     shoppingValuation = id => context?.project==='floyd' ? estimates.get(id) ?? null : null;
@@ -822,83 +731,25 @@
       const id = filing?.isin || isin(stock);
       return context.project==='floyd' && !filing?.fund && /^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(id ?? '') ? id : null;
     }
-    function fairValueSection(stock,filing,loadingFiling) {
-      const section = panel('fair-value','Fair Value');
-      const id = estimateIsin(stock,filing);
-      if (!id) {
-        const message = loadingFiling ? 'Wertpapierdaten werden geladen …'
-          : filing?.fund ? 'Das Fair-Value-Modell bewertet Unternehmensaktien. Für ETFs ist der Nettoinventarwert je Anteil die Bezugsgröße.'
-          : context.project!=='floyd' ? 'Eulerpool-Bewertungen sind im persönlichen Floyd-Bereich abrufbar.'
-          : 'Für diesen Titel fehlt eine verifizierte ISIN.';
-        section.append(el('p','deep-research-muted',message));
-        return section;
-      }
-      const reading = estimates.get(id);
-      const valuation = reading?.valuation;
-      const busy = estimateRequest?.isin===id;
-      section.setAttribute('aria-busy',String(busy));
-      if (valuation) {
-        const values = el('dl','deep-research-metrics deep-research-fiscal');
-        const currency = valuation.currency;
-        definition(values,'Fair Value je Aktie',amount(valuation.value,currency));
-        if (finite(valuation.low) && finite(valuation.high)) definition(values,'Bewertungsspanne',amount(valuation.low,currency)+' – '+amount(valuation.high,currency));
-        if (finite(valuation.price)) definition(values,'Vergleichskurs',amount(valuation.price,currency),reportDate(valuation.priceDate));
-        if (finite(valuation.upside)) definition(values,'Abstand zum Kurs',signed(valuation.upside));
-        section.append(values);
-      }
-      const toolbar = el('div','deep-research-valuation-toolbar');
-      const action = button(busy && estimateRequest.refresh ? 'Lädt…' : 'Load Fair Value',()=>requestEstimate(stock,filing,true),'deep-research-action');
-      action.disabled = Boolean(busy || reading?.dailyAvailable===false || ['not-configured','rate-limited','sign-in','access-denied'].includes(reading?.status));
-      toolbar.append(action,sourceLink('Data by Eulerpool','https://eulerpool.com/'));
-      section.append(toolbar);
-      const metadata = valuation && reading.refreshedAt ? 'Abgerufen am '+berlinDate.format(Date.parse(reading.refreshedAt)) : '';
-      const status = reading?.status;
-      const messages = {
-        'not-configured':'Für den Abruf fehlt ein API-Key.', 'rate-limited':'Das Eulerpool-Abruflimit ist erreicht.',
-        'sign-in':'Bitte erneut im Floyd-Bereich anmelden.', 'access-denied':'Der Eulerpool-Zugang hat keine Berechtigung für diesen Abruf.',
-        'unavailable':'Für diesen Titel konnte Eulerpool aktuell keinen Fair Value liefern.',
-        'empty':'Ein Fair Value liegt vor, sobald Eulerpool eine Bewertung für diesen Titel liefert.'
-      };
-      const message = metadata || (reading?.dailyAvailable===false ? 'Der nächste Abruf ist ab Mitternacht (Berlin) möglich.' : messages[status]);
-      if (message) section.append(el('p','deep-research-muted',message));
-      return section;
-    }
-    function updateEstimate(stock,filing) {
-      const old = content.querySelector('#research-fair-value');
-      if (!old || stock.ticker!==activeTicker || root.hidden) return;
-      const focused = old.contains(document.activeElement);
-      const next = fairValueSection(stock,filing,false);
-      old.replaceWith(next);
-      if (focused) {
-        next.tabIndex = -1;
-        next.focus({preventScroll:true});
-      }
-    }
-    async function requestEstimate(stock,filing,refresh = false) {
+    async function requestEstimate(stock,filing) {
       const id = estimateIsin(stock,filing);
       if (!id || estimateRequest) return;
       const controller = new AbortController();
-      const pending = {isin:id,refresh,abort:()=>controller.abort()};
-      estimateRequest=pending;
-      updateEstimate(stock,filing);
+      estimateRequest=controller;
       try {
         const response = await fetch('/api/projects/floyd/deep-research/'+encodeURIComponent(id)+'/valuation',{
-          method:refresh ? 'POST' : 'GET',signal:controller.signal,cache:'no-store'
+          signal:controller.signal,cache:'no-store'
         });
         const data = response.ok ? await response.json() : {status:response.status===401 ? 'sign-in' : 'unavailable'};
-        if (estimateRequest!==pending) return;
+        if (estimateRequest!==controller) return;
         const existing = estimates.get(id);
         const retained = existing?.refreshedAt===data.refreshedAt ? existing?.valuation : null;
         estimates.set(id,{...data,valuation:data.valuation ?? retained});
         if (data.valuation) window.dispatchEvent(new Event('treehouse:eulerpool-valuation'));
-        if (refresh && canRequest(stock)) requestProvider(stock);
       } catch (_) {
-        if (estimateRequest===pending) estimates.set(id,{...estimates.get(id),status:'unavailable'});
+        if (estimateRequest===controller) estimates.set(id,{...estimates.get(id),status:'unavailable'});
       } finally {
-        if (estimateRequest===pending) {
-          estimateRequest=undefined;
-          updateEstimate(stock,filing);
-        }
+        if (estimateRequest===controller) estimateRequest=undefined;
       }
     }
     function rating(stock) {
@@ -1010,8 +861,6 @@
             {label:'Segmente',rows:currentFiling.segments,detail:currentFiling.methods?.segments}
           ].filter(item=>item.rows?.length)));
         if (finite(year.revenue) && finite(year.operatingIncome)) available.set('revenue-flow',earningsFlow(stock,currentFiling));
-        const scorePeriods=piotroskiPeriods(currentFiling);
-        if (scorePeriods.length) available.set('f-score',piotroski(scorePeriods,year.year));
         available.set('statements',statements(years,currency,currentFiling));
         if (currentFiling.geography?.length) {
           const geographyYears = currentFiling.geographyBase
@@ -1031,20 +880,11 @@
       available.set('charting',chartSection);
       const estimateId = !loadingFiling && estimateIsin(stock,currentFiling);
       if (!currentFiling?.fund) {
-        available.set('eps',epsSection(epsReports.get(stock.ticker) ?? currentFiling,loadingFiling));
         available.set('quarterly-results',quarterlyResults(stock,currentFiling));
       }
-      available.set('fair-value',fairValueSection(stock,currentFiling,loadingFiling));
       if (!loadingFiling) available.set('filings',filingsSection(currentFiling));
       content.append(fragment(modules.map(key=>available.get(key)).filter(Boolean)));
       if (estimateId && !estimates.has(estimateId)) requestEstimate(stock,currentFiling);
-      if (!loadingFiling && !currentFiling?.fund && stock.currency==='USD' && !epsReports.has(stock.ticker) && chartData) {
-        epsReports.set(stock.ticker,null);
-        chartData.chartFinancials(stock).then(report=>{
-          epsReports.set(stock.ticker,report ?? currentFiling ?? null);
-          if (report && activeTicker===stock.ticker) content.querySelector('#research-eps')?.replaceWith(epsSection(report,false));
-        }).catch(()=>{});
-      }
     }
 
     search.addEventListener('submit',event=>{

@@ -203,10 +203,7 @@ body[data-studio="deep-research"] .page-heading { display: none; }
 .deep-research-table-scroll :is(th,td):first-child { padding-left: 0; text-align: left; }
 .deep-research-table-scroll th { color: var(--muted); font-weight: 550; }
 .deep-research-table-scroll tbody tr:last-child > * { border-bottom: 0; }
-#research-filings td:last-child, #research-eps td:last-child { white-space: normal; }
-.deep-research-eps-body { display: grid; gap: 16px; }
-.deep-research-eps-body > .dashboard-toggle-group { justify-self: start; }
-.deep-research-valuation-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+#research-filings td:last-child { white-space: normal; }
 #research-filings ul { display: grid; gap: 6px; margin: 8px 0 0; padding-inline-start: 18px; }
 .deep-research-filing-sources summary { width: fit-content; cursor: pointer; color: var(--muted); font-size: 13px; }
 .deep-research-filing-sources[open] summary { margin-block-end: 10px; }
@@ -308,19 +305,8 @@ html[data-theme="light"] .deep-research-revenue {
 .deep-research-share-track { display: block; width: min(100%, 72px); height: 4px; background: var(--line-soft); margin-block-start: 4px; margin-inline-start: auto; }
 .deep-research-share-track > span { display: block; height: 100%; background: var(--revenue-series-color); }
 
-.deep-research-flow-total { font-weight: 600; font-variant-numeric: tabular-nums; font-family: var(--heading-font); font-size: 26px; }
 .deep-research-revenue-note { color: var(--muted); font-size: 12px; }
 
-.deep-research-piotroski-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 460px) auto;
-  justify-content: start;
-  gap: 12px clamp(14px, 4vw, 52px);
-  align-items: start;
-  margin-top: 9px;
-}
-.deep-research-piotroski-layout th:first-child { white-space: normal; }
-.deep-research-piotroski-result { white-space: nowrap; }
 #research-statements table { min-width: 1560px; }
 #research-statements :is(td,th):first-child { min-width: 230px; position: sticky; inset-inline-start: 0; background: var(--bg); }
 #research-statements td { font-size: 14px; }
