@@ -9631,7 +9631,19 @@ def valid_researched_metric(value: Any, ticker: str, field: str, stamp: str,
     urls = value.get("source_urls") or [value.get("source_url")]
     if not isinstance(urls, list) or not urls or value.get("source_url") not in urls:
         return None
+    now, retrieved = _batch_instant(stamp), _batch_instant(value.get("retrieved_at"))
+    verified_mirror_urls = ()
+    if ticker == "D05.SI":
+        from issuer_dbs import SGX_3Q26_EXPIRES, SGX_3Q26_NOTICE, SGX_3Q26_PDF
+        if (value.get("source_url") == SGX_3Q26_PDF
+                and value.get("period_start") == "2026-01-01"
+                and value.get("period_end") == "2026-09-30"
+                and value.get("report_date") == "2026-11-05"
+                and retrieved and retrieved < SGX_3Q26_EXPIRES):
+            verified_mirror_urls = (SGX_3Q26_PDF, SGX_3Q26_NOTICE)
     for url in urls:
+        if url in verified_mirror_urls:
+            continue
         try:
             parsed = urlparse(url) if isinstance(url, str) else None
             safe = parsed and parsed.scheme == "https" and parsed.hostname in allowed and not parsed.username and not parsed.password and parsed.port in (None, 443)
@@ -9639,7 +9651,6 @@ def valid_researched_metric(value: Any, ticker: str, field: str, stamp: str,
             safe = False
         if not safe:
             return None
-    now, retrieved = _batch_instant(stamp), _batch_instant(value.get("retrieved_at"))
     try:
         start, end, report = [datetime.strptime(value.get(key, ""), "%Y-%m-%d").date()
                               for key in ("period_start", "period_end", "report_date")]

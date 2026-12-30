@@ -4,6 +4,7 @@ import io
 from pathlib import Path
 import sys
 from types import SimpleNamespace
+from urllib.error import HTTPError
 import unittest
 from unittest.mock import patch
 
@@ -201,6 +202,27 @@ class DBSIssuerTests(unittest.TestCase):
             with self.assertRaises(dbs.DBSValidationError):
                 dbs.fetch_dbs_roe(NOW, fetch=fetch)
         self.assertEqual(calls, [dbs.INDEX_URL, latest])
+
+    def test_denied_index_uses_verified_sgx_filing_with_original_report_date(self):
+        calls = []
+
+        def fetch(url, **limits):
+            calls.append(url)
+            if url == dbs.INDEX_URL:
+                raise HTTPError(url, 403, "Forbidden", {}, None)
+            return b"%PDF-fixture"
+
+        with patch("pypdf.PdfReader", return_value=fake_reader()):
+            result = dbs.fetch_dbs_roe(NOW, fetch=fetch)
+            self.assertEqual(calls, [dbs.INDEX_URL, dbs.SGX_3Q26_PDF])
+            self.assertEqual(result["source_urls"], [dbs.SGX_3Q26_PDF, dbs.SGX_3Q26_NOTICE])
+            self.assertEqual(result["period_end"], "2026-09-30")
+            self.assertEqual(result["report_date"], "2026-11-05")
+            self.assertEqual(result["retrieved_at"], NOW.isoformat(timespec="seconds"))
+            calls.clear()
+            with self.assertRaisesRegex(dbs.DBSValidationError, "unavailable"):
+                dbs.fetch_dbs_roe(dbs.SGX_3Q26_EXPIRES, fetch=fetch)
+            self.assertEqual(calls, [dbs.INDEX_URL])
 
     def test_invalid_pdf_and_naive_now_rejected(self):
         with self.assertRaisesRegex(dbs.DBSValidationError, "signature"):

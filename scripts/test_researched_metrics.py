@@ -128,6 +128,19 @@ class ResearchMetricTests(unittest.TestCase):
         self.assertEqual(current['field_updated_at']['roe'], FETCH)
         self.assertEqual(self.batch(current, 'value')['missing_fields'], [])
 
+    def test_dbs_mirror_is_pinned_to_the_verified_filing_and_period(self):
+        from issuer_dbs import SGX_3Q26_NOTICE, SGX_3Q26_PDF
+        mirrored = {**issuer('D05.SI'), 'source_url': SGX_3Q26_PDF,
+                    'source_urls': [SGX_3Q26_PDF, SGX_3Q26_NOTICE]}
+        current = self.apply('D05.SI', candidate=mirrored)
+        self.assertEqual(self.batch(current, 'value')['missing_fields'], [])
+        self.assertIsNone(m.valid_researched_metric(
+            {**mirrored, 'period_end': '2026-06-30'}, 'D05.SI', 'roe', END))
+        self.assertIsNone(m.valid_researched_metric(
+            {**mirrored, 'retrieved_at': '2027-01-01T08:00:00+01:00'}, 'D05.SI', 'roe', '2027-01-01T08:10:00+01:00'))
+        self.assertIsNone(m.valid_researched_metric(
+            {**mirrored, 'source_urls': [SGX_3Q26_PDF, 'https://links.sgx.com/FileOpen/other']}, 'D05.SI', 'roe', END))
+
     def test_dbs_old_report_does_not_become_new_daily_evidence(self):
         prior = self.apply('D05.SI', candidate=issuer('D05.SI'))
         current = stock('D05.SI')

@@ -12,12 +12,18 @@ from html.parser import HTMLParser
 from io import BytesIO
 import math
 import re
+import ssl
 from typing import Any
 from urllib.parse import urljoin, urlsplit, urlunsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.error import HTTPError
+from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
 
 INDEX_URL = "https://www.dbs.com/investors/financials/quarterly-financials"
+SGX_3Q26_NOTICE = "https://links.sgx.com/1.0.0/corporate-announcements/PWUTJ371L9ASOMF8/3044419f7294ad033fa90ebb2386da5245d415e663ece3af98d4448469034599"
+SGX_3Q26_PDF = "https://links.sgx.com/FileOpen/3Q26_trading_update.ashx?App=Announcement&FileID=910439"
+# Use this verified filing only until the successor period ends in Singapore.
+SGX_3Q26_EXPIRES = datetime(2026, 12, 31, 16, tzinfo=timezone.utc)
 TIMEOUT_SECONDS = 12
 MAX_INDEX_BYTES = 2_000_000
 MAX_PDF_BYTES = 4_000_000
@@ -45,6 +51,8 @@ class DBSValidationError(ValueError):
 
 
 def _official_url(url: str) -> str:
+    if url == SGX_3Q26_PDF:
+        return url
     try:
         parts = urlsplit(url)
         if (parts.scheme != "https" or parts.hostname != "www.dbs.com"
@@ -69,7 +77,14 @@ def _read(url: str, max_bytes: int, *, opener=None, fetch=None) -> bytes:
     if fetch is not None:
         value = fetch(url, max_bytes=max_bytes, timeout=TIMEOUT_SECONDS)
     else:
-        client = opener if opener is not None else build_opener(_OfficialRedirect())
+        if opener is None:
+            handlers = [_OfficialRedirect()]
+            if url == SGX_3Q26_PDF:
+                # The SGX edge uses a GlobalSign root absent from older OS bundles.
+                import certifi
+                handlers.append(HTTPSHandler(context=ssl.create_default_context(cafile=certifi.where())))
+            opener = build_opener(*handlers)
+        client = opener
         open_call = client.open if hasattr(client, "open") else client
         request = Request(url, headers={"User-Agent": "ResearchStudio/1.0", "Accept": "text/html, application/pdf"})
         with open_call(request, timeout=TIMEOUT_SECONDS) as response:
@@ -211,16 +226,24 @@ def _parse_pages(pages: list[str], *, year: int, quarter: int, today: date) -> d
 def fetch_dbs_roe(now: datetime | None = None, *, opener=None, fetch=None) -> dict[str, Any]:
     """Confirm the newest cumulative issuer ROE, or raise DBSValidationError.
 
-    At most the official HTML index and one PDF are fetched.  The resulting
-    observation stays dated to the financial period even when rechecked daily.
+    Fetch the official HTML index and one PDF. A scoped SGX mirror can supply
+    the issuer's original filing if the index is temporarily inaccessible.
     """
     instant = now or datetime.now(timezone.utc)
     if not isinstance(instant, datetime) or instant.tzinfo is None or instant.utcoffset() is None:
         raise DBSValidationError("dbs_timezone_aware_now_required")
     instant = instant.astimezone(timezone.utc)
+    index_url = INDEX_URL
     try:
-        index = _read(INDEX_URL, MAX_INDEX_BYTES, opener=opener, fetch=fetch)
-        source_url, year, quarter = _report_url(index)
+        try:
+            index = _read(INDEX_URL, MAX_INDEX_BYTES, opener=opener, fetch=fetch)
+        except HTTPError as error:
+            if error.code != 403 or not datetime(2026, 11, 5, tzinfo=timezone.utc) <= instant < SGX_3Q26_EXPIRES:
+                raise
+            index_url = SGX_3Q26_NOTICE
+            source_url, year, quarter = SGX_3Q26_PDF, 2026, 3
+        else:
+            source_url, year, quarter = _report_url(index)
         pdf = _read(source_url, MAX_PDF_BYTES, opener=opener, fetch=fetch)
         if not pdf.startswith(b"%PDF-"):
             raise DBSValidationError("dbs_invalid_pdf_signature")
@@ -241,5 +264,5 @@ def fetch_dbs_roe(now: datetime | None = None, *, opener=None, fetch=None) -> di
             "fact_type": "issuer_reported_roe", "annualized": True,
             "accounting_basis": "IFRS", "currency": "SGD", "share_basis": "ordinary shareholders",
             "method": "Gemeldeter kumulierter ROE, annualisiert; Nettogewinn der Stammaktionäre nach Ausschüttungen auf andere Eigenkapitalinstrumente, ohne Minderheiten und andere Eigenkapitalinstrumente im Eigenkapital. Kein TTM-Wert.",
-            "source_url": source_url, "source_urls": [source_url, INDEX_URL], "index_url": INDEX_URL,
+            "source_url": source_url, "source_urls": [source_url, index_url], "index_url": index_url,
             "retrieved_at": stamp, "verified_at": stamp}
