@@ -670,7 +670,13 @@
     @media(max-width:850px) {
       body[data-studio="future"] .page-heading:has(> #outlook-photo:not([hidden])) { grid-template-areas:"visual" "depots"; }
     }
-    .future-settings .future-horizon-controls { justify-content:flex-end; justify-self:end; margin:0; max-width:100%; }
+    .future-settings .future-horizon-controls {
+      justify-content:flex-end; justify-self:end; flex-wrap:wrap; gap:4px 12px; margin:0; max-width:100%;
+    }
+    .future-settings .future-horizon-controls > * { flex:none; }
+    @media(max-width:360px) {
+      #app .future-horizon-controls .dashboard-toggle-group > button { padding-inline:8px; }
+    }
     .overview-inputs .future-horizon { justify-content:flex-end; }
     #future-input-grid { min-width:0; justify-content:flex-start; align-items:end; gap:10px clamp(14px,2vw,24px); }
     #future-input-grid > .future-field { flex:0 1 auto; align-items:flex-start; }
@@ -923,7 +929,13 @@
     <p id="future-assumption-note" hidden class="future-assumption-note"></p>
     <p id="future-estimate-note" class="future-estimate-note" hidden></p>
     <p id="future-extreme-note" class="future-estimate-note future-extreme-note" hidden></p>
-    <div id="future-horizon-controls" class="future-horizon-controls" hidden><fieldset class="future-horizon" aria-label="Projection period"><div id="future-years" class="future-year-buttons dashboard-toggle-group"><button type="button" data-years="5">5Y</button><button type="button" data-years="10">10Y</button><button type="button" data-years="15">15Y</button><button type="button" data-years="20" aria-pressed="true">20Y</button><button type="button" data-years="30">30Y</button></div></fieldset></div>
+    <div id="future-horizon-controls" class="future-horizon-controls" hidden>
+      <div id="future-chart-mode" class="dashboard-toggle-group" role="group" aria-label="Depot chart type">
+        <button type="button" data-chart-mode="line" aria-pressed="true">Line</button>
+        <button type="button" data-chart-mode="bar" aria-pressed="false">Bar</button>
+      </div>
+      <fieldset class="future-horizon" aria-label="Projection period"><div id="future-years" class="future-year-buttons dashboard-toggle-group"><button type="button" data-years="5">5Y</button><button type="button" data-years="10">10Y</button><button type="button" data-years="15">15Y</button><button type="button" data-years="20" aria-pressed="true">20Y</button><button type="button" data-years="30">30Y</button></div></fieldset>
+    </div>
   </section>
   <section class="future-chart-panel chart-panel" aria-labelledby="future-title">
     <h2 id="future-title" class="sr-only">Depot projection</h2>
@@ -3475,7 +3487,7 @@ const PortfolioInput = (() => {
   return Object.freeze({parse});
 })();
 
-    const futureStudio = { settings: {}, customDepots: [], depotMeta: {}, depotTrees: {}, chart: null, dividendChart: null, initialized: false, importResult: null };
+    const futureStudio = { settings: {}, customDepots: [], depotMeta: {}, depotTrees: {}, chart: null, chartMode: 'line', dividendChart: null, initialized: false, importResult: null };
     const FUTURE_STORAGE = 'research-studio-open-demo-v2';
     const GROWTH_YIELD_BELOW = 1.5;
     const futureNumber = value => typeof value === 'number' && Number.isFinite(value) ? value : null;
@@ -3986,6 +3998,16 @@ const PortfolioInput = (() => {
       $('future-reinvest').addEventListener('change', event => { futureSettings().reinvest = event.target.checked; saveFutureSettings(); renderFutureStudio(); });
       $('future-include-etf-costs').addEventListener('change', event => { futureSettings().includeEtfCosts = event.target.checked; saveFutureSettings(); renderFutureStudio(); });
       $('future-add-overview').addEventListener('change',event=>{futureSettings().includeInOverview=event.target.checked;saveFutureSettings();renderFutureStudio();});
+      const chartMode = $('future-chart-mode');
+      chartMode.addEventListener('click', event => {
+        const mode = event.target.closest('[data-chart-mode]')?.dataset.chartMode;
+        if ((mode !== 'line' && mode !== 'bar') || mode === futureStudio.chartMode) return;
+        futureStudio.chartMode = mode;
+        for (const button of chartMode.querySelectorAll('button')) {
+          button.setAttribute('aria-pressed',String(button.dataset.chartMode === mode));
+        }
+        renderFutureStudio();
+      });
       $('future-years').querySelectorAll('button[data-years]').forEach(button => button.addEventListener('click', () => { setFutureHorizon(Number(button.dataset.years)); renderFutureStudio(); }));
       $('future-include-all').addEventListener('click', () => { const settings = futureSettings(); for (const stock of futureFilteredStocks()) delete settings.excluded[stock.ticker]; saveFutureSettings(); renderFutureStudio(); });
       $('future-equal-weights').addEventListener('click', () => { const settings = futureSettings(), stocks = futureFilteredStocks().filter(stock => settings.excluded[stock.ticker] !== true); if (!stocks.length) return; settings.allocationMode = 'weights'; for (const stock of stocks) settings.weights[stock.ticker] = 100 / stocks.length; saveFutureSettings(); renderFutureStudio(); });
@@ -4217,13 +4239,13 @@ const PortfolioInput = (() => {
         font:{size:parseFloat(color('--outlook-chart-label-size')) || fallbackSize,weight:color('--data-number-weight') || 'normal'}
       };
     }
-    function futureYearScale(settings,color,dividends=false) {
-      return {type:'linear',min:0,max:settings.years+.5,offset:false,stacked:dividends,
-        afterBuildTicks:scale=>{scale.ticks=Array.from({length:settings.years+1},(_,value)=>({value}));},
+    function futureYearScale(settings,color,dividends=false,firstYear=0) {
+      return {type:'linear',min:firstYear ? .5 : 0,max:settings.years+.5,offset:false,stacked:dividends,
+        afterBuildTicks:scale=>{scale.ticks=Array.from({length:settings.years-firstYear+1},(_,index)=>({value:index+firstYear}));},
         title:{display:false},grid:{display:true,drawOnChartArea:false,drawTicks:true,tickLength:4,offset:false,color:color('--line')},border:{color:color('--line')},
         ticks:{...futureDataLabelOptions(color,9),stepSize:1,autoSkip:false,minRotation:0,maxRotation:0,callback(value){
           const stride = Math.max(1, Math.ceil(settings.years * 22 / Math.max(1, this.width)));
-          return value === settings.years || value % stride === 0 ? String(value) : '';
+          return value === firstYear || value === settings.years || value % stride === 0 ? String(value) : '';
         }}};
     }
     function futurePortfolioAxis(initial,values) {
@@ -4273,43 +4295,86 @@ const PortfolioInput = (() => {
       return {backgroundColor:color('--surface'),titleColor:color('--text'),bodyColor:color('--text'),borderColor:color('--line'),borderWidth:1,padding:11,displayColors:false,titleFont:{size:11,weight:'normal'},bodyFont:{size:12,weight:'bold'},filter:(_context,index)=>index===0,callbacks:{title:items=>items.length?'Year '+items[0].parsed.x:'',label:context=>futureMoney(rows[context.dataIndex][key],false)}};
     }
     function futureSvgValueCaption(year,value) { return 'Year '+year+'\n'+futureMoney(value,false); }
-    function futureAlignedSvg(fallback,settings,label,height) {
+    function futureAlignedSvg(fallback,settings,label,height,firstYear=0) {
       const geometry=futureChartGeometry(settings),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
       svg.setAttribute('viewBox','0 0 760 320');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('role','img');svg.setAttribute('aria-label',label);
       svg.style.minWidth=geometry.minWidth+'px';
       if (height !== undefined) svg.style.height=height+'px';
       fallback.style.overflowX='auto';
-      return {svg,x:year=>80+year/(settings.years+.5)*664};
+      const start = firstYear ? .5 : 0;
+      return {svg,x:year=>80+(year-start)/(settings.years+.5-start)*664};
     }
     function futureChart(result, settings) {
-      const wrap=$('future-chart-wrap'),fallback=$('future-chart-fallback');
+      const wrap=$('future-chart-wrap'),fallback=$('future-chart-fallback'),canvas=$('future-chart');
       if(futureStudio.chart){futureStudio.chart.destroy();futureStudio.chart=null;}
       if(!result||result.error){wrap.hidden=true;fallback.hidden=true;return;}
       const geometry=futureChartGeometry(settings),style=getComputedStyle(wrap),color=key=>style.getPropertyValue(key).trim();
-      const years=result.series.filter(row=>row.month%12===0);
+      const bar = futureStudio.chartMode === 'bar';
+      const firstYear = bar ? 1 : 0;
+      const years = result.series.filter(row=>row.month%12===0 && row.year>=firstYear);
+      const hasContributions = (!futureUsesDividends() || settings.reinvest) && settings.monthly>0;
       const sets=[{label:'Depot value',key:'portfolio',color:color('--teal'),width:2.5}];
-      if((!futureUsesDividends()||settings.reinvest)&&settings.monthly>0)sets.push({label:'Contributions',key:'contributions',color:color('--muted'),width:1.5,dash:[5,4]});
-      const axis=futurePortfolioAxis(result.initial,years.flatMap(row=>sets.map(set=>row[set.key])));
+      if (!bar && hasContributions) sets.push({label:'Contributions',key:'contributions',color:color('--muted'),width:1.5,dash:[5,4]});
+      // Bar heights represent the full depot value, so the baseline includes zero.
+      const axis=futurePortfolioAxis(bar ? 0 : result.initial,years.flatMap(row=>sets.map(set=>row[set.key])));
+      const maxBarThickness = 42, borderRadius = 3;
+      const contributionsLabel = row => 'Contributions '+futureMoney(row.contributions,false);
+      const kind = bar ? 'bar chart' : 'line chart';
+      canvas.setAttribute('aria-label','Depot value by year, '+kind+'. Annual figures are listed in the table below.');
       if(window.Chart){
         try{
           wrap.hidden=false;fallback.hidden=true;
-          futureStudio.chart=new Chart($('future-chart'),{
-            type:'line',data:{datasets:sets.map(set=>({label:set.label,data:years.map(row=>({x:row.year,y:row[set.key]})),borderColor:set.color,backgroundColor:set.color,borderWidth:set.width,borderDash:set.dash||[],pointRadius:0,pointHitRadius:8,tension:.15,fill:false}))},
+          const tooltip = futureValueTooltip(color,years,'portfolio');
+          if (bar && hasContributions) tooltip.callbacks.afterLabel = context=>contributionsLabel(years[context.dataIndex]);
+          const datasets = sets.map(set=>({
+            label:set.label, data:years.map(row=>({x:row.year,y:row[set.key]})), backgroundColor:set.color,
+            ...(bar ? {borderRadius, maxBarThickness, categoryPercentage:.8, barPercentage:.85}
+              : {borderColor:set.color,borderWidth:set.width,borderDash:set.dash||[],pointRadius:0,pointHitRadius:8,tension:.15,fill:false})
+          }));
+          futureStudio.chart=new Chart(canvas,{
+            type:futureStudio.chartMode,data:{datasets},
             options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},layout:{autoPadding:false,padding:{top:5,left:0,right:geometry.right,bottom:0}},
-              plugins:{legend:{display:sets.length>1,position:'bottom',align:'start',labels:{...futureDataLabelOptions(color,10),boxWidth:13,boxHeight:2,padding:17}},
-                tooltip:futureValueTooltip(color,years,'portfolio')},
-              scales:{x:futureYearScale(settings,color),y:futurePortfolioScale(axis,color,geometry.left)}}
+              plugins:{legend:{display:sets.length>1,position:'bottom',align:'start',labels:{...futureDataLabelOptions(color,10),boxWidth:13,boxHeight:2,padding:17}},tooltip},
+              scales:{x:futureYearScale(settings,color,false,firstYear),y:futurePortfolioScale(axis,color,geometry.left)}}
           });
           requestAnimationFrame(()=>{if(futureStudio.chart&&state.view==='future')futureStudio.chart.resize();});return;
         }catch(_){if(futureStudio.chart)futureStudio.chart.destroy();futureStudio.chart=null;}
       }
       wrap.hidden=true;fallback.hidden=false;fallback.replaceChildren();
-      const ns='http://www.w3.org/2000/svg',{svg,x}=futureAlignedSvg(fallback,settings,'Depot value by year');
+      const ns='http://www.w3.org/2000/svg',{svg,x}=futureAlignedSvg(fallback,settings,'Depot value by year, '+kind,undefined,firstYear);
       const axisPath=document.createElementNS(ns,'path');axisPath.setAttribute('d','M 80 15 V 280 H 744');axisPath.setAttribute('fill','none');axisPath.setAttribute('class','future-svg-axis');svg.append(axisPath);
       for(const value of axis.ticks){const text=document.createElementNS(ns,'text');text.setAttribute('x','0');text.setAttribute('y',String(axis.y(value)+4));text.setAttribute('class','future-svg-text');text.textContent=futurePortfolioAxisLabel(value);svg.append(text);}
-      for(let year=0;year<=settings.years;year++){const tick=document.createElementNS(ns,'path');tick.setAttribute('d','M '+x(year)+' 280 v 4');tick.setAttribute('class','future-svg-axis');svg.append(tick);const text=document.createElementNS(ns,'text');text.setAttribute('x',String(x(year)));text.setAttribute('y','305');text.setAttribute('text-anchor','middle');text.setAttribute('class','future-svg-text');text.textContent=String(year);svg.append(text);}
-      for(const set of sets){const line=document.createElementNS(ns,'polyline');line.setAttribute('points',years.map(row=>x(row.year).toFixed(2)+','+axis.y(row[set.key]).toFixed(2)).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke',set.color);line.setAttribute('stroke-width',String(set.width));if(set.dash)line.setAttribute('stroke-dasharray',set.dash.join(' '));svg.append(line);}
-      for(const row of years){const point=document.createElementNS(ns,'circle'),caption=futureSvgValueCaption(row.year,row.portfolio);point.setAttribute('cx',String(x(row.year)));point.setAttribute('cy',String(axis.y(row.portfolio)));point.setAttribute('r','7');point.setAttribute('fill','transparent');point.setAttribute('tabindex','0');point.setAttribute('aria-label',caption);const title=document.createElementNS(ns,'title');title.textContent=caption;point.append(title);svg.append(point);}
+      for(let year=firstYear;year<=settings.years;year++){const tick=document.createElementNS(ns,'path');tick.setAttribute('d','M '+x(year)+' 280 v 4');tick.setAttribute('class','future-svg-axis');svg.append(tick);const text=document.createElementNS(ns,'text');text.setAttribute('x',String(x(year)));text.setAttribute('y','305');text.setAttribute('text-anchor','middle');text.setAttribute('class','future-svg-text');text.textContent=String(year);svg.append(text);}
+      if (!bar) {
+        for(const set of sets){const line=document.createElementNS(ns,'polyline');line.setAttribute('points',years.map(row=>x(row.year).toFixed(2)+','+axis.y(row[set.key]).toFixed(2)).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke',set.color);line.setAttribute('stroke-width',String(set.width));if(set.dash)line.setAttribute('stroke-dasharray',set.dash.join(' '));svg.append(line);}
+      }
+      const barWidth = Math.min(maxBarThickness,(x(2)-x(1))*.68);
+      for (const row of years) {
+        const point = document.createElementNS(ns,bar ? 'rect' : 'circle');
+        const xPosition = x(row.year), yPosition = axis.y(row.portfolio);
+        const caption = futureSvgValueCaption(row.year,row.portfolio)
+          + (bar && hasContributions ? '\n'+contributionsLabel(row) : '');
+        if (bar) {
+          const base = axis.y(0);
+          point.setAttribute('x',String(xPosition-barWidth/2));
+          point.setAttribute('y',String(Math.min(base,yPosition)));
+          point.setAttribute('width',String(barWidth));
+          point.setAttribute('height',String(Math.abs(base-yPosition)));
+          point.setAttribute('rx',String(borderRadius));
+          point.setAttribute('fill',sets[0].color);
+        } else {
+          point.setAttribute('cx',String(xPosition));
+          point.setAttribute('cy',String(yPosition));
+          point.setAttribute('r','7');
+          point.setAttribute('fill','transparent');
+        }
+        point.setAttribute('tabindex','0');
+        point.setAttribute('aria-label',caption);
+        const title=document.createElementNS(ns,'title');
+        title.textContent=caption;
+        point.append(title);
+        svg.append(point);
+      }
       fallback.append(svg);
       if(sets.length>1){const legend=el('ul','legend');for(const set of sets){const item=el('li'),swatch=el('span','legend-swatch');swatch.style.backgroundColor=set.color;item.append(swatch,document.createTextNode(set.label));legend.append(item);}fallback.append(legend);}
     }
