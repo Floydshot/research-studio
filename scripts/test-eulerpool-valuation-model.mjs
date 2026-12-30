@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import { estimateFairValue } from '../server/eulerpool-valuation-model.mjs';
+
+const row = (year, meanPrice, eps, salesPerShare, operatingProfitPerShare) => ({
+  year, meanPrice, eps, salesPerShare, operatingProfitPerShare, currency: 'USD', shareBasis: 'ordinary'
+});
+const history = [row(2024, 60, 3, 10, 4), row(2023, 45, 3, 9, 3), row(2025, 65, 5, 13, 5)];
+const input = {history, quote: 70, currency: 'USD'};
+const actual = estimateFairValue(input);
+assert.equal(actual.reason, null);
+assert.equal(actual.method, 'earnings');
+assert.equal(actual.fairValue, 80);
+assert.equal(actual.upsidePct, 100 * (80 / 70 - 1));
+assert.deepEqual(actual.fiscalYears, [2025, 2024, 2023]);
+assert.equal(actual.components.sales.value, (5 + 6 + 5) / 3 * 13);
+assert.equal(actual.components.operatingProfit.value, (13 + 15 + 15) / 3 * 5);
+
+const estimates = {year: 2026, eps: 7, salesPerShare: 17, operatingProfitPerShare: 6};
+const estimate = estimateFairValue({...input, estimates});
+assert.equal(estimate.fairValue, 96);
+assert.equal(estimate.components.earnings.weight, 0.5);
+assert.equal(estimateFairValue({...input, estimates: {...estimates, year: 2025}}).fairValue, 80);
+assert.equal(estimateFairValue({...input, estimates: {...estimates, currency: 'EUR'}}).fairValue, 80);
+assert.equal(estimateFairValue({...input, estimates: {...estimates, shareBasis: 'ADS'}}).fairValue, 80);
+assert.equal(estimateFairValue({...input, quote: null}).upsidePct, null);
+assert.equal(estimateFairValue({...input, estimates}, {analystWeight: 0}).fairValue, 80);
+assert.equal(estimateFairValue({...input, estimates}, {analystWeight: 1}).fairValue, 112);
+assert.equal(estimateFairValue(input, {headline: 'mean-of-components'}).fairValue,
+  (actual.fairValue + actual.components.sales.value + actual.components.operatingProfit.value) / 3);
+
+const volatile = [history[0], {...history[1], eps: 1}, history[2]];
+const salesFallback = estimateFairValue({...input, history: volatile});
+assert.equal(salesFallback.components.earnings.originalDispersion, 45 / 13);
+assert.equal(salesFallback.fairValue, actual.components.sales.value);
+assert.equal(salesFallback.method, 'earnings-sales-fallback');
+const boundary = [row(2025, 50, 2, 10, 4), row(2024, 20, 2, 8, 3), row(2023, 20, 2, 8, 3)];
+assert.equal(estimateFairValue({...input, history: boundary}).components.earnings.basis, 'own-multiple');
+const recovery = estimateFairValue({...input, history: [history[0], {...history[1], eps: -1}, history[2]]}, {headline: 'mean-of-components'});
+assert.equal(recovery.method, 'loss-recovery-sales');
+assert.equal(recovery.fairValue, actual.components.sales.value);
+assert.equal(estimateFairValue({...input, financial: true}).fairValue, 80);
+assert.equal(estimateFairValue({...input, financial: true}).components.sales, null);
+assert.equal(estimateFairValue({...input, financial: true, history: volatile}).reason, 'no-comparable-financial-earnings-multiple');
+assert.equal(estimateFairValue({...input, history: history.slice(1)}).reason, 'three-consecutive-fiscal-year-price-means-required');
+assert.equal(estimateFairValue({...input, history: [history[0], {...history[1], year: 2022}, history[2]]}).fairValue, null);
+assert.equal(estimateFairValue({...input, latest: {...history[2], currency: 'EUR'}}).reason, 'currency-or-share-basis-mismatch');
+assert.equal(estimateFairValue({...input, latest: {...history[2], shareBasis: 'ADS'}}).reason, 'currency-or-share-basis-mismatch');
+assert.equal(estimateFairValue({...input, currency: undefined}).reason, 'missing-currency');
+assert.throws(() => estimateFairValue(input, {analystWeight: 1.01}), RangeError);
+
+console.log('PASS Fair Value multiples, dispersion and loss fallbacks, estimate blend and unit validation');

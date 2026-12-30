@@ -1,0 +1,390 @@
+{
+  "asOf": "2026-12-30",
+  "provider": "Yahoo Finance",
+  "description": "Published current- and next-fiscal-year analyst mean EPS and revenue. Source snapshot dates describe the indexed page. The displayed GAAP or normalized EPS mode was not independently confirmed.",
+  "issuers": {
+    "AAPL": {
+      "currency": "USD",
+      "revenueCurrency": "USD",
+      "valuationUnit": "ordinary share",
+      "source": "https://finance.yahoo.com/quote/AAPL/analysis/",
+      "sourceSnapshotDate": "2026-12-30",
+      "years": {
+        "2027": {
+          "eps": 9.43,
+          "revenue": 528660000000
+        },
+        "2028": {
+          "eps": 10.6,
+          "revenue": 571340000000
+        }
+      }
+    },
+    "AFL": {
+      "currency": "USD",
+      "revenueCurrency": "USD",
+      "valuationUnit": "ordinary share",
+      "source": "https://finance.yahoo.com/quote/AFL/analysis/",
+      "sourceSnapshotDate": "2026-12-29",
+      "years": {
+        "2026": {
+          "eps": 7.7,
+          "revenue": 16860000000
+        },
+        "2027": {
+          "eps": 7.75,
+          "revenue": 17140000000
+        }
+      }
+    },
+    "AMD": {
+      "currency": "USD",
+      "revenueCurrency": "USD",
+      "valuationUnit": "ordinary share",
+      "source": "https://finance.yahoo.com/quote/AMD/analysis/",
+      "sourceSnapshotDate": "2026-12-30",
+      "years": {
+        "2026": {
+          "eps": 8.09,
+          "revenue": 52250000000
+        },
+        "2027": {
+          "eps": 17.65,
+          "revenue": 96000000000
+        }
+      }
+    },
+    "AMZN": {
+      "currency": "USD",
+      "revenueCurrency": "USD",
+      "valuationUnit": "ordinary share",
+      "source": "https://finance.yahoo.com/quote/AMZN/analysis/?.tsrc=fin-srch&p=AMZN",
+      "sourceSnapshotDate": "2026-12-29",
+      "years": {
+        "2026": {
+          "eps": 12.8,
+          "revenue": 829250000000
+        },
+        "2027": {
+          "eps": 10.7,
+          "revenue": 960940000000
+        }
+      }
+    },
+    "ANET": {
+      "currency": "USD",
+      "revenueCurrency": "USD",
+      "valuationUnit": "ordinary share",
+      "source": "https://finance.yahoo.com/quote/ANET/analysis/",
+      "sourceSnapshotDate": "2026-12-30",
+      "years": {
+        "2026": {
+          "eps": 4.38,
+          "revenue": 13380000000
+        },
+        "2027": {
+          "eps": 6.07,
+          "revenue": 18740000000
+        }
+      }
+    },
+    "AVGO": {
+      "currency": "USD",
+      "revenueCurrency": "USD",
+      "valuationUnit": "ordinary share",
+      "source": "https://ca.finance.yahoo.com/quote/AVGO/analysis/",
+      "sourceSnapshotDate": "2026-12-29",
+      "years": {
+        "2026": {
+          "eps": 19.75,
+          "revenue": 179120000000
+        },
+        "2027": {
+          "eps": 30.81,
+          "revenue": 280280000000
+        }
+      }
+    },
+    "CRWD": {
+      "currency": "USD",
+      "revenueCurrency": "USD",
+      "valuationUnit": "ordinary share",
+      "source": "https://uk.finance.yahoo.com/quote/CRWD/analysis/",
+      "sourceSnapshotDate": "2026-12-29",
+      "years": {
+        "2027": {
+          "eps": 1.28,
+          "revenue": 6080000000
+        },
+        "2028": {
+          "eps": 1.66,
+          "revenue": 7540000000
+        }
+      }
+    },
+    "GOOGL": {
+      "currency": "USD",
+      "revenueCurrency": "USD",
+      "valuationUnit": "ordinary share",
+      "source": "https://finance.yahoo.com/quote/GOOGL/analysis/",
+      "sourceSnapshotDate": "2026-12-30",
+      "years": {
+        "2026": {
+          "eps": 19.53,
+          "revenue": 499620000000
+        },
+        "2027": {
+          "eps": 14.92,
+          "revenue": 639770000000
+        }
+      }
+    },
+    "GS": {
+      "currency": "USD",
+      "revenueCurrency": "USD",
+      "valuationUnit": "ordinary share",
+      "source": "https://finance.yahoo.com/quote/GS/analysis/",
+      "sourceSnapshotDate": "2026-12-30",
+      "years": {
+        "2026": {
+          "eps": 71.25,
+          "revenue": 73360000000
+        },
+        "2027": {
+          "eps": 74.42,
+          "revenue": 73970000000
+        }
+      }
+    },
+    "JNJ": {
+      "currency": "USD",
+      "revenueCurrency": "USD",
+      "valuationUnit": "ordinary share",
+      "source": "https://finance.yahoo.com/quote/JNJ/analysis/",
+      "sourceSnapshotDate": "2026-12-30",
+      "years": {
+        "2026": {
+          "eps": 10.55,
+          "revenue": 101190000000
+        },
+        "2027": {
+          "eps": 11.25,
+          "revenue": 106980000000
+        }
+      }
+    },
+    "JPM": {
+      "currency": "USD",
+      "revenueCurrency": "USD",
+      "valuationUnit": "ordinary share",
+      "source": "https://finance.yahoo.com/quote/JPM/analysis/?ltr=1",
+      "sourceSnapshotDate": "2026-12-29",
+      "years": {
+        "2026": {
+          "eps": 23.86,
+          "revenue": 207430000000
+        },
+        "2027": {
+          "eps": 25.6,
+          "revenue": 217690000000
+        }
+      }
+    },
+    "KO": {
+      "currency": "USD",
+      "revenueCurrency": "USD",
+      "valuationUnit": "ordinary share",
+      "source": "https://finance.yahoo.com/quote/KO/analysis/?nvile=consensus",
+      "sourceSnapshotDate": "2026-12-29",
+      "years": {
+        "2026": {"eps": 3.35, "revenue": 50440000000},
+        "2027": {"eps": 3.53, "revenue": 48740000000}
+      }
+    },
+    "META": {
+      "currency": "USD",
+      "revenueCurrency": "USD",
+      "valuationUnit": "ordinary share",
+      "source": "https://uk.finance.yahoo.com/quote/META/analysis/",
+      "sourceSnapshotDate": "2026-12-30",
+      "years": {
+        "2026": {
+          "eps": 29,
+          "revenue": 256860000000
+        },
+        "2027": {
+          "eps": 33.69,
+          "revenue": 313420000000
+        }
+      }
+    },
+    "MS": {
+      "currency": "USD",
+      "revenueCurrency": "USD",
+      "valuationUnit": "ordinary share",
+      "source": "https://finance.yahoo.com/quote/MS/analysis/",
+      "sourceSnapshotDate": "2026-12-30",
+      "years": {
+        "2026": {
+          "eps": 12.84,
+          "revenue": 82320000000
+        },
+        "2027": {
+          "eps": 13.6,
+          "revenue": 86400000000
+        }
+      }
+    },
+    "MSFT": {
+      "currency": "USD",
+      "revenueCurrency": "USD",
+      "valuationUnit": "ordinary share",
+      "source": "https://finance.yahoo.com/quote/MSFT/analysis/",
+      "sourceSnapshotDate": "2026-12-30",
+      "years": {
+        "2027": {
+          "eps": 20.08,
+          "revenue": 396070000000
+        },
+        "2028": {
+          "eps": 24.27,
+          "revenue": 478360000000
+        }
+      }
+    },
+    "MU": {
+      "currency": "USD",
+      "revenueCurrency": "USD",
+      "valuationUnit": "ordinary share",
+      "source": "https://uk.finance.yahoo.com/quote/MU/analysis/",
+      "sourceSnapshotDate": "2026-12-30",
+      "years": {
+        "2027": {
+          "eps": 180.22,
+          "revenue": 278110000000
+        },
+        "2028": {
+          "eps": 205.74,
+          "revenue": 315330000000
+        }
+      }
+    },
+    "NET": {
+      "currency": "USD",
+      "revenueCurrency": "USD",
+      "valuationUnit": "ordinary share",
+      "source": "https://uk.finance.yahoo.com/quote/NET/analysis/",
+      "sourceSnapshotDate": "2026-12-30",
+      "years": {
+        "2026": {
+          "eps": 1.41,
+          "revenue": 2990000000
+        },
+        "2027": {
+          "eps": 1.94,
+          "revenue": 4190000000
+        }
+      }
+    },
+    "NOW": {
+      "currency": "USD",
+      "revenueCurrency": "USD",
+      "valuationUnit": "ordinary share",
+      "source": "https://finance.yahoo.com/quote/NOW/analysis/?nvile=consensus",
+      "sourceSnapshotDate": "2026-12-29",
+      "years": {
+        "2026": {
+          "eps": 3.95,
+          "revenue": 16230000000
+        },
+        "2027": {
+          "eps": 4.79,
+          "revenue": 19230000000
+        }
+      }
+    },
+    "NVDA": {
+      "currency": "USD",
+      "revenueCurrency": "USD",
+      "valuationUnit": "ordinary share",
+      "source": "https://uk.finance.yahoo.com/quote/NVDA/analysis/",
+      "sourceSnapshotDate": "2026-12-30",
+      "years": {
+        "2027": {
+          "eps": 9.65,
+          "revenue": 423370000000
+        },
+        "2028": {
+          "eps": 16.64,
+          "revenue": 726860000000
+        }
+      }
+    },
+    "O": {
+      "currency": "USD",
+      "revenueCurrency": "USD",
+      "valuationUnit": "ordinary share",
+      "source": "https://uk.finance.yahoo.com/quote/O/analysis/",
+      "sourceSnapshotDate": "2026-12-30",
+      "years": {
+        "2026": {
+          "revenue": 5840000000
+        },
+        "2027": {
+          "eps": 1.62,
+          "revenue": 6270000000
+        }
+      }
+    },
+    "PANW": {
+      "currency": "USD",
+      "revenueCurrency": "USD",
+      "valuationUnit": "ordinary share",
+      "source": "https://finance.yahoo.com/quote/PANW/analysis/?nvile=consensus",
+      "sourceSnapshotDate": "2026-12-29",
+      "years": {
+        "2027": {
+          "eps": 4.28,
+          "revenue": 14560000000
+        },
+        "2028": {
+          "revenue": 16780000000
+        }
+      }
+    },
+    "RDDT": {
+      "currency": "USD",
+      "revenueCurrency": "USD",
+      "valuationUnit": "ordinary share",
+      "source": "https://finance.yahoo.com/quote/RDDT/analysis/",
+      "sourceSnapshotDate": "2026-12-29",
+      "years": {
+        "2026": {
+          "eps": 5.49,
+          "revenue": 3390000000
+        },
+        "2027": {
+          "eps": 6.72,
+          "revenue": 4310000000
+        }
+      }
+    },
+    "TSM": {
+      "currency": "USD",
+      "revenueCurrency": "TWD",
+      "valuationUnit": "ADS",
+      "source": "https://finance.yahoo.com/quote/TSM/analysis/",
+      "sourceSnapshotDate": "2026-12-30",
+      "years": {
+        "2026": {
+          "eps": 17.5,
+          "revenue": 5590000000000
+        },
+        "2027": {
+          "eps": 23.42,
+          "revenue": 7720000000000
+        }
+      }
+    }
+  }
+}

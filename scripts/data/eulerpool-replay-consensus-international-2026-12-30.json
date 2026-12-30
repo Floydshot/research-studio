@@ -1,0 +1,55 @@
+{
+  "asOf": "2026-12-30",
+  "issuers": {
+    "BAS.DE": {
+      "currency": "EUR", "publishedAt": "2026-12-07", "basis": "reported EPS, sales and EBIT; Vara Research mean from the issuer's site",
+      "source": "https://www.basf.com/global/en/investors/share-and-adrs/analysts/analyst-estimates",
+      "years": {"2026": {"eps": 6.02, "revenueMillions": 64854, "operatingProfitMillions": 2356}, "2027": {"eps": 2.61, "revenueMillions": 65832, "operatingProfitMillions": 3444}}
+    },
+    "BNP.PA": {
+      "currency": "EUR", "basis": "displayed Yahoo analyst consensus",
+      "source": "https://finance.yahoo.com/quote/BNP.PA/analysis/?p=BNP.PA",
+      "years": {"2026": {"eps": 11.38}, "2027": {"eps": 12.95}}
+    },
+    "BMW.DE": {
+      "currency": "EUR", "basis": "displayed Yahoo analyst consensus",
+      "source": "https://uk.finance.yahoo.com/quote/BMW.DE/analysis/",
+      "years": {"2026": {"eps": 5.39}}
+    },
+    "D05.SI": {
+      "currency": "SGD", "basis": "displayed Yahoo analyst consensus",
+      "source": "https://finance.yahoo.com/quote/D05.SI/analysis/",
+      "years": {"2026": {"eps": 4.05}, "2027": {"eps": 4.35}}
+    },
+    "DHL.DE": {
+      "currency": "EUR", "publishedAt": "2026-12-17", "basis": "issuer-published analyst median",
+      "source": "https://group.dhl.com/en/investors/shares/consensus.html",
+      "years": {"2026": {"eps": 3.63, "revenueMillions": 89624, "operatingProfitMillions": 7190}, "2027": {"eps": 4.00, "revenueMillions": 93029, "operatingProfitMillions": 7667}}
+    },
+    "HNR1.DE": {
+      "currency": "EUR", "basis": "displayed Yahoo analyst consensus",
+      "source": "https://finance.yahoo.com/quote/HNR1.DE/analysis/",
+      "years": {"2026": {"eps": 23.15}, "2027": {"eps": 24.44}}
+    },
+    "MTX.DE": {
+      "currency": "EUR", "publishedAt": "2026-10-14", "basis": "issuer-published analyst mean sales; adjusted EBIT and EPS excluded",
+      "source": "https://www.mtu.de/fileadmin/EN/5_Investors/5_MTU_Share/Recommendations/Market_Consensus_MTU_Q3_2026.pdf",
+      "years": {"2026": {"revenueMillions": 9756}, "2027": {"revenueMillions": 10715}}
+    },
+    "MUV2.DE": {
+      "currency": "EUR", "basis": "displayed Yahoo analyst consensus",
+      "source": "https://finance.yahoo.com/quote/MUV2.DE/analysis/?p=MUV2.DE",
+      "years": {"2026": {"eps": 53.2}, "2027": {"eps": 52.36}}
+    },
+    "SAP.DE": {
+      "currency": "EUR", "publishedAt": "2026-12-08", "basis": "issuer-published analyst median revenue; non-IFRS EPS and EBIT excluded",
+      "source": "https://www.sap.com/investors/en/financial-documents-and-events/consensus.html",
+      "years": {"2026": {"revenueMillions": 40465}, "2027": {"revenueMillions": 45244}}
+    },
+    "TTE.PA": {
+      "currency": "USD", "basis": "displayed Yahoo analyst consensus for the Paris ordinary listing, issuer reports in USD",
+      "source": "https://uk.finance.yahoo.com/quote/TTE.PA/analysis/",
+      "years": {"2026": {"eps": 13.03, "revenueMillions": 221520}, "2027": {"eps": 11.74, "revenueMillions": 212490}}
+    }
+  }
+}
