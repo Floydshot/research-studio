@@ -405,7 +405,7 @@
   .shopping-card-fair-value-price>span{white-space:nowrap}
   .shopping-indicator-copy .trigger-text{min-height:0;margin:0;overflow-wrap:anywhere}
   .shopping-eulerpool-indicator{margin:0 0 11px}
-  .shopping-price-sales-comparison{margin:11px 0 0}
+  .shopping-price-sales-comparison,.shopping-price-sales-comparison+.shopping-eulerpool-indicator{margin:11px 0 0}
   .shopping-card-filters:has(.shopping-eulerpool-status:not([hidden])){flex-wrap:wrap;justify-content:flex-end;max-width:100%}
   .shopping-eulerpool-status{flex-basis:100%;margin:0;color:var(--muted);font-size:11px;text-align:right}
   :is(.shopping-eulerpool-value,.shopping-price-sales-values){display:flex;flex-wrap:wrap;gap:2px 10px;font-variant-numeric:tabular-nums}
@@ -2114,21 +2114,35 @@
       return cell;
     }
 
+    function shoppingFairValueUnavailableReason(stock) {
+      const isin = window.TreehouseDeepResearch?.securityIsin(stock);
+      if (!isin) return 'Verified security ID missing.';
+      const model = shoppingEulerpoolData.get(stock.ticker);
+      if (model?.isin !== isin) return 'Fair Value unavailable.';
+      switch (model.reason) {
+        case 'three-consecutive-fiscal-year-price-means-required': return 'Three complete business years missing.';
+        case 'currency-or-share-basis-mismatch': return 'Currency or share basis differs.';
+        case 'no-comparable-financial-earnings-multiple': return 'Comparable earnings multiple missing.';
+        case 'no-comparable-valuation-multiple': return 'Comparable valuation multiple missing.';
+        default: return 'Fair Value unavailable.';
+      }
+    }
+
     function shoppingCardFairValue(row, stock) {
       const price = el('span', 'shopping-card-fair-value-price');
       price.append(el('span', '', 'Fair Value:'), ' ', el('span', '', shoppingFairValueText(row)));
-      describeShoppingFairValue(price, row);
-      const model = shoppingEulerpoolData.get(stock.ticker);
-      if (!row && model?.reason === 'three-consecutive-fiscal-year-price-means-required') {
-        price.title = 'Three complete fiscal years with comparable price history are needed.';
-      }
+      if (row) describeShoppingFairValue(price, row);
+      else price.title = shoppingFairValueUnavailableReason(stock);
       return price;
     }
 
-    function shoppingEulerpoolIndicator(row) {
-      if (!row) return null;
+    function shoppingEulerpoolIndicator(stock, row) {
       const indicator = el('div', 'shopping-eulerpool-indicator');
       indicator.append(el('span', 'trigger-label', 'Eulerpool Methodology'));
+      if (!row) {
+        indicator.append(el('p', 'trigger-text', shoppingFairValueUnavailableReason(stock)));
+        return indicator;
+      }
       const values = el('p', 'trigger-text shopping-eulerpool-value');
       const fairValue = el('span', 'shopping-model-fair-value', 'Fair Value ' + shoppingFairValueText(row));
       const upside = el('span', 'shopping-model-upside', (row.upsidePct < 0 ? 'Downside ' : 'Upside ') + signedPercent(row.upsidePct));
@@ -2137,6 +2151,16 @@
       values.append(fairValue, upside);
       indicator.append(values);
       return indicator;
+    }
+
+    function syncShoppingEulerpoolIndicator(copy, stock, row) {
+      if (isETF(stock)) return;
+      const current = copy.querySelector('.shopping-eulerpool-indicator');
+      const indicator = shoppingEulerpoolIndicator(stock, row);
+      if (current?.isEqualNode(indicator)) return;
+      current?.remove();
+      if (row) copy.prepend(indicator);
+      else copy.querySelector('.shopping-price-sales-comparison').after(indicator);
     }
 
     function syncShoppingEulerpoolAvailability() {
@@ -2168,10 +2192,7 @@
           const next = shoppingCardFairValue(row, stock);
           if (!price.isEqualNode(next)) price.replaceWith(next);
         }
-        const current = copy.querySelector('.shopping-eulerpool-indicator'), indicator = shoppingEulerpoolIndicator(row);
-        if (!indicator) current?.remove();
-        else if (!current) copy.prepend(indicator);
-        else if (!current.isEqualNode(indicator)) current.replaceWith(indicator);
+        syncShoppingEulerpoolIndicator(copy, stock, row);
       }
       if (resized) queuePositionCardSizing();
       if (shoppingHasEulerpool() && state.cardSort === 'eulerpool') orderMountedShoppingCards();
@@ -2227,13 +2248,15 @@
 
     function shoppingIndicatorCopy(stock, recommendation, evidence, appraisal) {
       const copy=el('div','shopping-indicator-copy'), trigger=displayTrigger(stock);
-      const etf = isETF(stock), eulerpool = shoppingEulerpoolIndicator(appraisal);
-      if (eulerpool) copy.append(eulerpool);
+      const etf = isETF(stock);
       copy.append(el('span','trigger-label',etf?'ETF assessment':'Personal buy indicator'),el('p','trigger-text',trigger||'No verified personal rule available.'));
       copy.append(el('p','shopping-indicator-note',recommendation.basis==='Forward P/E rule'?'The Individual Recommendation follows the Forward P/E rule. The personal indicator is a separate suggestion without backtesting.':etf?researchText(stock.shopping_etf_valuation?.method)||'The assessment requires verified valuation history.':'Personal suggestion without backtesting.'));
       if(recommendation.reason&&recommendation.reason!==trigger)copy.append(el('p','shopping-indicator-note',recommendation.reason));
       if(recommendation.retained)copy.append(el('p','shopping-indicator-note','Individual Recommendation last confirmed: '+dateText(recommendation.asOf)));
-      if (!etf) copy.append(shoppingPriceSalesComparison(stock));
+      if (!etf) {
+        copy.append(shoppingPriceSalesComparison(stock));
+        syncShoppingEulerpoolIndicator(copy, stock, appraisal);
+      }
       for (const {label, note, value} of evidence) {
         if (note || value) copy.append(el('p','shopping-indicator-note',[label + (value ? ' ' + value : ''), note].filter(Boolean).join(' · ')));
       }
