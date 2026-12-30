@@ -118,7 +118,7 @@ function matcher(holding) {
   };
 }
 
-function collectArticles(items) {
+export function collectArticles(items) {
   const articles = new Map();
   for (const item of items) {
     const key = new URL(item.url);
@@ -136,10 +136,13 @@ function collectArticles(items) {
   return [...articles.values()].sort((first, second) => second.publishedAt.localeCompare(first.publishedAt));
 }
 
+export function issuerNewsLanguage(ticker, language) {
+  return language === 'de' && /\.(DE|SW|F)$/.test(ticker) ? 'de' : 'en';
+}
+
 async function yahooRows(ticker, language, options) {
   const { deadline, fetcher, now } = options;
-  const localMarkets = /\.(DE|SW|F)$/.test(ticker);
-  const german = language === 'de' && localMarkets;
+  const german = issuerNewsLanguage(ticker, language) === 'de';
   const url = new URL(YAHOO_RSS);
   url.search = new URLSearchParams({ s: ticker, region: german ? 'DE' : 'US', lang: german ? 'de-DE' : 'en-US' });
   const key = url.href;
@@ -164,7 +167,7 @@ async function yahooRows(ticker, language, options) {
   return rows;
 }
 
-export async function loadDepotNews({ holdings, language = 'de', now = Date.now(), fetcher = fetch } = {}) {
+export function validateNewsHoldings(holdings, language) {
   if (!Array.isArray(holdings) || !holdings.length || holdings.length > MAX_DEPOT_NEWS_HOLDINGS || !['de', 'en'].includes(language)) {
     throw new NewsFeedError(400, 'Send 1–12 listings and choose German or English for the news feed.');
   }
@@ -175,7 +178,11 @@ export async function loadDepotNews({ holdings, language = 'de', now = Date.now(
     if (!IDENTIFIER.test(ticker) || (isin && !ISIN.test(isin))) throw new NewsFeedError(400, 'Enter a valid ticker and ISIN.');
     unique.set(ticker, { ticker, isin, name: holding.name, aliases: holding.aliases });
   }
-  const listings = [...unique.values()];
+  return [...unique.values()];
+}
+
+export async function loadDepotNews({ holdings, language = 'de', now = Date.now(), fetcher = fetch } = {}) {
+  const listings = validateNewsHoldings(holdings, language);
   const items = [];
   const unavailable = [];
   const withoutMatches = [];

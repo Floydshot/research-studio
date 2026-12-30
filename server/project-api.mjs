@@ -8,7 +8,8 @@ import { isDeepResearchPilotIsin, validResearchIsin } from './deep-research.mjs'
 import { readFairValue, refreshFairValue, runFairValueSchedule } from './fair-value.mjs';
 import { buildFairValuePilotEntries } from './fair-value-priority.mjs';
 import { NewsFeedError, readNews, readNewsContext } from './news.mjs';
-import { loadDepotNews, loadNewsWatchlist } from './news-watchlist.mjs';
+import { loadNewsWatchlist } from './news-watchlist.mjs';
+import { handleNewsDepotRefresh, readNewsDepotSnapshot } from './news-depot-snapshot.mjs';
 import { handleNewsMarketRefresh, readNewsMarketBoard } from './news-market-board.mjs';
 
 /**
@@ -924,6 +925,7 @@ export async function handleProjectApi(request, env, context, researchIsins) {
       return json({ projects: [] });
     }
     if (pathname === '/api/projects/news-market-refresh') return await handleNewsMarketRefresh(request, env);
+    if (pathname === '/api/projects/news-issuer-refresh') return await handleNewsDepotRefresh(request, env);
     if (pathname === '/api/projects/stock-research') return await handleStockResearch(request, env);
     const newsRoute = /^\/api\/projects\/floyd\/news(?:\/(watchlist)|\/context\/([a-z-]+))?$/.exec(pathname);
     if (newsRoute) {
@@ -939,7 +941,7 @@ export async function handleProjectApi(request, env, context, researchIsins) {
             const identifier = new URL(request.url).searchParams.get('identifier');
             if (!identifier) {
               const {holdings,language} = await readJson(request, 16384);
-              return json(await loadDepotNews({ holdings, language }));
+              return json(await readNewsDepotSnapshot(env.DB, { holdings, language }));
             }
             const token = await readSecret(env, 'EULERPOOL_API_KEY').catch(() => null);
             return json(await loadNewsWatchlist(env.DB, { token, identifier }));

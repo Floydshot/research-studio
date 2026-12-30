@@ -231,6 +231,8 @@
     const feed=feeds.get(language);
     const active=project==='floyd';
     const stocks=watchlist().map(newsStock);
+    const issuerDate=stocks.map(({ticker})=>issuerFeeds.get(language+':'+ticker)?.fetchedAt)
+      .filter(value=>Number.isFinite(Date.parse(value))).sort().at(-1);
     const supplemental=stocks.flatMap(({ticker})=>issuerFeeds.get(language+':'+ticker)?.items ?? []);
     const articles=new Map((feed?.items ?? []).map(item=>[item.url,item]));
     if (scope==='holdings'||depotId||focusTicker) {
@@ -272,10 +274,11 @@
       return entry;
     }));
     nodes.more.hidden=list.length<=limit;
-    nodes.fetched.hidden=!feed;
-    if (feed) {
-      nodes.fetched.dateTime=feed.fetchedAt;
-      nodes.fetched.textContent='Abgerufen am '+timestamp.format(new Date(feed.fetchedAt));
+    const fetchedAt=(depotId||scope==='holdings') ? issuerDate ?? feed?.fetchedAt : feed?.fetchedAt;
+    nodes.fetched.hidden=!fetchedAt;
+    if (fetchedAt) {
+      nodes.fetched.dateTime=fetchedAt;
+      nodes.fetched.textContent='Datenstand '+timestamp.format(new Date(fetchedAt));
     }
     nodes.reload.disabled=!active||Boolean(request||depotRequest);
     nodes.language.disabled=!active;
@@ -389,7 +392,7 @@
               unavailable++;
               continue;
             }
-            issuerFeeds.set(language+':'+stock.ticker,{at,items:data.items.filter(item=>matchHoldings(item,[stock]).length)});
+            issuerFeeds.set(language+':'+stock.ticker,{at,fetchedAt:data.fetchedAt,items:data.items.filter(item=>matchHoldings(item,[stock]).length)});
           }
           render();
         } catch (error) {

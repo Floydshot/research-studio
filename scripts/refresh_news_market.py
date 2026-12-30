@@ -103,7 +103,9 @@ def main():
     print(f"Verified {len(found)}/{len(MARKETS)} News market quotes.")
     if arguments.upload:
         result = upload_snapshot(snapshot)
-        print(f"Private Floyd market board: {result['updated']} quote rows updated.")
+        print(f"::notice file=scripts/refresh_news_market.py,title=Treehouse News market data::"
+              f"Private Worker accepted {result['received']}/{len(MARKETS)} market quotes; "
+              f"{result['updated']} rows updated.")
     elif missing:
         raise SystemExit(1)
 

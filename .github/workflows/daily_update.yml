@@ -6,6 +6,8 @@ on:
     # Fallback only: refresh_due.py handles Berlin DST and prevents early or
     # duplicate data fetches. Delayed schedules can still recover later today.
     - cron: '30 5,6 * * 1-5'
+    # News needs the same cadence overnight and on weekends.
+    - cron: '23 0,3,6,9,12,15,18,21 * * *'
   workflow_dispatch:
     inputs:
       stock_research:
@@ -48,7 +50,10 @@ on:
       - scripts/refresh_due.py
       - scripts/refresh_intraday.py
       - scripts/refresh_news_market.py
+      - scripts/refresh_news_issuers.mjs
       - server/news-market-board.mjs
+      - server/news-depot-snapshot.mjs
+      - server/news-watchlist.mjs
       - scripts/eur-listings.json
       - scripts/record-shopping-recommendations.mjs
       - scripts/research_stock_requests.py
@@ -76,8 +81,37 @@ concurrency:
   queue: max
 
 jobs:
+  refresh-news-issuers:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'schedule' && github.event.schedule == '23 0,3,6,9,12,15,18,21 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out issuer refresh code
+        uses: actions/checkout@v7
+
+      - name: Refresh Floyd News issuer headlines
+        timeout-minutes: 5
+        run: node scripts/refresh_news_issuers.mjs --upload
+
+      - name: Set up Python for the market board
+        if: ${{ always() && !cancelled() }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Refresh the private market board
+        if: ${{ always() && !cancelled() }}
+        timeout-minutes: 2
+        run: |
+          python -m pip install --disable-pip-version-check -r requirements.txt
+          python scripts/refresh_news_market.py --upload
+
   update-and-stage:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event.schedule != '23 0,3,6,9,12,15,18,21 * * *'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -122,6 +156,14 @@ jobs:
           (env.QUOTES_ONLY == 'true' && (contains(inputs.quote_slot, ':00:') || contains(inputs.quote_slot, ':30:'))))
         continue-on-error: true
         run: python scripts/refresh_news_market.py --upload
+
+      - name: Refresh Floyd News issuer headlines
+        if: >-
+          env.STOCK_RESEARCH != 'true' &&
+          (steps.refresh-plan.outputs.refresh == 'true' || github.event_name == 'push')
+        continue-on-error: true
+        timeout-minutes: 5
+        run: node scripts/refresh_news_issuers.mjs --upload
 
       - name: Validate and research queued securities
         id: research
