@@ -1112,9 +1112,9 @@
           <div id="deep-research-content"></div>
         </section>
             <section id="news-panel" aria-labelledby="studio-title" hidden>
+              <div id="news-market-strip" class="news-market-strip" aria-label="Marktüberblick"></div>
               <div id="news-topics" class="news-topics" role="group" aria-label="Nachrichtenthemen" hidden></div>
               <nav id="news-depots" class="news-depots" aria-label="Depots für News" hidden></nav>
-              <div id="news-market-strip" class="news-market-strip" aria-label="Marktüberblick"></div>
               <section id="news-watchlist" class="news-watchlist" aria-labelledby="news-watchlist-title" hidden>
                 <header class="news-section-header">
                   <h3 id="news-watchlist-title">Alle Depots</h3>
@@ -1122,36 +1122,31 @@
                 <div id="news-watchlist-stocks"></div>
               </section>
               <div class="news-desk">
-                <section class="news-editorial" aria-label="Finanznachrichten">
-                  <div class="news-feed">
-                    <div class="news-feed-header">
-                      <h3>Aktuell</h3>
-                      <div class="news-feed-actions">
-                        <label class="sr-only" for="news-language">Nachrichtensprache</label>
-                        <select id="news-language"><option value="de">Deutsch</option><option value="en">English</option></select>
-                        <button id="news-reload" type="button" class="dashboard-filter-action">Aktualisieren</button>
-                      </div>
+                <header class="news-feed-header">
+                  <h3 id="news-feed-title">Aktuell</h3>
+                  <div class="news-controls">
+                    <div id="news-scope" class="dashboard-toggle-group" role="group" aria-label="Nachrichtenfilter">
+                      <button type="button" data-scope="all" aria-pressed="true">Alle</button>
+                      <button type="button" data-scope="holdings" aria-pressed="false">Watchlist</button>
                     </div>
-                    <div class="news-controls">
-                      <div id="news-scope" class="dashboard-toggle-group" role="group" aria-label="Nachrichtenfilter">
-                        <button type="button" data-scope="all" aria-pressed="true">Alle</button>
-                        <button type="button" data-scope="holdings" aria-pressed="false">Watchlist</button>
-                      </div>
-                      <label class="sr-only" for="news-query">News durchsuchen</label>
-                      <input id="news-query" type="search" placeholder="News durchsuchen" autocomplete="off">
-                    </div>
-                    <p id="news-message" class="news-message" role="status"></p>
-                    <ol id="news-articles" class="news-articles" aria-label="Aktuelle Schlagzeilen"></ol>
-                    <button id="news-more" class="dashboard-filter-action" type="button" hidden>Weitere Meldungen</button>
-                    <div class="news-credit">
-                      <a href="https://eulerpool.com/de/news" target="_blank" rel="noopener noreferrer">Financial Data provided by Eulerpool Research Systems</a>
-                      <time id="news-fetched" hidden></time>
-                    </div>
+                    <label class="sr-only" for="news-query">News durchsuchen</label>
+                    <input id="news-query" type="search" placeholder="News durchsuchen" autocomplete="off">
+                    <button id="news-language" class="dashboard-filter-action" type="button" value="de" aria-label="Zu englischen Nachrichten wechseln" title="Zu englischen Nachrichten wechseln"><span aria-hidden="true">🇬🇧</span></button>
+                    <button id="news-reload" class="dashboard-filter-action" type="button" aria-label="Aktualisieren" title="Aktualisieren"><span class="news-reload-mark" aria-hidden="true">↻</span><span class="news-reload-label">Aktualisieren</span></button>
+                  </div>
+                </header>
+                <aside class="news-sidebar" aria-label="Gewinner und Verlierer nach Depot">
+                  <section id="news-market" class="news-market" aria-label="Depot-Ranglisten"></section>
+                </aside>
+                <section class="news-editorial" aria-labelledby="news-feed-title">
+                  <p id="news-message" class="news-message" role="status"></p>
+                  <ol id="news-articles" class="news-articles" aria-label="Aktuelle Schlagzeilen"></ol>
+                  <button id="news-more" class="dashboard-filter-action" type="button" hidden>Weitere Meldungen</button>
+                  <div class="news-credit">
+                    <a href="https://eulerpool.com/de/news" target="_blank" rel="noopener noreferrer">Financial Data provided by Eulerpool Research Systems</a>
+                    <time id="news-fetched" hidden></time>
                   </div>
                 </section>
-                <aside class="news-sidebar" aria-label="Aktienranking">
-                  <section id="news-market" class="news-market" aria-label="Aktienranking"></section>
-                </aside>
               </div>
               <div class="news-lower">
                 <section id="news-heatmap" class="news-widget" aria-labelledby="news-heatmap-title" hidden>

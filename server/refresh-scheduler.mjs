@@ -15,7 +15,9 @@ const RAW_DATA = `https://raw.githubusercontent.com/${REPOSITORY}/main/data.json
 const API = `https://api.github.com/repos/${REPOSITORY}/actions/workflows/${WORKFLOW}`;
 const schemaPromises = new WeakMap();
 export const INTRADAY_CRON = '*/10 0-21 * * MON-FRI';
+export const NEWS_CRON = '23 */2 * * *';
 const intradaySchemaPromises = new WeakMap();
+const newsSchemaPromises = new WeakMap();
 const tradingWindows = [
   ['Europe/Berlin','09:00','17:45'],
   ['America/New_York','09:30','16:15'],
@@ -232,7 +234,8 @@ export async function runRefreshScheduler(controller, env, dependencies = {}) {
   };
   try {
     const runs = await listRuns(fetchFn, token, window.day);
-    const active = runs.find(run => run.event !== 'push' && run.status !== 'completed' && timestamp(run.created_at) !== null && timestamp(run.created_at) >= window.dueAt - 60 * MINUTE);
+    const active = runs.find(run => run.event !== 'push' && !/^Research Studio News(?: · |$)/.test(run.display_title ?? '') &&
+      run.status !== 'completed' && timestamp(run.created_at) !== null && timestamp(run.created_at) >= window.dueAt - 60 * MINUTE);
     if (active) {
       await release('running', null, safeRunId(active.id));
       return result(window, 'running', { attempts: row.attempts, run_id: safeRunId(active.id) });
@@ -332,4 +335,30 @@ export async function runIntradayScheduler(controller, env, dependencies = {}) {
   },32_000);
   return {outcome:[200,204].includes(response.status)?'dispatched':'dispatch_rejected',
     slot:new Date(slot).toISOString(),http_status:response.status,run_id:safeRunId(response.data?.workflow_run_id)};
+}
+
+/** Dispatch the independent issuer snapshot job, including overnight and weekends. */
+export async function runNewsScheduler(controller, env, dependencies = {}) {
+  const scheduled = controller?.scheduledTime, now = (dependencies.now || Date.now)();
+  if (!Number.isFinite(scheduled) || now-scheduled>=10*MINUTE || scheduled>now+CLOCK_SKEW_MS) return {outcome:'old_scheduled_event'};
+  const slot = Math.floor(scheduled/MINUTE)*MINUTE;
+  const db = env.DB, token = await tokenFrom(env), fetchFn = dependencies.fetchFn || globalThis.fetch;
+  if (!newsSchemaPromises.has(db)) {
+    const schema = db.prepare(`CREATE TABLE IF NOT EXISTS news_scheduler (
+      id INTEGER PRIMARY KEY CHECK(id=1), last_slot INTEGER NOT NULL
+    )`).run().catch(error=>{newsSchemaPromises.delete(db);throw error;});
+    newsSchemaPromises.set(db,schema);
+  }
+  await newsSchemaPromises.get(db);
+  const claim = await db.prepare(`INSERT INTO news_scheduler(id,last_slot) VALUES(1,?)
+    ON CONFLICT(id) DO UPDATE SET last_slot=excluded.last_slot WHERE last_slot<excluded.last_slot
+    RETURNING last_slot`).bind(slot).first();
+  if (!claim) return {outcome:'slot_already_claimed'};
+  const instant = new Date(slot).toISOString();
+  const response = await requestJson(fetchFn,`${API}/dispatches`,{
+    method:'POST',redirect:'manual',headers:{...githubHeaders(token),'Content-Type':'application/json'},
+    body:JSON.stringify({ref:'main',inputs:{news_only:true,news_slot:instant}})
+  },32_000);
+  return {outcome:[200,204].includes(response.status)?'dispatched':'dispatch_rejected',
+    slot:instant,http_status:response.status,run_id:safeRunId(response.data?.workflow_run_id)};
 }

@@ -1,15 +1,21 @@
 name: Update stocks and deploy dashboard
-run-name: ${{ inputs.scheduler_day != '' && inputs.request_id != '' && format('refresh-{0}-{1}', inputs.scheduler_day, inputs.request_id) || (inputs.stock_research == true && 'Research Studio stock research') || (inputs.quotes_only == true && format('Research Studio intraday quotes{0}', inputs.quote_slot != '' && format(' · {0}', inputs.quote_slot) || '')) || format('Research Studio {0}', github.event_name) }}
+run-name: ${{ (inputs.news_only == true && format('Research Studio News{0}', inputs.news_slot != '' && format(' · {0}', inputs.news_slot) || '')) || inputs.scheduler_day != '' && inputs.request_id != '' && format('refresh-{0}-{1}', inputs.scheduler_day, inputs.request_id) || (inputs.stock_research == true && 'Research Studio stock research') || (inputs.quotes_only == true && format('Research Studio intraday quotes{0}', inputs.quote_slot != '' && format(' · {0}', inputs.quote_slot) || '')) || format('Research Studio {0}', github.event_name) }}
 
 on:
   schedule:
     # Fallback only: refresh_due.py handles Berlin DST and prevents early or
     # duplicate data fetches. Delayed schedules can still recover later today.
     - cron: '30 5,6 * * 1-5'
-    # News needs the same cadence overnight and on weekends.
-    - cron: '23 0,3,6,9,12,15,18,21 * * *'
   workflow_dispatch:
     inputs:
+      news_only:
+        description: Refresh public headlines and the market board only
+        type: boolean
+        default: false
+      news_slot:
+        description: Cloudflare News scheduler UTC slot
+        type: string
+        default: ''
       stock_research:
         description: Process new stock requests from Cloudflare
         type: boolean
@@ -82,13 +88,13 @@ permissions:
   id-token: write
 
 concurrency:
-  group: stock-dashboard-main
+  group: ${{ inputs.news_only && 'stock-dashboard-news' || 'stock-dashboard-main' }}
   cancel-in-progress: false
   queue: max
 
 jobs:
   refresh-news-issuers:
-    if: github.ref == 'refs/heads/main' && github.event_name == 'schedule' && github.event.schedule == '23 0,3,6,9,12,15,18,21 * * *'
+    if: github.ref == 'refs/heads/main' && inputs.news_only == true
     runs-on: ubuntu-latest
     timeout-minutes: 7
     permissions:
@@ -117,7 +123,7 @@ jobs:
           python scripts/refresh_news_market.py --upload
 
   update-and-stage:
-    if: github.ref == 'refs/heads/main' && github.event.schedule != '23 0,3,6,9,12,15,18,21 * * *'
+    if: github.ref == 'refs/heads/main' && inputs.news_only != true
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

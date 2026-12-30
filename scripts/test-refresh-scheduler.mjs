@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { berlinRefreshWindow, refreshBatchIsCurrent, runRefreshScheduler, runIntradayScheduler } from '../server/refresh-scheduler.mjs';
+import { berlinRefreshWindow, refreshBatchIsCurrent, runRefreshScheduler, runIntradayScheduler, runNewsScheduler } from '../server/refresh-scheduler.mjs';
 
 let checks = 0;
 const eq = (actual, expected, note) => { assert.deepEqual(actual, expected, note); checks++; };
@@ -344,6 +344,8 @@ eq((await f.run()).outcome, 'dispatched'); eq(f.state.posts.length, 2, 'confirme
 
 f = fixture({ runs: [{ id: 778, event: 'push', status: 'in_progress', created_at: new Date(winterDue).toISOString() }] });
 eq((await f.run()).outcome, 'dispatched'); eq(f.state.posts.length, 1, 'UI-only push deployment does not block market dispatch');
+f = fixture({ runs: [{ id: 779, event: 'workflow_dispatch', status: 'queued', created_at: new Date(winterDue).toISOString(), display_title: 'Research Studio News · 2026-11-24T06:23:00.000Z' }] });
+eq((await f.run()).outcome, 'dispatched'); eq(f.state.posts.length, 1, 'the independent News job does not block market dispatch');
 f = fixture({ runs: [{ id: 779, event: 'workflow_dispatch', status: 'queued', created_at: new Date(winterDue).toISOString() }] });
 eq((await f.run()).outcome, 'running'); eq(f.state.posts.length, 0, 'actual market dispatch suppresses duplicates');
 
@@ -418,4 +420,26 @@ console.log(`PASS ${checks} scheduler checks: DST, full-provider freshness, real
   eq((await at('2027-03-15T14:00:00Z')).outcome,'dispatched','next slot recovers from rejected dispatch');
   eq(f.state.posts.length,6,'duplicate, late, and closed slots produce no dispatch');
   console.log('PASS Cloudflare intraday cadence, exchange clocks, duplicate and rejected slots.');
+}
+
+{
+  const f=fixture(), env={DB:f.db,GITHUB_REFRESH_TOKEN:TOKEN};
+  const saturday = Date.parse('2026-12-19T02:23:00Z');
+  f.clock.value=saturday+54_000;
+  const run = scheduledTime=>runNewsScheduler({scheduledTime},env,f.dependencies);
+  const parallel = await Promise.all([run(saturday),run(saturday+54_000)]);
+  eq(parallel.map(result=>result.outcome).sort(),['dispatched','slot_already_claimed']);
+  eq(f.state.posts,[{ref:'main',inputs:{news_only:true,news_slot:'2026-12-19T02:23:00.000Z'}}],
+    'one News-only workflow refresh per slot even on Saturday night');
+  const nextSlot=saturday+120*minute;
+  f.clock.value=nextSlot;
+  eq((await run(saturday)).outcome,'old_scheduled_event');
+  f.state.dispatchStatus=429;
+  eq((await run(nextSlot)).outcome,'dispatch_rejected');
+  eq((await run(nextSlot)).outcome,'slot_already_claimed');
+  f.clock.value+=120*minute;
+  f.state.dispatchStatus=204;
+  eq((await run(f.clock.value)).outcome,'dispatched');
+  eq(f.state.posts.length,3,'no retries outside the next regular News slot');
+  console.log('PASS Cloudflare two-hour News cadence, weekend access, atomic deduplication and recovery.');
 }

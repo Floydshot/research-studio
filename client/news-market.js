@@ -4,16 +4,10 @@
   const berlinDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' });
   const dateLabel = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'short', timeZone: 'Europe/Berlin' });
   const percent = new Intl.NumberFormat('de-DE', { style: 'percent', maximumFractionDigits: 2, signDisplay: 'exceptZero' });
-  const shares = new Intl.NumberFormat('de-DE');
   const euros = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
-  const tabs = [
-    { id: 'gainers', label: 'Gewinner' },
-    { id: 'losers', label: 'Verlierer' },
-    { id: 'volume', label: 'Meistgehandelt' }
-  ];
-  const widgets = new WeakMap();
+  const rankingLimit = 5;
+  const depotRankings = new WeakMap();
   const heatmapObservers = new WeakMap();
-  let nextWidgetId = 0;
 
   const chartDay = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value))
     && new Date(value).toISOString().slice(0, 10) === value;
@@ -79,39 +73,6 @@
 
   function distinctHoldings(holdings) {
     return [...new Map(holdings.map(stock => [stock.ticker, stock])).values()];
-  }
-
-  function comparableVolume(holdings, now) {
-    const today = berlinDay.format(now);
-    const dateFloor = Date.parse(today) - 7 * 86400000;
-    const latestSessions = new Map();
-    const histories = [];
-
-    for (const stock of holdings) {
-      const volume = stock.trading_volume;
-      const retrieved = Date.parse(volume?.retrieved_at);
-      if (volume?.symbol !== stock.ticker || volume?.currency !== stock.currency
-        || volume?.unit !== 'shares' || volume?.provider !== 'Yahoo Finance'
-        || !Number.isFinite(retrieved) || retrieved > now || !Array.isArray(volume.rows)) continue;
-
-      const rows = new Map();
-      for (const row of volume.rows) {
-        if (chartDay(row?.date) && row.date <= today && Date.parse(row.date) >= dateFloor
-          && Number.isSafeInteger(row.volume) && row.volume > 0) rows.set(row.date, row.volume);
-      }
-      const latest = [...rows.keys()].sort().at(-1);
-      if (!latest) continue;
-      histories.push({ stock, rows });
-      addToSession(latestSessions, latest, stock);
-    }
-
-    const session = mostComparableSession(latestSessions)?.[0];
-    if (!session) return { rows: [] };
-    const rows = histories.flatMap(({ stock, rows }) => rows.has(session)
-      ? [{ stock, volume: rows.get(session) }]
-      : []);
-    rows.sort((a, b) => b.volume - a.volume || a.stock.ticker.localeCompare(b.stock.ticker));
-    return { session, rows };
   }
 
   function researchLink(stock) {
@@ -281,111 +242,71 @@
     }
   }
 
-  function marketRow({ stock, change, volume }) {
+  function marketRow({ stock, change }) {
     const row = element('li', 'news-market-row');
     const label = element('span', 'news-mover-stock');
-    label.append(researchLink(stock), element('small', 'news-mover-symbol', stock.ticker));
-    const amount = element('strong', '', volume === undefined ? percent.format(change) : shares.format(volume));
-    if (change) amount.dataset.sign = change > 0 ? 'positive' : 'negative';
+    const link = researchLink(stock);
+    link.title = [stock.name, link.title].filter(Boolean).join(' · ');
+    label.append(link, element('small', 'news-mover-symbol', stock.ticker));
+    const amount = element('strong', '', percent.format(change));
+    amount.dataset.sign = changeSign(change);
     row.append(label, amount);
     return row;
   }
 
-  function renderPanel(widget) {
-    const { active, buttons, data, panel } = widget;
-    for (const button of buttons) {
-      const selected = button.dataset.mover === active;
-      button.setAttribute('aria-selected', String(selected));
-      button.tabIndex = selected ? 0 : -1;
-      if (selected) panel.setAttribute('aria-labelledby', button.id);
-    }
-
-    const { total, moves, volume } = data;
-    const priceDates = moves.length ? moveDates(moves[0]) : '';
-    const caption = active === 'volume'
-      ? volume.session && 'Stück · ' + dateLabel.format(Date.parse(volume.session)) + ' · ' + volume.rows.length + '/' + total + ' Titel'
-      : priceDates && '1D in EUR · ' + priceDates + ' · ' + moves.length + '/' + total + ' Titel';
-    const rows = active === 'volume' ? volume.rows
-      : active === 'gainers' ? moves.filter(move => move.change > 0) : moves.filter(move => move.change < 0).reverse();
-    const children = [];
-    if (caption) {
-      const note = element('small', 'news-mover-caption', caption);
-      if (active === 'volume') note.title = 'Abgeschlossene Handelssitzung am jeweiligen primären Börsenticker. Quelle: Yahoo Finance.';
-      children.push(note);
-    }
+  function rankingColumn(label, direction, rows, hasComparableMoves) {
+    const column = element('section', 'news-ranking-column');
+    column.dataset.direction = direction;
+    column.append(element('h4', '', label));
     if (rows.length) {
       const list = element('ul', 'news-market-list');
-      list.append(...rows.slice(0, 5).map(marketRow));
-      children.push(list);
-    } else {
-      const message = !total ? 'In diesem Depot sind keine Wertpapiere.'
-        : active === 'volume' ? 'Für dieses Depot liegen keine verifizierten Tagesvolumina vor.'
-        : !moves.length ? 'Für dieses Depot liegen keine vergleichbaren EUR-Kurse vor.'
-        : active === 'gainers' ? 'Keine Gewinner in dieser Sitzung.' : 'Keine Verlierer in dieser Sitzung.';
-      children.push(element('p', 'news-mover-empty', message));
+      list.append(...rows.map(marketRow));
+      column.append(list);
+    } else if (hasComparableMoves) {
+      column.append(element('p', 'news-mover-empty', 'Keine ' + label + ' in dieser Sitzung.'));
     }
-    panel.replaceChildren(...children);
+    return column;
   }
 
-  function createWidget() {
-    const id = 'news-movers-' + ++nextWidgetId;
-    const card = element('section', 'news-widget news-market-movers');
-    card.setAttribute('aria-label', 'Ranglisten im Depot');
-    const tabList = element('div', 'dashboard-toggle-group news-mover-tabs');
-    tabList.setAttribute('role', 'tablist');
-    tabList.setAttribute('aria-label', 'Depot-Ranglisten');
-    const panel = element('div', 'news-widget-body news-mover-panel');
-    panel.id = id + '-panel';
-    panel.setAttribute('role', 'tabpanel');
-    panel.tabIndex = 0;
-
-    const widget = { active: tabs[0].id, card, panel, buttons: [] };
-    widget.buttons = tabs.map(({ id: tab, label }) => {
-      const button = element('button', '', label);
-      button.id = id + '-' + tab;
-      button.type = 'button';
-      button.dataset.mover = tab;
-      button.setAttribute('role', 'tab');
-      button.setAttribute('aria-controls', panel.id);
-      button.addEventListener('click', () => {
-        widget.active = tab;
-        renderPanel(widget);
-      });
-      return button;
-    });
-    tabList.addEventListener('keydown', event => {
-      const index = widget.buttons.indexOf(event.target);
-      if (index < 0) return;
-      const last = widget.buttons.length - 1;
-      const destination = {
-        ArrowLeft: index === 0 ? last : index - 1,
-        ArrowRight: index === last ? 0 : index + 1,
-        Home: 0,
-        End: last
-      }[event.key];
-      if (destination === undefined) return;
-      event.preventDefault();
-      const button = widget.buttons[destination];
-      button.focus();
-      button.click();
-    });
-    tabList.append(...widget.buttons);
-    card.append(tabList, panel);
-    return widget;
+  function renderRanking({ card, panel, stocks, quoteEUR, fxRate }) {
+    if (!card.open) return;
+    const moves = comparableMoves(stocks, quoteEUR, fxRate, Date.now());
+    const columns = element('div', 'news-ranking-columns');
+    const gainers = moves.filter(move => move.change > 0).slice(0, rankingLimit);
+    const losers = moves.filter(move => move.change < 0).slice(-rankingLimit).reverse();
+    columns.append(rankingColumn('Gewinner', 'gainers', gainers, moves.length > 0),
+      rankingColumn('Verlierer', 'losers', losers, moves.length > 0));
+    const caption = moves.length ? '1D in EUR · ' + moveDates(moves[0]) + ' · ' + moves.length + '/' + stocks.length + ' Titel'
+      : stocks.length ? 'Keine vergleichbaren 1D-Kurse in EUR.' : 'In diesem Depot sind keine Wertpapiere.';
+    const note = element('p', 'news-mover-caption', caption);
+    if (!panel.firstElementChild?.isEqualNode(note) || !panel.lastElementChild?.isEqualNode(columns)) panel.replaceChildren(note, columns);
   }
 
-  function render(container, { holdings = [], quoteEUR, fxRate }) {
-    const now = Date.now();
-    const unique = distinctHoldings(holdings);
-    const widget = widgets.get(container) || createWidget();
-    if (widget.card.parentNode !== container) container.replaceChildren(widget.card);
-    widgets.set(container, widget);
-    widget.data = {
-      total: unique.length,
-      moves: comparableMoves(unique, quoteEUR, fxRate, now),
-      volume: comparableVolume(unique, now)
-    };
-    renderPanel(widget);
+  function createRanking(depotId) {
+    const card = element('details', 'news-widget news-depot-ranking');
+    card.dataset.depotId = depotId;
+    const summary = element('summary', 'news-ranking-heading');
+    const panel = element('div', 'news-ranking-content');
+    const ranking = { card, summary, panel };
+    card.addEventListener('toggle', () => renderRanking(ranking));
+    card.append(summary, panel);
+    return ranking;
+  }
+
+  function render(container, { depots = [], quoteEUR, fxRate }) {
+    const previous = depotRankings.get(container) ?? new Map();
+    const current = new Map();
+    container.hidden = !depots.length;
+    for (const [index, depot] of depots.entries()) {
+      const ranking = previous.get(depot.id) ?? createRanking(depot.id);
+      Object.assign(ranking, { stocks: distinctHoldings(depot.stocks), quoteEUR, fxRate });
+      if (ranking.summary.textContent !== depot.name) ranking.summary.textContent = depot.name;
+      if (container.children[index] !== ranking.card) container.insertBefore(ranking.card, container.children[index] ?? null);
+      current.set(depot.id, ranking);
+      renderRanking(ranking);
+    }
+    for (const [id, ranking] of previous) if (!current.has(id)) ranking.card.remove();
+    depotRankings.set(container, current);
   }
 
   window.TreehouseNewsMarket = Object.freeze({ render, renderWatchlist, renderHeatmap });
