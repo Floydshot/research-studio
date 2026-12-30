@@ -187,8 +187,6 @@
   align-content: start;
   gap: 6px;
   padding: 12px clamp(8px, 1.4vw, 20px);
-  border: 1px solid var(--line);
-  border-radius: 8px;
 }
 .research-chart-legend {
   display: flex;

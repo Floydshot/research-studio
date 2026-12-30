@@ -6,7 +6,7 @@
   const archivePath = '/client/deep-research-msft-calls.json';
   const releaseEventsPath = '/client/deep-research-earnings-events.json';
   const presentationIndexPath = '/client/deep-research-presentation-index.json';
-  const documentsPath = '/client/deep-research-earnings-documents.json';
+  const documentsPath = '/client/deep-research-earnings-documents.json?v=earnings-reader-nvidia';
   const number = new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:'exceptZero'});
   const cardNumber = new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1,signDisplay:'exceptZero'});
   const cardDate = new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
