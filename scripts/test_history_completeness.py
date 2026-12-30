@@ -61,7 +61,7 @@ class HistoryCompletenessTests(unittest.TestCase):
         zone = str(frame.index.tz)
         currency = "USD" if zone == "America/New_York" else "EUR"
         close_hour = "16:00:00-05:00" if currency == "USD" else "17:30:00+01:00"
-        info = dict(symbol=ticker, currency=currency, exchangeTimezoneName=zone,
+        info = dict(symbol=ticker, currency=currency, exchangeTimezoneName=zone, instrumentType="EQUITY",
                     currentPrice=45.80, regularMarketPrice=45.80, trailingPE=15,
                     regularMarketTime=int(datetime.fromisoformat("2026-11-27T09:15:00+01:00").timestamp()),
                     currentTradingPeriod={"regular": {"end": int(datetime.fromisoformat("2026-11-27T" + close_hour).timestamp())}})
@@ -117,6 +117,23 @@ class HistoryCompletenessTests(unittest.TestCase):
         self.assertEqual(candidate["as_of"], "2026-11-25")
         self.assertIn("2026-11-26", [note["date"] for note in candidate["quality_notes"]])
         self.assertIsNone(m.valid_period_returns(candidate, "CS.PA", stamp))
+
+    def test_trade_volume_uses_original_completed_bars_and_preserves_a_valid_prior(self):
+        stamp = "2026-11-27T10:00:00+01:00"
+        frame = history()
+        frame.loc["2026-11-26", "Volume"] = 2000
+        frame.loc["2026-11-27", "Volume"] = 3000
+        payload, _ = self.worker(frame, stamp=stamp)
+        volume = payload["trading_volume"]
+        self.assertEqual(volume["unit"], "shares")
+        self.assertEqual(volume["rows"][-1], {"date": "2026-11-25", "volume": 1000})
+        self.assertEqual(volume["retrieved_at"], stamp)
+
+        now = datetime.fromisoformat(stamp)
+        stock = {"ticker": "CS.PA", "currency": "EUR"}
+        wrong_listing = {"trading_volume": {**volume, "symbol": "CS.US", "currency": "USD"}}
+        m.apply_trading_volume(stock, payload, wrong_listing, now)
+        self.assertEqual(stock["trading_volume"], volume)
 
     def test_default_provider_dropping_would_otherwise_appear_valid(self):
         stamp = "2026-11-27T10:00:00+01:00"

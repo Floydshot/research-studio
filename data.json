@@ -1705,6 +1705,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "GOOGL",
+            "currency": "USD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 59674000
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 37831000
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 22220500
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 19862500
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 13247100
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 17073300
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 22901800
+              }
+            ]
           }
         },
         {
@@ -3397,6 +3434,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "META",
+            "currency": "USD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 19700400
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 14087800
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 11998200
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 8122100
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 5385100
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 8710400
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 7700800
+              }
+            ]
           }
         },
         {
@@ -5281,6 +5355,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "AVGO",
+            "currency": "USD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 100368800
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 28989400
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 25817500
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 18213300
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 9754900
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 15926100
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 13252500
+              }
+            ]
           }
         },
         {
@@ -6905,6 +7016,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "AMZN",
+            "currency": "USD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 89707700
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 42072900
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 40069000
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 22886800
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 13949800
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 21316400
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 18740300
+              }
+            ]
           }
         },
         {
@@ -8793,6 +8941,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "NVDA",
+            "currency": "USD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 380771500
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 239648200
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 206874000
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 200314100
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 116821500
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 141822800
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 135419300
+              }
+            ]
           }
         },
         {
@@ -10691,6 +10876,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "MSFT",
+            "currency": "USD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 62867500
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 28511900
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 18197500
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 12493000
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 7264200
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 11063300
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 11737300
+              }
+            ]
           }
         },
         {
@@ -12303,6 +12525,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "NOW",
+            "currency": "USD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 33720000
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 20361000
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 15910000
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 12670300
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 6882600
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 10978200
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 12537800
+              }
+            ]
           }
         },
         {
@@ -14201,6 +14460,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "AAPL",
+            "currency": "USD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 146206200
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 39083800
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 32541400
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 24436300
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 12929900
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 22996200
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 20664300
+              }
+            ]
           }
         },
         {
@@ -15825,6 +16121,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "AMD",
+            "currency": "USD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 35086000
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 19962500
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 24893900
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 15799300
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 9152000
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 14774800
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 10882800
+              }
+            ]
           }
         },
         {
@@ -17437,6 +17770,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "ANET",
+            "currency": "USD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 15321700
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 8195500
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 6340900
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 4770100
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 3493700
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 5472100
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 5004400
+              }
+            ]
           }
         },
         {
@@ -19550,6 +19920,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "TSM",
+            "currency": "USD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 13185800
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 10674100
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 10499300
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 8176500
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 4008900
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 8317600
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 8040200
+              }
+            ]
           }
         },
         {
@@ -21164,6 +21571,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "PANW",
+            "currency": "USD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 15452900
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 7492600
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 5964500
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 4219300
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 2876200
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 3521100
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 5284700
+              }
+            ]
           }
         },
         {
@@ -22780,6 +23224,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "CRWD",
+            "currency": "USD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 25473000
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 9955100
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 6958300
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 5540400
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 3407400
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 4863300
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 6293300
+              }
+            ]
           }
         },
         {
@@ -24451,6 +24932,43 @@
               "current_pe"
             ],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "NET",
+            "currency": "USD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 7465600
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 4472200
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 2915800
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 1819600
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 1172400
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 1701700
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 2000800
+              }
+            ]
           }
         }
       ]
@@ -26304,6 +26822,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "CS.PA",
+            "currency": "EUR",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 7040236
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 1916112
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 2865639
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 2171692
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 391189
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 1185923
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 1423292
+              }
+            ]
           }
         },
         {
@@ -28044,6 +28599,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "8630.T",
+            "currency": "JPY",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-22",
+                "volume": 1933000
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 1379600
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 1148600
+              },
+              {
+                "date": "2026-12-25",
+                "volume": 808400
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 1477000
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 7193300
+              },
+              {
+                "date": "2026-12-30",
+                "volume": 2112700
+              }
+            ]
           }
         },
         {
@@ -29781,6 +30373,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "ZURN.SW",
+            "currency": "CHF",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-17",
+                "volume": 214532
+              },
+              {
+                "date": "2026-12-18",
+                "volume": 628307
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 245530
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 228687
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 208069
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 156224
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 127647
+              }
+            ]
           }
         },
         {
@@ -31610,6 +32239,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "SREN.SW",
+            "currency": "CHF",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-17",
+                "volume": 991925
+              },
+              {
+                "date": "2026-12-18",
+                "volume": 1400532
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 487967
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 465584
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 474435
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 398354
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 316012
+              }
+            ]
           }
         },
         {
@@ -33444,6 +34110,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "MUV2.DE",
+            "currency": "EUR",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-17",
+                "volume": 175879
+              },
+              {
+                "date": "2026-12-18",
+                "volume": 608827
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 138548
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 195294
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 184450
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 134751
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 143427
+              }
+            ]
           }
         },
         {
@@ -35278,6 +35981,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "HNR1.DE",
+            "currency": "EUR",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-17",
+                "volume": 149284
+              },
+              {
+                "date": "2026-12-18",
+                "volume": 308845
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 89301
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 90532
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 70388
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 62420
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 102783
+              }
+            ]
           }
         },
         {
@@ -37018,6 +37758,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "8725.T",
+            "currency": "JPY",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-22",
+                "volume": 3505200
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 3060700
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 1899400
+              },
+              {
+                "date": "2026-12-25",
+                "volume": 1760700
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 1816000
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 2061000
+              },
+              {
+                "date": "2026-12-30",
+                "volume": 2371300
+              }
+            ]
           }
         },
         {
@@ -38852,6 +39629,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "ALV.DE",
+            "currency": "EUR",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-17",
+                "volume": 390953
+              },
+              {
+                "date": "2026-12-18",
+                "volume": 1580933
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 341989
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 455421
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 526256
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 296045
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 310469
+              }
+            ]
           }
         },
         {
@@ -40741,6 +41555,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "8766.T",
+            "currency": "JPY",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-22",
+                "volume": 54455500
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 50710700
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 41130400
+              },
+              {
+                "date": "2026-12-25",
+                "volume": 19820700
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 40057800
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 42473600
+              },
+              {
+                "date": "2026-12-30",
+                "volume": 62298700
+              }
+            ]
           }
         },
         {
@@ -42634,6 +43485,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "D05.SI",
+            "currency": "SGD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-21",
+                "volume": 7503693
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 4549390
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 2706014
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 1691170
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 2167440
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 2821250
+              },
+              {
+                "date": "2026-12-30",
+                "volume": 3554000
+              }
+            ]
           }
         },
         {
@@ -44463,6 +45351,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "SLHN.SW",
+            "currency": "CHF",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-17",
+                "volume": 64917
+              },
+              {
+                "date": "2026-12-18",
+                "volume": 129346
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 44275
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 31564
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 45537
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 28683
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 25997
+              }
+            ]
           }
         },
         {
@@ -46450,6 +47375,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "GS",
+            "currency": "USD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 4032000
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 1445200
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 1388900
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 1111800
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 513900
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 974500
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 1276400
+              }
+            ]
           }
         },
         {
@@ -48449,6 +49411,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "JPM",
+            "currency": "USD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 14525600
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 9125500
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 10757100
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 7233100
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 2156000
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 4110700
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 5222400
+              }
+            ]
           }
         },
         {
@@ -50448,6 +51447,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "MS",
+            "currency": "USD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 13154900
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 5258600
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 5899200
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 3409600
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 1457100
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 3230700
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 3988700
+              }
+            ]
           }
         },
         {
@@ -52447,6 +53483,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "AFL",
+            "currency": "USD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:13+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 5336100
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 2475300
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 2007900
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 1652900
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 1252600
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 1447400
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 1488000
+              }
+            ]
           }
         },
         {
@@ -54614,6 +55687,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "JEPQ",
+            "currency": "USD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:13+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 5796400
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 7150900
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 5073300
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 4385300
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 3264900
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 5845700
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 6071000
+              }
+            ]
           }
         }
       ]
@@ -56650,6 +57760,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "ADS.DE",
+            "currency": "EUR",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:13+01:00",
+            "rows": [
+              {
+                "date": "2026-12-17",
+                "volume": 502203
+              },
+              {
+                "date": "2026-12-18",
+                "volume": 1511328
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 402984
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 376417
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 298140
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 242137
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 246634
+              }
+            ]
           }
         },
         {
@@ -58647,6 +59794,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "MUV2.DE",
+            "currency": "EUR",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-17",
+                "volume": 175879
+              },
+              {
+                "date": "2026-12-18",
+                "volume": 608827
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 138548
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 195294
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 184450
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 134751
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 143427
+              }
+            ]
           }
         },
         {
@@ -60747,6 +61931,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "MSFT",
+            "currency": "USD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 62867500
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 28511900
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 18197500
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 12493000
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 7264200
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 11063300
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 11737300
+              }
+            ]
           }
         },
         {
@@ -62761,6 +63982,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "ALV.DE",
+            "currency": "EUR",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-17",
+                "volume": 390953
+              },
+              {
+                "date": "2026-12-18",
+                "volume": 1580933
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 341989
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 455421
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 526256
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 296045
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 310469
+              }
+            ]
           }
         },
         {
@@ -64786,6 +66044,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "VOW3.DE",
+            "currency": "EUR",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:13+01:00",
+            "rows": [
+              {
+                "date": "2026-12-17",
+                "volume": 672863
+              },
+              {
+                "date": "2026-12-18",
+                "volume": 2288172
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 996833
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 938967
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 582880
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 481196
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 685450
+              }
+            ]
           }
         },
         {
@@ -66889,6 +68184,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "JNJ",
+            "currency": "USD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:13+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 16457600
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 5774200
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 5114200
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 4670800
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 1496900
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 3896200
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 4443500
+              }
+            ]
           }
         },
         {
@@ -68919,6 +70251,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "MTX.DE",
+            "currency": "EUR",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:13+01:00",
+            "rows": [
+              {
+                "date": "2026-12-17",
+                "volume": 202641
+              },
+              {
+                "date": "2026-12-18",
+                "volume": 877325
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 431505
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 226523
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 172730
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 124462
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 136625
+              }
+            ]
           }
         },
         {
@@ -70950,6 +72319,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "SAP.DE",
+            "currency": "EUR",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:13+01:00",
+            "rows": [
+              {
+                "date": "2026-12-17",
+                "volume": 1713611
+              },
+              {
+                "date": "2026-12-18",
+                "volume": 5457432
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 1549480
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 1582564
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 1562353
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 922439
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 1129510
+              }
+            ]
           }
         },
         {
@@ -73054,6 +74460,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "AAPL",
+            "currency": "USD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:12+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 146206200
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 39083800
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 32541400
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 24436300
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 12929900
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 22996200
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 20664300
+              }
+            ]
           }
         },
         {
@@ -75074,6 +76517,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "BMW.DE",
+            "currency": "EUR",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:13+01:00",
+            "rows": [
+              {
+                "date": "2026-12-17",
+                "volume": 1407102
+              },
+              {
+                "date": "2026-12-18",
+                "volume": 3797946
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 1144889
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 1380454
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 1034447
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 726961
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 763907
+              }
+            ]
           }
         },
         {
@@ -77171,6 +78651,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "KO",
+            "currency": "USD",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:13+01:00",
+            "rows": [
+              {
+                "date": "2026-12-18",
+                "volume": 40582100
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 16611100
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 15550700
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 10082400
+              },
+              {
+                "date": "2026-12-24",
+                "volume": 7077100
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 9376400
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 13512700
+              }
+            ]
           }
         },
         {
@@ -79243,6 +80760,43 @@
             "static_fields": [
               "roe"
             ]
+          },
+          "trading_volume": {
+            "symbol": "JUN3.DE",
+            "currency": "EUR",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:13+01:00",
+            "rows": [
+              {
+                "date": "2026-12-17",
+                "volume": 111575
+              },
+              {
+                "date": "2026-12-18",
+                "volume": 146385
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 98398
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 92241
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 112365
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 74541
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 130993
+              }
+            ]
           }
         },
         {
@@ -81272,6 +82826,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "DTE.DE",
+            "currency": "EUR",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:13+01:00",
+            "rows": [
+              {
+                "date": "2026-12-17",
+                "volume": 5484520
+              },
+              {
+                "date": "2026-12-18",
+                "volume": 15384029
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 4896847
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 5560765
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 4917225
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 2913141
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 3096029
+              }
+            ]
           }
         },
         {
@@ -83247,6 +84838,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "DBK.DE",
+            "currency": "EUR",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:13+01:00",
+            "rows": [
+              {
+                "date": "2026-12-17",
+                "volume": 5607739
+              },
+              {
+                "date": "2026-12-18",
+                "volume": 15920144
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 3228081
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 3391427
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 3345043
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 2347836
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 2260489
+              }
+            ]
           }
         },
         {
@@ -85275,6 +86903,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "BAS.DE",
+            "currency": "EUR",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:13+01:00",
+            "rows": [
+              {
+                "date": "2026-12-17",
+                "volume": 1703298
+              },
+              {
+                "date": "2026-12-18",
+                "volume": 4319119
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 1519534
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 1428894
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 1383235
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 964847
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 1039809
+              }
+            ]
           }
         },
         {
@@ -87312,6 +88977,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "EOAN.DE",
+            "currency": "EUR",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:13+01:00",
+            "rows": [
+              {
+                "date": "2026-12-17",
+                "volume": 4676800
+              },
+              {
+                "date": "2026-12-18",
+                "volume": 10671950
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 2984540
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 3046943
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 2192363
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 1757867
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 2105036
+              }
+            ]
           }
         },
         {
@@ -89307,6 +91009,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "CBK.DE",
+            "currency": "EUR",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:13+01:00",
+            "rows": [
+              {
+                "date": "2026-12-17",
+                "volume": 2745107
+              },
+              {
+                "date": "2026-12-18",
+                "volume": 4036154
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 1942764
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 3402036
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 3048767
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 1977174
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 2092296
+              }
+            ]
           }
         },
         {
@@ -91262,6 +93001,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "DTG.DE",
+            "currency": "EUR",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:13+01:00",
+            "rows": [
+              {
+                "date": "2026-12-17",
+                "volume": 917701
+              },
+              {
+                "date": "2026-12-18",
+                "volume": 2903536
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 1503697
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 1384895
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 1245141
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 675373
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 510453
+              }
+            ]
           }
         },
         {
@@ -93287,6 +95063,43 @@
             "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
+          },
+          "trading_volume": {
+            "symbol": "DHL.DE",
+            "currency": "EUR",
+            "unit": "shares",
+            "provider": "Yahoo Finance",
+            "retrieved_at": "2026-12-30T11:44:13+01:00",
+            "rows": [
+              {
+                "date": "2026-12-17",
+                "volume": 1584847
+              },
+              {
+                "date": "2026-12-18",
+                "volume": 4449214
+              },
+              {
+                "date": "2026-12-21",
+                "volume": 1123076
+              },
+              {
+                "date": "2026-12-22",
+                "volume": 1201021
+              },
+              {
+                "date": "2026-12-23",
+                "volume": 1089358
+              },
+              {
+                "date": "2026-12-28",
+                "volume": 655870
+              },
+              {
+                "date": "2026-12-29",
+                "volume": 679977
+              }
+            ]
           }
         }
       ],
@@ -95553,6 +97366,43 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "trading_volume": {
+          "symbol": "RIO",
+          "currency": "USD",
+          "unit": "shares",
+          "provider": "Yahoo Finance",
+          "retrieved_at": "2026-12-30T11:44:13+01:00",
+          "rows": [
+            {
+              "date": "2026-12-18",
+              "volume": 2274600
+            },
+            {
+              "date": "2026-12-21",
+              "volume": 2557600
+            },
+            {
+              "date": "2026-12-22",
+              "volume": 2482200
+            },
+            {
+              "date": "2026-12-23",
+              "volume": 1769200
+            },
+            {
+              "date": "2026-12-24",
+              "volume": 783800
+            },
+            {
+              "date": "2026-12-28",
+              "volume": 1499800
+            },
+            {
+              "date": "2026-12-29",
+              "volume": 1869200
+            }
+          ]
         }
       },
       {
@@ -98656,6 +100506,43 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "trading_volume": {
+          "symbol": "MAIN",
+          "currency": "USD",
+          "unit": "shares",
+          "provider": "Yahoo Finance",
+          "retrieved_at": "2026-12-30T11:44:13+01:00",
+          "rows": [
+            {
+              "date": "2026-12-18",
+              "volume": 1466900
+            },
+            {
+              "date": "2026-12-21",
+              "volume": 583600
+            },
+            {
+              "date": "2026-12-22",
+              "volume": 467700
+            },
+            {
+              "date": "2026-12-23",
+              "volume": 789500
+            },
+            {
+              "date": "2026-12-24",
+              "volume": 269700
+            },
+            {
+              "date": "2026-12-28",
+              "volume": 639600
+            },
+            {
+              "date": "2026-12-29",
+              "volume": 447800
+            }
+          ]
         }
       },
       {
@@ -101168,6 +103055,43 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "trading_volume": {
+          "symbol": "ARCC",
+          "currency": "USD",
+          "unit": "shares",
+          "provider": "Yahoo Finance",
+          "retrieved_at": "2026-12-30T11:44:13+01:00",
+          "rows": [
+            {
+              "date": "2026-12-18",
+              "volume": 7340600
+            },
+            {
+              "date": "2026-12-21",
+              "volume": 6300400
+            },
+            {
+              "date": "2026-12-22",
+              "volume": 5221100
+            },
+            {
+              "date": "2026-12-23",
+              "volume": 5852400
+            },
+            {
+              "date": "2026-12-24",
+              "volume": 3096800
+            },
+            {
+              "date": "2026-12-28",
+              "volume": 5644500
+            },
+            {
+              "date": "2026-12-29",
+              "volume": 6850900
+            }
+          ]
         }
       },
       {
@@ -104075,6 +105999,43 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "trading_volume": {
+          "symbol": "O",
+          "currency": "USD",
+          "unit": "shares",
+          "provider": "Yahoo Finance",
+          "retrieved_at": "2026-12-30T11:44:13+01:00",
+          "rows": [
+            {
+              "date": "2026-12-18",
+              "volume": 11777600
+            },
+            {
+              "date": "2026-12-21",
+              "volume": 5624300
+            },
+            {
+              "date": "2026-12-22",
+              "volume": 4323400
+            },
+            {
+              "date": "2026-12-23",
+              "volume": 3253100
+            },
+            {
+              "date": "2026-12-24",
+              "volume": 1851900
+            },
+            {
+              "date": "2026-12-28",
+              "volume": 3292300
+            },
+            {
+              "date": "2026-12-29",
+              "volume": 3263700
+            }
+          ]
         }
       },
       {
@@ -106554,6 +108515,43 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "trading_volume": {
+          "symbol": "TTE.PA",
+          "currency": "EUR",
+          "unit": "shares",
+          "provider": "Yahoo Finance",
+          "retrieved_at": "2026-12-30T11:44:13+01:00",
+          "rows": [
+            {
+              "date": "2026-12-18",
+              "volume": 8587689
+            },
+            {
+              "date": "2026-12-21",
+              "volume": 2594378
+            },
+            {
+              "date": "2026-12-22",
+              "volume": 2889708
+            },
+            {
+              "date": "2026-12-23",
+              "volume": 2243049
+            },
+            {
+              "date": "2026-12-24",
+              "volume": 543944
+            },
+            {
+              "date": "2026-12-28",
+              "volume": 2159788
+            },
+            {
+              "date": "2026-12-29",
+              "volume": 2539515
+            }
+          ]
         }
       },
       {
@@ -108683,6 +110681,39 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "trading_volume": {
+          "symbol": "QDVE.DE",
+          "currency": "EUR",
+          "unit": "shares",
+          "provider": "Yahoo Finance",
+          "retrieved_at": "2026-12-30T11:44:13+01:00",
+          "rows": [
+            {
+              "date": "2026-12-17",
+              "volume": 290953
+            },
+            {
+              "date": "2026-12-21",
+              "volume": 192726
+            },
+            {
+              "date": "2026-12-22",
+              "volume": 173454
+            },
+            {
+              "date": "2026-12-23",
+              "volume": 106139
+            },
+            {
+              "date": "2026-12-28",
+              "volume": 362042
+            },
+            {
+              "date": "2026-12-29",
+              "volume": 122423
+            }
+          ]
         }
       },
       {
@@ -110534,6 +112565,39 @@
             "source_url": "https://www.cashmarket.deutsche-boerse.com/cash-en/Stay-Informed/newsroom/Xetra-Frankfurt-Newsboard/XETR-NEW-INSTRUMENT-AVAILABLE-15.01.2026-IE0005AJA0P1-4899454",
             "reason": "Die Anteilsklasse hat seit Auflegung noch kein volles Ausschüttungsjahr."
           }
+        },
+        "trading_volume": {
+          "symbol": "LDGL.DE",
+          "currency": "EUR",
+          "unit": "shares",
+          "provider": "Yahoo Finance",
+          "retrieved_at": "2026-12-30T11:44:13+01:00",
+          "rows": [
+            {
+              "date": "2026-12-17",
+              "volume": 229066
+            },
+            {
+              "date": "2026-12-21",
+              "volume": 112081
+            },
+            {
+              "date": "2026-12-22",
+              "volume": 144983
+            },
+            {
+              "date": "2026-12-23",
+              "volume": 115057
+            },
+            {
+              "date": "2026-12-28",
+              "volume": 270719
+            },
+            {
+              "date": "2026-12-29",
+              "volume": 71092
+            }
+          ]
         }
       },
       {
@@ -112698,6 +114762,39 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "trading_volume": {
+          "symbol": "WINC.DE",
+          "currency": "EUR",
+          "unit": "shares",
+          "provider": "Yahoo Finance",
+          "retrieved_at": "2026-12-30T11:44:13+01:00",
+          "rows": [
+            {
+              "date": "2026-12-17",
+              "volume": 558179
+            },
+            {
+              "date": "2026-12-21",
+              "volume": 837346
+            },
+            {
+              "date": "2026-12-22",
+              "volume": 490481
+            },
+            {
+              "date": "2026-12-23",
+              "volume": 258998
+            },
+            {
+              "date": "2026-12-28",
+              "volume": 482764
+            },
+            {
+              "date": "2026-12-29",
+              "volume": 630897
+            }
+          ]
         }
       },
       {
@@ -113791,6 +115888,43 @@
             "source_url": "https://am.jpmorgan.com/de/de/asset-management/per/products/jpm-europe-equity-premium-income-active-ucits-etf-eur-dist-ie00064twyk9",
             "reason": "Die Anteilsklasse hat seit Auflegung noch kein volles Ausschüttungsjahr."
           }
+        },
+        "trading_volume": {
+          "symbol": "JEEP.DE",
+          "currency": "EUR",
+          "unit": "shares",
+          "provider": "Yahoo Finance",
+          "retrieved_at": "2026-12-30T11:44:13+01:00",
+          "rows": [
+            {
+              "date": "2026-12-17",
+              "volume": 73626
+            },
+            {
+              "date": "2026-12-18",
+              "volume": 37951
+            },
+            {
+              "date": "2026-12-21",
+              "volume": 45501
+            },
+            {
+              "date": "2026-12-22",
+              "volume": 6709
+            },
+            {
+              "date": "2026-12-23",
+              "volume": 8906
+            },
+            {
+              "date": "2026-12-28",
+              "volume": 19610
+            },
+            {
+              "date": "2026-12-29",
+              "volume": 12511
+            }
+          ]
         }
       },
       {
@@ -116162,6 +118296,39 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "trading_volume": {
+          "symbol": "VDIV.DE",
+          "currency": "EUR",
+          "unit": "shares",
+          "provider": "Yahoo Finance",
+          "retrieved_at": "2026-12-30T11:44:13+01:00",
+          "rows": [
+            {
+              "date": "2026-12-17",
+              "volume": 124135
+            },
+            {
+              "date": "2026-12-21",
+              "volume": 165787
+            },
+            {
+              "date": "2026-12-22",
+              "volume": 168078
+            },
+            {
+              "date": "2026-12-23",
+              "volume": 69183
+            },
+            {
+              "date": "2026-12-28",
+              "volume": 71359
+            },
+            {
+              "date": "2026-12-29",
+              "volume": 57583
+            }
+          ]
         }
       },
       {
@@ -118223,6 +120390,43 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "trading_volume": {
+          "symbol": "BNP.PA",
+          "currency": "EUR",
+          "unit": "shares",
+          "provider": "Yahoo Finance",
+          "retrieved_at": "2026-12-30T11:44:13+01:00",
+          "rows": [
+            {
+              "date": "2026-12-18",
+              "volume": 3875012
+            },
+            {
+              "date": "2026-12-21",
+              "volume": 1086567
+            },
+            {
+              "date": "2026-12-22",
+              "volume": 1499094
+            },
+            {
+              "date": "2026-12-23",
+              "volume": 1477215
+            },
+            {
+              "date": "2026-12-24",
+              "volume": 393383
+            },
+            {
+              "date": "2026-12-28",
+              "volume": 774294
+            },
+            {
+              "date": "2026-12-29",
+              "volume": 1155705
+            }
+          ]
         }
       },
       {
@@ -120271,6 +122475,43 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "trading_volume": {
+          "symbol": "G.MI",
+          "currency": "EUR",
+          "unit": "shares",
+          "provider": "Yahoo Finance",
+          "retrieved_at": "2026-12-30T11:44:13+01:00",
+          "rows": [
+            {
+              "date": "2026-12-17",
+              "volume": 1578273
+            },
+            {
+              "date": "2026-12-18",
+              "volume": 5321493
+            },
+            {
+              "date": "2026-12-21",
+              "volume": 1229711
+            },
+            {
+              "date": "2026-12-22",
+              "volume": 1188273
+            },
+            {
+              "date": "2026-12-23",
+              "volume": 1500551
+            },
+            {
+              "date": "2026-12-28",
+              "volume": 925440
+            },
+            {
+              "date": "2026-12-29",
+              "volume": 987247
+            }
+          ]
         }
       },
       {
@@ -122307,6 +124548,43 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "trading_volume": {
+          "symbol": "NDA-FI.HE",
+          "currency": "EUR",
+          "unit": "shares",
+          "provider": "Yahoo Finance",
+          "retrieved_at": "2026-12-30T11:44:13+01:00",
+          "rows": [
+            {
+              "date": "2026-12-17",
+              "volume": 4887268
+            },
+            {
+              "date": "2026-12-18",
+              "volume": 12560046
+            },
+            {
+              "date": "2026-12-21",
+              "volume": 2951193
+            },
+            {
+              "date": "2026-12-22",
+              "volume": 2995319
+            },
+            {
+              "date": "2026-12-23",
+              "volume": 2772458
+            },
+            {
+              "date": "2026-12-28",
+              "volume": 2306505
+            },
+            {
+              "date": "2026-12-29",
+              "volume": 2581940
+            }
+          ]
         }
       },
       {
@@ -124345,6 +126623,43 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "trading_volume": {
+          "symbol": "SAN.PA",
+          "currency": "EUR",
+          "unit": "shares",
+          "provider": "Yahoo Finance",
+          "retrieved_at": "2026-12-30T11:44:13+01:00",
+          "rows": [
+            {
+              "date": "2026-12-18",
+              "volume": 4304671
+            },
+            {
+              "date": "2026-12-21",
+              "volume": 1456864
+            },
+            {
+              "date": "2026-12-22",
+              "volume": 1849196
+            },
+            {
+              "date": "2026-12-23",
+              "volume": 1639137
+            },
+            {
+              "date": "2026-12-24",
+              "volume": 364998
+            },
+            {
+              "date": "2026-12-28",
+              "volume": 1158352
+            },
+            {
+              "date": "2026-12-29",
+              "volume": 1309678
+            }
+          ]
         }
       },
       {
@@ -126572,6 +128887,43 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "trading_volume": {
+          "symbol": "CSWC",
+          "currency": "USD",
+          "unit": "shares",
+          "provider": "Yahoo Finance",
+          "retrieved_at": "2026-12-30T11:44:13+01:00",
+          "rows": [
+            {
+              "date": "2026-12-18",
+              "volume": 890700
+            },
+            {
+              "date": "2026-12-21",
+              "volume": 554000
+            },
+            {
+              "date": "2026-12-22",
+              "volume": 544900
+            },
+            {
+              "date": "2026-12-23",
+              "volume": 448000
+            },
+            {
+              "date": "2026-12-24",
+              "volume": 340500
+            },
+            {
+              "date": "2026-12-28",
+              "volume": 436200
+            },
+            {
+              "date": "2026-12-29",
+              "volume": 274400
+            }
+          ]
         }
       },
       {
@@ -128633,6 +130985,43 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "trading_volume": {
+          "symbol": "TRIN",
+          "currency": "USD",
+          "unit": "shares",
+          "provider": "Yahoo Finance",
+          "retrieved_at": "2026-12-30T11:44:13+01:00",
+          "rows": [
+            {
+              "date": "2026-12-18",
+              "volume": 2395400
+            },
+            {
+              "date": "2026-12-21",
+              "volume": 1314400
+            },
+            {
+              "date": "2026-12-22",
+              "volume": 1509000
+            },
+            {
+              "date": "2026-12-23",
+              "volume": 1426600
+            },
+            {
+              "date": "2026-12-24",
+              "volume": 987400
+            },
+            {
+              "date": "2026-12-28",
+              "volume": 1223300
+            },
+            {
+              "date": "2026-12-29",
+              "volume": 873500
+            }
+          ]
         }
       },
       {
@@ -131183,6 +133572,39 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "trading_volume": {
+          "symbol": "EXSH.DE",
+          "currency": "EUR",
+          "unit": "shares",
+          "provider": "Yahoo Finance",
+          "retrieved_at": "2026-12-30T11:44:13+01:00",
+          "rows": [
+            {
+              "date": "2026-12-17",
+              "volume": 26324
+            },
+            {
+              "date": "2026-12-21",
+              "volume": 38500
+            },
+            {
+              "date": "2026-12-22",
+              "volume": 17698
+            },
+            {
+              "date": "2026-12-23",
+              "volume": 21979
+            },
+            {
+              "date": "2026-12-28",
+              "volume": 20169
+            },
+            {
+              "date": "2026-12-29",
+              "volume": 67565
+            }
+          ]
         }
       },
       {
@@ -133304,6 +135726,43 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "trading_volume": {
+          "symbol": "NN.AS",
+          "currency": "EUR",
+          "unit": "shares",
+          "provider": "Yahoo Finance",
+          "retrieved_at": "2026-12-30T11:44:13+01:00",
+          "rows": [
+            {
+              "date": "2026-12-18",
+              "volume": 1944045
+            },
+            {
+              "date": "2026-12-21",
+              "volume": 648526
+            },
+            {
+              "date": "2026-12-22",
+              "volume": 569447
+            },
+            {
+              "date": "2026-12-23",
+              "volume": 481436
+            },
+            {
+              "date": "2026-12-24",
+              "volume": 171307
+            },
+            {
+              "date": "2026-12-28",
+              "volume": 314583
+            },
+            {
+              "date": "2026-12-29",
+              "volume": 327163
+            }
+          ]
         }
       },
       {
@@ -135377,6 +137836,43 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "trading_volume": {
+          "symbol": "ASRNL.AS",
+          "currency": "EUR",
+          "unit": "shares",
+          "provider": "Yahoo Finance",
+          "retrieved_at": "2026-12-30T11:44:13+01:00",
+          "rows": [
+            {
+              "date": "2026-12-18",
+              "volume": 1091630
+            },
+            {
+              "date": "2026-12-21",
+              "volume": 303355
+            },
+            {
+              "date": "2026-12-22",
+              "volume": 404746
+            },
+            {
+              "date": "2026-12-23",
+              "volume": 345053
+            },
+            {
+              "date": "2026-12-24",
+              "volume": 104644
+            },
+            {
+              "date": "2026-12-28",
+              "volume": 208056
+            },
+            {
+              "date": "2026-12-29",
+              "volume": 270635
+            }
+          ]
         }
       },
       {
@@ -137465,6 +139961,43 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "trading_volume": {
+          "symbol": "MU",
+          "currency": "USD",
+          "unit": "shares",
+          "provider": "Yahoo Finance",
+          "retrieved_at": "2026-12-30T11:44:13+01:00",
+          "rows": [
+            {
+              "date": "2026-12-18",
+              "volume": 70158600
+            },
+            {
+              "date": "2026-12-21",
+              "volume": 29984200
+            },
+            {
+              "date": "2026-12-22",
+              "volume": 29367900
+            },
+            {
+              "date": "2026-12-23",
+              "volume": 23589100
+            },
+            {
+              "date": "2026-12-24",
+              "volume": 15601300
+            },
+            {
+              "date": "2026-12-28",
+              "volume": 24320000
+            },
+            {
+              "date": "2026-12-29",
+              "volume": 28677700
+            }
+          ]
         }
       },
       {
@@ -139725,6 +142258,43 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "trading_volume": {
+          "symbol": "MBG.DE",
+          "currency": "EUR",
+          "unit": "shares",
+          "provider": "Yahoo Finance",
+          "retrieved_at": "2026-12-30T11:44:13+01:00",
+          "rows": [
+            {
+              "date": "2026-12-17",
+              "volume": 2585047
+            },
+            {
+              "date": "2026-12-18",
+              "volume": 6285278
+            },
+            {
+              "date": "2026-12-21",
+              "volume": 3109392
+            },
+            {
+              "date": "2026-12-22",
+              "volume": 2903635
+            },
+            {
+              "date": "2026-12-23",
+              "volume": 2448600
+            },
+            {
+              "date": "2026-12-28",
+              "volume": 1576418
+            },
+            {
+              "date": "2026-12-29",
+              "volume": 1794802
+            }
+          ]
         }
       },
       {
@@ -141965,6 +144535,43 @@
           "missing_fields": [],
           "not_applicable_fields": [],
           "static_fields": []
+        },
+        "trading_volume": {
+          "symbol": "RDDT",
+          "currency": "USD",
+          "unit": "shares",
+          "provider": "Yahoo Finance",
+          "retrieved_at": "2026-12-30T11:44:13+01:00",
+          "rows": [
+            {
+              "date": "2026-12-18",
+              "volume": 12635400
+            },
+            {
+              "date": "2026-12-21",
+              "volume": 5609100
+            },
+            {
+              "date": "2026-12-22",
+              "volume": 4391600
+            },
+            {
+              "date": "2026-12-23",
+              "volume": 2966200
+            },
+            {
+              "date": "2026-12-24",
+              "volume": 1972800
+            },
+            {
+              "date": "2026-12-28",
+              "volume": 4357500
+            },
+            {
+              "date": "2026-12-29",
+              "volume": 5193000
+            }
+          ]
         }
       }
     ],

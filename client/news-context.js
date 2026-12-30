@@ -1,38 +1,23 @@
 'use strict';
 
 (() => {
-  const sections = [
-    {key:'indicators', title:'Indices and market indicators', link:'https://eulerpool.com/financial-data-api/market-indicators'},
-    {key:'commodities', title:'Commodities', link:'https://eulerpool.com/developers/api/commodity/prices/all'},
-    {key:'economic', title:'Economic calendar', link:'https://eulerpool.com/macro/calendar', filters:['Upcoming','Reported']},
-    {key:'earnings', title:'Earnings calendar', link:'https://eulerpool.com/developers/api/analytics/earnings/calendar', filters:['This week','Next week']},
-    {key:'yield-curve', title:'US Treasury yield curve', link:'https://eulerpool.com/bonds/US10Y/curve'},
-    {key:'rates', title:'Rate expectations', link:'https://eulerpool.com/developers/api/macro/rate/probabilities'},
-    {key:'deals', title:'Pending M&A', link:'https://eulerpool.com/developers/api/deals/merger/terms'},
-    {key:'insiders', title:'US insider filings', link:'https://eulerpool.com/tools/insider-trading'}
+  const product = [
+    ['sp500','S&P 500'], ['nasdaq','Nasdaq'], ['vix','VIX'], ['tnx_10y','US 10Y'],
+    ['eurusd','EUR/USD'], ['GOLD','Gold'], ['BRENT','Brent'], ['BTC','Bitcoin']
   ];
-  const timeZone = 'Europe/Berlin';
-  const day = new Intl.DateTimeFormat('sv-SE',{timeZone});
-  const date = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone});
-  const clock = new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone});
-  const decimal = new Intl.NumberFormat('en-GB',{maximumFractionDigits:2});
-  const compact = new Intl.NumberFormat('en-GB',{notation:'compact',maximumFractionDigits:2});
-  let root, cards = [];
+  const number = new Intl.NumberFormat('de-DE',{maximumFractionDigits:2});
+  const fx = new Intl.NumberFormat('de-DE',{minimumFractionDigits:4,maximumFractionDigits:4});
+  const date = new Intl.DateTimeFormat('de-DE',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+  const api = '/api/projects/floyd/news/context/';
+  const pending = new Map(), quotes = new Map();
+  let strip, curve, project, snapshot, curveData, curveNote = '', stripNote = '', attempted = false;
+  let chart;
 
-  function node(tag,className,text) {
+  function node(tag,className,content) {
     const element = document.createElement(tag);
     if (className) element.className=className;
-    if (text) element.textContent=text;
+    if (content !== undefined && content !== null) element.textContent=content;
     return element;
-  }
-
-  function formatDate(value) {
-    const instant = Date.parse(value);
-    return Number.isFinite(instant) ? date.format(instant) : '';
-  }
-
-  function num(value,suffix='') {
-    return Number.isFinite(value) ? decimal.format(value) + suffix : '';
   }
 
   function external(name,url) {
@@ -43,208 +28,212 @@
     return link;
   }
 
-  function reading(item) {
-    if (!Number.isFinite(item?.value)) return '';
-    const value=item.value*(item.multiplier || 1);
-    return [compact.format(value),item.currency?.toUpperCase()].filter(Boolean).join(' ');
+  function displayDate(value) {
+    return Number.isFinite(Date.parse(value)) ? date.format(new Date(value)) : '';
   }
 
-  function weekBounds(next) {
-    const now=new Date(day.format(Date.now())+'T00:00:00Z');
-    const weekday=(now.getUTCDay()+6)%7;
-    now.setUTCDate(now.getUTCDate()-weekday+(next ? 7 : 0));
-    const first=now.toISOString().slice(0,10);
-    now.setUTCDate(now.getUTCDate()+6);
-    return [first,now.toISOString().slice(0,10)];
+  function changeFor(quote) {
+    if (!Number.isFinite(quote?.previous) || !Number.isFinite(quote.value) || quote.previous === 0) return null;
+    return (quote.unit === 'percent' ? (quote.value-quote.previous)*100 : (quote.value/quote.previous-1)*100);
   }
 
-  function displayRows(card,items) {
-    switch(card.key) {
-      case 'indicators': return items.map(row=>{
-        const change=Number.isFinite(row.previous) && row.previous>0
-          ? row.unit==='percent' ? (row.value-row.previous)*100 : (row.value/row.previous-1)*100
-          : null;
-        const sign=change>0 ? '+' : '';
-        return {label:row.name,meta:formatDate(row.date),value:num(row.value,row.unit==='percent' ? '%' : ''),
-          detail:change==null ? '' : sign+num(change,row.unit==='percent' ? ' bp' : '%')};
-      });
-      case 'commodities': return items.map(row=>({label:row.symbol,meta:formatDate(row.date),value:num(row.price),detail:row.unit || row.currency}));
-      case 'economic': return items.filter(item=>card.filter ? item.actual!=null
-        : item.actual==null && (item.fullDay ? item.scheduledAt.slice(0,10) >= day.format(Date.now()) : Date.parse(item.scheduledAt) >= Date.now()))
-        .sort((a,b)=>a.scheduledAt.localeCompare(b.scheduledAt)*(card.filter ? -1 : 1))
-        .map(row=>({
-          label:row.name, meta:[row.countryCode?.toUpperCase(),formatDate(row.scheduledAt),
-            row.fullDay ? 'All day' : Number.isFinite(Date.parse(row.scheduledAt)) ? clock.format(new Date(row.scheduledAt)) : ''].filter(Boolean).join(' · '),
-          value:reading(row.actual) || reading(row.consensus) || reading(row.forecast) || reading(row.previous),
-          detail:row.actual ? 'Actual' : row.consensus ? 'Consensus' : row.forecast ? 'Forecast' : row.previous ? 'Previous' : ''
-        }));
-      case 'earnings': {
-        const [first,last]=weekBounds(card.filter);
-        return items.filter(row=>row.reportDate>=first && row.reportDate<=last).sort((a,b)=>a.reportDate.localeCompare(b.reportDate)).map(row=>({
-          label:row.companyName || row.ticker, meta:[row.ticker,formatDate(row.reportDate),row.timeOfDay].filter(Boolean).join(' · '),
-          value:num(row.epsActual ?? row.epsEstimate), detail:row.epsActual!=null ? 'Reported EPS' : row.epsEstimate!=null ? 'Expected EPS' : ''
-        }));
+  function ecbQuote() {
+    const row=snapshot?.fx_rates;
+    const value=row?.rates?.USD;
+    if (row?.base==='EUR' && Number.isFinite(value) && value>0) return {
+      value, date:row.as_of, source:'EZB', sourceUrl:'https://www.ecb.europa.eu/stats/eurofxref/'
+    };
+  }
+
+  function renderStrip() {
+    strip.hidden=project!=='floyd';
+    if (strip.hidden) return;
+    const missing=product.filter(([symbol])=>symbol!=='eurusd' && symbol!=='tnx_10y' && !quotes.has(symbol));
+    const list=node('dl','news-market-tiles');
+    for (const [symbol,label] of product) {
+      const row=node('div','news-market-tile');
+      const quote=quotes.get(symbol) ?? (symbol==='eurusd' ? ecbQuote() : null);
+      const heading=node('dt',null,label);
+      if (quote?.sourceUrl) heading.replaceChildren(external(label,quote.sourceUrl));
+      const value=Number.isFinite(quote?.value)
+        ? (symbol==='eurusd' ? fx : number).format(quote.value) + (quote.unit==='percent' ? ' %' : '') : '–';
+      const figures=node('dd');
+      const current=node('strong',null,value);
+      if (quote) current.title=[quote.currency,quote.source,displayDate(quote.date)].filter(Boolean).join(' · ');
+      const change=changeFor(quote);
+      const sourceDate=node('small','news-market-date',displayDate(quote?.date));
+      figures.append(current);
+      if (change!==null) {
+        const direction=change>0 ? 'is-positive' : change<0 ? 'is-negative' : '';
+        const shown=(change>0 ? '+' : '') + number.format(change) + (quote.unit==='percent' ? ' bp' : ' %');
+        figures.append(node('span',direction,shown));
       }
-      case 'yield-curve': return curvePoints(items).map(row=>({label:row.tenor,meta:formatDate(row.date),value:num(row.yield,'%')}));
-      case 'rates': return items.map(row=>({
-        label:row.bank,meta:['Next meeting',formatDate(row.meetingDate)].join(' '),
-        value:num(row.expectedChangeBp,' bp') || num(row.policyRate,'%'),
-        detail:[[row.probabilityCut,'cut'],[row.probabilityHold,'hold'],[row.probabilityHike,'hike']]
-          .filter(([value])=>Number.isFinite(value)).map(([value,label])=>num(value,'%')+' '+label).join(' · ')
-      }));
-      case 'deals': return items.map(row=>({
-        label:row.target,meta:[row.acquirer,row.expectedClosing ? 'Expected '+(formatDate(row.expectedClosing) || row.expectedClosing) : formatDate(row.announced)]
-          .filter(Boolean).join(' · '),value:num(row.spreadPct,'%'),detail:row.spreadPct==null ? '' : 'Spread',url:row.url
-      }));
-      case 'insiders': return items.map(row=>({
-        label:row.company || row.ticker,meta:[row.owner,row.relationship].filter(Boolean).join(' · '),
-        value:formatDate(row.filingDate),detail:row.form
-      }));
-      default: return [];
+      row.append(heading,figures,sourceDate);
+      list.append(row);
     }
+    const actions=node('div','news-strip-actions');
+    const status=node('span','news-message',stripNote);
+    status.setAttribute('role','status');
+    actions.append(status);
+    if (missing.length && !attempted) {
+      const button=node('button','dashboard-filter-action','Eulerpool-Kurse laden');
+      button.type='button';
+      button.disabled=pending.has('market-strip');
+      button.addEventListener('click',()=>load('market-strip'));
+      actions.append(button);
+    }
+    strip.replaceChildren(list,actions);
   }
 
-  function curvePoints(items) {
-    const maturity = ({tenor}) => Number.parseInt(tenor,10)*({y:12,m:1}[tenor.at(-1).toLowerCase()]);
-    const points=items.filter(item=>Number.isFinite(maturity(item)));
-    const latest=points.map(item=>item.date).sort().at(-1);
-    return points.filter(item=>item.date===latest).sort((a,b)=>maturity(a)-maturity(b));
+  function maturity({tenor}) {
+    return typeof tenor==='string' ? Number(tenor.slice(0,-1))*({y:12,m:1}[tenor.at(-1)?.toLowerCase()]) : NaN;
   }
 
-  function plot(card,items) {
-    if (card.key !== 'yield-curve' || !window.Chart) return;
-    const points=curvePoints(items);
-    if (points.length<2) return;
-    const wrap=node('div','news-tool-chart');
-    const canvas=node('canvas');
-    canvas.setAttribute('role','img');
-    canvas.setAttribute('aria-label','US Treasury yield curve in percent');
-    wrap.append(canvas);
-    card.results.append(wrap);
-    const style=getComputedStyle(root);
-    card.chart=new window.Chart(canvas,{type:'line',data:{
-      labels:points.map(item=>item.tenor),
-      datasets:[{data:points.map(item=>item.yield),borderColor:style.getPropertyValue('--accent-copy-blue').trim(),borderWidth:2,pointRadius:2}]
-    },options:{maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},
-      scales:{x:{ticks:{color:style.getPropertyValue('--muted').trim()},grid:{display:false}},
-        y:{ticks:{color:style.getPropertyValue('--muted').trim(),callback:value=>value+'%'},grid:{display:false}}}}});
-  }
-
-  function render(card) {
-    card.chart?.destroy();
-    card.chart=null;
-    card.results.replaceChildren();
-    if (!card.data) return;
-    const rows=displayRows(card,card.data.items);
-    if (!rows.length) {
-      card.results.append(node('p','news-market-label','No matching entries in the retrieved window.'));
+  function renderCurve() {
+    chart?.destroy();
+    chart=null;
+    curve.hidden=project!=='floyd';
+    if (curve.hidden) return;
+    const header=node('header','news-widget-header');
+    const title=node('h3',null,'US-Zinskurve');
+    title.id='news-curve-title';
+    header.append(title);
+    curve.replaceChildren(header);
+    const valid=(curveData?.items ?? []).filter(row=>Number.isFinite(row.yield) && Number.isFinite(maturity(row)));
+    const latest=valid.map(item=>item.date).sort().at(-1);
+    const points=valid.filter(item=>item.date===latest).sort((a,b)=>maturity(a)-maturity(b));
+    if (points.length<2) {
+      const message=curveNote || (pending.has('yield-curve') ? 'Zinskurve wird geladen …' : 'US-Zinskurve ist gerade nicht verfügbar.');
+      const status=node('p','news-message',message);
+      status.setAttribute('role','status');
+      curve.append(status);
+      if (!pending.has('yield-curve')) {
+        const retry=node('button','dashboard-filter-action','Erneut laden');
+        retry.type='button';
+        retry.addEventListener('click',()=>load('yield-curve'));
+        curve.append(retry);
+      }
       return;
     }
-    plot(card,card.data.items);
-    const list=node('ul','news-market-list');
-    for (const row of rows.slice(0,14)) {
-      const li=node('li','news-market-row');
-      const identity=node('span');
-      if (row.url && /^https:\/\//.test(row.url)) identity.append(external(row.label,row.url));
-      else identity.textContent=row.label;
-      if (row.meta) identity.append(node('small',null,row.meta));
-      const value=node('span',null,row.value);
-      if (row.detail) value.append(node('small',null,row.detail));
-      li.append(identity,value);
-      list.append(li);
+
+    const asOf=node('small',null,displayDate(latest) + ' · ');
+    if (curveData.sourceUrl) asOf.append(external(curveData.source ?? 'Quelle',curveData.sourceUrl));
+    header.append(asOf);
+    if (window.Chart) {
+      const wrap=node('div','news-curve-chart');
+      const canvas=node('canvas');
+      canvas.setAttribute('role','img');
+      canvas.setAttribute('aria-label','Rendite von US-Staatsanleihen nach Laufzeit in Prozent');
+      wrap.append(canvas);
+      curve.append(wrap);
+      const style=getComputedStyle(curve);
+      const text=style.getPropertyValue('--muted').trim();
+      const accent=style.getPropertyValue('--news-accent').trim();
+      const rule=style.getPropertyValue('--line-soft').trim();
+      chart=new window.Chart(canvas,{type:'line',data:{
+        labels:points.map(item=>item.tenor.toUpperCase()),
+        datasets:[{data:points.map(item=>item.yield),borderColor:accent,backgroundColor:accent,borderWidth:2,pointRadius:2,pointHoverRadius:5}]
+      },options:{maintainAspectRatio:false,animation:false,plugins:{legend:{display:false},
+        tooltip:{callbacks:{label:({parsed})=>number.format(parsed.y)+' %'}}},
+        scales:{x:{ticks:{color:text,maxTicksLimit:6},grid:{display:false}},
+          y:{ticks:{color:text,maxTicksLimit:5,callback:value=>number.format(value)+' %'},grid:{color:rule}}}}});
     }
-    card.results.append(list);
+    const details=node('details','news-curve-details');
+    details.open=!window.Chart;
+    details.append(node('summary',null,'Renditen nach Laufzeit'));
+    const table=node('dl','news-curve-values');
+    for (const {tenor,yield:value} of points) {
+      const row=node('div');
+      row.append(node('dt',null,tenor.toUpperCase()),node('dd',null,number.format(value)+' %'));
+      table.append(row);
+    }
+    details.append(table);
+    curve.append(details);
   }
 
-  async function load(card) {
-    if (root.hidden || card.request) return;
+  async function load(section) {
+    if (project!=='floyd' || pending.has(section)) return;
     const controller=new AbortController();
-    card.request=controller;
-    card.button.disabled=true;
-    card.status.textContent='Loading…';
+    const isCurve=section==='yield-curve';
+    const isPublic=section==='market-public';
+    pending.set(section,controller);
+    if (isCurve) {
+      curveNote='';
+      renderCurve();
+    } else if (!isPublic) {
+      stripNote='Marktkurse werden geladen …';
+      renderStrip();
+    }
     try {
-      const response=await fetch('/api/projects/floyd/news/context/'+card.key,
-        {method:'POST',cache:'no-store',signal:controller.signal});
-      if (card.request!==controller) return;
+      const response=await fetch(api+section,{method:'POST',cache:'no-store',signal:controller.signal});
+      if (pending.get(section)!==controller) return;
       if (!response.ok) {
-        card.status.textContent=response.status===429 ? 'Daily request used for this panel.'
-          : response.status===401 ? 'Sign in again to load these data.'
-            : 'Eulerpool could not provide these data.';
+        if (isCurve) curveNote='US-Zinskurve konnte nicht geladen werden.';
+        else if (!isPublic) stripNote=response.status===429 ? 'Das Eulerpool-Abruflimit für heute ist erreicht.' : 'Eulerpool-Marktkurse sind gerade nicht verfügbar.';
         return;
       }
       const data=await response.json();
-      if (card.request!==controller) return;
-      if (data.section!==card.key || !Array.isArray(data.items)) throw new Error('Invalid market data');
-      card.data=data;
-      card.status.textContent='Retrieved '+formatDate(data.fetchedAt);
-      card.tools.hidden=!card.filters;
-      render(card);
+      if (pending.get(section)!==controller) return;
+      if (!Array.isArray(data?.items)) throw new Error('Invalid market data');
+      if (isCurve) {
+        curveData=data;
+        if (data.benchmark) quotes.set('tnx_10y',data.benchmark);
+      } else {
+        for (const item of data.items) {
+          if (Number.isFinite(item.value) && (!isPublic || !quotes.has(item.symbol))) {
+            quotes.set(item.symbol,{source:data.source,sourceUrl:data.sourceUrl,...item});
+          }
+        }
+        if (!isPublic) stripNote=data.unavailable?.length ? 'Einige Marktkurse sind aktuell nicht verfügbar.' : '';
+      }
     } catch (error) {
-      if (card.request===controller && error.name!=='AbortError') card.status.textContent='Could not load these data.';
+      if (pending.get(section)===controller && error.name!=='AbortError') {
+        if (isCurve) curveNote='US-Zinskurve konnte nicht geladen werden.';
+        else if (!isPublic) stripNote='Marktkurse konnten nicht geladen werden.';
+      }
     } finally {
-      if (card.request===controller) {
-        card.request=null;
-        card.button.disabled=false;
-        card.button.hidden=Boolean(card.data);
+      if (pending.get(section)===controller) {
+        pending.delete(section);
+        if (!isCurve && !isPublic) attempted=true;
+        renderStrip();
+        if (isCurve) renderCurve();
       }
     }
   }
 
-  function mount(section) {
-    root=section;
-    cards=sections.map(definition=>{
-      const container=node('section','news-widget');
-      container.dataset.section=definition.key;
-      const header=node('header','news-widget-header');
-      header.append(node('h4',null,definition.title),external('Eulerpool ↗',definition.link));
-      const body=node('div','news-tool-body');
-      const button=node('button','dashboard-filter-action','Load data');
-      button.type='button';
-      button.setAttribute('aria-label','Load '+definition.title.toLowerCase());
-      const tools=node('div','dashboard-toggle-group');
-      tools.setAttribute('role','group');
-      tools.setAttribute('aria-label',definition.title+' period');
-      tools.hidden=true;
-      const status=node('p');
-      status.setAttribute('role','status');
-      const results=node('div','news-tool-results');
-      const card={...definition,container,button,tools,status,results,filter:0};
-      for (const [index,label] of (definition.filters ?? []).entries()) {
-        const filter=node('button',null,label);
-        filter.type='button';
-        filter.setAttribute('aria-pressed',String(index===0));
-        filter.addEventListener('click',()=>{
-          card.filter=index;
-          [...tools.children].forEach((item,position)=>item.setAttribute('aria-pressed',String(position===index)));
-          render(card);
-        });
-        tools.append(filter);
-      }
-      button.addEventListener('click',()=>load(card));
-      body.append(button,tools,status,results);
-      container.append(header,body);
-      return card;
-    });
-    root.querySelector('#news-context-grid').replaceChildren(...cards.map(card=>card.container));
+  function mount(stripNode,curveNode) {
+    strip=stripNode;
+    curve=curveNode;
   }
 
-  function update(project) {
-    root.hidden=project!=='floyd';
+  function update(currentProject,data) {
+    if (!strip) return;
+    const changed=currentProject!==project;
+    project=currentProject;
+    snapshot=data;
+    renderStrip();
+    if (changed) {
+      renderCurve();
+      if (project==='floyd') {
+        load('yield-curve');
+        load('market-public');
+      }
+    }
   }
 
   function reset() {
-    for (const card of cards) {
-      card.request?.abort();
-      card.request=null;
-      card.data=null;
-      card.filter=0;
-      [...card.tools.children].forEach((item,index)=>item.setAttribute('aria-pressed',String(index===0)));
-      card.button.hidden=false;
-      card.button.disabled=false;
-      card.tools.hidden=true;
-      card.status.textContent='';
-      render(card);
-    }
+    for (const controller of pending.values()) controller.abort();
+    pending.clear();
+    quotes.clear();
+    project=null;
+    snapshot=null;
+    curveData=null;
+    curveNote='';
+    stripNote='';
+    attempted=false;
+    strip?.replaceChildren();
+    renderStrip();
+    renderCurve();
   }
 
   window.TreehouseNewsContext=Object.freeze({mount,update,reset});

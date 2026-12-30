@@ -1092,50 +1092,60 @@
           </div>
           <div id="deep-research-content"></div>
         </section>
-            <section id="news-panel" aria-labelledby="studio-title" hidden>
+            <section id="news-panel" aria-labelledby="news-title" hidden>
               <header class="news-masthead">
-                <h2>news</h2>
-                <div class="news-masthead-meta">
-                  <time id="news-today"></time>
-                  <button type="button" class="dashboard-filter-action" id="news-market-jump" hidden>Market tools ↓</button>
+                <div>
+                  <h2 id="news-title">News</h2>
+                  <p>What's moving them stonks?</p>
                 </div>
+                <time id="news-today"></time>
               </header>
+              <div id="news-market-strip" class="news-market-strip" aria-label="Marktüberblick"></div>
+              <div id="news-topics" class="news-topics" role="group" aria-label="Nachrichtenthemen"></div>
+              <nav id="news-depots" class="tabs news-depots" aria-label="Depots für News" hidden></nav>
               <div class="news-desk">
-                <section class="news-editorial" aria-label="Financial news">
+                <section class="news-editorial" aria-label="Finanznachrichten">
                   <article id="news-lead" class="news-lead" hidden></article>
                   <div class="news-feed">
                     <div class="news-feed-header">
-                      <h3>Latest</h3>
+                      <h3>Aktuell</h3>
                       <div class="news-feed-actions">
-                        <label class="sr-only" for="news-language">News language</label>
+                        <label class="sr-only" for="news-language">Nachrichtensprache</label>
                         <select id="news-language"><option value="de">Deutsch</option><option value="en">English</option></select>
-                        <button id="news-reload" type="button" class="dashboard-filter-action">Refresh feed</button>
+                        <button id="news-reload" type="button" class="dashboard-filter-action">Aktualisieren</button>
                       </div>
                     </div>
                     <div class="news-controls">
-                      <div id="news-scope" class="dashboard-toggle-group" role="group" aria-label="News scope">
-                        <button type="button" data-scope="all" aria-pressed="true">All news</button>
-                        <button type="button" data-scope="holdings" aria-pressed="false">My holdings</button>
+                      <div id="news-scope" class="dashboard-toggle-group" role="group" aria-label="Nachrichtenfilter">
+                        <button type="button" data-scope="all" aria-pressed="true">Alle</button>
+                        <button type="button" data-scope="holdings" aria-pressed="false">Watchlist</button>
                       </div>
-                      <label class="sr-only" for="news-query">Search news</label>
-                      <input id="news-query" type="search" placeholder="Search news" autocomplete="off">
+                      <label class="sr-only" for="news-query">News durchsuchen</label>
+                      <input id="news-query" type="search" placeholder="News durchsuchen" autocomplete="off">
                     </div>
-                    <div id="news-topics" class="dashboard-toggle-group" role="group" aria-label="News topics" hidden></div>
                     <p id="news-message" class="news-message" role="status"></p>
-                    <ol id="news-articles" class="news-articles" aria-label="Latest headlines"></ol>
-                    <button id="news-more" class="dashboard-filter-action" type="button" hidden>Show more</button>
+                    <ol id="news-articles" class="news-articles" aria-label="Aktuelle Schlagzeilen"></ol>
+                    <button id="news-more" class="dashboard-filter-action" type="button" hidden>Weitere Meldungen</button>
                     <div class="news-credit">
-                      <a href="https://eulerpool.com/de/news/" target="_blank" rel="noopener noreferrer">Data by Eulerpool</a>
+                      <a href="https://eulerpool.com/de/news" target="_blank" rel="noopener noreferrer">Financial Data provided by Eulerpool Research Systems</a>
                       <time id="news-fetched" hidden></time>
                     </div>
                   </div>
                 </section>
-                <aside id="news-market" class="news-market" aria-label="Market context"></aside>
+                <aside class="news-sidebar" aria-label="Watchlist und Marktdaten">
+                  <section id="news-watchlist" class="news-widget news-watchlist" aria-labelledby="news-watchlist-title" hidden>
+                    <header class="news-widget-header">
+                      <h3 id="news-watchlist-title">Watchlist</h3>
+                      <small id="news-watchlist-meta"></small>
+                    </header>
+                    <div id="news-watchlist-stocks" class="news-watchlist-stocks"></div>
+                    <button id="news-watchlist-load" class="dashboard-filter-action" type="button" hidden></button>
+                    <p id="news-watchlist-status" class="news-message" role="status"></p>
+                  </section>
+                  <section id="news-market" class="news-market" aria-label="Aktienranking"></section>
+                  <section id="news-curve" class="news-widget" aria-labelledby="news-curve-title"></section>
+                </aside>
               </div>
-              <section id="news-context" class="news-context" aria-labelledby="news-context-title" hidden>
-                <header><h3 id="news-context-title" tabindex="-1">Market tools</h3></header>
-                <div id="news-context-grid" class="news-context-grid"></div>
-              </section>
             </section>
             <section id="overview-panel" role="tabpanel" aria-labelledby="tab-overview" hidden>
   <div id="overview-summary" class="summary" aria-label="Included depots combined"></div>
@@ -2383,8 +2393,8 @@
       if (!state.data || !state.projectReady) return;
       if(state.view==='deep-research'){renderDeepResearch();return;}
       if(state.view==='news'){
-        const holdings=[...uniqueDepotStocks(projectDepotStocks()).values()].map(({stock})=>stock);
-        window.TreehouseNews?.update({project:window.ProjectWorkspaces?.id,snapshot:state.data,holdings,quoteEUR,fxRate:eurRates});
+        const depots=projectDepotStocks().map(depot=>({...depot,name:basePortfolio(depot.id)?.name||depot.id}));
+        window.TreehouseNews?.update({project:window.ProjectWorkspaces?.id,snapshot:state.data,depots,quoteEUR,fxRate:eurRates});
         return;
       }
       if(!projectDepotIds().length&&!state.overview){syncProjectPanels();return;}

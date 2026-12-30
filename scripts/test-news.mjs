@@ -68,11 +68,6 @@ const contextCases = {
     row: { ticker: 'EXM', company_name: 'Example', report_date: '2027-01-06', time_of_day: 'bmo', eps_actual: '1.28', eps_estimate: null },
     expected: { ticker: 'EXM', companyName: 'Example', reportDate: '2027-01-06', timeOfDay: 'bmo', epsActual: 1.28, epsEstimate: null }
   },
-  'yield-curve': {
-    path: '/api/1/bonds/yield-curve', search: { country: 'US', days: '1' },
-    row: { code: '10y', date: '2026-12-29', yield: 4.12, maturity_json: [{ d: '2026-12-29', v: 4.12 }] },
-    expected: { tenor: '10y', date: '2026-12-29', yield: 4.12 }
-  },
   rates: {
     path: '/api/1/macro/rate-probabilities', search: { limit: '20' },
     row: { bank: 'Fed', date: '2026-12-29', meeting_date: '2027-01-06', policy_rate: 4.125, expected_change_bp: -21.5,
@@ -96,12 +91,18 @@ const contextCases = {
   indicators: {
     path: '/api/1/market/indicators', search: { days: '7' },
     payload: { sp500: [{date:'2026-12-28',value:7400},{date:'2026-12-29',value:7415.33}], djia: [] },
-    expected: { name:'S&P 500', date:'2026-12-29', value:7415.33, unit:'points', previous:7400 }
+    expected: { symbol:'sp500', name:'S&P 500', date:'2026-12-29', value:7415.33, unit:'points', previous:7400, previousDate:'2026-12-28' }
   },
   commodities: {
     path: '/api/1/commodity/prices', search: {},
     row: { symbol:'ALI', date:'2026-12-20',price:'2814.000000',unit:'USD/mt',currency:'USD' },
     expected: { symbol:'ALI', date:'2026-12-20',price:2814,unit:'USD/mt',currency:'USD' }
+  },
+  bitcoin: {
+    path: '/api/1/desk/price/assets/COIN%3ABTC', search: {},
+    payload: { t:[1798502400,1798588800], c:[87000,88000], currency:'USD' },
+    expected: { symbol:'BTC', name:'Bitcoin', date:'2026-12-30', value:88000, unit:'USD', currency:'USD',
+      previous:87000, previousDate:'2026-12-29' }
   }
 };
 const sqlite = new DatabaseSync(':memory:');
@@ -153,9 +154,96 @@ try {
   await assert.rejects(readNewsContext(claimDb, 'deals', {
     token: manualToken, now: followingBerlinDay, fetcher: async () => new Response('upstream key denied', { status: 401 })
   }), { status: 503, message: 'Eulerpool did not authorize this dataset with the configured API key.' });
+  const commodityList = [{ symbol:'BZ', asOf:'2026-12-29', lastQuote:'62.25', chg:-0.5, unit:'USD/bbl', currency:'USD' },
+    { symbol:'XAU', asOf:'2026-12-29', lastQuote:'4440', chg:12, unit:'USD/oz', currency:'USD' },
+    { symbol:'XAU', asOf:'2026-12-28', lastQuote:'4410', chg:10, unit:'USD/oz', currency:'USD' },
+    { symbol:'XAU', asOf:'2027-01-03', lastQuote:'10000', chg:250, unit:'USD/oz', currency:'USD' }];
+  const stripFetcher = async (target, options) => {
+    if (!target.endsWith('/commodity/list')) return contextFetcher(target, options);
+    assert.equal(new Headers(options.headers).get('Authorization'), 'Bearer ' + manualToken);
+    return Response.json(commodityList);
+  };
+  const strip = await readNewsContext(claimDb, 'market-strip', {
+    token:manualToken, now:followingBerlinDay, fetcher:stripFetcher
+  });
+  assert.deepEqual(strip.items, [contextCases.indicators.expected,
+    {symbol:'GOLD',name:'Gold',date:'2026-12-29',value:4440,unit:'USD/oz',currency:'USD',previous:4428,previousDate:null,
+      source:'Eulerpool',sourceUrl:'https://eulerpool.com/commodity/XAU'},
+    {symbol:'BRENT',name:'Brent',date:'2026-12-29',value:62.25,unit:'USD/bbl',currency:'USD',previous:62.75,previousDate:null,
+      source:'Eulerpool',sourceUrl:'https://eulerpool.com/commodity/BZ'},
+    contextCases.bitcoin.expected
+  ]);
+  assert.deepEqual(strip.unavailable, []);
+  await assert.rejects(readNewsContext(claimDb, 'market-strip', { token:manualToken, now:followingBerlinDay, fetcher:stripFetcher }), { status:429 });
+  const nextDay = followingBerlinDay + 86400000;
+  await readNewsContext(claimDb, 'market-commodities', { token:manualToken, now:nextDay, fetcher:stripFetcher });
+  const partial = await readNewsContext(claimDb, 'market-strip', { token:manualToken, now:nextDay, fetcher:stripFetcher });
+  assert.deepEqual(partial.unavailable, ['market-commodities']);
+  assert.deepEqual(partial.items.map(row => row.symbol), ['sp500','BTC']);
 } finally {
   sqlite.close();
 }
+
+const treasuryEntry = (date, rates) => `<entry><content><m:properties><d:NEW_DATE m:type="Edm.DateTime">${date}T00:00:00</d:NEW_DATE>`
+  + Object.entries(rates).map(([field,value]) => `<d:BC_${field} m:type="Edm.Double">${value}</d:BC_${field}>`).join('')
+  + '</m:properties></content></entry>';
+const treasuryResponse = entries => new Response(`<?xml version="1.0"?><feed xml:base="https://home.treasury.gov/" xmlns="http://www.w3.org/2005/Atom">${entries}</feed>`,
+  { headers:{'Content-Type':'application/xml'} });
+let treasuryCalls = 0;
+const treasuryFetcher = async (target, options) => {
+  const url = new URL(target);
+  assert.equal(url.origin,'https://home.treasury.gov');
+  assert.equal(url.searchParams.get('data'),'daily_treasury_yield_curve');
+  assert.equal(new Headers(options.headers).has('Authorization'), false);
+  treasuryCalls++;
+  return treasuryResponse(treasuryEntry('2026-12-30',{'10YEAR':4.29,'2YEAR':3.88,'1MONTH':3.72,'1_5MONTH':3.78})
+    + treasuryEntry('2026-12-29',{'10YEAR':4.26,'2YEAR':3.87,'20YEAR':4.56}) + treasuryEntry('2027-01-01',{'10YEAR':40}));
+};
+const curves = await Promise.all(Array.from({ length:2 }, () => readNewsContext(null, 'yield-curve', {
+  token:manualToken, now:manualNow, fetcher:treasuryFetcher
+})));
+assert.equal(treasuryCalls, 1);
+assert.deepEqual(curves[0], curves[1]);
+assert.deepEqual(curves[0].items, [
+  {tenor:'1m',date:'2026-12-30',yield:3.72}, {tenor:'1.5m',date:'2026-12-30',yield:3.78},
+  {tenor:'2y',date:'2026-12-30',yield:3.88}, {tenor:'10y',date:'2026-12-30',yield:4.29}
+]);
+assert.equal(curves[0].benchmark.source, 'U.S. Treasury');
+assert.equal(curves[0].benchmark.previous, 4.26);
+assert.equal(curves[0].benchmark.previousDate, '2026-12-29');
+await readNewsContext(null,'yield-curve',{ now:manualNow+15*60*1000, fetcher:treasuryFetcher });
+assert.equal(treasuryCalls,2);
+
+const months = [];
+const yearTurn = await readNewsContext(null,'yield-curve',{
+  now:Date.parse('2027-01-01T22:00:00Z'), fetcher:async target => {
+    const month = new URL(target).searchParams.get('field_tdr_date_value_month');
+    months.push(month);
+    return treasuryResponse(month === '202701' ? '' : treasuryEntry('2026-12-31',{'10YEAR':4.29,'2YEAR':3.88})
+      + treasuryEntry('2026-12-30',{'10YEAR':4.26}));
+  }
+});
+assert.deepEqual(months,['202701','202612']);
+assert.equal(yearTurn.benchmark.date,'2026-12-31');
+assert.equal(yearTurn.benchmark.previousDate,'2026-12-30');
+
+let publicMarketCalls = 0;
+const publicFetcher = async (target, options) => {
+  const url = new URL(target);
+  assert.equal(url.origin + url.pathname,'https://fred.stlouisfed.org/graph/fredgraph.csv');
+  assert.equal(url.searchParams.get('id'),'DCOILBRENTEU');
+  assert.equal(new Headers(options.headers).has('Authorization'),false);
+  publicMarketCalls++;
+  return new Response('observation_date,DCOILBRENTEU\r\n2026-12-28,60.89\r\n2026-12-29,61.21\r\n2026-12-30,\r\n2026-12-31,99.01', {
+    headers:{'Content-Type':'application/csv'}
+  });
+};
+const publicMarket = await readNewsContext(null,'market-public',{ token:manualToken, now:manualNow, fetcher:publicFetcher });
+assert.deepEqual(publicMarket.items,[{symbol:'BRENT',name:'Brent',date:'2026-12-29',value:61.21,unit:'USD/bbl',currency:'USD',
+  previous:60.89,previousDate:'2026-12-28',source:'U.S. Energy Information Administration via FRED',
+  sourceUrl:'https://fred.stlouisfed.org/series/DCOILBRENTEU'}]);
+await readNewsContext(null,'market-public',{ now:manualNow+15*60*1000, fetcher:publicFetcher });
+assert.equal(publicMarketCalls,1);
 
 // Exercise the real session gate against an isolated stand-in with a known session.
 const cookie = 'a'.repeat(64);

@@ -8,6 +8,7 @@ import { isDeepResearchPilotIsin, validResearchIsin } from './deep-research.mjs'
 import { readFairValue, refreshFairValue, runFairValueSchedule } from './fair-value.mjs';
 import { buildFairValuePilotEntries } from './fair-value-priority.mjs';
 import { NewsFeedError, readNews, readNewsContext } from './news.mjs';
+import { loadNewsWatchlist } from './news-watchlist.mjs';
 
 /**
  * Private project API for the Research Studio Cloudflare Worker.
@@ -922,17 +923,22 @@ export async function handleProjectApi(request, env, context, researchIsins) {
       return json({ projects: [] });
     }
     if (pathname === '/api/projects/stock-research') return await handleStockResearch(request, env);
-    const newsRoute = /^\/api\/projects\/floyd\/news(?:\/context\/([a-z-]+))?$/.exec(pathname);
+    const newsRoute = /^\/api\/projects\/floyd\/news(?:\/(watchlist)|\/context\/([a-z-]+))?$/.exec(pathname);
     if (newsRoute) {
-      const [,section] = newsRoute;
-      const method = section ? 'POST' : 'GET';
+      const [,watchlist,section] = newsRoute;
+      const method = watchlist || section ? 'POST' : 'GET';
       if (request.method !== method) throw new ApiError(405, 'This method is not allowed.', { Allow: method });
-      if (section) assertSameOrigin(request);
+      if (method === 'POST') assertSameOrigin(request);
       await ensureSchema(env.DB);
       await requireSession(request, env, 'floyd');
       try {
-        if (section) {
-          const token = await readSecret(env, 'EULERPOOL_API_KEY').catch(() => null);
+        if (method === 'POST') {
+          const isPublicDataset = section === 'yield-curve' || section === 'market-public';
+          const token = isPublicDataset ? null : await readSecret(env, 'EULERPOOL_API_KEY').catch(() => null);
+          if (watchlist) {
+            const identifier = new URL(request.url).searchParams.get('identifier');
+            return json(await loadNewsWatchlist(env.DB, { token, identifier }));
+          }
           return json(await readNewsContext(env.DB, section, { token }));
         }
         return json(await readNews(new URL(request.url).searchParams.get('language') ?? 'de'));

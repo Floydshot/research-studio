@@ -930,5 +930,5 @@
       else render();
     };
   }
-  window.TreehouseDeepResearch = {mount,reset:()=>clear?.(),update:context=>mounted?.(context)};
+  window.TreehouseDeepResearch = {mount,reset:()=>clear?.(),update:context=>mounted?.(context),securityIsin:isin};
 })();

@@ -8063,6 +8063,52 @@ def _completed_return_history(history: Any, info: dict[str, Any], now: datetime)
     return history.loc[mask]
 
 
+def completed_trading_volume(history: Any, metadata: Any, ticker: str, now: datetime) -> dict[str, Any] | None:
+    """Keep actual share/ETF-unit volume from the existing Yahoo daily bars."""
+    if (not isinstance(metadata, Mapping) or metadata.get("symbol") != ticker
+            or metadata.get("instrumentType") not in {"EQUITY", "ETF"}
+            or not isinstance(metadata.get("currency"), str)
+            or not isinstance(metadata.get("exchangeTimezoneName"), str)
+            or not {"Close", "Volume"} <= set(history.columns)):
+        return None
+    try:
+        zone = ZoneInfo(metadata["exchangeTimezoneName"])
+    except (ValueError, KeyError):
+        return None
+    completed = _completed_return_history(history, metadata, now).sort_index().tail(7)
+    rows = []
+    for stamp, raw_close, raw_volume in completed[["Close", "Volume"]].itertuples():
+        close, volume = finite_number(raw_close), finite_number(raw_volume)
+        if close is None or close <= 0 or volume is None or not 0 < volume < 2 ** 53 or not volume.is_integer():
+            continue
+        local_stamp = stamp.tz_convert(zone) if stamp.tzinfo else stamp.tz_localize(zone)
+        rows.append(dict(date=local_stamp.date().isoformat(), volume=int(volume)))
+    if not rows:
+        return None
+    return dict(symbol=ticker, currency=metadata["currency"], unit="shares", provider="Yahoo Finance",
+                retrieved_at=iso_now(now), rows=rows)
+
+
+def apply_trading_volume(stock: dict[str, Any], previous: dict[str, Any], payload: dict[str, Any], now: datetime) -> None:
+    candidates = []
+    for source in (payload.get("trading_volume"), previous.get("trading_volume")):
+        if (not isinstance(source, dict) or source.get("symbol") != stock["ticker"]
+                or source.get("currency") != stock.get("currency") or source.get("unit") != "shares"
+                or source.get("provider") != "Yahoo Finance"):
+            continue
+        rows, retrieved = source.get("rows"), _batch_instant(source.get("retrieved_at"))
+        if not isinstance(rows, list) or not rows or not isinstance(rows[-1], dict) or not retrieved or retrieved > now:
+            continue
+        try:
+            session = date.fromisoformat(rows[-1].get("date"))
+        except (TypeError, ValueError):
+            continue
+        if session <= now.astimezone(BERLIN).date():
+            candidates.append((session, retrieved, source))
+    if candidates:
+        stock["trading_volume"] = max(candidates, key=lambda entry: entry[:2])[2]
+
+
 # Outlook dividend and currency inputs. All cash histories use ex dates.
 DIVIDEND_GROWTH_VERSION = 1
 ECB_FX_SOURCE = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
@@ -9349,6 +9395,9 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int,
             # the provider supplies that session's actual closing price.
             long_history = security.history(period="max", interval="1d", auto_adjust=False, actions=True, keepna=True, timeout=12)
             metadata = security.get_history_metadata()
+            trading_volume = completed_trading_volume(long_history, metadata, ticker, datetime.fromisoformat(iso_now()))
+            if trading_volume:
+                pipe.send(dict(trading_volume=trading_volume))
             history_info = (
                 {key: metadata[key] for key in ("currency", "exchangeTimezoneName", "currentTradingPeriod")
                  if key in metadata and metadata[key] is not None}
@@ -10001,6 +10050,7 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
     # Validate against the actual merge time without changing its source stamp.
     apply_period_returns(stock, previous, payload, iso_now())
     apply_price_returns(stock, previous, payload, iso_now())
+    apply_trading_volume(stock, previous, payload, datetime.fromisoformat(iso_now()))
     if portfolio_id != 'universe':
         apply_dividend_growth(stock, previous, payload)
     if portfolio_id == 'universe':
