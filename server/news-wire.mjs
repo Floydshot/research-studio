@@ -1,4 +1,5 @@
 import { newsExcerpt, readNews } from './news.mjs';
+import { newsArticleKey } from './news-watchlist.mjs';
 
 const REFRESH_MS = 30 * 60_000;
 const RETENTION_MS = 72 * 60 * 60_000;
@@ -39,6 +40,13 @@ function response(fetchedAt, items, now, stale = false) {
 async function storedWire(db) {
   const row = await db.prepare('SELECT fetched_at, items FROM news_wire WHERE id=1').first();
   return row ? { fetchedAt: row.fetched_at, items: JSON.parse(row.items) } : null;
+}
+
+export async function readNewsWireArticle(db, key, { now = Date.now() } = {}) {
+  await ensureSchema(db);
+  const cached = await storedWire(db);
+  const article = cached && recentItems(cached.items, now).find(item => newsArticleKey(item.url) === key);
+  return article ? { ...article, source: 'Eulerpool' } : null;
 }
 
 function merge(old, incoming, now) {

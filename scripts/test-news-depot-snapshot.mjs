@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { handleNewsDepotRefresh, NEWS_ISSUER_AUDIENCE, readNewsDepotSnapshot, storeNewsDepotSnapshot } from '../server/news-depot-snapshot.mjs';
+import { handleNewsDepotRefresh, NEWS_ISSUER_AUDIENCE, readNewsDepotArticle, readNewsDepotSnapshot, storeNewsDepotSnapshot } from '../server/news-depot-snapshot.mjs';
 
 const now = Date.parse('2026-12-30T12:00:00.000Z');
 const iso = offset => new Date(now + offset).toISOString();
@@ -65,6 +65,12 @@ try {
   assert.equal(items[joint.title].providerLogo, logo);
   assert.equal(items[joint.title].image, '');
   assert.equal(items[joint.title].summary, summaryPrefix + '…');
+  assert.deepEqual(await readNewsDepotArticle(db, 'https://example.org/joint', { now }), {
+    title: joint.title, url: joint.url, publishedAt: joint.publishedAt,
+    source: 'Yahoo Finance', publisher: 'example.org', category: 'Companies', summary: summaryPrefix + '…'
+  });
+  assert.equal(await readNewsDepotArticle(db, 'https://example.org/joint?variant=other', { now }), null);
+  assert.equal(await readNewsDepotArticle(db, 'https://example.org/allianz-de', { now }), null);
   assert.equal(items['Allianz steigt in Frankfurt'].summary, undefined);
   assert.equal(items['Allianz reports results'].summary, undefined);
   assert.equal(items['Allianz steigt in Frankfurt'].url, payload.feeds[2].items[0].url);
@@ -86,6 +92,7 @@ try {
   assert.equal(englishFallback.items.some(item=>item.title === 'Neuer Artikel'), false);
   assert.equal(englishFallback.items.some(item=>item.title === 'Allianz reports results'), true);
   assert.equal((await readNewsDepotSnapshot(db, { holdings, now: now + 240 * 60_000 })).available, 0);
+  assert.equal(await readNewsDepotArticle(db, 'https://example.org/joint', { now: now + 240 * 60_000 }), null);
   assert.deepEqual(await storeNewsDepotSnapshot(db, { generatedAt: iso(241 * 60_000), feeds: [feed('AAPL','en',[])] }, { now: now + 241 * 60_000 }),
     { received: 1, updated: 1 });
   assert.equal(sqlite.prepare('SELECT COUNT(*) AS count FROM news_issuer_headlines').get().count, 1);

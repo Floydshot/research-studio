@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { newsExcerpt, parseNewsFeed, readNews, readNewsContext } from '../server/news.mjs';
 import { handleProjectApi } from '../server/project-api.mjs';
-import { readNewsWire, refreshNewsWire } from '../server/news-wire.mjs';
+import { readNewsWire, readNewsWireArticle, refreshNewsWire } from '../server/news-wire.mjs';
 
 const feed = rows => '<?xml version="1.0"?><rss version="2.0"><channel>' + rows.join('') + '</channel></rss>';
 const item = ({ title = 'Company reports &amp; outlook', link = 'https://eulerpool.com/news/markets/example',
@@ -96,6 +96,9 @@ assert.equal(wireCalls, 1, 'overlapping initial view and cron share one fetch');
 assert.equal(initialWire[0].fetchedAt, new Date(wireBase).toISOString());
 assert.equal(initialWire[0].items.length, 2);
 assert.ok(initialWire[0].items.every(article => article.summary === 'Article body with and Ignored'));
+const { tickers: unusedTickers, ...wireArticle } = articles[0];
+assert.deepEqual(await readNewsWireArticle(wireDb, wireArticle.url, { now: wireClock }), wireArticle);
+assert.equal(await readNewsWireArticle(wireDb, wireArticle.url + '?different=1', { now: wireClock }), null);
 wireClock += halfHour - 1;
 assert.deepEqual(await readNewsWire(wireDb, 'en', wireOptions), initialWire[0]);
 assert.equal(wireCalls, 1, 'fresh view reads the durable wire without another fetch');
@@ -112,6 +115,7 @@ const staleWire = await readNewsWire(wireDb, 'en', wireOptions);
 assert.deepEqual(staleWire, { ...mergedWire, stale: true });
 assert.equal(wireCalls, 3);
 wireClock += 72 * 60 * 60_000 + 1;
+assert.equal(await readNewsWireArticle(wireDb, wireArticle.url, { now: wireClock }), null);
 await assert.rejects(readNewsWire(wireDb, 'en', wireOptions), {status:503});
 wireInput = feed([item({date:new Date(wireClock).toUTCString()})]);
 const recoveredWire = await refreshNewsWire(wireDb, wireOptions);
@@ -318,12 +322,20 @@ assert.equal(publicMarketCalls,1);
 const cookie = 'a'.repeat(64);
 const credential = 'pbkdf2-sha256$100000$' + 'a'.repeat(32) + '$' + 'b'.repeat(64);
 const hash = text => createHash('sha256').update(text).digest('hex');
+const recentWireArticle = { ...wireArticle, publishedAt: new Date().toISOString() };
+const { source: unusedSource, ...storedRecentWireArticle } = recentWireArticle;
 const db = {
   async batch() {},
   prepare(query) {
     return {
+      async run() {},
+      async first() {
+        return query === 'SELECT fetched_at, items FROM news_wire WHERE id=1'
+          ? { fetched_at: Date.now(), items: JSON.stringify([storedRecentWireArticle]) } : null;
+      },
       bind(...values) {
         return {
+          async all() { return { results: [] }; },
           async first() {
             if (query.startsWith('SELECT project,credential_version,expires_at FROM project_sessions')
                 && values[0] === hash(cookie) && values[1] === 'floyd') {
@@ -356,6 +368,16 @@ try {
   assert.equal((await handleProjectApi(request('floyd/news/context/earnings', session, 'POST'), { DB: db })).status, 403);
   assert.equal((await handleProjectApi(request('floyd/news/context/earnings', { Origin: 'https://treehouse.example' }, 'POST'), { DB: db })).status, 401);
   assert.equal((await handleProjectApi(request('floyd/news/context/earnings', { ...session, Origin: 'https://treehouse.example' }, 'POST'), { DB: db })).status, 503);
+  const articlePath = 'floyd/news/article?url=' + encodeURIComponent(wireArticle.url + '?.tsrc=rss#heading');
+  assert.equal((await handleProjectApi(request(articlePath), { DB: db })).status, 401);
+  assert.equal((await handleProjectApi(request(articlePath, session, 'POST'), { DB: db })).status, 405);
+  assert.equal((await handleProjectApi(request('floyd/news/article', session), { DB: db })).status, 400);
+  assert.equal((await handleProjectApi(request('floyd/news/article?url=javascript%3Aalert%281%29', session), { DB: db })).status, 400);
+  assert.equal((await handleProjectApi(request('floyd/news/article?url=https%3A%2F%2Fmissing.example', session), { DB: db })).status, 404);
+  const articleResult = await handleProjectApi(request(articlePath, session), { DB: db });
+  assert.equal(articleResult.status, 200);
+  assert.equal(articleResult.headers.get('Cache-Control'), 'private, no-store');
+  assert.deepEqual(await articleResult.json(), recentWireArticle);
   assert.equal(calls, hit);
   const loaded = await handleProjectApi(request('floyd/news', session), { DB: db });
   assert.equal(loaded.status, 200);

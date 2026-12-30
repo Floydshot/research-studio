@@ -1,6 +1,6 @@
 import { verifyDashboardWorkflow } from './stock-research.mjs';
 import { newsExcerpt } from './news.mjs';
-import { collectArticles, issuerNewsLanguage, validateNewsHoldings } from './news-watchlist.mjs';
+import { collectArticles, issuerNewsLanguage, newsArticleKey, validateNewsHoldings } from './news-watchlist.mjs';
 
 export const NEWS_ISSUER_AUDIENCE = 'research-studio-news-issuers';
 const WORKFLOW_EVENTS = ['schedule', 'workflow_dispatch', 'push'];
@@ -40,6 +40,10 @@ function publicLink(value) {
 function providerImage(value) {
   const url = publicLink(value);
   return url && (url.hostname === 'yimg.com' || url.hostname.endsWith('.yimg.com')) ? url.href : '';
+}
+
+function issuerAttribution(url) {
+  return { source: 'Yahoo Finance', publisher: new URL(url).hostname.replace(/^www\./, ''), category: 'Companies' };
 }
 
 function normalizeFeed(feed, generatedAt) {
@@ -106,13 +110,31 @@ export async function readNewsDepotSnapshot(db, { holdings, language = 'de', now
     latest = Math.max(latest, ...chosen.map(row => row.generated_at));
     const headlines = chosen.flatMap(row => JSON.parse(row.items));
     if (!headlines.length) withoutMatches.push(ticker);
-    const articles = headlines.map(article => ({ ...article, source: 'Yahoo Finance', publisher: new URL(article.url).hostname.replace(/^www\./, ''),
-      sourceUrl: 'https://finance.yahoo.com/quote/' + encodeURIComponent(ticker) + '/news/', category: 'Companies', topics: ['Companies'],
+    const articles = headlines.map(article => ({ ...article, ...issuerAttribution(article.url),
+      sourceUrl: 'https://finance.yahoo.com/quote/' + encodeURIComponent(ticker) + '/news/', topics: ['Companies'],
       tickers: [ticker], isins: isin ? [isin] : [] }));
     items.push(...collectArticles(articles).slice(0, MAX_ARTICLES_PER_FEED));
   }
   return { fetchedAt: latest ? new Date(latest).toISOString() : null, items: collectArticles(items), attempted: listings.length,
     available: listings.length - unavailable.length, unavailable: unavailable.sort(), withoutMatches: withoutMatches.sort() };
+}
+
+export async function readNewsDepotArticle(db, key, { now = Date.now() } = {}) {
+  await ensureIssuerTable(db);
+  const { origin, pathname } = new URL(key);
+  const { results } = await db.prepare(`SELECT item.value AS article FROM news_issuer_headlines AS feed
+    CROSS JOIN json_each(feed.items) AS item
+    WHERE feed.language = 'en' AND feed.expires_at > ? AND feed.generated_at <= ?
+      AND instr(json_extract(item.value, '$.url'), ?) = 1
+    ORDER BY json_extract(item.value, '$.publishedAt') DESC, feed.generated_at DESC`)
+    .bind(now, now + MAX_CLOCK_SKEW_MS, origin + pathname).all();
+  for (const { article } of results) {
+    const { title, url, publishedAt, summary } = JSON.parse(article);
+    if (newsArticleKey(url) === key) {
+      return { title, url, publishedAt, ...issuerAttribution(url), ...(summary ? { summary } : {}) };
+    }
+  }
+  return null;
 }
 
 async function readUpload(request) {

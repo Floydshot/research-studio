@@ -8,10 +8,10 @@ import { isDeepResearchPilotIsin, validResearchIsin } from './deep-research.mjs'
 import { readFairValue, readShoppingFairValues, refreshFairValue, runFairValueSchedule } from './fair-value.mjs';
 import { buildFairValuePilotEntries } from './fair-value-priority.mjs';
 import { NewsFeedError, readNewsContext } from './news.mjs';
-import { readNewsWire } from './news-wire.mjs';
+import { readNewsWire, readNewsWireArticle } from './news-wire.mjs';
 import { readIndexHeatmap } from './news-index-heatmap.mjs';
-import { loadNewsWatchlist } from './news-watchlist.mjs';
-import { handleNewsDepotRefresh, readNewsDepotSnapshot } from './news-depot-snapshot.mjs';
+import { loadNewsWatchlist, newsArticleKey } from './news-watchlist.mjs';
+import { handleNewsDepotRefresh, readNewsDepotArticle, readNewsDepotSnapshot } from './news-depot-snapshot.mjs';
 import { handleNewsMarketRefresh, readNewsMarketBoard } from './news-market-board.mjs';
 
 /**
@@ -929,9 +929,9 @@ export async function handleProjectApi(request, env, context, researchIsins, sho
     if (pathname === '/api/projects/news-market-refresh') return await handleNewsMarketRefresh(request, env);
     if (pathname === '/api/projects/news-issuer-refresh') return await handleNewsDepotRefresh(request, env);
     if (pathname === '/api/projects/stock-research') return await handleStockResearch(request, env);
-    const newsRoute = /^\/api\/projects\/floyd\/news(?:\/(watchlist)|\/context\/([a-z-]+)|\/index\/([a-z0-9-]+))?$/.exec(pathname);
+    const newsRoute = /^\/api\/projects\/floyd\/news(?:\/(watchlist)|\/context\/([a-z-]+)|\/index\/([a-z0-9-]+)|\/(article))?$/.exec(pathname);
     if (newsRoute) {
-      const [,watchlist,section,index] = newsRoute;
+      const [,watchlist,section,index,article] = newsRoute;
       const method = watchlist || section ? 'POST' : 'GET';
       if (request.method !== method) throw new ApiError(405, 'This method is not allowed.', { Allow: method });
       if (method === 'POST') assertSameOrigin(request);
@@ -954,6 +954,13 @@ export async function handleProjectApi(request, env, context, researchIsins, sho
           return json(await readNewsContext(env.DB, section, { token }));
         }
         if (index) return json(await readIndexHeatmap(env.DB,index));
+        if (article) {
+          const key = newsArticleKey(new URL(request.url).searchParams.get('url'));
+          if (!key) throw new ApiError(400, 'Enter a valid article URL.');
+          const entry = await readNewsWireArticle(env.DB, key) ?? await readNewsDepotArticle(env.DB, key);
+          if (!entry) throw new ApiError(404, 'Article is no longer available.');
+          return json(entry);
+        }
         return json(await readNewsWire(env.DB, new URL(request.url).searchParams.get('language') ?? 'de'));
       } catch (error) {
         if (!(error instanceof NewsFeedError)) throw error;

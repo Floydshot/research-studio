@@ -757,7 +757,7 @@
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
   <link rel="stylesheet" href="client/deep-research-dividends.css?v=research-chart-calls">
   <link rel="stylesheet" href="client/deep-research-earnings.css?v=earnings-reader-nvidia">
-  <link rel="stylesheet" href="client/news.css?v=article-reader">
+  <link rel="stylesheet" href="client/news.css?v=article-page">
   <link rel="stylesheet" href="client/depot-trees.css?v=depot-tree-grid">
 </head>
 <body>
@@ -1168,69 +1168,70 @@
           <div id="deep-research-content"></div>
         </section>
             <section id="news-panel" aria-labelledby="studio-title" hidden>
-              <div id="news-market-strip" class="news-market-strip" aria-label="Marktüberblick"></div>
-              <div id="news-topics" class="news-topics" role="group" aria-label="Nachrichtenthemen" hidden></div>
-              <nav id="news-depots" class="news-depots" aria-label="Depots für News" hidden></nav>
-              <section id="news-watchlist" class="news-watchlist" aria-label="Depotpositionen" hidden>
-                <div id="news-watchlist-stocks"></div>
-              </section>
-              <div class="news-desk">
-                <header class="news-feed-header">
-                  <div class="news-feed-title-row">
-                    <h3 id="news-feed-title">News</h3>
-                    <time id="news-fetched" title="Datenstand (Europe/Berlin)" hidden></time>
-                  </div>
-                  <div class="news-controls">
-                    <label class="sr-only" for="news-query">News durchsuchen</label>
-                    <input id="news-query" type="search" placeholder="News durchsuchen" autocomplete="off">
-                  </div>
+              <article id="news-article-page" class="news-article-page" aria-labelledby="news-article-title" hidden>
+                <a id="news-article-back" class="news-article-back" href="?view=news" aria-label="Zurück zu News"><span aria-hidden="true">←</span> News</a>
+                <header class="news-article-header">
+                  <div id="news-article-byline"></div>
+                  <h1 id="news-article-title" tabindex="-1"></h1>
                 </header>
-                <aside class="news-sidebar" aria-label="Gewinner und Verlierer nach Depot">
-                  <section id="news-market" class="news-market" aria-label="Depot-Ranglisten"></section>
-                </aside>
-                <section class="news-editorial" aria-labelledby="news-feed-title">
-                  <p id="news-message" class="news-message" role="status"></p>
-                  <ol id="news-articles" class="news-articles" aria-label="Aktuelle Schlagzeilen"></ol>
-                  <button id="news-more" class="dashboard-filter-action" type="button" hidden>Weitere Meldungen</button>
+                <p id="news-article-status" class="news-article-status" role="status" hidden></p>
+                <section id="news-article-preview" class="news-article-preview" aria-labelledby="news-article-preview-label" hidden>
+                  <h2 id="news-article-preview-label">Vorschau</h2>
+                  <p id="news-article-excerpt"></p>
                 </section>
-              </div>
-              <dialog id="news-reader" class="news-reader" aria-labelledby="news-reader-title">
-                <button id="news-reader-close" class="popup-close" type="button" aria-label="Leseansicht schließen" autofocus>×</button>
-                <header class="news-reader-header">
-                  <div id="news-reader-byline" class="news-reader-byline"></div>
-                  <h2 id="news-reader-title"></h2>
-                </header>
-                <iframe id="news-reader-frame" title="Originalartikel" sandbox referrerpolicy="no-referrer" hidden></iframe>
-                <div id="news-reader-preview" class="news-reader-preview" hidden>
-                  <p id="news-reader-excerpt"></p>
-                </div>
-                <footer class="news-reader-footer">
-                  <a id="news-reader-original" target="_blank" rel="noopener noreferrer">Original öffnen <span aria-hidden="true">↗</span></a>
-                </footer>
-              </dialog>
-              <div class="news-lower">
-                <section id="news-heatmap" class="news-widget" aria-labelledby="news-heatmap-title" hidden>
-                  <header class="news-section-header news-heatmap-header">
-                    <h3 id="news-heatmap-title">Heatmap</h3>
-                    <div class="news-heatmap-controls">
-                      <label class="sr-only" for="news-heatmap-universe">Index oder Depot</label>
-                      <select id="news-heatmap-universe"></select>
-                      <div id="news-heatmap-period" class="dashboard-toggle-group" role="group" aria-label="Heatmap-Zeitraum">
-                        <button type="button" value="1d" aria-pressed="true" aria-label="1 Tag">1D</button>
-                        <button type="button" value="1w" aria-pressed="false" aria-label="1 Woche">1W</button>
-                      </div>
+                <a id="news-article-original" class="news-article-original" target="_blank" rel="noopener noreferrer" hidden>Originalartikel lesen <span aria-hidden="true">↗</span></a>
+              </article>
+              <div id="news-feed">
+                <div id="news-market-strip" class="news-market-strip" aria-label="Marktüberblick"></div>
+                <div id="news-topics" class="news-topics" role="group" aria-label="Nachrichtenthemen" hidden></div>
+                <nav id="news-depots" class="news-depots" aria-label="Depots für News" hidden></nav>
+                <section id="news-watchlist" class="news-watchlist" aria-label="Depotpositionen" hidden>
+                  <div id="news-watchlist-stocks"></div>
+                </section>
+                <div class="news-desk">
+                  <header class="news-feed-header">
+                    <div class="news-feed-title-row">
+                      <h3 id="news-feed-title">News</h3>
+                      <time id="news-fetched" title="Datenstand (Europe/Berlin)" hidden></time>
+                    </div>
+                    <div class="news-controls">
+                      <label class="sr-only" for="news-query">News durchsuchen</label>
+                      <input id="news-query" type="search" placeholder="News durchsuchen" autocomplete="off">
                     </div>
                   </header>
-                  <div id="news-heatmap-board"></div>
-                </section>
-                <section id="news-earnings" class="news-widget" aria-labelledby="news-earnings-title" hidden>
-                  <header class="news-section-header">
-                    <h3 id="news-earnings-title">Earnings-Kalender</h3>
-                    <small id="news-earnings-meta"></small>
-                  </header>
-                  <div id="news-earnings-dates"></div>
-                </section>
-                <section id="news-curve" class="news-widget" aria-labelledby="news-curve-title"></section>
+                  <aside class="news-sidebar" aria-label="Gewinner und Verlierer nach Depot">
+                    <section id="news-market" class="news-market" aria-label="Depot-Ranglisten"></section>
+                  </aside>
+                  <section class="news-editorial" aria-labelledby="news-feed-title">
+                    <p id="news-message" class="news-message" role="status"></p>
+                    <ol id="news-articles" class="news-articles" aria-label="Aktuelle Schlagzeilen"></ol>
+                    <button id="news-more" class="dashboard-filter-action" type="button" hidden>Weitere Meldungen</button>
+                  </section>
+                </div>
+                <div class="news-lower">
+                  <section id="news-heatmap" class="news-widget" aria-labelledby="news-heatmap-title" hidden>
+                    <header class="news-section-header news-heatmap-header">
+                      <h3 id="news-heatmap-title">Heatmap</h3>
+                      <div class="news-heatmap-controls">
+                        <label class="sr-only" for="news-heatmap-universe">Index oder Depot</label>
+                        <select id="news-heatmap-universe"></select>
+                        <div id="news-heatmap-period" class="dashboard-toggle-group" role="group" aria-label="Heatmap-Zeitraum">
+                          <button type="button" value="1d" aria-pressed="true" aria-label="1 Tag">1D</button>
+                          <button type="button" value="1w" aria-pressed="false" aria-label="1 Woche">1W</button>
+                        </div>
+                      </div>
+                    </header>
+                    <div id="news-heatmap-board"></div>
+                  </section>
+                  <section id="news-earnings" class="news-widget" aria-labelledby="news-earnings-title" hidden>
+                    <header class="news-section-header">
+                      <h3 id="news-earnings-title">Earnings-Kalender</h3>
+                      <small id="news-earnings-meta"></small>
+                    </header>
+                    <div id="news-earnings-dates"></div>
+                  </section>
+                  <section id="news-curve" class="news-widget" aria-labelledby="news-curve-title"></section>
+                </div>
               </div>
             </section>
             <section id="overview-panel" role="tabpanel" aria-labelledby="tab-overview" hidden>
@@ -1383,7 +1384,7 @@
   <script src="client/deep-research.js?v=research-chart-calls"></script>
   <script src="client/news-market.js?v=index-heatmaps"></script>
   <script src="client/news-context.js"></script>
-  <script src="client/news.js?v=article-reader"></script>
+  <script src="client/news.js?v=article-page"></script>
   <script>
   'use strict';
   (() => {
@@ -2730,6 +2731,7 @@
       $('studio-nav-label').textContent = label;
       const url = new URL(location.href);
       url.searchParams.delete('stock');
+      url.searchParams.delete('article');
       for (const [destination, link] of studioLinks) {
         if (destination === 'performance') url.searchParams.delete('view');
         else url.searchParams.set('view', destination);
@@ -2746,6 +2748,7 @@
       $('future-panel').hidden=!future;
       $('performance-panel').hidden=!performance;
       if(!performance) window.TreehousePerformance?.reset();
+      if(state.view!=='news') window.TreehouseNews?.hideArticle();
       $('shopping-visual').hidden=!shopping;
       $('outlook-photo').hidden=!future;
       $('performance-photo').hidden=!performance;

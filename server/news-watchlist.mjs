@@ -57,6 +57,14 @@ function articleLink(value) {
   }
 }
 
+export function newsArticleKey(value) {
+  const url = articleLink(value);
+  if (!url) return null;
+  url.hash = '';
+  url.searchParams.delete('.tsrc');
+  return url.href;
+}
+
 function imageLink(value) {
   const url = articleLink(value);
   return url && (url.hostname === 'yimg.com' || url.hostname.endsWith('.yimg.com')) ? url.href : '';
@@ -121,16 +129,15 @@ function matcher(holding) {
 export function collectArticles(items) {
   const articles = new Map();
   for (const item of items) {
-    const key = new URL(item.url);
-    key.hash = '';
-    key.searchParams.delete('.tsrc');
-    const previous = articles.get(key.href);
+    const key = newsArticleKey(item.url);
+    if (!key) continue;
+    const previous = articles.get(key);
     if (!previous) {
-      articles.set(key.href, item);
+      articles.set(key, item);
       continue;
     }
     const newest = previous.publishedAt >= item.publishedAt ? previous : item;
-    articles.set(key.href, { ...newest, tickers: [...new Set([...previous.tickers, ...item.tickers])],
+    articles.set(key, { ...newest, tickers: [...new Set([...previous.tickers, ...item.tickers])],
       isins: [...new Set([...previous.isins, ...item.isins])] });
   }
   return [...articles.values()].sort((first, second) => second.publishedAt.localeCompare(first.publishedAt));
