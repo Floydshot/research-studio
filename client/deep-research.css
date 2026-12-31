@@ -89,7 +89,7 @@ body[data-studio="deep-research"] .page-heading { display: none; }
 
 .deep-research-directory {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
   column-gap: 24px;
 }
 

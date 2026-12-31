@@ -752,7 +752,7 @@
   </style>
   <link rel="stylesheet" href="client/appearance.css?v=research-depots">
   <link rel="stylesheet" href="client/performance.css?v=overview-depot-filters">
-  <link rel="stylesheet" href="client/deep-research.css?v=research-depots">
+  <link rel="stylesheet" href="client/deep-research.css?v=research-directory-grid">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=forest-themes">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
   <link rel="stylesheet" href="client/deep-research-dividends.css?v=research-chart-calls">
@@ -4301,7 +4301,8 @@ const PortfolioInput = (() => {
       };
     }
     function futureYearScale(settings,color,dividends=false,firstYear=0) {
-      return {type:'linear',min:firstYear ? .5 : 0,max:settings.years+.5,offset:false,stacked:dividends,
+      // The starting-value line and the annual bars share the same horizontal year positions.
+      return {type:'linear',min:0,max:settings.years+.5,offset:false,stacked:dividends,
         afterBuildTicks:scale=>{scale.ticks=Array.from({length:settings.years-firstYear+1},(_,index)=>({value:index+firstYear}));},
         title:{display:false},grid:{display:true,drawOnChartArea:false,drawTicks:true,tickLength:4,offset:false,color:color('--line')},border:{color:color('--line')},
         ticks:{...futureDataLabelOptions(color,9),stepSize:1,autoSkip:false,minRotation:0,maxRotation:0,callback(value){
@@ -4356,14 +4357,13 @@ const PortfolioInput = (() => {
       return {backgroundColor:color('--surface'),titleColor:color('--text'),bodyColor:color('--text'),borderColor:color('--line'),borderWidth:1,padding:11,displayColors:false,titleFont:{size:11,weight:'normal'},bodyFont:{size:12,weight:'bold'},filter:(_context,index)=>index===0,callbacks:{title:items=>items.length?'Year '+items[0].parsed.x:'',label:context=>futureMoney(rows[context.dataIndex][key],false)}};
     }
     function futureSvgValueCaption(year,value) { return 'Year '+year+'\n'+futureMoney(value,false); }
-    function futureAlignedSvg(fallback,settings,label,height,firstYear=0) {
+    function futureAlignedSvg(fallback,settings,label,height) {
       const geometry=futureChartGeometry(settings),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
       svg.setAttribute('viewBox','0 0 760 320');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('role','img');svg.setAttribute('aria-label',label);
       svg.style.minWidth=geometry.minWidth+'px';
       if (height !== undefined) svg.style.height=height+'px';
       fallback.style.overflowX='auto';
-      const start = firstYear ? .5 : 0;
-      return {svg,x:year=>80+(year-start)/(settings.years+.5-start)*664};
+      return {svg,x:year=>80+year/(settings.years+.5)*664};
     }
     function futureChart(result, settings) {
       const wrap=$('future-chart-wrap'),fallback=$('future-chart-fallback'),canvas=$('future-chart');
@@ -4402,7 +4402,7 @@ const PortfolioInput = (() => {
         }catch(_){if(futureStudio.chart)futureStudio.chart.destroy();futureStudio.chart=null;}
       }
       wrap.hidden=true;fallback.hidden=false;fallback.replaceChildren();
-      const ns='http://www.w3.org/2000/svg',{svg,x}=futureAlignedSvg(fallback,settings,'Depot value by year, '+kind,undefined,firstYear);
+      const ns='http://www.w3.org/2000/svg',{svg,x}=futureAlignedSvg(fallback,settings,'Depot value by year, '+kind);
       const axisPath=document.createElementNS(ns,'path');axisPath.setAttribute('d','M 80 15 V 280 H 744');axisPath.setAttribute('fill','none');axisPath.setAttribute('class','future-svg-axis');svg.append(axisPath);
       for(const value of axis.ticks){const text=document.createElementNS(ns,'text');text.setAttribute('x','0');text.setAttribute('y',String(axis.y(value)+4));text.setAttribute('class','future-svg-text');text.textContent=futurePortfolioAxisLabel(value);svg.append(text);}
       for(let year=firstYear;year<=settings.years;year++){const tick=document.createElementNS(ns,'path');tick.setAttribute('d','M '+x(year)+' 280 v 4');tick.setAttribute('class','future-svg-axis');svg.append(tick);const text=document.createElementNS(ns,'text');text.setAttribute('x',String(x(year)));text.setAttribute('y','305');text.setAttribute('text-anchor','middle');text.setAttribute('class','future-svg-text');text.textContent=String(year);svg.append(text);}
@@ -4444,6 +4444,7 @@ const PortfolioInput = (() => {
       const section=$('future-dividends-panel'),wrap=$('future-dividends-wrap'),fallback=$('future-dividends-fallback');
       section.hidden=!futureUsesDividends()||!result||!!result.error;fallback.replaceChildren();if(section.hidden)return;
       const geometry=futureChartGeometry(settings),years=result.series.filter(row=>row.month>0&&row.month%12===0);
+      const firstYear = futureStudio.chartMode === 'bar' ? 1 : 0;
       const components=[['From starting capital','annualDividendInitialNet','--dividend-initial-blue'],['From contributions','annualDividendContributionsNet','--dividend-contribution-blue'],['From reinvestment','annualDividendReinvestedNet','--dividend-reinvestment-blue']];
       if(!years.every(row=>components.every(([,key])=>futureNumber(row[key])!==null))){wrap.hidden=true;fallback.hidden=false;fallback.append(el('p','','The annual dividend breakdown is not available yet.'));return;}
       const fields=components.filter(([,key])=>years.some(row=>row[key]>1e-8)),style=getComputedStyle(wrap),color=key=>style.getPropertyValue(key).trim();
@@ -4454,7 +4455,7 @@ const PortfolioInput = (() => {
             type:'bar',data:{datasets:fields.map(([label,key,shade])=>({label,data:years.map(row=>({x:row.year,y:row[key]})),backgroundColor:color(shade),hoverBackgroundColor:color(shade),borderWidth:0,borderRadius:2,maxBarThickness:34,categoryPercentage:.75,barPercentage:.9}))},
             options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},layout:{autoPadding:false,padding:{top:5,left:0,right:geometry.right,bottom:0}},
               plugins:{legend:{display:false},tooltip:futureValueTooltip(color,years,'last12MonthsDividendsNet')},
-              scales:{x:futureYearScale(settings,color,true),y:futureDividendScale(color,geometry.left)}}
+              scales:{x:futureYearScale(settings,color,true,firstYear),y:futureDividendScale(color,geometry.left)}}
           });return;
         }catch(_){if(futureStudio.dividendChart)futureStudio.dividendChart.destroy();futureStudio.dividendChart=null;}
       }
@@ -4462,7 +4463,7 @@ const PortfolioInput = (() => {
       const ns='http://www.w3.org/2000/svg',{svg,x}=futureAlignedSvg(fallback,settings,'Annual net dividends',260),max=Math.max(1,...years.map(row=>row.last12MonthsDividendsNet)),step=664/(settings.years+.5),width=Math.min(34,step*.675);
       const axis=document.createElementNS(ns,'path');axis.setAttribute('d','M 80 15 V 280 H 744');axis.setAttribute('fill','none');axis.setAttribute('class','future-svg-axis');svg.append(axis);
       for(let i=0;i<=4;i++){const text=document.createElementNS(ns,'text');text.setAttribute('x','0');text.setAttribute('y',String(280-i*65+4));text.setAttribute('class','future-svg-text');text.textContent=futureAxisMoney(max*i/4);svg.append(text);}
-      for(let year=0;year<=settings.years;year++){const tick=document.createElementNS(ns,'path');tick.setAttribute('d','M '+x(year)+' 280 v 4');tick.setAttribute('class','future-svg-axis');svg.append(tick);const text=document.createElementNS(ns,'text');text.setAttribute('x',String(x(year)));text.setAttribute('y','305');text.setAttribute('text-anchor','middle');text.setAttribute('class','future-svg-text');text.textContent=String(year);svg.append(text);}
+      for(let year=firstYear;year<=settings.years;year++){const tick=document.createElementNS(ns,'path');tick.setAttribute('d','M '+x(year)+' 280 v 4');tick.setAttribute('class','future-svg-axis');svg.append(tick);const text=document.createElementNS(ns,'text');text.setAttribute('x',String(x(year)));text.setAttribute('y','305');text.setAttribute('text-anchor','middle');text.setAttribute('class','future-svg-text');text.textContent=String(year);svg.append(text);}
       for(const row of years){const group=document.createElementNS(ns,'g'),caption=futureSvgValueCaption(row.year,row.last12MonthsDividendsNet);group.setAttribute('tabindex','0');group.setAttribute('aria-label',caption);group.dataset.year=String(row.year);const title=document.createElementNS(ns,'title');title.textContent=caption;group.append(title);let height=0;
         for(const [,key,shade] of fields){const h=row[key]/max*250;if(h<=0)continue;const rect=document.createElementNS(ns,'rect');rect.setAttribute('x',String(x(row.year)-width/2));rect.setAttribute('y',String(280-height-h));rect.setAttribute('width',String(width));rect.setAttribute('height',String(h));rect.setAttribute('fill',color(shade));group.append(rect);height+=h;}
         svg.append(group);
