@@ -4,7 +4,7 @@
     "key": "watch",
     "basis": "Forward P/E rule",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"8630.T\",\"stock\",null,null,\"JPY\",null,[\"forward\",\"assigned\"]]"
   },
   "8725.T": {
@@ -12,7 +12,7 @@
     "key": "watch",
     "basis": "Forward P/E rule",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"8725.T\",\"stock\",null,null,\"JPY\",null,[\"forward\",\"assigned\"]]"
   },
   "8766.T": {
@@ -20,7 +20,7 @@
     "key": "watch",
     "basis": "Forward P/E rule",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"8766.T\",\"stock\",null,null,\"JPY\",null,[\"forward\",\"assigned\"]]"
   },
   "AAPL": {
@@ -28,7 +28,7 @@
     "key": "watch",
     "basis": "Forward P/E rule",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"AAPL\",\"stock\",null,null,\"USD\",null,[\"forward\",\"assigned\"]]"
   },
   "ADS.DE": {
@@ -44,7 +44,7 @@
     "key": "watch",
     "basis": "Personal indicator",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"AFL\",\"stock\",null,null,\"USD\",null,[\"personal\",10.604113]]"
   },
   "ALV.DE": {
@@ -60,7 +60,7 @@
     "key": "watch",
     "basis": "Forward P/E rule",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"AMD\",\"stock\",null,null,\"USD\",null,[\"forward\",\"assigned\"]]"
   },
   "AMZN": {
@@ -68,7 +68,7 @@
     "key": "watch",
     "basis": "Forward P/E rule",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"AMZN\",\"stock\",null,null,\"USD\",null,[\"forward\",\"assigned\"]]"
   },
   "ANET": {
@@ -76,16 +76,8 @@
     "key": "watch",
     "basis": "Forward P/E rule",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"ANET\",\"stock\",\"US0404132054\",\"A40V33\",\"USD\",null,[\"forward\",\"assigned\"]]"
-  },
-  "ARCC": {
-    "version": 1,
-    "key": "watch",
-    "basis": "Personal indicator",
-    "reason": "Price/NAV 0.9× vs. 1.0× · Distribution coverage 1.0×",
-    "asOf": "2026-12-31T07:37:03+01:00",
-    "identity": "[\"ARCC\",\"stock\",\"US04010L1035\",null,\"USD\",\"Eine an der US-Heimatbörse notierte Common Share; keine ADR-/ADS-Umrechnung.\",[\"company\",\"nav\",\"USD\",\"US04010L1035\",19.31,\"2026-09-30\",\"2027-02-12\",null,null,1,0.46,0.48,1.05]]"
   },
   "ASRNL.AS": {
     "version": 1,
@@ -100,7 +92,7 @@
     "key": "buy",
     "basis": "Forward P/E rule",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"AVGO\",\"stock\",null,null,\"USD\",null,[\"forward\",\"assigned\"]]"
   },
   "BAS.DE": {
@@ -140,7 +132,7 @@
     "key": "watch",
     "basis": "Forward P/E rule",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"CRWD\",\"stock\",null,null,\"USD\",null,[\"forward\",\"assigned\"]]"
   },
   "CS.PA": {
@@ -148,23 +140,15 @@
     "key": "buy",
     "basis": "Forward P/E rule",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"CS.PA\",\"stock\",null,null,\"EUR\",null,[\"forward\",\"assigned\"]]"
-  },
-  "CSWC": {
-    "version": 1,
-    "key": "watch",
-    "basis": "Personal indicator",
-    "reason": "Price/NAV 1.4× vs. 1.2× · Distribution coverage 1.0×",
-    "asOf": "2026-12-31T07:37:03+01:00",
-    "identity": "[\"CSWC\",\"stock\",\"US1405011073\",null,\"USD\",null,[\"company\",\"nav\",\"USD\",\"US1405011073\",16.64,\"2026-09-30\",\"2027-02-12\",null,null,1.2,0.56,0.58,1]]"
   },
   "D05.SI": {
     "version": 1,
     "key": "watch",
     "basis": "Forward P/E rule",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"D05.SI\",\"stock\",null,null,\"SGD\",null,[\"forward\",\"assigned\"]]"
   },
   "DBK.DE": {
@@ -228,7 +212,7 @@
     "key": "buy",
     "basis": "Forward P/E rule",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"GOOGL\",\"stock\",\"US02079K3059\",\"A14Y6F\",\"USD\",null,[\"forward\",\"assigned\"]]"
   },
   "GS": {
@@ -236,7 +220,7 @@
     "key": "buy",
     "basis": "Personal indicator",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"GS\",\"stock\",null,null,\"USD\",null,[\"personal\",14.124815]]"
   },
   "HNR1.DE": {
@@ -268,7 +252,7 @@
     "key": "watch",
     "basis": "Personal indicator",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"JPM\",\"stock\",null,null,\"USD\",null,[\"personal\",11.091811]]"
   },
   "JUN3.DE": {
@@ -287,14 +271,6 @@
     "asOf": "2026-12-31T07:37:03+01:00",
     "identity": "[\"KO\",\"stock\",\"US1912161007\",null,\"USD\",\"NYSE common stock USD0.25par; 2012split predates all observations\",[\"listed-indicator\",22,\"div_yield\",3]]"
   },
-  "MAIN": {
-    "version": 1,
-    "key": "watch",
-    "basis": "Personal indicator",
-    "reason": "Price/NAV 1.7× vs. 1.5× · Distribution coverage 1.2×",
-    "asOf": "2026-12-31T07:37:03+01:00",
-    "identity": "[\"MAIN\",\"stock\",\"US56035L1044\",null,\"USD\",\"Eine an der US-Heimatbörse notierte Common Share; keine ADR-/ADS-Umrechnung.\",[\"company\",\"nav\",\"USD\",\"US56035L1044\",34.22,\"2026-09-30\",\"2027-02-12\",null,null,1.5,0.96,0.795,1.1]]"
-  },
   "MBG.DE": {
     "version": 1,
     "key": "watch",
@@ -308,7 +284,7 @@
     "key": "buy",
     "basis": "Forward P/E rule",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"META\",\"stock\",null,null,\"USD\",null,[\"forward\",\"assigned\"]]"
   },
   "MS": {
@@ -316,7 +292,7 @@
     "key": "buy",
     "basis": "Personal indicator",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"MS\",\"stock\",null,null,\"USD\",null,[\"personal\",15.813836]]"
   },
   "MSFT": {
@@ -324,7 +300,7 @@
     "key": "buy",
     "basis": "Forward P/E rule",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"MSFT\",\"stock\",null,null,\"USD\",null,[\"forward\",\"assigned\"]]"
   },
   "MTX.DE": {
@@ -364,7 +340,7 @@
     "key": "watch",
     "basis": "Personal indicator",
     "reason": "Trailing 12-month P/S 54.7× · Buy at up to 20×.",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"NET\",\"stock\",null,null,\"USD\",null,[\"sales\",20]]"
   },
   "NN.AS": {
@@ -380,7 +356,7 @@
     "key": "buy",
     "basis": "Forward P/E rule",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"NOW\",\"stock\",null,null,\"USD\",null,[\"forward\",\"assigned\"]]"
   },
   "NVDA": {
@@ -388,7 +364,7 @@
     "key": "buy",
     "basis": "Forward P/E rule",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"NVDA\",\"stock\",null,null,\"USD\",null,[\"forward\",\"assigned\"]]"
   },
   "O": {
@@ -404,7 +380,7 @@
     "key": "watch",
     "basis": "Forward P/E rule",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"PANW\",\"stock\",null,null,\"USD\",null,[\"forward\",\"assigned\"]]"
   },
   "QDVE.DE": {
@@ -412,7 +388,7 @@
     "key": "watch",
     "basis": "Historical ETF valuation",
     "reason": "Current 31.1× · Historical median 30.7× · 6 observations (2026-11-18 to 2026-12-24)",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"QDVE.DE\",\"etf\",\"IE00B3WJKG14\",\"A142N1\",\"EUR\",null,[\"etf\",\"fund_pe\",\"IE00B3WJKG14\",\"USD\"]]"
   },
   "RIO": {
@@ -444,7 +420,7 @@
     "key": "watch",
     "basis": "Forward P/E rule",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"SLHN.SW\",\"stock\",null,null,\"CHF\",null,[\"forward\",\"assigned\"]]"
   },
   "SREN.SW": {
@@ -452,23 +428,15 @@
     "key": "watch",
     "basis": "Forward P/E rule",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"SREN.SW\",\"stock\",null,null,\"CHF\",null,[\"forward\",\"assigned\"]]"
-  },
-  "TRIN": {
-    "version": 1,
-    "key": "watch",
-    "basis": "Personal indicator",
-    "reason": "Price/NAV 1.2× vs. 1.1× · Distribution coverage 1.0×",
-    "asOf": "2026-12-31T07:37:03+01:00",
-    "identity": "[\"TRIN\",\"stock\",\"US8964423086\",null,\"USD\",null,[\"company\",\"nav\",\"USD\",\"US8964423086\",13.61,\"2026-09-30\",\"2027-02-12\",null,null,1.0838951310861424,0.52,0.51,1]]"
   },
   "TSM": {
     "version": 1,
     "key": "buy",
     "basis": "Personal indicator",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"TSM\",\"stock\",null,null,\"USD\",null,[\"personal\",null]]"
   },
   "TTE.PA": {
@@ -508,7 +476,7 @@
     "key": "watch",
     "basis": "Forward P/E rule",
     "reason": "",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"ZURN.SW\",\"stock\",null,null,\"CHF\",null,[\"forward\",\"assigned\"]]"
   },
   "classic:AAPL": {
@@ -516,7 +484,7 @@
     "key": "watch",
     "basis": "Personal indicator",
     "reason": "Forward P/E 32.2× vs. maximum 26.0× · RSI (14) 46.8 vs. maximum 45.0",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"AAPL\",\"stock\",\"US0378331005\",null,\"USD\",\"NASDAQ-Stammaktie; EPS und Kurse auf der Aktienbasis nach dem 4:1-Split 2020; keine ADS-Umrechnung.\",[\"listed-indicator\",26,\"rsi14\",45]]"
   },
   "classic:ALV.DE": {
@@ -524,7 +492,7 @@
     "key": "watch",
     "basis": "Personal indicator",
     "reason": "Forward P/E 14.6× vs. maximum 11.5× or Dividend yield 3.5% vs. minimum 5.5%",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"ALV.DE\",\"stock\",\"DE0008404005\",null,\"EUR\",\"Xetra registered ordinary shares, ISINDE0008404005\",[\"listed-indicator\",11.5,\"div_yield\",5.5,\"or\"]]"
   },
   "classic:MSFT": {
@@ -532,7 +500,7 @@
     "key": "buy",
     "basis": "Personal indicator",
     "reason": "Forward P/E 19.0× vs. maximum 24.0× or Price 462.17 vs. 200-day SMA 451.42",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"MSFT\",\"stock\",\"US5949181045\",null,\"USD\",\"NASDAQ-Stammaktie, Nennwert 0,00000625 USD; keine ADS-Umrechnung; letzter Split 2003 vor dem Beobachtungszeitraum.\",[\"listed-indicator\",24,\"sma200\",null,\"or\"]]"
   },
   "classic:MUV2.DE": {
@@ -540,7 +508,7 @@
     "key": "watch",
     "basis": "Personal indicator",
     "reason": "Forward P/E 11.5× vs. maximum 11.0× or Dividend yield 4.0% vs. minimum 4.5%",
-    "asOf": "2026-12-31T07:37:03+01:00",
+    "asOf": "2026-12-31T07:48:05+01:00",
     "identity": "[\"MUV2.DE\",\"stock\",\"DE0008430026\",null,\"EUR\",\"Xetra registeredordinaryshares; nootherclassorADSconversion\",[\"listed-indicator\",11,\"div_yield\",4.5,\"or\"]]"
   }
 }
