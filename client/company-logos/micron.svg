@@ -1,0 +1,16 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="16" cy="16" r="16" fill="url(#paint0_linear_13089_1311)"/>
+<mask id="mask0_13089_1311" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
+<circle cx="16" cy="16" r="16" fill="#0A0A0A"/>
+</mask>
+<g mask="url(#mask0_13089_1311)">
+<path d="M5.68867 19.5551H-1V22H5.68867C8.49852 22 9.90542 20.8222 9.90542 17.8169V15.1203C9.90542 12.6389 10.8709 11.4449 12.6286 11.4449C14.3862 11.4449 15.3517 12.6389 15.3517 15.1203V22H17.9527V15.1203C17.9527 12.6389 18.9182 11.4449 20.6759 11.4449C22.4335 11.4449 23.399 12.6389 23.399 15.1203V22H26V15.1203C26 11.0997 24.1714 9 20.6759 9C18.8473 9 17.5271 9.6701 16.668 10.9575C15.8443 9.6701 14.4571 9 12.6286 9C9.133 9 7.30443 11.0997 7.30443 15.1203V17.8169C7.30443 19.1043 6.79606 19.5551 5.68867 19.5551Z" fill="white"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_13089_1311" x1="32" y1="0" x2="0" y2="32" gradientUnits="userSpaceOnUse">
+<stop stop-color="#BD03F7"/>
+<stop offset="0.512315" stop-color="#3539F4"/>
+<stop offset="1" stop-color="#0068FF"/>
+</linearGradient>
+</defs>
+</svg>

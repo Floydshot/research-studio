@@ -32,6 +32,7 @@ for (const [path, type, file=path] of [
   ['/client/depot-trees.js', 'text/javascript; charset=utf-8'],
   ['/client/depot-trees.css', 'text/css; charset=utf-8'],
   ...DepotTrees.options.map(({src})=>[src,'image/svg+xml']),
+  ['/client/company-logos/micron.svg', 'image/svg+xml'],
   ['/client/appearance.js', 'text/javascript; charset=utf-8'],
   ['/client/project-account.js', 'text/javascript; charset=utf-8'],
   ['/client/appearance.css', 'text/css; charset=utf-8'],
@@ -82,6 +83,12 @@ for (const [path, type, file=path] of [
 ]) {
   assets[path] = {type, body: await readFile(root + file, 'utf8')};
 }
+const totalEnergiesLogo = '/client/company-logos/totalenergies.png';
+assets[totalEnergiesLogo] = {
+  type: 'image/png',
+  body: (await readFile(root + totalEnergiesLogo)).toString('base64'),
+  binary: true
+};
 const hpFilings=JSON.parse(await readFile(root+'/client/deep-research-hp-filings.json','utf8'));
 const hpSectionFiles=['aapl-msft-googl','amd-nvda-anet-panw','crwd-net-now'];
 const hpProfiles=new Map();
