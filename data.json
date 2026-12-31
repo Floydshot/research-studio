@@ -53893,7 +53893,7 @@
             "price": "live",
             "sma200": "live",
             "rsi14": "live",
-            "currency": "previous",
+            "currency": "live",
             "distribution_yield_ttm": "live",
             "distributions_per_share_ttm": "live",
             "price_returns": "live"
@@ -53907,14 +53907,13 @@
             "price": "2026-12-31T07:46:31+01:00",
             "sma200": "2026-12-31T07:46:31+01:00",
             "rsi14": "2026-12-31T07:46:31+01:00",
-            "currency": "2026-12-31T07:36:29+01:00",
+            "currency": "2026-12-31T07:46:31+01:00",
             "distribution_yield_ttm": "2026-12-31T07:46:31+01:00",
             "distributions_per_share_ttm": "2026-12-31T07:46:31+01:00",
             "price_returns": "2026-12-31T07:46:31+01:00"
           },
           "warnings": [
-            "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): currency."
+            "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten"
           ],
           "distribution_yield_ttm": 12.759746,
           "distributions_per_share_ttm": 7.037,
@@ -53943,6 +53942,11 @@
               "not_applicable": true,
               "source_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/americas/us/en/literature/fact-sheet/etfs/FS-JEPQ.PDF",
               "method": "Unternehmenskennzahl für diesen Fonds nicht anwendbar; keine Unternehmensumsätze, EPS-Prognose oder Eigenkapitalrendite erfunden."
+            },
+            "currency": {
+              "source_url": "https://finance.yahoo.com/quote/JEPQ/history/",
+              "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+              "retrieved_at": "2026-12-31T07:46:31+01:00"
             }
           },
           "chart_pe": 24.508669,
@@ -56020,7 +56024,7 @@
           "refresh": {
             "version": 1,
             "batch_id": "2026-12-31T07:46:18+01:00",
-            "status": "partial",
+            "status": "live",
             "required_fields": [
               "price",
               "sma200",
@@ -56030,9 +56034,7 @@
               "returns",
               "dividend_growth"
             ],
-            "missing_fields": [
-              "currency"
-            ],
+            "missing_fields": [],
             "not_applicable_fields": [],
             "static_fields": []
           }
@@ -56244,6 +56246,11 @@
               "excluded_years": [],
               "source_url": "https://finance.yahoo.com/quote/ADS.DE/history/",
               "method": "Median der tatsächlichen Barausschüttungen einschließlich gemeldeter Sonderdividenden in den jeweils zwölf Monaten vor dem Geschäftsjahresendkurs ÷ diesen Schlusskurs ×100. Offene linke Datumsgrenze, einheitliche splitbereinigte Aktienbasis, keine Wiederanlage in dieser Renditekennzahl. Echte Nullzahlungen bleiben Null. Unvollständige erste Börsenjahre werden ausgeschlossen. Aktuelle Dividendenrenditen des Kursanbieters können eine annualisierte zuletzt bekannte Rate verwenden; ihre Basis kann von dieser historischen Cash-Rendite abweichen."
+            },
+            "currency": {
+              "source_url": "https://finance.yahoo.com/quote/ADS.DE/history/",
+              "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+              "retrieved_at": "2026-12-31T07:46:31+01:00"
             }
           },
           "primary_research": {
@@ -56274,7 +56281,7 @@
             "price": "live",
             "sma200": "live",
             "rsi14": "live",
-            "currency": "previous",
+            "currency": "live",
             "price_returns": "previous"
           },
           "field_updated_at": {
@@ -56286,12 +56293,12 @@
             "price": "2026-12-31T07:46:31+01:00",
             "sma200": "2026-12-31T07:46:31+01:00",
             "rsi14": "2026-12-31T07:46:31+01:00",
-            "currency": "2026-12-31T07:36:30+01:00",
+            "currency": "2026-12-31T07:46:31+01:00",
             "price_returns": "2026-12-30T08:48:31+01:00"
           },
           "warnings": [
             "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, div_yield, roe."
+            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, div_yield, roe."
           ],
           "chart_pe": 17.853289,
           "spread_pe_pct": -60.2377,
@@ -58116,7 +58123,6 @@
             "missing_fields": [
               "current_pe",
               "forward_pe",
-              "currency",
               "div_yield",
               "roe",
               "returns"
@@ -64556,6 +64562,11 @@
               "excluded_years": [],
               "source_url": "https://finance.yahoo.com/quote/VOW3.DE/history/",
               "method": "Median der tatsächlichen Barausschüttungen einschließlich gemeldeter Sonderdividenden in den jeweils zwölf Monaten vor dem Geschäftsjahresendkurs ÷ diesen Schlusskurs ×100. Offene linke Datumsgrenze, einheitliche splitbereinigte Aktienbasis, keine Wiederanlage in dieser Renditekennzahl. Echte Nullzahlungen bleiben Null. Unvollständige erste Börsenjahre werden ausgeschlossen. Aktuelle Dividendenrenditen des Kursanbieters können eine annualisierte zuletzt bekannte Rate verwenden; ihre Basis kann von dieser historischen Cash-Rendite abweichen."
+            },
+            "currency": {
+              "source_url": "https://finance.yahoo.com/quote/VOW3.DE/history/",
+              "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+              "retrieved_at": "2026-12-31T07:46:32+01:00"
             }
           },
           "primary_research": {
@@ -64587,7 +64598,7 @@
             "price": "live",
             "sma200": "live",
             "rsi14": "live",
-            "currency": "previous",
+            "currency": "live",
             "price_returns": "previous"
           },
           "field_updated_at": {
@@ -64599,12 +64610,12 @@
             "price": "2026-12-31T07:46:31+01:00",
             "sma200": "2026-12-31T07:46:31+01:00",
             "rsi14": "2026-12-31T07:46:31+01:00",
-            "currency": "2026-12-31T07:36:30+01:00",
+            "currency": "2026-12-31T07:46:32+01:00",
             "price_returns": "2026-12-30T08:48:31+01:00"
           },
           "warnings": [
             "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, div_yield, roe."
+            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, div_yield, roe."
           ],
           "chart_pe": 33.05213,
           "spread_pe_pct": 686.9555,
@@ -66441,7 +66452,6 @@
             "missing_fields": [
               "current_pe",
               "forward_pe",
-              "currency",
               "div_yield",
               "roe",
               "returns"
@@ -66657,6 +66667,11 @@
               "excluded_years": [],
               "source_url": "https://finance.yahoo.com/quote/JNJ/history/",
               "method": "Median der tatsächlichen Barausschüttungen einschließlich gemeldeter Sonderdividenden in den jeweils zwölf Monaten vor dem Geschäftsjahresendkurs ÷ diesen Schlusskurs ×100. Offene linke Datumsgrenze, einheitliche splitbereinigte Aktienbasis, keine Wiederanlage in dieser Renditekennzahl. Echte Nullzahlungen bleiben Null. Unvollständige erste Börsenjahre werden ausgeschlossen. Aktuelle Dividendenrenditen des Kursanbieters können eine annualisierte zuletzt bekannte Rate verwenden; ihre Basis kann von dieser historischen Cash-Rendite abweichen."
+            },
+            "currency": {
+              "source_url": "https://finance.yahoo.com/quote/JNJ/history/",
+              "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+              "retrieved_at": "2026-12-31T07:46:32+01:00"
             }
           },
           "primary_research": {
@@ -66684,7 +66699,7 @@
             "price": "live",
             "sma200": "live",
             "rsi14": "live",
-            "currency": "previous",
+            "currency": "live",
             "price_returns": "live"
           },
           "field_updated_at": {
@@ -66696,12 +66711,12 @@
             "price": "2026-12-31T07:46:32+01:00",
             "sma200": "2026-12-31T07:46:32+01:00",
             "rsi14": "2026-12-31T07:46:32+01:00",
-            "currency": "2026-12-31T07:36:30+01:00",
+            "currency": "2026-12-31T07:46:32+01:00",
             "price_returns": "2026-12-31T07:46:32+01:00"
           },
           "warnings": [
             "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, div_yield, roe."
+            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, div_yield, roe."
           ],
           "chart_pe": 39.139603,
           "spread_pe_pct": 78.6873,
@@ -68603,7 +68618,6 @@
             "missing_fields": [
               "current_pe",
               "forward_pe",
-              "currency",
               "div_yield",
               "roe"
             ],
@@ -68808,6 +68822,11 @@
               "excluded_years": [],
               "source_url": "https://finance.yahoo.com/quote/MTX.DE/history/",
               "method": "Median der tatsächlichen Barausschüttungen einschließlich gemeldeter Sonderdividenden in den jeweils zwölf Monaten vor dem Geschäftsjahresendkurs ÷ diesen Schlusskurs ×100. Offene linke Datumsgrenze, einheitliche splitbereinigte Aktienbasis, keine Wiederanlage in dieser Renditekennzahl. Echte Nullzahlungen bleiben Null. Unvollständige erste Börsenjahre werden ausgeschlossen. Aktuelle Dividendenrenditen des Kursanbieters können eine annualisierte zuletzt bekannte Rate verwenden; ihre Basis kann von dieser historischen Cash-Rendite abweichen."
+            },
+            "currency": {
+              "source_url": "https://finance.yahoo.com/quote/MTX.DE/history/",
+              "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+              "retrieved_at": "2026-12-31T07:46:34+01:00"
             }
           },
           "primary_research": {
@@ -68837,7 +68856,7 @@
             "price": "live",
             "sma200": "live",
             "rsi14": "live",
-            "currency": "previous",
+            "currency": "live",
             "price_returns": "previous"
           },
           "field_updated_at": {
@@ -68849,12 +68868,12 @@
             "price": "2026-12-31T07:46:34+01:00",
             "sma200": "2026-12-31T07:46:34+01:00",
             "rsi14": "2026-12-31T07:46:34+01:00",
-            "currency": "2026-12-31T07:36:31+01:00",
+            "currency": "2026-12-31T07:46:34+01:00",
             "price_returns": "2026-12-30T08:48:33+01:00"
           },
           "warnings": [
             "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, div_yield, roe."
+            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, div_yield, roe."
           ],
           "chart_pe": 18.991304,
           "spread_pe_pct": -38.0316,
@@ -70684,7 +70703,6 @@
             "missing_fields": [
               "current_pe",
               "forward_pe",
-              "currency",
               "div_yield",
               "roe",
               "returns"
@@ -70885,6 +70903,11 @@
               "excluded_years": [],
               "source_url": "https://finance.yahoo.com/quote/SAP.DE/history/",
               "method": "Median der tatsächlichen Barausschüttungen einschließlich gemeldeter Sonderdividenden in den jeweils zwölf Monaten vor dem Geschäftsjahresendkurs ÷ diesen Schlusskurs ×100. Offene linke Datumsgrenze, einheitliche splitbereinigte Aktienbasis, keine Wiederanlage in dieser Renditekennzahl. Echte Nullzahlungen bleiben Null. Unvollständige erste Börsenjahre werden ausgeschlossen. Aktuelle Dividendenrenditen des Kursanbieters können eine annualisierte zuletzt bekannte Rate verwenden; ihre Basis kann von dieser historischen Cash-Rendite abweichen."
+            },
+            "currency": {
+              "source_url": "https://finance.yahoo.com/quote/SAP.DE/history/",
+              "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+              "retrieved_at": "2026-12-31T07:46:34+01:00"
             }
           },
           "primary_research": {
@@ -70920,7 +70943,7 @@
             "price": "live",
             "sma200": "live",
             "rsi14": "live",
-            "currency": "previous",
+            "currency": "live",
             "price_returns": "previous"
           },
           "field_updated_at": {
@@ -70932,12 +70955,12 @@
             "price": "2026-12-31T07:46:34+01:00",
             "sma200": "2026-12-31T07:46:34+01:00",
             "rsi14": "2026-12-31T07:46:34+01:00",
-            "currency": "2026-12-31T07:36:31+01:00",
+            "currency": "2026-12-31T07:46:34+01:00",
             "price_returns": "2026-12-30T08:48:33+01:00"
           },
           "warnings": [
             "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, div_yield, roe."
+            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, div_yield, roe."
           ],
           "chart_pe": 28.29233,
           "spread_pe_pct": -17.1667,
@@ -72767,7 +72790,6 @@
             "missing_fields": [
               "current_pe",
               "forward_pe",
-              "currency",
               "div_yield",
               "roe",
               "returns"
@@ -75112,6 +75134,11 @@
               "excluded_years": [],
               "source_url": "https://finance.yahoo.com/quote/BMW.DE/history/",
               "method": "Median der tatsächlichen Barausschüttungen einschließlich gemeldeter Sonderdividenden in den jeweils zwölf Monaten vor dem Geschäftsjahresendkurs ÷ diesen Schlusskurs ×100. Offene linke Datumsgrenze, einheitliche splitbereinigte Aktienbasis, keine Wiederanlage in dieser Renditekennzahl. Echte Nullzahlungen bleiben Null. Unvollständige erste Börsenjahre werden ausgeschlossen. Aktuelle Dividendenrenditen des Kursanbieters können eine annualisierte zuletzt bekannte Rate verwenden; ihre Basis kann von dieser historischen Cash-Rendite abweichen."
+            },
+            "currency": {
+              "source_url": "https://finance.yahoo.com/quote/BMW.DE/history/",
+              "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+              "retrieved_at": "2026-12-31T07:46:34+01:00"
             }
           },
           "primary_research": {
@@ -75145,7 +75172,7 @@
             "price": "live",
             "sma200": "live",
             "rsi14": "live",
-            "currency": "previous",
+            "currency": "live",
             "price_returns": "previous"
           },
           "field_updated_at": {
@@ -75157,12 +75184,12 @@
             "price": "2026-12-31T07:46:34+01:00",
             "sma200": "2026-12-31T07:46:34+01:00",
             "rsi14": "2026-12-31T07:46:34+01:00",
-            "currency": "2026-12-31T07:36:31+01:00",
+            "currency": "2026-12-31T07:46:34+01:00",
             "price_returns": "2026-12-30T08:48:33+01:00"
           },
           "warnings": [
             "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, div_yield, roe."
+            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, div_yield, roe."
           ],
           "chart_pe": 6.205737,
           "spread_pe_pct": 8.8067,
@@ -76992,7 +77019,6 @@
             "missing_fields": [
               "current_pe",
               "forward_pe",
-              "currency",
               "div_yield",
               "roe",
               "returns"
@@ -77202,6 +77228,11 @@
               "excluded_years": [],
               "source_url": "https://finance.yahoo.com/quote/KO/history/",
               "method": "Median der tatsächlichen Barausschüttungen einschließlich gemeldeter Sonderdividenden in den jeweils zwölf Monaten vor dem Geschäftsjahresendkurs ÷ diesen Schlusskurs ×100. Offene linke Datumsgrenze, einheitliche splitbereinigte Aktienbasis, keine Wiederanlage in dieser Renditekennzahl. Echte Nullzahlungen bleiben Null. Unvollständige erste Börsenjahre werden ausgeschlossen. Aktuelle Dividendenrenditen des Kursanbieters können eine annualisierte zuletzt bekannte Rate verwenden; ihre Basis kann von dieser historischen Cash-Rendite abweichen."
+            },
+            "currency": {
+              "source_url": "https://finance.yahoo.com/quote/KO/history/",
+              "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+              "retrieved_at": "2026-12-31T07:46:35+01:00"
             }
           },
           "primary_research": {
@@ -77229,7 +77260,7 @@
             "price": "live",
             "sma200": "live",
             "rsi14": "live",
-            "currency": "previous",
+            "currency": "live",
             "price_returns": "live"
           },
           "field_updated_at": {
@@ -77241,12 +77272,12 @@
             "price": "2026-12-31T07:46:35+01:00",
             "sma200": "2026-12-31T07:46:35+01:00",
             "rsi14": "2026-12-31T07:46:35+01:00",
-            "currency": "2026-12-31T07:36:32+01:00",
+            "currency": "2026-12-31T07:46:35+01:00",
             "price_returns": "2026-12-31T07:46:35+01:00"
           },
           "warnings": [
             "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, div_yield, roe."
+            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, div_yield, roe."
           ],
           "chart_pe": 27.59824,
           "spread_pe_pct": 9.0454,
@@ -79148,7 +79179,6 @@
             "missing_fields": [
               "current_pe",
               "forward_pe",
-              "currency",
               "div_yield",
               "roe"
             ],
@@ -79365,6 +79395,11 @@
                 "owner_equity_open_eur_million": 2436.3,
                 "owner_equity_close_eur_million": 2455.4
               }
+            },
+            "currency": {
+              "source_url": "https://finance.yahoo.com/quote/JUN3.DE/history/",
+              "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+              "retrieved_at": "2026-12-31T07:46:36+01:00"
             }
           },
           "primary_research": {
@@ -79420,7 +79455,7 @@
             "price": "live",
             "sma200": "live",
             "rsi14": "live",
-            "currency": "previous",
+            "currency": "live",
             "price_returns": "previous"
           },
           "field_updated_at": {
@@ -79432,13 +79467,13 @@
             "price": "2026-12-31T07:46:36+01:00",
             "sma200": "2026-12-31T07:46:36+01:00",
             "rsi14": "2026-12-31T07:46:36+01:00",
-            "currency": "2026-12-31T07:36:32+01:00",
+            "currency": "2026-12-31T07:46:36+01:00",
             "price_returns": "2026-12-30T08:48:34+01:00"
           },
           "warnings": [
             "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
             "ROE ist der belegte, berechnete Jahreswert FY2025 aus durchschnittlichem Eigenkapital; kein aktueller TTM-Wert.",
-            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, div_yield, roe."
+            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, div_yield, roe."
           ],
           "chart_pe": 56.43243,
           "spread_pe_pct": 399.402,
@@ -81267,7 +81302,6 @@
             "missing_fields": [
               "current_pe",
               "forward_pe",
-              "currency",
               "div_yield",
               "returns"
             ],
@@ -81469,6 +81503,11 @@
               "excluded_years": [],
               "source_url": "https://finance.yahoo.com/quote/DTE.DE/history/",
               "method": "Median der tatsächlichen Barausschüttungen einschließlich gemeldeter Sonderdividenden in den jeweils zwölf Monaten vor dem Geschäftsjahresendkurs ÷ diesen Schlusskurs ×100. Offene linke Datumsgrenze, einheitliche splitbereinigte Aktienbasis, keine Wiederanlage in dieser Renditekennzahl. Echte Nullzahlungen bleiben Null. Unvollständige erste Börsenjahre werden ausgeschlossen. Aktuelle Dividendenrenditen des Kursanbieters können eine annualisierte zuletzt bekannte Rate verwenden; ihre Basis kann von dieser historischen Cash-Rendite abweichen."
+            },
+            "currency": {
+              "source_url": "https://finance.yahoo.com/quote/DTE.DE/history/",
+              "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+              "retrieved_at": "2026-12-31T07:46:37+01:00"
             }
           },
           "primary_research": {
@@ -81502,7 +81541,7 @@
             "price": "live",
             "sma200": "live",
             "rsi14": "live",
-            "currency": "previous",
+            "currency": "live",
             "price_returns": "previous"
           },
           "field_updated_at": {
@@ -81514,12 +81553,12 @@
             "price": "2026-12-31T07:46:36+01:00",
             "sma200": "2026-12-31T07:46:36+01:00",
             "rsi14": "2026-12-31T07:46:36+01:00",
-            "currency": "2026-12-31T07:36:32+01:00",
+            "currency": "2026-12-31T07:46:37+01:00",
             "price_returns": "2026-12-30T08:48:35+01:00"
           },
           "warnings": [
             "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, div_yield, roe."
+            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, div_yield, roe."
           ],
           "chart_pe": 15.790323,
           "spread_pe_pct": 24.0707,
@@ -83349,7 +83388,6 @@
             "missing_fields": [
               "current_pe",
               "forward_pe",
-              "currency",
               "div_yield",
               "roe",
               "returns"
@@ -83546,6 +83584,11 @@
               "excluded_years": [],
               "source_url": "https://finance.yahoo.com/quote/DBK.DE/history/",
               "method": "Median der tatsächlichen Barausschüttungen einschließlich gemeldeter Sonderdividenden in den jeweils zwölf Monaten vor dem Geschäftsjahresendkurs ÷ diesen Schlusskurs ×100. Offene linke Datumsgrenze, einheitliche splitbereinigte Aktienbasis, keine Wiederanlage in dieser Renditekennzahl. Echte Nullzahlungen bleiben Null. Unvollständige erste Börsenjahre werden ausgeschlossen. Aktuelle Dividendenrenditen des Kursanbieters können eine annualisierte zuletzt bekannte Rate verwenden; ihre Basis kann von dieser historischen Cash-Rendite abweichen."
+            },
+            "currency": {
+              "source_url": "https://finance.yahoo.com/quote/DBK.DE/history/",
+              "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+              "retrieved_at": "2026-12-31T07:46:37+01:00"
             }
           },
           "primary_research": {
@@ -83578,7 +83621,7 @@
             "price": "live",
             "sma200": "live",
             "rsi14": "live",
-            "currency": "previous",
+            "currency": "live",
             "price_returns": "previous"
           },
           "field_updated_at": {
@@ -83590,12 +83633,12 @@
             "price": "2026-12-31T07:46:37+01:00",
             "sma200": "2026-12-31T07:46:37+01:00",
             "rsi14": "2026-12-31T07:46:37+01:00",
-            "currency": "2026-12-31T07:36:33+01:00",
+            "currency": "2026-12-31T07:46:37+01:00",
             "price_returns": "2026-12-30T08:48:35+01:00"
           },
           "warnings": [
             "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, div_yield, roe."
+            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, div_yield, roe."
           ],
           "chart_pe": 9.191176,
           "spread_pe_pct": -14.2231,
@@ -85376,7 +85419,6 @@
             "missing_fields": [
               "current_pe",
               "forward_pe",
-              "currency",
               "div_yield",
               "roe",
               "returns"
@@ -85574,6 +85616,11 @@
               "excluded_years": [],
               "source_url": "https://finance.yahoo.com/quote/BAS.DE/history/",
               "method": "Median der tatsächlichen Barausschüttungen einschließlich gemeldeter Sonderdividenden in den jeweils zwölf Monaten vor dem Geschäftsjahresendkurs ÷ diesen Schlusskurs ×100. Offene linke Datumsgrenze, einheitliche splitbereinigte Aktienbasis, keine Wiederanlage in dieser Renditekennzahl. Echte Nullzahlungen bleiben Null. Unvollständige erste Börsenjahre werden ausgeschlossen. Aktuelle Dividendenrenditen des Kursanbieters können eine annualisierte zuletzt bekannte Rate verwenden; ihre Basis kann von dieser historischen Cash-Rendite abweichen."
+            },
+            "currency": {
+              "source_url": "https://finance.yahoo.com/quote/BAS.DE/history/",
+              "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+              "retrieved_at": "2026-12-31T07:46:38+01:00"
             }
           },
           "primary_research": {
@@ -85609,7 +85656,7 @@
             "price": "live",
             "sma200": "live",
             "rsi14": "live",
-            "currency": "previous",
+            "currency": "live",
             "price_returns": "previous"
           },
           "field_updated_at": {
@@ -85621,12 +85668,12 @@
             "price": "2026-12-31T07:46:38+01:00",
             "sma200": "2026-12-31T07:46:38+01:00",
             "rsi14": "2026-12-31T07:46:38+01:00",
-            "currency": "2026-12-31T07:36:34+01:00",
+            "currency": "2026-12-31T07:46:38+01:00",
             "price_returns": "2026-12-30T08:48:36+01:00"
           },
           "warnings": [
             "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, div_yield, roe."
+            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, div_yield, roe."
           ],
           "chart_pe": 22.595556,
           "spread_pe_pct": -15.8452,
@@ -87456,7 +87503,6 @@
             "missing_fields": [
               "current_pe",
               "forward_pe",
-              "currency",
               "div_yield",
               "roe",
               "returns"
@@ -87651,6 +87697,11 @@
               "excluded_years": [],
               "source_url": "https://finance.yahoo.com/quote/EOAN.DE/history/",
               "method": "Median der tatsächlichen Barausschüttungen einschließlich gemeldeter Sonderdividenden in den jeweils zwölf Monaten vor dem Geschäftsjahresendkurs ÷ diesen Schlusskurs ×100. Offene linke Datumsgrenze, einheitliche splitbereinigte Aktienbasis, keine Wiederanlage in dieser Renditekennzahl. Echte Nullzahlungen bleiben Null. Unvollständige erste Börsenjahre werden ausgeschlossen. Aktuelle Dividendenrenditen des Kursanbieters können eine annualisierte zuletzt bekannte Rate verwenden; ihre Basis kann von dieser historischen Cash-Rendite abweichen."
+            },
+            "currency": {
+              "source_url": "https://finance.yahoo.com/quote/EOAN.DE/history/",
+              "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+              "retrieved_at": "2026-12-31T07:46:39+01:00"
             }
           },
           "primary_research": {
@@ -87698,7 +87749,7 @@
             "price": "live",
             "sma200": "live",
             "rsi14": "live",
-            "currency": "previous",
+            "currency": "live",
             "price_returns": "previous"
           },
           "field_updated_at": {
@@ -87710,12 +87761,12 @@
             "price": "2026-12-31T07:46:39+01:00",
             "sma200": "2026-12-31T07:46:39+01:00",
             "rsi14": "2026-12-31T07:46:39+01:00",
-            "currency": "2026-12-31T07:36:34+01:00",
+            "currency": "2026-12-31T07:46:39+01:00",
             "price_returns": "2026-12-30T08:48:37+01:00"
           },
           "warnings": [
             "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, div_yield, roe."
+            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, div_yield, roe."
           ],
           "chart_pe": 11.538691,
           "spread_pe_pct": -13.466,
@@ -89545,7 +89596,6 @@
             "missing_fields": [
               "current_pe",
               "forward_pe",
-              "currency",
               "div_yield",
               "roe",
               "returns"
@@ -89750,6 +89800,11 @@
               "excluded_years": [],
               "source_url": "https://finance.yahoo.com/quote/CBK.DE/history/",
               "method": "Median der tatsächlichen Barausschüttungen einschließlich gemeldeter Sonderdividenden in den jeweils zwölf Monaten vor dem Geschäftsjahresendkurs ÷ diesen Schlusskurs ×100. Offene linke Datumsgrenze, einheitliche splitbereinigte Aktienbasis, keine Wiederanlage in dieser Renditekennzahl. Echte Nullzahlungen bleiben Null. Unvollständige erste Börsenjahre werden ausgeschlossen. Aktuelle Dividendenrenditen des Kursanbieters können eine annualisierte zuletzt bekannte Rate verwenden; ihre Basis kann von dieser historischen Cash-Rendite abweichen."
+            },
+            "currency": {
+              "source_url": "https://finance.yahoo.com/quote/CBK.DE/history/",
+              "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+              "retrieved_at": "2026-12-31T07:46:39+01:00"
             }
           },
           "primary_research": {
@@ -89792,7 +89847,7 @@
             "price": "live",
             "sma200": "live",
             "rsi14": "live",
-            "currency": "previous",
+            "currency": "live",
             "price_returns": "previous"
           },
           "field_updated_at": {
@@ -89804,12 +89859,12 @@
             "price": "2026-12-31T07:46:39+01:00",
             "sma200": "2026-12-31T07:46:39+01:00",
             "rsi14": "2026-12-31T07:46:39+01:00",
-            "currency": "2026-12-31T07:36:34+01:00",
+            "currency": "2026-12-31T07:46:39+01:00",
             "price_returns": "2026-12-30T08:48:37+01:00"
           },
           "warnings": [
             "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, div_yield, roe."
+            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, div_yield, roe."
           ],
           "chart_pe": 12.013938,
           "spread_pe_pct": 34.5452,
@@ -91592,7 +91647,6 @@
             "missing_fields": [
               "current_pe",
               "forward_pe",
-              "currency",
               "div_yield",
               "roe",
               "returns"
@@ -91787,6 +91841,11 @@
               ],
               "source_url": "https://finance.yahoo.com/quote/DTG.DE/history/",
               "method": "Median der tatsächlichen Barausschüttungen einschließlich gemeldeter Sonderdividenden in den jeweils zwölf Monaten vor dem Geschäftsjahresendkurs ÷ diesen Schlusskurs ×100. Offene linke Datumsgrenze, einheitliche splitbereinigte Aktienbasis, keine Wiederanlage in dieser Renditekennzahl. Echte Nullzahlungen bleiben Null. Unvollständige erste Börsenjahre werden ausgeschlossen. Aktuelle Dividendenrenditen des Kursanbieters können eine annualisierte zuletzt bekannte Rate verwenden; ihre Basis kann von dieser historischen Cash-Rendite abweichen."
+            },
+            "currency": {
+              "source_url": "https://finance.yahoo.com/quote/DTG.DE/history/",
+              "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+              "retrieved_at": "2026-12-31T07:46:39+01:00"
             }
           },
           "primary_research": {
@@ -91817,7 +91876,7 @@
             "price": "live",
             "sma200": "live",
             "rsi14": "live",
-            "currency": "previous",
+            "currency": "live",
             "price_returns": "previous"
           },
           "field_updated_at": {
@@ -91829,12 +91888,12 @@
             "price": "2026-12-31T07:46:39+01:00",
             "sma200": "2026-12-31T07:46:39+01:00",
             "rsi14": "2026-12-31T07:46:39+01:00",
-            "currency": "2026-12-31T07:36:34+01:00",
+            "currency": "2026-12-31T07:46:39+01:00",
             "price_returns": "2026-12-30T08:48:37+01:00"
           },
           "warnings": [
             "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, div_yield, roe."
+            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, div_yield, roe."
           ],
           "chart_pe": 26.043243,
           "spread_pe_pct": null,
@@ -93599,7 +93658,6 @@
             "missing_fields": [
               "current_pe",
               "forward_pe",
-              "currency",
               "div_yield",
               "roe",
               "returns"
@@ -93796,6 +93854,11 @@
               "excluded_years": [],
               "source_url": "https://finance.yahoo.com/quote/DHL.DE/history/",
               "method": "Median der tatsächlichen Barausschüttungen einschließlich gemeldeter Sonderdividenden in den jeweils zwölf Monaten vor dem Geschäftsjahresendkurs ÷ diesen Schlusskurs ×100. Offene linke Datumsgrenze, einheitliche splitbereinigte Aktienbasis, keine Wiederanlage in dieser Renditekennzahl. Echte Nullzahlungen bleiben Null. Unvollständige erste Börsenjahre werden ausgeschlossen. Aktuelle Dividendenrenditen des Kursanbieters können eine annualisierte zuletzt bekannte Rate verwenden; ihre Basis kann von dieser historischen Cash-Rendite abweichen."
+            },
+            "currency": {
+              "source_url": "https://finance.yahoo.com/quote/DHL.DE/history/",
+              "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+              "retrieved_at": "2026-12-31T07:46:41+01:00"
             }
           },
           "primary_research": {
@@ -93829,7 +93892,7 @@
             "price": "live",
             "sma200": "live",
             "rsi14": "live",
-            "currency": "previous",
+            "currency": "live",
             "price_returns": "previous"
           },
           "field_updated_at": {
@@ -93841,12 +93904,12 @@
             "price": "2026-12-31T07:46:40+01:00",
             "sma200": "2026-12-31T07:46:40+01:00",
             "rsi14": "2026-12-31T07:46:40+01:00",
-            "currency": "2026-12-31T07:36:35+01:00",
+            "currency": "2026-12-31T07:46:41+01:00",
             "price_returns": "2026-12-30T08:48:38+01:00"
           },
           "warnings": [
             "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, div_yield, roe."
+            "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, div_yield, roe."
           ],
           "chart_pe": 17.879519,
           "spread_pe_pct": 26.8073,
@@ -95676,7 +95739,6 @@
             "missing_fields": [
               "current_pe",
               "forward_pe",
-              "currency",
               "div_yield",
               "roe",
               "returns"
@@ -95938,6 +96000,11 @@
             "dividends_as_of": "2026-12-30",
             "dividends_retrieved_at": "2026-12-31T07:46:41+01:00",
             "method": "Summe tatsächlicher Barausschüttungen der letzten zwölf Monate am Ex-Tag / Kurs × 100. Sonder-/Zusatzdividenden enthalten; kein garantierter künftiger Ertrag. Reguläre Dividendenreferenz separat."
+          },
+          "currency": {
+            "source_url": "https://finance.yahoo.com/quote/RIO/history/",
+            "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+            "retrieved_at": "2026-12-31T07:46:41+01:00"
           }
         },
         "buy_trigger": "Forward P/E ≤ 10x und reguläre Dividendenrendite ≥ 6%",
@@ -96127,7 +96194,7 @@
           "price": "live",
           "sma200": "live",
           "rsi14": "live",
-          "currency": "previous",
+          "currency": "live",
           "price_returns": "live"
         },
         "field_updated_at": {
@@ -96139,12 +96206,12 @@
           "price": "2026-12-31T07:46:41+01:00",
           "sma200": "2026-12-31T07:46:41+01:00",
           "rsi14": "2026-12-31T07:46:41+01:00",
-          "currency": "2026-12-31T07:36:35+01:00",
+          "currency": "2026-12-31T07:46:41+01:00",
           "price_returns": "2026-12-31T07:46:41+01:00"
         },
         "warnings": [
           "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, roe."
+          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, roe."
         ],
         "shopping_company_rule": {
           "isin": "US7672041008",
@@ -97984,7 +98051,6 @@
           "missing_fields": [
             "current_pe",
             "forward_pe",
-            "currency",
             "roe"
           ],
           "not_applicable_fields": [],
@@ -98225,6 +98291,11 @@
             "dividends_as_of": "2026-12-30",
             "dividends_retrieved_at": "2026-12-31T07:46:42+01:00",
             "method": "Summe tatsächlicher Barausschüttungen der letzten zwölf Monate am Ex-Tag / Kurs × 100. Sonder-/Zusatzdividenden enthalten; kein garantierter künftiger Ertrag. Reguläre Dividendenreferenz separat."
+          },
+          "currency": {
+            "source_url": "https://finance.yahoo.com/quote/MAIN/history/",
+            "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+            "retrieved_at": "2026-12-31T07:46:42+01:00"
           }
         },
         "valuation_references": {
@@ -98606,7 +98677,7 @@
           "price": "live",
           "sma200": "live",
           "rsi14": "live",
-          "currency": "previous",
+          "currency": "live",
           "price_returns": "live"
         },
         "field_updated_at": {
@@ -98618,12 +98689,12 @@
           "price": "2026-12-31T07:46:41+01:00",
           "sma200": "2026-12-31T07:46:41+01:00",
           "rsi14": "2026-12-31T07:46:41+01:00",
-          "currency": "2026-12-31T07:36:35+01:00",
+          "currency": "2026-12-31T07:46:42+01:00",
           "price_returns": "2026-12-31T07:46:42+01:00"
         },
         "warnings": [
           "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, roe."
+          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, roe."
         ],
         "chart_pe": 12.32165,
         "spread_pe_pct": 23.0482,
@@ -101128,7 +101199,6 @@
           "missing_fields": [
             "current_pe",
             "forward_pe",
-            "currency",
             "roe"
           ],
           "not_applicable_fields": [],
@@ -101371,6 +101441,11 @@
             "dividends_as_of": "2026-12-30",
             "dividends_retrieved_at": "2026-12-31T07:46:42+01:00",
             "method": "Summe tatsächlicher Barausschüttungen der letzten zwölf Monate am Ex-Tag / Kurs × 100. Sonder-/Zusatzdividenden enthalten; kein garantierter künftiger Ertrag. Reguläre Dividendenreferenz separat."
+          },
+          "currency": {
+            "source_url": "https://finance.yahoo.com/quote/ARCC/history/",
+            "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+            "retrieved_at": "2026-12-31T07:46:42+01:00"
           }
         },
         "valuation_references": {
@@ -101741,7 +101816,7 @@
           "price": "live",
           "sma200": "live",
           "rsi14": "live",
-          "currency": "previous",
+          "currency": "live",
           "price_returns": "live"
         },
         "field_updated_at": {
@@ -101753,12 +101828,12 @@
           "price": "2026-12-31T07:46:42+01:00",
           "sma200": "2026-12-31T07:46:42+01:00",
           "rsi14": "2026-12-31T07:46:42+01:00",
-          "currency": "2026-12-31T07:36:35+01:00",
+          "currency": "2026-12-31T07:46:42+01:00",
           "price_returns": "2026-12-31T07:46:42+01:00"
         },
         "warnings": [
           "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, roe."
+          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, roe."
         ],
         "chart_pe": 14.721311,
         "spread_pe_pct": 64.0932,
@@ -103683,7 +103758,6 @@
           "missing_fields": [
             "current_pe",
             "forward_pe",
-            "currency",
             "roe"
           ],
           "not_applicable_fields": [],
@@ -103887,6 +103961,11 @@
             "dividends_as_of": "2026-12-30",
             "dividends_retrieved_at": "2026-12-31T07:46:43+01:00",
             "method": "Summe tatsächlicher Barausschüttungen der letzten zwölf Monate am Ex-Tag / Kurs × 100. Sonder-/Zusatzdividenden enthalten; kein garantierter künftiger Ertrag. Reguläre Dividendenreferenz separat."
+          },
+          "currency": {
+            "source_url": "https://finance.yahoo.com/quote/O/history/",
+            "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+            "retrieved_at": "2026-12-31T07:46:43+01:00"
           }
         },
         "buy_trigger": "Forward P/AFFO ≤ 13x und AFFO-Ausschüttungsquote ≤ 80%",
@@ -104146,7 +104225,7 @@
           "price": "live",
           "sma200": "live",
           "rsi14": "live",
-          "currency": "previous",
+          "currency": "live",
           "price_returns": "live"
         },
         "field_updated_at": {
@@ -104158,12 +104237,12 @@
           "price": "2026-12-31T07:46:43+01:00",
           "sma200": "2026-12-31T07:46:43+01:00",
           "rsi14": "2026-12-31T07:46:43+01:00",
-          "currency": "2026-12-31T07:36:36+01:00",
+          "currency": "2026-12-31T07:46:43+01:00",
           "price_returns": "2026-12-31T07:46:43+01:00"
         },
         "warnings": [
           "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, roe."
+          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, roe."
         ],
         "shopping_company_rule": {
           "isin": "US7561091049",
@@ -106625,7 +106704,6 @@
           "missing_fields": [
             "current_pe",
             "forward_pe",
-            "currency",
             "roe"
           ],
           "not_applicable_fields": [],
@@ -106863,6 +106941,11 @@
             "dividends_as_of": "2026-12-30",
             "dividends_retrieved_at": "2026-12-31T07:46:44+01:00",
             "method": "Summe tatsächlicher Barausschüttungen der letzten zwölf Monate am Ex-Tag / Kurs × 100. Sonder-/Zusatzdividenden enthalten; kein garantierter künftiger Ertrag. Reguläre Dividendenreferenz separat."
+          },
+          "currency": {
+            "source_url": "https://finance.yahoo.com/quote/TTE.PA/history/",
+            "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+            "retrieved_at": "2026-12-31T07:46:44+01:00"
           }
         },
         "buy_trigger": "Forward P/E ≤ 9x und reguläre Dividendenrendite ≥ 5%",
@@ -107075,7 +107158,7 @@
           "price": "live",
           "sma200": "live",
           "rsi14": "live",
-          "currency": "previous",
+          "currency": "live",
           "price_returns": "live"
         },
         "field_updated_at": {
@@ -107087,12 +107170,12 @@
           "price": "2026-12-31T07:46:44+01:00",
           "sma200": "2026-12-31T07:46:44+01:00",
           "rsi14": "2026-12-31T07:46:44+01:00",
-          "currency": "2026-12-31T07:36:37+01:00",
+          "currency": "2026-12-31T07:46:44+01:00",
           "price_returns": "2026-12-31T07:46:44+01:00"
         },
         "warnings": [
           "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, roe."
+          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, roe."
         ],
         "shopping_company_rule": {
           "isin": "FR0000120271",
@@ -109140,7 +109223,6 @@
           "missing_fields": [
             "current_pe",
             "forward_pe",
-            "currency",
             "roe"
           ],
           "not_applicable_fields": [],
@@ -109306,6 +109388,11 @@
             "inception_date": "2015-11-20",
             "label": "Fonds-P/E",
             "source_label": "iShares · Portfoliokennzahl"
+          },
+          "currency": {
+            "source_url": "https://finance.yahoo.com/quote/QDVE.DE/history/",
+            "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+            "retrieved_at": "2026-12-31T07:46:45+01:00"
           }
         },
         "current_pe": 31.06234,
@@ -109328,7 +109415,7 @@
           "price": "previous",
           "sma200": "previous",
           "rsi14": "previous",
-          "currency": "previous",
+          "currency": "live",
           "distribution_yield_ttm": "previous",
           "distributions_per_share_ttm": "previous",
           "price_returns": "previous"
@@ -109342,7 +109429,7 @@
           "price": "2026-12-31T07:36:37+01:00",
           "sma200": "2026-12-31T07:36:37+01:00",
           "rsi14": "2026-12-31T07:36:37+01:00",
-          "currency": "2026-12-31T07:36:37+01:00",
+          "currency": "2026-12-31T07:46:45+01:00",
           "distribution_yield_ttm": "2026-12-31T07:36:37+01:00",
           "distributions_per_share_ttm": "2026-12-31T07:36:37+01:00",
           "price_returns": "2026-12-30T08:48:40+01:00"
@@ -109350,7 +109437,7 @@
         "warnings": [
           "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
           "history: ValueError: QDVE.DE: Handelswährung None statt bestätigter EUR-Notierung",
-          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): price, sma200, rsi14, currency, distribution_yield_ttm."
+          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): price, sma200, rsi14, distribution_yield_ttm."
         ],
         "distribution_yield_ttm": 0.0,
         "distributions_per_share_ttm": 0.0,
@@ -111310,7 +111397,6 @@
             "price",
             "sma200",
             "rsi14",
-            "currency",
             "distribution_yield_ttm",
             "returns",
             "price_returns"
@@ -111374,6 +111460,11 @@
             "not_applicable": true,
             "source_url": "https://dokumenty.analizy.pl/pobierz/etf/E_LG034_AD_USD/KA/2026-09-30",
             "method": "Unternehmenskennzahl für diesen Fonds nicht anwendbar; keine Unternehmensumsätze, EPS-Prognose oder Eigenkapitalrendite erfunden."
+          },
+          "currency": {
+            "source_url": "https://finance.yahoo.com/quote/LDGL.DE/history/",
+            "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+            "retrieved_at": "2026-12-31T07:46:45+01:00"
           }
         },
         "name": "L&G Global Quality Dividends",
@@ -111441,7 +111532,7 @@
           "price": "previous",
           "sma200": "previous",
           "rsi14": "previous",
-          "currency": "previous",
+          "currency": "live",
           "distribution_yield_ttm": "unavailable",
           "distributions_per_share_ttm": "unavailable",
           "price_returns": "previous"
@@ -111455,7 +111546,7 @@
           "price": "2026-12-31T07:36:37+01:00",
           "sma200": "2026-12-31T07:36:37+01:00",
           "rsi14": "2026-12-31T07:36:37+01:00",
-          "currency": "2026-12-31T07:36:37+01:00",
+          "currency": "2026-12-31T07:46:45+01:00",
           "distribution_yield_ttm": null,
           "distributions_per_share_ttm": null,
           "price_returns": "2026-12-30T08:48:40+01:00"
@@ -111463,7 +111554,7 @@
         "warnings": [
           "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
           "history: ValueError: LDGL.DE: Handelswährung None statt bestätigter EUR-Notierung",
-          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): price, sma200, rsi14, currency, distribution_yield_ttm."
+          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): price, sma200, rsi14, distribution_yield_ttm."
         ],
         "distribution_yield_ttm": null,
         "distributions_per_share_ttm": null,
@@ -113177,7 +113268,7 @@
         "refresh": {
           "version": 1,
           "batch_id": "2026-12-31T07:46:18+01:00",
-          "status": "stale",
+          "status": "partial",
           "required_fields": [
             "price",
             "sma200",
@@ -113192,7 +113283,6 @@
             "price",
             "sma200",
             "rsi14",
-            "currency",
             "returns",
             "price_returns"
           ],
@@ -113264,6 +113354,11 @@
             "not_applicable": true,
             "source_url": "https://www.ishares.com/de/privatanleger/de/produkte/335083/ishares-world-equity-high-income-active-ucits-etf-winc",
             "method": "Unternehmenskennzahl für diesen Fonds nicht anwendbar; keine Unternehmensumsätze, EPS-Prognose oder Eigenkapitalrendite erfunden."
+          },
+          "currency": {
+            "source_url": "https://finance.yahoo.com/quote/WINC.DE/history/",
+            "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+            "retrieved_at": "2026-12-31T07:46:47+01:00"
           }
         },
         "name": "iShares World Equity High Income",
@@ -113363,7 +113458,7 @@
           "price": "previous",
           "sma200": "previous",
           "rsi14": "previous",
-          "currency": "previous",
+          "currency": "live",
           "distribution_yield_ttm": "previous",
           "distributions_per_share_ttm": "previous",
           "price_returns": "previous"
@@ -113377,7 +113472,7 @@
           "price": "2026-12-31T07:36:38+01:00",
           "sma200": "2026-12-31T07:36:38+01:00",
           "rsi14": "2026-12-31T07:36:38+01:00",
-          "currency": "2026-12-31T07:36:38+01:00",
+          "currency": "2026-12-31T07:46:47+01:00",
           "distribution_yield_ttm": "2026-12-31T07:36:38+01:00",
           "distributions_per_share_ttm": "2026-12-31T07:36:38+01:00",
           "price_returns": "2026-12-30T08:48:41+01:00"
@@ -113385,7 +113480,7 @@
         "warnings": [
           "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
           "history: ValueError: WINC.DE: Handelswährung None statt bestätigter EUR-Notierung",
-          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): price, sma200, rsi14, currency, distribution_yield_ttm."
+          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): price, sma200, rsi14, distribution_yield_ttm."
         ],
         "distribution_yield_ttm": 11.706741,
         "distributions_per_share_ttm": 0.607814,
@@ -115407,7 +115502,6 @@
             "price",
             "sma200",
             "rsi14",
-            "currency",
             "distribution_yield_ttm",
             "returns",
             "price_returns"
@@ -115480,6 +115574,11 @@
             "retrieved_at": "2026-12-31T07:36:38+01:00",
             "source_url": "https://live.deutsche-boerse.com/etf/jpm-europe-equity-premium-income-active-ucits-etf-eur-dist?mic=XETR",
             "method": "Unbereinigte Xetra-Schlusskurse vom 19.02. bis 17.06.2026; erste fünf Yahoo-Schlusskurse gegen Xetra geprüft."
+          },
+          "currency": {
+            "source_url": "https://finance.yahoo.com/quote/JEEP.DE/history/",
+            "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+            "retrieved_at": "2026-12-31T07:46:47+01:00"
           }
         },
         "name": "JPM Europe Equity Premium Income",
@@ -115548,7 +115647,7 @@
           "price": "previous",
           "sma200": "previous",
           "rsi14": "previous",
-          "currency": "previous",
+          "currency": "live",
           "distribution_yield_ttm": "unavailable",
           "distributions_per_share_ttm": "unavailable",
           "price_returns": "live"
@@ -115562,7 +115661,7 @@
           "price": "2026-12-31T07:36:38+01:00",
           "sma200": "2026-12-31T07:36:38+01:00",
           "rsi14": "2026-12-31T07:36:38+01:00",
-          "currency": "2026-12-31T07:36:38+01:00",
+          "currency": "2026-12-31T07:46:47+01:00",
           "distribution_yield_ttm": null,
           "distributions_per_share_ttm": null,
           "price_returns": "2026-12-31T07:46:47+01:00"
@@ -115570,7 +115669,7 @@
         "warnings": [
           "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
           "history: ValueError: JEEP.DE: Handelswährung None statt bestätigter EUR-Notierung",
-          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): price, sma200, rsi14, currency, distribution_yield_ttm."
+          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): price, sma200, rsi14, distribution_yield_ttm."
         ],
         "distribution_yield_ttm": null,
         "distributions_per_share_ttm": null,
@@ -116541,8 +116640,7 @@
           "missing_fields": [
             "price",
             "sma200",
-            "rsi14",
-            "currency"
+            "rsi14"
           ],
           "not_applicable_fields": [
             "distribution_yield_ttm",
@@ -116612,6 +116710,11 @@
             "not_applicable": true,
             "source_url": "https://www.vaneck.com/de/en/library/fact-sheets/tdiv-fact-sheet.pdf",
             "method": "Unternehmenskennzahl für diesen Fonds nicht anwendbar; keine Unternehmensumsätze, EPS-Prognose oder Eigenkapitalrendite erfunden."
+          },
+          "currency": {
+            "source_url": "https://finance.yahoo.com/quote/VDIV.DE/history/",
+            "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+            "retrieved_at": "2026-12-31T07:46:48+01:00"
           }
         },
         "name": "VanEck Dividend Leaders",
@@ -116712,7 +116815,7 @@
           "price": "previous",
           "sma200": "previous",
           "rsi14": "previous",
-          "currency": "previous",
+          "currency": "live",
           "distribution_yield_ttm": "previous",
           "distributions_per_share_ttm": "previous",
           "price_returns": "previous"
@@ -116726,7 +116829,7 @@
           "price": "2026-12-31T07:36:38+01:00",
           "sma200": "2026-12-31T07:36:38+01:00",
           "rsi14": "2026-12-31T07:36:38+01:00",
-          "currency": "2026-12-31T07:36:38+01:00",
+          "currency": "2026-12-31T07:46:48+01:00",
           "distribution_yield_ttm": "2026-12-31T07:36:38+01:00",
           "distributions_per_share_ttm": "2026-12-31T07:36:38+01:00",
           "price_returns": "2026-12-30T08:48:42+01:00"
@@ -116734,7 +116837,7 @@
         "warnings": [
           "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
           "history: ValueError: VDIV.DE: Handelswährung None statt bestätigter EUR-Notierung",
-          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): price, sma200, rsi14, currency, distribution_yield_ttm."
+          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): price, sma200, rsi14, distribution_yield_ttm."
         ],
         "distribution_yield_ttm": 3.131561,
         "distributions_per_share_ttm": 1.79,
@@ -118962,7 +119065,6 @@
             "price",
             "sma200",
             "rsi14",
-            "currency",
             "distribution_yield_ttm",
             "returns",
             "price_returns"
@@ -119125,6 +119227,11 @@
             "dividends_as_of": "2026-12-30",
             "dividends_retrieved_at": "2026-12-31T07:46:48+01:00",
             "method": "Summe tatsächlicher Barausschüttungen der letzten zwölf Monate am Ex-Tag / Kurs × 100. Sonder-/Zusatzdividenden enthalten; kein garantierter künftiger Ertrag. Reguläre Dividendenreferenz separat."
+          },
+          "currency": {
+            "source_url": "https://finance.yahoo.com/quote/BNP.PA/history/",
+            "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+            "retrieved_at": "2026-12-31T07:46:48+01:00"
           }
         },
         "buy_trigger": "KGV ≤ historischer Median und CET1 ≥ 12,5 %",
@@ -119170,7 +119277,7 @@
           "price": "live",
           "sma200": "live",
           "rsi14": "live",
-          "currency": "previous",
+          "currency": "live",
           "price_returns": "live"
         },
         "field_updated_at": {
@@ -119182,12 +119289,12 @@
           "price": "2026-12-31T07:46:48+01:00",
           "sma200": "2026-12-31T07:46:48+01:00",
           "rsi14": "2026-12-31T07:46:48+01:00",
-          "currency": "2026-12-31T07:36:38+01:00",
+          "currency": "2026-12-31T07:46:48+01:00",
           "price_returns": "2026-12-31T07:46:48+01:00"
         },
         "warnings": [
           "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, roe."
+          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, roe."
         ],
         "shopping_company_rule": {
           "isin": "FR0000131104",
@@ -121078,7 +121185,6 @@
           "missing_fields": [
             "current_pe",
             "forward_pe",
-            "currency",
             "roe"
           ],
           "not_applicable_fields": [],
@@ -121222,6 +121328,11 @@
             "dividends_as_of": "2026-12-30",
             "dividends_retrieved_at": "2026-12-31T07:46:49+01:00",
             "method": "Summe tatsächlicher Barausschüttungen der letzten zwölf Monate am Ex-Tag / Kurs × 100. Sonder-/Zusatzdividenden enthalten; kein garantierter künftiger Ertrag. Reguläre Dividendenreferenz separat."
+          },
+          "currency": {
+            "source_url": "https://finance.yahoo.com/quote/G.MI/history/",
+            "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+            "retrieved_at": "2026-12-31T07:46:49+01:00"
           }
         },
         "buy_trigger": "KGV ≤ historischer Median und Solvency-II-Quote ≥ 180 %",
@@ -121267,7 +121378,7 @@
           "price": "live",
           "sma200": "live",
           "rsi14": "live",
-          "currency": "previous",
+          "currency": "live",
           "price_returns": "live"
         },
         "field_updated_at": {
@@ -121279,12 +121390,12 @@
           "price": "2026-12-31T07:46:49+01:00",
           "sma200": "2026-12-31T07:46:49+01:00",
           "rsi14": "2026-12-31T07:46:49+01:00",
-          "currency": "2026-12-31T07:36:39+01:00",
+          "currency": "2026-12-31T07:46:49+01:00",
           "price_returns": "2026-12-31T07:46:49+01:00"
         },
         "warnings": [
           "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, roe."
+          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, roe."
         ],
         "shopping_company_rule": {
           "isin": "IT0000062072",
@@ -123179,7 +123290,6 @@
           "missing_fields": [
             "current_pe",
             "forward_pe",
-            "currency",
             "roe"
           ],
           "not_applicable_fields": [],
@@ -123340,6 +123450,11 @@
             "dividends_as_of": "2026-12-30",
             "dividends_retrieved_at": "2026-12-31T07:46:50+01:00",
             "method": "Summe tatsächlicher Barausschüttungen der letzten zwölf Monate am Ex-Tag / Kurs × 100. Sonder-/Zusatzdividenden enthalten; kein garantierter künftiger Ertrag. Reguläre Dividendenreferenz separat."
+          },
+          "currency": {
+            "source_url": "https://finance.yahoo.com/quote/NDA-FI.HE/history/",
+            "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+            "retrieved_at": "2026-12-31T07:46:50+01:00"
           }
         },
         "buy_trigger": "KGV ≤ historischer Median und CET1-Abstand zur Anforderung ≥ 150 Basispunkte",
@@ -123385,7 +123500,7 @@
           "price": "live",
           "sma200": "live",
           "rsi14": "live",
-          "currency": "previous",
+          "currency": "live",
           "price_returns": "live"
         },
         "field_updated_at": {
@@ -123397,12 +123512,12 @@
           "price": "2026-12-31T07:46:49+01:00",
           "sma200": "2026-12-31T07:46:49+01:00",
           "rsi14": "2026-12-31T07:46:49+01:00",
-          "currency": "2026-12-31T07:36:39+01:00",
+          "currency": "2026-12-31T07:46:50+01:00",
           "price_returns": "2026-12-31T07:46:50+01:00"
         },
         "warnings": [
           "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, roe."
+          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, roe."
         ],
         "shopping_company_rule": {
           "isin": "FI4000297767",
@@ -125268,7 +125383,6 @@
           "missing_fields": [
             "current_pe",
             "forward_pe",
-            "currency",
             "roe"
           ],
           "not_applicable_fields": [],
@@ -125412,6 +125526,11 @@
             "dividends_as_of": "2026-12-30",
             "dividends_retrieved_at": "2026-12-31T07:46:50+01:00",
             "method": "Summe tatsächlicher Barausschüttungen der letzten zwölf Monate am Ex-Tag / Kurs × 100. Sonder-/Zusatzdividenden enthalten; kein garantierter künftiger Ertrag. Reguläre Dividendenreferenz separat."
+          },
+          "currency": {
+            "source_url": "https://finance.yahoo.com/quote/SAN.PA/history/",
+            "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+            "retrieved_at": "2026-12-31T07:46:50+01:00"
           }
         },
         "buy_trigger": "KGV ≤ historischer Median und Free Cashflow der letzten 12 Monate ≥ gezahlte Bardividenden",
@@ -125457,7 +125576,7 @@
           "price": "live",
           "sma200": "live",
           "rsi14": "live",
-          "currency": "previous",
+          "currency": "live",
           "price_returns": "live"
         },
         "field_updated_at": {
@@ -125469,12 +125588,12 @@
           "price": "2026-12-31T07:46:50+01:00",
           "sma200": "2026-12-31T07:46:50+01:00",
           "rsi14": "2026-12-31T07:46:50+01:00",
-          "currency": "2026-12-31T07:36:39+01:00",
+          "currency": "2026-12-31T07:46:50+01:00",
           "price_returns": "2026-12-31T07:46:50+01:00"
         },
         "warnings": [
           "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, roe."
+          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, roe."
         ],
         "shopping_company_rule": {
           "isin": "FR0000120578",
@@ -127359,7 +127478,6 @@
           "missing_fields": [
             "current_pe",
             "forward_pe",
-            "currency",
             "roe"
           ],
           "not_applicable_fields": [],
@@ -127462,6 +127580,11 @@
             "dividends_as_of": "2026-12-30",
             "dividends_retrieved_at": "2026-12-31T07:46:51+01:00",
             "method": "Summe tatsächlicher Barausschüttungen der letzten zwölf Monate am Ex-Tag / Kurs × 100. Sonder-/Zusatzdividenden enthalten; kein garantierter künftiger Ertrag. Reguläre Dividendenreferenz separat."
+          },
+          "currency": {
+            "source_url": "https://finance.yahoo.com/quote/CSWC/history/",
+            "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+            "retrieved_at": "2026-12-31T07:46:51+01:00"
           }
         },
         "valuation_references": {
@@ -127611,7 +127734,7 @@
           "price": "live",
           "sma200": "live",
           "rsi14": "live",
-          "currency": "previous",
+          "currency": "live",
           "price_returns": "live"
         },
         "field_updated_at": {
@@ -127623,12 +127746,12 @@
           "price": "2026-12-31T07:46:50+01:00",
           "sma200": "2026-12-31T07:46:50+01:00",
           "rsi14": "2026-12-31T07:46:50+01:00",
-          "currency": "2026-12-31T07:36:40+01:00",
+          "currency": "2026-12-31T07:46:51+01:00",
           "price_returns": "2026-12-31T07:46:51+01:00"
         },
         "warnings": [
           "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, roe."
+          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, roe."
         ],
         "chart_pe": 13.707603,
         "spread_pe_pct": null,
@@ -129628,7 +129751,6 @@
           "missing_fields": [
             "current_pe",
             "forward_pe",
-            "currency",
             "roe"
           ],
           "not_applicable_fields": [],
@@ -129731,6 +129853,11 @@
             "dividends_as_of": "2026-12-30",
             "dividends_retrieved_at": "2026-12-31T07:46:51+01:00",
             "method": "Summe tatsächlicher Barausschüttungen der letzten zwölf Monate am Ex-Tag / Kurs × 100. Sonder-/Zusatzdividenden enthalten; kein garantierter künftiger Ertrag. Reguläre Dividendenreferenz separat."
+          },
+          "currency": {
+            "source_url": "https://finance.yahoo.com/quote/TRIN/history/",
+            "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+            "retrieved_at": "2026-12-31T07:46:51+01:00"
           }
         },
         "valuation_references": {
@@ -129880,7 +130007,7 @@
           "price": "live",
           "sma200": "live",
           "rsi14": "live",
-          "currency": "previous",
+          "currency": "live",
           "price_returns": "live"
         },
         "field_updated_at": {
@@ -129892,12 +130019,12 @@
           "price": "2026-12-31T07:46:51+01:00",
           "sma200": "2026-12-31T07:46:51+01:00",
           "rsi14": "2026-12-31T07:46:51+01:00",
-          "currency": "2026-12-31T07:36:40+01:00",
+          "currency": "2026-12-31T07:46:51+01:00",
           "price_returns": "2026-12-31T07:46:51+01:00"
         },
         "warnings": [
           "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, roe."
+          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, roe."
         ],
         "chart_pe": 8.812834,
         "spread_pe_pct": null,
@@ -131733,7 +131860,6 @@
           "missing_fields": [
             "current_pe",
             "forward_pe",
-            "currency",
             "roe"
           ],
           "not_applicable_fields": [],
@@ -131892,6 +132018,11 @@
             "not_applicable": true,
             "source_url": "https://www.ishares.com/de/privatanleger/de/produkte/251971/ishares-stoxx-europe-select-dividend-30-ucits-etf-de-exsh",
             "method": "Unternehmenskennzahl für diesen Fonds nicht anwendbar; keine Unternehmensumsätze, EPS-Prognose oder Eigenkapitalrendite erfunden."
+          },
+          "currency": {
+            "source_url": "https://finance.yahoo.com/quote/EXSH.DE/history/",
+            "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+            "retrieved_at": "2026-12-31T07:46:53+01:00"
           }
         },
         "issuer_snapshot": {
@@ -131948,7 +132079,7 @@
           "price": "previous",
           "sma200": "previous",
           "rsi14": "previous",
-          "currency": "previous",
+          "currency": "live",
           "distribution_yield_ttm": "previous",
           "distributions_per_share_ttm": "previous",
           "price_returns": "previous"
@@ -131962,7 +132093,7 @@
           "price": "2026-12-31T07:36:40+01:00",
           "sma200": "2026-12-31T07:36:40+01:00",
           "rsi14": "2026-12-31T07:36:40+01:00",
-          "currency": "2026-12-31T07:36:40+01:00",
+          "currency": "2026-12-31T07:46:53+01:00",
           "distribution_yield_ttm": "2026-12-31T07:36:40+01:00",
           "distributions_per_share_ttm": "2026-12-31T07:36:40+01:00",
           "price_returns": "2026-12-30T08:48:46+01:00"
@@ -131970,7 +132101,7 @@
         "warnings": [
           "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
           "history: ValueError: EXSH.DE: Handelswährung None statt bestätigter EUR-Notierung",
-          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): price, sma200, rsi14, currency, distribution_yield_ttm."
+          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): price, sma200, rsi14, distribution_yield_ttm."
         ],
         "distribution_yield_ttm": 5.057746,
         "distributions_per_share_ttm": 1.36458,
@@ -134324,7 +134455,6 @@
             "price",
             "sma200",
             "rsi14",
-            "currency",
             "distribution_yield_ttm",
             "returns",
             "price_returns"
@@ -134506,6 +134636,11 @@
             "dividends_as_of": "2026-12-30",
             "dividends_retrieved_at": "2026-12-31T07:46:53+01:00",
             "method": "Summe tatsächlicher Barausschüttungen der letzten zwölf Monate am Ex-Tag / Kurs × 100. Sonder-/Zusatzdividenden enthalten; kein garantierter künftiger Ertrag. Reguläre Dividendenreferenz separat."
+          },
+          "currency": {
+            "source_url": "https://finance.yahoo.com/quote/NN.AS/history/",
+            "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+            "retrieved_at": "2026-12-31T07:46:53+01:00"
           }
         },
         "buy_trigger": "KGV ≤ historischer Median und Solvency-II-Quote ≥ 200 %",
@@ -134555,7 +134690,7 @@
           "price": "live",
           "sma200": "live",
           "rsi14": "live",
-          "currency": "previous",
+          "currency": "live",
           "price_returns": "live"
         },
         "field_updated_at": {
@@ -134567,12 +134702,12 @@
           "price": "2026-12-31T07:46:53+01:00",
           "sma200": "2026-12-31T07:46:53+01:00",
           "rsi14": "2026-12-31T07:46:53+01:00",
-          "currency": "2026-12-31T07:36:40+01:00",
+          "currency": "2026-12-31T07:46:53+01:00",
           "price_returns": "2026-12-31T07:46:53+01:00"
         },
         "warnings": [
           "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, roe."
+          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, roe."
         ],
         "shopping_company_rule": {
           "isin": "NL0010773842",
@@ -136500,7 +136635,6 @@
           "missing_fields": [
             "current_pe",
             "forward_pe",
-            "currency",
             "roe"
           ],
           "not_applicable_fields": [],
@@ -136664,6 +136798,11 @@
             "dividends_as_of": "2026-12-30",
             "dividends_retrieved_at": "2026-12-31T07:46:53+01:00",
             "method": "Summe tatsächlicher Barausschüttungen der letzten zwölf Monate am Ex-Tag / Kurs × 100. Sonder-/Zusatzdividenden enthalten; kein garantierter künftiger Ertrag. Reguläre Dividendenreferenz separat."
+          },
+          "currency": {
+            "source_url": "https://finance.yahoo.com/quote/ASRNL.AS/history/",
+            "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+            "retrieved_at": "2026-12-31T07:46:53+01:00"
           }
         },
         "buy_trigger": "KGV ≤ historischer Median und Solvency-II-Quote ≥ 190 %",
@@ -136713,7 +136852,7 @@
           "price": "live",
           "sma200": "live",
           "rsi14": "live",
-          "currency": "previous",
+          "currency": "live",
           "price_returns": "live"
         },
         "field_updated_at": {
@@ -136725,12 +136864,12 @@
           "price": "2026-12-31T07:46:53+01:00",
           "sma200": "2026-12-31T07:46:53+01:00",
           "rsi14": "2026-12-31T07:46:53+01:00",
-          "currency": "2026-12-31T07:36:41+01:00",
+          "currency": "2026-12-31T07:46:53+01:00",
           "price_returns": "2026-12-31T07:46:53+01:00"
         },
         "warnings": [
           "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, roe."
+          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, roe."
         ],
         "shopping_company_rule": {
           "isin": "NL0011872643",
@@ -138626,7 +138765,6 @@
           "missing_fields": [
             "current_pe",
             "forward_pe",
-            "currency",
             "roe"
           ],
           "not_applicable_fields": [],
@@ -138847,6 +138985,11 @@
             "dividends_as_of": "2026-12-30",
             "dividends_retrieved_at": "2026-12-31T07:46:54+01:00",
             "method": "Summe tatsächlicher Barausschüttungen der letzten zwölf Monate am Ex-Tag / Kurs × 100. Sonder-/Zusatzdividenden enthalten; kein garantierter künftiger Ertrag. Reguläre Dividendenreferenz separat."
+          },
+          "currency": {
+            "source_url": "https://finance.yahoo.com/quote/MU/history/",
+            "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+            "retrieved_at": "2026-12-31T07:46:54+01:00"
           }
         },
         "buy_trigger": "KGV höchstens 11.52× und Forward P/E höchstens 14.48×. Zusätzlich P/S höchstens 4.22×.",
@@ -138901,7 +139044,7 @@
           "price": "live",
           "sma200": "live",
           "rsi14": "live",
-          "currency": "previous",
+          "currency": "live",
           "price_returns": "live"
         },
         "field_updated_at": {
@@ -138913,12 +139056,12 @@
           "price": "2026-12-31T07:46:53+01:00",
           "sma200": "2026-12-31T07:46:53+01:00",
           "rsi14": "2026-12-31T07:46:53+01:00",
-          "currency": "2026-12-31T07:36:41+01:00",
+          "currency": "2026-12-31T07:46:54+01:00",
           "price_returns": "2026-12-31T07:46:54+01:00"
         },
         "warnings": [
           "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, roe."
+          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, roe."
         ],
         "chart_pe": 6.301625,
         "spread_pe_pct": -56.4871,
@@ -140723,7 +140866,6 @@
           "missing_fields": [
             "current_pe",
             "forward_pe",
-            "currency",
             "roe",
             "ps_ratio"
           ],
@@ -141032,6 +141174,11 @@
             "dividends_as_of": "2026-12-30",
             "dividends_retrieved_at": "2026-12-31T07:46:55+01:00",
             "method": "Summe tatsächlicher Barausschüttungen der letzten zwölf Monate am Ex-Tag / Kurs × 100. Sonder-/Zusatzdividenden enthalten; kein garantierter künftiger Ertrag. Reguläre Dividendenreferenz separat."
+          },
+          "currency": {
+            "source_url": "https://finance.yahoo.com/quote/MBG.DE/history/",
+            "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+            "retrieved_at": "2026-12-31T07:46:55+01:00"
           }
         },
         "buy_trigger": "Proposed: P/E up to 4.22×, forward P/E up to 5.28× and P/S up to 0.435×.",
@@ -141135,7 +141282,7 @@
           "price": "live",
           "sma200": "live",
           "rsi14": "live",
-          "currency": "previous",
+          "currency": "live",
           "price_returns": "previous"
         },
         "field_updated_at": {
@@ -141147,12 +141294,12 @@
           "price": "2026-12-31T07:46:55+01:00",
           "sma200": "2026-12-31T07:46:55+01:00",
           "rsi14": "2026-12-31T07:46:55+01:00",
-          "currency": "2026-12-31T07:36:42+01:00",
+          "currency": "2026-12-31T07:46:55+01:00",
           "price_returns": "2026-12-30T08:48:47+01:00"
         },
         "warnings": [
           "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, roe."
+          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, roe."
         ],
         "chart_pe": 6.999999999999999,
         "spread_pe_pct": 32.5836,
@@ -143017,7 +143164,6 @@
           "missing_fields": [
             "current_pe",
             "forward_pe",
-            "currency",
             "roe",
             "ps_ratio",
             "returns",
@@ -143526,6 +143672,11 @@
             "dividends_as_of": "2026-12-30",
             "dividends_retrieved_at": "2026-12-31T07:46:55+01:00",
             "method": "Summe tatsächlicher Barausschüttungen der letzten zwölf Monate am Ex-Tag / Kurs × 100. Sonder-/Zusatzdividenden enthalten; kein garantierter künftiger Ertrag. Reguläre Dividendenreferenz separat."
+          },
+          "currency": {
+            "source_url": "https://finance.yahoo.com/quote/RDDT/history/",
+            "method": "Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+            "retrieved_at": "2026-12-31T07:46:55+01:00"
           }
         },
         "reported_fundamentals": {
@@ -143607,7 +143758,7 @@
           "price": "live",
           "sma200": "live",
           "rsi14": "live",
-          "currency": "previous",
+          "currency": "live",
           "price_returns": "live"
         },
         "field_updated_at": {
@@ -143619,12 +143770,12 @@
           "price": "2026-12-31T07:46:55+01:00",
           "sma200": "2026-12-31T07:46:55+01:00",
           "rsi14": "2026-12-31T07:46:55+01:00",
-          "currency": "2026-12-31T07:36:42+01:00",
+          "currency": "2026-12-31T07:46:55+01:00",
           "price_returns": "2026-12-31T07:46:55+01:00"
         },
         "warnings": [
           "info: ValueError: Leere oder unvollständige Yahoo-Stammdaten",
-          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, currency, roe."
+          "Nicht frisch verfügbar (Quelle je Feld gekennzeichnet): current_pe, forward_pe, roe."
         ],
         "shopping_company_rule": {
           "isin": "US75734B1008",
@@ -145286,7 +145437,6 @@
           "missing_fields": [
             "current_pe",
             "forward_pe",
-            "currency",
             "roe"
           ],
           "not_applicable_fields": [],
@@ -145307,7 +145457,9 @@
     "version": 1,
     "rounds": 2,
     "attempts": 82,
-    "recovered_tickers": [],
+    "recovered_tickers": [
+      "JEPQ"
+    ],
     "unresolved": [
       {
         "ticker": "MUV2.DE",
@@ -145328,15 +145480,8 @@
         ]
       },
       {
-        "ticker": "JEPQ",
-        "fields": [
-          "currency"
-        ]
-      },
-      {
         "ticker": "ADS.DE",
         "fields": [
-          "currency",
           "current_pe",
           "div_yield",
           "forward_pe",
@@ -145347,7 +145492,6 @@
       {
         "ticker": "VOW3.DE",
         "fields": [
-          "currency",
           "current_pe",
           "div_yield",
           "forward_pe",
@@ -145358,7 +145502,6 @@
       {
         "ticker": "JNJ",
         "fields": [
-          "currency",
           "current_pe",
           "div_yield",
           "forward_pe",
@@ -145368,7 +145511,6 @@
       {
         "ticker": "MTX.DE",
         "fields": [
-          "currency",
           "current_pe",
           "div_yield",
           "forward_pe",
@@ -145379,7 +145521,6 @@
       {
         "ticker": "SAP.DE",
         "fields": [
-          "currency",
           "current_pe",
           "div_yield",
           "forward_pe",
@@ -145390,7 +145531,6 @@
       {
         "ticker": "BMW.DE",
         "fields": [
-          "currency",
           "current_pe",
           "div_yield",
           "forward_pe",
@@ -145401,7 +145541,6 @@
       {
         "ticker": "KO",
         "fields": [
-          "currency",
           "current_pe",
           "div_yield",
           "forward_pe",
@@ -145411,7 +145550,6 @@
       {
         "ticker": "JUN3.DE",
         "fields": [
-          "currency",
           "current_pe",
           "div_yield",
           "forward_pe",
@@ -145421,7 +145559,6 @@
       {
         "ticker": "DTE.DE",
         "fields": [
-          "currency",
           "current_pe",
           "div_yield",
           "forward_pe",
@@ -145432,7 +145569,6 @@
       {
         "ticker": "DBK.DE",
         "fields": [
-          "currency",
           "current_pe",
           "div_yield",
           "forward_pe",
@@ -145443,7 +145579,6 @@
       {
         "ticker": "BAS.DE",
         "fields": [
-          "currency",
           "current_pe",
           "div_yield",
           "forward_pe",
@@ -145454,7 +145589,6 @@
       {
         "ticker": "EOAN.DE",
         "fields": [
-          "currency",
           "current_pe",
           "div_yield",
           "forward_pe",
@@ -145465,7 +145599,6 @@
       {
         "ticker": "CBK.DE",
         "fields": [
-          "currency",
           "current_pe",
           "div_yield",
           "forward_pe",
@@ -145476,7 +145609,6 @@
       {
         "ticker": "DTG.DE",
         "fields": [
-          "currency",
           "current_pe",
           "div_yield",
           "forward_pe",
@@ -145487,7 +145619,6 @@
       {
         "ticker": "DHL.DE",
         "fields": [
-          "currency",
           "current_pe",
           "div_yield",
           "forward_pe",
@@ -145498,7 +145629,6 @@
       {
         "ticker": "RIO",
         "fields": [
-          "currency",
           "current_pe",
           "forward_pe",
           "roe"
@@ -145507,7 +145637,6 @@
       {
         "ticker": "MAIN",
         "fields": [
-          "currency",
           "current_pe",
           "forward_pe",
           "roe"
@@ -145516,7 +145645,6 @@
       {
         "ticker": "ARCC",
         "fields": [
-          "currency",
           "current_pe",
           "forward_pe",
           "roe"
@@ -145525,7 +145653,6 @@
       {
         "ticker": "O",
         "fields": [
-          "currency",
           "current_pe",
           "forward_pe",
           "roe"
@@ -145534,7 +145661,6 @@
       {
         "ticker": "TTE.PA",
         "fields": [
-          "currency",
           "current_pe",
           "forward_pe",
           "roe"
@@ -145543,7 +145669,6 @@
       {
         "ticker": "QDVE.DE",
         "fields": [
-          "currency",
           "distribution_yield_ttm",
           "price",
           "price_returns",
@@ -145555,7 +145680,6 @@
       {
         "ticker": "LDGL.DE",
         "fields": [
-          "currency",
           "price",
           "price_returns",
           "returns",
@@ -145566,7 +145690,6 @@
       {
         "ticker": "WINC.DE",
         "fields": [
-          "currency",
           "distribution_yield_ttm",
           "price",
           "price_returns",
@@ -145578,7 +145701,6 @@
       {
         "ticker": "JEEP.DE",
         "fields": [
-          "currency",
           "price",
           "rsi14",
           "sma200"
@@ -145587,7 +145709,6 @@
       {
         "ticker": "VDIV.DE",
         "fields": [
-          "currency",
           "distribution_yield_ttm",
           "price",
           "price_returns",
@@ -145599,7 +145720,6 @@
       {
         "ticker": "BNP.PA",
         "fields": [
-          "currency",
           "current_pe",
           "forward_pe",
           "roe"
@@ -145608,7 +145728,6 @@
       {
         "ticker": "G.MI",
         "fields": [
-          "currency",
           "current_pe",
           "forward_pe",
           "roe"
@@ -145617,7 +145736,6 @@
       {
         "ticker": "NDA-FI.HE",
         "fields": [
-          "currency",
           "current_pe",
           "forward_pe",
           "roe"
@@ -145626,7 +145744,6 @@
       {
         "ticker": "SAN.PA",
         "fields": [
-          "currency",
           "current_pe",
           "forward_pe",
           "roe"
@@ -145635,7 +145752,6 @@
       {
         "ticker": "CSWC",
         "fields": [
-          "currency",
           "current_pe",
           "forward_pe",
           "roe"
@@ -145644,7 +145760,6 @@
       {
         "ticker": "TRIN",
         "fields": [
-          "currency",
           "current_pe",
           "forward_pe",
           "roe"
@@ -145653,7 +145768,6 @@
       {
         "ticker": "EXSH.DE",
         "fields": [
-          "currency",
           "distribution_yield_ttm",
           "price",
           "price_returns",
@@ -145665,7 +145779,6 @@
       {
         "ticker": "NN.AS",
         "fields": [
-          "currency",
           "current_pe",
           "forward_pe",
           "roe"
@@ -145674,7 +145787,6 @@
       {
         "ticker": "ASRNL.AS",
         "fields": [
-          "currency",
           "current_pe",
           "forward_pe",
           "roe"
@@ -145683,7 +145795,6 @@
       {
         "ticker": "MU",
         "fields": [
-          "currency",
           "current_pe",
           "forward_pe",
           "ps_ratio",
@@ -145693,7 +145804,6 @@
       {
         "ticker": "MBG.DE",
         "fields": [
-          "currency",
           "current_pe",
           "forward_pe",
           "price_returns",
@@ -145705,7 +145815,6 @@
       {
         "ticker": "RDDT",
         "fields": [
-          "currency",
           "current_pe",
           "forward_pe",
           "roe"
@@ -145739,15 +145848,14 @@
     "completed_at": "2026-12-31T07:48:05+01:00",
     "status": "partial",
     "stock_counts": {
-      "live": 28,
-      "partial": 42,
-      "stale": 1
+      "live": 29,
+      "partial": 42
     },
     "providers": {
       "yahoo": {
         "status": "partial",
         "stock_count": 71,
-        "complete_stock_count": 28
+        "complete_stock_count": 29
       },
       "cnn": {
         "status": "live",

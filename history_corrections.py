@@ -154,7 +154,12 @@ def _yahoo_listing_matches(metadata: Any, ticker: str, exchange: tuple[str, str,
     )
 
 
-def _yahoo_close_window(exchange: tuple[str, str, str, str]) -> tuple[time, time]:
+def _yahoo_close_window(exchange: tuple[str, str, str, str], session: date) -> tuple[time, time]:
+    # Deutsche Börse scheduled Xetra's final 2026 auction price determination
+    # from 14:05 CET, with Trade-at-Close ending at 14:10 CET.
+    # https://www.cashmarket.deutsche-boerse.com/resource/blob/5673886/22764993c4b1617c5f465186066344e6/data/Final%20trading%20session%202026.pdf
+    if exchange == YAHOO_EXCHANGES["DE"] and session == date(2026, 12, 30):
+        return time(14, 5), time(14, 10)
     if exchange[2] == "America/New_York":
         return time(16), time(16, 5)
     if exchange[0] == "HEL":
@@ -217,7 +222,7 @@ def _yahoo_previous_close_candidate(history: pd.DataFrame, ticker: str, *,
     start, end, _ = session
     quote_local = quote_at.astimezone(zone)
     close_date = quote_local.date()
-    close_start, close_end = _yahoo_close_window(exchange)
+    close_start, close_end = _yahoo_close_window(exchange, close_date)
     if not (timedelta(days=1) <= today - close_date <= timedelta(days=4) and close_start <= quote_local.time() <= close_end):
         return None
     if (not isinstance(history, pd.DataFrame) or len(history) < 3 or
@@ -321,7 +326,7 @@ def repair_yahoo_dated_close(history: pd.DataFrame, ticker: str, *, history_meta
     local_dates = history.index.tz_convert(zone).date if history.index.tz is not None else history.index.date
     target = -2 if local_dates[-1] == local_now.date() else -1
     missing, session = history.index[target], local_dates[target]
-    close_start, close_end = _yahoo_close_window(exchange)
+    close_start, close_end = _yahoo_close_window(exchange, session)
     if (not pd.isna(history["Close"].iloc[target]) or
             not (0 < (local_now.date() - session).days <= 4) or
             observation.date() != session or not close_start <= observation.time() <= close_end or

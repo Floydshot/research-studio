@@ -222,6 +222,32 @@ class HistoryCompletenessTests(unittest.TestCase):
         self.assertEqual(previous["price_returns"]["retrieved_at"], fresh["price_returns"]["retrieved_at"])
         self.assertEqual(rejected["price_returns"]["source_status"], "unavailable")
 
+    def test_daily_chart_currency_survives_failed_quote_summary(self):
+        started = "2026-11-27T09:30:00+01:00"
+        stamp = "2026-11-27T10:00:00+01:00"
+        result, _ = self.worker(history(recovered=True), stamp=stamp)
+        result["info"] = {}
+        volume = result["trading_volume"]
+        seed = next(stock for group in m.build_seed_data()["portfolios"]
+                    for stock in group["stocks"] if stock["ticker"] == "CS.PA")
+        with patch.object(m, "iso_now", return_value=stamp):
+            merged = m.merge_stock(seed, {}, result, "value", started)
+            self.assertEqual(merged["currency"], "EUR")
+            self.assertEqual(merged["field_sources"]["currency"], "live")
+            self.assertEqual(merged["field_updated_at"]["currency"], volume["retrieved_at"])
+            self.assertEqual(merged["field_metadata"]["currency"]["retrieved_at"], volume["retrieved_at"])
+            self.assertEqual(merged["price_returns"]["source_status"], "live")
+            self.assertNotEqual(merged["field_sources"]["forward_pe"], "live")
+            for invalid in (
+                {**volume, "symbol": "SAN.PA"},
+                {**volume, "currency": "GBp"},
+                {**volume, "retrieved_at": "2026-11-26T10:00:00+01:00"},
+                {**volume, "retrieved_at": "2026-11-27T10:00:01+01:00"},
+            ):
+                candidate = {**result, "trading_volume": invalid}
+                rejected = m.merge_stock(seed, {}, candidate, "value", started)
+                self.assertNotEqual(rejected["field_sources"]["currency"], "live")
+
     def test_price_returns_do_not_require_jepq_distributions(self):
         stamp = "2026-11-27T10:00:00+01:00"
         frame = history(holiday=True, zone="America/New_York")

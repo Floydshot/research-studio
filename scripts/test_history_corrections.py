@@ -526,6 +526,44 @@ class YahooDatedCloseTests(unittest.TestCase):
         self.assertIsNotNone(m.valid_period_returns(returns, self.ticker, self.stamp))
         self.assertIn("datierten Yahoo-Tagesabruf", returns["method"])
 
+    def test_repairs_xetra_year_end_auction_close_on_the_following_morning(self):
+        self.stamp = "2026-12-31T07:46:30+01:00"
+        self.long.index = pd.to_datetime(["2026-12-28", "2026-12-29", "2026-12-30"]).tz_localize("Europe/Berlin")
+        self.dated.index = self.long.index[-1:]
+        self.meta["regularMarketTime"] = "2026-12-30T13:05:27+00:00"
+        fetch = unittest.mock.Mock(return_value=(self.dated, self.meta))
+        result, corrections = self.repair(fetch)
+
+        fetch.assert_called_once_with("2026-12-30", "2026-12-31")
+        self.assertTrue(pd.isna(self.long["Close"].iloc[-1]))
+        self.assertEqual(result["Close"].iloc[-1], self.dated["Close"].iloc[0])
+        self.assertEqual(corrections[0]["source_as_of"], "2026-12-30")
+        self.assertEqual(corrections[0]["quote_as_of"], "2026-12-30T14:05:27+01:00")
+        returns = m.calculate_period_returns(result, self.ticker, self.meta, self.stamp)
+        m.attach_history_corrections(returns, corrections)
+        self.assertIsNotNone(m.valid_period_returns(returns, self.ticker, self.stamp))
+
+    def test_rejects_early_auction_observations_outside_xetra_year_end_window(self):
+        self.stamp = "2026-12-31T07:46:30+01:00"
+        for day, close_time, ticker, exchange, name, zone in (
+            (30, "14:04:59", "ALV.DE", "GER", "XETRA", "Europe/Berlin"),
+            (30, "14:10:01", "ALV.DE", "GER", "XETRA", "Europe/Berlin"),
+            (30, "17:35:00", "ALV.DE", "GER", "XETRA", "Europe/Berlin"),
+            (29, "14:05:27", "ALV.DE", "GER", "XETRA", "Europe/Berlin"),
+            (30, "14:05:27", "CS.PA", "PAR", "Paris", "Europe/Paris"),
+        ):
+            with self.subTest(day=day, close_time=close_time, ticker=ticker):
+                session = f"2026-12-{day}"
+                self.long.index = pd.date_range(end=session, periods=3, tz=zone)
+                self.ticker = ticker
+                self.meta.update(symbol=ticker, exchangeName=exchange, fullExchangeName=name,
+                                 exchangeTimezoneName=zone, regularMarketTime=f"{session}T{close_time}+01:00")
+                fetch = unittest.mock.Mock()
+                result, corrections = self.repair(fetch)
+                self.assertIs(result, self.long)
+                self.assertEqual(corrections, [])
+                fetch.assert_not_called()
+
     def test_repairs_a_nasdaq_close_before_todays_empty_bar(self):
         self.ticker = "GOOGL"
         self.long.index = self.long.index.tz_localize(None).tz_localize("America/New_York")

@@ -8089,22 +8089,26 @@ def completed_trading_volume(history: Any, metadata: Any, ticker: str, now: date
                 retrieved_at=iso_now(now), rows=rows)
 
 
+def validated_trading_volume(source: Any, ticker: str, now: datetime) -> tuple | None:
+    if (not isinstance(source, dict) or source.get("symbol") != ticker
+            or source.get("unit") != "shares" or source.get("provider") != "Yahoo Finance"):
+        return None
+    rows, retrieved = source.get("rows"), _batch_instant(source.get("retrieved_at"))
+    if not isinstance(rows, list) or not rows or not isinstance(rows[-1], dict) or not retrieved or retrieved > now:
+        return None
+    try:
+        session = date.fromisoformat(rows[-1].get("date"))
+    except (TypeError, ValueError):
+        return None
+    return (session, retrieved, source) if session <= now.astimezone(BERLIN).date() else None
+
+
 def apply_trading_volume(stock: dict[str, Any], previous: dict[str, Any], payload: dict[str, Any], now: datetime) -> None:
     candidates = []
     for source in (payload.get("trading_volume"), previous.get("trading_volume")):
-        if (not isinstance(source, dict) or source.get("symbol") != stock["ticker"]
-                or source.get("currency") != stock.get("currency") or source.get("unit") != "shares"
-                or source.get("provider") != "Yahoo Finance"):
-            continue
-        rows, retrieved = source.get("rows"), _batch_instant(source.get("retrieved_at"))
-        if not isinstance(rows, list) or not rows or not isinstance(rows[-1], dict) or not retrieved or retrieved > now:
-            continue
-        try:
-            session = date.fromisoformat(rows[-1].get("date"))
-        except (TypeError, ValueError):
-            continue
-        if session <= now.astimezone(BERLIN).date():
-            candidates.append((session, retrieved, source))
+        observation = validated_trading_volume(source, stock["ticker"], now)
+        if observation and source.get("currency") == stock.get("currency"):
+            candidates.append(observation)
     if candidates:
         stock["trading_volume"] = max(candidates, key=lambda entry: entry[:2])[2]
 
@@ -9901,6 +9905,19 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
     currency_from_history = bool(expected_currency and values["currency"] is None and technicals.get("history_currency") == expected_currency)
     if currency_from_history:
         values["currency"] = expected_currency
+    chart_currency_stamp = None
+    if values["currency"] is None:
+        now = datetime.fromisoformat(iso_now())
+        observation = validated_trading_volume(payload.get("trading_volume"), seed["ticker"], now)
+        batch_start = _batch_instant(stamp)
+        if observation and batch_start and observation[1] >= batch_start:
+            chart = observation[2]
+            currency = chart.get("currency")
+            if isinstance(currency, str) and re.fullmatch(r"[A-Z]{3}", currency) and expected_currency in (None, currency):
+                # The existing daily chart identifies this exact listing and currency.
+                # A failed quote-summary request must not age that independent evidence.
+                values["currency"] = currency
+                chart_currency_stamp = chart["retrieved_at"]
     fields = (*NUMERIC_FIELDS, "currency")
     if is_etf:
         # Funds have no company earnings forecast, ROE or sales valuation.
@@ -9944,6 +9961,12 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
             stock["field_updated_at"][field] = payload.get("history_retrieved_at" if history_field else "info_retrieved_at") or stamp
             if field == "div_yield" and zero_dividend:
                 stock["field_updated_at"][field] = zero_dividend["retrieved_at"]
+            if field == "currency" and chart_currency_stamp:
+                stock["field_updated_at"][field] = chart_currency_stamp
+                stock.setdefault("field_metadata", {})[field] = dict(
+                    source_url=f"https://finance.yahoo.com/quote/{quote(seed['ticker'], safe='')}/history/",
+                    method="Handelswährung aus der verifizierten Yahoo-Tageshistorie derselben Notierung.",
+                    retrieved_at=chart_currency_stamp)
     if is_tokio:
         apply_tokio_issuer_metrics(stock, previous, payload, price, values["currency"], stamp)
         apply_tokio_dividend(stock, previous, payload, price, values["currency"], stamp)
