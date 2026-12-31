@@ -79,5 +79,55 @@
     "prior": {"eps": 1.92},
     "excludeHistoricalMeasures": ["salesPerShare", "operatingProfitPerShare"],
     "note": "Consolidated EPS includes discontinued Mitsubishi Fuso. Sales and EBIT omit Fuso in the 2024 and 2025 comparatives. The 2023 filing includes it."
+  },
+  "8630.T": {
+    "isin": "JP3165000005",
+    "currency": "JPY",
+    "periodEnd": "2026-09-30",
+    "comparativePeriodEnd": "2025-09-30",
+    "reportedAt": "2026-11-19",
+    "sourceUrl": "https://www.sompo-hd.com/-/media/hd/en/files/doc/pdf/e_news2026/e_20261119_1.pdf?la=ja-JP#page=1",
+    "current": {
+      "eps": 240.66,
+      "revenueMillions": 3396713,
+      "sharesMillions": 888.477817
+    },
+    "prior": {
+      "eps": 389.96,
+      "revenueMillions": 2644451,
+      "sharesMillions": 924.253404
+    },
+    "sharesBasis": "weighted-average-outstanding-shares",
+    "note": "Half-year bridge uses matched IFRS insurance revenue (excluding other revenue) and published weighted-average ordinary shares. Diluted earnings per share use the post-April 2024 3:1 split basis."
+  },
+  "8725.T": {
+    "isin": "JP3890310000",
+    "currency": "JPY",
+    "periodEnd": "2026-09-30",
+    "comparativePeriodEnd": "2025-09-30",
+    "reportedAt": "2026-11-19",
+    "sourceUrl": "https://www2.jpx.co.jp/disc/87250/140120261113580268.pdf#page=1",
+    "current": {
+      "eps": 252.62
+    },
+    "prior": {
+      "eps": 292.26
+    },
+    "note": "Both half-year results follow IFRS and use the same ordinary share basis as the FY2026 IFRS annual report."
+  },
+  "8766.T": {
+    "isin": "JP3910660004",
+    "currency": "JPY",
+    "periodEnd": "2026-09-30",
+    "comparativePeriodEnd": "2025-09-30",
+    "reportedAt": "2026-11-19",
+    "sourceUrl": "https://www.tokiomarinehd.com/en/ir/event/presentation/2026/f5hrqd000000gexe-att/2Q_FY2026_Summary_Report_e.pdf#page=1",
+    "current": {
+      "eps": 16.78
+    },
+    "prior": {
+      "eps": 15.44
+    },
+    "note": "Both half-year IFRS observations and the fiscal-year basis account for the 15:1 split effective October 1, 2026."
   }
 }

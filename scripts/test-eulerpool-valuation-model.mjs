@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { estimateFairValue, estimateListedSalesFairValue } from '../server/eulerpool-valuation-model.mjs';
+import { estimateCatalogFairValue } from './lib/catalog-fair-value.mjs';
 
 const row = (year, meanPrice, eps, salesPerShare, operatingProfitPerShare) => ({
   year, meanPrice, eps, salesPerShare, operatingProfitPerShare, currency: 'USD', shareBasis: 'ordinary'
@@ -73,4 +74,36 @@ assert.equal(estimateListedSalesFairValue({...listedInput, history: [listedHisto
 assert.equal(estimateListedSalesFairValue({...listedInput, history: [{...listedHistory[0], salesPerShare: 4}, listedHistory[1]]}, {analystWeight: 0.5}), null);
 assert.equal(estimateFairValue({...input, history: listedHistory}).fairValue, null);
 
-console.log('PASS Fair Value multiples, dispersion and loss fallbacks, estimate blend, unit validation and limited listing history');
+const catalogInput = { ticker: 'TEST', isin: 'US0378331005', currency: 'USD', fairInput: input,
+  latestAnnual: { year: 2025, periodEnd: '2025-12-31', reportedAt: '2026-02-02' },
+  provenance: { shareBasis: 'ordinary share' } };
+const date = '2026-12-31';
+const releaseDate = '2026-12-30';
+const source = 'https://example.com/estimates';
+const recipe = { isin: catalogInput.isin, currency: 'USD', referenceTradingCurrency: 'USD', metric: 'earnings',
+  aggregation: 'median', anchorFiscalYear: 2025, history: [{year:2025,multiple:12},{year:2024,multiple:18},{year:2023,multiple:60}],
+  current: { basis:'forecast', value:6, fiscalYear:2027, observedAt:`${date}T14:00:00Z`, source } };
+const audited = estimateCatalogFairValue(catalogInput, { recipe, date, asOf: `${date}T15:00:00Z` });
+assert.equal(audited.fairValue, 108);
+assert.equal(audited.forecastFiscalYear, 2027);
+assert.equal(audited.inputBasis, 'forecast');
+assert.equal(audited.signalEligible, true);
+assert.equal(estimateCatalogFairValue(catalogInput, { recipe, date, asOf: `${date}T13:00:00Z` }).fairValue, 80);
+assert.equal(estimateCatalogFairValue(catalogInput, { recipe:{...recipe,isin:'US5949181045'}, date }).fairValue, 80);
+assert.equal(estimateCatalogFairValue(catalogInput, { recipe, date:'2027-04-15' }).fairValue, 80);
+assert.equal(estimateCatalogFairValue(catalogInput, { recipe, date:'2027-04-15' }).signalEligible, false);
+
+const consensus = { valuationUnit:'ordinary share', currency:'USD', source, sourceSnapshotDate:releaseDate,
+  years: {2026:{eps:7}} };
+assert.equal(estimateCatalogFairValue(catalogInput, { forecast:consensus, date }).fairValue, 112);
+assert.equal(estimateCatalogFairValue(catalogInput, { forecast:{...consensus,valuationUnit:'ADS'}, date }).fairValue, 80);
+assert.equal(estimateCatalogFairValue(catalogInput, { forecast:{...consensus,sourceSnapshotDate:null}, date }).fairValue, 80);
+
+const distributionRecipe = { ...recipe, metric:'distributions', aggregation:'inverse-mean',
+  history:[{year:2025,multiple:0.03},{year:2024,multiple:0.04},{year:2023,multiple:0.05}],
+  current: { basis:'reported', value:4, period:'2026-09-30', publishedAt:releaseDate, source } };
+const distribution = estimateCatalogFairValue(catalogInput, { recipe:distributionRecipe, date });
+assert.equal(distribution.fairValue, 100);
+assert.equal(distribution.inputBasis, 'distribution');
+
+console.log('PASS Fair Value multiples, audited methods, dated consensus, unit validation and limited listing history');

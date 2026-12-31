@@ -3,12 +3,11 @@ import { readFile, readdir, realpath, rename, rm, writeFile } from 'node:fs/prom
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { computeQualityScores, QUALITY_SCORE_METHOD } from '../server/eulerpool-quality-score.mjs';
-import { estimateFairValue } from '../server/eulerpool-valuation-model.mjs';
+import { calculationBasis, estimateCatalogFairValue } from './lib/catalog-fair-value.mjs';
 import { downloadReplayQuotes, loadReplayInputs, replayTickerUniverse } from './lib/eulerpool-replay-inputs.mjs';
 
 const snapshotsDirectory = new URL('./data/', import.meta.url);
 const dayMs = 86_400_000;
-const calculationBasis = 'reported-financials-v1';
 const positive = value => Number.isFinite(value) && value > 0;
 const readJson = async path => JSON.parse(await readFile(path, 'utf8'));
 
@@ -52,6 +51,19 @@ async function loadQualitySnapshots(date) {
   return quality;
 }
 
+async function loadValuationInputs(date, pattern) {
+  const files = (await readdir(snapshotsDirectory)).filter(file => pattern.test(file));
+  const snapshots = await Promise.all(files.map(async file => ({ file, ...await readJson(new URL(file, snapshotsDirectory)) })));
+  const issuers = new Map();
+  for (const snapshot of snapshots.filter(item => calendarDay(item.asOf) && item.asOf <= date)
+    .sort((left, right) => left.asOf.localeCompare(right.asOf) || left.file.localeCompare(right.file))) {
+    for (const [ticker, issuer] of Object.entries(snapshot.issuers ?? {})) {
+      issuers.set(ticker, { asOf: snapshot.asOf, ...issuer });
+    }
+  }
+  return issuers;
+}
+
 function uniqueLinks(values) {
   return [...new Set(values.map(httpsUrl).filter(Boolean))];
 }
@@ -69,28 +81,13 @@ function bestQualityEntry(entry, snapshots = [], asOf) {
   return evaluated[0].candidate;
 }
 
-const componentFields = {earnings:'eps', sales:'salesPerShare', operatingProfit:'operatingProfitPerShare'};
-
-function estimateCatalogEntry(input, quality, qualityInput, fx) {
-  const { ticker, isin, currency, fairInput, latestAnnual, provenance } = input;
+function estimateCatalogEntry(input, quality, qualityInput, fx, modelInputs) {
+  const { ticker, isin, fairInput, latestAnnual, provenance } = input;
   const {latest} = fairInput;
-  // This is the reported-figures form in Eulerpool's validation methodology.
-  // The provider does not publish its live forecast weighting or headline rule.
-  const valuation = isin ? estimateFairValue(fairInput, {analystWeight:0, headline:'earnings-first'}) : null;
+  const valuation = estimateCatalogFairValue(input, modelInputs);
+  const { currency, fairValue, method, methodLabel, components, inputBasis, inputAsOf, headlinePeriodEnd, forecastFiscalYear } = valuation;
   const conversionRate = currency === 'EUR' ? 1 : fx?.rates?.[currency];
-  const fairValue = valuation?.fairValue ?? null;
   const fairValueEur = positive(fairValue) && positive(conversionRate) ? fairValue / conversionRate : null;
-  const components = Object.fromEntries(Object.entries(valuation?.components ?? {}).filter(([, component]) => component)
-    .map(([metric, component]) => {
-      const field = componentFields[component.basis === 'sales-fallback' ? 'sales' : metric];
-      const inputBasis = latest?.basisByMeasure?.[field] ?? 'last-annual';
-      const periodEnd = inputBasis === 'last-annual' ? latestAnnual?.periodEnd : latest?.periodEnd;
-      return [metric, {value:component.value, multiple:component.multiple, historicalMultiples:component.multiples,
-        dispersion:component.dispersion, ...(component.originalDispersion && {originalDispersion:component.originalDispersion}),
-        perShare:component.actual, basis:component.basis, inputBasis, periodEnd}];
-    }));
-  const method = valuation?.method ?? null;
-  const headline = method?.includes('sales') ? components.sales : method === 'operating-profit' ? components.operatingProfit : components.earnings;
   const currentSources = latest?.quarterSources ?? latest?.interimSources ?? [];
   const filingSources = uniqueLinks([...fairInput.history, ...currentSources]
     .flatMap(row => [row.sourceUrl, row.epsSourceUrl, row.revenueSourceUrl, row.sharesSourceUrl, row.splitSourceUrl]));
@@ -98,15 +95,16 @@ function estimateCatalogEntry(input, quality, qualityInput, fx) {
     ticker, isin, currency, fairValue, fairValueEur,
     fxDate: fairValueEur !== null && currency !== 'EUR' ? fx.date : null,
     fxRate: fairValueEur !== null ? conversionRate : null,
-    method, reason: isin ? valuation?.reason ?? null : 'verified-isin-missing', components,
-    fiscalYears: valuation?.fiscalYears ?? [], fiscalPeriodEnd: latestAnnual?.periodEnd ?? null,
-    headlinePeriodEnd: headline?.periodEnd ?? null,
+    method, methodLabel, inputBasis, inputAsOf, headlinePeriodEnd, forecastFiscalYear, components,
+    signalEligible: valuation.signalEligible && positive(fairValueEur), reason: valuation.reason,
+    fiscalYears: valuation.fiscalYears, fiscalPeriodEnd: latestAnnual?.periodEnd ?? null,
     qualityScore: isin ? quality?.score ?? null : null, qualityPeerCount: isin ? quality?.universeSize ?? null : null,
     qualityMeasuredWeight: isin ? quality?.measuredWeight ?? null : null,
     qualityStatus: isin ? quality?.status ?? 'not-available' : 'verified-isin-missing',
     qualityFiscalYear: quality?.fiscalYear ?? null,
     provenance: {
       filingSources,
+      valuationSources: uniqueLinks(valuation.sources),
       qualitySources: uniqueLinks((qualityInput?.annual ?? []).filter(row => row.year <= quality?.fiscalYear
         && row.year > quality.fiscalYear - 5).map(row => row.sourceUrl)),
       priceSource: httpsUrl(provenance.priceSource), fxSource: fairValueEur !== null && currency !== 'EUR' ? fx.source : null,
@@ -123,15 +121,19 @@ export async function buildCatalogValuations({ market, quotesByTicker, asOf }) {
   if (!date || !Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== date || !Array.isArray(market?.portfolios)) {
     throw new Error('Expected a market snapshot and a valid UTC valuation timestamp.');
   }
-  const [{ inputByTicker, qualityEntries }, qualitySnapshots] = await Promise.all([
-    loadReplayInputs({ market, quotesByTicker, asOf: date }), loadQualitySnapshots(date)
+  const [{ inputByTicker, qualityEntries }, qualitySnapshots, recipes, forecasts, annualFilings] = await Promise.all([
+    loadReplayInputs({ market, quotesByTicker, asOf: date }), loadQualitySnapshots(date),
+    loadValuationInputs(date, /^eulerpool-calculation-recipes-\d{4}-\d{2}-\d{2}\.json$/),
+    loadValuationInputs(date, /^eulerpool-replay-consensus-[\w-]+\.json$/),
+    loadValuationInputs(date, /^eulerpool-filing-dates-\d{4}-\d{2}-\d{2}\.json$/)
   ]);
   const qualityInputs = qualityEntries.map(entry => bestQualityEntry(entry, qualitySnapshots.get(entry.ticker), asOf));
   const inputsByTicker = new Map(qualityInputs.map(entry => [entry.ticker, entry]));
   const qualityByTicker = new Map(computeQualityScores(qualityInputs, { asOf }).map(row => [row.ticker, row]));
   const fx = referenceFx(market, date);
   const items = [...inputByTicker.values()].map(input => estimateCatalogEntry(input, qualityByTicker.get(input.ticker),
-    inputsByTicker.get(input.ticker), fx));
+    inputsByTicker.get(input.ticker), fx, { date, asOf, recipe: recipes.get(input.ticker), forecast: forecasts.get(input.ticker),
+      annualFiling: annualFilings.get(input.ticker) }));
   items.sort((left, right) => left.ticker.localeCompare(right.ticker));
   return { asOf: new Date(time).toISOString(), methodologyVersion: QUALITY_SCORE_METHOD.version, calculationBasis,
     methodologyUrl: 'https://eulerpool.com/financial-data-api/intelligence/methodology', items };

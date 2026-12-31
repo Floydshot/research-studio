@@ -487,7 +487,10 @@ function chooseSecurity(stock, report, prices, fallbacks, asOf, fx, allowUndated
   const latestAnnual = history.at(-1) ?? null;
   const listingHistory = limitedSalesHistory(recentListings[ticker], isin, report, series, annual, history);
   const quarterlyTtm = latestAnnual && ttmMetrics(latestAnnual, report, stock, currency, asOf, allowUndated, fx);
-  const interimTtm = currency === 'EUR' && report?.currency === 'EUR' ? interimBridge(latestAnnual, interimFiling, asOf) : null;
+  const interimCurrency = interimFiling?.currency ?? 'EUR';
+  const comparableInterim = currency === interimCurrency && report?.currency === interimCurrency
+    && (interimFiling?.isin ? interimFiling.isin === isin : interimCurrency === 'EUR');
+  const interimTtm = comparableInterim ? interimBridge(latestAnnual, interimFiling, asOf) : null;
   const latestTtm = interimTtm && (!quarterlyTtm || interimTtm.periodEnd >= quarterlyTtm.periodEnd) ? interimTtm : quarterlyTtm;
   const latest = latestTtm ?? latestAnnual;
   const excludedMeasures = interimTtm ? (interimFiling.excludeHistoricalMeasures ?? []) : [];

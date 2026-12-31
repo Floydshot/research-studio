@@ -73,6 +73,7 @@ on:
       - scripts/refresh-purchase-rating-sources.py
       - scripts/build-purchase-rating-updates.mjs
       - scripts/build-catalog-valuations.mjs
+      - scripts/lib/catalog-fair-value.mjs
       - scripts/lib/eulerpool-replay-inputs.mjs
       - scripts/data/eulerpool-*.json
       - server/eulerpool-valuation-model.mjs

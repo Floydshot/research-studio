@@ -321,8 +321,8 @@ export default {
       headers:{Accept:'application/json'},cf:{cacheTtl:300},signal:AbortSignal.timeout(2500)
      });
      if(upstream.ok) {
-      const model=await upstream.json(), dated=Date.parse(model?.asOf), baseline=Date.parse(JSON.parse(snapshot.body).asOf);
-      if(model?.methodologyVersion==='1.0.0'&&model.calculationBasis==='reported-financials-v1'&&Array.isArray(model.items)&&model.items.length>0&&model.items.length<=1000&&
+      const model=await upstream.json(), embedded=JSON.parse(snapshot.body), dated=Date.parse(model?.asOf), baseline=Date.parse(embedded.asOf);
+      if(model?.methodologyVersion===embedded.methodologyVersion&&model.calculationBasis===embedded.calculationBasis&&Array.isArray(model.items)&&model.items.length>0&&model.items.length<=1000&&
        Number.isFinite(dated)&&dated>=baseline&&dated<=Date.now()) {
        return new Response(request.method==='HEAD'?null:JSON.stringify(model),{headers:publicHeaders(snapshot.type,'public, max-age=300')});
       }

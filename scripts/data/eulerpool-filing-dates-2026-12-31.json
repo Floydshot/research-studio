@@ -1,0 +1,91 @@
+{
+  "asOf": "2026-12-31",
+  "issuers": {
+    "8630.T": {
+      "isin": "JP3165000005",
+      "periodEnd": "2026-03-31",
+      "publishedAt": "2026-05-20",
+      "source": "https://www.sompo-hd.com/-/media/hd/en/files/doc/pdf/e_news2026/e_20260520_1.pdf?la=ja-JP#page=1"
+    },
+    "8725.T": {
+      "isin": "JP3890310000",
+      "periodEnd": "2026-03-31",
+      "publishedAt": "2026-06-29",
+      "source": "https://fs2.magicalir.net/tdnet/2026/8725/20260626581528.pdf#page=1",
+      "note": "The May 20 release was Japanese GAAP. June 29 is the reporting date printed on the IFRS result used by the model."
+    },
+    "8766.T": {
+      "isin": "JP3910660004",
+      "periodEnd": "2026-03-31",
+      "publishedAt": "2026-06-26",
+      "source": "https://www.tokiomarinehd.com/en/ir/download/f5hrqd0000005pb7-att/IFRS_4Q_FY2025_Summary_Report_e.pdf#page=1",
+      "note": "The May 20 release was Japanese GAAP. June 26 is the publication date printed on the IFRS result used by the model."
+    },
+    "ADS.DE": {
+      "isin": "DE000A1EWWW0",
+      "periodEnd": "2025-12-31",
+      "publishedAt": "2026-03-04",
+      "source": "https://res.cloudinary.com/confirmed-web/image/upload/v1772603940/adidas-group/press-releases/2026/adidasAG_FY_2025_Results_EN_Final_rsmsmo.pdf#page=1"
+    },
+    "ASRNL.AS": {
+      "isin": "NL0011872643",
+      "periodEnd": "2025-12-31",
+      "publishedAt": "2026-02-18",
+      "source": "https://www.asrnl.com/news-and-press/press-releases/20260218-sterke-cijfers-2025-en-integratie-aegon-nederland-afgerond"
+    },
+    "BNP.PA": {
+      "isin": "FR0000131104",
+      "periodEnd": "2025-12-31",
+      "publishedAt": "2026-02-05",
+      "source": "https://invest.bnpparibas/document/universal-registration-document-annual-financial-report-2025-pdf#page=31"
+    },
+    "DTE.DE": {
+      "isin": "DE0005557508",
+      "periodEnd": "2025-12-31",
+      "publishedAt": "2026-02-26",
+      "source": "https://www.telekom.com/resource/blob/1101818/b3d48900e7d0648f03678ae70c1f5acd/dt-25q4-media-information-data.pdf#page=1"
+    },
+    "G.MI": {
+      "isin": "IT0000062072",
+      "periodEnd": "2025-12-31",
+      "publishedAt": "2026-03-12",
+      "source": "https://www.generali.com/media/press-releases/all/2026/Consolidated-Results-as-of-31-December-2025"
+    },
+    "HNR1.DE": {
+      "isin": "DE0008402215",
+      "periodEnd": "2025-12-31",
+      "publishedAt": "2026-03-12",
+      "source": "https://www.hannover-re.com/en/news/2026/hannover-re-increases-earnings-and-dividend-reinforces-sustained-profitability-significantly/"
+    },
+    "NDA-FI.HE": {
+      "isin": "FI4000297767",
+      "periodEnd": "2025-12-31",
+      "publishedAt": "2026-01-29",
+      "source": "https://www.nordea.com/en/press/2026-01-29/fourth-quarter-and-full-year-results-2025"
+    },
+    "SAN.PA": {
+      "isin": "FR0000120578",
+      "periodEnd": "2025-12-31",
+      "publishedAt": "2026-01-29",
+      "source": "https://www.sanofi.com/en/media-room/press-releases/2026/2026-01-29-06-30-00-3228191"
+    },
+    "SLHN.SW": {
+      "isin": "CH0014852781",
+      "periodEnd": "2025-12-31",
+      "publishedAt": "2026-03-12",
+      "source": "https://www.swisslife.com/content/dam/com_rel/dokumente/fy_results/fy_2025_publish_12_march/Swiss_Life_Full-year_results_2025_Media%20Release_FY25_en.pdf#page=1"
+    },
+    "SREN.SW": {
+      "isin": "CH0126881561",
+      "periodEnd": "2025-12-31",
+      "publishedAt": "2026-02-27",
+      "source": "https://www.swissre.com/media/press-release/pr-20260227-fy-2025-press-release.html"
+    },
+    "ZURN.SW": {
+      "isin": "CH0011075394",
+      "periodEnd": "2025-12-31",
+      "publishedAt": "2026-02-19",
+      "source": "https://www.zurich.com/media/news-releases/2026/2026-0219-01"
+    }
+  }
+}

@@ -552,19 +552,26 @@ eq(freshness.shoppingValuationCurrent('2026-11-10T08:00:00Z'),false,'A Fair Valu
 
 const valuationTicker = 'BAS.DE';
 const valuationIsin = 'DE000BASF111';
-const valuationStock = {ticker:valuationTicker, isin:valuationIsin, currency:'EUR', price:50};
+const valuationStock = {ticker:valuationTicker, isin:valuationIsin, currency:'EUR', price:50, as_of:quote};
 const modelRows = new Map(), watchlist = new Map();
-let displayedQuote = {date:'2026-11-24',value:50};
+let displayedQuote = {date:'2026-11-25',value:50};
+let priceSource = 'live', priceMode = 'live', lastFx;
 const modelContext = vm.createContext({
   Date:{now:()=>now,parse:Date.parse}, shoppingWatchlistData:watchlist, shoppingEulerpoolData:modelRows,
+  state:{refreshFailed:false}, mode:()=>priceMode, source:()=>priceSource,
   shoppingHasEulerpool:()=>true, isETF:candidate=>candidate.asset_type==='etf',
   positive:value=>Number.isFinite(value) && value>0 ? value : null, dateText:value=>value,
-  quoteEUR:()=>displayedQuote, eurRates:currency=>({rate:currency==='EUR'?1:1.10}),
+  quoteEUR:candidate=>candidate.eur_quote ? {date:candidate.eur_quote.as_of.slice(0,10),value:candidate.eur_quote.price,eurQuote:candidate.eur_quote} : displayedQuote,
+  eurRates:(currency,date)=>{
+    lastFx = {currency,date};
+    return {rate:{EUR:1,USD:1.10,SGD:1.40}[currency],as_of:'2026-11-25'};
+  },
   window:{TreehouseDeepResearch:{securityIsin:candidate=>candidate.isin,shoppingValuation:()=>({value:200})}}
 });
-vm.runInContext(['shoppingValuationCurrent','shoppingDisplayedValuation'].map(declaration).join('\n'),modelContext);
-const appraisal = () => modelContext.shoppingDisplayedValuation(valuationStock);
-const cached = {isin:valuationIsin, asOf:end, currency:'EUR', fairValue:55, fairValueEur:55, upsidePct:19.1, method:'earnings'};
+vm.runInContext(['shoppingValuationCurrent','shoppingComparableQuote','shoppingDisplayedValuation'].map(declaration).join('\n'),modelContext);
+const appraisal = (overrides = {}) => modelContext.shoppingDisplayedValuation({...valuationStock,...overrides});
+const cached = {isin:valuationIsin, asOf:end, currency:'EUR', fairValue:55, fairValueEur:55,
+  upsidePct:19.1, method:'earnings', calculationBasis:'reported-financials-v1'};
 watchlist.set(valuationTicker,{isin:valuationIsin,observedAt:end,currency:'EUR',fairValue:80.39,upsidePct:58.1});
 eq(appraisal(),null,'A Watchlist or Research reading cannot supply a missing model valuation');
 modelRows.set(valuationTicker,cached);
@@ -574,14 +581,43 @@ eq(Math.round(appraisal().upsidePct),10,'Upside compares independent Fair Value 
 modelRows.set(valuationTicker,{...cached,currency:'USD',fairValue:55,fairValueEur:48});
 eq(Math.round(appraisal().fairValue),50,'Foreign Fair Value is converted at the comparable quote date');
 eq(Math.round(appraisal().upsidePct),0,'FX is incorporated in the comparison');
-displayedQuote = {date:'2026-11-01',value:50};
-eq(appraisal().upsidePct,null,'An expired quote cannot supply Upside');
-eq(appraisal().fairValue,48,'The dated EUR valuation remains visible without a comparable live price');
-displayedQuote = {date:'2026-11-24',value:50};
+eq(appraisal({as_of:'2026-11-01T22:00:00Z'}).upsidePct,null,'An expired quote cannot supply Upside');
+eq(appraisal({as_of:'2026-11-01T22:00:00Z'}).fairValue,48,'The dated EUR valuation remains visible without a comparable live price');
 modelRows.set(valuationTicker,{...cached,isin:'US5949181045'});
 eq(appraisal(),null,'A valuation for a different security is unavailable');
 modelRows.set(valuationTicker,{...cached,asOf:'2026-11-10T08:00:00Z'});
 eq(appraisal().upsidePct,null,'An expired model valuation cannot produce a signal');
+
+const rebuilt = {...cached, calculationBasis:'treehouse-fair-value-v2', signalEligible:true,
+  currency:'SGD', fairValue:77, fairValueEur:53, inputAsOf:'2026-11-24', headlinePeriodEnd:'2026-09-30',
+  methodLabel:'Reported earnings multiple'};
+modelRows.set(valuationTicker,rebuilt);
+eq(Math.round(appraisal().upsidePct),10,'Updated divergence is derived from the underlying price and dated FX');
+eq(lastFx,{currency:'SGD',date:'2026-11-25'},'Model FX lookup uses the quote day');
+eq(appraisal().source.includes('Financial period 2026-09-30 · Inputs as of 2026-11-24'),true,'Model period and input date remain available');
+for (const invalid of [{signalEligible:false},{inputAsOf:null},{inputAsOf:'2026-11-27'}]) {
+  modelRows.set(valuationTicker,{...rebuilt,...invalid});
+  eq(appraisal().upsidePct,null,'Uncertified, undated or future-dated v2 inputs cannot supply upside');
+  eq(Math.round(appraisal().fairValue),55,'The estimated Fair Value remains visible');
+}
+modelRows.set(valuationTicker,rebuilt);
+priceSource = 'previous';
+eq(appraisal().upsidePct,null,'A carried price cannot produce a signal');
+const listing = {isin:valuationIsin,price:44,as_of:'2026-11-26T06:00:00Z'};
+eq(Math.round(appraisal({eur_quote:listing}).upsidePct),25,'A fresh, equivalent EUR listing can supply the quote independently');
+eq(lastFx,{currency:'SGD',date:'2026-11-26'},'The latest available FX rate can support a foreign valuation on a later quote date');
+eq(appraisal({eur_quote:{...listing,isin:'US5949181045'}}).upsidePct,null,'A different security cannot supply a parallel EUR quote');
+priceSource = 'live';
+eq(appraisal({field_as_of:{price:'2026-11-17T22:00:00Z'}}).upsidePct,null,'A fresh stock bundle cannot make an old price current');
+priceMode = 'stale';
+eq(appraisal().upsidePct,null,'A stale market snapshot cannot supply an actionable price');
+priceMode = 'live';
+modelContext.state.refreshFailed = true;
+eq(appraisal().upsidePct,null,'An unsuccessful market update makes the retained estimate non-actionable');
+modelContext.state.refreshFailed = false;
+displayedQuote = null;
+eq(appraisal().upsidePct,null,'A missing quote in a current snapshot cannot supply an upside');
+eq(appraisal().fairValue,53,'A missing quote leaves the dated estimated Fair Value visible');
 
 console.log('PASS', checks, 'actual shopping recommendation and card ordering checks: existing policy, current batch, per-field provenance, personal screen integrity, neutral cases and selectable P/E sorting');
 

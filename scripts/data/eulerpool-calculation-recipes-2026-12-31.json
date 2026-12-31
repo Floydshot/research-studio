@@ -1,0 +1,1530 @@
+{
+  "version": 1,
+  "asOf": "2026-12-31",
+  "issuers": {
+    "ALV.DE": {
+      "isin": "DE0008404005",
+      "currency": "EUR",
+      "referenceTradingCurrency": "EUR",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-31",
+      "metric": "earnings",
+      "aggregation": "mean",
+      "history": [
+        {
+          "year": 2023,
+          "multiple": 10.063268101679636,
+          "perShare": 21.82,
+          "perShareCurrency": "EUR",
+          "averagePrice": 219.58050997864967,
+          "priceCurrency": "EUR",
+          "periodEnd": "2023-12-31"
+        },
+        {
+          "year": 2024,
+          "multiple": 10.553179576948502,
+          "perShare": 25.61,
+          "perShareCurrency": "EUR",
+          "averagePrice": 270.2669289656511,
+          "priceCurrency": "EUR",
+          "periodEnd": "2024-12-31"
+        },
+        {
+          "year": 2025,
+          "multiple": 12.178444472079326,
+          "perShare": 28.61,
+          "perShareCurrency": "EUR",
+          "averagePrice": 348.4252963461895,
+          "priceCurrency": "EUR",
+          "periodEnd": "2025-12-31"
+        }
+      ],
+      "historicalSource": "KGV-Mittel, 3J, eigene Tageskurse und öffentliche EPS-Reihe",
+      "shareBasis": "Xetra registered ordinary shares, ISINDE0008404005",
+      "current": {
+        "value": 33.72,
+        "period": "2027",
+        "basis": "forecast",
+        "source": "https://eulerpool.com/de/aktie/Allianz-Aktie-DE0008404005/gewinnproaktie",
+        "description": "Anbieterkonsens FY2027e, Aggregationsart nicht ausgewiesen",
+        "fiscalYear": 2027,
+        "observedAt": "2026-12-31T14:51:42.040480+00:00"
+      },
+      "sources": [
+        "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results-reports/annual-report/ar-2025/en-allianz-group-annual-report-2025.pdf",
+        "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results/2026-3q/3q-2026-financial-supplement-allianz.pdf",
+        "https://finance.yahoo.com/quote/ALV.DE/history/",
+        "https://eulerpool.com/de/aktie/Allianz-Aktie-DE0008404005/gewinnproaktie"
+      ]
+    },
+    "BAS.DE": {
+      "isin": "DE000BASF111",
+      "currency": "EUR",
+      "referenceTradingCurrency": "EUR",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-31",
+      "metric": "earnings",
+      "aggregation": "median",
+      "history": [
+        {
+          "year": 2023,
+          "multiple": 186.84086315678616,
+          "perShare": 0.25,
+          "perShareCurrency": "EUR",
+          "averagePrice": 46.71021578919654,
+          "priceCurrency": "EUR",
+          "periodEnd": "2023-12-31",
+          "observationCount": 255
+        },
+        {
+          "year": 2024,
+          "multiple": 31.79440679868667,
+          "perShare": 1.45,
+          "perShareCurrency": "EUR",
+          "averagePrice": 46.10188985809567,
+          "priceCurrency": "EUR",
+          "periodEnd": "2024-12-31",
+          "observationCount": 254
+        },
+        {
+          "year": 2025,
+          "multiple": 24.6130959146748,
+          "perShare": 1.81,
+          "perShareCurrency": "EUR",
+          "averagePrice": 44.54970360556139,
+          "priceCurrency": "EUR",
+          "periodEnd": "2025-12-31",
+          "observationCount": 253
+        }
+      ],
+      "historicalSource": "KGV-Median",
+      "shareBasis": "BASF SE ordinary registered share, Xetra BAS.DE",
+      "current": {
+        "value": 2.61,
+        "period": "2027",
+        "basis": "forecast",
+        "source": "https://www.basf.com/global/en/investors/share-and-adrs/analysts/analyst-estimates",
+        "description": "FY2027 Konsens reported EPS, Vara / BASF",
+        "fiscalYear": 2027,
+        "publishedAt": "2026-12-07"
+      },
+      "sources": [
+        "https://report.basf.com/2024/en/financial-statements/statement-of-income.html",
+        "https://report.basf.com/2025/en/financial-statements/statement-of-income.html",
+        "https://www.basf.com/dam/jcr%3A9d4392ff-1402-43f6-be6e-8055826f4f0a/basf/www/global/documents/en/investor-relations/calendar-and-publications/reports/2026/BASF_Quarterly-Statement_03-2026.pdf#page=4",
+        "https://www.basf.com/global/en/investors/share-and-adrs/analysts/analyst-estimates",
+        "https://finance.yahoo.com/quote/BAS.DE/history/"
+      ],
+      "note": "Vara consensus reported FY2027 EPS; FY2026 had a major disposal gain."
+    },
+    "BMW.DE": {
+      "isin": "DE0005190003",
+      "currency": "EUR",
+      "referenceTradingCurrency": "EUR",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-31",
+      "metric": "earnings",
+      "aggregation": "mean",
+      "history": [
+        {
+          "year": 2023,
+          "multiple": 5.588534741406345,
+          "perShare": 17.81,
+          "perShareCurrency": "EUR",
+          "averagePrice": 99.531803744447,
+          "priceCurrency": "EUR",
+          "periodEnd": "2023-12-31"
+        },
+        {
+          "year": 2024,
+          "multiple": 7.625227780496871,
+          "perShare": 11.71,
+          "perShareCurrency": "EUR",
+          "averagePrice": 89.29141730961837,
+          "priceCurrency": "EUR",
+          "periodEnd": "2024-12-31"
+        },
+        {
+          "year": 2025,
+          "multiple": 6.821034265601117,
+          "perShare": 12.0,
+          "perShareCurrency": "EUR",
+          "averagePrice": 81.8524111872134,
+          "priceCurrency": "EUR",
+          "periodEnd": "2025-12-31"
+        }
+      ],
+      "historicalSource": "KGV-Mittel, 3J, eigene Tageskurse und öffentliche EPS-Reihe",
+      "shareBasis": "Ordinary share; NOT BMW3.DE preference",
+      "current": {
+        "value": 7.45,
+        "period": "2027",
+        "basis": "forecast",
+        "source": "https://eulerpool.com/de/aktie/Bayerische-Motoren-Werke-Aktie-DE0005190003/gewinnproaktie",
+        "description": "Anbieterkonsens FY2027e, Aggregationsart nicht ausgewiesen",
+        "fiscalYear": 2027,
+        "observedAt": "2026-12-31T14:51:43.334151+00:00"
+      },
+      "sources": [
+        "https://www.bmwgroup.com/en/report/2024/downloads/BMW-Group-Financial-Statements-2024-en.pdf",
+        "https://www.bmwgroup.com/en/report/2025/downloads/BMW-Group-Report-2025-en.pdf",
+        "https://www.bmwgroup.com/content/dam/grpw/websites/bmwgroup_com/ir/downloads/en/2026/q3/BMW_Q3-2026-EN.pdf#page=28",
+        "https://finance.yahoo.com/quote/BMW.DE/history/",
+        "https://eulerpool.com/de/aktie/Bayerische-Motoren-Werke-Aktie-DE0005190003/gewinnproaktie"
+      ],
+      "note": "Ordinary share throughout. FY2027 forecast follows the preference-share conversion in 2026."
+    },
+    "CBK.DE": {
+      "isin": "DE000CBK1001",
+      "currency": "EUR",
+      "referenceTradingCurrency": "EUR",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-31",
+      "metric": "earnings",
+      "aggregation": "mean",
+      "history": [
+        {
+          "year": 2023,
+          "multiple": 5.728134519234585,
+          "perShare": 1.79,
+          "perShareCurrency": "EUR",
+          "averagePrice": 10.253360789429907,
+          "priceCurrency": "EUR",
+          "periodEnd": "2023-12-31"
+        },
+        {
+          "year": 2024,
+          "multiple": 5.968945148746637,
+          "perShare": 2.32,
+          "perShareCurrency": "EUR",
+          "averagePrice": 13.847952745092197,
+          "priceCurrency": "EUR",
+          "periodEnd": "2024-12-31"
+        },
+        {
+          "year": 2025,
+          "multiple": 11.822439765228053,
+          "perShare": 2.33,
+          "perShareCurrency": "EUR",
+          "averagePrice": 27.546284652981363,
+          "priceCurrency": "EUR",
+          "periodEnd": "2025-12-31"
+        }
+      ],
+      "historicalSource": "KGV-Mittel, 3J, eigene Tageskurse und öffentliche EPS-Reihe",
+      "shareBasis": "Commerzbank AG ordinary bearer share, Xetra CBK.DE, ISINDE000CBK1001",
+      "current": {
+        "value": 3.8,
+        "period": "2027",
+        "basis": "forecast",
+        "source": "https://eulerpool.com/de/aktie/Commerzbank-Aktie-DE000CBK1001/gewinnproaktie",
+        "description": "Anbieterkonsens FY2027e, Aggregationsart nicht ausgewiesen",
+        "fiscalYear": 2027,
+        "observedAt": "2026-12-31T14:51:43.735652+00:00"
+      },
+      "sources": [
+        "https://investor-relations.commerzbank.com/media/document/5ff718a1-4462-4291-9eef-7ef59d5e69f1/assets/2023_Q4_Analysts_Presentation_Final.pdf?disposition=inline",
+        "https://investor-relations.commerzbank.com/media/document/f9ee6b2d-6b81-45b1-b773-9d38407b3b1f/assets/Commerzbank_Group_Annual_Report_2025.pdf?disposition=inline",
+        "https://investor-relations.commerzbank.com/media/document/c8e7f6bd-3b5c-4dd0-8c74-ce7f1d083766/assets/2025_Q3_Analyst_Presentation.pdf#page=36",
+        "https://investor-relations.commerzbank.com/media/document/153e5d75-822d-4756-976d-72c8b9d82ece/assets/2026_Q3_Analyst_Presentation.pdf?disposition=inline#page=39",
+        "https://finance.yahoo.com/quote/CBK.DE/history/",
+        "https://eulerpool.com/de/aktie/Commerzbank-Aktie-DE000CBK1001/gewinnproaktie"
+      ]
+    },
+    "CS.PA": {
+      "isin": "FR0000120628",
+      "currency": "EUR",
+      "referenceTradingCurrency": "EUR",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-31",
+      "metric": "earnings",
+      "aggregation": "mean",
+      "history": [
+        {
+          "year": 2023,
+          "multiple": 8.934003649174342,
+          "perShare": 3.13,
+          "perShareCurrency": "EUR",
+          "averagePrice": 27.96343142191569,
+          "priceCurrency": "EUR",
+          "periodEnd": "2023-12-31",
+          "observationCount": 255
+        },
+        {
+          "year": 2024,
+          "multiple": 9.44654573074409,
+          "perShare": 3.5,
+          "perShareCurrency": "EUR",
+          "averagePrice": 33.06291005760431,
+          "priceCurrency": "EUR",
+          "periodEnd": "2024-12-31",
+          "observationCount": 256
+        },
+        {
+          "year": 2025,
+          "multiple": 8.741011976839706,
+          "perShare": 4.53,
+          "perShareCurrency": "EUR",
+          "averagePrice": 39.59678425508387,
+          "priceCurrency": "EUR",
+          "periodEnd": "2025-12-31",
+          "observationCount": 255
+        }
+      ],
+      "historicalSource": "KGV-Mittel, 3J, eigene Tageskurse und Bericht",
+      "shareBasis": "AXA ordinary share, Euronext Paris CS.PA",
+      "current": {
+        "value": 4.19,
+        "period": "2026",
+        "basis": "forecast",
+        "source": "https://eulerpool.com/de/aktie/AXA-Aktie-FR0000120628/gewinnproaktie",
+        "description": "Anbieterkonsens FY2026e, Aggregationsart nicht ausgewiesen",
+        "fiscalYear": 2026,
+        "observedAt": "2026-12-31T14:51:43.497844+00:00"
+      },
+      "sources": [
+        "https://www.axa.com/en/press/press-releases/2024-full-year-earnings",
+        "https://www-axa-com.cdn.prismic.io/www-axa-com/aZ_Ib8FoBIGEg123_AXA_PR_20260226.pdf",
+        "https://www-axa-com.cdn.prismic.io/www-axa-com/Gd6eTms3B95XoDni_AXA_Half_year_2026_financial_report.pdf#page=80",
+        "https://finance.yahoo.com/quote/CS.PA/history/",
+        "https://eulerpool.com/de/aktie/AXA-Aktie-FR0000120628/gewinnproaktie"
+      ]
+    },
+    "D05.SI": {
+      "isin": "SG1L01001701",
+      "currency": "SGD",
+      "referenceTradingCurrency": "SGD",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-31",
+      "metric": "distributions",
+      "aggregation": "inverse-mean",
+      "history": [
+        {
+          "year": 2023,
+          "multiple": 0.05841121495327103,
+          "periodEnd": "2023-12-31",
+          "averagePrice": 29.96,
+          "priceCurrency": "SGD",
+          "perShare": 1.75,
+          "perShareCurrency": "SGD"
+        },
+        {
+          "year": 2024,
+          "multiple": 0.06201117318435755,
+          "periodEnd": "2024-12-31",
+          "averagePrice": 35.8,
+          "priceCurrency": "SGD",
+          "perShare": 2.22,
+          "perShareCurrency": "SGD"
+        },
+        {
+          "year": 2025,
+          "multiple": 0.06384310452743584,
+          "periodEnd": "2025-12-31",
+          "averagePrice": 47.93,
+          "priceCurrency": "SGD",
+          "perShare": 3.06,
+          "perShareCurrency": "SGD"
+        }
+      ],
+      "historicalSource": "1 / historische Ausschüttungsrendite",
+      "shareBasis": "DBS ordinary share on SGX, split-adjusted and adjusted for 1-for-10 2024 bonus",
+      "current": {
+        "value": 3.24,
+        "period": "2026-09-30",
+        "basis": "reported",
+        "source": "https://www.dbs.com/newsroom/DBS_third_quarter_net_profit_at_SGD_2_81_billion",
+        "description": "Ausschüttungen der letzten vier gemeldeten Quartale auf gleicher Basis",
+        "publishedAt": "2026-11-05",
+        "inputs": {
+          "ordinaryDividend": 2.64,
+          "capitalReturnDividend": 0.6,
+          "sharesBasis": "ordinary, 2024 stock bonus adjusted"
+        }
+      },
+      "sources": [
+        "https://www.dbs.com/iwov-resources/images/investors/annual-report/dbs-annual-report-2025.pdf",
+        "https://www.dbs.com/iwov-resources/images/investors/other-materials/2026/DBS%20Annual%20Report%202025.pdf#page=97",
+        "https://www.dbs.com/newsroom/DBS_third_quarter_net_profit_at_SGD_2_81_billion",
+        "https://finance.yahoo.com/quote/D05.SI/history/"
+      ],
+      "note": "Twelve-month declared distributions include designated Capital Return dividend."
+    },
+    "DBK.DE": {
+      "isin": "DE0005140008",
+      "currency": "EUR",
+      "referenceTradingCurrency": "EUR",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-31",
+      "metric": "earnings",
+      "aggregation": "median",
+      "history": [
+        {
+          "year": 2023,
+          "multiple": 5.131758899259462,
+          "perShare": 2.03,
+          "perShareCurrency": "EUR",
+          "averagePrice": 10.417470565496707,
+          "priceCurrency": "EUR",
+          "periodEnd": "2023-12-31",
+          "observationCount": 255
+        },
+        {
+          "year": 2024,
+          "multiple": 10.67709065256492,
+          "perShare": 1.37,
+          "perShareCurrency": "EUR",
+          "averagePrice": 14.62761419401394,
+          "priceCurrency": "EUR",
+          "periodEnd": "2024-12-31",
+          "observationCount": 254
+        },
+        {
+          "year": 2025,
+          "multiple": 8.352006353789669,
+          "perShare": 3.09,
+          "perShareCurrency": "EUR",
+          "averagePrice": 25.807699633210074,
+          "priceCurrency": "EUR",
+          "periodEnd": "2025-12-31",
+          "observationCount": 253
+        }
+      ],
+      "historicalSource": "KGV-Median, 3J, eigene Tageskurse und Bericht",
+      "shareBasis": "Deutsche Bank AG ordinary registered share, Xetra DBK.DE",
+      "current": {
+        "value": 3.32,
+        "period": "2026",
+        "basis": "forecast",
+        "source": "https://eulerpool.com/de/aktie/Deutsche-Bank-Aktie-DE0005140008/gewinnproaktie",
+        "description": "Anbieterkonsens FY2026e, Aggregationsart nicht ausgewiesen",
+        "fiscalYear": 2026,
+        "observedAt": "2026-12-31T14:51:43.720202+00:00"
+      },
+      "sources": [
+        "https://investor-relations.db.com/files/documents/other-presentations-and-events/2025/Annual-Report-2025.pdf",
+        "https://investor-relations.db.com/files/documents/quarterly-results/2026/Earnings-Report-as-of-September-30-2026.pdf?language_id=1#page=3",
+        "https://finance.yahoo.com/quote/DBK.DE/history/",
+        "https://eulerpool.com/de/aktie/Deutsche-Bank-Aktie-DE0005140008/gewinnproaktie"
+      ]
+    },
+    "DHL.DE": {
+      "isin": "DE0005552004",
+      "currency": "EUR",
+      "referenceTradingCurrency": "EUR",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-31",
+      "metric": "earnings",
+      "aggregation": "mean",
+      "history": [
+        {
+          "year": 2021,
+          "multiple": 12.70693447235268,
+          "perShare": 4.1,
+          "perShareCurrency": "EUR",
+          "averagePrice": 52.09843133664598,
+          "priceCurrency": "EUR",
+          "periodEnd": "2021-12-31"
+        },
+        {
+          "year": 2022,
+          "multiple": 9.166219995752707,
+          "perShare": 4.37,
+          "perShareCurrency": "EUR",
+          "averagePrice": 40.05638138143933,
+          "priceCurrency": "EUR",
+          "periodEnd": "2022-12-31"
+        },
+        {
+          "year": 2023,
+          "multiple": 13.679755740286799,
+          "perShare": 3.05,
+          "perShareCurrency": "EUR",
+          "averagePrice": 41.723255007874734,
+          "priceCurrency": "EUR",
+          "periodEnd": "2023-12-31"
+        },
+        {
+          "year": 2024,
+          "multiple": 13.870602289942127,
+          "perShare": 2.82,
+          "perShareCurrency": "EUR",
+          "averagePrice": 39.1150984576368,
+          "priceCurrency": "EUR",
+          "periodEnd": "2024-12-31"
+        },
+        {
+          "year": 2025,
+          "multiple": 13.170119130052145,
+          "perShare": 2.99,
+          "perShareCurrency": "EUR",
+          "averagePrice": 39.378656198855914,
+          "priceCurrency": "EUR",
+          "periodEnd": "2025-12-31"
+        }
+      ],
+      "historicalSource": "KGV-Mittel, 5J, eigene Tageskurse und öffentliche EPS-Reihe",
+      "shareBasis": "DHL AG ordinary registered share, Xetra DHL.DE; formerly Deutsche Post AG",
+      "current": {
+        "value": 3.99,
+        "period": "2027",
+        "basis": "forecast",
+        "source": "https://eulerpool.com/de/aktie/Deutsche-Post-Aktie-DE0005552004/gewinnproaktie",
+        "description": "Anbieterkonsens FY2027e, Aggregationsart nicht ausgewiesen",
+        "fiscalYear": 2027,
+        "observedAt": "2026-12-31T14:51:43.164787+00:00"
+      },
+      "sources": [
+        "https://reporting-hub.group.dhl.com/2024-fy/en/consolidated-financial-statements/income-statement/",
+        "https://reporting-hub.group.dhl.com/2025-fy/en/consolidated-financial-statements/income-statement/",
+        "https://reporting-hub.group.dhl.com/2026-q3/en/selected-financial-information/",
+        "https://finance.yahoo.com/quote/DHL.DE/history/",
+        "https://eulerpool.com/de/aktie/Deutsche-Post-Aktie-DE0005552004/gewinnproaktie"
+      ]
+    },
+    "DTG.DE": {
+      "isin": "DE000DTR0CK8",
+      "currency": "EUR",
+      "referenceTradingCurrency": "EUR",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-31",
+      "metric": "earnings",
+      "aggregation": "median",
+      "history": [
+        {
+          "year": 2023,
+          "multiple": 6.668258759370897,
+          "perShare": 4.68,
+          "perShareCurrency": "EUR",
+          "averagePrice": 31.207450993855794,
+          "priceCurrency": "EUR",
+          "periodEnd": "2023-12-31"
+        },
+        {
+          "year": 2024,
+          "multiple": 10.070387316044402,
+          "perShare": 3.7,
+          "perShareCurrency": "EUR",
+          "averagePrice": 37.26043306936429,
+          "priceCurrency": "EUR",
+          "periodEnd": "2024-12-31"
+        },
+        {
+          "year": 2025,
+          "multiple": 14.905691986546294,
+          "perShare": 2.57,
+          "perShareCurrency": "EUR",
+          "averagePrice": 38.307628405423976,
+          "priceCurrency": "EUR",
+          "periodEnd": "2025-12-31"
+        }
+      ],
+      "historicalSource": "KGV-Median, 3J, eigene Tageskurse und öffentliche EPS-Reihe",
+      "shareBasis": "Registered ordinary share after Daimler spin-off; standalone listed from December2021",
+      "current": {
+        "value": 4.61,
+        "period": "2027",
+        "basis": "forecast",
+        "source": "https://eulerpool.com/de/aktie/Daimler-Truck-Holding-Aktie-DE000DTR0CK8/gewinnproaktie",
+        "description": "Anbieterkonsens FY2027e, Aggregationsart nicht ausgewiesen",
+        "fiscalYear": 2027,
+        "observedAt": "2026-12-31T14:51:43.282322+00:00"
+      },
+      "sources": [
+        "https://www.daimlertruck.com/fileadmin/user_upload/documents/investors/reports/annual-reports/2024/daimler-truck-ir-annual-report-2024-incl-combined-management-report-dth-ag.pdf",
+        "https://www.daimlertruck.com/fileadmin/user_upload/documents/investors/reports/annual-reports/2025/daimler-truck-ir-annual-report-2025-incl-combined-management-report-dth-ag.pdf",
+        "https://www.daimlertruck.com/fileadmin/user_upload/documents/investors/reports/interim-reports/q3/2026/daimler-truck-ir-interim-report-q3-2026.pdf#page=29",
+        "https://finance.yahoo.com/quote/DTG.DE/history/",
+        "https://eulerpool.com/de/aktie/Daimler-Truck-Holding-Aktie-DE000DTR0CK8/gewinnproaktie"
+      ]
+    },
+    "EOAN.DE": {
+      "isin": "DE000ENAG999",
+      "currency": "EUR",
+      "referenceTradingCurrency": "EUR",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-31",
+      "metric": "earnings",
+      "aggregation": "median",
+      "history": [
+        {
+          "year": 2021,
+          "multiple": 5.666368181149684,
+          "perShare": 1.8,
+          "perShareCurrency": "EUR",
+          "averagePrice": 10.19946272606943,
+          "priceCurrency": "EUR",
+          "periodEnd": "2021-12-31"
+        },
+        {
+          "year": 2022,
+          "multiple": 13.745102895638095,
+          "perShare": 0.7,
+          "perShareCurrency": "EUR",
+          "averagePrice": 9.621572026946666,
+          "priceCurrency": "EUR",
+          "periodEnd": "2022-12-31"
+        },
+        {
+          "year": 2023,
+          "multiple": 55.967745107762944,
+          "perShare": 0.2,
+          "perShareCurrency": "EUR",
+          "averagePrice": 11.19354902155259,
+          "priceCurrency": "EUR",
+          "periodEnd": "2023-12-31"
+        },
+        {
+          "year": 2024,
+          "multiple": 7.189875272792785,
+          "perShare": 1.73,
+          "perShareCurrency": "EUR",
+          "averagePrice": 12.438484221931517,
+          "priceCurrency": "EUR",
+          "periodEnd": "2024-12-31"
+        },
+        {
+          "year": 2025,
+          "multiple": 22.21879867725507,
+          "perShare": 0.66,
+          "perShareCurrency": "EUR",
+          "averagePrice": 14.664407126988346,
+          "priceCurrency": "EUR",
+          "periodEnd": "2025-12-31"
+        }
+      ],
+      "historicalSource": "KGV-Median, 5J, eigene Tageskurse und öffentliche EPS-Reihe",
+      "shareBasis": "E.ON SE ordinary registered share, Xetra EOAN.DE",
+      "current": {
+        "value": 1.09,
+        "period": "2026",
+        "basis": "forecast",
+        "source": "https://eulerpool.com/de/aktie/E.ON-Aktie-DE000ENAG999/gewinnproaktie",
+        "description": "Anbieterkonsens FY2026e, Aggregationsart nicht ausgewiesen",
+        "fiscalYear": 2026,
+        "observedAt": "2026-12-31T14:51:43.861776+00:00"
+      },
+      "sources": [
+        "https://annualreport.eon.com/content/dam/eon-annualreport/documents/en/GB24-gesamt-EN_final.pdf",
+        "https://annualreport.eon.com/content/dam/eon-annualreport/documents/de/GB25-gesamt-DE_final.pdf",
+        "https://www.eon.com/content/dam/eon/eon-com/eon-com-assets/documents/investor-relations/en/quarterly-statement/9m-2026/20261111-eon-q3-en.pdf#page=26",
+        "https://finance.yahoo.com/quote/EOAN.DE/history/",
+        "https://eulerpool.com/de/aktie/E.ON-Aktie-DE000ENAG999/gewinnproaktie"
+      ]
+    },
+    "HNR1.DE": {
+      "isin": "DE0008402215",
+      "currency": "EUR",
+      "referenceTradingCurrency": "EUR",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-31",
+      "metric": "earnings",
+      "aggregation": "mean",
+      "history": [
+        {
+          "year": 2023,
+          "multiple": 12.893134013754661,
+          "perShare": 15.15,
+          "perShareCurrency": "EUR",
+          "averagePrice": 195.33098030838312,
+          "priceCurrency": "EUR",
+          "periodEnd": "2023-12-31"
+        },
+        {
+          "year": 2024,
+          "multiple": 12.349971665045254,
+          "perShare": 19.31,
+          "perShareCurrency": "EUR",
+          "averagePrice": 238.47795285202386,
+          "priceCurrency": "EUR",
+          "periodEnd": "2024-12-31"
+        },
+        {
+          "year": 2025,
+          "multiple": 11.057320584592551,
+          "perShare": 23.7,
+          "perShareCurrency": "EUR",
+          "averagePrice": 262.05849785484344,
+          "priceCurrency": "EUR",
+          "periodEnd": "2025-12-31"
+        }
+      ],
+      "historicalSource": "KGV-Mittel, 3J, eigene Tageskurse und öffentliche EPS-Reihe",
+      "shareBasis": "Hanover Re registered ordinary share, Xetra HNR1.DE",
+      "current": {
+        "value": 21.9,
+        "period": "2025-12-31",
+        "basis": "reported",
+        "source": "https://assets.hannover-re.com/asset/533267266226/document_vm5644i6q91ol8khnekpbcrt3s/2025_GBKonzern_e.pdf#page=192",
+        "description": "letztes berichtetes EPS bzw. klar gekennzeichnete Überleitung"
+      },
+      "sources": [
+        "https://assets.hannover-re.com/asset/533267266226/document_8ist4dju117jl8constv1le70l/AGM%20invitation%202026.pdf?content-disposition=inline",
+        "https://finance.yahoo.com/quote/HNR1.DE/history/",
+        "https://eulerpool.com/de/aktie/Hannover-Rueck-Aktie-DE0008402215/gewinnproaktie",
+        "https://assets.hannover-re.com/asset/533267266226/document_vm5644i6q91ol8khnekpbcrt3s/2025_GBKonzern_e.pdf#page=192"
+      ]
+    },
+    "JNJ": {
+      "isin": "US4781601046",
+      "currency": "USD",
+      "referenceTradingCurrency": "USD",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-28",
+      "metric": "earnings",
+      "aggregation": "mean",
+      "history": [
+        {
+          "year": 2021,
+          "multiple": 21.18608113326423,
+          "perShare": 7.81,
+          "perShareCurrency": "USD",
+          "averagePrice": 165.46329365079364,
+          "priceCurrency": "USD",
+          "periodEnd": "2022-01-02"
+        },
+        {
+          "year": 2022,
+          "multiple": 25.63544335179018,
+          "perShare": 6.73,
+          "perShareCurrency": "USD",
+          "averagePrice": 172.52653375754792,
+          "priceCurrency": "USD",
+          "periodEnd": "2023-01-01"
+        },
+        {
+          "year": 2023,
+          "multiple": 11.683332366498497,
+          "perShare": 13.72,
+          "perShareCurrency": "USD",
+          "averagePrice": 160.2953200683594,
+          "priceCurrency": "USD",
+          "periodEnd": "2023-12-31",
+          "observationCount": 250
+        },
+        {
+          "year": 2024,
+          "multiple": 26.877789348806537,
+          "perShare": 5.79,
+          "perShareCurrency": "USD",
+          "averagePrice": 155.62240032958985,
+          "priceCurrency": "USD",
+          "periodEnd": "2024-12-29",
+          "observationCount": 250
+        },
+        {
+          "year": 2025,
+          "multiple": 15.36717677245132,
+          "perShare": 11.03,
+          "perShareCurrency": "USD",
+          "averagePrice": 169.49995980013804,
+          "priceCurrency": "USD",
+          "periodEnd": "2025-12-28",
+          "observationCount": 249
+        }
+      ],
+      "historicalSource": "KGV-Mittel, 5J, eigene Tageskurse und Bericht",
+      "shareBasis": "NYSE common stock, USD1 par; no ADS conversion",
+      "current": {
+        "value": 11.25,
+        "period": "2027",
+        "basis": "forecast",
+        "source": "https://eulerpool.com/de/aktie/Johnson-Johnson-Aktie-US4781601046/gewinnproaktie",
+        "description": "Anbieterkonsens FY2027e, Aggregationsart nicht ausgewiesen",
+        "fiscalYear": 2027,
+        "observedAt": "2026-12-31T14:51:42.150351+00:00"
+      },
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/200406/000020040624000013/0000200406-24-000013-index.html",
+        "https://www.sec.gov/Archives/edgar/data/200406/000020040625000038/0000200406-25-000038-index.html",
+        "https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/0000200406-26-000016-index.html",
+        "https://www.jnj.com/media-center/press-releases/johnson-johnson-reports-q3-2026-results-raises-2026-guidance",
+        "https://www.sec.gov/Archives/edgar/data/200406/000020040623000016/jnj-20230101.htm",
+        "https://finance.yahoo.com/quote/JNJ/history/",
+        "https://eulerpool.com/de/aktie/Johnson-Johnson-Aktie-US4781601046/gewinnproaktie"
+      ],
+      "note": "Includes FY2021 and FY2022 as reported and the FY2023 Kenvue separation effect in reported history."
+    },
+    "JUN3.DE": {
+      "isin": "DE0006219934",
+      "currency": "EUR",
+      "referenceTradingCurrency": "EUR",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-31",
+      "metric": "earnings",
+      "aggregation": "median",
+      "history": [
+        {
+          "year": 2023,
+          "multiple": 10.674884558473893,
+          "perShare": 2.93,
+          "perShareCurrency": "EUR",
+          "averagePrice": 31.277411756328508,
+          "priceCurrency": "EUR",
+          "periodEnd": "2023-12-31"
+        },
+        {
+          "year": 2024,
+          "multiple": 10.613978442098702,
+          "perShare": 2.83,
+          "perShareCurrency": "EUR",
+          "averagePrice": 30.037558991139328,
+          "priceCurrency": "EUR",
+          "periodEnd": "2024-12-31"
+        },
+        {
+          "year": 2025,
+          "multiple": 31.312950457712112,
+          "perShare": 1.02,
+          "perShareCurrency": "EUR",
+          "averagePrice": 31.939209466866355,
+          "priceCurrency": "EUR",
+          "periodEnd": "2025-12-31"
+        }
+      ],
+      "historicalSource": "KGV-Median, 3J, eigene Tageskurse und öffentliche EPS-Reihe",
+      "shareBasis": "Listed non-voting preference share, ISIN DE0006219934; NOT unlisted ordinary shares",
+      "current": {
+        "value": 2.74,
+        "period": "2027",
+        "basis": "forecast",
+        "source": "https://eulerpool.com/de/aktie/Jungheinrich-Aktie-DE0006219934/gewinnproaktie",
+        "description": "Anbieterkonsens FY2027e, Aggregationsart nicht ausgewiesen",
+        "fiscalYear": 2027,
+        "observedAt": "2026-12-31T14:51:43.701802+00:00"
+      },
+      "sources": [
+        "https://media-live2.prod.scw.jungheinrichcloud.com/resource/blob/2383280/ba4de8a88cd546feccb68a746c06817b/download-gb2025-data.pdf",
+        "https://finance.yahoo.com/quote/JUN3.DE/history/",
+        "https://eulerpool.com/de/aktie/Jungheinrich-Aktie-DE0006219934/gewinnproaktie"
+      ],
+      "note": "Listed non-voting preference line."
+    },
+    "MBG.DE": {
+      "isin": "DE0007100000",
+      "currency": "EUR",
+      "referenceTradingCurrency": "EUR",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-31",
+      "metric": "operating-profit",
+      "aggregation": "mean",
+      "history": [
+        {
+          "year": 2025,
+          "multiple": 9.049312005492894,
+          "periodEnd": "2025-12-31",
+          "averagePrice": 54.705652199243836,
+          "priceCurrency": "EUR",
+          "observationCount": 253,
+          "perShare": 6.0452830188679245,
+          "perShareCurrency": "EUR"
+        },
+        {
+          "year": 2024,
+          "multiple": 4.639279757215615,
+          "periodEnd": "2024-12-31",
+          "averagePrice": 62.984488254457005,
+          "priceCurrency": "EUR",
+          "observationCount": 254,
+          "perShare": 13.576350543744487,
+          "perShareCurrency": "EUR"
+        },
+        {
+          "year": 2023,
+          "multiple": 3.6564527320823026,
+          "periodEnd": "2023-12-31",
+          "averagePrice": 67.8482354108025,
+          "priceCurrency": "EUR",
+          "observationCount": 255,
+          "perShare": 18.555753453474512,
+          "perShareCurrency": "EUR"
+        }
+      ],
+      "historicalSource": "Kurs/EBIT",
+      "shareBasis": "Xetra MBG · Mercedes-Benz Group AG registered ordinary share · DE0007100000 · EUR",
+      "current": {
+        "value": 7.13941073029521,
+        "period": "2026-09-30",
+        "basis": "reported",
+        "source": "https://group.mercedes-benz.com/documents/investors/reports/interim-reports/q3/mercedes-benz-interim-report-q3-2026.pdf#page=21",
+        "description": "Operativer Gewinn je Aktie, gemeldete Perioden",
+        "publishedAt": "2026-10-28"
+      },
+      "sources": [
+        "https://group.mercedes-benz.com/documents/investors/reports/annual-report/mercedes-benz/mercedes-benz-annual-report-2024-incl-combined-management-report-mbg-ag.pdf",
+        "https://group.mercedes-benz.com/documents/investors/reports/annual-report/mercedes-benz/mercedes-benz-annual-report-2025-incl-combined-management-report-mbg-ag.pdf",
+        "https://group.mercedes-benz.com/documents/investors/reports/interim-reports/q3/mercedes-benz-interim-report-q3-2026.pdf#page=21",
+        "https://finance.yahoo.com/quote/MBG.DE/history/"
+      ]
+    },
+    "MTX.DE": {
+      "isin": "DE000A0D9PT0",
+      "currency": "EUR",
+      "referenceTradingCurrency": "EUR",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-31",
+      "metric": "sales",
+      "aggregation": "mean",
+      "history": [
+        {
+          "year": 2025,
+          "multiple": 2.201754991323178,
+          "periodEnd": "2025-12-31",
+          "averagePrice": 350.1193678784276,
+          "priceCurrency": "EUR",
+          "observationCount": 253,
+          "perShare": 159.0183145982188,
+          "perShareCurrency": "EUR"
+        },
+        {
+          "year": 2024,
+          "multiple": 1.8898515066488975,
+          "periodEnd": "2024-12-31",
+          "averagePrice": 254.18976424810455,
+          "priceCurrency": "EUR",
+          "observationCount": 254,
+          "perShare": 134.50250633650907,
+          "perShareCurrency": "EUR"
+        },
+        {
+          "year": 2023,
+          "multiple": 2.1076586141702847,
+          "periodEnd": "2023-12-31",
+          "averagePrice": 210.5247060139974,
+          "priceCurrency": "EUR",
+          "observationCount": 255,
+          "perShare": 99.88558137384786,
+          "perShareCurrency": "EUR"
+        }
+      ],
+      "historicalSource": "KUV",
+      "shareBasis": "Registered ordinary share; official exchange symbol MTX, ISIN DE000A0D9PT0",
+      "current": {
+        "value": 177.11043597838818,
+        "period": "2026",
+        "basis": "forecast",
+        "source": "https://eulerpool.com/de/aktie/MTU-Aero-Engines-Aktie-DE000A0D9PT0/umsatz",
+        "description": "Eulerpool-Umsatzschätzung durch zuletzt ausgewiesene Aktienzahl",
+        "fiscalYear": 2026,
+        "observedAt": "2026-12-31T14:51:47.104020+00:00",
+        "inputs": {
+          "revenue": 9760000000.0,
+          "shares": 55106860.0,
+          "sharesBasis": "filed-shares",
+          "sharesPeriodEnd": "2025-12-31",
+          "sharesSource": "https://www.mtu.de/fileadmin/DE/5_Investoren/Financial_Report/2025_Results/MTUAeroEnginesAG_AnnualReport_2025_en_locked.pdf#page=279"
+        }
+      },
+      "sources": [
+        "https://www.mtu.de/investors/company-profile-key-figures/key-figures/",
+        "https://eulerpool.com/de/aktie/MTU-Aero-Engines-Aktie-DE000A0D9PT0/umsatz",
+        "https://finance.yahoo.com/quote/MTX.DE/history/"
+      ]
+    },
+    "MU": {
+      "isin": "US5951121038",
+      "currency": "USD",
+      "referenceTradingCurrency": "USD",
+      "anchorFiscalYear": 2026,
+      "anchorFiscalPeriodEnd": "2026-09-03",
+      "metric": "sales",
+      "aggregation": "mean",
+      "history": [
+        {
+          "year": 2026,
+          "multiple": 4.402343142482526,
+          "periodEnd": "2026-09-03",
+          "averagePrice": 512.9827458101161,
+          "priceCurrency": "USD",
+          "observationCount": 255,
+          "perShare": 116.5249343832021,
+          "perShareCurrency": "USD"
+        },
+        {
+          "year": 2025,
+          "multiple": 3.0122697981806907,
+          "periodEnd": "2025-08-28",
+          "averagePrice": 100.08232934790921,
+          "priceCurrency": "USD",
+          "observationCount": 249,
+          "perShare": 33.22488888888889,
+          "perShareCurrency": "USD"
+        },
+        {
+          "year": 2024,
+          "multiple": 4.324572346688418,
+          "periodEnd": "2024-08-29",
+          "averagePrice": 97.1326799621582,
+          "priceCurrency": "USD",
+          "observationCount": 250,
+          "perShare": 22.460644007155636,
+          "perShareCurrency": "USD"
+        }
+      ],
+      "historicalSource": "KUV",
+      "shareBasis": "Nasdaq MU · US-Stammaktie · USD",
+      "current": {
+        "value": 159.8869980841018,
+        "period": "2026-12-03",
+        "basis": "reported",
+        "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm",
+        "description": "Umsatz je Aktie, letzte vier Quartale",
+        "publishedAt": "2026-12-18"
+      },
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/723125/000072312524000027/mu-20240829.htm",
+        "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+        "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+        "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+        "https://www.sec.gov/Archives/edgar/data/723125/000072312526000015/mu-20260528.htm",
+        "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Fiscal-Fourth-Quarter-and-Full-Year-2026-Results/default.aspx",
+        "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm",
+        "https://finance.yahoo.com/quote/MU/history/"
+      ]
+    },
+    "MUV2.DE": {
+      "isin": "DE0008430026",
+      "currency": "EUR",
+      "referenceTradingCurrency": "EUR",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-31",
+      "metric": "earnings",
+      "aggregation": "mean",
+      "history": [
+        {
+          "year": 2023,
+          "multiple": 10.013075672521575,
+          "perShare": 34.64,
+          "perShareCurrency": "EUR",
+          "averagePrice": 346.8529412961474,
+          "priceCurrency": "EUR",
+          "periodEnd": "2023-12-31"
+        },
+        {
+          "year": 2024,
+          "multiple": 10.457248180240608,
+          "perShare": 43.25,
+          "perShareCurrency": "EUR",
+          "averagePrice": 452.2759837954063,
+          "priceCurrency": "EUR",
+          "periodEnd": "2024-12-31"
+        },
+        {
+          "year": 2025,
+          "multiple": 11.55451462580027,
+          "perShare": 47.81,
+          "perShareCurrency": "EUR",
+          "averagePrice": 552.4213442595109,
+          "priceCurrency": "EUR",
+          "periodEnd": "2025-12-31"
+        }
+      ],
+      "historicalSource": "KGV-Mittel, 3J, eigene Tageskurse und öffentliche EPS-Reihe",
+      "shareBasis": "Xetra registeredordinaryshares; nootherclassorADSconversion",
+      "current": {
+        "value": 52.98,
+        "period": "2026",
+        "basis": "forecast",
+        "source": "https://eulerpool.com/de/aktie/Muenchener-Rueckversicherungs-Gesellschaft-in-Muenchen-Aktie-DE0008430026/gewinnproaktie",
+        "description": "Anbieterkonsens FY2026e, Aggregationsart nicht ausgewiesen",
+        "fiscalYear": 2026,
+        "observedAt": "2026-12-31T14:51:41.658305+00:00"
+      },
+      "sources": [
+        "https://www.munichre.com/content/dam/munichre/mrwebsiteslaunches/2025-annual-report/MunichRe-Group-Annual-Report-2025-en.pdf",
+        "https://finance.yahoo.com/quote/MUV2.DE/history/",
+        "https://eulerpool.com/de/aktie/Muenchener-Rueckversicherungs-Gesellschaft-in-Muenchen-Aktie-DE0008430026/gewinnproaktie"
+      ]
+    },
+    "NN.AS": {
+      "isin": "NL0010773842",
+      "currency": "EUR",
+      "referenceTradingCurrency": "EUR",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-31",
+      "metric": "earnings",
+      "aggregation": "mean",
+      "history": [
+        {
+          "year": 2023,
+          "multiple": 8.237385019118564,
+          "perShare": 4.22,
+          "perShareCurrency": "EUR",
+          "averagePrice": 34.76176478068034,
+          "priceCurrency": "EUR",
+          "periodEnd": "2023-12-31"
+        },
+        {
+          "year": 2024,
+          "multiple": 7.5049821692600585,
+          "perShare": 5.7,
+          "perShareCurrency": "EUR",
+          "averagePrice": 42.77839836478233,
+          "priceCurrency": "EUR",
+          "periodEnd": "2024-12-31"
+        },
+        {
+          "year": 2025,
+          "multiple": 13.20664879229429,
+          "perShare": 4.17,
+          "perShareCurrency": "EUR",
+          "averagePrice": 55.07172546386719,
+          "priceCurrency": "EUR",
+          "periodEnd": "2025-12-31"
+        }
+      ],
+      "historicalSource": "KGV-Mittel, 3J, eigene Tageskurse und öffentliche EPS-Reihe",
+      "shareBasis": "Eine in EUR auf Euronext Amsterdam gehandelte Stammaktie von NN Group (NL0010773842).",
+      "current": {
+        "value": 8.46,
+        "period": "2026",
+        "basis": "forecast",
+        "source": "https://eulerpool.com/de/aktie/NN-Group-Aktie-NL0010773842/gewinnproaktie",
+        "description": "Anbieterkonsens FY2026e, Aggregationsart nicht ausgewiesen",
+        "fiscalYear": 2026,
+        "observedAt": "2026-12-31T14:51:42.534147+00:00"
+      },
+      "sources": [
+        "https://www.nn-group.com/news/download/122e4c44-bc4f-4614-b2ea-6d217e19d4db/nngrouppressrelease2h24.pdf",
+        "https://www.nn-group.com/site/binaries/content/assets/nn-group/financial-results/2025/nn-group-press-release-fy25.pdf",
+        "https://finance.yahoo.com/quote/NN.AS/history/",
+        "https://eulerpool.com/de/aktie/NN-Group-Aktie-NL0010773842/gewinnproaktie"
+      ]
+    },
+    "O": {
+      "isin": "US7561091049",
+      "currency": "USD",
+      "referenceTradingCurrency": "USD",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-31",
+      "metric": "earnings",
+      "aggregation": "median",
+      "history": [
+        {
+          "year": 2023,
+          "multiple": 46.764920722113715,
+          "perShare": 1.26,
+          "perShareCurrency": "USD",
+          "averagePrice": 58.92380010986328,
+          "priceCurrency": "USD",
+          "periodEnd": "2023-12-31",
+          "observationCount": 250
+        },
+        {
+          "year": 2024,
+          "multiple": 57.51101393741352,
+          "perShare": 0.98,
+          "perShareCurrency": "USD",
+          "averagePrice": 56.36079365866525,
+          "priceCurrency": "USD",
+          "periodEnd": "2024-12-31",
+          "observationCount": 252
+        },
+        {
+          "year": 2025,
+          "multiple": 48.75528201893864,
+          "perShare": 1.17,
+          "perShareCurrency": "USD",
+          "averagePrice": 57.0436799621582,
+          "priceCurrency": "USD",
+          "periodEnd": "2025-12-31",
+          "observationCount": 250
+        }
+      ],
+      "historicalSource": "KGV-Median, 3J, eigene Tageskurse und Bericht",
+      "shareBasis": "1 common share, USD0.01 par value. No ADR conversion.",
+      "current": {
+        "value": 1.57,
+        "period": "2026",
+        "basis": "forecast",
+        "source": "https://eulerpool.com/de/aktie/Realty-Income-Aktie-US7561091049/gewinnproaktie",
+        "description": "Anbieterkonsens FY2026e, Aggregationsart nicht ausgewiesen",
+        "fiscalYear": 2026,
+        "observedAt": "2026-12-31T14:51:42.954541+00:00"
+      },
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/726728/000072672824000047/0000726728-24-000047-index.html",
+        "https://www.sec.gov/Archives/edgar/data/726728/000072672825000055/0000726728-25-000055-index.html",
+        "https://www.sec.gov/Archives/edgar/data/726728/000072672826000011/0000726728-26-000011-index.html",
+        "https://www.sec.gov/Archives/edgar/data/726728/000072672826000030/0000726728-26-000030-index.html",
+        "https://www.sec.gov/Archives/edgar/data/726728/000072672826000048/0000726728-26-000048-index.html",
+        "https://www.sec.gov/Archives/edgar/data/726728/000072672826000059/0000726728-26-000059-index.html",
+        "https://www.sec.gov/Archives/edgar/data/726728/000072672826000021/o-20260325.htm",
+        "https://www.realtyincome.com/sites/realty-income/files/2026-11/realty-income-earnings-release-and-supplemental-information-q3-2026-v2.pdf#page=26",
+        "https://finance.yahoo.com/quote/O/history/",
+        "https://eulerpool.com/de/aktie/Realty-Income-Aktie-US7561091049/gewinnproaktie"
+      ]
+    },
+    "RDDT": {
+      "isin": "US75734B1008",
+      "currency": "USD",
+      "referenceTradingCurrency": "USD",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-31",
+      "metric": "sales",
+      "aggregation": "mean",
+      "history": [
+        {
+          "year": 2024,
+          "multiple": 10.916104840571524,
+          "periodEnd": "2024-12-31",
+          "averagePrice": 78.71279169460239,
+          "priceCurrency": "USD",
+          "observationCount": 197,
+          "perShare": 7.2107031623636635,
+          "perShareCurrency": "USD"
+        },
+        {
+          "year": 2025,
+          "multiple": 15.069270566790422,
+          "periodEnd": "2025-12-31",
+          "averagePrice": 173.8686799926758,
+          "priceCurrency": "USD",
+          "observationCount": 250,
+          "perShare": 11.537962585650739,
+          "perShareCurrency": "USD"
+        }
+      ],
+      "historicalSource": "KUV",
+      "shareBasis": "NYSE RDDT · Class A common stock · USD",
+      "current": {
+        "value": 15.994918379094747,
+        "period": "2026-09-30",
+        "basis": "reported",
+        "source": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000116/rddt-20260930.htm",
+        "description": "Trailing Umsatz / ausstehende Stammaktien, A+B",
+        "publishedAt": "2026-10-30",
+        "inputs": {
+          "revenue": 3088879999.9999995,
+          "shares": 193116334.0,
+          "sharesBasis": "period-end A + B common shares outstanding"
+        }
+      },
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1713445/000162828024012380/reddit-final424b4.htm",
+        "https://www.sec.gov/Archives/edgar/data/1713445/000171344525000018/rddt-20241231.htm",
+        "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",
+        "https://investor.redditinc.com/news-events/news-releases/news-details/2026/Reddit-Reports-Fourth-Quarter-and-Full-Year-2025-Results-Announces-1-Billion-Share-Repurchase-Program/",
+        "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000069/rddt-20260331.htm",
+        "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000100/rddt-20260630.htm",
+        "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000116/rddt-20260930.htm",
+        "https://finance.yahoo.com/quote/RDDT/history/"
+      ],
+      "note": "Limited course history after March 2024 listing. Matched period-end common shares for historical and trailing revenue per share."
+    },
+    "RIO": {
+      "isin": "US7672041008",
+      "currency": "USD",
+      "referenceTradingCurrency": "USD",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-31",
+      "metric": "earnings",
+      "aggregation": "mean",
+      "history": [
+        {
+          "year": 2023,
+          "multiple": 10.864240272323805,
+          "perShare": 6.16,
+          "perShareCurrency": "USD",
+          "averagePrice": 66.92372007751464,
+          "priceCurrency": "USD",
+          "periodEnd": "2023-12-31"
+        },
+        {
+          "year": 2024,
+          "multiple": 9.300593820676685,
+          "perShare": 7.07,
+          "perShareCurrency": "USD",
+          "averagePrice": 65.75519831218416,
+          "priceCurrency": "USD",
+          "periodEnd": "2024-12-31"
+        },
+        {
+          "year": 2025,
+          "multiple": 10.472855259242811,
+          "perShare": 6.08,
+          "perShareCurrency": "USD",
+          "averagePrice": 63.67495997619629,
+          "priceCurrency": "USD",
+          "periodEnd": "2025-12-31"
+        }
+      ],
+      "historicalSource": "KGV-Mittel, 3J, eigene Tageskurse und öffentliche EPS-Reihe",
+      "shareBasis": "1 NYSE ADS represents 1 Rio Tinto plc ordinary share since 2010-04-30; earlier ADR ratio was 1:4. Do not use Rio Tinto Limited/Australian share prices.",
+      "current": {
+        "value": 8.27,
+        "period": "2026",
+        "basis": "forecast",
+        "source": "https://eulerpool.com/de/aktie/Rio-Tinto-ADR-Aktie-US7672041008/gewinnproaktie",
+        "description": "Anbieterkonsens FY2026e, Aggregationsart nicht ausgewiesen",
+        "fiscalYear": 2026,
+        "observedAt": "2026-12-31T14:51:42.591558+00:00"
+      },
+      "sources": [
+        "https://www.riotinto.com/mn/-/media/content/documents/invest/reports/annual-reports/2025-annual-report.pdf",
+        "https://finance.yahoo.com/quote/RIO/history/",
+        "https://eulerpool.com/de/aktie/Rio-Tinto-ADR-Aktie-US7672041008/gewinnproaktie"
+      ],
+      "note": "NYSE RIO ADS, one Rio Tinto plc ordinary share per ADS. Australian Ltd line excluded."
+    },
+    "SAP.DE": {
+      "isin": "DE0007164600",
+      "currency": "EUR",
+      "referenceTradingCurrency": "EUR",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-31",
+      "metric": "sales",
+      "aggregation": "mean",
+      "history": [
+        {
+          "year": 2025,
+          "multiple": 7.76039642221556,
+          "periodEnd": "2025-12-31",
+          "averagePrice": 243.0490113510916,
+          "priceCurrency": "EUR",
+          "observationCount": 253,
+          "perShare": 31.319148936170212,
+          "perShareCurrency": "EUR"
+        },
+        {
+          "year": 2024,
+          "multiple": 6.508993747652064,
+          "periodEnd": "2024-12-31",
+          "averagePrice": 188.518110440472,
+          "priceCurrency": "EUR",
+          "observationCount": 254,
+          "perShare": 28.96271186440678,
+          "perShareCurrency": "EUR"
+        },
+        {
+          "year": 2023,
+          "multiple": 4.62930895387927,
+          "periodEnd": "2023-12-31",
+          "averagePrice": 122.42952925738166,
+          "priceCurrency": "EUR",
+          "observationCount": 255,
+          "perShare": 26.446610169491525,
+          "perShareCurrency": "EUR"
+        }
+      ],
+      "historicalSource": "KUV",
+      "shareBasis": "SAP SE ordinary share, Xetra SAP.DE; EUR per ordinary share, no ADS currency conversion; SAP ADS 1:1 not used for price",
+      "current": {
+        "value": 34.44255319148936,
+        "period": "2026",
+        "basis": "forecast",
+        "source": "https://eulerpool.com/de/aktie/SAP-Aktie-DE0007164600/umsatz",
+        "description": "Eulerpool-Umsatzschätzung durch zuletzt ausgewiesene Aktienzahl",
+        "fiscalYear": 2026,
+        "observedAt": "2026-12-31T14:51:47.704960+00:00",
+        "inputs": {
+          "revenue": 40470000000.0,
+          "shares": 1175000000,
+          "sharesBasis": "filed-shares",
+          "sharesPeriodEnd": "2025-12-31",
+          "sharesSource": "https://www.sap.com/docs/download/investors/2025/sap-2025-annual-report-form-20f.pdf#page=179"
+        }
+      },
+      "sources": [
+        "https://www.sap.com/integrated-reports/2025/en/datahub/financial-data.html",
+        "https://www.sap.com/docs/download/investors/2026/sap-2026-q3-mitteilung.pdf#page=9",
+        "https://eulerpool.com/de/aktie/SAP-Aktie-DE0007164600/umsatz",
+        "https://finance.yahoo.com/quote/SAP.DE/history/"
+      ]
+    },
+    "TSM": {
+      "isin": "US8740391003",
+      "currency": "USD",
+      "referenceTradingCurrency": "USD",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-31",
+      "metric": "earnings",
+      "aggregation": "mean",
+      "history": [
+        {
+          "year": 2021,
+          "multiple": 34.24780432823826,
+          "perShare": 3.47,
+          "perShareCurrency": "USD",
+          "averagePrice": 118.83988101898677,
+          "priceCurrency": "USD",
+          "periodEnd": "2021-12-31"
+        },
+        {
+          "year": 2022,
+          "multiple": 15.629050785876874,
+          "perShare": 5.82,
+          "perShareCurrency": "USD",
+          "averagePrice": 90.96107557380341,
+          "priceCurrency": "USD",
+          "periodEnd": "2022-12-31"
+        },
+        {
+          "year": 2023,
+          "multiple": 18.982541807217412,
+          "perShare": 4.91,
+          "perShareCurrency": "USD",
+          "averagePrice": 93.2042802734375,
+          "priceCurrency": "USD",
+          "periodEnd": "2023-12-31"
+        },
+        {
+          "year": 2024,
+          "multiple": 23.6600060741369,
+          "perShare": 6.78,
+          "perShareCurrency": "USD",
+          "averagePrice": 160.4148411826482,
+          "priceCurrency": "USD",
+          "periodEnd": "2024-12-31"
+        },
+        {
+          "year": 2025,
+          "multiple": 22.89261231318146,
+          "perShare": 10.06,
+          "perShareCurrency": "USD",
+          "averagePrice": 230.2996798706055,
+          "priceCurrency": "USD",
+          "periodEnd": "2025-12-31"
+        }
+      ],
+      "historicalSource": "KGV-Mittel, 5J, eigene Tageskurse und öffentliche EPS-Reihe",
+      "shareBasis": "NYSE TSM ADS represents five ordinary shares",
+      "current": {
+        "value": 17.12,
+        "period": "2026",
+        "basis": "forecast",
+        "source": "https://eulerpool.com/de/aktie/Taiwan-Semiconductor-Manufacturing-Aktie-US8740391003/gewinnproaktie",
+        "description": "Anbieterkonsens FY2026e, Aggregationsart nicht ausgewiesen",
+        "fiscalYear": 2026,
+        "observedAt": "2026-12-31T14:51:41.730572+00:00"
+      },
+      "sources": [
+        "https://investor.tsmc.com/sites/ir/financial-report/2024/TSMC%202024Q4%20Consolidated%20Financial%20Statements_E.pdf",
+        "https://investor.tsmc.com/sites/ir/financial-report/2025/TSMC%202025Q4%20Consolidated%20Financial%20Statements_E.pdf",
+        "https://investor.tsmc.com/english/quarterly-results/2025/q4",
+        "https://investor.tsmc.com/english/quarterly-results/2026/q1",
+        "https://investor.tsmc.com/english/quarterly-results/2026/q2",
+        "https://investor.tsmc.com/english/quarterly-results/2026/q3",
+        "https://finance.yahoo.com/quote/TSM/history/",
+        "https://eulerpool.com/de/aktie/Taiwan-Semiconductor-Manufacturing-Aktie-US8740391003/gewinnproaktie"
+      ],
+      "note": "NYSE TSM ADS, five Taiwan ordinary shares per ADS. Forecast and public earnings series are USD per ADS."
+    },
+    "TTE.PA": {
+      "isin": "FR0000120271",
+      "currency": "USD",
+      "referenceTradingCurrency": "EUR",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-31",
+      "metric": "earnings",
+      "aggregation": "mean",
+      "history": [
+        {
+          "year": 2023,
+          "multiple": 7.231059005754205,
+          "perShare": 8.020212163831154,
+          "perShareCurrency": "EUR",
+          "averagePrice": 57.99462739533069,
+          "priceCurrency": "EUR",
+          "periodEnd": "2023-12-31",
+          "observationCount": 255
+        },
+        {
+          "year": 2024,
+          "multiple": 9.917960777730634,
+          "perShare": 6.182415370112836,
+          "perShareCurrency": "EUR",
+          "averagePrice": 61.31695315241814,
+          "priceCurrency": "EUR",
+          "periodEnd": "2024-12-31",
+          "observationCount": 256
+        },
+        {
+          "year": 2025,
+          "multiple": 10.583590186742073,
+          "perShare": 5.125152125847659,
+          "perShareCurrency": "EUR",
+          "averagePrice": 54.24250974468156,
+          "priceCurrency": "EUR",
+          "periodEnd": "2025-12-31",
+          "observationCount": 255
+        }
+      ],
+      "historicalSource": "KGV-Mittel, 3J, eigene Tageskurse und Bericht",
+      "shareBasis": "1 Paris ordinary share; no ADR multiplier. NYSE ADS programme ended with ordinary-share listing from2025-12-08; do not splice USD/EUR histories.",
+      "current": {
+        "value": 13.05,
+        "period": "2026",
+        "basis": "forecast",
+        "source": "https://eulerpool.com/de/aktie/TotalEnergies-Aktie-FR0000120271/gewinnproaktie",
+        "description": "Anbieterkonsens FY2026e, Aggregationsart nicht ausgewiesen",
+        "fiscalYear": 2026,
+        "observedAt": "2026-12-31T14:51:42.549125+00:00"
+      },
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/879764/000110465926035876/tot-20251231x20f.htm",
+        "https://totalenergies.com/system/files/documents/totalenergies_1q26-consolidated-statement-of-income_2026.pdf",
+        "https://totalenergies.com/system/files/documents/totalenergies_accounts-results-3q26_2026_en.pdf",
+        "https://finance.yahoo.com/quote/TTE.PA/history/",
+        "https://eulerpool.com/de/aktie/TotalEnergies-Aktie-FR0000120271/gewinnproaktie"
+      ],
+      "note": "Paris ordinary share ISIN FR0000120271: history is matched to Paris EUR closes. USD forecast is per the equivalent ordinary share."
+    },
+    "VOW3.DE": {
+      "isin": "DE0007664039",
+      "currency": "EUR",
+      "referenceTradingCurrency": "EUR",
+      "anchorFiscalYear": 2025,
+      "anchorFiscalPeriodEnd": "2025-12-31",
+      "metric": "earnings",
+      "aggregation": "median",
+      "history": [
+        {
+          "year": 2023,
+          "multiple": 3.601548173985817,
+          "perShare": 32.98,
+          "perShareCurrency": "EUR",
+          "averagePrice": 118.77905877805223,
+          "priceCurrency": "EUR",
+          "periodEnd": "2023-12-31"
+        },
+        {
+          "year": 2024,
+          "multiple": 4.627829296408928,
+          "perShare": 22.64,
+          "perShareCurrency": "EUR",
+          "averagePrice": 104.77405527069813,
+          "priceCurrency": "EUR",
+          "periodEnd": "2024-12-31"
+        },
+        {
+          "year": 2025,
+          "multiple": 6.58007808759949,
+          "perShare": 14.61,
+          "perShareCurrency": "EUR",
+          "averagePrice": 96.13494085982855,
+          "priceCurrency": "EUR",
+          "periodEnd": "2025-12-31"
+        }
+      ],
+      "historicalSource": "KGV-Median, 3J, eigene Tageskurse und öffentliche EPS-Reihe",
+      "shareBasis": "Non-voting preference share; NOT ordinary VOW.DE",
+      "current": {
+        "value": 17.23,
+        "period": "2027",
+        "basis": "forecast",
+        "source": "https://eulerpool.com/de/aktie/Volkswagen-Aktie-DE0007664039/gewinnproaktie",
+        "description": "Anbieterkonsens FY2027e, Aggregationsart nicht ausgewiesen",
+        "fiscalYear": 2027,
+        "observedAt": "2026-12-31T14:51:42.940111+00:00"
+      },
+      "sources": [
+        "https://annualreport2024.volkswagen-group.com/consolidated-financial-statements.html",
+        "https://annualreport2025.volkswagen-group.com/consolidated-financial-statements.html",
+        "https://finance.yahoo.com/quote/VOW3.DE/history/",
+        "https://eulerpool.com/de/aktie/Volkswagen-Aktie-DE0007664039/gewinnproaktie"
+      ],
+      "note": "Listed preference line, not Volkswagen ordinary shares."
+    }
+  }
+}

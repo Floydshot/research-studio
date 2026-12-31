@@ -136,5 +136,64 @@
       "reportedAt": "2026-10-21",
       "sourceUrl": "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Third-Quarter-2026-Results/default.aspx"
     }
+  ],
+  "AFL": [
+    {
+      "period": "Q4 2025",
+      "periodEnd": "2025-12-31",
+      "reportedAt": "2026-02-04",
+      "dilutedEps": 2.64,
+      "dilutedShares": 522493000,
+      "sourceUrl": "https://newsroom.aflac.com/2026-02-04-Aflac-Incorporated-Announces-Fourth-Quarter-Results%2C-Reports-Fourth-Quarter-Net-Earnings-of-1-4-Billion%2C-Reiterates-Increase-in-First-Quarter-Dividend-of-5-2"
+    }
+  ],
+  "GS": [
+    {
+      "period": "Q4 2025",
+      "periodEnd": "2025-12-31",
+      "reportedAt": "2026-01-15",
+      "dilutedEps": 14.01,
+      "dilutedShares": 312900000,
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/886982/000088698226000008/a4q25gsearningsresults.htm"
+    }
+  ],
+  "JPM": [
+    {
+      "period": "Q4 2025",
+      "periodEnd": "2025-12-31",
+      "reportedAt": "2026-01-13",
+      "dilutedEps": 4.63,
+      "dilutedShares": 2740500000,
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/19617/000162828026001902/a4q25erfex992supplement.htm"
+    }
+  ],
+  "MS": [
+    {
+      "period": "Q4 2025",
+      "periodEnd": "2025-12-31",
+      "reportedAt": "2026-01-15",
+      "dilutedEps": 2.68,
+      "dilutedShares": 1586000000,
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/895421/000089542126000007/a4q25msearningsrelease.htm"
+    }
+  ],
+  "JNJ": [
+    {
+      "period": "Q4 2025",
+      "periodEnd": "2025-12-28",
+      "reportedAt": "2026-01-21",
+      "dilutedEps": 2.1,
+      "dilutedShares": 2439000000,
+      "sourceUrl": "https://s203.q4cdn.com/636242992/files/doc_events/2026/Jan/4Q25-Earnings-Press-Release-Final-Draft-01-20-26-6PM-With-Attachments.pdf#page=9"
+    }
+  ],
+  "O": [
+    {
+      "period": "Q4 2025",
+      "periodEnd": "2025-12-31",
+      "reportedAt": "2026-02-24",
+      "dilutedEps": 0.32,
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/726728/000072672826000009/o-991q42025.htm"
+    }
   ]
 }

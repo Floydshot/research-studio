@@ -1140,7 +1140,7 @@
           <div id="shopping-position-grid" class="cards position-grid">
             <div id="cards" class="cards" aria-live="polite" aria-label="Stock and ETF valuations"></div>
             <div id="shopping-card-filters" class="shopping-card-filters">
-              <div class="metric-switch shopping-card-sort dashboard-toggle-group" role="group" aria-label="Card sort order"><button id="shopping-sort-recommendation" class="metric-btn" type="button" aria-pressed="false">Individual Recommendation</button><button id="shopping-sort-pe" class="metric-btn" type="button" aria-pressed="true">P/E</button><button id="shopping-sort-eulerpool" class="metric-btn" type="button" aria-pressed="false" title="Sort by upside to the independently calculated Fair Value" hidden>Eulerpool</button></div>
+              <div class="metric-switch shopping-card-sort dashboard-toggle-group" role="group" aria-label="Card sort order"><button id="shopping-sort-recommendation" class="metric-btn" type="button" aria-pressed="false">Individual Recommendation</button><button id="shopping-sort-pe" class="metric-btn" type="button" aria-pressed="true">P/E</button><button id="shopping-sort-eulerpool" class="metric-btn" type="button" aria-pressed="false" title="Sort by upside to the independently calculated Treehouse Fair Value" hidden>Eulerpool</button></div>
               <button type="button" class="section-info" data-info-title="Position details" data-info-text="Card metrics, abbreviations and valuation gaps." aria-label="About position details" title="About position details"><span aria-hidden="true">i</span></button>
               <p id="shopping-eulerpool-status" class="shopping-eulerpool-status" role="status" hidden></p>
             </div>
@@ -2146,25 +2146,38 @@
       return Number.isFinite(timestamp) && timestamp <= now + 300000 && now - timestamp <= 14 * 86400000;
     }
 
+    function shoppingComparableQuote(stock, isin = window.TreehouseDeepResearch?.securityIsin(stock)) {
+      return quoteEUR(isin && stock.eur_quote?.isin === isin ? stock : {...stock, eur_quote: null});
+    }
+
     function shoppingDisplayedValuation(stock) {
       if (!shoppingHasEulerpool() || isETF(stock)) return null;
       const isin = window.TreehouseDeepResearch?.securityIsin(stock);
       const model = shoppingEulerpoolData.get(stock.ticker);
       if (!isin || model?.isin !== isin || positive(model.fairValue) === null) return null;
-      const candidate = stock.eur_quote?.isin === isin ? stock : {...stock, eur_quote: null};
-      const quote = quoteEUR(candidate);
-      const timestamp = Date.parse(quote?.date), now = Date.now();
-      const quoteCurrent = Number.isFinite(timestamp) && timestamp <= now && now - timestamp <= 8 * 86400000;
+      const quote = shoppingComparableQuote(stock, isin);
+      const timestamp = Date.parse(quote?.eurQuote?.as_of ?? quote?.intraday?.as_of ?? stock.field_as_of?.price ?? stock.as_of);
+      const now = Date.now();
+      const quoteCurrent = quote && Number.isFinite(timestamp) && timestamp <= now && now - timestamp <= 8 * 86400000;
       const fx = quoteCurrent ? eurRates(model.currency, quote.date) : null;
       const comparablePrice = quoteCurrent && positive(quote?.value) !== null && positive(fx?.rate) !== null;
       const fairValue = comparablePrice ? model.fairValue / fx.rate : positive(model.fairValueEur);
-      const upside = comparablePrice && shoppingValuationCurrent(model.asOf) ? (fairValue / quote.value - 1) * 100 : null;
+      const inputDate = Date.parse(model.inputAsOf);
+      const verifiedModel = model.calculationBasis === 'reported-financials-v1'
+        || (model.calculationBasis === 'treehouse-fair-value-v2' && model.signalEligible === true
+          && Number.isFinite(inputDate) && inputDate <= Math.min(now, Date.parse(model.asOf)));
+      const activePrice = !state.refreshFailed && ['live','partial'].includes(mode())
+        && (quote?.eurQuote || quote?.intraday || source(stock,'price') === 'live');
+      const upside = comparablePrice && activePrice && verifiedModel && shoppingValuationCurrent(model.asOf)
+        ? (fairValue / quote.value - 1) * 100 : null;
       const upsidePct = Number.isFinite(upside) ? (Math.abs(upside) < 1e-10 ? 0 : upside) : null;
-      const period = model.headlinePeriodEnd ? dateText(model.headlinePeriodEnd) : null;
-      const measure = model.method?.includes('sales') ? 'Sales' : model.method === 'operating-profit' ? 'Operating profit' : 'Earnings';
+      const period = model.headlinePeriodEnd && 'Financial period ' + model.headlinePeriodEnd;
+      const input = model.inputAsOf && 'Inputs as of ' + model.inputAsOf;
+      const method = model.methodLabel || (model.method?.includes('sales') ? 'Reported sales'
+        : model.method === 'operating-profit' ? 'Reported operating profit' : 'Reported earnings');
       return {fairValue: fairValue ?? model.fairValue, currency: fairValue === null ? model.currency : 'EUR',
         upsidePct, asOf:model.asOf,
-        source:['Eulerpool Methodology', 'Reported ' + measure.toLowerCase(), period].filter(Boolean).join(' · ')};
+        source:['Treehouse Fair Value', 'Based on Eulerpool methodology', method, period, input].filter(Boolean).join(' · ')};
     }
 
     function shoppingFairValueText(row) {
@@ -2172,7 +2185,7 @@
     }
 
     function describeShoppingFairValue(element, row) {
-      element.title = row ? row.source + ' · ' + dateText(row.asOf) : 'Fair Value unavailable under the Eulerpool methodology';
+      element.title = row ? row.source + ' · ' + dateText(row.asOf) : 'Treehouse Fair Value unavailable';
     }
 
     function describeShoppingUpside(element, row) {
@@ -2285,12 +2298,12 @@
         const response = await fetch('/research/valuation-model.json', {signal:request.signal});
         if (!response.ok) return;
         const {items, asOf, calculationBasis} = await response.json();
-        if (shoppingEulerpoolRequest !== request || calculationBasis !== 'reported-financials-v1'
+        if (shoppingEulerpoolRequest !== request || !['reported-financials-v1','treehouse-fair-value-v2'].includes(calculationBasis)
           || !Array.isArray(items) || !Number.isFinite(Date.parse(asOf))) return;
         shoppingEulerpoolData.clear();
         for (const item of items) {
           if (typeof item?.ticker === 'string' && typeof item.isin === 'string' && /^[A-Z]{3}$/.test(item.currency)) {
-            shoppingEulerpoolData.set(item.ticker, {...item, asOf});
+            shoppingEulerpoolData.set(item.ticker, {...item, asOf, calculationBasis});
           }
         }
         shoppingEulerpoolNextRead = Date.now() + 5 * 60_000;
@@ -2540,7 +2553,7 @@
       const messages = {
         historical:'Cards sorted by P/E discount to the historical reference.',
         recommendation:'Cards sorted by buy rating.',
-        eulerpool:'Cards sorted by Eulerpool upside, highest first.'
+        eulerpool:'Cards sorted by upside to Treehouse Fair Value, highest first.'
       };
       $('announcer').textContent = messages[mode];
     }
@@ -2567,7 +2580,7 @@
           names.append(quote);
         }
         const price=el('span','stock-price');
-        const eur=quoteEUR(stock);
+        const eur=etf ? quoteEUR(stock) : shoppingComparableQuote(stock);
         price.title=quoteEURProvenance(stock,eur);
         price.append(el('span','price-value',eur ? moneyAmount(eur.value)+' €' : '—'));
         quote.replaceChildren(price);
@@ -3011,7 +3024,8 @@
         if (state.request !== controller) return;
         state.refreshFailed = true;
         const failure = error.name === 'AbortError' ? new Error('Loading timed out. Please try again.') : error;
-        showError(failure); notice = ['Refresh failed', (state.data ? 'Previously loaded data is still visible. ' : '') + failure.message, 'error'];
+        showError(failure); syncMountedShoppingEulerpool();
+        notice = ['Refresh failed', (state.data ? 'Previously loaded data is still visible. ' : '') + failure.message, 'error'];
       } finally {
         clearTimeout(timeout);
         if (notify) { const remaining = 800 - (performance.now() - started); if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining)); }
