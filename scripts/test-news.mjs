@@ -320,6 +320,9 @@ assert.equal(publicMarketCalls,1);
 
 // Exercise the real session gate against an isolated stand-in with a known session.
 const cookie = 'a'.repeat(64);
+const tsCookie = 'b'.repeat(64);
+const demoCookie = 'c'.repeat(64);
+const memberCookies = new Map([['floyd', cookie], ['ts', tsCookie]]);
 const credential = 'pbkdf2-sha256$100000$' + 'a'.repeat(32) + '$' + 'b'.repeat(64);
 const hash = text => createHash('sha256').update(text).digest('hex');
 const recentWireArticle = { ...wireArticle, publishedAt: new Date().toISOString() };
@@ -337,12 +340,16 @@ const db = {
         return {
           async all() { return { results: [] }; },
           async first() {
+            const member = memberCookies.get(values[1]);
             if (query.startsWith('SELECT project,credential_version,expires_at FROM project_sessions')
-                && values[0] === hash(cookie) && values[1] === 'floyd') {
-              return { project: 'floyd', credential_version: hash(credential), expires_at: Date.now() + 86400000 };
+                && member && values[0] === hash(member)) {
+              return { project: values[1], credential_version: hash(credential), expires_at: Date.now() + 86400000 };
             }
-            if (query.startsWith('SELECT * FROM project_accounts') && values[0] === 'floyd') {
-              return { project: 'floyd', password_hash: credential };
+            if (query.startsWith('SELECT * FROM project_accounts') && memberCookies.has(values[0])) {
+              return { project: values[0], password_hash: credential };
+            }
+            if (query.startsWith('SELECT expires_at FROM demo_sessions') && values[0] === hash(demoCookie)) {
+              return { expires_at: Date.now() + 86400000 };
             }
             return null;
           }
@@ -351,16 +358,34 @@ const db = {
     };
   }
 };
-const request = (path, headers = {}, method = 'GET') => new Request('https://treehouse.example/api/projects/' + path, { method, headers });
+const request = (path, headers = {}, method = 'GET', body) => new Request('https://treehouse.example/api/projects/' + path, {
+  method, headers, body: body === undefined ? undefined : JSON.stringify(body)
+});
 const session = { Cookie: '__Secure-research-floyd=' + cookie };
+const tsSession = { Cookie: '__Secure-research-ts=' + tsCookie };
+const demoSession = { Cookie: '__Secure-research-open=' + demoCookie };
 const originalFetch = globalThis.fetch;
 globalThis.fetch = fetcher;
 try {
   const hit = calls;
   assert.equal((await handleProjectApi(request('floyd/news'), { DB: db })).status, 401);
-  assert.equal((await handleProjectApi(request('ts/news', session), { DB: db })).status, 404);
-  assert.equal((await handleProjectApi(request('open/news', session), { DB: db })).status, 404);
-  assert.equal((await handleProjectApi(request('floyd/news', { Cookie: '__Secure-research-ts=' + cookie }), { DB: db })).status, 401);
+  assert.equal((await handleProjectApi(request('ts/news', session), { DB: db })).status, 401);
+  assert.equal((await handleProjectApi(request('open/news', session), { DB: db })).status, 401);
+  assert.equal((await handleProjectApi(request('floyd/news', tsSession), { DB: db })).status, 401);
+  assert.equal((await handleProjectApi(request('ts/news', { Cookie: '__Secure-research-ts=' + cookie }), { DB: db })).status, 401);
+  assert.equal((await handleProjectApi(request('other/news', tsSession), { DB: db })).status, 404);
+  for (const [project, headers] of [['ts', tsSession], ['open', demoSession]]) {
+    const wire = await handleProjectApi(request(project + '/news?language=en', headers), { DB: db });
+    assert.equal(wire.status, 200);
+    assert.deepEqual((await wire.json()).items.map(item => item.url), [recentWireArticle.url]);
+    const sameOrigin = { ...headers, Origin: 'https://treehouse.example', 'Content-Type': 'application/json' };
+    const watchlist = await handleProjectApi(request(project + '/news/watchlist', sameOrigin, 'POST', {
+      holdings: [{ ticker:'MSFT', name:'Microsoft', isin:'US5949181045' }], language:'en'
+    }), { DB: db });
+    assert.equal(watchlist.status, 200);
+    assert.deepEqual((await watchlist.json()).unavailable, ['MSFT']);
+  }
+  assert.equal((await handleProjectApi(request('open/news/context/earnings', { ...demoSession, Origin: 'https://treehouse.example' }, 'POST'), { DB: db })).status, 403);
   assert.equal((await handleProjectApi(request('floyd/news', { ...session, 'Sec-Fetch-Site': 'cross-site' }), { DB: db })).status, 403);
   assert.equal((await handleProjectApi(request('floyd/news?language=unsupported', session), { DB: db })).status, 400);
   assert.equal((await handleProjectApi(request('floyd/news', session, 'POST'), { DB: db })).status, 405);
@@ -390,4 +415,4 @@ try {
 } finally {
   globalThis.fetch = originalFetch;
 }
-console.log('PASS private Floyd RSS route, safe headline metadata, format and language limits, retries and upstream timeout behavior');
+console.log('PASS project-scoped News routes, safe headline metadata, format and language limits, retries and upstream timeout behavior');

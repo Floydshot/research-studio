@@ -115,19 +115,24 @@
     } catch { return null; }
   }
 
+  function newsEndpoint() {
+    return '/api/projects/' + encodeURIComponent(project) + '/news';
+  }
+
   async function followLegacyArticle() {
-    if (project!=='floyd'||panel.hidden) return;
+    if (!project||panel.hidden) return;
     const entry=new URL(location.href);
     const value=entry.searchParams.get('article');
     if (value===null || legacyArticleRequest?.entry===entry.href) return;
-    const current={entry:entry.href};
+    legacyArticleRequest?.controller.abort();
+    const current={entry:entry.href,controller:new AbortController()};
     legacyArticleRequest=current;
-    const stillCurrent=()=>legacyArticleRequest===current && location.href===current.entry && !panel.hidden && project==='floyd';
+    const stillCurrent=()=>legacyArticleRequest===current && location.href===current.entry && !panel.hidden;
     try {
       const url=articleLink(value);
       if (url) {
         const query=new URLSearchParams({url:url.href});
-        const response=await fetch('/api/projects/floyd/news/article?'+query,{cache:'no-store'});
+        const response=await fetch(newsEndpoint()+'/article?'+query,{cache:'no-store',signal:current.controller.signal});
         const original=response.ok ? articleLink((await response.json()).url) : null;
         if (original && stillCurrent()) {
           location.replace(original.href);
@@ -193,10 +198,10 @@
 
   function renderWatchlist() {
     const stocks=watchlist();
-    nodes.depots.hidden=project!=='floyd'||!depots.length;
+    nodes.depots.hidden=!project||!depots.length;
     syncButtons(nodes.depots,[['','Alle Depots'],...depots.map(item=>[item.id,item.name])],'depot',depotId);
-    nodes.watchlist.hidden=project!=='floyd';
-    if (project==='floyd') window.TreehouseNewsMarket?.renderWatchlist(nodes['watchlist-stocks'],{
+    nodes.watchlist.hidden=!project;
+    if (project) window.TreehouseNewsMarket?.renderWatchlist(nodes['watchlist-stocks'],{
       ...marketContext,holdings:stocks,activeTicker:focusTicker,onSelect:selectStock
     });
   }
@@ -205,7 +210,7 @@
     const current=selectedDepot();
     const dividendTickers=new Set(current?.dividendTickers ?? depots.flatMap(depot=>depot.dividendTickers ?? []));
     const stocks=watchlist().filter(stock=>dividendTickers.has(stock.ticker));
-    nodes.earnings.hidden=project!=='floyd'||!stocks.length;
+    nodes.earnings.hidden=!project||!stocks.length;
     if (nodes.earnings.hidden) return;
     const today=dayFormat.format(new Date());
     const releases=stocks.filter(({earnings_date: event})=>event?.source==='Yahoo Finance' &&
@@ -243,7 +248,6 @@
   }
 
   function render() {
-    const active=project==='floyd';
     const focused=document.activeElement;
     const focusedHeadline=nodes.articles.contains(focused) && focused.matches('a.news-headline') ? focused.href : null;
     const stocks=selectedNewsStocks();
@@ -282,10 +286,10 @@
       nodes.fetched.dateTime=fetchedAt;
       nodes.fetched.textContent=timestamp.format(new Date(fetchedAt));
     }
-    nodes.query.disabled=!active;
+    nodes.query.disabled=!project;
     syncButtons(nodes.topics,topicFilters,'topic',topic);
-    nodes.topics.hidden=!active;
-    nodes.message.textContent=!active ? 'Der Newsfeed ist im Floyd-Bereich verfügbar.'
+    nodes.topics.hidden=!project;
+    nodes.message.textContent=!project ? ''
       : portfolioFilter && !stocks.length ? 'Für diese Depotauswahl sind keine Titel hinterlegt.'
       : portfolioFilter && !visible.length && depotRequest ? 'Depotmeldungen werden geladen …'
       : portfolioFilter && !visible.length && missingIssuers ? 'Für '+missingIssuers+' Titel antwortet die Nachrichtenquelle gerade nicht.'
@@ -317,7 +321,7 @@
   }
 
   async function renderHeatmap() {
-    if (project!=='floyd'||!marketContext) return;
+    if (!project||!marketContext) return;
     updateHeatmapChoices();
     const board=nodes['heatmap-board'], market=window.TreehouseNewsMarket;
     if (!market) return;
@@ -336,7 +340,7 @@
       const current={id:indexId,controller:new AbortController()};
       heatmapRequest=current;
       try {
-        const response=await fetch('/api/projects/floyd/news/index/'+indexId,{signal:current.controller.signal});
+        const response=await fetch(newsEndpoint()+'/index/'+indexId,{signal:current.controller.signal});
         if (!response.ok) throw new Error('Could not load index');
         const data=await response.json();
         if (heatmapRequest!==current) return;
@@ -361,13 +365,13 @@
   }
 
   function renderMarket() {
-    if (project!=='floyd'||!marketContext) return;
+    if (!project||!marketContext) return;
     renderHeatmap();
     renderEarnings();
   }
 
   function isNewsVisible() {
-    return project==='floyd' && !panel.hidden && !document.hidden;
+    return Boolean(project && !panel.hidden && !document.hidden);
   }
 
   function scheduleNewsRefresh() {
@@ -389,7 +393,7 @@
   }
 
   async function load() {
-    if (project !== 'floyd') return;
+    if (!project) return;
     request?.abort();
     const current = new AbortController();
     nextFeedRefresh=Date.now()+feedRefreshMs;
@@ -398,7 +402,7 @@
     message = 'News werden geladen …';
     render();
     try {
-      const response = await fetch('/api/projects/floyd/news?language=' + language,
+      const response = await fetch(newsEndpoint()+'?language=' + language,
         {cache:'no-store',signal:current.signal});
       if (request !== current) return;
       if (!response.ok) {
@@ -429,7 +433,7 @@
     depotRequest?.abort();
     depotRequest=null;
     missingIssuers=0;
-    if (project!=='floyd') {
+    if (!project) {
       render();
       return;
     }
@@ -443,11 +447,12 @@
     depotRequest=current;
     render();
     let unavailable=0;
+    const endpoint=newsEndpoint()+'/watchlist';
     try {
       for (let index=0;index<holdings.length;index+=issuerBatchSize) {
         const batch=holdings.slice(index,index+issuerBatchSize);
         try {
-          const response=await fetch('/api/projects/floyd/news/watchlist',{
+          const response=await fetch(endpoint,{
             method:'POST', cache:'no-store', signal:current.signal, headers:{'Content-Type':'application/json'},
             body:JSON.stringify({language,holdings:batch.map(({stock,ticker,isin})=>({
               ticker,isin,name:stock.name,aliases:[...(Array.isArray(stock.aliases) ? stock.aliases : []),...(issuerAliases[ticker] ?? [])]
@@ -545,12 +550,13 @@
 
   function update(context) {
     if (!nodes) return;
+    if (project && project!==context.project) reset();
     project=context.project;
     marketContext=context;
-    depots=project==='floyd' ? context.depots : [];
+    depots=project ? context.depots : [];
     if (depotId && !selectedDepot()) depotId='';
     if (!watchlist().some(stock=>stock.ticker===focusTicker)) focusTicker='';
-    window.TreehouseNewsContext?.update(project,context.snapshot);
+    window.TreehouseNewsContext?.update(project ? newsEndpoint() : null,context.snapshot);
     window.TreehouseNewsMarket?.render(nodes.market,{...marketContext,depots});
     renderWatchlist();
     render();
@@ -561,6 +567,7 @@
 
   function reset() {
     if (!nodes) return;
+    legacyArticleRequest?.controller.abort();
     legacyArticleRequest=undefined;
     clearTimeout(refreshTimer);
     request?.abort();

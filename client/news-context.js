@@ -8,9 +8,8 @@
   const number = new Intl.NumberFormat('de-DE',{maximumFractionDigits:2});
   const fx = new Intl.NumberFormat('de-DE',{minimumFractionDigits:4,maximumFractionDigits:4});
   const date = new Intl.DateTimeFormat('de-DE',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
-  const api = '/api/projects/floyd/news/context/';
   const pending = new Map(), quotes = new Map();
-  let strip, curve, project, snapshot, curveData, curveNote = '', stripNote = '';
+  let strip, curve, api, snapshot, curveData, curveNote = '', stripNote = '';
   let chart;
 
   function node(tag,className,content) {
@@ -46,7 +45,7 @@
   }
 
   function renderStrip() {
-    strip.hidden=project!=='floyd';
+    strip.hidden=!api;
     if (strip.hidden) return;
 
     const list=node('dl','news-market-metrics deep-research-metrics deep-research-fiscal');
@@ -83,7 +82,7 @@
   function renderCurve() {
     chart?.destroy();
     chart=null;
-    curve.hidden=project!=='floyd';
+    curve.hidden=!api;
     if (curve.hidden) return;
     const header=node('header','news-widget-header');
     const title=node('h3',null,'US-Zinskurve');
@@ -143,7 +142,7 @@
   }
 
   async function load(section) {
-    if (project!=='floyd' || pending.has(section)) return;
+    if (!api || pending.has(section)) return;
     const controller=new AbortController();
     const isCurve=section==='yield-curve';
     pending.set(section,controller);
@@ -155,7 +154,7 @@
       renderStrip();
     }
     try {
-      const response=await fetch(api+section,{method:'POST',cache:'no-store',signal:controller.signal});
+      const response=await fetch(api+'/context/'+section,{method:'POST',cache:'no-store',signal:controller.signal});
       if (pending.get(section)!==controller) return;
       if (!response.ok) {
         if (isCurve) curveNote='US-Zinskurve konnte nicht geladen werden.';
@@ -197,15 +196,16 @@
     curve=curveNode;
   }
 
-  function update(currentProject,data) {
+  function update(endpoint,data) {
     if (!strip) return;
-    const changed=currentProject!==project;
-    project=currentProject;
+    const changed=endpoint!==api;
+    if (changed && api) reset();
+    api=endpoint;
     snapshot=data;
     renderStrip();
     if (changed) {
       renderCurve();
-      if (project==='floyd') {
+      if (api) {
         load('yield-curve');
         load('market-public');
       }
@@ -216,12 +216,13 @@
     for (const controller of pending.values()) controller.abort();
     pending.clear();
     quotes.clear();
-    project=null;
+    api=null;
     snapshot=null;
     curveData=null;
     curveNote='';
     stripNote='';
     strip?.replaceChildren();
+    curve?.replaceChildren();
     renderStrip();
     renderCurve();
   }

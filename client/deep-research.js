@@ -467,21 +467,22 @@
     let lastAnchor;
     const readings = new Map();
     const estimates = new Map();
-    shoppingValuation = id => context?.project==='floyd' ? estimates.get(id) ?? null : null;
+    const memberProject = () => context?.member === true ? context.project : null;
+    shoppingValuation = id => memberProject() ? estimates.get(id) ?? null : null;
     let estimateRequest;
-    const ratingStorageKey = id => 'treehouse-floyd-fair-value:' + id;
-    function tabRating(id,refreshedAt) {
+    const ratingStorageKey = (project,id) => `treehouse-${project}-fair-value:${id}`;
+    function tabRating(project,id,refreshedAt) {
       if (!refreshedAt) return null;
       try {
-        const saved = JSON.parse(sessionStorage.getItem(ratingStorageKey(id)) ?? 'null');
+        const saved = JSON.parse(sessionStorage.getItem(ratingStorageKey(project,id)) ?? 'null');
         return saved?.refreshedAt===refreshedAt && Number.isInteger(saved.stars) && saved.stars>=1 && saved.stars<=5
           ? {stars:saved.stars,date:saved.date ?? null} : null;
       } catch (_) {return null;}
     }
-    function retainTabRating(id,data) {
+    function retainTabRating(project,id,data) {
       if (!Number.isInteger(data.rating?.stars) || !data.refreshedAt) return;
       try {
-        sessionStorage.setItem(ratingStorageKey(id),JSON.stringify({
+        sessionStorage.setItem(ratingStorageKey(project,id),JSON.stringify({
           refreshedAt:data.refreshedAt,stars:data.rating.stars,date:data.rating.date
         }));
       } catch (_) { /* The in-memory reading remains available. */ }
@@ -579,14 +580,15 @@
     }
     async function requestProvider(stock, refresh = false) {
       if (!canRequest(stock) || request) return;
+      const project = memberProject();
       const controller = new AbortController();
       request = controller;
       providerState = refresh ? 'loading' : 'reading';
       updateRating(stock);
       const id = isin(stock);
       try {
-        const response = await fetch('/api/projects/floyd/deep-research/' + encodeURIComponent(id),{
-          method: refresh ? 'POST' : 'GET', signal:controller.signal, cache:'no-store'
+        const response = await window.ProjectWorkspaces.authenticatedRequest(project,'deep-research/' + encodeURIComponent(id),{
+          method: refresh ? 'POST' : 'GET', signal:controller.signal
         });
         if (request!==controller) return;
         if (response.status===401) providerState='sign-in';
@@ -595,9 +597,9 @@
           const data = await response.json();
           if (request!==controller) return;
           const existing = readings.get(id);
-          if (data.rating && !data.autoEnabled) retainTabRating(id,data);
+          if (data.rating && !data.autoEnabled) retainTabRating(project,id,data);
           const retained = existing?.refreshedAt===data.refreshedAt ? existing?.rating : null;
-          const displayedRating = data.rating ?? retained ?? tabRating(id,data.refreshedAt);
+          const displayedRating = data.rating ?? retained ?? tabRating(project,id,data.refreshedAt);
           provider = {...data,rating:displayedRating};
           readings.set(id,provider);
           providerState=data.status || 'unavailable';
@@ -610,20 +612,21 @@
       }
     }
     function canRequest(stock) {
-      return context.project==='floyd' && licensedPilot.has(stock.ticker) && Boolean(isin(stock));
+      return Boolean(memberProject() && licensedPilot.has(stock.ticker) && isin(stock));
     }
     function estimateIsin(stock,filing) {
       const id = filing?.isin || isin(stock);
-      return context.project==='floyd' && !filing?.fund && /^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(id ?? '') ? id : null;
+      return memberProject() && !filing?.fund && /^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(id ?? '') ? id : null;
     }
     async function requestEstimate(stock,filing) {
       const id = estimateIsin(stock,filing);
       if (!id || estimateRequest) return;
+      const project = memberProject();
       const controller = new AbortController();
       estimateRequest=controller;
       try {
-        const response = await fetch('/api/projects/floyd/deep-research/'+encodeURIComponent(id)+'/valuation',{
-          signal:controller.signal,cache:'no-store'
+        const response = await window.ProjectWorkspaces.authenticatedRequest(project,'deep-research/'+encodeURIComponent(id)+'/valuation',{
+          signal:controller.signal
         });
         const data = response.ok ? await response.json() : {status:response.status===401 ? 'sign-in' : 'unavailable'};
         if (estimateRequest!==controller) return;
@@ -824,8 +827,9 @@
       providerState='';
       readings.clear();
       estimates.clear();
-      if (context?.project==='floyd') for (const ticker of licensedPilot) {
-        try { sessionStorage.removeItem(ratingStorageKey(identifiers[ticker])); } catch (_) {}
+      const project = memberProject();
+      if (project) for (const ticker of licensedPilot) {
+        try { sessionStorage.removeItem(ratingStorageKey(project,identifiers[ticker])); } catch (_) {}
       }
       context=undefined;
       input.value='';
@@ -836,7 +840,7 @@
       content.replaceChildren();
     };
     mounted = next => {
-      const reset = context?.project!==next.project;
+      const reset = context?.project!==next.project || context?.member!==next.member;
       context=next;
       const ticker=new URLSearchParams(location.search).get('stock')?.toUpperCase() ?? null;
       if (reset) {

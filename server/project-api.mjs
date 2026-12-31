@@ -453,23 +453,29 @@ async function loginDemo(request, env, password) {
   return json({ authenticated: true, project: DEMO_PROJECT, expiresAt, serverTime: Date.now() }, 200, { 'Set-Cookie': sessionCookie(DEMO_PROJECT, token) });
 }
 
-async function handleDemoSession(request, env, action) {
-  const method = action === 'session' ? 'GET' : 'POST';
-  if (request.method !== method) throw new ApiError(405, 'This method is not allowed.', { Allow: method });
-  if (method === 'POST') assertSameOrigin(request);
+async function requireDemoSession(request, env) {
   if (request.headers.get('Sec-Fetch-Site') === 'cross-site') throw new ApiError(403, 'This request is not allowed.');
   const token = readCookie(request, DEMO_PROJECT);
-  if (!token && action === 'session') throw new ApiError(401, 'Please sign in.');
-  if (token) await ensureSchema(env.DB);
-  if (action === 'logout') {
-    if (token) await env.DB.prepare('DELETE FROM demo_sessions WHERE session_hash=?').bind(await digest(token)).run();
-    return json({ authenticated: false, project: DEMO_PROJECT }, 200, { 'Set-Cookie': sessionCookie(DEMO_PROJECT, '') });
-  }
+  if (!token) throw new ApiError(401, 'Please sign in.');
+  await ensureSchema(env.DB);
   const now = Date.now();
   const session = await env.DB.prepare('SELECT expires_at FROM demo_sessions WHERE session_hash=? AND expires_at>?')
     .bind(await digest(token), now).first();
   if (!session) throw new ApiError(401, 'Please sign in.');
-  return json({ authenticated: true, project: DEMO_PROJECT, expiresAt: session.expires_at, serverTime: now });
+  return { authenticated: true, project: DEMO_PROJECT, expiresAt: session.expires_at, serverTime: now };
+}
+
+async function handleDemoSession(request, env, action) {
+  const method = action === 'session' ? 'GET' : 'POST';
+  if (request.method !== method) throw new ApiError(405, 'This method is not allowed.', { Allow: method });
+  if (action === 'session') return json(await requireDemoSession(request, env));
+  assertSameOrigin(request);
+  const token = readCookie(request, DEMO_PROJECT);
+  if (token) {
+    await ensureSchema(env.DB);
+    await env.DB.prepare('DELETE FROM demo_sessions WHERE session_hash=?').bind(await digest(token)).run();
+  }
+  return json({ authenticated: false, project: DEMO_PROJECT }, 200, { 'Set-Cookie': sessionCookie(DEMO_PROJECT, '') });
 }
 
 async function login(request, env, requestedProject = null) {
@@ -929,14 +935,17 @@ export async function handleProjectApi(request, env, context, researchIsins, sho
     if (pathname === '/api/projects/news-market-refresh') return await handleNewsMarketRefresh(request, env);
     if (pathname === '/api/projects/news-issuer-refresh') return await handleNewsDepotRefresh(request, env);
     if (pathname === '/api/projects/stock-research') return await handleStockResearch(request, env);
-    const newsRoute = /^\/api\/projects\/floyd\/news(?:\/(watchlist)|\/context\/([a-z-]+)|\/index\/([a-z0-9-]+)|\/(article))?$/.exec(pathname);
-    if (newsRoute) {
-      const [,watchlist,section,index,article] = newsRoute;
+    const newsRoute = /^\/api\/projects\/([a-z0-9-]+)\/news(?:\/(watchlist)|\/context\/([a-z-]+)|\/index\/([a-z0-9-]+)|\/(article))?$/.exec(pathname);
+    if (newsRoute && (newsRoute[1] === DEMO_PROJECT || PRIVATE_PROJECTS.has(newsRoute[1]))) {
+      const [,project,watchlist,section,index,article] = newsRoute;
       const method = watchlist || section ? 'POST' : 'GET';
       if (request.method !== method) throw new ApiError(405, 'This method is not allowed.', { Allow: method });
       if (method === 'POST') assertSameOrigin(request);
-      await ensureSchema(env.DB);
-      await requireSession(request, env, 'floyd');
+      if (project === DEMO_PROJECT) await requireDemoSession(request, env);
+      else {
+        await ensureSchema(env.DB);
+        await requireSession(request, env, project);
+      }
       try {
         if (method === 'POST') {
           if (watchlist) {
@@ -945,11 +954,13 @@ export async function handleProjectApi(request, env, context, researchIsins, sho
               const {holdings,language} = await readJson(request, 16384);
               return json(await readNewsDepotSnapshot(env.DB, { holdings, language }));
             }
+            if (project === DEMO_PROJECT) throw new ApiError(403, 'This dataset requires a member project.');
             const token = await readSecret(env, 'EULERPOOL_API_KEY').catch(() => null);
             return json(await loadNewsWatchlist(env.DB, { token, identifier }));
           }
           if (section === 'market-public') return json(await readNewsMarketBoard(env.DB));
           const isPublicDataset = section === 'yield-curve';
+          if (project === DEMO_PROJECT && !isPublicDataset) throw new ApiError(403, 'This dataset requires a member project.');
           const token = isPublicDataset ? null : await readSecret(env, 'EULERPOOL_API_KEY').catch(() => null);
           return json(await readNewsContext(env.DB, section, { token }));
         }
@@ -974,17 +985,17 @@ export async function handleProjectApi(request, env, context, researchIsins, sho
       await requireSession(request, env, 'floyd');
       return json(await readShoppingFairValues(env, shoppingListings));
     }
-    const deepResearchRoute = /^\/api\/projects\/floyd\/deep-research\/([^/]+)(\/valuation)?$/.exec(pathname);
-    if (deepResearchRoute) {
+    const deepResearchRoute = /^\/api\/projects\/([a-z0-9-]+)\/deep-research\/([^/]+)(\/valuation)?$/.exec(pathname);
+    if (deepResearchRoute && PRIVATE_PROJECTS.has(deepResearchRoute[1])) {
+      const [,project,isin,valuation] = deepResearchRoute;
       if (!['GET','POST'].includes(request.method)) throw new ApiError(405, 'This method is not allowed.', { Allow: 'GET, POST' });
+      if (request.method === 'POST') assertSameOrigin(request);
       await ensureSchema(env.DB);
-      await requireSession(request, env, 'floyd');
-      const [,isin,valuation] = deepResearchRoute;
+      await requireSession(request, env, project);
       if (!validResearchIsin(isin)) throw new ApiError(400, 'Enter a valid ISIN.');
       const kind = valuation ? 'valuation' : 'rating';
       if (valuation ? !researchIsins?.has(isin) : !isDeepResearchPilotIsin(isin)) throw new ApiError(404, 'This security has no matching Eulerpool Research profile.');
       if (request.method === 'GET') return json(await readFairValue(env,isin,{kind}));
-      if (valuation) assertSameOrigin(request);
       const token = await readSecret(env, 'EULERPOOL_API_KEY').catch(() => null);
       return json(await refreshFairValue(env,isin,{token,kind}));
     }

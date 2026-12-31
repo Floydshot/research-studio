@@ -189,7 +189,7 @@ const env = { DB: db, FLOYD_PASSWORD_HASH: await hash('local-test-only-floyd'), 
 async function call(project, action, method = 'GET', body, headers = {}) {
   return handleProjectApi(new Request(`${origin}/api/projects/${project ? project + "/" : ""}${action}`, { method,
     headers: { ...(method !== 'GET' ? { Origin: origin, 'Content-Type': 'application/json' } : {}), ...headers },
-    body: body === undefined ? undefined : JSON.stringify(body) }), env);
+    body: body === undefined ? undefined : JSON.stringify(body) }), env, undefined, new Set(['US30303M1027']));
 }
 const cookie = response => response.headers.get('set-cookie').split(';')[0];
 const save = (project, token, revision, settings) => call(project, 'state', 'PUT', { settings }, { Cookie: token, 'If-Match': String(revision) });
@@ -201,6 +201,7 @@ try {
   const floydCookie = cookie(floydLogin), tsCookie = cookie(tsLogin);
   const researchPath = 'deep-research/US30303M1027';
   const researchHeaders = { Cookie: floydCookie };
+  const tsHeaders = { Cookie: tsCookie };
   const upstreamFetch = globalThis.fetch;
   const upstreamCalls = [];
   try {
@@ -211,8 +212,11 @@ try {
       });
     };
     eq((await call('floyd',researchPath)).status,401,'private rating metadata requires a session');
-    eq((await call('floyd',researchPath,'POST',undefined,{Cookie:tsCookie})).status,401,'TS cannot use Floyd’s daily request');
-    eq((await call('ts',researchPath,'GET',undefined,{Cookie:tsCookie})).status,404,'rating endpoint is pilot-only');
+    eq((await call('floyd',researchPath,'POST',undefined,tsHeaders)).status,401,'TS cannot use the Floyd route');
+    eq((await call('ts',researchPath,'GET',undefined,researchHeaders)).status,401,'Floyd cannot use the TS route');
+    eq((await call('ts',researchPath,'GET',undefined,tsHeaders)).status,200,'TS can read the rating through its own session');
+    eq((await call('ts',researchPath + '/valuation','GET',undefined,tsHeaders)).status,200,'TS can read the valuation through its own session');
+    eq((await call('ts',researchPath,'POST',undefined,{...tsHeaders,Origin:'https://other.example'})).status,403);
     eq((await call('floyd',researchPath,'POST',undefined,{...researchHeaders,'Sec-Fetch-Site':'cross-site'})).status,403);
     eq((await call('floyd',researchPath,'PUT',undefined,researchHeaders)).status,405);
     eq((await call('floyd','deep-research/US30303M1028','POST',undefined,researchHeaders)).status,400);
@@ -224,7 +228,7 @@ try {
     eq((await unconfigured.json()).status,'not-configured');
     eq(upstreamCalls.length,0,'GET and missing-key requests never reach Eulerpool');
     env.EULERPOOL_API_KEY = 'test-key-not-for-production';
-    const research = await (await call('floyd',researchPath,'POST',undefined,researchHeaders)).json();
+    const research = await (await call('ts',researchPath,'POST',undefined,tsHeaders)).json();
     eq(research.status,'ready');
     eq(research.rating,{stars:4,uncertainty:'medium',date:'2026-12-21'});
     eq(research.quota,{remaining:999,remainingToday:99});
