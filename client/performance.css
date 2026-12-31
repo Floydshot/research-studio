@@ -517,6 +517,10 @@ body[data-studio="performance"] #summary { display: none; }
   line-height: 1.2;
 }
 
+@media (min-width: 701px) {
+  .performance-position-trigger .stock-title { font-weight: 500; }
+}
+
 .performance-position-trigger .stock-category { display: none; }
 
 .performance-positions-table :is(#performance-position-actions, .performance-position-action-cell) { text-align: center; }

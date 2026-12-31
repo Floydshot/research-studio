@@ -320,7 +320,7 @@ body[data-studio="news"] .page-heading { display: none; }
 
 @media (max-width: 720px) {
   .news-market-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .news-desk { grid-template-areas: "controls" "rankings" "feed"; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; row-gap: 12px; }
+  .news-desk { grid-template-areas: "controls" "feed" "rankings"; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; row-gap: 12px; }
   .news-feed-header { gap: 8px; }
   .news-controls input { padding-inline: 6px; font-size: 11px; }
   .news-lower { grid-template-columns: minmax(0,1fr); }
