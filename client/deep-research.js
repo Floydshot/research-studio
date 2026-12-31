@@ -458,7 +458,20 @@
     const depotTabs = root.querySelector('#deep-research-depot-tabs');
     const content = root.querySelector('#deep-research-content');
     const input = search.querySelector('input');
+    const searchLabel = search.querySelector('label');
     const results = search.querySelector('#deep-research-results');
+    const searchHeader = search.parentElement;
+    const searchAnchor = search.nextElementSibling;
+    const mobile = window.matchMedia('(max-width: 700px)');
+    function placeSearch() {
+      if (mobile.matches) content.after(search);
+      else searchHeader.insertBefore(search,searchAnchor);
+      const label = mobile.matches ? 'Search' : 'Search Stocks';
+      searchLabel.textContent = label;
+      input.placeholder = label;
+    }
+    placeSearch();
+    mobile.addEventListener('change',placeSearch);
     const status = el('span','sr-only');
     status.setAttribute('aria-live','polite');
     search.append(status);

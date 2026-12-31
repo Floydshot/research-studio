@@ -682,9 +682,6 @@
     #app #overview-panel > #overview-summary {
       margin-block-end:calc(var(--outlook-summary-gap) + var(--outlook-summary-text-adjustment));
     }
-    @media(max-width:850px) {
-      body[data-studio="future"] .page-heading:has(> #outlook-photo:not([hidden])) { grid-template-areas:"visual" "depots"; }
-    }
     .future-settings .future-horizon-controls {
       justify-content:flex-end; justify-self:end; flex-wrap:wrap; gap:4px 12px; margin:0; max-width:100%;
     }
@@ -750,9 +747,9 @@
       .future-scenario-number .future-forecast-step { width:24px; min-height:36px; }
     }
   </style>
-  <link rel="stylesheet" href="client/appearance.css?v=research-depots">
+  <link rel="stylesheet" href="client/appearance.css?v=mobile-studio-order">
   <link rel="stylesheet" href="client/performance.css?v=overview-depot-filters">
-  <link rel="stylesheet" href="client/deep-research.css?v=research-philosophers">
+  <link rel="stylesheet" href="client/deep-research.css?v=mobile-studio-order">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=forest-themes">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
   <link rel="stylesheet" href="client/deep-research-dividends.css?v=research-chart-calls">
@@ -933,7 +930,6 @@
         </div>
       </div>
       <div id="future-outlook-depot-options" class="future-depot-options" hidden>
-        <label id="future-overview-option" class="future-check future-reinvest-label" hidden><input id="future-add-overview" class="future-reinvest-switch" type="checkbox" role="switch" checked> Add to Overview</label>
         <div id="future-dividend-options" class="future-options-row"><div class="future-dividend-mode"><label class="future-check future-reinvest-label"><input id="future-reinvest" class="future-reinvest-switch" type="checkbox" role="switch" checked> Reinvest dividends</label><p id="future-dividend-mode-copy" hidden>Distributions stay invested and grow with the depot.</p></div></div>
         <label id="future-etf-cost-option" class="future-check future-reinvest-label" hidden><input id="future-include-etf-costs" class="future-reinvest-switch" type="checkbox" role="switch" aria-describedby="future-etf-cost-note"> Include ETF costs</label>
       </div>
@@ -1348,7 +1344,7 @@
   <script src="client/scenario-card-display.js?v=eur-listings"></script>
   <script src="client/depot-trees.js?v=oak-compact"></script>
   <script src="client/depot-actions.js?v=settings-preview"></script>
-  <script src="client/custom-depots.js?v=outlook-create"></script>
+  <script src="client/custom-depots.js?v=outlook-depot-actions"></script>
   <script src="client/project-removal.js"></script>
   <script src="client/research-buy-rating.js"></script>
   <script src="client/shopping-recommendations.js?v=filter-rating"></script>
@@ -1370,7 +1366,7 @@
   <script src="client/deep-research-price.js?v=research-chart-calls"></script>
   <script src="client/deep-research-dividends.js?v=research-chart-calls"></script>
   <script src="client/deep-research-earnings.js?v=earnings-reader-nvidia"></script>
-  <script src="client/deep-research.js?v=research-depots"></script>
+  <script src="client/deep-research.js?v=mobile-studio-order"></script>
   <script src="client/news-market.js?v=index-heatmaps"></script>
   <script src="client/news-context.js"></script>
   <script src="client/news.js?v=direct-links"></script>
@@ -2934,8 +2930,6 @@
       $('news-panel').hidden=!news;
       if (!deepResearch||!state.projectReady) $('deep-research-search').hidden=true;
       $('portfolio-panel').setAttribute('aria-labelledby','tab-'+(overview?'overview':state.portfolio));
-      $('future-overview-option').hidden=state.view!=='research'||!state.projectReady||!window.ProjectWorkspaces?.private||overview||noDepots;
-      if(state.projectReady&&!overview&&!noDepots)$('future-add-overview').checked=futureSettings().includeInOverview!==false;
       $('tab-classic').hidden=true;
       $('tab-overview').hidden=!overviewAvailable;
       $('tab-overview').setAttribute('aria-controls',state.view==='future'?'overview-panel':'portfolio-panel');
@@ -4061,7 +4055,6 @@ const PortfolioInput = (() => {
       $('future-allocation').addEventListener('click', event => { const button=event.target.closest('[data-allocation-mode]');if(!button)return;futureSettings().allocationMode = button.dataset.allocationMode; saveFutureSettings(); renderFutureStudio(); });
       $('future-reinvest').addEventListener('change', event => { futureSettings().reinvest = event.target.checked; saveFutureSettings(); renderFutureStudio(); });
       $('future-include-etf-costs').addEventListener('change', event => { futureSettings().includeEtfCosts = event.target.checked; saveFutureSettings(); renderFutureStudio(); });
-      $('future-add-overview').addEventListener('change',event=>{futureSettings().includeInOverview=event.target.checked;saveFutureSettings();renderFutureStudio();});
       const chartMode = $('future-chart-mode');
       chartMode.addEventListener('click', event => {
         const mode = event.target.closest('[data-chart-mode]')?.dataset.chartMode;
@@ -4724,7 +4717,6 @@ const PortfolioInput = (() => {
       window.DepotActions?.init({getContext:depotActionContext,onRename:renameProjectDepot,onDrop:dropProjectDepot,trees:window.DepotTrees?.options});
       window.CustomDepots?.init({
         getContext:()=>({projectId:window.ProjectWorkspaces.id,private:window.ProjectWorkspaces.private,unlocked:window.ProjectWorkspaces.unlocked,ready:state.projectReady,depots:['tech','value',...futureStudio.customDepots.map(item=>item.id)].map(id=>({id,name:basePortfolio(id)?.name}))}),
-        overviewAfterTabs:()=>state.view==='research',
         triggerOutlet:()=>{
           if(state.view!=='future')return null;
           if(state.overview&&projectHasOverview())return $('outlook-depot-create-overview');

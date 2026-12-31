@@ -210,7 +210,7 @@
   --fg-inactive: var(--surface-2);
 }
 
-:root[data-background="whitewillow"] :is(#future-add-overview, [data-overview-membership]):checked {
+:root[data-background="whitewillow"] [data-overview-membership]:checked {
   background: #24774d;
 }
 
@@ -234,7 +234,7 @@
   --teal: var(--outlook-value-blue);
 }
 
-:root[data-background="blackforest"] :is(#future-add-overview, [data-overview-membership]):checked {
+:root[data-background="blackforest"] [data-overview-membership]:checked {
   background: #327353;
 }
 
@@ -471,7 +471,12 @@ main:has(> #app[hidden]) .page-heading > :is(.tabs, .custom-depot-tabs) { displa
 
 @media (max-width: 850px) {
   .shell { --studio-depot-row-start: var(--studio-header-inset); }
-  .page-heading:has(> .studio-visual:not([hidden])) { grid-template-areas: "depots" "visual"; }
+}
+
+@media (min-width: 701px) and (max-width: 850px) {
+  body:is([data-studio="performance"], [data-studio="research"]) .page-heading:has(> .studio-visual:not([hidden])) {
+    grid-template-areas: "depots" "visual";
+  }
 }
 
 :root {

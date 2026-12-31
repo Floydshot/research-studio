@@ -400,8 +400,34 @@ html[data-theme="light"] .deep-research-revenue {
   .deep-research-rating { margin-block-start: 7px; }
 }
 
+@media (max-width: 700px) {
+  .deep-research-top {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--studio-visual-gap);
+  }
+
+  .deep-research-visual { grid-row: 1; }
+  #deep-research-depot-tabs { grid-row: 2; }
+
+  #deep-research-search {
+    width: 100%;
+    margin-block-start: 12px;
+  }
+
+  #deep-research-panel #deep-research-query {
+    min-block-size: 48px;
+    font-size: 16px;
+  }
+
+  #deep-research-results {
+    inset: auto 0 calc(100% + 6px) auto;
+    width: 100%;
+    max-height: min(42vh, 384px);
+    max-height: min(42dvh, 384px);
+  }
+}
+
 @media (max-width: 660px) {
-  .deep-research-top { grid-template-columns: minmax(0, 1fr) min(44%, 230px); }
   .deep-research-company {
     grid-template-areas: "logo name back"
                          "logo ids ."
