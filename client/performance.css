@@ -1022,6 +1022,19 @@ button.performance-rating { border: 0; cursor: pointer; }
     overflow-x: clip;
     overscroll-behavior-x: none;
   }
+  #app #performance-overview-depots {
+    flex-wrap: nowrap;
+    min-width: 0;
+    block-size: var(--performance-layer-height);
+    overflow: auto hidden;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  #app #performance-overview-depots > button {
+    max-width: none;
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
   .performance-positions { --performance-table-end-inset: clamp(4px, 1.3vw, 10px); }
   .performance-heading .performance-controls {
     flex-wrap: wrap;

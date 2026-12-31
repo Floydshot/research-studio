@@ -263,6 +263,25 @@ assert.deepEqual(portfolioBenchmark(benchmarkStock,'max','gain'),[0,10,20,62.5])
 assert.deepEqual(portfolioBenchmark(benchmarkStock.slice(1),'3y','gain'),[0,10,52.5]);
 assert.deepEqual(portfolioBenchmark(benchmarkStock.slice(3),'1d','value'),[]);
 
+const holidayOverview=[
+  {date:'2026-12-28',value:0},
+  {date:'2026-12-29',value:250,spent:0},
+  {date:'2026-12-30',value:260,spent:0,displayDate:'2026-12-31',xTime:Date.parse('2026-12-31')}
+];
+const holidayBenchmark=[['2026-12-28',95],['2026-12-29',100],['2026-12-30',104],['2026-12-31',200]];
+const normalizedOverview=model.benchmarkOpeningValueLine(holidayOverview,holidayBenchmark,'value');
+assert.deepEqual(normalizedOverview.map(({quoteDate,y})=>[quoteDate,y]),[['2026-12-29',250],['2026-12-30',260]]);
+assert.equal(normalizedOverview.at(-1).x,Date.parse('2026-12-31'),'retain the chart position without using an ETF price from that display date');
+const normalizedGain=model.benchmarkOpeningValueLine(holidayOverview,holidayBenchmark,'gain');
+assert.equal(normalizedGain[0].y,0);
+assert.ok(Math.abs(normalizedGain[1].y-10)<1e-12);
+assert.deepEqual(model.benchmarkOpeningValueLine([holidayOverview.at(-1),holidayOverview.at(-1)],holidayBenchmark,'value'),[],
+  'repeating an observed date cannot establish a second verified price');
+assert.deepEqual(model.benchmarkOpeningValueLine(holidayOverview,holidayBenchmark.slice(2),'value'),[],
+  'a displayed date and a zero capital point do not replace the missing overlapping price');
+assert.equal(model.benchmarkOpeningValueLine(holidayOverview,holidayBenchmark.slice(0,2),'value',
+  {date:'2026-12-30',price:104,observedAt:Date.parse('2026-12-30T13:06:01Z')}).at(-1).y,260);
+
 const benchmarkNow=Date.parse('2024-12-31T12:00:00Z');
 const benchmarkLiveQuote={date:'2024-12-31',price:16,currency:'EUR',as_of:'2024-12-31T10:00:00Z',retrieved_at:'2024-12-31T10:10:00Z'};
 const benchmarkItem={rows:benchmarkQuotes,intraday_quote:benchmarkLiveQuote};

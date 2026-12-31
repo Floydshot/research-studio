@@ -915,11 +915,11 @@
     };
   }
 
-  function extraLines(rows,current,portfolioTrades,chartPoints,scoreForDay,volume,max,now) {
+  function extraLines(rows,current,portfolioTrades,chartPoints,scoreForDay,volume,max,now,priceHistory) {
     const controls=$('performance-layers');
     controls.hidden=!chartPoints.length;
     if(controls.hidden) return [];
-    const dates=new Map(rows.map(point=>[point.date,point]));
+    const dates=new Map(rows.filter(point=>!point.displayDate).map(point=>[point.date,point]));
     const series=[];
     for(const control of controls.querySelectorAll('button')) {
       const key=control.dataset.layer, layer=layers[key];
@@ -944,19 +944,33 @@
         continue;
       }
       const fear=key==='fear' ? model.fearBars(chartPoints,scoreForDay,fearThreshold,max) : null;
-      const benchmark=benchmarkSeries[key], mark=model.benchmarkIntradayQuote(benchmark,now);
-      const data=fear?.data ?? (isBenchmark
-        ? current ? model.benchmarkLine(chartPoints,benchmark?.rows,mark)
-          : model.benchmarkPortfolioLine(chartPoints,portfolioTrades,benchmark?.rows,range,graphMetric,mark)
-        : (current.market?.rows ?? []).filter(row=>dates.has(row.date)).map(row=>({
-        x:xTime(dates.get(row.date)),y:row[key] ?? null,point:dates.get(row.date),detail:row
-      })));
+      let data, benchmarkBasis;
+      if (isBenchmark) {
+        const benchmark=benchmarkSeries[key], mark=model.benchmarkIntradayQuote(benchmark,now);
+        if (current) {
+          benchmarkBasis='normalized to the same starting price';
+          data=model.benchmarkLine(chartPoints,benchmark?.rows,mark);
+        } else {
+          benchmarkBasis='same recorded purchases in EUR';
+          data=priceHistory ? [] : model.benchmarkPortfolioLine(chartPoints,portfolioTrades,benchmark?.rows,range,graphMetric,mark);
+          if (data.length<2 && (priceHistory || context.readOnly)) {
+            benchmarkBasis='normalized to the depot value in EUR on the first shared date, without later purchases';
+            data=model.benchmarkOpeningValueLine(rows,benchmark?.rows,graphMetric,mark);
+          }
+        }
+      } else {
+        data=fear?.data ?? (current.market?.rows ?? []).filter(row=>dates.has(row.date)).map(row=>({
+          x:xTime(dates.get(row.date)),y:row[key] ?? null,point:dates.get(row.date),detail:row
+        }));
+      }
       const available=fear ? fear.scores.size>0 || data.length>0 : isBenchmark ? data.length>=2 : data.some(row=>Number.isFinite(row.y));
       control.disabled=!available;
       const last=data.at(-1);
       const benchmarkAsOf=isBenchmark && available ? (last.observedAt ? intraday.format(last.observedAt) : dateText(last.quoteDate)) : '';
-      control.title=available ? (isBenchmark ? layer.label+(current ? ' · normalized to the same starting price' : ' · same recorded purchases in EUR')+
-        ' · as of '+benchmarkAsOf : layer.label) : 'No '+layer.label+' data for this selection.';
+      control.title=available ? (isBenchmark ? layer.label+' · '+benchmarkBasis+
+        ' · as of '+benchmarkAsOf : layer.label) : isBenchmark
+        ? 'No comparable EUR prices for '+layer.label+' in this period.' : 'No '+layer.label+' data for this selection.';
+      if (isBenchmark) control.setAttribute('aria-description',control.title);
       const active=available && enabledLayers.has(key);
       control.setAttribute('aria-pressed',String(active));
       if (!active) continue;
@@ -1025,7 +1039,7 @@
     const max=bounds?.max ?? xTime(chartPoints.at(-1) ?? {});
     const scoreForDay=sentimentScoreFor(current ? [current] : positions);
     const volume=canvas.hidden ? null : model.purchaseVolumeByPeriod(history,min,max,range,scoreForDay);
-    const overlays=extraLines(marketRows,current,portfolioTrades,chartPoints,scoreForDay,volume,max,now);
+    const overlays=extraLines(rows,current,portfolioTrades,chartPoints,scoreForDay,volume,max,now,priceHistory);
     const showPurchases=overlays.some(dataset=>dataset.layer==='purchases');
     canvas.setAttribute('aria-label',graphLabel+' in euros. Use the arrow keys to navigate by date.'+
       (showPurchases ? ' Press Enter to select a purchase period.' : ''));

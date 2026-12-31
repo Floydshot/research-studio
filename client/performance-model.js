@@ -535,17 +535,32 @@
 
   const benchmarkDay=point=>point.displayDate ?? point.date;
 
-  function benchmarkLine(rows,quotes,mark) {
+  function benchmarkLine(rows,quotes,mark,quoteDay=benchmarkDay) {
     const closes=new Map(quotes);
     if (mark) closes.set(mark.date,mark.price);
-    const start=rows.find(point=>closes.has(benchmarkDay(point)));
+    const start=rows.find(point=>closes.has(quoteDay(point)));
     if (!start) return [];
-    const base=closes.get(benchmarkDay(start));
-    return rows.filter(point=>closes.has(benchmarkDay(point))).map(point=>{
-      const date=benchmarkDay(point), factor=closes.get(date)/base;
+    const base=closes.get(quoteDay(start));
+    return rows.filter(point=>closes.has(quoteDay(point))).map(point=>{
+      const date=quoteDay(point), factor=closes.get(date)/base;
       return {x:point.xTime ?? stamp(date),y:start.value*factor,point,rate:factor-1,
         quoteDate:date,observedAt:date===mark?.date ? mark.observedAt : undefined};
     });
+  }
+
+  function benchmarkOpeningValueLine(rows,quotes,metric,mark) {
+    const dates=new Set(), observations=[];
+    for (const point of rows) {
+      if (dates.has(point.date) || !Number.isFinite(point.value) || point.value<=0) continue;
+      dates.add(point.date);
+      observations.push(point);
+    }
+    // On closed days, keep the chart's displayed x position but compare the actual price date.
+    const comparison=benchmarkLine(observations,quotes,mark,point=>point.date);
+    if (comparison.length<2) return [];
+    if (metric!=='gain') return comparison;
+    const openingValue=comparison[0].y;
+    return comparison.map(point=>({...point,y:openingValue*point.rate}));
   }
 
   function benchmarkPortfolioLine(rows,trades,quotes,period,metric,mark) {
@@ -568,7 +583,7 @@
   }
 
   const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,currentHoldingsHistory,combinedDailyWindow,refreshWindow,hasEURListing,performanceBounds,performanceWindow,extendChartToToday,comparePerformanceRange,priceCagr,
-    fearBars,purchaseSentimentBands,purchaseFearScore,purchaseVolumeByPeriod,purchaseCagr,benchmarkComparison,benchmarkIntradayQuote,benchmarkLine,benchmarkPortfolioLine,sortPositions};
+    fearBars,purchaseSentimentBands,purchaseFearScore,purchaseVolumeByPeriod,purchaseCagr,benchmarkComparison,benchmarkIntradayQuote,benchmarkLine,benchmarkOpeningValueLine,benchmarkPortfolioLine,sortPositions};
   if(typeof module!=='undefined') module.exports=model;
   else window.TreehousePerformanceModel=Object.freeze(model);
 })();
