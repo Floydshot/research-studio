@@ -752,7 +752,7 @@
   </style>
   <link rel="stylesheet" href="client/appearance.css?v=research-depots">
   <link rel="stylesheet" href="client/performance.css?v=overview-depot-filters">
-  <link rel="stylesheet" href="client/deep-research.css?v=research-directory-grid">
+  <link rel="stylesheet" href="client/deep-research.css?v=research-plato">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=forest-themes">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
   <link rel="stylesheet" href="client/deep-research-dividends.css?v=research-chart-calls">
@@ -1165,6 +1165,12 @@
               <input id="deep-research-query" type="search" placeholder="Search Stocks" autocomplete="off" spellcheck="false" aria-controls="deep-research-results">
               <div id="deep-research-results" hidden></div>
             </form>
+            <figure class="deep-research-visual studio-visual">
+              <button id="research-portrait" type="button" aria-label="Animate the portrait of Plato" aria-disabled="true">
+                <img src="/media/research-plato.png" width="528" height="482" alt="Engraved bust of Plato" loading="lazy" decoding="async" draggable="false">
+                <canvas aria-hidden="true"></canvas>
+              </button>
+            </figure>
           </div>
           <div id="deep-research-content"></div>
         </section>
@@ -2853,6 +2859,7 @@
       }
       return groups;
     }
+    let researchPortraitModule;
     function renderDeepResearch() {
       const depots = projectDepotStocks();
       const holdings = [...uniqueDepotStocks(depots).values()].map(({stock})=>stock);
@@ -2864,6 +2871,7 @@
         project: workspace?.unlocked ? workspace.id : null,
         quoteEUR, quoteProvenance: quoteEURProvenance, eurHistory, fxRate: eurRates, companyLogo, find: futureCatalogMatches
       });
+      researchPortraitModule ??= import('./client/research-portrait.js?v=research-plato').catch(()=>null);
     }
     function render() {
       if (!state.data || !state.projectReady) return;

@@ -41,6 +41,7 @@ for (const [path, type, file=path] of [
   ['/client/inline-date-picker.js', 'text/javascript; charset=utf-8'],
   ['/client/research-copy.js', 'text/javascript; charset=utf-8'],
   ['/client/deep-research.js', 'text/javascript; charset=utf-8'],
+  ['/client/research-portrait.js', 'text/javascript; charset=utf-8'],
   ['/client/deep-research-price.js', 'text/javascript; charset=utf-8'],
   ['/client/deep-research-dividends.js', 'text/javascript; charset=utf-8'],
   ['/client/deep-research-dividends.css', 'text/css; charset=utf-8'],
