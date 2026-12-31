@@ -2831,11 +2831,11 @@
     function renderDeepResearch() {
       const depots = projectDepotStocks();
       const holdings = [...uniqueDepotStocks(depots).values()].map(({stock})=>stock);
+      const workspace = window.ProjectWorkspaces;
       window.TreehouseDeepResearch?.update({
         catalog: futureCatalog(), holdings,
         directoryGroups: researchDirectoryGroups(depots,holdings),
-        project: window.ProjectWorkspaces?.id,
-        member: Boolean(window.ProjectWorkspaces?.private && window.ProjectWorkspaces?.unlocked),
+        project: workspace?.unlocked ? workspace.id : null,
         quoteEUR, quoteProvenance: quoteEURProvenance, eurHistory, fxRate: eurRates, companyLogo, find: futureCatalogMatches
       });
     }

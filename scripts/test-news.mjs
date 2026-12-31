@@ -385,7 +385,7 @@ try {
     assert.equal(watchlist.status, 200);
     assert.deepEqual((await watchlist.json()).unavailable, ['MSFT']);
   }
-  assert.equal((await handleProjectApi(request('open/news/context/earnings', { ...demoSession, Origin: 'https://treehouse.example' }, 'POST'), { DB: db })).status, 403);
+  assert.equal((await handleProjectApi(request('open/news/context/earnings', { ...demoSession, Origin: 'https://treehouse.example' }, 'POST'), { DB: db })).status, 503);
   assert.equal((await handleProjectApi(request('floyd/news', { ...session, 'Sec-Fetch-Site': 'cross-site' }), { DB: db })).status, 403);
   assert.equal((await handleProjectApi(request('floyd/news?language=unsupported', session), { DB: db })).status, 400);
   assert.equal((await handleProjectApi(request('floyd/news', session, 'POST'), { DB: db })).status, 405);

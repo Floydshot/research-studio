@@ -8,7 +8,7 @@ const source = fs.readFileSync(path.resolve(__dirname, '../client/project-worksp
 const route = 'purchases?depot=tech';
 const sessionEnded = 'Your session has ended. Please sign in again.';
 
-async function openWorkspace(onActivate) {
+async function openWorkspace(onActivate, { initialProject = 'floyd', endpoint = route } = {}) {
   const nodes = new Map(), locks = [];
   const element = id => {
     if (!nodes.has(id)) nodes.set(id, {
@@ -25,7 +25,7 @@ async function openWorkspace(onActivate) {
     document: { getElementById: element, addEventListener() {} },
     performance: { now: () => 0 }, setTimeout: () => 1, clearTimeout() {},
     async fetch(url, options) {
-      const request = /^\/api\/projects\/(floyd|ts)\/(.+)$/.exec(url);
+      const request = /^\/api\/projects\/(open|floyd|ts)\/(.+)$/.exec(url);
       assert.ok(request, url);
       const [, project, action] = request;
       if (action === 'session') {
@@ -34,9 +34,9 @@ async function openWorkspace(onActivate) {
       if (action === 'state') {
         return Response.json({ project, revision: 1, settings: { tech: {}, value: {} } });
       }
-      assert.equal(action, route);
+      assert.equal(action, endpoint);
       assert.equal(options.credentials, 'same-origin');
-      assert.ok(responses.length, 'A response was queued before requesting purchase history');
+      assert.ok(responses.length, 'A response was queued before the project request');
       return responses.shift();
     }
   });
@@ -48,7 +48,7 @@ async function openWorkspace(onActivate) {
     return () => resolve(new Response(null, { status: 401 }));
   };
   await workspace.init({
-    initialProject: 'floyd',
+    initialProject,
     getSettings: () => ({ tech: {}, value: {} }),
     onLock: project => { locks.push(project); },
     onActivate: project => onActivate?.(workspace, project, respond)
@@ -101,4 +101,15 @@ test('A 401 during purchase sync in workspace activation does not reopen the exp
   assert.equal(workspace.status, 'locked');
   assert.equal(element('project-login-dialog').open, true);
   assert.equal(element('project-login-error').textContent, sessionEnded);
+});
+
+test('A direct Research link can use the confirmed demo session during activation', async () => {
+  const endpoint = 'deep-research/US0231351067';
+  const { workspace } = await openWorkspace(async (active, project, respond) => {
+    assert.equal(project, 'open');
+    respond(200);
+    assert.equal((await active.authenticatedRequest(project, endpoint)).status, 200);
+    await assert.rejects(active.authenticatedRequest('ts', endpoint), { code: 'unauthorized' });
+  }, { initialProject: 'open', endpoint });
+  assert.equal(workspace.unlocked, true);
 });

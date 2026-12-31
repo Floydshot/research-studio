@@ -50,6 +50,7 @@ const BUILTIN_DEPOT_NAMES = Object.freeze({ tech: 'Tech Stonks', value: 'Value S
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const PRIVATE_PROJECTS = new Set(['floyd', 'ts']);
 const DEMO_PROJECT = 'open';
+const STUDIO_PROJECTS = new Set([DEMO_PROJECT, ...PRIVATE_PROJECTS]);
 const DEMO_USERNAME = 'budenheim';
 // This shared demo PIN never authenticates a member account.
 const DEMO_PIN = '0000';
@@ -463,6 +464,12 @@ async function requireDemoSession(request, env) {
     .bind(await digest(token), now).first();
   if (!session) throw new ApiError(401, 'Please sign in.');
   return { authenticated: true, project: DEMO_PROJECT, expiresAt: session.expires_at, serverTime: now };
+}
+
+async function requireStudioSession(request, env, project) {
+  if (project === DEMO_PROJECT) return requireDemoSession(request, env);
+  await ensureSchema(env.DB);
+  return requireSession(request, env, project);
 }
 
 async function handleDemoSession(request, env, action) {
@@ -936,16 +943,12 @@ export async function handleProjectApi(request, env, context, researchIsins, sho
     if (pathname === '/api/projects/news-issuer-refresh') return await handleNewsDepotRefresh(request, env);
     if (pathname === '/api/projects/stock-research') return await handleStockResearch(request, env);
     const newsRoute = /^\/api\/projects\/([a-z0-9-]+)\/news(?:\/(watchlist)|\/context\/([a-z-]+)|\/index\/([a-z0-9-]+)|\/(article))?$/.exec(pathname);
-    if (newsRoute && (newsRoute[1] === DEMO_PROJECT || PRIVATE_PROJECTS.has(newsRoute[1]))) {
+    if (newsRoute && STUDIO_PROJECTS.has(newsRoute[1])) {
       const [,project,watchlist,section,index,article] = newsRoute;
       const method = watchlist || section ? 'POST' : 'GET';
       if (request.method !== method) throw new ApiError(405, 'This method is not allowed.', { Allow: method });
       if (method === 'POST') assertSameOrigin(request);
-      if (project === DEMO_PROJECT) await requireDemoSession(request, env);
-      else {
-        await ensureSchema(env.DB);
-        await requireSession(request, env, project);
-      }
+      await requireStudioSession(request, env, project);
       try {
         if (method === 'POST') {
           if (watchlist) {
@@ -954,13 +957,11 @@ export async function handleProjectApi(request, env, context, researchIsins, sho
               const {holdings,language} = await readJson(request, 16384);
               return json(await readNewsDepotSnapshot(env.DB, { holdings, language }));
             }
-            if (project === DEMO_PROJECT) throw new ApiError(403, 'This dataset requires a member project.');
             const token = await readSecret(env, 'EULERPOOL_API_KEY').catch(() => null);
             return json(await loadNewsWatchlist(env.DB, { token, identifier }));
           }
           if (section === 'market-public') return json(await readNewsMarketBoard(env.DB));
           const isPublicDataset = section === 'yield-curve';
-          if (project === DEMO_PROJECT && !isPublicDataset) throw new ApiError(403, 'This dataset requires a member project.');
           const token = isPublicDataset ? null : await readSecret(env, 'EULERPOOL_API_KEY').catch(() => null);
           return json(await readNewsContext(env.DB, section, { token }));
         }
@@ -986,12 +987,11 @@ export async function handleProjectApi(request, env, context, researchIsins, sho
       return json(await readShoppingFairValues(env, shoppingListings));
     }
     const deepResearchRoute = /^\/api\/projects\/([a-z0-9-]+)\/deep-research\/([^/]+)(\/valuation)?$/.exec(pathname);
-    if (deepResearchRoute && PRIVATE_PROJECTS.has(deepResearchRoute[1])) {
+    if (deepResearchRoute && STUDIO_PROJECTS.has(deepResearchRoute[1])) {
       const [,project,isin,valuation] = deepResearchRoute;
       if (!['GET','POST'].includes(request.method)) throw new ApiError(405, 'This method is not allowed.', { Allow: 'GET, POST' });
       if (request.method === 'POST') assertSameOrigin(request);
-      await ensureSchema(env.DB);
-      await requireSession(request, env, project);
+      await requireStudioSession(request, env, project);
       if (!validResearchIsin(isin)) throw new ApiError(400, 'Enter a valid ISIN.');
       const kind = valuation ? 'valuation' : 'rating';
       if (valuation ? !researchIsins?.has(isin) : !isDeepResearchPilotIsin(isin)) throw new ApiError(404, 'This security has no matching Eulerpool Research profile.');

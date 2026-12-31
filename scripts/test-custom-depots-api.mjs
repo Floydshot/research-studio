@@ -202,6 +202,16 @@ try {
   const researchPath = 'deep-research/US30303M1027';
   const researchHeaders = { Cookie: floydCookie };
   const tsHeaders = { Cookie: tsCookie };
+  eq((await call('open', 'session')).status, 401, 'direct demo access needs a session');
+  eq((await call('', 'login', 'POST', { username: 'Budenheim', password: '0001' })).status, 401);
+  eq((await call('floyd', 'login', 'POST', { username: 'Budenheim', password: '0000' })).status, 401);
+  const demoLogin = await call('', 'login', 'POST', { username: 'Budenheim', password: '0000' });
+  eq(demoLogin.status, 200);
+  const demoCookie = cookie(demoLogin);
+  const demoSession = await demoLogin.json();
+  eq(demoSession.project, 'open');
+  assert.match(demoLogin.headers.get('set-cookie'), /^__Secure-research-open=[a-f0-9]{64}; Path=\/api\/projects\/open; HttpOnly; Secure; SameSite=Strict$/); checks++;
+  const demoHeaders = { Cookie: demoCookie };
   const upstreamFetch = globalThis.fetch;
   const upstreamCalls = [];
   try {
@@ -216,6 +226,12 @@ try {
     eq((await call('ts',researchPath,'GET',undefined,researchHeaders)).status,401,'Floyd cannot use the TS route');
     eq((await call('ts',researchPath,'GET',undefined,tsHeaders)).status,200,'TS can read the rating through its own session');
     eq((await call('ts',researchPath + '/valuation','GET',undefined,tsHeaders)).status,200,'TS can read the valuation through its own session');
+    eq((await call('open',researchPath)).status,401,'the demo research endpoint requires a demo session');
+    eq((await call('open',researchPath,'GET',undefined,tsHeaders)).status,401);
+    eq((await call('ts',researchPath,'GET',undefined,demoHeaders)).status,401);
+    eq((await call('open',researchPath,'GET',undefined,demoHeaders)).status,200);
+    eq((await call('open',researchPath + '/valuation','GET',undefined,demoHeaders)).status,200);
+    eq((await call('open',researchPath,'POST',undefined,{...demoHeaders,Origin:'https://other.example'})).status,403);
     eq((await call('ts',researchPath,'POST',undefined,{...tsHeaders,Origin:'https://other.example'})).status,403);
     eq((await call('floyd',researchPath,'POST',undefined,{...researchHeaders,'Sec-Fetch-Site':'cross-site'})).status,403);
     eq((await call('floyd',researchPath,'PUT',undefined,researchHeaders)).status,405);
@@ -228,7 +244,7 @@ try {
     eq((await unconfigured.json()).status,'not-configured');
     eq(upstreamCalls.length,0,'GET and missing-key requests never reach Eulerpool');
     env.EULERPOOL_API_KEY = 'test-key-not-for-production';
-    const research = await (await call('ts',researchPath,'POST',undefined,tsHeaders)).json();
+    const research = await (await call('open',researchPath,'POST',undefined,demoHeaders)).json();
     eq(research.status,'ready');
     eq(research.rating,{stars:4,uncertainty:'medium',date:'2026-12-21'});
     eq(research.quota,{remaining:999,remainingToday:99});
@@ -236,8 +252,10 @@ try {
     eq(upstreamCalls.length,1);
     eq(upstreamCalls[0].url,'https://api.eulerpool.com/api/1/desk/rating/US30303M1027');
     eq(upstreamCalls[0].options.headers.Authorization,'Bearer test-key-not-for-production');
-    const second = await (await call('floyd','deep-research/US5949181045','POST',undefined,researchHeaders)).json();
-    eq(second.status,'daily-limit');
+    for (const [project, headers] of [['floyd',researchHeaders], ['ts',tsHeaders]]) {
+      const second = await (await call(project,'deep-research/US5949181045','POST',undefined,headers)).json();
+      eq(second.status,'daily-limit','the demo shares the same one-request daily budget');
+    }
     const stored = await (await call('floyd',researchPath,'GET',undefined,researchHeaders)).json();
     eq([stored.rating,stored.refreshedAt,stored.quota],[null,research.refreshedAt,research.quota],
       'Free metadata persists without retaining a vendor snapshot');
@@ -246,16 +264,6 @@ try {
     globalThis.fetch = upstreamFetch;
     delete env.EULERPOOL_API_KEY;
   }
-  eq((await call('open', 'session')).status, 401, 'direct demo access needs a session');
-  eq((await call('', 'login', 'POST', { username: 'Budenheim', password: '0001' })).status, 401);
-  eq((await call('floyd', 'login', 'POST', { username: 'Budenheim', password: '0000' })).status, 401);
-  const demoLogin = await call('', 'login', 'POST', { username: 'Budenheim', password: '0000' });
-  eq(demoLogin.status, 200);
-  const demoCookie = cookie(demoLogin);
-  const demoSession = await demoLogin.json();
-  eq(demoSession.project, 'open');
-  assert.match(demoLogin.headers.get('set-cookie'), /^__Secure-research-open=[a-f0-9]{64}; Path=\/api\/projects\/open; HttpOnly; Secure; SameSite=Strict$/); checks++;
-  const demoHeaders = { Cookie: demoCookie };
   const activeDemo = await (await call('open', 'session', 'GET', undefined, demoHeaders)).json();
   eq(activeDemo.authenticated, true);
   eq(activeDemo.expiresAt, demoSession.expiresAt);
@@ -268,6 +276,7 @@ try {
   eq((await call('open', 'logout', 'POST', {}, { ...demoHeaders, Origin: 'https://other.example' })).status, 403);
   eq((await call('open', 'logout', 'POST', {}, demoHeaders)).status, 200);
   eq((await call('open', 'session', 'GET', undefined, demoHeaders)).status, 401, 'logout revokes the demo token');
+  eq((await call('open', researchPath, 'GET', undefined, demoHeaders)).status, 401, 'logout revokes access to demo Research');
   eq((await call('floyd', 'session', 'GET', undefined, { Cookie: floydCookie })).status, 200, 'demo logout leaves member sessions alone');
   const floydInitial = await (await call('floyd', 'state', 'GET', undefined, { Cookie: floydCookie })).json();
   const tsInitial = await (await call('ts', 'state', 'GET', undefined, { Cookie: tsCookie })).json();

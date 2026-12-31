@@ -467,8 +467,7 @@
     let lastAnchor;
     const readings = new Map();
     const estimates = new Map();
-    const memberProject = () => context?.member === true ? context.project : null;
-    shoppingValuation = id => memberProject() ? estimates.get(id) ?? null : null;
+    shoppingValuation = id => context?.project ? estimates.get(id) ?? null : null;
     let estimateRequest;
     const ratingStorageKey = (project,id) => `treehouse-${project}-fair-value:${id}`;
     function tabRating(project,id,refreshedAt) {
@@ -580,7 +579,7 @@
     }
     async function requestProvider(stock, refresh = false) {
       if (!canRequest(stock) || request) return;
-      const project = memberProject();
+      const { project } = context;
       const controller = new AbortController();
       request = controller;
       providerState = refresh ? 'loading' : 'reading';
@@ -612,16 +611,16 @@
       }
     }
     function canRequest(stock) {
-      return Boolean(memberProject() && licensedPilot.has(stock.ticker) && isin(stock));
+      return Boolean(context?.project && licensedPilot.has(stock.ticker) && isin(stock));
     }
     function estimateIsin(stock,filing) {
       const id = filing?.isin || isin(stock);
-      return memberProject() && !filing?.fund && /^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(id ?? '') ? id : null;
+      return context?.project && !filing?.fund && /^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(id ?? '') ? id : null;
     }
     async function requestEstimate(stock,filing) {
       const id = estimateIsin(stock,filing);
       if (!id || estimateRequest) return;
-      const project = memberProject();
+      const { project } = context;
       const controller = new AbortController();
       estimateRequest=controller;
       try {
@@ -827,7 +826,7 @@
       providerState='';
       readings.clear();
       estimates.clear();
-      const project = memberProject();
+      const project = context?.project;
       if (project) for (const ticker of licensedPilot) {
         try { sessionStorage.removeItem(ratingStorageKey(project,identifiers[ticker])); } catch (_) {}
       }
@@ -840,7 +839,7 @@
       content.replaceChildren();
     };
     mounted = next => {
-      const reset = context?.project!==next.project || context?.member!==next.member;
+      const reset = context?.project!==next.project;
       context=next;
       const ticker=new URLSearchParams(location.search).get('stock')?.toUpperCase() ?? null;
       if (reset) {

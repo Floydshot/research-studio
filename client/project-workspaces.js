@@ -113,7 +113,7 @@
     else showLogin(id, message || 'Please sign in again.');
   }
   async function authenticatedRequest(id, route, options) {
-    if (!isPrivate(id) || id !== project || !unlocked) throw workspaceError('unauthorized');
+    if (id !== project || !unlocked) throw workspaceError('unauthorized');
     const token = epoch;
     const response = await request(id, route, options);
     if (response.status === 401 && isCurrent(token, id) && unlocked) {
@@ -179,10 +179,14 @@
       const deadline = deadlineFor(session,id);
       if (id !== 'open') return await activatePrivate(id, token, controller.signal, deadline);
       if (performance.now() >= deadline) { await lockWorkspace(sessionEnded); return false; }
-      await config.onActivate(id, null);
+      unlocked = true;
+      try { await config.onActivate(id, null); }
+      catch (error) {
+        if (isCurrent(token, id)) unlocked = false;
+        throw error;
+      }
       if (!isCurrent(token, id)) return false;
       if (performance.now() >= deadline) { await lockWorkspace(sessionEnded); return false; }
-      unlocked = true;
       setPhase('idle');
       scheduleSessionExpiry(deadline);
       try { sessionStorage.setItem(lastMemberKey,id); } catch { /* The cookie carries the session. */ }
