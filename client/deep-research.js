@@ -455,6 +455,7 @@
   function mount({root,search}) {
     if (mounted) return;
     const headline = root.querySelector('#deep-research-heading');
+    const depotTabs = root.querySelector('#deep-research-depot-tabs');
     const content = root.querySelector('#deep-research-content');
     const input = search.querySelector('input');
     const results = search.querySelector('#deep-research-results');
@@ -462,6 +463,7 @@
     status.setAttribute('aria-live','polite');
     search.append(status);
     let context, activeTicker, provider, providerState='', request, matches=[];
+    let activeDepot = 'overview';
     const filings = new Map();
     const priceReports = new WeakMap();
     let lastAnchor;
@@ -530,7 +532,7 @@
       }
       render();
       if (stock && canRequest(stock)) requestProvider(stock);
-      if (navigate) (root.querySelector('h2') ?? input).focus();
+      if (navigate) (headline.querySelector('h2') ?? depotTabs.querySelector('[aria-selected="true"]') ?? input).focus();
     }
     function title(text) {
       const heading = el('h2','',text);
@@ -552,7 +554,39 @@
       }
       return grid;
     }
+    function renderDepotTabs() {
+      const depots = [{id:'overview',name:'Overview'}, ...context.depots];
+      if (!depots.some(({id})=>id===activeDepot)) activeDepot='overview';
+      const tabs = [...depotTabs.children];
+      if (tabs.length!==depots.length || depots.some(({id},index)=>id!==tabs[index].dataset.researchDepot)) {
+        depotTabs.replaceChildren(...depots.map(({id})=>{
+          const tab = el('button','tab');
+          tab.type='button';
+          tab.id='deep-research-tab-'+id;
+          tab.dataset.researchDepot=id;
+          tab.setAttribute('role','tab');
+          tab.setAttribute('aria-controls',content.id);
+          tab.append(el('span','portfolio-name'));
+          return tab;
+        }));
+      }
+      depots.forEach(({id,name},index)=>{
+        const tab=depotTabs.children[index];
+        const label=tab.firstElementChild;
+        if (label.textContent!==name) label.textContent=name;
+        tab.setAttribute('aria-selected',String(id===activeDepot));
+        tab.tabIndex=id===activeDepot ? 0 : -1;
+      });
+      content.setAttribute('role','tabpanel');
+      content.setAttribute('aria-labelledby','deep-research-tab-'+activeDepot);
+    }
     function directory() {
+      renderDepotTabs();
+      if (activeDepot!=='overview') {
+        const {stocks} = context.depots.find(({id})=>id===activeDepot);
+        content.append(stocks.length ? directoryGrid(stocks) : el('p','deep-research-muted','This depot has no positions yet.'));
+        return;
+      }
       const groups = [['growth','Growth Stocks'],['dividends','Dividend Stocks'],['etfs','ETFs']];
       const sections = document.createDocumentFragment();
       for (const [group,caption] of groups) {
@@ -562,8 +596,7 @@
         const heading = title(caption);
         heading.id = 'research-directory-' + group;
         section.setAttribute('aria-labelledby',heading.id);
-        (sections.childElementCount ? section : headline).append(heading);
-        section.append(directoryGrid(stocks));
+        section.append(heading,directoryGrid(stocks));
         sections.append(section);
       }
       if (sections.childElementCount) content.append(sections);
@@ -695,6 +728,8 @@
       if (!context || root.hidden) return;
       const stock = context.catalog.find(({ticker})=>ticker===activeTicker);
       root.classList.toggle('has-stock',Boolean(stock));
+      headline.hidden = !stock;
+      depotTabs.hidden = Boolean(stock);
       search.hidden = Boolean(stock);
       headline.replaceChildren();
       content.replaceChildren();
@@ -703,6 +738,8 @@
         directory();
         return;
       }
+      content.removeAttribute('role');
+      content.removeAttribute('aria-labelledby');
       const chartData = window.TreehouseResearchChartData;
       if (chartData?.hasFinancials(stock) && !filings.has(stock.ticker)) {
         filings.set(stock.ticker,undefined);
@@ -787,6 +824,26 @@
       if (estimateId && !estimates.has(estimateId)) requestEstimate(stock,currentFiling);
     }
 
+    function selectDepot(tab) {
+      if (!context || tab.dataset.researchDepot===activeDepot) return;
+      activeDepot=tab.dataset.researchDepot;
+      render();
+    }
+    depotTabs.addEventListener('click',event=>{
+      const tab=event.target.closest('[data-research-depot]');
+      if (tab) selectDepot(tab);
+    });
+    depotTabs.addEventListener('keydown',event=>{
+      if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+      const tabs=[...depotTabs.children];
+      const index=tabs.indexOf(event.target.closest('[data-research-depot]'));
+      if (index<0) return;
+      event.preventDefault();
+      const next=event.key==='Home' ? tabs[0] : event.key==='End' ? tabs.at(-1)
+        : tabs[(index+(event.key==='ArrowRight' ? 1 : -1)+tabs.length)%tabs.length];
+      selectDepot(next);
+      next.focus();
+    });
     search.addEventListener('submit',event=>{
       event.preventDefault();
       if (matches[0]) select(matches[0].ticker);
@@ -831,8 +888,11 @@
         try { sessionStorage.removeItem(ratingStorageKey(project,identifiers[ticker])); } catch (_) {}
       }
       context=undefined;
+      activeDepot='overview';
       input.value='';
       search.hidden=true;
+      depotTabs.hidden=true;
+      depotTabs.replaceChildren();
       results.hidden=true;
       results.replaceChildren();
       headline.replaceChildren();
@@ -843,6 +903,7 @@
       context=next;
       const ticker=new URLSearchParams(location.search).get('stock')?.toUpperCase() ?? null;
       if (reset) {
+        activeDepot='overview';
         request?.abort();
         request=undefined;
         estimateRequest?.abort();

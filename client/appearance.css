@@ -841,7 +841,7 @@ body:is([data-studio="research"], [data-studio="future"]) .custom-depot-tabs > .
   body[data-studio="research"] .custom-depot-tabs > .tabs { flex: 0 1 auto; }
 }
 
-.page-heading .tabs {
+:is(.page-heading .tabs, .studio-depot-tabs) {
   column-gap: var(--depot-tab-gap);
   overflow-x: auto;
   overflow-y: hidden;
@@ -851,7 +851,7 @@ body:is([data-studio="research"], [data-studio="future"]) .custom-depot-tabs > .
   scrollbar-color: var(--line) transparent;
 }
 
-.page-heading .tabs .tab {
+:is(.page-heading .tabs, .studio-depot-tabs) .tab {
   min-height: var(--studio-depot-tab-height);
   min-width: 110px;
   max-width: 80vw;
@@ -862,14 +862,14 @@ body:is([data-studio="research"], [data-studio="future"]) .custom-depot-tabs > .
 
 @media (max-width: 700px) {
   .shell { --depot-tab-gap: 8px; }
-  .page-heading .tabs .tab { min-width: 90px; }
+  :is(.page-heading .tabs, .studio-depot-tabs) .tab { min-width: 90px; }
 }
 
-.page-heading .tab[aria-selected="true"] {
+:is(.page-heading, .studio-depot-tabs) .tab[aria-selected="true"] {
   color: var(--depot-selected-ink, var(--accent-copy-blue));
 }
 
-.page-heading .tab[aria-selected="true"]::after { content: none; }
+:is(.page-heading, .studio-depot-tabs) .tab[aria-selected="true"]::after { content: none; }
 
 #cards .stock-card :is(.valuation-row, .spread) {
   color: var(--text);

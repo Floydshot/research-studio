@@ -17,6 +17,8 @@ body[data-studio="deep-research"] .page-heading { display: none; }
 
 #deep-research-panel.has-stock .deep-research-top { grid-template-columns: minmax(0, 1fr); }
 
+#deep-research-depot-tabs { min-width: 0; margin: 0; }
+
 #deep-research-query {
   inline-size: 100%;
   min-block-size: 40px;
@@ -80,16 +82,9 @@ body[data-studio="deep-research"] .page-heading { display: none; }
 .deep-research-muted { color: var(--muted); font-size: 12px; }
 .deep-research-directory-group { display: grid; gap: 12px; }
 .deep-research-directory-group + .deep-research-directory-group { margin-block-start: clamp(24px, 3vw, 40px); }
-:is(#deep-research-heading, .deep-research-directory-group) > h2 {
+.deep-research-directory-group > h2 {
   font-size: var(--studio-depot-tab-font-size);
   font-weight: 550;
-}
-
-#deep-research-heading > h2 {
-  display: flex;
-  align-items: center;
-  min-block-size: var(--studio-depot-tab-height);
-  padding-block-end: var(--studio-depot-tab-padding);
 }
 
 .deep-research-directory {
