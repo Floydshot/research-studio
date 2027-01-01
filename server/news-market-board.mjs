@@ -14,7 +14,8 @@ const MARKETS = new Map([
   ['eurusd', { ticker:'EURUSD=X', name:'EUR/USD', unit:'USD/EUR', zone:'Europe/London', priceKind:'Devisenkurs' }],
   ['GOLD', { ticker:'GC=F', name:'Gold', unit:'USD/oz', zone:'America/New_York', priceKind:'COMEX-Gold-Future' }],
   ['BRENT', { ticker:'BZ=F', name:'Brent', unit:'USD/bbl', zone:'America/New_York', priceKind:'Brent-Future' }],
-  ['BTC', { ticker:'BTC-USD', name:'Bitcoin', unit:'USD/BTC', zone:'UTC', priceKind:'Spotpreis' }]
+  ['BTC', { ticker:'BTC-USD', name:'Bitcoin', unit:'USD/BTC', zone:'UTC', priceKind:'Spotpreis' }],
+  ['dax', { ticker:'^GDAXI', name:'DAX', unit:'points', currency:'EUR', zone:'Europe/Berlin', priceKind:'Index' }]
 ]);
 
 const dates = new Map([...new Set([...MARKETS.values()].map(({zone}) => zone))].map(zone => [zone,
@@ -37,12 +38,12 @@ function isoInstant(value) {
 function normalizedQuote(raw, generatedAt) {
   const market = MARKETS.get(raw?.symbol);
   const observedAt = isoInstant(raw?.asOf);
-  if (!market || raw.ticker !== market.ticker || raw.currency !== 'USD' || !Number.isFinite(raw.value) || raw.value <= 0
+  if (!market || raw.ticker !== market.ticker || raw.currency !== (market.currency ?? 'USD') || !Number.isFinite(raw.value) || raw.value <= 0
       || (market.unit === 'percent' && raw.value > 100) || observedAt === null || observedAt > generatedAt + MAX_CLOCK_SKEW_MS
       || (raw.previous !== null && (!Number.isFinite(raw.previous) || raw.previous <= 0))) return null;
   const { symbol, previous, asOf, value } = raw;
   const { name, unit, zone, ticker, priceKind } = market;
-  const currency = unit.startsWith('USD') ? 'USD' : undefined;
+  const currency = market.currency ?? (unit.startsWith('USD') ? 'USD' : undefined);
   return { observedAt, quote:{ symbol, name, unit, priceKind, currency, value, previous, previousDate:null,
     date:dates.get(zone).format(observedAt), asOf, source:SOURCE, sourceUrl:'https://finance.yahoo.com/quote/' + encodeURIComponent(ticker) + '/' } };
 }

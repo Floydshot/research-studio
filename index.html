@@ -757,7 +757,7 @@
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
   <link rel="stylesheet" href="client/deep-research-dividends.css?v=research-chart-calls">
   <link rel="stylesheet" href="client/deep-research-earnings.css?v=pdf-toolbar-line">
-  <link rel="stylesheet" href="client/news.css?v=treehouse-times-edition">
+  <link rel="stylesheet" href="client/news.css?v=treehouse-times-desk">
   <link rel="stylesheet" href="client/depot-trees.css?v=depot-tree-grid">
 </head>
 <body>
@@ -1192,24 +1192,25 @@
                 <h2 id="news-masthead-title">The Treehouse Times</h2>
               </header>
               <div class="news-edition">
-                <div class="news-edition-label" lang="en">
-                  <time id="news-edition-date"></time>
-                  <span>Today's News</span>
-                </div>
-                <div id="news-market-strip" aria-label="Index-Tagesänderungen" hidden></div>
+                <time id="news-edition-date" lang="en"></time>
+                <div id="news-topics" class="news-topics" role="group" aria-label="Nachrichtenthemen" hidden></div>
+                <div id="news-market-strip" aria-label="S&P 500 Tagesänderung" hidden></div>
               </div>
-              <nav id="news-depots" class="news-depots" aria-label="Depots für News" hidden></nav>
-              <div id="news-topics" class="news-topics" role="group" aria-label="Nachrichtenthemen" hidden></div>
               <section id="news-watchlist" class="news-watchlist" aria-label="Depotpositionen" hidden>
                 <div id="news-watchlist-stocks"></div>
               </section>
               <div class="news-desk">
                 <header class="news-feed-header">
                   <div class="news-feed-title-row">
-                    <h3 id="news-feed-title">News</h3>
+                    <h3 id="news-feed-title" lang="en">Today's News</h3>
                     <time id="news-fetched" title="Datenstand (Europe/Berlin)" hidden></time>
                   </div>
                   <div class="news-controls">
+                    <button id="news-theme" type="button" aria-label="Heller Modus für News" aria-pressed="true" lang="en">Light</button>
+                    <select id="news-language" aria-label="Nachrichtensprache">
+                      <option value="en">EN</option>
+                      <option value="de">DE</option>
+                    </select>
                     <label class="sr-only" for="news-query">News durchsuchen</label>
                     <input id="news-query" type="search" placeholder="News durchsuchen" autocomplete="off">
                   </div>
@@ -1219,7 +1220,8 @@
                   <ol id="news-articles" class="news-articles" aria-label="Aktuelle Schlagzeilen"></ol>
                   <button id="news-more" class="dashboard-filter-action" type="button" hidden>Weitere Meldungen</button>
                 </section>
-                <aside class="news-sidebar" aria-label="Gewinner und Verlierer nach Depot">
+                <aside class="news-sidebar" aria-label="Marktüberblick und Depots">
+                  <section id="news-indicators" class="news-widget" aria-label="Marktüberblick" hidden></section>
                   <section id="news-market" class="news-market" aria-label="Depot-Ranglisten"></section>
                 </aside>
               </div>
@@ -1397,9 +1399,9 @@
   <script src="client/deep-research-earnings.js?v=pdf-toolbar-line"></script>
   <script src="client/deep-research-funds.js?v=research-tables-fit"></script>
   <script src="client/deep-research.js?v=earnings-calendar-fit"></script>
-  <script src="client/news-market.js?v=index-heatmaps"></script>
-  <script src="client/news-context.js?v=treehouse-times-edition-indices"></script>
-  <script src="client/news.js?v=treehouse-times-edition"></script>
+  <script src="client/news-market.js?v=treehouse-times-desk"></script>
+  <script src="client/news-context.js?v=treehouse-times-desk"></script>
+  <script src="client/news.js?v=treehouse-times-desk"></script>
   <script>
   'use strict';
   (() => {

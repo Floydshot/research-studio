@@ -19,7 +19,9 @@ MARKETS = (
     ("GOLD", "GC=F", "FUTURE"),
     ("BRENT", "BZ=F", "FUTURE"),
     ("BTC", "BTC-USD", "CRYPTOCURRENCY"),
+    ("dax", "^GDAXI", "INDEX"),
 )
+MARKET_CURRENCIES = {"dax": "EUR"}
 AUDIENCE = "research-studio-news-market"
 UPLOAD_URL = "https://research-studio.research-studio.workers.dev/api/projects/news-market-refresh"
 
@@ -34,7 +36,8 @@ def positive(value):
 
 def market_quote(market, info, now):
     symbol, ticker, quote_type = market
-    if info.get("symbol") != ticker or info.get("quoteType") != quote_type or info.get("currency") != "USD":
+    currency = MARKET_CURRENCIES.get(symbol, "USD")
+    if info.get("symbol") != ticker or info.get("quoteType") != quote_type or info.get("currency") != currency:
         return None
     price = info.get("regularMarketPrice")
     market_time = info.get("regularMarketTime")
@@ -44,7 +47,7 @@ def market_quote(market, info, now):
     return {
         "symbol": symbol,
         "ticker": ticker,
-        "currency": "USD",
+        "currency": currency,
         "value": price,
         "previous": previous if positive(previous) else None,
         "asOf": iso_instant(datetime.fromtimestamp(market_time, timezone.utc)),

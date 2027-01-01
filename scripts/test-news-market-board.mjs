@@ -18,23 +18,26 @@ const quote = (symbol, ticker, value, previous, asOf=iso(-1000)) => ({symbol,tic
 const rows = [
   quote('sp500','^GSPC',7375,7422), quote('nasdaq','^IXIC',24500,24390), quote('vix','^VIX',15.11,14.22),
   quote('tnx_10y','^TNX',5.04,5.03), quote('eurusd','EURUSD=X',1.056,.993), quote('GOLD','GC=F',3564,3552),
-  quote('BRENT','BZ=F',83,82), quote('BTC','BTC-USD',49000,48800)
+  quote('BRENT','BZ=F',83,82), quote('BTC','BTC-USD',49000,48800),
+  { ...quote('dax','^GDAXI',25200,25040), currency:'EUR' }
 ];
 
 try {
   assert.deepEqual(await readNewsMarketBoard(db,{now}),{
     section:'market-public',fetchedAt:null,items:[],unavailable:rows.map(row=>row.symbol)
   });
-  assert.deepEqual(await storeNewsMarketBoard(db,{generatedAt:iso(0),items:rows},{now}),{received:8,updated:8});
+  assert.deepEqual(await storeNewsMarketBoard(db,{generatedAt:iso(0),items:rows},{now}),{received:9,updated:9});
   const first = await readNewsMarketBoard(db,{now});
   assert.equal(first.fetchedAt,iso(0));
   assert.deepEqual(first.unavailable,[]);
   assert.deepEqual(first.items.map(row=>[row.symbol,row.unit,row.value]),[
     ['sp500','points',7375],['nasdaq','points',24500],['vix','points',15.11],['tnx_10y','percent',5.04],
-    ['eurusd','USD/EUR',1.056],['GOLD','USD/oz',3564],['BRENT','USD/bbl',83],['BTC','USD/BTC',49000]
+    ['eurusd','USD/EUR',1.056],['GOLD','USD/oz',3564],['BRENT','USD/bbl',83],['BTC','USD/BTC',49000],
+    ['dax','points',25200]
   ]);
   assert.equal(first.items.find(row=>row.symbol==='BTC').priceKind,'Spotpreis');
   assert.equal(first.items.find(row=>row.symbol==='GOLD').priceKind,'COMEX-Gold-Future');
+  assert.equal(first.items.find(row=>row.symbol==='dax').currency,'EUR');
   assert.equal(first.items.every(row=>row.source === 'Yahoo Finance' && row.date === '2026-12-30'),true);
 
   const invalidCases = [
@@ -43,6 +46,8 @@ try {
     {generatedAt:iso(0),items:[rows[0],rows[0]]},
     {generatedAt:iso(0),items:[{...rows[0],ticker:'SPY'}]},
     {generatedAt:iso(0),items:[{...rows[0],currency:'EUR'}]},
+    {generatedAt:iso(0),items:[{...rows.at(-1),currency:'USD'}]},
+    {generatedAt:iso(0),items:[{...rows.at(-1),ticker:'DAXEX.DE'}]},
     {generatedAt:iso(0),items:[{...rows[0],asOf:iso(24*60*60*1000)}]},
   ];
   for (const payload of invalidCases) assert.equal(await storeNewsMarketBoard(db,payload,{now}),null);
@@ -105,4 +110,4 @@ try {
 } finally {
   sqlite.close();
 }
-console.log('PASS private News market board, eight validated instruments, durable observations, stale-write rejection and upload gate');
+console.log('PASS private News market board, exact DAX identity, durable observations, stale-write rejection and upload gate');

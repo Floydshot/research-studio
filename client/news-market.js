@@ -128,27 +128,20 @@
   function renderWatchlist(container, { holdings = [], quoteEUR, fxRate, activeTicker = '', onSelect, companyLogo }) {
     const stocks = distinctHoldings(holdings);
     if (!stocks.length) {
-      container.replaceChildren(element('p', 'news-watchlist-empty', 'Für dieses Depot sind keine Titel hinterlegt.'));
+      container.replaceChildren(element('p', 'news-watchlist-empty', 'In deinen Depots sind keine Titel hinterlegt.'));
       return;
     }
     const list = container.querySelector(':scope > .news-watchlist-items') || element('div', 'news-watchlist-items');
     if (!list.parentNode) container.replaceChildren(list);
     const existing = new Map([...list.children].map(button => [button.dataset.ticker, button]));
-    const all = existing.get('') || element('button', 'news-watchlist-stock news-watchlist-all', 'Alle Titel');
-    all.dataset.ticker = '';
-    existing.delete('');
     const now = Date.now(), today = berlinDay.format(now);
-    const buttons = [all];
-    for (const stock of stocks) {
+    for (const [index, stock] of stocks.entries()) {
       const button = existing.get(stock.ticker) || element('button', 'news-watchlist-stock');
       button.dataset.ticker = stock.ticker;
       existing.delete(stock.ticker);
       const quote = quoteEUR?.(stock);
       watchlistStock(button, stock, quotePrice(stock, quote, today, now),
         holdingMove(stock, quote, fxRate, now, today), companyLogo);
-      buttons.push(button);
-    }
-    for (const [index, button] of buttons.entries()) {
       button.type = 'button';
       button.setAttribute('aria-pressed', String(button.dataset.ticker === activeTicker));
       button.onclick = () => onSelect?.(button.dataset.ticker);

@@ -6,14 +6,14 @@
   const timestamp = new Intl.DateTimeFormat('de-DE', {dateStyle:'short',timeStyle:'short',timeZone});
   const clock = new Intl.DateTimeFormat('de-DE', {timeStyle:'short',timeZone});
   const dayFormat = new Intl.DateTimeFormat('sv-SE', {timeZone});
-  const editionFormat = new Intl.DateTimeFormat('en-US', {timeZone,dateStyle:'full'});
+  const editionFormat = new Intl.DateTimeFormat('en-US', {timeZone,weekday:'long',month:'long',day:'numeric'});
   const topicFilters = [
     ['', 'Alle'], ['latest', 'Aktuell'], ['markets', 'Märkte'], ['economy', 'Wirtschaft'],
-    ['technology', 'Technologie'], ['companies', 'Unternehmen'], ['politics', 'Politik'], ['ai-forecasts', 'KI-Prognosen']
+    ['technology', 'Technologie'], ['companies', 'Unternehmen'], ['politics', 'Politik'], ['forecasts', 'Prognosen']
   ];
   const topicLabels = new Map([
     ...topicFilters,
-    ['wealth', 'Vermögen'], ['ai', 'KI'], ['forecasts', 'Prognosen'],
+    ['wealth', 'Vermögen'], ['ai', 'KI'],
     ['crypto', 'Krypto'], ['sustainability', 'Nachhaltigkeit'], ['healthcare', 'Pharma']
   ]);
   const topicAliases = new Map([
@@ -38,7 +38,6 @@
     ['eurostoxx','EURO STOXX 50'], ['nasdaq','Nasdaq 100']
   ]);
   const indexCache = new Map();
-  const language = 'en';
   const issuerFeeds = new Map();
   const feedRefreshMs = 30 * 60 * 1000;
   const feedRetryMs = 5 * 60 * 1000;
@@ -47,7 +46,7 @@
   let panel, refreshTimer, feed;
   let nextFeedRefresh = 0;
   let nodes, project, marketContext, request, depotRequest, message = '';
-  let depots = [], depotId = '', focusTicker = '', topic = '', limit = pageSize;
+  let depots = [], focusTicker = '', topic = '', limit = pageSize, language = 'en';
   let missingIssuers = 0;
   let heatmapScope, heatmapRange = '1d', heatmapRequest;
   let legacyArticleRequest;
@@ -64,9 +63,11 @@
       .match(/[\p{L}\p{N}]+/gu)?.join(' ') ?? '';
   }
 
+  const securityIsin = stock => window.TreehouseDeepResearch?.securityIsin(stock) || stock.isin || stock.eur_quote?.isin;
+
   function newsStock(stock) {
     const ticker = String(stock.ticker ?? '').toUpperCase();
-    const isin = window.TreehouseDeepResearch?.securityIsin(stock) || stock.isin || stock.eur_quote?.isin;
+    const isin = securityIsin(stock);
     const symbols = new Set([ticker, stock.eur_quote?.symbol].filter(Boolean).map(symbol=>symbol.toUpperCase()));
     if (ticker.endsWith('.DE')) symbols.add(ticker.slice(0,-3) + '.XETRA');
     if (stock.currency === 'USD' && /^[A-Z][A-Z0-9-]*$/.test(ticker)) symbols.add(ticker + '.US');
@@ -75,13 +76,16 @@
     return {stock, ticker, isin, symbols, names};
   }
 
-  function selectedDepot() {
-    return depots.find(depot=>depot.id===depotId);
-  }
-
   function watchlist() {
-    return [...new Map((selectedDepot()?.stocks ?? depots.flatMap(depot=>depot.stocks))
-      .map(stock=>[stock.ticker, stock])).values()];
+    const seen = new Set();
+    return depots.flatMap(({stocks})=>stocks).filter(stock=>{
+      const ticker = 'ticker:'+stock.ticker.toUpperCase();
+      const isin = securityIsin(stock)?.toUpperCase();
+      if (seen.has(ticker) || (isin && seen.has(isin))) return false;
+      seen.add(ticker);
+      if (isin) seen.add(isin);
+      return true;
+    });
   }
 
   function selectedNewsStocks() {
@@ -199,8 +203,6 @@
 
   function renderWatchlist() {
     const stocks=watchlist();
-    nodes.depots.hidden=!project||!depots.length;
-    syncButtons(nodes.depots,[['','Alle Depots'],...depots.map(item=>[item.id,item.name])],'depot',depotId);
     nodes.watchlist.hidden=!project;
     if (project) window.TreehouseNewsMarket?.renderWatchlist(nodes['watchlist-stocks'],{
       ...marketContext,holdings:stocks,activeTicker:focusTicker,onSelect:selectStock
@@ -208,8 +210,7 @@
   }
 
   function renderEarnings() {
-    const current=selectedDepot();
-    const dividendTickers=new Set(current?.dividendTickers ?? depots.flatMap(depot=>depot.dividendTickers ?? []));
+    const dividendTickers=new Set(depots.flatMap(depot=>depot.dividendTickers ?? []));
     const stocks=watchlist().filter(stock=>dividendTickers.has(stock.ticker));
     nodes.earnings.hidden=!project||!stocks.length;
     if (nodes.earnings.hidden) return;
@@ -267,12 +268,11 @@
       } : item);
     }
     const search=words(nodes.query.value);
-    const portfolioFilter=Boolean(depotId||focusTicker);
+    const portfolioFilter=Boolean(focusTicker);
     const scoped=[...articles.values()].map(item=>({...item,matches:matchHoldings(item,stocks)}))
       .filter(item=>!portfolioFilter || item.matches.length);
-    const activeTopics=topic==='ai-forecasts' ? ['ai','forecasts'] : [topic];
     const visible=scoped.filter(item=>
-      (!topic||topic==='latest'||topicKeys(item).some(key=>activeTopics.includes(key))) &&
+      (!topic||topic==='latest'||topicKeys(item).includes(topic)) &&
       (!search||words([item.title,item.source,item.category,...item.matches].join(' ')).includes(search)))
       .sort((first,second)=>Date.parse(second.publishedAt)-Date.parse(first.publishedAt));
     nodes.articles.replaceChildren(...visible.slice(0,limit).map(item=>{
@@ -292,6 +292,7 @@
       nodes.fetched.textContent=timestamp.format(new Date(fetchedAt));
     }
     nodes.query.disabled=!project;
+    nodes.language.disabled=!project;
     syncButtons(nodes.topics,topicFilters,'topic',topic);
     nodes.topics.hidden=!project;
     nodes.message.textContent=!project ? ''
@@ -322,7 +323,7 @@
       selector.replaceChildren(group('Depots',entries.slice(0,depots.length+1)),group('Indizes',entries.slice(depots.length+1)));
     }
     if (!entries.some(([value])=>value===heatmapScope)) heatmapScope=undefined;
-    selector.value=heatmapScope??depotId;
+    selector.value=heatmapScope??'';
   }
 
   async function renderHeatmap() {
@@ -505,15 +506,47 @@
     loadWatchlist();
   }
 
+  function setTheme(theme) {
+    document.body.dataset.newsTheme=theme;
+    nodes.theme.setAttribute('aria-pressed',String(theme==='light'));
+    nodes.theme.textContent=theme==='light' ? 'Light' : 'Dark';
+  }
+
   function mount(root) {
     panel=root;
     nodes=Object.fromEntries(['query','topics','message','articles','more','fetched','market',
-      'edition-date','market-strip','curve','depots','watchlist','watchlist-stocks','heatmap','heatmap-board','heatmap-universe','heatmap-period',
+      'edition-date','market-strip','indicators','curve','theme','language','watchlist','watchlist-stocks',
+      'heatmap','heatmap-board','heatmap-universe','heatmap-period',
       'earnings','earnings-meta','earnings-dates'].map(key=>[key,root.querySelector('#news-'+key)]));
+    let theme='light';
+    try {
+      if (localStorage.getItem('treehouse-news-theme')==='dark') theme='dark';
+      if (localStorage.getItem('treehouse-news-language')==='de') language='de';
+    } catch { /* Preferences still work for this session. */ }
+    setTheme(theme);
+    nodes.language.value=language;
     window.addEventListener('popstate',followLegacyArticle);
     document.addEventListener('visibilitychange',scheduleNewsRefresh);
     window.addEventListener('pageshow',event=>{if(event.persisted) scheduleNewsRefresh();});
-    window.TreehouseNewsContext?.mount(nodes['market-strip'],nodes.curve);
+    window.TreehouseNewsContext?.mount(nodes['market-strip'],nodes.curve,nodes.indicators);
+    nodes.theme.addEventListener('click',()=>{
+      const next=document.body.dataset.newsTheme==='light' ? 'dark' : 'light';
+      setTheme(next);
+      try { localStorage.setItem('treehouse-news-theme',next); } catch { /* Optional preference. */ }
+      window.TreehouseNewsContext?.repaint();
+    });
+    nodes.language.addEventListener('change',()=>{
+      const next=nodes.language.value;
+      if (!['en','de'].includes(next)||language===next) return;
+      language=next;
+      try { localStorage.setItem('treehouse-news-language',language); } catch { /* Optional preference. */ }
+      feed=null;
+      issuerFeeds.clear();
+      limit=pageSize;
+      window.TreehouseNewsContext?.update(project ? newsEndpoint() : null,marketContext?.snapshot,language);
+      load();
+      loadWatchlist();
+    });
     nodes.query.addEventListener('input',()=>{limit=pageSize;render();});
     nodes['heatmap-universe'].addEventListener('change',event=>{
       heatmapScope=event.target.value;
@@ -527,16 +560,6 @@
         control.setAttribute('aria-pressed',String(control===button));
       }
       renderHeatmap();
-    });
-    nodes.depots.addEventListener('click',event=>{
-      const button=event.target.closest('button[data-depot]');
-      if (!button||depotId===button.dataset.depot) return;
-      depotId=button.dataset.depot;
-      focusTicker='';
-      limit=pageSize;
-      renderWatchlist();
-      renderMarket();
-      loadWatchlist();
     });
     nodes.topics.addEventListener('click',event=>{
       const button=event.target.closest('button[data-topic]');
@@ -559,9 +582,8 @@
     project=context.project;
     marketContext=context;
     depots=project ? context.depots : [];
-    if (depotId && !selectedDepot()) depotId='';
     if (!watchlist().some(stock=>stock.ticker===focusTicker)) focusTicker='';
-    window.TreehouseNewsContext?.update(project ? newsEndpoint() : null);
+    window.TreehouseNewsContext?.update(project ? newsEndpoint() : null,context.snapshot,language);
     window.TreehouseNewsMarket?.render(nodes.market,{...marketContext,depots});
     renderWatchlist();
     render();
@@ -584,7 +606,6 @@
     message='';
     missingIssuers=0;
     depots=[];
-    depotId='';
     focusTicker='';
     topic='';
     limit=pageSize;
