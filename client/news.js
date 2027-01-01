@@ -6,6 +6,7 @@
   const timestamp = new Intl.DateTimeFormat('de-DE', {dateStyle:'short',timeStyle:'short',timeZone});
   const clock = new Intl.DateTimeFormat('de-DE', {timeStyle:'short',timeZone});
   const dayFormat = new Intl.DateTimeFormat('sv-SE', {timeZone});
+  const editionFormat = new Intl.DateTimeFormat('en-US', {timeZone,dateStyle:'full'});
   const topicFilters = [
     ['', 'Alle'], ['latest', 'Aktuell'], ['markets', 'Märkte'], ['economy', 'Wirtschaft'],
     ['technology', 'Technologie'], ['companies', 'Unternehmen'], ['politics', 'Politik'], ['ai-forecasts', 'KI-Prognosen']
@@ -248,6 +249,9 @@
   }
 
   function render() {
+    const now=new Date();
+    nodes['edition-date'].dateTime=dayFormat.format(now);
+    nodes['edition-date'].textContent=editionFormat.format(now);
     const focused=document.activeElement;
     const focusedHeadline=nodes.articles.contains(focused) && focused.matches('a.news-headline') ? focused.href : null;
     const stocks=selectedNewsStocks();
@@ -504,7 +508,7 @@
   function mount(root) {
     panel=root;
     nodes=Object.fromEntries(['query','topics','message','articles','more','fetched','market',
-      'market-strip','curve','depots','watchlist','watchlist-stocks','heatmap','heatmap-board','heatmap-universe','heatmap-period',
+      'edition-date','market-strip','curve','depots','watchlist','watchlist-stocks','heatmap','heatmap-board','heatmap-universe','heatmap-period',
       'earnings','earnings-meta','earnings-dates'].map(key=>[key,root.querySelector('#news-'+key)]));
     window.addEventListener('popstate',followLegacyArticle);
     document.addEventListener('visibilitychange',scheduleNewsRefresh);
@@ -557,7 +561,7 @@
     depots=project ? context.depots : [];
     if (depotId && !selectedDepot()) depotId='';
     if (!watchlist().some(stock=>stock.ticker===focusTicker)) focusTicker='';
-    window.TreehouseNewsContext?.update(project ? newsEndpoint() : null,context.snapshot);
+    window.TreehouseNewsContext?.update(project ? newsEndpoint() : null);
     window.TreehouseNewsMarket?.render(nodes.market,{...marketContext,depots});
     renderWatchlist();
     render();

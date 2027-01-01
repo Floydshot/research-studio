@@ -1,15 +1,13 @@
 'use strict';
 
 (() => {
-  const product = [
-    ['vix','VIX'], ['tnx_10y','US 10Y'], ['eurusd','EUR/USD'],
-    ['GOLD','Gold'], ['BRENT','Brent'], ['BTC','Bitcoin']
-  ];
-  const number = new Intl.NumberFormat('de-DE',{maximumFractionDigits:2});
-  const fx = new Intl.NumberFormat('de-DE',{minimumFractionDigits:4,maximumFractionDigits:4});
+  const indices = new Map([['sp500','S&P 500'], ['nasdaq','Nasdaq']]);
+  const percent = new Intl.NumberFormat('en-US',{
+    style:'percent',signDisplay:'exceptZero',minimumFractionDigits:2,maximumFractionDigits:2
+  });
   const date = new Intl.DateTimeFormat('de-DE',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
   const pending = new Map(), quotes = new Map();
-  let strip, curve, api, snapshot, curveData, curveNote = '', stripNote = '';
+  let strip, curve, api, curveData, curveNote = '', stripNote = '';
   let chart;
 
   function node(tag,className,content) {
@@ -32,47 +30,30 @@
   }
 
   function changeFor(quote) {
-    if (!Number.isFinite(quote?.previous) || !Number.isFinite(quote.value) || quote.previous === 0) return null;
-    return (quote.unit === 'percent' ? (quote.value-quote.previous)*100 : (quote.value/quote.previous-1)*100);
-  }
-
-  function ecbQuote() {
-    const row=snapshot?.fx_rates;
-    const value=row?.rates?.USD;
-    if (row?.base==='EUR' && Number.isFinite(value) && value>0) return {
-      value, date:row.as_of, source:'EZB', sourceUrl:'https://www.ecb.europa.eu/stats/eurofxref/'
-    };
+    if (!Number.isFinite(quote?.previous) || !Number.isFinite(quote.value) || quote.previous<=0) return null;
+    return (quote.value-quote.previous)/quote.previous;
   }
 
   function renderStrip() {
     strip.hidden=!api;
     if (strip.hidden) return;
 
-    const list=node('dl','news-market-metrics deep-research-metrics deep-research-fiscal');
-    for (const [symbol,label] of product) {
+    const list=node('dl','news-index-moves');
+    for (const [symbol,label] of indices) {
       const row=node('div');
-      const quote=quotes.get(symbol) ?? (symbol==='eurusd' ? ecbQuote() : null);
+      const quote=quotes.get(symbol);
       const heading=node('dt',null,label);
       if (quote?.sourceUrl) heading.replaceChildren(external(label,quote.sourceUrl));
-      const value=Number.isFinite(quote?.value)
-        ? (symbol==='eurusd' ? fx : number).format(quote.value) + (quote.unit==='percent' ? ' %' : '') : '–';
-      const current=node('dd',null,value);
-      if (quote) current.title=[quote.currency,quote.source,quote.priceKind,displayDate(quote.date)].filter(Boolean).join(' · ');
-      row.append(heading,current);
       const change=changeFor(quote);
-      if (change!==null) {
-        const shown=(change>0 ? '+' : '') + number.format(change) + (quote.unit==='percent' ? ' bp' : ' %');
-        const delta=node('dd','deep-research-muted deep-research-delta',shown);
-        if (change!==0) delta.dataset.sign=change>0 ? 'positive' : 'negative';
-        row.append(delta);
-      }
+      const delta=node('dd',null,change===null ? '—' : percent.format(change));
+      if (change) delta.dataset.sign=change>0 ? 'positive' : 'negative';
+      if (quote) delta.title=[quote.source,displayDate(quote.date)].filter(Boolean).join(' · ');
+      row.append(heading,delta);
       list.append(row);
     }
-    const actions=node('div','news-strip-actions');
-    const status=node('span','news-message',stripNote);
+    const status=node('span','sr-only',stripNote);
     status.setAttribute('role','status');
-    actions.append(status);
-    strip.replaceChildren(list,actions);
+    strip.replaceChildren(list,status);
   }
 
   function maturity({tenor}) {
@@ -166,16 +147,15 @@
       if (!Array.isArray(data?.items)) throw new Error('Invalid market data');
       if (isCurve) {
         curveData=data;
-        if (data.benchmark && (!quotes.has('tnx_10y') || quotes.get('tnx_10y').date<data.benchmark.date)) {
-          quotes.set('tnx_10y',data.benchmark);
-        }
       } else {
         for (const item of data.items) {
-          if (Number.isFinite(item.value) && (!quotes.has(item.symbol) || quotes.get(item.symbol).date<=item.date)) {
+          if (indices.has(item.symbol) && Number.isFinite(item.value) &&
+            (!quotes.has(item.symbol) || quotes.get(item.symbol).date<=item.date)) {
             quotes.set(item.symbol,{source:data.source,sourceUrl:data.sourceUrl,...item});
           }
         }
-        stripNote=data.unavailable?.length ? 'Einige Marktkurse sind aktuell nicht verfügbar.' : '';
+        stripNote=[...indices.keys()].some(symbol=>changeFor(quotes.get(symbol))===null)
+          ? 'Einige Indexänderungen sind aktuell nicht verfügbar.' : '';
       }
     } catch (error) {
       if (pending.get(section)===controller && error.name!=='AbortError') {
@@ -185,8 +165,8 @@
     } finally {
       if (pending.get(section)===controller) {
         pending.delete(section);
-        renderStrip();
         if (isCurve) renderCurve();
+        else renderStrip();
       }
     }
   }
@@ -196,12 +176,11 @@
     curve=curveNode;
   }
 
-  function update(endpoint,data) {
+  function update(endpoint) {
     if (!strip) return;
     const changed=endpoint!==api;
     if (changed && api) reset();
     api=endpoint;
-    snapshot=data;
     renderStrip();
     if (changed) {
       renderCurve();
@@ -217,7 +196,6 @@
     pending.clear();
     quotes.clear();
     api=null;
-    snapshot=null;
     curveData=null;
     curveNote='';
     stripNote='';
