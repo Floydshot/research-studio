@@ -1792,10 +1792,11 @@
         const count=counts.get(scoreKey) ?? 0;
         return {stock,total,count,rate:!pending && total ? count/total : null};
       });
-      if (!preferred) ranked.sort((a,b)=>b.rate-a.rate || b.count-a.count || a.stock.ticker.localeCompare(b.stock.ticker));
+      const sorted=preferred ? model.sortPositions(ranked,'rate')
+        : ranked.sort((a,b)=>b.rate-a.rate || b.count-a.count || a.stock.ticker.localeCompare(b.stock.ticker));
       const list=el('ol','performance-score-list');
       list.setAttribute('aria-label',label+' positions · '+rateLabel);
-      for (const {stock,total,count,rate} of ranked.slice(0,3)) {
+      for (const {stock,total,count,rate} of sorted.slice(0,3)) {
         const row=el('li','performance-score-stock');
         row.dataset.ticker=stock.ticker;
         const score=el('span','performance-score-rate',rate===null ? '—' : share.format(rate));
