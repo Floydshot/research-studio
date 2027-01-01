@@ -49,7 +49,9 @@ near(net.annualHoldings.at(-1).portfolio, net.final.portfolio);
 const historical = { source: '5y', includeEtfCosts: true };
 near(project(historical).final.portfolio, gross.final.portfolio);
 near(project(historical, [{ ...held[0], customReturn: true }, held[1]]).final.portfolio, net.final.portfolio);
-assert.match(outlookEtfCostsNote(historical, held.slice(0, 1)), /already include fund expenses/);
+for (const source of ['5y', '10y', 'all']) {
+  assert.equal(outlookEtfCostsNote({ ...historical, source }, held.slice(0, 1)), '');
+}
 const unknown = [{ ...held[0], stock: unverified }];
 near(project({ includeEtfCosts: true }, unknown).final.portfolio, project({}, unknown).final.portfolio);
 assert.match(outlookEtfCostsNote({ ...base, includeEtfCosts: true }, unknown), /No verified expense ratio for Unverified fund/);

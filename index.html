@@ -3956,12 +3956,8 @@ const PortfolioInput = (() => {
     }
     function outlookEtfCostsNote(settings, etfs) {
       if (!settings.includeEtfCosts || !etfs.length) return '';
-      const historical = settings.source !== 'manual' && etfs.some(row => !row.customReturn);
       const missing = etfs.filter(row => (settings.source === 'manual' || row.customReturn) && etfExpenseRatioPct(row.stock) === null);
-      const parts = [];
-      if (historical) parts.push('Historical ETF returns already include fund expenses.');
-      if (missing.length) parts.push('No verified expense ratio for ' + missing.map(row => row.stock.name).join(', ') + '.');
-      return parts.join(' ');
+      return missing.length ? 'No verified expense ratio for ' + missing.map(row => row.stock.name).join(', ') + '.' : '';
     }
     function futureDividendBasis(stock, euro, dividends) {
       const growth = stock.dividend_growth, growthCurrencyMatches = growth && growth.currency === stock.currency;
