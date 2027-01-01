@@ -554,6 +554,7 @@ html[data-theme="light"] .deep-research-revenue {
   gap: 5px 10px;
 }
 .deep-research-calendar-title {
+  flex: 0 0 min(100%, 7.5rem);
   font-size: clamp(11px, 1vw, 13px);
   font-weight: 550;
 }
