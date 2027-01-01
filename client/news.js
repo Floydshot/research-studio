@@ -288,7 +288,7 @@
       nodes.fetched.textContent=timestamp.format(new Date(fetchedAt));
     }
     nodes.query.disabled=!project;
-    for (const button of nodes.language.children) button.disabled=!project;
+    nodes.language.disabled=!project;
     syncButtons(nodes.topics,topicFilters,'topic',topic);
     nodes.topics.hidden=!project;
     nodes.message.textContent=!project ? ''
@@ -502,13 +502,22 @@
     loadWatchlist();
   }
 
-  function markSelectedOption(group,value) {
-    for (const button of group.children) button.setAttribute('aria-pressed',String(button.value===value));
+  function showSwitchTarget(button,current) {
+    for (const icon of button.children) {
+      const {option,label}=icon.dataset;
+      const isTarget=option!==current;
+      icon.toggleAttribute('hidden',!isTarget);
+      if (isTarget) {
+        button.value=option;
+        button.title=label;
+        button.setAttribute('aria-label',label);
+      }
+    }
   }
 
   function setTheme(theme) {
     document.body.dataset.newsTheme=theme;
-    markSelectedOption(nodes.theme,theme);
+    showSwitchTarget(nodes.theme,theme);
   }
 
   function mount(root) {
@@ -523,23 +532,20 @@
       if (localStorage.getItem('treehouse-news-language')==='de') language='de';
     } catch { /* Preferences still work for this session. */ }
     setTheme(theme);
-    markSelectedOption(nodes.language,language);
+    showSwitchTarget(nodes.language,language);
     window.addEventListener('popstate',followLegacyArticle);
     document.addEventListener('visibilitychange',scheduleNewsRefresh);
     window.addEventListener('pageshow',event=>{if(event.persisted) scheduleNewsRefresh();});
     window.TreehouseNewsContext?.mount(nodes.curve,nodes.indicators);
-    nodes.theme.addEventListener('click',event=>{
-      const next=event.target.closest('button')?.value;
-      if (!next||next===document.body.dataset.newsTheme) return;
+    nodes.theme.addEventListener('click',()=>{
+      const next=nodes.theme.value;
       setTheme(next);
       try { localStorage.setItem('treehouse-news-theme',next); } catch { /* Optional preference. */ }
       window.TreehouseNewsContext?.repaint();
     });
-    nodes.language.addEventListener('click',event=>{
-      const next=event.target.closest('button')?.value;
-      if (!next||language===next) return;
-      language=next;
-      markSelectedOption(nodes.language,language);
+    nodes.language.addEventListener('click',()=>{
+      language=nodes.language.value;
+      showSwitchTarget(nodes.language,language);
       try { localStorage.setItem('treehouse-news-language',language); } catch { /* Optional preference. */ }
       feed=null;
       issuerFeeds.clear();
