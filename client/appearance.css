@@ -331,16 +331,6 @@
 
 .studio-nav-trigger::-webkit-details-marker { display: none; }
 
-.studio-nav-chevron.project-menu-chevron {
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline-start: 50%;
-  width: 12px;
-  height: 12px;
-  translate: -50% 0;
-}
-
-.studio-picker[open] .studio-nav-chevron { transform: rotate(180deg); }
 .studio-picker[open] :is(#studio-nav-label, #studio-nav-account-label) {
   text-decoration: underline;
   text-underline-offset: .15em;
@@ -871,9 +861,10 @@ body:is([data-studio="research"], [data-studio="future"]) .custom-depot-tabs > .
   overflow-y: hidden;
   overscroll-behavior-x: contain;
   touch-action: pan-x;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line) transparent;
+  scrollbar-width: none;
 }
+
+:is(.page-heading .tabs, .studio-depot-tabs)::-webkit-scrollbar { display: none; }
 
 :is(.page-heading .tabs, .studio-depot-tabs) .tab {
   min-height: var(--studio-depot-tab-height);
@@ -884,8 +875,6 @@ body:is([data-studio="research"], [data-studio="future"]) .custom-depot-tabs > .
 
 @media (max-width: 700px) {
   body[data-studio="research"] .custom-depot-tabs { column-gap: 8px; }
-  :is(.page-heading .tabs, .studio-depot-tabs) { scrollbar-width: none; }
-  :is(.page-heading .tabs, .studio-depot-tabs)::-webkit-scrollbar { display: none; }
 }
 
 :is(.page-heading, .studio-depot-tabs) .tab[aria-selected="true"] {
