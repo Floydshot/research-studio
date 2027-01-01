@@ -19,7 +19,7 @@
       marketError:'Marktkurse konnten nicht geladen werden.'}
   };
   const pending = new Map(), quotes = new Map();
-  let strip, curve, tile, api, snapshot, curveData, curveNote = '', stripNote = '';
+  let curve, tile, api, snapshot, curveData, curveNote = '', marketNote = '';
   let language='en', words=labels.en, formats=formatters(language);
   let chart;
 
@@ -91,26 +91,6 @@
     return [quote?.source,displayDate(quote?.date),quote?.currency].filter(Boolean).join(' · ');
   }
 
-  function quoteMove(quote,className) {
-    const change=changeFor(quote);
-    const delta=node('dd',className,change===null ? '—' : formats.percent.format(change));
-    if (change) delta.dataset.sign=change>0 ? 'positive' : 'negative';
-    if (quote) delta.title=quoteDate(quote);
-    return delta;
-  }
-
-  function renderStrip() {
-    strip.hidden=!api;
-    if (strip.hidden) return;
-
-    const list=node('dl','news-index-moves');
-    const row=node('div');
-    const quote=quotes.get('sp500');
-    row.append(quoteHeading('S&P 500',quote),quoteMove(quote));
-    list.append(row);
-    strip.replaceChildren(list);
-  }
-
   function renderTile() {
     if (!tile) return;
     tile.hidden=!api;
@@ -123,17 +103,18 @@
         ? (symbol==='eurusd' ? formats.fx : formats.number).format(quote.value) : '—');
       if (quote) value.title=quoteDate(quote);
       row.append(quoteHeading(label,quote),value);
-      if (changeFor(quote)!==null) row.append(quoteMove(quote,'news-indicator-move'));
+      const change=changeFor(quote);
+      if (change!==null) {
+        const delta=node('dd','news-indicator-move',formats.percent.format(change));
+        if (change) delta.dataset.sign=change>0 ? 'positive' : 'negative';
+        delta.title=quoteDate(quote);
+        row.append(delta);
+      }
       list.append(row);
     }
-    const status=node('span','sr-only',stripNote ? words[stripNote] : '');
+    const status=node('span','sr-only',marketNote ? words[marketNote] : '');
     status.setAttribute('role','status');
     tile.replaceChildren(list,status);
-  }
-
-  function renderMarket() {
-    renderStrip();
-    renderTile();
   }
 
   function maturity({tenor}) {
@@ -212,15 +193,15 @@
       curveNote='';
       renderCurve();
     } else {
-      stripNote='marketLoading';
-      renderMarket();
+      marketNote='marketLoading';
+      renderTile();
     }
     try {
       const response=await fetch(api+'/context/'+section,{method:'POST',cache:'no-store',signal:controller.signal});
       if (pending.get(section)!==controller) return;
       if (!response.ok) {
         if (isCurve) curveNote='curveError';
-        else stripNote='marketError';
+        else marketNote='marketError';
         return;
       }
       const data=await response.json();
@@ -235,30 +216,29 @@
             quotes.set(item.symbol,{source:data.source,sourceUrl:data.sourceUrl,...item});
           }
         }
-        stripNote=[...indicators.keys()].some(symbol=>!indicatorQuote(symbol)) ? 'marketPartial' : '';
+        marketNote=[...indicators.keys()].some(symbol=>!indicatorQuote(symbol)) ? 'marketPartial' : '';
       }
     } catch (error) {
       if (pending.get(section)===controller && error.name!=='AbortError') {
         if (isCurve) curveNote='curveError';
-        else stripNote='marketError';
+        else marketNote='marketError';
       }
     } finally {
       if (pending.get(section)===controller) {
         pending.delete(section);
         if (isCurve) renderCurve();
-        else renderMarket();
+        else renderTile();
       }
     }
   }
 
-  function mount(stripNode,curveNode,tileNode) {
-    strip=stripNode;
+  function mount(curveNode,tileNode) {
     curve=curveNode;
     tile=tileNode;
   }
 
   function update(endpoint,data,lang='en') {
-    if (!strip) return;
+    if (!tile) return;
     const changed=endpoint!==api;
     const nextLanguage=lang==='de' ? 'de' : 'en';
     const languageChanged=nextLanguage!==language;
@@ -270,7 +250,7 @@
       words=labels[language];
       formats=formatters(language);
     }
-    renderMarket();
+    renderTile();
     if (changed || languageChanged) renderCurve();
     if (changed) {
       if (api) {
@@ -288,11 +268,10 @@
     snapshot=null;
     curveData=null;
     curveNote='';
-    stripNote='';
-    strip?.replaceChildren();
+    marketNote='';
     curve?.replaceChildren();
     tile?.replaceChildren();
-    renderMarket();
+    renderTile();
     renderCurve();
   }
 

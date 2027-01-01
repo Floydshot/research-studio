@@ -6,7 +6,6 @@
   const timestamp = new Intl.DateTimeFormat('de-DE', {dateStyle:'short',timeStyle:'short',timeZone});
   const clock = new Intl.DateTimeFormat('de-DE', {timeStyle:'short',timeZone});
   const dayFormat = new Intl.DateTimeFormat('sv-SE', {timeZone});
-  const editionFormat = new Intl.DateTimeFormat('en-US', {timeZone,weekday:'long',month:'long',day:'numeric'});
   const topicFilters = [
     ['', 'Alle'], ['latest', 'Aktuell'], ['markets', 'Märkte'], ['economy', 'Wirtschaft'],
     ['technology', 'Technologie'], ['companies', 'Unternehmen'], ['politics', 'Politik'], ['forecasts', 'Prognosen']
@@ -250,9 +249,6 @@
   }
 
   function render() {
-    const now=new Date();
-    nodes['edition-date'].dateTime=dayFormat.format(now);
-    nodes['edition-date'].textContent=editionFormat.format(now);
     const focused=document.activeElement;
     const focusedHeadline=nodes.articles.contains(focused) && focused.matches('a.news-headline') ? focused.href : null;
     const stocks=selectedNewsStocks();
@@ -518,7 +514,7 @@
   function mount(root) {
     panel=root;
     nodes=Object.fromEntries(['query','topics','message','articles','more','fetched','market',
-      'edition-date','market-strip','indicators','curve','theme','language','watchlist','watchlist-stocks',
+      'indicators','curve','theme','language','watchlist','watchlist-stocks',
       'heatmap','heatmap-board','heatmap-universe','heatmap-period',
       'earnings','earnings-meta','earnings-dates'].map(key=>[key,root.querySelector('#news-'+key)]));
     let theme='light';
@@ -531,7 +527,7 @@
     window.addEventListener('popstate',followLegacyArticle);
     document.addEventListener('visibilitychange',scheduleNewsRefresh);
     window.addEventListener('pageshow',event=>{if(event.persisted) scheduleNewsRefresh();});
-    window.TreehouseNewsContext?.mount(nodes['market-strip'],nodes.curve,nodes.indicators);
+    window.TreehouseNewsContext?.mount(nodes.curve,nodes.indicators);
     nodes.theme.addEventListener('click',event=>{
       const next=event.target.closest('button')?.value;
       if (!next||next===document.body.dataset.newsTheme) return;
