@@ -565,17 +565,18 @@ body[data-studio="performance"] #summary { display: none; }
   color: var(--faint);
 }
 
-.performance-purchase-heading { margin: 0; }
 .performance-disclosure {
   display: flex;
   width: 100%;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   padding: 0;
   border: 0;
   background: transparent;
   color: inherit;
+  font: inherit;
   text-align: start;
+  white-space: nowrap;
 }
 
 .performance-disclosure:disabled { cursor: default; opacity: 1; }
@@ -585,7 +586,8 @@ body[data-studio="performance"] #summary { display: none; }
 
 #performance-purchase-table {
   --purchase-history-row-height: 2.375rem;
-  margin-block-start: 10px;
+  max-block-size: calc(6 * var(--purchase-history-row-height));
+  overflow: auto;
 }
 
 #performance-purchase-table :is(th,td) {
@@ -605,12 +607,13 @@ body[data-studio="performance"] #summary { display: none; }
 #performance-purchase-table .stock-title { font-size: inherit; font-weight: 500; }
 #performance-purchase-table :is(th,td):nth-child(2),
 #performance-purchase-table :is(th,td):last-child { text-align: start; }
+#performance-purchase-empty td { color: var(--muted); white-space: normal; }
 
 @media (min-width: 901px) {
-  #performance-purchase-table { overflow: visible; }
+  #performance-purchase-table[data-expanded] { max-block-size: none; overflow: visible; }
 }
 @media (max-width: 900px) {
-  #performance-purchase-table { max-block-size: 75dvh; }
+  #performance-purchase-table[data-expanded] { max-block-size: 75dvh; }
 }
 
 .performance-rating {

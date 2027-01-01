@@ -748,7 +748,7 @@
     }
   </style>
   <link rel="stylesheet" href="client/appearance.css?v=mobile-studio-order">
-  <link rel="stylesheet" href="client/performance.css?v=purchase-history-preview">
+  <link rel="stylesheet" href="client/performance.css?v=purchase-history-scroll">
   <link rel="stylesheet" href="client/deep-research.css?v=earnings-header-search-aligned">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=forest-themes">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
@@ -1063,19 +1063,21 @@
               <div id="performance-benchmark-cards" class="performance-score-grid"></div>
             </section>
             <section id="performance-activity" aria-labelledby="performance-purchase-title">
-              <h2 class="performance-purchase-heading">
-                <button id="performance-purchase-toggle" class="performance-disclosure" type="button" aria-expanded="false" aria-controls="performance-purchase-table">
-                  <span id="performance-purchase-title" class="dashboard-section-title">Purchase History</span>
-                  <span id="performance-purchase-count"></span>
-                  <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
-                </button>
-              </h2>
               <button id="performance-add-purchase" type="button" hidden>Add shares</button>
-              <p id="performance-purchase-empty" class="performance-note">No purchases or transfers saved for the selected positions yet.</p>
-              <div id="performance-purchase-table" class="deep-research-table-scroll treehouse-rounded-table" role="region" aria-labelledby="performance-purchase-title" tabindex="0" hidden>
+              <div id="performance-purchase-table" class="deep-research-table-scroll treehouse-rounded-table" role="region" aria-labelledby="performance-purchase-title" tabindex="0">
                 <table>
-                  <thead><tr><th scope="col">Position</th><th scope="col">Date</th><th scope="col">Shares</th><th scope="col" title="Total cost divided by shares for imported history">Cost per share</th><th scope="col">Total cost</th><th scope="col" title="Purchase cost divided by the full position value at the latest available EUR quote">% of stock</th><th scope="col">Rating</th></tr></thead>
+                  <thead><tr>
+                    <th scope="col" aria-label="Position">
+                      <button id="performance-purchase-toggle" class="performance-disclosure" type="button" aria-expanded="false" aria-controls="performance-purchase-table" disabled>
+                        <span id="performance-purchase-title">Purchase History</span>
+                        <span id="performance-purchase-count">—</span>
+                        <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
+                      </button>
+                    </th>
+                    <th scope="col">Date</th><th scope="col">Shares</th><th scope="col" title="Total cost divided by shares for imported history">Cost per share</th><th scope="col">Total cost</th><th scope="col" title="Purchase cost divided by the full position value at the latest available EUR quote">% of stock</th><th scope="col">Rating</th>
+                  </tr></thead>
                   <tbody id="performance-purchases"></tbody>
+                  <tbody id="performance-purchase-empty" hidden><tr><td colspan="7">No purchases or transfers saved for the selected positions yet.</td></tr></tbody>
                 </table>
               </div>
             </section>
@@ -1366,7 +1368,7 @@
   <script src="client/eur-market.js?v=eur-listings"></script>
   <script src="client/open-project-demo.js?v=3"></script>
   <script src="client/performance-model.js?v=position-table-sort"></script>
-  <script src="client/performance.js?v=purchase-history-ratings-ready"></script>
+  <script src="client/performance.js?v=purchase-history-scroll"></script>
   <script src="client/deep-research-breakdown.js?v=research-chart-workspace"></script>
   <script src="client/deep-research-sankey.js?v=research-depots"></script>
   <script src="client/deep-research-chart-data.js?v=quarter-document-cards"></script>

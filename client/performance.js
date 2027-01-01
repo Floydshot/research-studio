@@ -388,7 +388,9 @@
     scrubSeries=[];
     if(!section) return;
     for(const id of ['performance-positions-body','performance-purchases','performance-ratings','performance-benchmark-cards']) $(id).replaceChildren();
-    showPurchaseHistory(false);
+    $('performance-purchase-count').textContent='—';
+    $('performance-purchase-empty').hidden=true;
+    resetPurchaseHistory();
     $('performance-position-table').hidden=true;
     $('performance-overview-depots').hidden=true;
     $('performance-benchmarks').hidden=true;
@@ -676,7 +678,8 @@
     mountBuyDialog();
     mountEntryDialog();
     $('performance-purchase-toggle').addEventListener('click',event=>{
-      showPurchaseHistory(event.currentTarget.getAttribute('aria-expanded')!=='true');
+      if(event.currentTarget.getAttribute('aria-expanded')==='true') resetPurchaseHistory();
+      else showPurchaseHistory(true);
     });
     const legend=$('performance-purchase-volume-legend');
     legend.replaceChildren(...model.purchaseSentimentBands.map(({key,label})=>{
@@ -794,7 +797,7 @@
       focusedBuy=null;
       availableBuys=[];
       selected='';
-      showPurchaseHistory(false);
+      resetPurchaseHistory();
     }
     if(change) purchaseHistories=null;
     context=next;
@@ -1262,7 +1265,7 @@
         selected=selected===ticker ? '' : ticker;
         selectedPurchasePeriod=null;
         selectedPurchaseBand=null;
-        showPurchaseHistory(false);
+        resetPurchaseHistory();
         paint(false);
         if(rowTop!==null) {
           const shift=row.getBoundingClientRect().top-rowTop;
@@ -1704,8 +1707,12 @@
     expanded=expanded && canExpand;
     control.disabled=!canExpand;
     control.setAttribute('aria-expanded',String(expanded));
-    for(let index=purchasePreviewSize; index<rows.length; index++) rows[index].hidden=!expanded;
-    if(!expanded) $('performance-purchase-table').scrollTop=0;
+    $('performance-purchase-table').toggleAttribute('data-expanded',expanded);
+  }
+
+  function resetPurchaseHistory() {
+    showPurchaseHistory(false);
+    $('performance-purchase-table').scrollTop=0;
   }
 
   function renderPurchases(history,scope) {
@@ -1749,9 +1756,9 @@
       row.append(cell);
       return row;
     }));
-    $('performance-purchase-empty').hidden=history.length>0;
-    $('performance-purchase-table').hidden=!history.length;
-    $('performance-purchase-count').textContent=history.length ? String(history.length) : '';
+    const historyUnavailable=!history.length && (pending || purchaseSyncFailed);
+    $('performance-purchase-empty').hidden=history.length>0 || historyUnavailable;
+    $('performance-purchase-count').textContent=historyUnavailable ? '—' : String(history.length);
     showPurchaseHistory($('performance-purchase-toggle').getAttribute('aria-expanded')==='true');
   }
 
