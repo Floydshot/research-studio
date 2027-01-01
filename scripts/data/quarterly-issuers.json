@@ -1,0 +1,665 @@
+{
+  "AAPL": {
+    "irPages": [
+      "https://investor.apple.com/investor-relations/",
+      "https://www.apple.com/investor/",
+      "https://www.apple.com/newsroom/search/?q=earnings"
+    ],
+    "description": "Apple entwickelt iPhone, Mac, iPad und tragbare Geräte. Dazu kommen Dienste wie App Store, iCloud, Apple Music und AppleCare.",
+    "events": [
+      {
+        "periodEnd": "2026-09-26",
+        "releaseDate": "2026-11-02",
+        "fiscalYear": 2026,
+        "label": "Q4 2026",
+        "sourceUrl": "https://www.apple.com/newsroom/2026/11/apple-reports-fourth-quarter-results/",
+        "metrics": {
+          "revenue": 114477000000,
+          "dilutedEps": 2.1
+        },
+        "timing": "after-close",
+        "documents": [
+          {
+            "kind": "report",
+            "title": "Apple Q4 FY2026 · Consolidated Financial Statements",
+            "url": "https://www.apple.com/newsroom/pdfs/fy2026q4/FY26_Q4_Consolidated_Financial_Statements.pdf"
+          }
+        ]
+      }
+    ]
+  },
+  "ACN": {
+    "description": "Accenture bietet Technologie- und Strategieberatung, Systemintegration und ausgelagerte Geschäftsprozesse für internationale Unternehmen an.",
+    "events": [
+      {
+        "periodEnd": "2026-11-30",
+        "releaseDate": "2026-12-17",
+        "fiscalYear": 2027,
+        "sourceUrl": "https://newsroom.accenture.com/news/2026/accenture-reports-first-quarter-fiscal-2027-results",
+        "metrics": {
+          "revenue": 19436395000,
+          "operatingIncome": 3337548000,
+          "netIncome": 2487898000,
+          "incomeBeforeTax": 3245967000,
+          "taxProvision": 758069000,
+          "dilutedEps": 4.06,
+          "basicEps": 4.12,
+          "dilutedShares": 601556782
+        },
+        "timing": "before-open",
+        "documents": [
+          {
+            "kind": "report",
+            "title": "Accenture Q1 FY2027 · Earnings Release",
+            "url": "https://newsroom.accenture.com/content/1qfy27-earnings/accenture-reports-first-quarter-fiscal-2027-results.pdf",
+            "sourcePage": "https://newsroom.accenture.com/news/2026/accenture-reports-first-quarter-fiscal-2027-results"
+          },
+          {
+            "kind": "presentation",
+            "title": "Accenture Q1 FY2027 · Earnings Presentation",
+            "url": "https://investor.accenture.com/~/media/Files/A/accenture-v4/investors/earnings-reports/2027/accentures-first-quarter-fiscal-2027-earnings-presentation.pdf",
+            "sourcePage": "https://investor.accenture.com/news-and-events/events-calendar"
+          }
+        ]
+      }
+    ]
+  },
+  "ADBE": {
+    "irPages": [
+      "https://www.adobe.com/investor-relations/financial-documents.html"
+    ],
+    "description": "Adobe verkauft Software für Kreativarbeit, digitale Dokumente und digitale Kundenerlebnisse. Wichtige Produkte sind Creative Cloud und Acrobat."
+  },
+  "ADI": {
+    "description": "Analog Devices entwickelt analoge, Mixed-Signal- und digitale Signalverarbeitungschips für Industrie, Fahrzeuge, Kommunikation und Konsumgüter.",
+    "events": [
+      {
+        "periodEnd": "2026-10-31",
+        "releaseDate": "2026-11-24",
+        "fiscalYear": 2026,
+        "label": "Q4 2026",
+        "sourceUrl": "https://investor.analog.com/news-releases/news-release-details/analog-devices-reports-record-fourth-quarter-and-fiscal-2026",
+        "metrics": {
+          "revenue": 4373420000,
+          "costOfRevenue": 1340700000,
+          "grossProfit": 3032720000,
+          "operatingIncome": 1868514000,
+          "netIncome": 1650159000,
+          "dilutedEps": 3.4,
+          "basicEps": 3.41,
+          "incomeBeforeTax": 1833896000,
+          "taxProvision": 183737000,
+          "operatingCashFlow": 2341030000,
+          "dilutedShares": 486052000
+        },
+        "timing": "before-open",
+        "documents": [
+          {
+            "kind": "report",
+            "title": "Analog Devices Q4 FY2026 · Earnings Release",
+            "url": "https://investor.analog.com/node/30976/pdf",
+            "sourcePage": "https://investor.analog.com/news-releases/news-release-details/analog-devices-reports-record-fourth-quarter-and-fiscal-2026"
+          }
+        ]
+      }
+    ]
+  },
+  "ADSK": {
+    "description": "Autodesk verkauft Software für Konstruktion, Architektur, Bau, Fertigung und digitale Medien, darunter AutoCAD und Revit."
+  },
+  "AKAM": {
+    "description": "Akamai bietet Dienste für Website- und Datenübertragung, Cybersicherheit und verteilte Cloud-Infrastruktur."
+  },
+  "AMAT": {
+    "description": "Applied Materials liefert Maschinen und Service für die Herstellung von Halbleitern und Displays."
+  },
+  "AMD": {
+    "irPages": [
+      "https://ir.amd.com/financial-information/financial-results"
+    ],
+    "description": "AMD entwickelt Prozessoren, Grafikchips und KI-Beschleuniger für Rechenzentren und PCs sowie Chips für Spielekonsolen und eingebettete Systeme."
+  },
+  "AMZN": {
+    "irPages": [
+      "https://ir.aboutamazon.com/quarterly-results/default.aspx",
+      "https://ir.aboutamazon.com/events/default.aspx"
+    ],
+    "events": [
+      {
+        "periodEnd": "2026-09-30",
+        "releaseDate": "2026-10-29",
+        "timing": "after-close",
+        "label": "Q3 2026",
+        "sourceUrl": "https://ir.aboutamazon.com/events/event-details/2026/Q3-2026-Amazoncom-Inc-Earnings-Conference-Call/default.aspx",
+        "documents": [
+          {
+            "kind": "presentation",
+            "title": "Amazon Q3 2026 · Webcast-Präsentation",
+            "url": "https://s2.q4cdn.com/299287126/files/doc_earnings/2026/q3/presentation/Webslides_Q326.pdf"
+          },
+          {
+            "kind": "report",
+            "title": "Amazon Q3 2026 · Earnings Release",
+            "url": "https://s2.q4cdn.com/299287126/files/doc_earnings/2026/q3/earnings-result/AMZN-Q3-2026-Earnings-Release.pdf"
+          }
+        ],
+        "webcastUrl": "https://ir.aboutamazon.com/files/doc_earnings/2026/q3/Q3-2026-Amazon-Earnings-Conference-Call.mp3"
+      }
+    ],
+    "description": "Amazon betreibt Onlinehandel und einen Marktplatz, verkauft Werbung und Abonnements und bietet Cloud-Infrastruktur und Dienste über AWS an."
+  },
+  "ANET": {
+    "description": "Arista Networks entwickelt Ethernet-Switches und Netzwerksoftware für Cloud-Anbieter, Rechenzentren und Unternehmensnetze."
+  },
+  "APH": {
+    "description": "Amphenol produziert Steckverbinder, Kabelsysteme und Sensoren für Rechenzentren, Kommunikation, Fahrzeuge, Industrie und Luftfahrt."
+  },
+  "ASML": {
+    "irPages": [
+      "https://www.asml.com/en/investors/financial-results"
+    ]
+  },
+  "AVGO": {
+    "irPages": [
+      "https://investors.broadcom.com/company-information/past-events",
+      "https://investors.broadcom.com/financial-information/quarterly-results"
+    ],
+    "description": "Broadcom entwickelt Halbleiter für Rechenzentren, Netzwerke und Endgeräte. IT-Infrastruktursoftware wie VMware bildet den zweiten Geschäftsbereich."
+  },
+  "CDNS": {
+    "irPages": [
+      "https://www.cadence.com/en_US/home/company/investor-relations.html"
+    ],
+    "description": "Cadence liefert Entwurfssoftware, Verifikationssysteme und IP für die Entwicklung von Halbleitern und elektronischen Systemen."
+  },
+  "CDW": {
+    "description": "CDW vertreibt IT-Hardware, Software und Cloud-Dienste und unterstützt Unternehmen und öffentliche Einrichtungen bei deren Einführung und Betrieb."
+  },
+  "CIEN": {
+    "description": "Ciena entwickelt optische Netzausrüstung und Software für Telekommunikationsanbieter und große Datennetze."
+  },
+  "COHR": {
+    "description": "Coherent stellt Laser, optische Komponenten und photonische Systeme für Kommunikation, Fertigung und weitere technologische Anwendungen her.",
+    "events": [
+      {
+        "periodEnd": "2026-09-30",
+        "releaseDate": "2026-11-04",
+        "fiscalYear": 2027,
+        "label": "Q1 2027",
+        "sourceUrl": "https://ir.coherent.com/news-releases/news-release-details/coherent-corp-reports-first-quarter-fiscal-2027-results",
+        "metrics": {
+          "revenue": 2370300000,
+          "netIncome": 381600000,
+          "incomeBeforeTax": 358800000,
+          "dilutedEps": 1.9,
+          "basicEps": 1.96
+        },
+        "timing": "after-close",
+        "documents": [
+          {
+            "kind": "report",
+            "title": "Coherent Q1 FY2027 · Earnings Release",
+            "url": "https://ir.coherent.com/node/18411/pdf",
+            "sourcePage": "https://ir.coherent.com/news-releases/news-release-details/coherent-corp-reports-first-quarter-fiscal-2027-results"
+          }
+        ]
+      }
+    ]
+  },
+  "CRM": {
+    "irPages": [
+      "https://investor.salesforce.com/financials/default.aspx"
+    ],
+    "description": "Salesforce verkauft Cloud-Software für Vertrieb, Kundenservice, Marketing und Datenintegration. Slack unterstützt die Zusammenarbeit.",
+    "events": [
+      {
+        "periodEnd": "2026-10-31",
+        "releaseDate": "2026-12-02",
+        "fiscalYear": 2027,
+        "sourceUrl": "https://investor.salesforce.com/news/news-details/2026/Salesforce-Delivers-Record-Third-Quarter-Fiscal-2027-Results/default.aspx",
+        "metrics": {
+          "revenue": 11630000000,
+          "costOfRevenue": 2581000000,
+          "grossProfit": 9049000000,
+          "operatingIncome": 2657000000,
+          "netIncome": 2034000000,
+          "dilutedEps": 2.47,
+          "basicEps": 2.5
+        },
+        "timing": "after-close",
+        "webcastUrl": "https://salesforce-q3-fy27-earnings-conference-call.open-exchange.net/"
+      }
+    ]
+  },
+  "CRWD": {
+    "description": "CrowdStrike verkauft cloudbasierte Sicherheitssoftware. Die Plattform deckt Endgeräte, Identitäten, Unternehmenssysteme und Cloud-Workloads ab.",
+    "events": [
+      {
+        "periodEnd": "2026-10-31",
+        "releaseDate": "2026-11-23",
+        "fiscalYear": 2027,
+        "label": "Q3 2027",
+        "timing": "before-open",
+        "sourceUrl": "https://ir.crowdstrike.com/news-releases/news-release-details/crowdstrike-reports-third-quarter-fiscal-year-2027-financial/",
+        "webcastUrl": "https://crowdstrike-fiscal-third-quarter-2027-financial-results.open-exchange.net/registration",
+        "metrics": {
+          "revenue": 1583419000,
+          "operatingIncome": -756000,
+          "incomeBeforeTax": 41728000,
+          "taxProvision": 17295000,
+          "netIncome": 24433000,
+          "researchAndDevelopment": 450045000
+        },
+        "documents": [
+          {
+            "kind": "report",
+            "title": "CrowdStrike Q3 FY2027 · Earnings Release",
+            "url": "https://ir.crowdstrike.com/node/18091/pdf"
+          }
+        ]
+      }
+    ]
+  },
+  "CSCO": {
+    "irPages": [
+      "https://investor.cisco.com/financial-information/financial-results/default.aspx",
+      "https://investor.cisco.com/events-and-presentations/default.aspx"
+    ],
+    "events": [
+      {
+        "periodEnd": "2026-10-24",
+        "releaseDate": "2026-11-12",
+        "timing": "after-close",
+        "label": "Q1 2027",
+        "sourceUrl": "https://investor.cisco.com/events-and-presentations/event-details/2026/Cisco-Q1FY27-Earnings-Results/default.aspx",
+        "documents": [
+          {
+            "kind": "presentation",
+            "title": "Cisco Q1 FY2027 · Earnings Slides",
+            "url": "https://s21.q4cdn.com/812015656/files/doc_earnings/2027/q1/presentation/Q1-27-Earnings-Slides.pdf"
+          },
+          {
+            "kind": "report",
+            "title": "Cisco Q1 FY2027 · Earnings Release",
+            "url": "https://s21.q4cdn.com/812015656/files/doc_earnings/2027/q1/earnings-result/Q1FY27-Press-Release.pdf"
+          }
+        ],
+        "webcastUrl": "https://events.q4inc.com/attendee/871235862"
+      }
+    ],
+    "description": "Cisco liefert Netzwerkgeräte und Software für Unternehmen, Rechenzentren und Netzbetreiber. Sicherheitsprodukte, Zusammenarbeit und Beobachtbarkeit ergänzen das Netzwerkgeschäft."
+  },
+  "CTSH": {
+    "description": "Cognizant bietet IT-Beratung, Softwareentwicklung, Systembetrieb und ausgelagerte Geschäftsprozesse an."
+  },
+  "DDOG": {
+    "description": "Datadog verkauft Cloud-Software zur Überwachung, Analyse und Absicherung von Anwendungen und IT-Infrastruktur."
+  },
+  "DELL": {
+    "description": "Dell Technologies vertreibt PCs, Server und Speicher. Dell betreut Unternehmen beim Betrieb ihrer Rechenzentrums- und Arbeitsplatzinfrastruktur."
+  },
+  "FFIV": {
+    "description": "F5 vertreibt Software und Systeme für Bereitstellung, Sicherheit und Lastverteilung von Anwendungen."
+  },
+  "FICO": {
+    "description": "Fair Isaac verkauft Kredit- und Risikoscores sowie Software zur Analyse und Automatisierung von Entscheidungen."
+  },
+  "FLEX": {
+    "description": "Flex entwickelt, produziert und liefert Elektronik im Auftrag von Unternehmen aus Industrie, Fahrzeugtechnik, Gesundheit und anderen Branchen."
+  },
+  "FSLR": {
+    "description": "First Solar entwickelt und produziert Dünnschicht-Solarmodule, überwiegend für große Photovoltaikprojekte."
+  },
+  "FTNT": {
+    "description": "Fortinet verkauft Firewalls und Sicherheitssoftware zum Schutz von Unternehmensnetzen, Cloud-Zugängen und Endgeräten."
+  },
+  "GDDY": {
+    "description": "GoDaddy bietet Domain-Registrierung, Webhosting, Website-Baukästen und Online-Handelswerkzeuge für kleinere Unternehmen."
+  },
+  "GEN": {
+    "description": "Gen Digital vertreibt digitale Sicherheits- und Identitätsschutzprodukte für Verbraucher, unter anderem unter den Marken Norton und Avast."
+  },
+  "GLW": {
+    "description": "Corning stellt Spezialglas, Keramik und optische Produkte her, etwa für Displays, Glasfasernetze, Fahrzeuge und Labore."
+  },
+  "GOOGL": {
+    "irPages": [
+      "https://abc.xyz/investor/earnings/"
+    ]
+  },
+  "HPE": {
+    "description": "Hewlett Packard Enterprise vertreibt Server, Speicher und Netzwerktechnik sowie Dienstleistungen für private und hybride Cloud-Infrastruktur.",
+    "events": [
+      {
+        "periodEnd": "2026-10-31",
+        "releaseDate": "2026-11-23",
+        "fiscalYear": 2026,
+        "label": "Q4 2026",
+        "sourceUrl": "https://www.hpe.com/us/en/newsroom/press-release/2026/11/hpe-reports-fiscal-2026-fourth-quarter-results.html",
+        "metrics": {
+          "revenue": 14547000000,
+          "netIncome": 1817000000,
+          "dilutedEps": 1.26
+        },
+        "timing": "after-close",
+        "webcastUrl": "https://www.hpe.com/investor/2026Q4Webcast",
+        "documents": [
+          {
+            "kind": "presentation",
+            "title": "HPE Q4 FY2026 · Earnings Presentation",
+            "url": "https://investors.hpe.com/~/media/Files/H/HP-Enterprise-IR/documents/q4-2026/q4-2026-earnings-presentation.pdf",
+            "sourcePage": "https://investors.hpe.com/"
+          }
+        ]
+      }
+    ]
+  },
+  "HPQ": {
+    "description": "HP Inc. verkauft PCs, Drucker, Druckerzubehör und dazugehörige Dienstleistungen an Privatanwender und Unternehmen."
+  },
+  "IBM": {
+    "description": "IBM verbindet Unternehmenssoftware wie Red Hat mit Beratung sowie Mainframes und weiterer IT-Infrastruktur."
+  },
+  "INTC": {
+    "irPages": [
+      "https://www.intc.com/filings-reports/quarterly-results"
+    ],
+    "description": "Intel entwickelt Prozessoren für PCs und Rechenzentren und betreibt Halbleiterfertigung für eigene Produkte und externe Kunden."
+  },
+  "INTU": {
+    "description": "Intuit verkauft Steuer-, Buchhaltungs- und Finanzsoftware. Dazu gehören TurboTax, QuickBooks, Credit Karma und Mailchimp."
+  },
+  "IT": {
+    "description": "Gartner verkauft Technologie- und Managementforschung im Abonnement und bietet Beratung und Konferenzen an."
+  },
+  "JBL": {
+    "description": "Jabil bietet Entwicklungs-, Fertigungs- und Lieferkettendienstleistungen für Elektronik und andere technische Produkte an."
+  },
+  "KEYS": {
+    "description": "Keysight verkauft Messgeräte und Testsoftware für die Entwicklung von Elektronik, Halbleitern, Kommunikationssystemen und Fahrzeugtechnik.",
+    "events": [
+      {
+        "periodEnd": "2026-10-31",
+        "releaseDate": "2026-11-19",
+        "fiscalYear": 2026,
+        "label": "Q4 2026",
+        "sourceUrl": "https://investor.keysight.com/investor-news-and-events/prior-presentations-and-webcasts/event-details/2026/Q4-FY26-Keysight-Technologies-Inc-Earnings-Conference-Call/default.aspx",
+        "metrics": {
+          "revenue": 1994000000,
+          "operatingIncome": 586000000,
+          "netIncome": 486000000,
+          "dilutedEps": 2.82,
+          "taxProvision": 97000000
+        },
+        "timing": "after-close",
+        "webcastUrl": "https://events.q4inc.com/attendee/595310452",
+        "documents": [
+          {
+            "kind": "presentation",
+            "title": "Keysight Q4 FY2026 · Earnings Presentation",
+            "url": "https://s22.q4cdn.com/444849635/files/doc_earnings/2026/q4/presentation/Q4-26-Results-Presentation.pdf",
+            "sourcePage": "https://investor.keysight.com/investor-news-and-events/prior-presentations-and-webcasts/event-details/2026/Q4-FY26-Keysight-Technologies-Inc-Earnings-Conference-Call/default.aspx"
+          },
+          {
+            "kind": "report",
+            "title": "Keysight Q4 FY2026 · Earnings Release",
+            "url": "https://s22.q4cdn.com/444849635/files/doc_earnings/2026/q4/earnings-result/Q4-26-Earnings-Results.pdf",
+            "sourcePage": "https://investor.keysight.com/investor-news-and-events/prior-presentations-and-webcasts/event-details/2026/Q4-FY26-Keysight-Technologies-Inc-Earnings-Conference-Call/default.aspx"
+          }
+        ]
+      }
+    ]
+  },
+  "KLAC": {
+    "description": "KLA verkauft Inspektions-, Mess- und Prozesskontrollsysteme für die Halbleiterfertigung und unterstützt sie mit Serviceleistungen.",
+    "events": [
+      {
+        "periodEnd": "2026-09-30",
+        "releaseDate": "2026-10-28",
+        "fiscalYear": 2027,
+        "label": "Q1 2027",
+        "sourceUrl": "https://ir.kla.com/news-events/ir-calendar/event/first-quarter-fiscal-year-2027-earnings-call",
+        "timing": "after-close",
+        "webcastUrl": "https://event.on24.com/wcc/r/5509900/795EF453924CB9D47107F3B2D82545FC",
+        "documents": [
+          {
+            "kind": "presentation",
+            "title": "KLA Q1 FY2027 · Earnings Slides",
+            "url": "https://d1io3yog0oux5.cloudfront.net/_188dfffe948655771a9ebb5f1b53c52e/klatencor/db/1117/10679/earnings_slide_presentation/KLA_Earnings_Slides_-_Q1_FY27.pdf",
+            "sourcePage": "https://ir.kla.com/news-events/ir-calendar/event/first-quarter-fiscal-year-2027-earnings-call"
+          }
+        ]
+      }
+    ]
+  },
+  "LITE": {
+    "description": "Lumentum entwickelt optische und photonische Komponenten für Datenkommunikation, Telekommunikation und industrielle Anwendungen."
+  },
+  "LRCX": {
+    "description": "Lam Research liefert Anlagen und Prozesslösungen für die Chipfertigung, insbesondere für Abscheidung, Ätzen und Reinigung.",
+    "events": [
+      {
+        "periodEnd": "2026-09-27",
+        "releaseDate": "2026-10-21",
+        "fiscalYear": 2027,
+        "label": "Q1 2027",
+        "sourceUrl": "https://investor.lamresearch.com/events/event105/",
+        "timing": "after-close",
+        "documents": [
+          {
+            "kind": "presentation",
+            "title": "Lam Research · September 2026 Earnings Slides",
+            "url": "https://investor.lamresearch.com/content/dam/investor/image/Q1_2027-slides-full_final.pdf",
+            "sourcePage": "https://investor.lamresearch.com/events/event105/"
+          }
+        ]
+      }
+    ]
+  },
+  "MCHP": {
+    "description": "Microchip Technology vertreibt Mikrocontroller, analoge Halbleiter und weitere Komponenten für eingebettete Systeme."
+  },
+  "MPWR": {
+    "description": "Monolithic Power Systems entwickelt integrierte Chips und Module für Stromversorgung und Energiemanagement in Elektronik, Fahrzeugen und Rechenzentren."
+  },
+  "MRVL": {
+    "description": "Marvell entwickelt Infrastrukturhalbleiter für Rechenzentren und Netze, darunter kundenspezifische Chips und optische Verbindungslösungen."
+  },
+  "MSFT": {
+    "irPages": [
+      "https://www.microsoft.com/en-us/Investor/earnings"
+    ],
+    "description": "Microsoft verkauft Cloud-Infrastruktur über Azure, Produktivitätssoftware über Microsoft 365 und Unternehmenssoftware. Windows, Gaming und Werbung ergänzen das Geschäft."
+  },
+  "MSI": {
+    "description": "Motorola Solutions liefert Funkkommunikation, Videosicherheit und Leitstellensoftware für Behörden, Einsatzkräfte und Unternehmen."
+  },
+  "MU": {
+    "irPages": [
+      "https://investors.micron.com/quarterly-results"
+    ],
+    "description": "Micron fertigt DRAM- und NAND-Speicher für Rechenzentren, PCs, Smartphones und Fahrzeuge.",
+    "events": [
+      {
+        "periodEnd": "2026-12-03",
+        "releaseDate": "2026-12-17",
+        "fiscalYear": 2027,
+        "sourceUrl": "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/",
+        "metrics": {
+          "revenue": 63613000000,
+          "grossProfit": 55165000000,
+          "operatingIncome": 52763000000,
+          "netIncome": 47211000000,
+          "dilutedEps": 41.19
+        },
+        "timing": "after-close",
+        "documents": [
+          {
+            "kind": "presentation",
+            "title": "Micron Q1 FY2027 · Earnings Deck",
+            "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2027/q1/Q1-27-Earnings-Deck.pdf",
+            "sourcePage": "https://investors.micron.com/events-and-presentations/event-details/2026/Microns-First-Quarter-2027-Financial-Call/default.aspx"
+          }
+        ]
+      }
+    ]
+  },
+  "NOW": {
+    "description": "ServiceNow verkauft Cloud-Software zur Automatisierung von IT-Prozessen, Kundenservice, Personalabläufen und weiteren Unternehmensprozessen."
+  },
+  "NTAP": {
+    "description": "NetApp liefert Datenspeicher und Datenmanagement-Software für Unternehmensrechenzentren und öffentliche Clouds."
+  },
+  "NVDA": {
+    "irPages": [
+      "https://investor.nvidia.com/financial-results/quarterly-results/default.aspx"
+    ],
+    "description": "Nvidia entwickelt Grafik- und KI-Beschleuniger, Netzwerktechnik und Software. Die Systeme werden unter anderem in Rechenzentren, Spielen, Visualisierung und Fahrzeugen eingesetzt."
+  },
+  "NXPI": {
+    "description": "NXP entwickelt Halbleiter für Fahrzeuge, Industrie, vernetzte Geräte und sichere Kommunikation."
+  },
+  "OKTA": {
+    "description": "Okta bietet Cloud-Dienste zur Verwaltung der Identitäten von Beschäftigten und Kunden sowie zur Zugriffskontrolle."
+  },
+  "ON": {
+    "description": "onsemi entwickelt Leistungshalbleiter und Sensoren, insbesondere für Fahrzeuge, Industrie und Energieanwendungen."
+  },
+  "ORCL": {
+    "irPages": [
+      "https://investor.oracle.com/financial-reporting/quarterly-earnings/default.aspx"
+    ],
+    "description": "Oracle verkauft Datenbank- und Unternehmenssoftware. Oracle Cloud Infrastructure und Cloud-Anwendungen ergänzen das Lizenz- und Supportgeschäft."
+  },
+  "P": {
+    "description": "Everpure entwickelt Flash-Speichersysteme und Software zur Verwaltung von Unternehmensdaten. Das Angebot umfasst auch laufende Speicherdienste."
+  },
+  "PANW": {
+    "irPages": [
+      "https://investors.paloaltonetworks.com/financials/quarterly-results"
+    ],
+    "description": "Palo Alto Networks bietet Netzwerksicherheit, Cloud-Sicherheit und Software für den Betrieb von Sicherheitszentren an."
+  },
+  "PLTR": {
+    "irPages": [
+      "https://investors.palantir.com/financials/quarterly-results",
+      "https://investors.palantir.com/events/"
+    ],
+    "events": [
+      {
+        "periodEnd": "2026-09-30",
+        "releaseDate": "2026-11-02",
+        "timing": "after-close",
+        "label": "Q3 2026",
+        "sourceUrl": "https://investors.palantir.com/events/",
+        "documents": [
+          {
+            "kind": "presentation",
+            "title": "Palantir Q3 2026 · Business Update",
+            "url": "https://investors.palantir.com/files/Palantir%20-%20Q3%202026%20Business%20Update.pdf"
+          }
+        ]
+      }
+    ],
+    "description": "Palantir verkauft Softwareplattformen, mit denen Behörden und Unternehmen Daten integrieren, Entscheidungen unterstützen und KI-Anwendungen betreiben."
+  },
+  "PTC": {
+    "description": "PTC verkauft Software für Produktkonstruktion, Produktdatenmanagement, Produktentwicklung und technischen Service."
+  },
+  "Q": {
+    "description": "Qnity liefert Materialien und Prozesslösungen für die Halbleiter- und Elektronikfertigung, einschließlich fortschrittlicher Verpackungstechniken."
+  },
+  "QCOM": {
+    "irPages": [
+      "https://investor.qualcomm.com/financial-information/financial-results"
+    ],
+    "description": "Qualcomm entwickelt Chips und Plattformen für Mobilgeräte, Fahrzeuge und vernetzte Geräte. Zudem lizenziert es Mobilfunkpatente."
+  },
+  "ROP": {
+    "description": "Roper betreibt ein Portfolio spezialisierter Software- und Technologieanbieter für verschiedene Geschäftskunden und Branchen."
+  },
+  "SMCI": {
+    "description": "Super Micro Computer konfiguriert und vertreibt Server, Speichersysteme und Rechenzentrumsplattformen für Cloud-, KI- und Unternehmensanwendungen."
+  },
+  "SNDK": {
+    "description": "SanDisk entwickelt NAND-Flash-Speicher und SSDs für Rechenzentren, Gerätehersteller und Privatkunden."
+  },
+  "SNPS": {
+    "irPages": [
+      "https://investor.synopsys.com/financials/quarterly-results/default.aspx"
+    ],
+    "description": "Synopsys bietet Software für Chipentwurf und -prüfung sowie vorgefertigte Halbleiter-IP an.",
+    "events": [
+      {
+        "periodEnd": "2026-10-31",
+        "releaseDate": "2026-12-08",
+        "fiscalYear": 2026,
+        "label": "Q4 2026",
+        "sourceUrl": "https://investor.synopsys.com/news/news-details/2026/Synopsys-Posts-Financial-Results-for-Fourth-Quarter-and-Fiscal-Year-2026/default.aspx",
+        "metrics": {
+          "revenue": 2612353000,
+          "netIncome": 161820000,
+          "dilutedEps": 0.84,
+          "basicEps": 0.85,
+          "taxProvision": 75146000,
+          "incomeBeforeTax": 236966000
+        },
+        "timing": "after-close",
+        "webcastUrl": "https://events.q4inc.com/attendee/442174055"
+      }
+    ]
+  },
+  "STX": {
+    "description": "Seagate entwickelt Festplatten und Speichersysteme, vor allem für größere Datenbestände in Rechenzentren und Unternehmen."
+  },
+  "SWKS": {
+    "description": "Skyworks entwickelt Halbleiter und Hochfrequenzmodule für Mobilfunkgeräte und andere drahtlos vernetzte Produkte."
+  },
+  "TDY": {
+    "description": "Teledyne produziert Messinstrumente, Bildsensoren, Kameras und elektronische Systeme für Industrie, Forschung und Luftfahrt."
+  },
+  "TEL": {
+    "description": "TE Connectivity stellt Steckverbinder und Sensoren für Fahrzeuge, Industrie, Netze und Rechenzentren her."
+  },
+  "TER": {
+    "description": "Teradyne verkauft automatische Testsysteme für Halbleiter und Elektronik sowie industrielle Robotik."
+  },
+  "TRMB": {
+    "description": "Trimble bietet GNSS-, Vermessungs- und Branchenlösungen für Bau, Geodäsie, Landwirtschaft und Transport an."
+  },
+  "TWLO": {
+    "description": "Twilio bietet Kommunikationsschnittstellen für Nachrichten, Sprache und Kundendaten, die Unternehmen in eigene Anwendungen einbinden."
+  },
+  "TXN": {
+    "description": "Texas Instruments entwickelt analoge Halbleiter und eingebettete Prozessoren, insbesondere für Industrie, Fahrzeuge und Elektronik."
+  },
+  "TYL": {
+    "description": "Tyler Technologies verkauft Software und digitale Dienste für Verwaltungen, Gerichte und andere öffentliche Einrichtungen."
+  },
+  "VRSN": {
+    "description": "Verisign betreibt Registrierungsinfrastruktur für Internet-Domains, insbesondere .com und .net."
+  },
+  "WDAY": {
+    "description": "Workday bietet Cloud-Software für Personal, Finanzen und Unternehmensplanung an.",
+    "events": [
+      {
+        "periodEnd": "2026-10-31",
+        "releaseDate": "2026-11-24",
+        "fiscalYear": 2027,
+        "sourceUrl": "https://investor.workday.com/news-and-events/press-releases/news-details/2026/Workday-Announces-Fiscal-2027-Third-Quarter-Financial-Results/default.aspx",
+        "metrics": {
+          "revenue": 2705000000,
+          "operatingIncome": 329000000,
+          "netIncome": 237000000,
+          "dilutedEps": 0.96
+        }
+      }
+    ]
+  },
+  "WDC": {
+    "description": "Western Digital entwickelt und vertreibt Festplatten für Cloud-Anbieter, Unternehmen und Privatkunden."
+  },
+  "ZBRA": {
+    "description": "Zebra Technologies liefert Barcode-Scanner, mobile Computer, Etikettendrucker und Software für Lager, Handel und industrielle Abläufe."
+  }
+}

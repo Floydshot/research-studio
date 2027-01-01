@@ -39,7 +39,7 @@
 
   const filingRequests = new Map();
   const quarterEnd = new Intl.DateTimeFormat('de-DE',{timeZone:'UTC',dateStyle:'medium'});
-  let earningsRequest, amazonHistoryRequest;
+  let earningsRequest, amazonHistoryRequest, quarterlyIndexRequest;
   const dayMs = 86400000;
   const isoDay = time => new Date(time).toISOString().slice(0,10);
   const validDay = date => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) &&
@@ -50,12 +50,72 @@
     return /^[A-Z0-9][A-Z0-9.-]{0,20}$/.test(stock?.ticker ?? '');
   }
 
+  function quarterlyIndex() {
+    quarterlyIndexRequest ??= fetch('/research/quarterly/index.json',{signal:AbortSignal.timeout(6000)})
+      .then(response => response.ok ? response.json() : null)
+      .then(value => value?.version===1 && Array.isArray(value.stocks) ? value : null)
+      .catch(() => null)
+      .then(value => {
+        if (!value) quarterlyIndexRequest = undefined;
+        return value;
+      });
+    return quarterlyIndexRequest;
+  }
+
+  function readQuarterly(stock) {
+    if (stock.asset_type==='etf') return Promise.resolve(null);
+    return fetch('/research/quarterly/'+encodeURIComponent(stock.ticker)+'.json',{signal:AbortSignal.timeout(6500)})
+      .then(response => response.ok ? response.json() : null)
+      .then(data => data?.version===1 && data.ticker===stock.ticker && /^[A-Z]{3}$/.test(data.currency ?? '') &&
+        (!stock.isin || stock.isin===data.isin) ? data : null)
+      .catch(() => null);
+  }
+
+  function reportPeriods(released, incoming) {
+    const rows = new Map((released ?? []).filter(row=>validDay(row.periodEnd)).map(row=>[row.periodEnd,row]));
+    for (const row of incoming ?? []) {
+      if (!validDay(row.periodEnd) || !positive(row.revenue)) continue;
+      const comparable = [...rows.values()].filter(item=>
+        item.periodEnd===row.periodEnd || (item.providerPeriodEnd || row.providerPeriodEnd) &&
+        Math.abs(Date.parse(item.periodEnd)-Date.parse(row.periodEnd))<=8*dayMs);
+      if (comparable.length===0) rows.set(row.periodEnd,row);
+      if (comparable.length===1) {
+        const [archived] = comparable;
+        rows.set(archived.periodEnd,{
+          ...row,...Object.fromEntries(Object.entries(archived).filter(([,value])=>value!=null)),
+          reportedAt:archived.reportedAt ?? row.reportedAt,
+          releaseSource:archived.releaseSource ?? row.releaseSource,
+          releaseTiming:archived.releaseTiming ?? row.releaseTiming,
+          period:archived.period || row.period,
+        });
+      }
+    }
+    return [...rows.values()].sort((a,b)=>a.periodEnd.localeCompare(b.periodEnd));
+  }
+
+  function mergeQuarterly(released, fresh) {
+    if (!fresh) return released;
+    if (!released) return fresh.annual?.length ? {...fresh,freeCashFlowBasis:'cashCapex'} : null;
+    if (released.fund || released.currency!==fresh.currency || released.isin && released.isin!==fresh.isin) return released;
+    const quarters = interimPeriods(released) ? released.quarters : reportPeriods(released.quarters,fresh.quarters);
+    return {...released,
+      profile:{...fresh.profile,...released.profile},
+      annual:reportPeriods(released.annual,fresh.annual),quarters,
+      quarterlyDocuments:fresh.quarterlyDocuments,
+      dividendHistory:fresh.dividendHistory,
+      quarterlyStatus:fresh.status,
+      financialsCheckedAt:fresh.financialsCheckedAt,
+      sources:[...released.sources ?? [],...fresh.sources ?? []].filter((source,index,all)=>
+        index===all.findIndex(item=>item.url===source.url)),
+    };
+  }
+
   function financials(stock) {
     if (!hasFinancials(stock)) return Promise.resolve(null);
     const {ticker} = stock;
     if (!filingRequests.has(ticker)) {
       const path = Object.hasOwn(filings,ticker) ? filings[ticker] : '/client/deep-research-filing/'+encodeURIComponent(ticker)+'.json';
-      const request = fetch(path,{signal:AbortSignal.timeout(8000)})
+      const released = fetch(path,{signal:AbortSignal.timeout(8000)})
         .then(response => {
           if (response.status===404) return null;
           if (!response.ok) throw new Error('Financial reports are unavailable');
@@ -75,6 +135,7 @@
           filingRequests.delete(ticker);
           return null;
         });
+      const request = Promise.all([released,readQuarterly(stock)]).then(([archive,fresh])=>mergeQuarterly(archive,fresh));
       filingRequests.set(ticker,request);
     }
     return filingRequests.get(ticker);
@@ -250,5 +311,5 @@
     };
   }
 
-  window.TreehouseResearchChartData = Object.freeze({hasFinancials,financials,chartFinancials,load,view,reportMetrics,interimPeriods});
+  window.TreehouseResearchChartData = Object.freeze({hasFinancials,financials,quarterlyIndex,chartFinancials,load,view,reportMetrics,interimPeriods});
 })();

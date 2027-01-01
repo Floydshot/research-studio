@@ -113,13 +113,13 @@
     return bands.map((band, index) => [band.label, totals[index]]);
   }
 
-  function bar(el, value) {
+  function bar(el, value, max = 100) {
     if (!number(value)) return '—';
     const wrap = el('span', 'fund-weight', percent(value));
     const track = el('span', 'fund-weight-track');
     track.setAttribute('aria-hidden', 'true');
     const fill = el('span');
-    fill.style.width = Math.min(100, Math.abs(value)) + '%';
+    fill.style.width = Math.min(100, 100 * Math.abs(value) / max) + '%';
     fill.classList.toggle('is-negative', value < 0);
     track.append(fill); wrap.append(track);
     return wrap;
@@ -135,7 +135,7 @@
   }
 
   function renderHoldings(fund, stock, tools) {
-    const {el, panel, table, definition, amount, reportDate, sourceLink, resolveHolding, openHolding} = tools;
+    const {el, panel, table, definition, amount, reportDate, sourceLink, resolveHolding, openHolding, holdingName, logoFor} = tools;
     const section = panel('fund-holdings', 'Positionen', fund ? reportDate(fund.holdingsAsOf) : '');
     if (!fund) {
       section.append(el('p', 'deep-research-muted', 'Für diesen Fonds liegt keine vollständige, geprüfte Positionsliste vor.'));
@@ -171,6 +171,10 @@
     const count = el('p', 'deep-research-muted');
     count.setAttribute('aria-live', 'polite');
     section.append(controls, count, list);
+    const profitShare = row => number(row.imputedProfit) && summary.profits > 0
+      ? row.imputedProfit / summary.profits * 100 : null;
+    const maxWeight = Math.max(1, ...holdings.map(row => Math.abs(row.weight)));
+    const maxProfit = Math.max(1, ...holdings.map(row => Math.abs(profitShare(row) ?? 0)));
     let all = false;
     function draw() {
       const query = filter.value.trim().toLocaleLowerCase('de');
@@ -179,20 +183,30 @@
       const visible = all ? matched : matched.slice(0, 10);
       const rows = visible.map(row => {
         const name = el('span', 'fund-holding-name');
+        const text = el('span', 'fund-holding-identity');
+        const caption = holdingName(row);
         if (row.linkedStock) {
-          const link = el('button', 'fund-holding-link', row.name);
+          const link = el('button', 'fund-holding-link');
           link.type = 'button';
           link.addEventListener('click', () => openHolding(row.linkedStock));
+          text.append(el('span', '', caption), el('small', 'deep-research-muted',
+            [row.ticker, row.isin].filter(Boolean).join(' · ')));
+          link.append(logoFor(row.linkedStock), text);
           name.append(link);
-        } else name.append(el('span', '', row.name));
-        name.append(el('small', 'deep-research-muted', [row.ticker, row.isin].filter(Boolean).join(' · ')));
-        const earningsWeight = number(row.imputedProfit) && summary.profits > 0 ? row.imputedProfit / summary.profits * 100 : null;
-        return [name, row.assetClass, bar(el, row.weight), multiple(row.pe), percent(row.roe), percent(row.growth),
-          row.sector || '—', row.country || '—', amount(row.marketCap, 'USD', true), bar(el, earningsWeight),
-          row.asOf ? reportDate(row.asOf) : '—'];
+        } else {
+          text.append(el('span', '', caption));
+          if (row.ticker) text.append(el('small', 'deep-research-muted', row.ticker));
+          name.append(text);
+        }
+        const growth = el('span', '', percent(row.growth));
+        if (row.asOf) growth.title = 'Abgerufen am ' + reportDate(row.asOf.slice(0, 10));
+        return [name, bar(el, row.weight, maxWeight), growth,
+          amount(row.marketCap, 'USD', true), bar(el, profitShare(row), maxProfit)];
       });
-      list.replaceChildren(rows.length ? table(['Position','Anlageklasse','Gewicht','KGV','Qualität · ROE','Gewinnwachstum YoY',
-        'Sektor','Land','Börsenwert','Anteil am erfassten Gewinn','Kennzahlen abgerufen'], rows, 'Fondspositionen') : el('p', 'deep-research-muted', 'Keine passenden Positionen.'));
+      const tab = rows.length ? table(['Position','Gewicht','Gewinnwachstum','Börsenwert','Anteil am Gewinn'],
+        rows, 'Fondspositionen') : el('p', 'deep-research-muted', 'Keine passenden Positionen.');
+      tab.classList.add('fund-holding-table');
+      list.replaceChildren(tab);
       more.hidden = matched.length <= 10;
       more.textContent = all ? 'Weniger Positionen anzeigen' : 'Alle ' + matched.length + ' Positionen anzeigen';
       more.setAttribute('aria-expanded', String(all));
@@ -201,8 +215,8 @@
     filter.addEventListener('input', draw);
     more.addEventListener('click', () => { all = !all; draw(); });
     draw();
-    section.append(el('p', 'deep-research-muted', 'Gewicht am Fonds. Gewinnanteile basieren auf Fondsstückzahl × TTM-Gewinn je Aktie. Abgedecktes Fondsgewicht: '
-      + percent(summary.profitWeight) + '. Fehlende Kennzahlen stehen offen.'), sourceLink('Offizielle iShares-Positionen', fund.sourceUrl));
+    section.append(el('p', 'deep-research-muted', 'Die Balken sind je Spalte am größten Wert skaliert. Gewinnanteile basieren auf Fondsstückzahl × TTM-Gewinn je Aktie. Abgedecktes Fondsgewicht: '
+      + percent(summary.profitWeight) + '.'), sourceLink('Offizielle iShares-Positionen', fund.sourceUrl));
 
     const allocation = panel('fund-allocation', 'Sektoren und Länder', reportDate(fund.holdingsAsOf));
     const splits = el('div', 'fund-two-column');

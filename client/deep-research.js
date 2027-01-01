@@ -17,7 +17,12 @@
   const formats = new Map();
   const berlinDate = new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',day:'numeric',month:'short',year:'numeric'});
   const finite = value => typeof value === 'number' && Number.isFinite(value);
-  const label = stock => names[stock.ticker] ?? stock.name;
+  const listedCompanies = new Map();
+  const listing = stock => {
+    const record = listedCompanies.get(stock.ticker);
+    return record && (!stock.isin || record.isin===stock.isin) ? record : null;
+  };
+  const label = stock => listing(stock)?.name ?? names[stock.ticker] ?? stock.name;
   const isin = stock => stock.isin || stock.eur_quote?.isin || window.TreehouseResearchListingIsins?.[stock.ticker] || identifiers[stock.ticker];
   const wkn = stock => stock.wkn || wkns[stock.ticker];
   const pct = value => finite(value) ? percentage.format(value) + '%' : '—';
@@ -263,10 +268,11 @@
     const reportedRate = returns?.basis === 'total_return' && ['live','previous'].includes(returns.source_status)
       ? ['10y','5y','3y','1y'].map(key => [key, returns.periods?.[key]]).find(([, item]) => finite(item?.value))
       : null;
-    const annualReturn = rates ? [signed(rates.annual), '10 Jahre · USD-NAV · bis ' + reportDate(rates.end)]
-      : reportedRate ? [signed(reportedRate[1].value), reportedRate[0].slice(0,-1) + ' J. · '
-        + returns.currency + ' · Gesamtrendite bis ' + reportDate(reportedRate[1].end)]
-      : ['—', ''];
+    const years = rates ? 10 : Number(reportedRate?.[0].slice(0,-1));
+    const annualReturn = [rates ? signed(rates.annual) : reportedRate ? signed(reportedRate[1].value) : '—',
+      finite(years) ? years + (years === 1 ? ' Jahr' : ' Jahre') : ''];
+    const annualBasis = rates ? 'USD-NAV · bis ' + reportDate(rates.end) : reportedRate
+      ? returns.currency + ' · Gesamtrendite bis ' + reportDate(reportedRate[1].end) : '';
     const metadata = stock.field_metadata?.current_pe;
     const issuerPe = metadata?.fact_type === 'fund_holdings_trailing_pe' && metadata.isin === isin(stock)
       && metadata.as_of >= (snapshot?.peAsOf ?? '') && finite(stock.current_pe);
@@ -281,16 +287,27 @@
       ['Rendite pro Jahr',...annualReturn],
       ['Aktienpositionen',finite(holdings) ? integer.format(holdings) : '—',reportDate(snapshot?.holdingsAsOf ?? fund.asOf)],
       ['KGV des Fonds',finite(pe) ? twoDecimals.format(pe)+'×' : '—', (snapshot || issuerPe ? 'iShares · ' : '') + reportDate(peDate)],
-      ['Gewinnverwendung',fund.incomeTreatment],['Nachbildung',fund.replication]
+      ['Nachbildung',fund.replication], ['Gewinnverwendung',fund.incomeTreatment]
     ];
-    for (const [label,value,note] of entries) if (value) definition(stats,label,value,note === '—' ? '' : note);
+    for (const [label,value,note] of entries) {
+      if (!value) continue;
+      definition(stats,label,value,note === '—' ? '' : note);
+      const entry = stats.lastElementChild;
+      if (label === 'Rendite pro Jahr' && annualBasis) entry.title = annualBasis;
+      if (label === 'Gewinnverwendung') entry.classList.add('fund-income-treatment');
+    }
     section.append(stats);
-    if (snapshot || issuerPe) section.append(el('p','deep-research-muted',
-      'iShares-KGV auf Basis der letzten zwölf Monate. Negative Gewinne und Sondereffekte sind ausgeschlossen; das KGV je Unternehmen ist bei 60 gedeckelt.'));
+    const source = snapshot?.sourceUrl ?? filing?.sources?.[0]?.url ?? stock.etf_profile?.annual_expense_ratio_source_url;
+    const foot = el('div','fund-overview-foot');
+    if (snapshot || issuerPe) {
+      const basis = el('span','deep-research-muted','iShares-KGV · 12 Monate');
+      basis.title = 'Ohne Verlusttitel und Sondereffekte. KGV je Titel maximal 60×.';
+      foot.append(basis);
+    }
+    if (source) foot.append(sourceLink('Fondsprofil öffnen',source));
+    if (foot.childElementCount) section.append(foot);
     if (!snapshot && fund.allocation?.length) section.append(table(['Branche','Anteil am Marktwert'],
       fund.allocation.map(({name,weight}) => [name, pct(weight)]), 'Branchenaufteilung des ETF'));
-    const source = snapshot?.sourceUrl ?? filing?.sources?.[0]?.url ?? stock.etf_profile?.annual_expense_ratio_source_url;
-    if (source) section.append(sourceLink('Fondsprofil öffnen',source));
     return section;
   }
 
@@ -339,7 +356,7 @@
     const section = panel('business', 'Geschäftsmodell');
     if (facts?.description) section.append(el('p','deep-research-business-copy',facts.description));
     const rows = [
-      ['Branche',stock.cluster], ['Hauptsitz',facts?.headquarters], ['Fondsanbieter',facts?.manager],
+      ['Branche',facts?.industry || stock.cluster], ['Hauptsitz',facts?.headquarters], ['Fondsanbieter',facts?.manager],
       ['CEO',facts?.ceo], ['Mitarbeiter',finite(facts?.employees) ? integer.format(facts.employees) : null],
       ['Gegründet',facts?.founded], ['Börsennotiert seit',facts?.ipo], ['Geschäftsjahr endet',facts?.fiscalYearEnd], ['Börse',facts?.exchange || stock.exchange], ['Berichtswährung',filing?.currency ?? stock.currency]
     ];
@@ -503,7 +520,24 @@
     const filings = new Map();
     const priceReports = new WeakMap();
     const fundSnapshots = new WeakMap();
-    let lastAnchor;
+    let lastAnchor, companyIndex, companyIndexLoading;
+    let calendarExpanded = false;
+    function logo(item,size,immediate=false) {
+      return context.companyLogo(item.ticker,size,undefined,immediate,listing(item)?.logo);
+    }
+    function loadCompanyIndex() {
+      if (companyIndex || companyIndexLoading) return;
+      const source = window.TreehouseResearchChartData?.quarterlyIndex;
+      if (!source) return;
+      companyIndexLoading = true;
+      source().then(data=>{
+        if (data) {
+          companyIndex = data;
+          for (const row of data.stocks) if (row?.ticker && row.name) listedCompanies.set(row.ticker,row);
+          if (context && !root.hidden) render();
+        }
+      }).finally(()=>{ companyIndexLoading = false; });
+    }
     const readings = new Map();
     const estimates = new Map();
     shoppingValuation = id => context?.project ? estimates.get(id) ?? null : null;
@@ -536,11 +570,11 @@
     function searchResults() {
       const value = input.value.trim(), canonical = value.toUpperCase();
       const local = context?.catalog.find(stock=>[isin(stock),wkn(stock),stock.ticker].includes(canonical));
-      const displayed = context?.catalog.filter(stock=>names[stock.ticker]?.toUpperCase().startsWith(canonical)) ?? [];
+      const displayed = context?.catalog.filter(stock=>label(stock)?.toUpperCase().startsWith(canonical)) ?? [];
       matches = value ? [...new Set([local,...displayed,...(context?.find(value) ?? [])].filter(Boolean))].slice(0,8) : [];
       results.replaceChildren(...matches.map(stock=>{
         const item = button('',()=>select(stock.ticker),'deep-research-result');
-        item.append(context.companyLogo(stock.ticker,'stock-symbol'),el('strong','',label(stock)),el('span','deep-research-muted',stock.ticker));
+        item.append(logo(stock,'stock-symbol'),el('strong','',label(stock)),el('span','deep-research-muted',stock.ticker));
         return item;
       }));
       if (value && !matches.length) results.append(el('p','deep-research-search-empty','No matching stocks.'));
@@ -586,7 +620,7 @@
           event.preventDefault();
           select(stock.ticker);
         });
-        tile.append(context.companyLogo(stock.ticker,'stock-symbol'),el('strong','',label(stock)),el('span','deep-research-muted',stock.ticker));
+        tile.append(logo(stock,'stock-symbol'),el('strong','',label(stock)),el('span','deep-research-muted',stock.ticker));
         grid.append(tile);
       }
       return grid;
@@ -638,6 +672,57 @@
       }
       if (sections.childElementCount) content.append(sections);
       else content.append(el('p','deep-research-muted','Über Search Stocks findest du Titel im Treehouse-Katalog.'));
+      const calendar = companyIndex && earningsCalendar();
+      if (calendar) content.append(calendar);
+    }
+
+    function earningsCalendar() {
+      const validated = context.catalog.map(stock=>[stock,listing(stock)]).filter(([,key])=>key);
+      if (!validated.length) return null;
+      const box = el('details','deep-research-calendar');
+      box.open = calendarExpanded;
+      box.addEventListener('toggle',()=>{ calendarExpanded = box.open; });
+      box.append(el('summary','','Earnings-Kalender'));
+      const sortDay = row => row.calendar?.windowStart ?? '9999-12-31';
+      const order = validated.sort((a,b)=>sortDay(a[1]).localeCompare(sortDay(b[1])) || label(a[0]).localeCompare(label(b[0])));
+      const frame = el('div','deep-research-calendar-table');
+      const grid = el('table');
+      const heading = el('tr');
+      for (const column of ['Aktie','Nächste Earnings','Letzter Abschluss','Präsentation']) {
+        const cell = el('th','',column);
+        cell.scope = 'col';
+        heading.append(cell);
+      }
+      const thead = el('thead');
+      thead.append(heading);
+      grid.append(thead);
+      const body = el('tbody');
+      for (const [stock,entry] of order) {
+        const row = el('tr');
+        const name = el('td'), anchor = el('a','',label(stock));
+        anchor.href = stockUrl(stock.ticker);
+        anchor.addEventListener('click',event=>{
+          if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          event.preventDefault();
+          select(stock.ticker);
+        });
+        name.append(anchor);
+        const planned = entry.calendar;
+        const earnings = el('td','deep-research-muted',planned?.windowStart ?
+          reportDate(planned.windowStart)+(planned.windowEnd!==planned.windowStart ? ' – '+reportDate(planned.windowEnd) : '') : '—');
+        if (planned?.windowStart) {
+          earnings.title = 'Quelle: Yahoo Finance';
+          if (planned.status==='estimated') earnings.append(el('small','deep-research-muted',' · geschätzt'));
+        }
+        const period = el('td','',entry.latestPeriodEnd ? reportDate(entry.latestPeriodEnd) : '—');
+        if (entry.reportStatus==='awaiting-statements') period.title = 'Weiterhin verfügbarer Abschluss · neue Daten ausstehend';
+        row.append(name,earnings,period,el('td','',entry.hasPresentation ? 'Verfügbar' : '—'));
+        body.append(row);
+      }
+      grid.append(body);
+      frame.append(grid);
+      box.append(frame);
+      return box;
     }
     function updateRating(stock) {
       const previous = headline.querySelector('.deep-research-rating');
@@ -739,7 +824,7 @@
       const keys = [stock.ticker,securityIsin && 'ISIN ' + securityIsin,securityWkn && 'WKN ' + securityWkn].filter(Boolean);
       const identifiers = el('p','deep-research-muted deep-research-identifiers deep-research-security-ids');
       identifiers.append(...keys.map(key=>el('span','',key)));
-      header.append(context.companyLogo(stock.ticker,'stock-symbol deep-research-logo',undefined,true),title(label(stock)),identifiers);
+      header.append(logo(stock,'stock-symbol deep-research-logo',true),title(filing?.profile?.legalName || label(stock)),identifiers);
       const quote = context.quoteEUR(stock);
       const change = dayChange(stock,quote,context.eurHistory);
       const quoteLine = el('div','deep-research-quote');
@@ -763,6 +848,7 @@
     }
     function render() {
       if (!context || root.hidden) return;
+      loadCompanyIndex();
       const stock = context.catalog.find(({ticker})=>ticker===activeTicker);
       root.classList.toggle('has-stock',Boolean(stock));
       headline.hidden = !stock;
@@ -870,7 +956,10 @@
             ? context.catalog.find(item => isin(item) === row.isin && item.ticker === row.ticker)
               ?? context.catalog.find(item => isin(item) === row.isin)
             : null,
-          openHolding: item => select(item.ticker)};
+          openHolding: item => select(item.ticker),
+          holdingName: row => row.linkedStock ? listing(row.linkedStock)?.name
+            ?? window.TreehouseResearchListingNames?.[row.linkedStock.ticker] ?? row.linkedStock.name : row.name,
+          logoFor: item => logo(item,'stock-symbol fund-holding-logo')};
         if (fundSnapshot === undefined) {
           const pending = panel('fund-holdings','Positionen');
           pending.append(el('p','deep-research-muted','Fondspositionen werden geladen …'));

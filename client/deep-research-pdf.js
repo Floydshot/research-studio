@@ -8,7 +8,7 @@ let pdfModule;
 function sourceUrl(address) {
   try {
     const url = new URL(address);
-    if (url.origin===location.origin && /^\/research\/earnings-pdf\/[a-f0-9]{24}\.pdf$/.test(url.pathname)
+    if (url.origin===location.origin && /^\/research\/(?:earnings-pdf|quarterly-pdf\/[A-Z0-9][A-Z0-9.-]{0,20})\/[a-f0-9]{24}\.pdf$/.test(url.pathname)
         && !url.search && !url.hash && !url.username && !url.password) return url.href;
     const allowedPath = presentationSources.get(url.origin);
     if (!allowedPath?.test(url.pathname) || url.username || url.password || url.search || url.hash) return null;

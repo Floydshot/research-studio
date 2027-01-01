@@ -749,7 +749,7 @@
   </style>
   <link rel="stylesheet" href="client/appearance.css?v=mobile-studio-order">
   <link rel="stylesheet" href="client/performance.css?v=overview-depot-filters">
-  <link rel="stylesheet" href="client/deep-research.css?v=etf-research">
+  <link rel="stylesheet" href="client/deep-research.css?v=quarterly-research">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=forest-themes">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
   <link rel="stylesheet" href="client/deep-research-dividends.css?v=research-chart-calls">
@@ -1358,16 +1358,16 @@
   <script src="client/performance.js?v=overview-depots"></script>
   <script src="client/deep-research-breakdown.js?v=research-chart-workspace"></script>
   <script src="client/deep-research-sankey.js?v=research-depots"></script>
-  <script src="client/deep-research-chart-data.js?v=research-terminal-order"></script>
+  <script src="client/deep-research-chart-data.js?v=quarterly-research"></script>
   <script src="client/deep-research-formula.js?v=research-chart-workspace"></script>
   <script src="client/deep-research-chart-valuation.js?v=research-chart-workspace"></script>
   <script src="client/deep-research-chart-export.js?v=research-chart-workspace"></script>
   <script src="client/deep-research-chart.js?v=research-chart-calls"></script>
   <script src="client/deep-research-price.js?v=research-chart-calls"></script>
-  <script src="client/deep-research-dividends.js?v=research-chart-calls"></script>
-  <script src="client/deep-research-earnings.js?v=earnings-reader-nvidia"></script>
-  <script src="client/deep-research-funds.js?v=etf-research"></script>
-  <script src="client/deep-research.js?v=etf-research"></script>
+  <script src="client/deep-research-dividends.js?v=quarterly-research"></script>
+  <script src="client/deep-research-earnings.js?v=quarterly-research"></script>
+  <script src="client/deep-research-funds.js?v=quarterly-research"></script>
+  <script src="client/deep-research.js?v=quarterly-research"></script>
   <script src="client/news-market.js?v=index-heatmaps"></script>
   <script src="client/news-context.js"></script>
   <script src="client/news.js?v=direct-links"></script>
@@ -1688,16 +1688,18 @@
 
     function el(tag, className, text) { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = String(text); return node; }
     const companyLogoSources = new WeakMap();
-    function companyLogo(ticker, sizeClass, previous, loadImmediately = false) {
+    function companyLogo(ticker, sizeClass, previous, loadImmediately = false, issuerLogo) {
       const reserveLogo=state.data?.security_universe?.stocks?.find(stock=>stock.ticker===ticker)?.logo;
-      const record = COMPANY_LOGOS[ticker] || (reserveLogo?.data_uri ? {src:reserveLogo.data_uri,source_url:reserveLogo.source_url}:null);
+      const official = typeof issuerLogo==='string' && /^\/research\/quarterly\/logo\/[A-Z0-9][A-Z0-9.-]{0,20}\.(?:ico|png|jpg|webp|gif)$/.test(issuerLogo) && issuerLogo.split('/').at(-1).slice(0,issuerLogo.split('/').at(-1).lastIndexOf('.'))===ticker;
+      const record = COMPANY_LOGOS[ticker] || (official ? {src:issuerLogo,source_page:'Unternehmenswebsite'} : null)
+        || (reserveLogo?.data_uri ? {src:reserveLogo.data_uri,source_url:reserveLogo.source_url}:null);
       if (previous?.dataset.logoTicker === ticker && companyLogoSources.get(previous) === record?.src) return previous;
       const logo = el('span', 'company-logo ' + sizeClass), initials = String(ticker).replace(/[^A-Z]/gi, '').slice(0, 2);
       logo.dataset.logoTicker = ticker;
       companyLogoSources.set(logo, record?.src);
       const fallback = el('span', 'logo-fallback', initials); fallback.setAttribute('aria-hidden', 'true'); logo.append(fallback);
       const source = record?.src;
-      if (typeof source === 'string' && (/^(?:data:image\/|https:\/\/)/.test(source) || /^\/client\/company-logos\/[a-z-]+\.(?:png|svg)$/.test(source))) {
+      if (typeof source === 'string' && (/^(?:data:image\/|https:\/\/)/.test(source) || /^\/client\/company-logos\/[a-z-]+\.(?:png|svg)$/.test(source) || official && source===issuerLogo)) {
         const image = el('img', 'company-logo-image'); image.alt = ''; image.setAttribute('aria-hidden', 'true'); image.referrerPolicy = 'no-referrer';
         image.loading = loadImmediately ? 'eager' : 'lazy';
         image.decoding = loadImmediately ? 'sync' : 'async';

@@ -1,11 +1,12 @@
 name: Update stocks and deploy dashboard
-run-name: ${{ (inputs.news_only == true && format('Research Studio News{0}', inputs.news_slot != '' && format(' · {0}', inputs.news_slot) || '')) || inputs.scheduler_day != '' && inputs.request_id != '' && format('refresh-{0}-{1}', inputs.scheduler_day, inputs.request_id) || (inputs.stock_research == true && 'Research Studio stock research') || (inputs.quotes_only == true && format('Research Studio intraday quotes{0}', inputs.quote_slot != '' && format(' · {0}', inputs.quote_slot) || '')) || format('Research Studio {0}', github.event_name) }}
+run-name: ${{ (inputs.news_only == true && format('Research Studio News{0}', inputs.news_slot != '' && format(' · {0}', inputs.news_slot) || '')) || inputs.scheduler_day != '' && inputs.request_id != '' && format('refresh-{0}-{1}', inputs.scheduler_day, inputs.request_id) || ((inputs.quarterly_refresh == true || github.event.schedule == '17 10 * * *') && 'Research Studio quarterly reports') || (inputs.stock_research == true && 'Research Studio stock research') || (inputs.quotes_only == true && format('Research Studio intraday quotes{0}', inputs.quote_slot != '' && format(' · {0}', inputs.quote_slot) || '')) || format('Research Studio {0}', github.event_name) }}
 
 on:
   schedule:
     # Fallback only: refresh_due.py handles Berlin DST and prevents early or
     # duplicate data fetches. Delayed schedules can still recover later today.
     - cron: '30 5,6 * * 1-5'
+    - cron: '17 10 * * *'
   workflow_dispatch:
     inputs:
       news_only:
@@ -16,6 +17,10 @@ on:
         description: Cloudflare News scheduler UTC slot
         type: string
         default: ''
+      quarterly_refresh:
+        description: Check the catalogue earnings calendar and verify newly due reports
+        type: boolean
+        default: false
       stock_research:
         description: Process new stock requests from Cloudflare
         type: boolean
@@ -65,6 +70,12 @@ on:
       - scripts/record-shopping-recommendations.mjs
       - scripts/research_stock_requests.py
       - scripts/issuer_stock_reports.py
+      - scripts/refresh_quarterly_research.py
+      - scripts/issuer_quarterly.py
+      - scripts/quarterly_ir.py
+      - scripts/data/quarterly-issuers.json
+      - public/research/quarterly/**
+      - server/quarterly-research.mjs
       - client/research-buy-rating.js
       - client/shopping-recommendations.js
       - stock_research_metrics.py
@@ -132,11 +143,13 @@ jobs:
     env:
       STOCK_RESEARCH: ${{ inputs.stock_research == true }}
       QUOTES_ONLY: ${{ inputs.quotes_only == true }}
+      QUARTERLY_ONLY: ${{ inputs.quarterly_refresh == true || github.event.schedule == '17 10 * * *' }}
     outputs:
       artifact_name: ${{ steps.pages-name.outputs.artifact_name }}
       publish: ${{ steps.quotes.outputs.publish }}
       research_report: ${{ steps.research.outputs.publish }}
       market_data_outcome: ${{ steps.market-data.outcome }}
+      quarterly_outcome: ${{ steps.quarterly.outcome }}
     steps:
       - name: Check out main
         uses: actions/checkout@v7
@@ -146,7 +159,7 @@ jobs:
 
       - name: Decide whether market data is due
         id: refresh-plan
-        if: env.QUOTES_ONLY != 'true' && env.STOCK_RESEARCH != 'true'
+        if: env.QUOTES_ONLY != 'true' && env.STOCK_RESEARCH != 'true' && env.QUARTERLY_ONLY != 'true'
         env:
           EVENT_NAME: ${{ github.event_name }}
           SCHEDULER_DAY: ${{ inputs.scheduler_day }}
@@ -154,19 +167,46 @@ jobs:
         run: python3 scripts/refresh_due.py --data data.json --event-name "$EVENT_NAME" --scheduler-day "$SCHEDULER_DAY" --request-id "$REQUEST_ID"
 
       - name: Set up Python 3.11
-        if: steps.refresh-plan.outputs.refresh == 'true' || env.QUOTES_ONLY == 'true' || env.STOCK_RESEARCH == 'true' || github.event_name == 'push'
+        if: steps.refresh-plan.outputs.refresh == 'true' || env.QUOTES_ONLY == 'true' || env.STOCK_RESEARCH == 'true' || env.QUARTERLY_ONLY == 'true' || github.event_name == 'push'
         uses: actions/setup-python@v7
         with:
           python-version: '3.11'
           cache: pip
 
       - name: Install dependencies
-        if: steps.refresh-plan.outputs.refresh == 'true' || env.QUOTES_ONLY == 'true' || env.STOCK_RESEARCH == 'true' || github.event_name == 'push'
+        if: steps.refresh-plan.outputs.refresh == 'true' || env.QUOTES_ONLY == 'true' || env.STOCK_RESEARCH == 'true' || env.QUARTERLY_ONLY == 'true' || github.event_name == 'push'
         run: python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Check earnings calendar and refresh due reports
+        id: quarterly
+        if: env.QUARTERLY_ONLY == 'true' || github.event_name == 'push'
+        timeout-minutes: 12
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$QUARTERLY_ONLY" == true ]]; then
+            python scripts/refresh_quarterly_research.py
+          else
+            python scripts/refresh_quarterly_research.py --tickers AMZN,CSCO,PLTR
+          fi
+
+      - name: Persist verified earnings updates
+        if: steps.quarterly.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -- public/research/quarterly
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: publish verified earnings research'
+          git pull --rebase origin main
+          git push origin HEAD:main
 
       - name: Refresh the private Floyd News market board
         if: >-
-          env.STOCK_RESEARCH != 'true' &&
+          env.STOCK_RESEARCH != 'true' && env.QUARTERLY_ONLY != 'true' &&
           (steps.refresh-plan.outputs.refresh == 'true' || github.event_name == 'push' ||
           (env.QUOTES_ONLY == 'true' && (contains(inputs.quote_slot, ':00:') || contains(inputs.quote_slot, ':30:'))))
         continue-on-error: true
@@ -174,7 +214,7 @@ jobs:
 
       - name: Refresh Floyd News issuer headlines
         if: >-
-          env.STOCK_RESEARCH != 'true' &&
+          env.STOCK_RESEARCH != 'true' && env.QUARTERLY_ONLY != 'true' &&
           (steps.refresh-plan.outputs.refresh == 'true' || github.event_name == 'push')
         continue-on-error: true
         timeout-minutes: 5
@@ -257,6 +297,9 @@ jobs:
           cp -- public-redirect.html _site/index.html
           cp -- data.json _site/
           cp -- client/valuation-model.json _site/valuation-model.json
+          if [[ -f public/research/quarterly/index.json ]]; then
+            cp -R -- public/research/quarterly _site/research-quarterly
+          fi
           node scripts/record-shopping-recommendations.mjs stage
           cp -- purchase-timing/benchmarks.json _site/performance-benchmarks.json
           node scripts/build-purchase-rating-updates.mjs _site/purchase-history-updates.json
@@ -342,4 +385,10 @@ jobs:
         if: needs.update-and-stage.outputs.market_data_outcome == 'failure'
         run: |
           echo '::error::Market data refresh is incomplete. Confirmed values and explicit missing-field status were published; inspect refresh_repairs and the refresh step. The morning scheduler can retry.'
+          exit 1
+
+      - name: Report incomplete quarterly source check
+        if: needs.update-and-stage.outputs.quarterly_outcome == 'failure'
+        run: |
+          echo '::error::The earnings catalogue check failed. The retained published reports remain available.'
           exit 1

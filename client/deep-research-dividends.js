@@ -393,8 +393,20 @@
     paint();
   }
 
+  function fromFinancials(stock, filing) {
+    const history = filing?.dividendHistory;
+    const end = filing?.financialsCheckedAt?.slice(0,10);
+    if (!history || history.currency!==stock.currency || !isDate(end) || !Array.isArray(history.payments) ||
+        !/^https:\/\/finance\.yahoo\.com\//.test(history.sourceUrl ?? '')) return null;
+    const events = sortEvents(history.payments.map(([date,amount])=>({date,amount})).filter(row=>validEvent(row) && row.date<=end));
+    const coveredFrom = events[0]?.date ?? end;
+    return {events,end,coveredFrom,currency:history.currency,source:history.sourceUrl,confirmedEmpty:events.length===0};
+  }
+
   function render(stock, filing) {
-    const snapshot = snapshotHistory(stock);
+    const market = snapshotHistory(stock);
+    const published = fromFinancials(stock,filing);
+    const snapshot = published?.events.length>0 && (!market || published.coveredFrom<market.coveredFrom && published.end>=market.end) ? published : market ?? published;
     const isMicrosoft = stock.ticker === 'MSFT' && (filing?.isin ?? stock.isin ?? microsoftIsin) === microsoftIsin;
     if (!isMicrosoft && !snapshot?.events.length && !snapshot?.confirmedEmpty) return null;
     const heading = filing?.fund || snapshot?.accumulating ? 'Ausschüttung je Anteil' : 'Dividende je Aktie';

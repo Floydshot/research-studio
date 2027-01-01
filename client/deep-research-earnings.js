@@ -227,7 +227,7 @@
     }
     return {
       date:row.reportedAt,timing:row.releaseTiming ?? row.reportReaction?.timing,
-      source:row.releaseTiming ? row.sourceUrl : null
+      source:row.releaseSource ?? (row.releaseTiming ? row.sourceUrl : null)
     };
   }
 
@@ -368,10 +368,12 @@
         const top = element('span','research-earnings-quarter-title',reportPeriod(row));
         const date = element('span','deep-research-muted research-earnings-quarter-date');
         const surprise = epsSurprise(row,currency);
-        const eps = element('span','research-earnings-quarter-eps '+direction(surprise),cardPct(surprise));
+        const actual = finite(row.dilutedEps) ? amount(row.dilutedEps,currency) : '—';
+        const eps = element('span','research-earnings-quarter-eps '+direction(surprise),finite(surprise) ? cardPct(surprise) : actual);
         const event = element('span','research-earnings-quarter-return');
         const epsRow = cardMetric('EPS',eps);
-        epsRow.title = row.epsConsensus?.basis==='adjusted' ? 'Bereinigtes EPS gegenüber dem Konsens' : 'EPS gegenüber dem Konsens';
+        epsRow.title = !finite(surprise) ? 'Verwässertes GAAP-EPS' : row.epsConsensus?.basis==='adjusted'
+          ? 'Bereinigtes EPS gegenüber dem Konsens' : 'EPS gegenüber dem Konsens';
         button.append(top,date,epsRow,cardMetric('1 Tag',event));
         cards.set(row.periodEnd,{button,event,date});
         rail.append(button);
@@ -449,7 +451,7 @@
       function showSource(sources,index=0) {
         const source = sources[index];
         if (!source) {
-          host.replaceChildren(element('p','deep-research-muted','Kein offizielles PDF verfügbar.'));
+          host.replaceChildren(element('p','deep-research-muted','Für dieses Quartal ist kein PDF verifiziert.'));
           return;
         }
         currentDeck?.destroy();
@@ -463,22 +465,40 @@
       const builtIn = existing && {...existing,title:'Präsentation '+reportPeriod(row)};
       issuerDocuments().then(catalogue => {
         if (!host.isConnected || currentDocumentHost!==host) return;
-        const documents = Object.hasOwn(catalogue,stock.ticker) ? catalogue[stock.ticker] : [];
+        const archived = Object.hasOwn(catalogue,stock.ticker) ? catalogue[stock.ticker] : [];
+        const documents = [...archived,...filing?.quarterlyDocuments ?? []];
         const byPeriod = (a,b) => (b.periodEnd ?? '').localeCompare(a.periodEnd ?? '');
         const newestPresentation = documents.filter(document => document.kind==='presentation').sort(byPeriod)[0];
         const periodEnd = row?.periodEnd ?? newestPresentation?.periodEnd;
         const matching = documents.filter(document => document.periodEnd===periodEnd && document.kind!=='supplement');
         const decks = matching.filter(document => document.kind==='presentation');
         const reports = matching.filter(document => document.kind!=='presentation');
-        const annuals = documents.filter(document => document.kind==='annual').sort(byPeriod);
-        const otherReports = documents.filter(document => document.kind==='report').sort(byPeriod);
+        const annuals = documents.filter(document => document.kind==='annual' && document.periodEnd!==periodEnd && document.periodEnd<=periodEnd).sort(byPeriod);
+        const otherReports = documents.filter(document => document.kind==='report' && document.periodEnd!==periodEnd && document.periodEnd<=periodEnd).sort(byPeriod);
+        const olderDeck = newestPresentation && newestPresentation.periodEnd<periodEnd && !decks.length ? newestPresentation : null;
         const supplements = documents.filter(document => document.kind==='supplement');
         const tried = new Set([existing?.original]);
         const sources = builtIn ? [builtIn] : [];
         const extras = [];
-        for (const document of [...decks,...reports,...annuals,...otherReports,...supplements]) {
+        const references = element('div','research-earnings-market-note');
+        const htmlLinks = new Set();
+        for (const item of matching.filter(document=>document.format==='html')) {
+          const original = link(item.title || 'Originalbericht öffnen',item.url);
+          if (original && !htmlLinks.has(original.href)) {
+            htmlLinks.add(original.href);
+            references.append(original);
+          }
+        }
+        if (row && !htmlLinks.has(row.sourceUrl) && !/\.pdf(?:$|[?#])/i.test(row.sourceUrl ?? '')) {
+          const source = link('Abschluss öffnen', row.sourceUrl);
+          if (source) references.append(source);
+        }
+        if (references.childElementCount) body.insertBefore(references,host);
+        for (const document of [...decks,...reports,...[olderDeck].filter(Boolean),...annuals,...otherReports,...supplements]) {
           const original = https(document.url);
-          if (!original || tried.has(original.href) || !/^\/research\/earnings-pdf\/[a-f0-9]{24}\.pdf$/.test(document.readerUrl)) continue;
+          const dynamic = /^\/research\/quarterly-pdf\/([A-Z0-9][A-Z0-9.-]{0,20})\/[a-f0-9]{24}\.pdf$/.exec(document.readerUrl ?? '');
+          if (!original || tried.has(original.href) || !(dynamic?.[1]===stock.ticker ||
+                /^\/research\/earnings-pdf\/[a-f0-9]{24}\.pdf$/.test(document.readerUrl))) continue;
           tried.add(original.href);
           const isReport = document.kind==='report' || document.kind==='annual';
           const label = document.kind==='annual' ? 'Geschäftsbericht' : isReport ? 'Finanzbericht' : 'Präsentation';
@@ -489,7 +509,7 @@
             url:new URL(document.readerUrl,location.origin),
             indexKey:original.href,
             original:original.href,
-            title:document.title ?? (period ? label+' '+period : label),
+            title:document.periodEnd!==periodEnd && period ? `${label} vom ${period}` : document.title ?? label,
             isReport
           });
         }
@@ -539,6 +559,7 @@
         play.setAttribute('aria-expanded','false');
         heading.append(play);
       }
+      if (webcast && !frameHosts.has(webcast.hostname)) heading.append(link('Earnings Call öffnen',webcast.href));
       body.replaceChildren(heading,currentMetrics,marketNote,media);
       showDocument(row);
     }

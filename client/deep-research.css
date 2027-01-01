@@ -502,3 +502,22 @@ html[data-theme="light"] .deep-research-revenue {
 @media (max-width: 760px) {
   #deep-research-content .fund-two-column { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 }
+
+.fund-overview-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; margin-top: 6px; }
+.fund-overview-foot > a { white-space: nowrap; }
+#research-fund .fund-income-treatment > dd { font-size: clamp(11px, 1.3vw, 14px); white-space: nowrap; }
+#research-fund-holdings .fund-holding-name { min-width: 185px; }
+.fund-holding-identity { display: grid; gap: 2px; min-width: 0; }
+.fund-holding-identity > small { font-weight: 400; }
+#research-fund-holdings .fund-holding-link { display: flex; align-items: center; gap: 8px; width: 100%; }
+#research-fund-holdings .fund-holding-logo {
+  display: grid; width: 25px; height: 25px; flex: 0 0 25px; border-radius: 50%; overflow: hidden;
+}
+.fund-holding-table .fund-weight { width: clamp(112px, 20vw, 250px); text-align: left; }
+.fund-holding-table .fund-weight-track,
+.fund-holding-table .fund-weight-track > span { min-height: 6px; border-radius: 3px; }
+.deep-research-calendar { margin-block: 1.5rem; border: 1px solid var(--border, #d6d6d6); border-radius: 12px; }
+.deep-research-calendar summary { cursor: pointer; gap: .5rem; padding: .8rem 1rem; }
+.deep-research-calendar-table { overflow: auto; max-height: 24rem; }
+.deep-research-calendar-table table { border-collapse: collapse; width: 100%; }
+.deep-research-calendar-table th, .deep-research-calendar-table td { min-width: 7rem; padding: .45rem .8rem; text-align: left; border-top: 1px solid var(--border, #d6d6d6); }

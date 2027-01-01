@@ -4,7 +4,7 @@ The public Open Projects board contains Tech Stonks and Value Stonks. Floyd Proj
 
 ## Runtime
 
-`index.html` and `client/` are the browser application. `server/project-api.mjs` handles passwords, sessions and versioned private state in Cloudflare D1. The private `ProjectPasswordVerifier` Durable Object performs PBKDF2 verification through RPC so password hashing fits within the Workers Free CPU budget without reducing its iteration count. `scripts/build-worker.mjs` embeds the public assets and API into `dist/worker.mjs`. Only the public market-data feed is fetched from the existing GitHub Pages deployment; its daily workflow continues to run independently.
+`index.html` and `client/` are the browser application. `server/project-api.mjs` handles passwords, sessions and versioned private state in Cloudflare D1. The private `ProjectPasswordVerifier` Durable Object performs PBKDF2 verification through RPC so password hashing fits within the Workers Free CPU budget without reducing its iteration count. `scripts/build-worker.mjs` embeds the public assets and API into `dist/worker.mjs`. Public market data and quarterly research are published by the existing GitHub Pages workflow.
 
 Run `npm run build`, then deploy the built Worker using Wrangler. Bind the project database as `DB`. The deployment account and actual D1 database ID belong in `wrangler.jsonc` after provisioning; neither is a password. Runtime secrets must never be checked into source or static assets:
 
@@ -18,6 +18,9 @@ Account recovery uses the Worker secret `RESEND_API_KEY` and an `ACCOUNT_MAIL_FR
 ## Private Research pilot
 
 Research uses the local catalog for name, ticker, ISIN and WKN searches. Charting compares securities from the active project's depots. The Floyd depot securities have issuer profiles, published financial statements or fund figures, and segment or geographic data where available. Other titles use available historical prices and SEC earnings series. EUR price comparisons rebase on a common observed close. Eulerpool is optional and available to the signed-in Floyd workspace for the 12 HP Bazooka securities only.
+
+The Research earnings calendar tracks the stock catalogue. The `quarterly_refresh` lane runs daily at 10:17 UTC using the existing GitHub workflow. It checks Yahoo Finance's listed or estimated dates and rechecks the filing and investor-relations sources after a due release. It can publish verified issuer earnings from a press exhibit before a standardized data feed or quarterly filing catches up. The site shows a period-matched presentation if one is verified and links to the financial release or report when that is the available evidence. Submission dates, reporting periods and the date of the last successful source read are stored separately. Incomplete source checks preserve saved statements. The HTML, quote and quarterly research paths run independently of the optional Eulerpool quota.
+
 
 `scripts/build-hp-filings.py <companyfacts-directory>` generates the consolidated statements from SEC EDGAR Company Facts JSON files named by ticker. The three `client/deep-research-hp-*.json` profile overlays capture issuer-reported revenue breakdowns and guidance with their document links. The Worker build merges them and exposes each company's report individually.
 

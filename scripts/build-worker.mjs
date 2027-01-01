@@ -142,12 +142,15 @@ for (const name of archivedEarningsPdfs) {
 }
 const researchListings = Object.entries(assets).flatMap(([path,asset])=>{
   if (!/^\/client\/deep-research-(?:filing\/[^/]+|meta|amazon)\.json$/.test(path)) return [];
-  const { fund, isin, ticker } = JSON.parse(asset.body);
-  return !fund && validResearchIsin(isin) && /^[A-Z0-9][A-Z0-9.-]{0,20}$/.test(ticker ?? '') ? [{ticker,isin}] : [];
+  const { fund, isin, ticker, profile } = JSON.parse(asset.body);
+  return !fund && validResearchIsin(isin) && /^[A-Z0-9][A-Z0-9.-]{0,20}$/.test(ticker ?? '') ? [{ticker,isin,name:profile?.legalName}] : [];
 });
 const researchIsinByTicker = Object.fromEntries(researchListings.map(({ticker, isin}) => [ticker, isin]));
 assets['/client/deep-research.js'].body = 'window.TreehouseResearchListingIsins = Object.freeze('
-  + JSON.stringify(researchIsinByTicker) + ');\n' + assets['/client/deep-research.js'].body;
+  + JSON.stringify(researchIsinByTicker) + ');\n'
+  + 'window.TreehouseResearchListingNames = Object.freeze('
+  + JSON.stringify(Object.fromEntries(researchListings.filter(item=>item.name).map(({ticker,name})=>[ticker,name])))
+  + ');\n' + assets['/client/deep-research.js'].body;
 for (const family of ['google-sans','cousine','source-serif-4']) {
   const license = '/vendor/fonts/' + family + '.OFL.txt';
   assets[license] = {type:'text/plain; charset=utf-8',body:await readFile(root + license,'utf8')};
@@ -250,7 +253,7 @@ const firmVideoPaths=['/media/our-firm.mp4','/media/our-firm-portrait.mp4','/med
 const firmVideoSizes=Object.fromEntries(await Promise.all(firmVideoPaths.map(async path=>[
   path,(await stat(root+'public'+path)).size
 ])));
-const code=api+"\nimport {serveFirmVideo} from '../server/firm-video.mjs';\nimport {serveEarningsPdf} from '../server/earnings-documents.mjs';\n"
+const code=api+"\nimport {serveFirmVideo} from '../server/firm-video.mjs';\nimport {serveEarningsPdf} from '../server/earnings-documents.mjs';\nimport {serveQuarterlyResearch} from '../server/quarterly-research.mjs';\n"
   +'const EARNINGS_PDF_SOURCES='+JSON.stringify(earningsDocuments.sources)+';\n'
   +'const FIRM_VIDEO_SIZES='+JSON.stringify(firmVideoSizes)+';\n'
   +'const RESEARCH_LISTINGS='+JSON.stringify(researchListings)+';\n'
@@ -290,6 +293,10 @@ export default {
   try {
    if(url.pathname.startsWith('/api/'))return await handleProjectApi(request,withStockRequestMailer(env),context,RESEARCH_ISINS,RESEARCH_LISTINGS)||new Response('Not found',{status:404});
    if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Methode nicht erlaubt',{status:405,headers:{Allow:'GET, HEAD'}});
+   if(url.pathname.startsWith('/research/quarterly')){
+    const quarterly=await serveQuarterlyResearch(request,env.ASSETS);
+    if(quarterly)return quarterly;
+   }
    if(Object.hasOwn(EARNINGS_PDF_SOURCES,url.pathname))return await serveEarningsPdf(request,EARNINGS_PDF_SOURCES[url.pathname]);
    if(Object.hasOwn(FIRM_VIDEO_SIZES,url.pathname))return await serveFirmVideo(request,env.ASSETS,FIRM_VIDEO_SIZES[url.pathname]);
    if(url.pathname==='/client/fx-history-ecb.xml') {
