@@ -565,22 +565,28 @@ body[data-studio="performance"] #summary { display: none; }
   color: var(--faint);
 }
 
-.performance-disclosure {
+.performance-history-header {
   display: flex;
-  width: 100%;
   align-items: center;
   gap: 6px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: start;
   white-space: nowrap;
 }
 
+.performance-disclosure {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+}
+
+.performance-disclosure:enabled:hover { background: var(--surface); }
 .performance-disclosure:disabled { cursor: default; opacity: 1; }
-.performance-disclosure svg { margin-inline-start: auto; }
 .performance-disclosure[aria-expanded="true"] svg { transform:rotate(180deg); }
 #performance-purchase-count { font-size: 11px; font-weight: 400; color: var(--faint); }
 

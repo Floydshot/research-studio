@@ -748,7 +748,7 @@
     }
   </style>
   <link rel="stylesheet" href="client/appearance.css?v=mobile-studio-order">
-  <link rel="stylesheet" href="client/performance.css?v=purchase-history-scroll">
+  <link rel="stylesheet" href="client/performance.css?v=purchase-history-right-toggle">
   <link rel="stylesheet" href="client/deep-research.css?v=earnings-header-search-aligned">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=forest-themes">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
@@ -1068,13 +1068,20 @@
                 <table>
                   <thead><tr>
                     <th scope="col" aria-label="Position">
-                      <button id="performance-purchase-toggle" class="performance-disclosure" type="button" aria-expanded="false" aria-controls="performance-purchase-table" disabled>
+                      <span class="performance-history-header">
                         <span id="performance-purchase-title">Purchase History</span>
                         <span id="performance-purchase-count">—</span>
-                        <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
-                      </button>
+                      </span>
                     </th>
-                    <th scope="col">Date</th><th scope="col">Shares</th><th scope="col" title="Total cost divided by shares for imported history">Cost per share</th><th scope="col">Total cost</th><th scope="col" title="Purchase cost divided by the full position value at the latest available EUR quote">% of stock</th><th scope="col">Rating</th>
+                    <th scope="col">Date</th><th scope="col">Shares</th><th scope="col" title="Total cost divided by shares for imported history">Cost per share</th><th scope="col">Total cost</th><th scope="col" title="Purchase cost divided by the full position value at the latest available EUR quote">% of stock</th>
+                    <th scope="col" aria-label="Rating">
+                      <span class="performance-history-header">
+                        <span>Rating</span>
+                        <button id="performance-purchase-toggle" class="performance-disclosure" type="button" aria-label="Toggle full purchase history" aria-expanded="false" aria-controls="performance-purchase-table" disabled>
+                          <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
+                        </button>
+                      </span>
+                    </th>
                   </tr></thead>
                   <tbody id="performance-purchases"></tbody>
                   <tbody id="performance-purchase-empty" hidden><tr><td colspan="7">No purchases or transfers saved for the selected positions yet.</td></tr></tbody>
