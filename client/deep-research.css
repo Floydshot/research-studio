@@ -105,10 +105,6 @@ body[data-studio="deep-research"] .page-heading { display: none; }
   font-size: var(--studio-depot-tab-font-size);
   font-weight: 550;
 }
-.deep-research-directory-industries { display: grid; gap: 20px; }
-.deep-research-directory-industry { display: grid; gap: 8px; min-width: 0; }
-.deep-research-directory-industry > h4 { margin: 0; font-size: 13px; font-weight: 550; }
-
 .deep-research-directory {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
@@ -662,8 +658,11 @@ html[data-theme="light"] .deep-research-revenue {
   inset-inline: auto 0;
   transform: none;
 }
-.deep-research-inspired { margin-block-start: clamp(32px, 5vw, 56px); }
+.deep-research-inspired { margin-block-start: clamp(32px, 5vw, 56px); min-width: 0; }
 #deep-research-panel .deep-research-inspired > h2 { margin: 0 0 18px; }
+.deep-research-industry-tabs { min-width: 0; margin-block-end: 12px; }
+.deep-research-industry-tabs .tab { flex: 0 0 auto; }
+.deep-research-industry-tabs .tab[aria-pressed="true"] { color: var(--depot-selected-ink, var(--accent-copy-blue)); }
 .deep-research-calendar {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -9,13 +9,30 @@
   };
   const wkns = { AMZN: '906866', META: 'A1JWVX' };
   const searchNames = { AMZN: 'Amazon.com', META: 'Meta Platforms' };
-  const portfolioIndustries = {
-    AAPL: 'Consumer Electronics', AMD: 'Semiconductors', AMZN: 'E-commerce & Cloud',
-    ANET: 'Networking & Photonics', AVGO: 'Semiconductors', CRWD: 'Cyber Security',
-    GOOGL: 'Digital Advertising', META: 'Digital Advertising', MSFT: 'Enterprise Software',
-    NET: 'Cyber Security', NOW: 'Enterprise Software', NVDA: 'Semiconductors',
-    PANW: 'Cyber Security', 'SAP.DE': 'Enterprise Software', TSM: 'Semiconductors'
+  const industryByTicker = {
+    AAPL: 'Big Tech', AMZN: 'Big Tech', AVGO: 'Big Tech', GOOG: 'Big Tech', GOOGL: 'Big Tech',
+    META: 'Big Tech', MSFT: 'Big Tech', TSLA: 'Big Tech', NVDA: 'Semiconductor',
+    '8630.T': 'Insurers', '8725.T': 'Insurers', '8766.T': 'Insurers', 'D05.SI': 'Banks'
   };
+  const industryAliases = new Map([
+    ['Banken USA', 'Banks'], ['Erstversicherer Europa', 'Primary Insurers'],
+    ['Europäische Versicherer', 'Insurers'], ['Versicherer USA', 'Insurers'], ['Versicherungen', 'Insurers'],
+    ['Cyber Security', 'Cybersecurity'], ['Semiconducter', 'Semiconductor'], ['Semiconductors', 'Semiconductor']
+  ]);
+  const inspiredIndustries = new Map([
+    ['Software & IT', ['SaaS', 'Technology', 'Information Technology', 'Enterprise Software',
+      'Engineering & Design Software', 'Cloud & Data Infrastructure', 'IT Services & Consulting']],
+    ['Hardware & Infrastructure', ['Computer Hardware', 'Data Storage', 'Networking & Photonics', 'Internet Infrastructure']],
+    ['Industrials', ['Electronic Components', 'Electronics Manufacturing', 'Industrial Technology', 'Industrials & Logistics']],
+    ['Consumer & Automotive', ['Automotive & Commercial Vehicles', 'Consumer Goods']],
+    ['Healthcare', ['Pharmaceuticals']],
+    ['Energy & Utilities', ['Energy', 'Integrated Energy', 'Utilities', 'Solar Technology']],
+    ['Materials', ['Chemicals', 'Materials / Mining', 'Mining']],
+    ['Communications', ['Telecommunications', 'Communication Services']],
+    ['Financials & Real Estate', ['Financials', 'Private Credit / BDC', 'Real Estate / REIT']]
+  ].flatMap(([group, sectors])=>sectors.map(sector=>[sector,group])));
+  const inspiredIndustryOrder = ['Big Tech', 'Semiconductor', 'Cybersecurity', 'Software & IT',
+    'Hardware & Infrastructure', 'Banks', 'Insurers', 'Primary Insurers', 'Reinsurers'];
   const licensedPilot = new Set(['AAPL','AMD','AMZN','ANET','CRWD','GOOGL','META','MSFT','NET','NOW','NVDA','PANW']);
   const integer = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
   const percentage = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
@@ -39,7 +56,11 @@
     return name.replace(/\s+\((?:Stamm|Vorz\.)\)$/i, '')
       .replace(/,?\s+(?:Corporation|Incorporated|Inc\.?|plc|SA|SE)$/i, '');
   }
-  const researchIndustry = stock => stock.research_industry || portfolioIndustries[stock.ticker];
+  function researchIndustry(stock) {
+    const detail = stock.research_industry;
+    const alias = industryAliases.get(detail || stock.cluster);
+    return industryByTicker[stock.ticker] || alias || inspiredIndustries.get(detail) || detail;
+  }
   const industry = stock => researchIndustry(stock) || window.ResearchCopy?.sector(stock.cluster) || stock.cluster || 'Other';
   const isin = stock => stock.isin || stock.eur_quote?.isin || window.TreehouseResearchListingIsins?.[stock.ticker] || identifiers[stock.ticker];
   const wkn = stock => stock.wkn || wkns[stock.ticker];
@@ -561,6 +582,7 @@
     search.append(status);
     let context, activeTicker, provider, providerState='', request, matches=[];
     let activeDepot = 'overview';
+    let activeIndustry = 'All', industryScrollLeft = 0;
     const filings = new Map();
     const priceReports = new WeakMap();
     const fundSnapshots = new WeakMap();
@@ -677,20 +699,52 @@
       }
       return grid;
     }
-    function directoryIndustries(stocks) {
+    function inspiredDirectory() {
+      const held = new Set(context.holdings.map(stock=>stock.ticker));
+      const stocks = context.catalog.filter(stock=>!held.has(stock.ticker));
       const groups = new Map();
       for (const stock of stocks) {
-        const name = industry(stock);
+        const sector = industry(stock);
+        const name = stock.asset_type==='etf' ? 'ETFs' : inspiredIndustries.get(sector) ?? sector;
         if (!groups.has(name)) groups.set(name,[]);
         groups.get(name).push(stock);
       }
-      const directory = el('div','deep-research-directory-industries');
-      for (const [name,entries] of [...groups].sort(([a],[b])=>a.localeCompare(b,'en'))) {
-        const group = el('section','deep-research-directory-industry');
-        group.append(el('h4','',name),directoryGrid(entries));
-        directory.append(group);
+      if (activeIndustry!=='All' && !groups.has(activeIndustry)) {
+        activeIndustry = 'All';
+        industryScrollLeft = 0;
       }
-      return directory;
+      const options = ['All', ...inspiredIndustryOrder.filter(name=>groups.has(name)),
+        ...[...groups.keys()].filter(name=>!inspiredIndustryOrder.includes(name)).sort((a,b)=>a.localeCompare(b,'en'))];
+      const section = el('section','deep-research-inspired');
+      const heading = el('h2','','Get Inspired');
+      heading.id = 'research-inspired-title';
+      section.setAttribute('aria-labelledby',heading.id);
+      const filters = el('div','tabs studio-depot-tabs deep-research-industry-tabs');
+      filters.setAttribute('role','group');
+      filters.setAttribute('aria-label','Filter by industry');
+      const results = el('div','deep-research-inspired-results');
+      results.id = 'research-inspired-results';
+      const controls = options.map(name=>{
+        const control = button('',()=>{
+          activeIndustry = name;
+          showIndustry();
+        },'tab');
+        control.append(el('span','portfolio-name',name));
+        control.setAttribute('aria-controls',results.id);
+        control.dataset.researchIndustry = name;
+        return control;
+      });
+      function showIndustry() {
+        controls.forEach(control=>control.setAttribute('aria-pressed',String(control.dataset.researchIndustry===activeIndustry)));
+        const entries = activeIndustry==='All' ? stocks : groups.get(activeIndustry);
+        results.replaceChildren(entries.length ? directoryGrid(entries) : el('p','deep-research-muted','No stocks available.'));
+      }
+      filters.append(...controls);
+      filters.addEventListener('scroll',()=>{industryScrollLeft=filters.scrollLeft;},{passive:true});
+      showIndustry();
+      section.append(heading,filters,results);
+      content.append(section);
+      filters.scrollLeft = industryScrollLeft;
     }
     function renderDepotTabs() {
       const depots = [{id:'overview',name:'Overview'}, ...context.depots];
@@ -728,28 +782,18 @@
         return;
       }
       const directory = el('div','deep-research-directory-groups');
-      function appendGroups(root, groups, prefix, keyPrefix) {
-        for (const [key,label] of [['growth','growth stonks'],['dividends','dividend stonks'],['etfs','ETFs']]) {
-          const stocks = groups?.[key] ?? [];
-          const section = el('section','deep-research-directory-group');
-          const heading = el(keyPrefix==='eu' ? 'h2' : 'h3','',prefix+' '+label);
-          heading.id = 'research-directory-'+keyPrefix+'-'+key;
-          section.setAttribute('aria-labelledby',heading.id);
-          const byIndustry = keyPrefix==='other' && key!=='etfs';
-          const entries = stocks.length ? (byIndustry ? directoryIndustries(stocks) : directoryGrid(stocks))
-            : el('p','deep-research-muted','Keine Titel');
-          section.append(heading,entries);
-          root.append(section);
-        }
+      for (const [key,label] of [['growth','growth stonks'],['dividends','dividend stonks'],['etfs','ETFs']]) {
+        const stocks = context.directoryGroups?.[key] ?? [];
+        const section = el('section','deep-research-directory-group');
+        const heading = el('h2','','Your '+label);
+        heading.id = 'research-directory-eu-'+key;
+        section.setAttribute('aria-labelledby',heading.id);
+        section.append(heading,stocks.length ? directoryGrid(stocks) : el('p','deep-research-muted','Keine Titel'));
+        directory.append(section);
       }
-      appendGroups(directory,context.directoryGroups,'Your','eu');
-      const inspired = el('section','deep-research-inspired');
-      const heading = el('h2','','Get Inspired');
-      heading.id = 'research-inspired-title';
-      inspired.setAttribute('aria-labelledby',heading.id);
-      inspired.append(heading);
-      appendGroups(inspired,context.otherGroups,'Other','other');
-      content.append(directory,inspired,earningsCalendar());
+      content.append(directory);
+      inspiredDirectory();
+      content.append(earningsCalendar());
     }
 
     function depotEarningsCalendar(stocks) {
@@ -1160,6 +1204,7 @@
       search.hidden = Boolean(stock);
       const focused = document.activeElement;
       const calendarSearch = focused?.classList.contains('deep-research-calendar-search') ? focused : null;
+      const industryFocus = focused?.dataset.researchIndustry;
       headline.replaceChildren();
       content.replaceChildren();
       if (!stock) {
@@ -1169,6 +1214,11 @@
           const replacement = document.getElementById(calendarSearch.id);
           replacement?.focus({preventScroll:true});
           replacement?.setSelectionRange(calendarSearch.selectionStart,calendarSearch.selectionEnd);
+        }
+        if (industryFocus) {
+          const replacement = [...content.querySelectorAll('[data-research-industry]')]
+            .find(control=>control.dataset.researchIndustry===industryFocus);
+          replacement?.focus({preventScroll:true});
         }
         return;
       }
@@ -1357,6 +1407,8 @@
       context=undefined;
       calendarQueries.clear();
       activeDepot='overview';
+      activeIndustry='All';
+      industryScrollLeft=0;
       input.value='';
       search.hidden=true;
       depotTabs.hidden=true;
@@ -1372,6 +1424,8 @@
       const ticker=new URLSearchParams(location.search).get('stock')?.toUpperCase() ?? null;
       if (reset) {
         activeDepot='overview';
+        activeIndustry='All';
+        industryScrollLeft=0;
         calendarQueries.clear();
         request?.abort();
         request=undefined;
