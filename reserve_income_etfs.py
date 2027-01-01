@@ -4,6 +4,23 @@ from issuer_jepg import JEPG_ECB, JEPG_FUND_INCEPTION, JEPG_ISSUER_CASH, JEPG_LI
 
 CHECKED_AT = "2026-12-06"
 
+AWHD_TICKER = "AWHD.DE"
+AWHD_ISIN = "IE000LEIJUY9"
+AWHD_INCEPTION = "2026-06-09"
+AWHD_LISTED = "2026-06-30"
+AWHD_ISSUER = (
+    "https://www.amundietf.nl/en/professional/products/equity/"
+    "amundi-sp-all-world-high-dividend-yield-ucits-etf-dist/ie000leijuy9"
+)
+AWHD_XETRA_LISTING = (
+    "https://www.cashmarket.deutsche-boerse.com/cash-en/Stay-Informed/newsroom/Xetra-Frankfurt-Newsboard/"
+    "XETR-NEW-INSTRUMENT-AVAILABLE-30.06.2026-IE000LEIJUY9-5356790"
+)
+AWHD_XETRA_DIVIDEND = (
+    "https://www.cashmarket.deutsche-boerse.com/cash-en/Stay-Informed/newsroom/Xetra-Frankfurt-Newsboard/"
+    "XETR-DIVIDEND-INTEREST-INFORMATION-08.12.2026-IE000LEIJUY9-5813960"
+)
+
 LDGL_FACTSHEET = "https://dokumenty.analizy.pl/pobierz/etf/E_LG034_AD_USD/KA/2026-09-30"
 LDGL_XETRA = "https://www.cashmarket.deutsche-boerse.com/cash-en/Stay-Informed/newsroom/Xetra-Frankfurt-Newsboard/XETR-NEW-INSTRUMENT-AVAILABLE-15.01.2026-IE0005AJA0P1-4899454"
 LDGL_PROSPECTUS = "https://www.borsaitaliana.it/borsa/etf/scheda/IE0005AJA0P1-ETFP.html?lang=it"
@@ -120,6 +137,33 @@ XTRACKERS_LOGO = dict(
     ),
     source_url="https://etf.deutsche-am.com/resources/img/favicon.ico",
     source_page=XTRACKERS_ISSUER,
+    mime_type="image/png",
+)
+
+
+AWHD_LOGO = dict(
+    data_uri=(
+        'data:image/png;base64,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'
+    ),
+    source_url="https://www.amundietf.nl/favicon.ico",
+    source_page=AWHD_ISSUER,
     mime_type="image/png",
 )
 
@@ -335,5 +379,34 @@ RESERVE_INCOME_ETF_REFERENCES = (
         valuation_note="Ausschüttungsrendite und ihre eigenen historischen Quartalsendwerte auf der ausschüttenden USD-Anteilbasis in Mailand. Vergleichbare historische Unternehmensmultiplikatoren sind für diesen aktiven Fonds nicht belegt.",
         buy_trigger="12M-Ausschüttungsrendite über ihrem eigenen historischen Quartalsend-Median.",
         buy_trigger_rationale="Ein rollierendes Jahr glättet die wechselnden monatlichen Options- und Dividendeneinkünfte. Der Median berücksichtigt die auf EUR umgerechnete Ausschüttung derselben Anteilsklasse und den Mailänder Kurs.",
+    ),
+    _reserve_etf(
+        name="Amundi S&P All World High Dividend Yield Dist",
+        ticker=AWHD_TICKER, isin=AWHD_ISIN, wkn="ETF360", issuer="Amundi",
+        aliases=["AWHD", "AWHD.DE", "WHDY", "WHDY.L", "ETF360", AWHD_ISIN,
+                 "Amundi S&P All World High Dividend Yield UCITS ETF Dist"],
+        checked_at="2027-01-01",
+        financial_currency="USD", fund_currency="USD", share_class_currency="USD",
+        country="Irland", domicile="Ireland", instrument_subtype="ucits_dividend_etf",
+        inception_date=AWHD_INCEPTION, listing_date=AWHD_LISTED,
+        share_basis="Ein Anteil der ausschüttenden USD-Anteilsklasse IE000LEIJUY9. Kurs und Renditen beziehen sich auf Xetra in EUR.",
+        logo=AWHD_LOGO,
+        identity_sources=[AWHD_ISSUER, AWHD_XETRA_LISTING, AWHD_XETRA_DIVIDEND],
+        primary_valuation="distribution_history_and_technicals",
+        etf_profile=dict(
+            annual_expense_ratio_pct=0.35,
+            annual_expense_ratio_source_url=AWHD_ISSUER,
+            distribution_frequency="quarterly", distribution_currency="USD",
+            distribution_source_url=AWHD_XETRA_DIVIDEND,
+            benchmark="S&P Global Dividend 100 Index",
+            strategy="Physisch replizierter Korb dividendenstarker globaler Aktien mit Qualitätsfiltern.",
+            issuer_nav_per_share=dict(value=5.33, currency="USD", as_of="2026-12-23", source_url=AWHD_ISSUER),
+            distributions=[dict(ex_date="2026-12-08", pay_date="2026-12-15", amount=0.06, currency="USD",
+                                source_url=AWHD_XETRA_DIVIDEND)],
+            history_note="Erste bestätigte Ausschüttung 0,06 USD je Anteil, Ex-Tag 08.12.2026. Die Xetra-Historie umfasst bislang kein volles Ausschüttungsjahr.",
+        ),
+        valuation_note="Ein vergleichbares Fonds-KGV oder eine historische Fondsbewertungsreihe ist in den geprüften Amundi-Quellen nicht ausgewiesen.",
+        buy_trigger="Nachkauf bei Tages-RSI (14) unter 45 und Xetra-Kurs höchstens 0,5 % über dem NAV desselben Tages in EUR.",
+        buy_trigger_rationale="Vorgeschlagene Momentum- und Aufpreisgrenzen für den jungen ausschüttenden Welt-ETF. Der USD-NAV muss mit dem gleichdatierten EZB-Referenzkurs umgerechnet werden.",
     ),
 )

@@ -18,7 +18,7 @@ import argparse
 from collections import Counter
 from collections.abc import Mapping
 from copy import deepcopy
-from datetime import date, datetime, time as wall_time, timezone
+from datetime import date, datetime, time as wall_time, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from io import BytesIO
@@ -47,7 +47,10 @@ from issuer_jepg import (
     JEPG_CASH_METHOD, JEPG_FUND_INCEPTION, JEPG_ISSUER_CASH, JEPG_TICKER,
     apply_jepg_milan_cash, fetch_jepg_cash,
 )
-from reserve_income_etfs import RESERVE_INCOME_ETF_REFERENCES
+from reserve_income_etfs import (
+    AWHD_INCEPTION, AWHD_ISIN, AWHD_LISTED, AWHD_TICKER, AWHD_XETRA_DIVIDEND,
+    AWHD_XETRA_LISTING, RESERVE_INCOME_ETF_REFERENCES,
+)
 from shopping_valuation import (DISTRIBUTION_FREQUENCY, apply_shopping_valuation, historical_distribution_valuation)
 
 
@@ -9001,11 +9004,18 @@ def calculate_reserve_history_payload(history: Any, ticker: str, info: dict[str,
     try:
         if cash_error:
             raise cash_error
+        if ticker == AWHD_TICKER:
+            cash = total_history.loc[total_history.index.strftime("%Y-%m-%d") == "2026-12-08", "Dividends"]
+            if len(cash) != 1 or not math.isclose(finite_number(cash.iloc[0]) or 0, .05518, abs_tol=.000005):
+                raise ValueError("AWHD: die erste von Xetra bestätigte Zahlung fehlt in der EUR-Cashreihe")
         total = calculate_period_returns(total_history, ticker, info, stamp)
         if jepg_cash:
             total.update(cash_source_url=jepg_cash["source_url"], fx_source_url=jepg_cash["fx_source_url"],
                          cash_component_note=JEPG_CASH_METHOD)
             total["method"] += " " + JEPG_CASH_METHOD
+        if ticker == AWHD_TICKER:
+            total["cash_component_source_url"] = AWHD_XETRA_DIVIDEND
+            total["cash_component_note"] = "Xetra bestätigt den USD-Ex-Tag. Wiederanlage verwendet den entsprechenden Yahoo-Cashbetrag der EUR-Notierung."
         if omissions:
             total["history_omissions"] = deepcopy(omissions)
             total["available_history"]["history_omissions"] = deepcopy(omissions)
@@ -9383,6 +9393,10 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int,
                         history, exchange_repairs = repair_verified_milan_close(
                             history, ticker, history_metadata=history_metadata, retrieved_at=iso_now())
                         price_corrections.extend(exchange_repairs)
+                        if ticker == AWHD_TICKER:
+                            history, exchange_repairs = repair_verified_xetra_close(
+                                history, ticker, history_metadata=history_metadata, retrieved_at=iso_now())
+                            price_corrections.extend(exchange_repairs)
                         technicals, notes = calculate_technicals(history)
                         if ticker == "JEEP.DE" and technicals["sma200"] is None:
                             supplemented_sma = jeep_sma200(history, history_metadata)
@@ -9996,7 +10010,7 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
             stock.setdefault("field_metadata", {})[field] = dict(
                 status="not_applicable", not_applicable=True, source_url=seed.get("identity_sources", [ETF_SOURCE])[0],
                 method="Unternehmenskennzahl für diesen Fonds nicht anwendbar; keine Unternehmensumsätze, EPS-Prognose oder Eigenkapitalrendite erfunden.")
-        if values["current_pe"] is not None and values["current_pe"] <= 0:
+        if stock["ticker"] == AWHD_TICKER or values["current_pe"] is not None and values["current_pe"] <= 0:
             values["current_pe"] = None
         distributions = finite_number(technicals.get("distributions_per_share_ttm"))
         if distributions is not None and distributions < 0:
@@ -10122,9 +10136,17 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
                 dividends_retrieved_at=growth.get("retrieved_at"),
                 method="Summe tatsächlicher Barausschüttungen der letzten zwölf Monate am Ex-Tag / Kurs × 100. Sonder-/Zusatzdividenden enthalten; kein garantierter künftiger Ertrag. Reguläre Dividendenreferenz separat.")
     required = ["price", "sma200", "rsi14", "currency", "distribution_yield_ttm"] if is_etf else ["current_pe", "forward_pe", "price", "sma200", "rsi14", "currency", *( ["ps_ratio"] if portfolio_id == "tech" else ["div_yield", "roe"])]
+    age_limits = awhd_age_limits(stock, last_closed_calendar_day(datetime.fromisoformat(stamp)))
+    for field in ("sma200", "distribution_yield_ttm", "distributions_per_share_ttm"):
+        evidence = age_limits.get("distribution_yield_ttm" if field == "distributions_per_share_ttm" else field)
+        if evidence:
+            stock[field] = None
+            stock["field_sources"][field] = "not_applicable"
+            stock["field_updated_at"][field] = None
+            stock.setdefault("field_metadata", {})[field] = dict(evidence, status="not_applicable", not_applicable=True)
     sources = [stock["field_sources"][field] for field in required]
     def resolved(field: str) -> bool:
-        if stock["field_sources"][field] == "live":
+        if field in age_limits or stock["field_sources"][field] == "live":
             return True
         verified = _batch_instant(stock["field_updated_at"].get(field))
         started = _batch_instant(stamp)
@@ -10167,6 +10189,12 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
                                      and valid_period_returns(stock.get("returns"), stock["ticker"], iso_now()) is not None
                                      and valid_price_returns(stock.get("price_returns"), stock["ticker"], iso_now()) is not None)
         stock["simulation_readiness_note"] = "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal."
+    if age_limits.get("dividend_growth"):
+        stock["dividend_growth"].update(age_limits["dividend_growth"], status="not_applicable",
+                                        source_status="not_applicable")
+        stock["dividend_annual"] = stock["dividend_annual_yield_pct"] = None
+        stock["distribution_as_of"] = None
+        stock["simulation_ready"] = False
     apply_shopping_valuation(stock, previous, payload)
     add_derived(stock, portfolio_id)
     return stock
@@ -10288,6 +10316,53 @@ def recent_return_price_gap(value: Any) -> bool:
     return False
 
 
+# Only the consecutive official calendars covering AWHD's first 200 sessions
+# are needed. Holidays outside that history cannot affect the SMA exception.
+AWHD_XETRA_CALENDARS = (
+    "https://www.cashmarket.deutsche-boerse.com/resource/blob/4481272/0b9e7b9077d51d574b42224af5f425c9/data/deutsche-Boerse-Handelskalender-2026.pdf",
+    "https://www.cashmarket.deutsche-boerse.com/resource/blob/5674436/7e8840a2b18695d56278b33a2c106916/data/deutsche-Boerse-Handelskalender-2027.pdf",
+)
+AWHD_XETRA_CLOSED_WEEKDAYS = (
+    date(2026, 12, 24), date(2026, 12, 25), date(2026, 12, 31), date(2027, 1, 1),
+    date(2027, 3, 26), date(2027, 3, 29), date(2027, 12, 24), date(2027, 12, 31),
+)
+
+
+def last_closed_calendar_day(instant: datetime) -> date:
+    local = instant.astimezone(BERLIN)
+    # Wait until Xetra's session and closing auction have finished.
+    return local.date() if local.time() >= wall_time(18) else local.date() - timedelta(days=1)
+
+
+def awhd_age_limits(stock: dict[str, Any], session: date) -> dict[str, dict[str, Any]]:
+    """Only exempt observations that the verified listing is too young to have."""
+    if (stock.get("ticker") != AWHD_TICKER or stock.get("isin") != AWHD_ISIN
+            or stock.get("asset_type") != "etf" or stock.get("quote_currency") != "EUR"
+            or stock.get("exchange") != "Xetra" or stock.get("listing_date") != AWHD_LISTED
+            or stock.get("inception_date") != AWHD_INCEPTION
+            or AWHD_XETRA_LISTING not in stock.get("identity_sources", ())):
+        return {}
+    listed = date.fromisoformat(AWHD_LISTED)
+    if session < listed:
+        return {}
+    limits = {}
+    source = dict(listing_date=AWHD_LISTED, source_url=AWHD_XETRA_LISTING)
+    anniversary = listed.replace(year=listed.year + 1)
+    if session < anniversary:
+        period = dict(source, inception_date=AWHD_INCEPTION, first_full_year=anniversary.isoformat(),
+                      reason="Seit der Xetra-Notierung ist noch kein vollständiges Ausschüttungsjahr vergangen.")
+        limits.update(distribution_yield_ttm=period, dividend_growth=period)
+    weeks, remainder = divmod((session - listed).days + 1, 7)
+    possible_sessions = (weeks * 5 + sum((listed + timedelta(days=offset)).weekday() < 5
+                                         for offset in range(remainder))
+                         - sum(listed <= closed <= session for closed in AWHD_XETRA_CLOSED_WEEKDAYS))
+    if possible_sessions < 200:
+        limits["sma200"] = dict(source, at_most_sessions=possible_sessions,
+                                calendar_source_urls=list(AWHD_XETRA_CALENDARS),
+                                reason="Seit der Xetra-Notierung waren weniger als 200 Handelstage möglich.")
+    return limits
+
+
 def unavailable_before_first_distribution_year(stock: dict[str, Any], session: date) -> dict[str, Any] | None:
     """There cannot be twelve months of actual payouts before the first anniversary."""
     if stock.get("asset_type") != "etf" or stock.get("ticker") not in {"LDGL.DE", "JEEP.DE"}:
@@ -10326,19 +10401,29 @@ def finalize_refresh_batch(result: dict[str, Any], started_at: str,
     for group in groups:
         for stock in group.get("stocks", []):
             required = required_refresh_fields(stock, group["id"])
-            unavailable_period = unavailable_before_first_distribution_year(stock, completed.astimezone(BERLIN).date())
+            session = completed.astimezone(BERLIN).date()
+            age_limits = awhd_age_limits(stock, last_closed_calendar_day(completed))
+            unavailable_period = (age_limits.get("distribution_yield_ttm")
+                                  or unavailable_before_first_distribution_year(stock, session))
             not_applicable = ["current_pe"] if confirmed_nonpositive_pe(stock, completed_at) else []
             if unavailable_period:
                 not_applicable.extend(["distribution_yield_ttm", "dividend_growth"])
+            if "sma200" in age_limits:
+                not_applicable.append("sma200")
             missing, any_fresh = [], False
             for field in required:
-                if unavailable_period and field in {"distribution_yield_ttm", "dividend_growth"}:
+                if field in not_applicable and field != "current_pe":
                     continue
                 if field in {"returns", "dividend_growth", "price_returns"}:
                     item = stock.get(field) or {}
                     fresh = item.get("source_status") == "live" and retrieved_in_batch(item.get("retrieved_at"))
                     if field in {"returns", "price_returns"} and recent_return_price_gap(item):
                         fresh = False
+                    if stock.get("ticker") == AWHD_TICKER and field in {"returns", "price_returns"}:
+                        # Short pre-listing periods are expected. A real missing observation
+                        # inside this young fund's entire listed history still fails freshness.
+                        fresh = (fresh and item.get("since") == AWHD_LISTED and not item.get("quality_notes")
+                                 and finite_number(item.get("periods", {}).get("all", {}).get("value")) is not None)
                 else:
                     value = stock.get(field)
                     valid = isinstance(value, str) and bool(value.strip()) if field == "currency" else finite_number(value) is not None
@@ -10358,6 +10443,8 @@ def finalize_refresh_batch(result: dict[str, Any], started_at: str,
                                     static_fields=static_refresh_fields(stock, group["id"]))
             if unavailable_period:
                 stock["refresh"]["distribution_period_unavailable"] = unavailable_period
+            if "sma200" in age_limits:
+                stock["refresh"]["sma200_period_unavailable"] = age_limits["sma200"]
             counts[status] += 1
 
     cnn, fx = result.get("fear_and_greed") or {}, result.get("fx_rates") or {}

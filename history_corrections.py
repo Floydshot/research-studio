@@ -9,6 +9,8 @@ from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
+from reserve_income_etfs import AWHD_ISIN, AWHD_LISTED, AWHD_TICKER, AWHD_XETRA_LISTING
+
 if TYPE_CHECKING:
     import pandas as pd
 
@@ -378,7 +380,10 @@ def repair_yahoo_dated_close(history: pd.DataFrame, ticker: str, *, history_meta
 
 # Deutsche Börse raw Xetra closes and three preceding same-basis observations.
 _XETRA_HISTORY = "https://live.deutsche-boerse.com/en/etf/{}/price-history/historical-prices-and-volumes?currency=EUR"
+_AWHD_EVIDENCE_DATE = date(2027, 1, 1)
 _XETRA_CLOSES = {
+    AWHD_TICKER: (AWHD_ISIN, "amundi-s-p-all-world-high-dividend-yield-ucits-etf-dist", {
+        18: (4.917, (4.807, 4.7865, 4.842))}),
     "QDVE.DE": ("IE00B3WJKG14", "ishares-s-p-500-information-technology-sector-ucits-etf-usd-acc", {
         18: (42.685, (39.225, 39.335, 41.745)), 21: (42.96, (39.225, 39.335, 41.745))}),
     "LDGL.DE": ("IE0005AJA0P1", "l-g-global-quality-dividends-ucits-etf-usd-distributing", {
@@ -426,9 +431,27 @@ def repair_verified_xetra_close(history: pd.DataFrame, ticker: str, *, history_m
     local_index = history.index.tz_convert(BERLIN) if history.index.tz is not None else history.index
     sessions = dict(zip(local_index.strftime("%Y-%m-%d"), history.index))
     corrected, records = history, []
+    if ticker == AWHD_TICKER and retrieved.astimezone(BERLIN).date() >= _AWHD_EVIDENCE_DATE:
+        placeholder, first = sessions.get("2026-06-29"), sessions.get(AWHD_LISTED)
+        flat = ("Open", "High", "Low", "Close")
+        actions = ("Volume", "Dividends", "Stock Splits", "Capital Gains")
+        # Yahoo has a flat no-trade marker dated a day before this instrument
+        # was admitted to Xetra. Keep any row that does not match that marker.
+        if (placeholder is not None and first is not None and placeholder == local_index[0]
+                and all(field in history and math.isclose(_finite_number(history.loc[placeholder, field]) or 0,
+                                                         4.9506, abs_tol=.00005) for field in flat)
+                and all(_finite_number(history.loc[placeholder, field]) == 0 for field in actions if field in history)
+                and "Volume" in history):
+            corrected = history.drop(index=placeholder)
+            records.append(dict(version=1, type="pre_listing_placeholder_omitted", provider="Deutsche Börse Xetra",
+                verification="official_xetra_listing_date", ticker=ticker, isin=isin, currency="EUR",
+                date="2026-06-29", listing_date=AWHD_LISTED, source_url=AWHD_XETRA_LISTING,
+                source_as_of=AWHD_LISTED, applied_at=retrieved_at,
+                evidence_retrieved_on=_AWHD_EVIDENCE_DATE.isoformat(),
+                reason="Flat zero-volume provider marker predates the official Xetra listing date."))
     for day, (value, prior_closes) in observations.items():
         session = date(2026, 12, day)
-        evidence_date = session.replace(day=_XETRA_EVIDENCE_DAYS.get(day, day + 1))
+        evidence_date = _AWHD_EVIDENCE_DATE if ticker == AWHD_TICKER else session.replace(day=_XETRA_EVIDENCE_DAYS.get(day, day + 1))
         if retrieved.astimezone(BERLIN).date() < evidence_date:
             continue
         target = sessions.get(session.isoformat())
@@ -448,7 +471,8 @@ def repair_verified_xetra_close(history: pd.DataFrame, ticker: str, *, history_m
         records.append(dict(
             version=1, type="observed_close_replacement", provider="Deutsche Börse Xetra",
             ticker=ticker, isin=isin, currency="EUR", date=session.isoformat(), field="Close", original=None,
-            value=value, source_url=_XETRA_HISTORY.format(slug), source_as_of=session.isoformat(),
+            value=value, source_url=_XETRA_HISTORY.format(slug) + ("&mic=XETR" if ticker == AWHD_TICKER else ""),
+            source_as_of=session.isoformat(),
             applied_at=retrieved_at, evidence_retrieved_on=evidence_date.isoformat(), verification="official_xetra_close",
             overlap_checks=[dict(date=prior, close=close) for prior, close in overlap.items()],
             price_basis="Official raw Xetra EUR Close; three preceding same-listing prices agree",
