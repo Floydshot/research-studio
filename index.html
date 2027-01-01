@@ -757,7 +757,7 @@
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
   <link rel="stylesheet" href="client/deep-research-dividends.css?v=research-chart-calls">
   <link rel="stylesheet" href="client/deep-research-earnings.css?v=pdf-toolbar-line">
-  <link rel="stylesheet" href="client/news.css?v=treehouse-times-mobile-header">
+  <link rel="stylesheet" href="client/news.css?v=treehouse-times-mobile-search">
   <link rel="stylesheet" href="client/depot-trees.css?v=depot-tree-grid">
 </head>
 <body>
@@ -1202,6 +1202,12 @@
                     <time id="news-fetched" title="Datenstand (Europe/Berlin)" hidden></time>
                   </div>
                   <div class="news-controls">
+                    <button id="news-search-toggle" class="news-icon-switch news-search-toggle" type="button" aria-controls="news-query" aria-expanded="false" aria-label="News-Suche öffnen" title="News-Suche öffnen">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="10.5" cy="10.5" r="6"></circle>
+                        <path d="m15 15 4.5 4.5"></path>
+                      </svg>
+                    </button>
                     <button id="news-theme" class="news-icon-switch" type="button" value="dark" aria-label="Zum dunklen Modus wechseln" title="Zum dunklen Modus wechseln">
                       <svg data-option="light" data-label="Zum hellen Modus wechseln" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" hidden>
                         <circle cx="12" cy="12" r="4"></circle>
@@ -1401,7 +1407,7 @@
   <script src="client/deep-research.js?v=earnings-calendar-fit"></script>
   <script src="client/news-market.js?v=treehouse-times-desk"></script>
   <script src="client/news-context.js?v=treehouse-times-markets"></script>
-  <script src="client/news.js?v=treehouse-times-theme"></script>
+  <script src="client/news.js?v=treehouse-times-mobile-search"></script>
   <script>
   'use strict';
   (() => {

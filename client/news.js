@@ -288,6 +288,7 @@
       nodes.fetched.textContent=timestamp.format(new Date(fetchedAt));
     }
     nodes.query.disabled=!project;
+    nodes['search-toggle'].disabled=!project;
     syncButtons(nodes.topics,topicFilters,'topic',topic);
     nodes.topics.hidden=!project;
     nodes.message.textContent=!project ? ''
@@ -519,9 +520,26 @@
     showSwitchTarget(nodes.theme,theme);
   }
 
+  function setSearchExpanded(expanded) {
+    const toggle=nodes['search-toggle'];
+    const label=expanded ? 'News-Suche schließen' : 'News-Suche öffnen';
+    toggle.setAttribute('aria-expanded',String(expanded));
+    toggle.setAttribute('aria-label',label);
+    toggle.title=label;
+  }
+
+  function closeMobileSearch() {
+    setSearchExpanded(false);
+    nodes['search-toggle'].focus({preventScroll:true});
+    if (!nodes.query.value) return;
+    nodes.query.value='';
+    limit=pageSize;
+    render();
+  }
+
   function mount(root) {
     panel=root;
-    nodes=Object.fromEntries(['query','topics','message','articles','more','fetched','market',
+    nodes=Object.fromEntries(['query','search-toggle','topics','message','articles','more','fetched','market',
       'indicators','curve','theme','watchlist','watchlist-stocks',
       'heatmap','heatmap-board','heatmap-universe','heatmap-period',
       'earnings','earnings-meta','earnings-dates'].map(key=>[key,root.querySelector('#news-'+key)]));
@@ -540,6 +558,23 @@
       setTheme(next);
       try { localStorage.setItem('treehouse-news-theme',next); } catch { /* Optional preference. */ }
       window.TreehouseNewsContext?.repaint();
+    });
+    const mobileSearch=window.matchMedia('(max-width: 720px)');
+    mobileSearch.addEventListener('change',({matches})=>{
+      setSearchExpanded(matches && (Boolean(nodes.query.value) || document.activeElement===nodes.query));
+    });
+    nodes['search-toggle'].addEventListener('click',()=>{
+      if (nodes['search-toggle'].getAttribute('aria-expanded')==='true') {
+        closeMobileSearch();
+      } else {
+        setSearchExpanded(true);
+        nodes.query.focus({preventScroll:true});
+      }
+    });
+    nodes.query.addEventListener('keydown',event=>{
+      if (event.key!=='Escape' || !mobileSearch.matches) return;
+      event.preventDefault();
+      closeMobileSearch();
     });
     nodes.query.addEventListener('input',()=>{limit=pageSize;render();});
     nodes['heatmap-universe'].addEventListener('change',event=>{
@@ -607,6 +642,7 @@
     nextFeedRefresh=0;
     issuerFeeds.clear();
     nodes.query.value='';
+    setSearchExpanded(false);
     window.TreehouseNewsMarket?.render(nodes.market,{depots:[]});
     nodes['watchlist-stocks'].replaceChildren();
     heatmapRequest?.controller.abort();
