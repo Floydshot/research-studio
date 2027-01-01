@@ -577,9 +577,16 @@
     }));
   }
 
-  function sortPositions(positions,key) {
-    const value=position=>Number.isFinite(position[key]) ? position[key] : -Infinity;
-    return [...positions].sort((a,b)=>value(a)>value(b) ? -1 : value(a)<value(b) ? 1 : 0);
+  function sortPositions(positions,key,direction='descending') {
+    const byName=key==='name';
+    const valid=byName ? value=>typeof value==='string' && value.trim().length>0 : Number.isFinite;
+    const order=direction==='ascending' ? 1 : -1;
+    return [...positions].sort((a,b)=>{
+      const first=a[key],second=b[key];
+      const firstKnown=valid(first),secondKnown=valid(second);
+      if (!firstKnown || !secondKnown) return Number(secondKnown)-Number(firstKnown);
+      return order*(byName ? first.localeCompare(second) : first-second);
+    });
   }
 
   const model={periods,normalizeMarket,withLatestQuote,ledger,combinedLedger,currentHoldingsHistory,combinedDailyWindow,refreshWindow,hasEURListing,performanceBounds,performanceWindow,extendChartToToday,comparePerformanceRange,priceCagr,

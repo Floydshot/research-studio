@@ -453,6 +453,11 @@ const cards=[
 ];
 for(const [field,order] of [['positionValue','bca'],['growth','cab'],['cagr','abc']])
   assert.equal(model.sortPositions(cards,field).map(card=>card.id).join(''),order);
+for(const [field,order] of [['positionValue','acb'],['growth','acb'],['cagr','bac']])
+  assert.equal(model.sortPositions(cards,field,'ascending').map(card=>card.id).join(''),order);
+const companies=[{name:'Microsoft'},{name:'Apple'},{name:'NVIDIA'},{name:null}];
+assert.deepEqual(model.sortPositions(companies,'name').map(card=>card.name),['NVIDIA','Microsoft','Apple',null]);
+assert.deepEqual(model.sortPositions(companies,'name','ascending').map(card=>card.name),['Apple','Microsoft','NVIDIA',null]);
 assert.equal(cards.map(card=>card.id).join(''),'abc');
 
 console.log('PASS performance periods, split-adjusted holdings, buy cash flows and shared ratings');

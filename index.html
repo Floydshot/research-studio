@@ -748,7 +748,7 @@
     }
   </style>
   <link rel="stylesheet" href="client/appearance.css?v=mobile-studio-order">
-  <link rel="stylesheet" href="client/performance.css?v=overview-depot-filters">
+  <link rel="stylesheet" href="client/performance.css?v=position-table-sort">
   <link rel="stylesheet" href="client/deep-research.css?v=earnings-calendar-grid">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=forest-themes">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
@@ -1036,7 +1036,6 @@
             <section class="performance-positions" aria-label="Positions">
               <header class="performance-heading">
                 <div class="performance-controls">
-                  <div id="performance-card-sort" class="metric-switch dashboard-toggle-group" role="group"></div>
                   <div id="performance-card-periods" class="performance-periods dashboard-toggle-group" role="group"></div>
                 </div>
               </header>
@@ -1044,8 +1043,14 @@
                 <div id="performance-position-table" class="performance-table-scroll" role="region" aria-label="Positions table" tabindex="0" hidden>
                   <table class="performance-positions-table">
                     <thead><tr>
-                      <th scope="col">Position</th><th scope="col">Value</th><th scope="col">Return</th><th scope="col">Profits</th>
-                      <th scope="col">CAGR</th><th scope="col">Strike Rate</th><th scope="col">Shares</th><th scope="col">Allocation %</th>
+                      <th scope="col"><button type="button" class="performance-position-sort" data-position-sort="name">Position<span aria-hidden="true"></span></button></th>
+                      <th scope="col"><button type="button" class="performance-position-sort" data-position-sort="positionValue">Value<span aria-hidden="true"></span></button></th>
+                      <th scope="col"><button type="button" class="performance-position-sort" data-position-sort="growth">Return<span aria-hidden="true"></span></button></th>
+                      <th scope="col"><button type="button" class="performance-position-sort" data-position-sort="profits">Profits<span aria-hidden="true"></span></button></th>
+                      <th scope="col"><button type="button" class="performance-position-sort" data-position-sort="cagr">CAGR<span aria-hidden="true"></span></button></th>
+                      <th scope="col"><button type="button" class="performance-position-sort" data-position-sort="strikeRate">Strike Rate<span aria-hidden="true"></span></button></th>
+                      <th scope="col"><button type="button" class="performance-position-sort" data-position-sort="shares">Shares<span aria-hidden="true"></span></button></th>
+                      <th scope="col"><button type="button" class="performance-position-sort" data-position-sort="allocation">Allocation %<span aria-hidden="true"></span></button></th>
                       <th id="performance-position-actions" scope="col">Actions</th>
                     </tr></thead>
                     <tbody id="performance-positions-body"></tbody>
@@ -1053,11 +1058,11 @@
                 </div>
               </div>
             </section>
-            <details id="performance-activity" class="performance-block">
-              <summary class="performance-disclosure"><span class="dashboard-section-title">Purchase history</span><span id="performance-purchase-count"></span><svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg></summary>
+            <details id="performance-activity">
+              <summary class="performance-disclosure"><span id="performance-purchase-title" class="dashboard-section-title">Purchase history</span><span id="performance-purchase-count"></span><svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg></summary>
               <button id="performance-add-purchase" type="button" hidden>Add shares</button>
               <p id="performance-purchase-empty" class="performance-note">No purchases or transfers saved for the selected positions yet.</p>
-              <div id="performance-purchase-table" class="performance-activity-scroll" hidden>
+              <div id="performance-purchase-table" class="deep-research-table-scroll" role="region" aria-labelledby="performance-purchase-title" tabindex="0" hidden>
                 <table>
                   <thead><tr><th scope="col">Position</th><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Shares</th><th scope="col">Total cost</th><th scope="col" title="Total cost divided by shares for imported history">Cost per share</th><th scope="col">Rating</th></tr></thead>
                   <tbody id="performance-purchases"></tbody>
@@ -1354,8 +1359,8 @@
   <script src="client/inline-date-picker.js" defer></script>
   <script src="client/eur-market.js?v=eur-listings"></script>
   <script src="client/open-project-demo.js?v=3"></script>
-  <script src="client/performance-model.js?v=benchmark-refresh"></script>
-  <script src="client/performance.js?v=overview-depots"></script>
+  <script src="client/performance-model.js?v=position-table-sort"></script>
+  <script src="client/performance.js?v=position-table-sort"></script>
   <script src="client/deep-research-breakdown.js?v=research-chart-workspace"></script>
   <script src="client/deep-research-sankey.js?v=research-depots"></script>
   <script src="client/deep-research-chart-data.js?v=quarter-document-cards"></script>
@@ -3789,7 +3794,7 @@ const PortfolioInput = (() => {
     }
     function placeDepotCatalogSearch() {
       const field = $('depot-catalog-search');
-      const hosts = {research:'shopping-position-grid',performance:'performance-position-grid',future:'future-position-grid'};
+      const hosts = {research:'shopping-position-grid',future:'future-position-grid'};
       const host = $(hosts[state.view]);
       field.hidden = state.overview || !host;
       if (field.hidden) return;
