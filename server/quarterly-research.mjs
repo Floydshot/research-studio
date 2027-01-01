@@ -7,10 +7,10 @@ const logoPath = new RegExp(`^/research/quarterly/(logo/${ticker}\\.(png|ico|web
 const pdfPath = new RegExp(`^/research/quarterly-pdf/(${ticker})/([a-f0-9]{24})\\.pdf$`);
 const allowDocumentCDN = /^(?:s\d+\.q4(?:cdn|inc)\.com|d1io3yog0oux5\.cloudfront\.net)$/;
 const imageTypes = {png:'image/png',ico:'image/x-icon',webp:'image/webp',jpg:'image/jpeg',gif:'image/gif'};
-const jsonHeaders = {'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff'};
+const jsonHeaders = {'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age=60','X-Content-Type-Options':'nosniff'};
 
 function upstream(path, accept) {
-  return fetch(pages + path, {redirect:'error',headers:{Accept:accept},signal:AbortSignal.timeout(3000),cf:{cacheTtl:300}});
+  return fetch(pages + path, {redirect:'error',headers:{Accept:accept},signal:AbortSignal.timeout(3000),cf:{cacheTtlByStatus:{'200':60,'300-599':0}}});
 }
 
 async function json(response,key) {
@@ -41,7 +41,8 @@ async function readRecord(key, origin, assets) {
     upstream(key+'.json','application/json').then(response=>json(response,key)).catch(()=>null),
     assets?.fetch(new Request(origin+'/research/quarterly/'+key+'.json')).then(response=>json(response,key)).catch(()=>null),
   ]);
-  return live && (!archive || dated(live,key)>=dated(archive,key)) ? live : archive;
+  if (live && (!archive || dated(live,key)>=dated(archive,key))) return {data:live,source:'pages'};
+  return archive ? {data:archive,source:'release'} : null;
 }
 
 function publicHttps(address) {
@@ -74,7 +75,8 @@ export async function serveQuarterlyResearch(request, assets) {
   const report = reportPath.exec(pathname);
   if (report) {
     const record = await readRecord(report[1],origin,assets);
-    return record ? new Response(isHead ? null : JSON.stringify(record),{headers:jsonHeaders}) : unavailable();
+    return record ? new Response(isHead ? null : JSON.stringify(record.data),
+      {headers:{...jsonHeaders,'X-Research-Snapshot':record.source}}) : unavailable();
   }
   const logo = logoPath.exec(pathname);
   if (logo) {
@@ -92,7 +94,7 @@ export async function serveQuarterlyResearch(request, assets) {
   const pdf = pdfPath.exec(pathname);
   if (pdf) {
     const record = await readRecord(pdf[1],origin,assets);
-    const source = await boundPdf(record,pdf[1],pdf[2]);
+    const source = await boundPdf(record?.data,pdf[1],pdf[2]);
     if (!source) return unavailable();
     try { return await serveEarningsPdf(request,source); }
     catch { return unavailable(502); }
