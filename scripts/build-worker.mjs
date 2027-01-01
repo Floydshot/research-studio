@@ -151,8 +151,8 @@ for (const name of archivedEarningsPdfs) {
     throw new Error('Unmatched earnings PDF archive: '+name);
   }
 }
-const researchListings = earningsFilings.flatMap(({fund,isin,ticker,profile})=>{
-  return !fund && validResearchIsin(isin) && /^[A-Z0-9][A-Z0-9.-]{0,20}$/.test(ticker ?? '') ? [{ticker,isin,name:profile?.legalName}] : [];
+const researchListings = earningsFilings.flatMap(({fund,isin,ticker})=>{
+  return !fund && validResearchIsin(isin) && /^[A-Z0-9][A-Z0-9.-]{0,20}$/.test(ticker ?? '') ? [{ticker,isin}] : [];
 });
 const researchIsinByTicker = Object.fromEntries(researchListings.map(({ticker, isin}) => [ticker, isin]));
 const quarterlyIndex = JSON.parse(await readFile(root+'/public/research/quarterly/index.json','utf8'));
@@ -167,9 +167,7 @@ const calendarArchive = Object.fromEntries(earningsFilings.flatMap(report => {
 }));
 assets['/client/deep-research.js'].body = 'window.TreehouseResearchListingIsins = Object.freeze('
   + JSON.stringify(researchIsinByTicker) + ');\n'
-  + 'window.TreehouseResearchListingNames = Object.freeze('
-  + JSON.stringify(Object.fromEntries(researchListings.filter(item=>item.name).map(({ticker,name})=>[ticker,name])))
-  + ');\nwindow.TreehouseResearchCalendarArchive = Object.freeze('
+  + 'window.TreehouseResearchCalendarArchive = Object.freeze('
   + JSON.stringify(calendarArchive) + ');\nwindow.TreehouseResearchCalendarDocuments = Object.freeze('
   + JSON.stringify(Object.fromEntries(quarterlyIndex.stocks.filter(entry=>entry.documents?.length)
     .map(({ticker,isin,documents})=>[ticker,{isin,documents}])))

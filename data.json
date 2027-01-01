@@ -144843,7 +144843,8 @@
           "pe": 6.1341333,
           "earningsGrowth": 8.01,
           "roe": 1.04476
-        }
+        },
+        "research_industry": "Semiconductors"
       },
       {
         "ticker": "MBG.DE",
@@ -151504,7 +151505,7 @@
       },
       {
         "ticker": "CSCO",
-        "name": "CISCO SYSTEMS INC",
+        "name": "Cisco",
         "isin": "US17275R1023",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -153241,11 +153242,15 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Networking & Photonics",
+        "aliases": [
+          "CISCO SYSTEMS INC"
+        ]
       },
       {
         "ticker": "PLTR",
-        "name": "PALANTIR TECHNOLOGIES CLASS A",
+        "name": "Palantir",
         "isin": "US69608A1088",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -154877,11 +154882,16 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Enterprise Software",
+        "aliases": [
+          "PALANTIR TECHNOLOGIES CLASS A",
+          "Palantir Technologies"
+        ]
       },
       {
         "ticker": "INTC",
-        "name": "INTEL CORPORATION",
+        "name": "Intel",
         "isin": "US4581401001",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -156513,11 +156523,15 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Semiconductors",
+        "aliases": [
+          "INTEL CORPORATION"
+        ]
       },
       {
         "ticker": "IBM",
-        "name": "INTERNATIONAL BUSINESS MACHINES",
+        "name": "IBM",
         "isin": "US4592001014",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -158254,11 +158268,15 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Cloud & Data Infrastructure",
+        "aliases": [
+          "INTERNATIONAL BUSINESS MACHINES"
+        ]
       },
       {
         "ticker": "TXN",
-        "name": "TEXAS INSTRUMENT",
+        "name": "Texas Instruments",
         "isin": "US8825081040",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -159995,11 +160013,16 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Semiconductors",
+        "aliases": [
+          "TEXAS INSTRUMENT",
+          "Texas Instrument"
+        ]
       },
       {
         "ticker": "AMAT",
-        "name": "APPLIED MATERIAL",
+        "name": "Applied Materials",
         "isin": "US0382221051",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -161736,11 +161759,15 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Semiconductors",
+        "aliases": [
+          "APPLIED MATERIAL"
+        ]
       },
       {
         "ticker": "ORCL",
-        "name": "ORACLE",
+        "name": "Oracle",
         "isin": "US68389X1054",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -163477,11 +163504,12 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Cloud & Data Infrastructure"
       },
       {
         "ticker": "LRCX",
-        "name": "LAM RESEARCH",
+        "name": "Lam Research",
         "isin": "US5128073062",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -165218,11 +165246,12 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Semiconductors"
       },
       {
         "ticker": "APH",
-        "name": "AMPHENOL CORP CLASS A",
+        "name": "Amphenol",
         "isin": "US0320951017",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -166959,7 +166988,11 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Electronic Components",
+        "aliases": [
+          "AMPHENOL CORP CLASS A"
+        ]
       },
       {
         "ticker": "KLAC",
@@ -168700,11 +168733,12 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Semiconductors"
       },
       {
         "ticker": "ADI",
-        "name": "ANALOG DEVICES",
+        "name": "Analog Devices",
         "isin": "US0326541051",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -170441,11 +170475,12 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Semiconductors"
       },
       {
         "ticker": "QCOM",
-        "name": "QUALCOMM",
+        "name": "Qualcomm",
         "isin": "US7475251036",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -172182,11 +172217,12 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Semiconductors"
       },
       {
         "ticker": "STX",
-        "name": "SEAGATE TECHNOLOGY HOLDINGS PLC",
+        "name": "Seagate Technology",
         "isin": "IE00BKVD2N49",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -173923,11 +173959,15 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Data Storage",
+        "aliases": [
+          "SEAGATE TECHNOLOGY HOLDINGS PLC"
+        ]
       },
       {
         "ticker": "MRVL",
-        "name": "MARVELL TECHNOLOGY",
+        "name": "Marvell Technology",
         "isin": "US5738741041",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -175664,11 +175704,12 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Semiconductors"
       },
       {
         "ticker": "ACN",
-        "name": "ACCENTURE PLC CLASS A",
+        "name": "Accenture",
         "isin": "IE00B4BNMY34",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -177400,11 +177441,15 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "IT Services & Consulting",
+        "aliases": [
+          "ACCENTURE PLC CLASS A"
+        ]
       },
       {
         "ticker": "FTNT",
-        "name": "FORTINET INC",
+        "name": "Fortinet",
         "isin": "US34959E1091",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -179036,11 +179081,15 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Cyber Security",
+        "aliases": [
+          "FORTINET INC"
+        ]
       },
       {
         "ticker": "WDC",
-        "name": "WESTERN DIGITAL",
+        "name": "Western Digital",
         "isin": "US9581021055",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -180779,11 +180828,12 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Data Storage"
       },
       {
         "ticker": "CRM",
-        "name": "SALESFORCE",
+        "name": "Salesforce",
         "isin": "US79466L3024",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -182520,11 +182570,12 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Enterprise Software"
       },
       {
         "ticker": "DELL",
-        "name": "DELL TECHNOLOGIES INC CLASS C",
+        "name": "Dell Technologies",
         "isin": "US24703L2025",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -184263,11 +184314,15 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Computer Hardware",
+        "aliases": [
+          "DELL TECHNOLOGIES INC CLASS C"
+        ]
       },
       {
         "ticker": "SNDK",
-        "name": "SANDISK",
+        "name": "Sandisk",
         "isin": "US80004C2008",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -185899,11 +185954,12 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Semiconductors"
       },
       {
         "ticker": "MSI",
-        "name": "MOTOROLA SOLUTIONS",
+        "name": "Motorola Solutions",
         "isin": "US6200763075",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -187640,11 +187696,12 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Industrial Technology"
       },
       {
         "ticker": "GLW",
-        "name": "CORNING",
+        "name": "Corning",
         "isin": "US2193501051",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -189381,11 +189438,12 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Electronic Components"
       },
       {
         "ticker": "SNPS",
-        "name": "SYNOPSYS",
+        "name": "Synopsys",
         "isin": "US8716071076",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -191017,11 +191075,12 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Engineering & Design Software"
       },
       {
         "ticker": "ADBE",
-        "name": "ADOBE INC",
+        "name": "Adobe",
         "isin": "US00724F1012",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -192653,11 +192712,15 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Enterprise Software",
+        "aliases": [
+          "ADOBE INC"
+        ]
       },
       {
         "ticker": "CDNS",
-        "name": "CADENCE DESIGN SYSTEMS",
+        "name": "Cadence Design Systems",
         "isin": "US1273871087",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -194289,11 +194352,12 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Engineering & Design Software"
       },
       {
         "ticker": "INTU",
-        "name": "INTUIT",
+        "name": "Intuit",
         "isin": "US4612021034",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -196030,11 +196094,12 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Enterprise Software"
       },
       {
         "ticker": "MPWR",
-        "name": "MONOLITHIC POWER SYSTEMS",
+        "name": "Monolithic Power Systems",
         "isin": "US6098391054",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -197788,11 +197853,12 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Semiconductors"
       },
       {
         "ticker": "NXPI",
-        "name": "NXP SEMICONDUCTORS NV",
+        "name": "NXP Semiconductors",
         "isin": "NL0009538784",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -199529,11 +199595,15 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Semiconductors",
+        "aliases": [
+          "NXP SEMICONDUCTORS NV"
+        ]
       },
       {
         "ticker": "DDOG",
-        "name": "DATADOG INC CLASS A",
+        "name": "Datadog",
         "isin": "US23804L1035",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -201165,11 +201235,15 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Cloud & Data Infrastructure",
+        "aliases": [
+          "DATADOG INC CLASS A"
+        ]
       },
       {
         "ticker": "HPE",
-        "name": "HEWLETT PACKARD ENTERPRISE",
+        "name": "Hewlett Packard Enterprise",
         "isin": "US42824C1099",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -202906,11 +202980,12 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Computer Hardware"
       },
       {
         "ticker": "TEL",
-        "name": "TE CONNECTIVITY PLC",
+        "name": "TE Connectivity",
         "isin": "IE000IVNQZ81",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -204647,11 +204722,15 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Electronic Components",
+        "aliases": [
+          "TE CONNECTIVITY PLC"
+        ]
       },
       {
         "ticker": "LITE",
-        "name": "LUMENTUM HOLDINGS",
+        "name": "Lumentum",
         "isin": "US55024U1097",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -206283,11 +206362,15 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Networking & Photonics",
+        "aliases": [
+          "LUMENTUM HOLDINGS"
+        ]
       },
       {
         "ticker": "KEYS",
-        "name": "KEYSIGHT TECHNOLOGIES",
+        "name": "Keysight Technologies",
         "isin": "US49338L1035",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -207919,11 +208002,12 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Industrial Technology"
       },
       {
         "ticker": "COHR",
-        "name": "COHERENT",
+        "name": "Coherent",
         "isin": "US19247G1076",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -209555,11 +209639,12 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Networking & Photonics"
       },
       {
         "ticker": "P",
-        "name": "EVERPURE INC CLASS A",
+        "name": "Everpure",
         "isin": "US74624M1027",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -211191,11 +211276,17 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Data Storage",
+        "aliases": [
+          "EVERPURE INC CLASS A",
+          "Pure Storage",
+          "PSTG"
+        ]
       },
       {
         "ticker": "ROP",
-        "name": "ROPER TECHNOLOGIES",
+        "name": "Roper Technologies",
         "isin": "US7766961061",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -212932,11 +213023,12 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Enterprise Software"
       },
       {
         "ticker": "ADSK",
-        "name": "AUTODESK",
+        "name": "Autodesk",
         "isin": "US0527691069",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -214568,11 +214660,12 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Engineering & Design Software"
       },
       {
         "ticker": "OKTA",
-        "name": "OKTA CLASS A",
+        "name": "Okta",
         "isin": "US6792951054",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -216204,11 +216297,16 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Cyber Security",
+        "aliases": [
+          "OKTA CLASS A",
+          "Octa"
+        ]
       },
       {
         "ticker": "NTAP",
-        "name": "NETAPP INC",
+        "name": "NetApp",
         "isin": "US64110D1046",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -217945,11 +218043,15 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Data Storage",
+        "aliases": [
+          "NETAPP INC"
+        ]
       },
       {
         "ticker": "CIEN",
-        "name": "CIENA",
+        "name": "Ciena",
         "isin": "US1717793095",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -219581,11 +219683,12 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Networking & Photonics"
       },
       {
         "ticker": "MCHP",
-        "name": "MICROCHIP TECHNOLOGY INC",
+        "name": "Microchip Technology",
         "isin": "US5950171042",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -221322,11 +221425,15 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Semiconductors",
+        "aliases": [
+          "MICROCHIP TECHNOLOGY INC"
+        ]
       },
       {
         "ticker": "TER",
-        "name": "TERADYNE INC",
+        "name": "Teradyne",
         "isin": "US8807701029",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -223063,11 +223170,15 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Semiconductors",
+        "aliases": [
+          "TERADYNE INC"
+        ]
       },
       {
         "ticker": "WDAY",
-        "name": "WORKDAY CLASS A",
+        "name": "Workday",
         "isin": "US98138H1014",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -224699,11 +224810,15 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Enterprise Software",
+        "aliases": [
+          "WORKDAY CLASS A"
+        ]
       },
       {
         "ticker": "FLEX",
-        "name": "FLEX LTD",
+        "name": "Flex",
         "isin": "SG9999000020",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -226335,11 +226450,15 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Electronics Manufacturing",
+        "aliases": [
+          "FLEX LTD"
+        ]
       },
       {
         "ticker": "TDY",
-        "name": "TELEDYNE TECHNOLOGIES",
+        "name": "Teledyne Technologies",
         "isin": "US8793601050",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -227971,11 +228090,12 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Industrial Technology"
       },
       {
         "ticker": "JBL",
-        "name": "JABIL",
+        "name": "Jabil",
         "isin": "US4663131039",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -229714,11 +229834,12 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Electronics Manufacturing"
       },
       {
         "ticker": "HPQ",
-        "name": "HP INC",
+        "name": "HP",
         "isin": "US40434L1052",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -231455,11 +231576,15 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Computer Hardware",
+        "aliases": [
+          "HP INC"
+        ]
       },
       {
         "ticker": "VRSN",
-        "name": "VERISIGN",
+        "name": "Verisign",
         "isin": "US92343E1029",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -233198,11 +233323,12 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Internet Infrastructure"
       },
       {
         "ticker": "CTSH",
-        "name": "COGNIZANT TECHNOLOGY SOLUTIONS CLA",
+        "name": "Cognizant",
         "isin": "US1924461023",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -234939,11 +235065,15 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "IT Services & Consulting",
+        "aliases": [
+          "COGNIZANT TECHNOLOGY SOLUTIONS CLA"
+        ]
       },
       {
         "ticker": "TWLO",
-        "name": "TWILIO CLASS A",
+        "name": "Twilio",
         "isin": "US90138F1021",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -236575,7 +236705,11 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Cloud & Data Infrastructure",
+        "aliases": [
+          "TWILIO CLASS A"
+        ]
       },
       {
         "ticker": "FFIV",
@@ -238211,11 +238345,12 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Cyber Security"
       },
       {
         "ticker": "ON",
-        "name": "ON SEMICONDUCTOR CORP",
+        "name": "onsemi",
         "isin": "US6821891057",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -239847,7 +239982,12 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Semiconductors",
+        "aliases": [
+          "ON SEMICONDUCTOR CORP",
+          "ON Semiconductor"
+        ]
       },
       {
         "ticker": "CDW",
@@ -241588,11 +241728,12 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "IT Services & Consulting"
       },
       {
         "ticker": "Q",
-        "name": "QNITY ELECTRONICS",
+        "name": "Qnity Electronics",
         "isin": "US74743L1008",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -243329,7 +243470,8 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Semiconductors"
       },
       {
         "ticker": "PTC",
@@ -244965,11 +245107,12 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Engineering & Design Software"
       },
       {
         "ticker": "GEN",
-        "name": "GEN DIGITAL",
+        "name": "Gen Digital",
         "isin": "US6687711084",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -246706,11 +246849,12 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Cyber Security"
       },
       {
         "ticker": "AKAM",
-        "name": "AKAMAI TECHNOLOGIES",
+        "name": "Akamai Technologies",
         "isin": "US00971T1016",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -248342,11 +248486,12 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Cyber Security"
       },
       {
         "ticker": "SWKS",
-        "name": "SKYWORKS SOLUTIONS",
+        "name": "Skyworks Solutions",
         "isin": "US83088M1027",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -250075,11 +250220,12 @@
         },
         "simulation_ready": true,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Semiconductors"
       },
       {
         "ticker": "TYL",
-        "name": "TYLER TECHNOLOGIES",
+        "name": "Tyler Technologies",
         "isin": "US9022521051",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -251711,11 +251857,12 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Enterprise Software"
       },
       {
         "ticker": "FSLR",
-        "name": "FIRST SOLAR",
+        "name": "First Solar",
         "isin": "US3364331070",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -253347,11 +253494,12 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Solar Technology"
       },
       {
         "ticker": "ZBRA",
-        "name": "ZEBRA TECHNOLOGIES CLASS A",
+        "name": "Zebra Technologies",
         "isin": "US9892071054",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -254983,11 +255131,15 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Industrial Technology",
+        "aliases": [
+          "ZEBRA TECHNOLOGIES CLASS A"
+        ]
       },
       {
         "ticker": "SMCI",
-        "name": "SUPER MICRO COMPUTER INC",
+        "name": "Supermicro",
         "isin": "US86800U3023",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -256619,11 +256771,15 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Computer Hardware",
+        "aliases": [
+          "SUPER MICRO COMPUTER INC"
+        ]
       },
       {
         "ticker": "FICO",
-        "name": "FAIR ISAAC",
+        "name": "FICO",
         "isin": "US3032501047",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -258255,11 +258411,16 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Enterprise Software",
+        "aliases": [
+          "FAIR ISAAC",
+          "Fair Isaac Corporation"
+        ]
       },
       {
         "ticker": "TRMB",
-        "name": "TRIMBLE INC",
+        "name": "Trimble",
         "isin": "US8962391004",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -259891,11 +260052,15 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Industrial Technology",
+        "aliases": [
+          "TRIMBLE INC"
+        ]
       },
       {
         "ticker": "GDDY",
-        "name": "GODADDY CLASS A",
+        "name": "GoDaddy",
         "isin": "US3802371076",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -261527,11 +261692,15 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "Internet Infrastructure",
+        "aliases": [
+          "GODADDY CLASS A"
+        ]
       },
       {
         "ticker": "IT",
-        "name": "GARTNER",
+        "name": "Gartner",
         "isin": "US3666511072",
         "asset_type": "stock",
         "cluster": "Information Technology",
@@ -263163,7 +263332,8 @@
         },
         "simulation_ready": false,
         "simulation_readiness_note": "Daten für künftige Szenarien vorbereitet; keine Aufnahme in ein Depot und kein Kaufsignal.",
-        "fund_country_of_risk": "USA"
+        "fund_country_of_risk": "USA",
+        "research_industry": "IT Services & Consulting"
       }
     ],
     "expected_stock_count": 92,

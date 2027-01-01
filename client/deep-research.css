@@ -105,6 +105,9 @@ body[data-studio="deep-research"] .page-heading { display: none; }
   font-size: var(--studio-depot-tab-font-size);
   font-weight: 550;
 }
+.deep-research-directory-industries { display: grid; gap: 20px; }
+.deep-research-directory-industry { display: grid; gap: 8px; min-width: 0; }
+.deep-research-directory-industry > h4 { margin: 0; font-size: 13px; font-weight: 550; }
 
 .deep-research-directory {
   display: grid;

@@ -102,6 +102,26 @@ class QdveCatalogTests(unittest.TestCase):
         self.assertIsNone(self.seed["hist_ps"])
         self.assertIn("Median der historischen iShares-Stichtage", self.seed["buy_trigger"])
 
+    def test_constituent_names_and_research_industries_preserve_listing_identity(self):
+        stocks = {row['ticker']: row for row in self.seed_data['security_universe']['stocks']
+                  if row.get('fund_constituent') == m.QDVE_ISIN}
+        self.assertTrue(all(row.get('research_industry') for row in stocks.values()))
+        for ticker, name, industry in (
+            ('OKTA', 'Okta', 'Cyber Security'),
+            ('MRVL', 'Marvell Technology', 'Semiconductors'),
+            ('KLAC', 'KLA', 'Semiconductors'),
+            ('DDOG', 'Datadog', 'Cloud & Data Infrastructure'),
+            ('PLTR', 'Palantir', 'Enterprise Software'),
+            ('DELL', 'Dell Technologies', 'Computer Hardware'),
+            ('IBM', 'IBM', 'Cloud & Data Infrastructure'),
+        ):
+            with self.subTest(ticker=ticker):
+                stock = stocks[ticker]
+                self.assertEqual((stock['name'], stock['research_industry']), (name, industry))
+                self.assertEqual(stock['isin'], m._QDVE_EQUITY_ISINS[ticker])
+                self.assertEqual(stock['cluster'], 'Information Technology')
+        self.assertIn('DATADOG INC CLASS A', stocks['DDOG']['aliases'])
+
     def test_verified_accumulation_has_zero_cash_without_fake_growth(self):
         growth = self.good["dividend_growth"]
         self.assertEqual(growth["status"], "no_dividend")
