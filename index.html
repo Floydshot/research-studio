@@ -443,11 +443,14 @@
   body>.shell{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
   body>.shell>.topbar{flex-shrink:0}
   body>.shell>main{flex:1 0 auto;min-width:0}
-  .market-update{display:inline-flex;align-items:center;gap:7px;padding:4px 8px;border:1px solid var(--line-soft);border-radius:6px;background:var(--surface);color:var(--text);font-size:11px;font-weight:400}
+  .market-update{display:inline-flex;align-items:center;gap:7px;padding:4px var(--market-update-inline-padding);border:var(--market-update-border-width) solid var(--line-soft);border-radius:6px;background:var(--surface);color:var(--text);font-size:11px;font-weight:400}
   .shell:not(:has(>main #app:not([hidden]))) .market-update{display:none}
   .overview-holdings-head:has(>.sr-only){justify-content:flex-end}
   .overview-composition-heading:has(>.sr-only){justify-content:flex-end}
-  .site-footer{display:grid;justify-content:end;justify-items:end;gap:5px;flex:none;margin:40px 0 0;padding:0 0 24px;color:var(--faint);font-size:10px;line-height:1.5;text-align:right}
+  .site-footer{--market-update-inline-padding:8px;--market-update-border-width:1px;display:grid;justify-content:end;justify-items:end;gap:5px;flex:none;margin:40px 0 0;padding:0 0 24px;color:var(--faint);font-size:10px;line-height:1.5;text-align:right}
+  @media(min-width:701px){
+    .shell:has(>main #app:not([hidden]))>.site-footer>.site-copyright{margin-inline-end:calc(var(--market-update-inline-padding) + var(--market-update-border-width))}
+  }
 </style>
 <style>
   body[data-studio="research"] #summary,
@@ -748,8 +751,8 @@
     }
   </style>
   <link rel="stylesheet" href="client/appearance.css?v=mobile-studio-order">
-  <link rel="stylesheet" href="client/performance.css?v=purchase-history-right-toggle">
-  <link rel="stylesheet" href="client/deep-research.css?v=earnings-header-search-aligned">
+  <link rel="stylesheet" href="client/performance.css?v=purchase-history-mobile-scroll">
+  <link rel="stylesheet" href="client/deep-research.css?v=mobile-earnings-search">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=forest-themes">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
   <link rel="stylesheet" href="client/deep-research-dividends.css?v=research-chart-calls">
@@ -1261,7 +1264,7 @@
     </main>
     <footer class="site-footer">
       <div id="market-update" class="market-update" role="status"><span id="status-dot" class="status-dot" aria-hidden="true"></span><span id="timestamp">Updated - —</span><span id="status-text" class="sr-only">Loading data</span></div>
-      <span>Treehouse Capital 2027</span>
+      <span class="site-copyright">© Treehouse Capital 2027</span>
     </footer>
   </div>
 <dialog id="project-account-dialog" class="project-login-dialog" aria-labelledby="project-account-title">
@@ -1387,7 +1390,7 @@
   <script src="client/deep-research-dividends.js?v=quarterly-research"></script>
   <script src="client/deep-research-earnings.js?v=pdf-toolbar-line"></script>
   <script src="client/deep-research-funds.js?v=quarterly-research"></script>
-  <script src="client/deep-research.js?v=earnings-header-search"></script>
+  <script src="client/deep-research.js?v=mobile-earnings-search"></script>
   <script src="client/news-market.js?v=index-heatmaps"></script>
   <script src="client/news-context.js"></script>
   <script src="client/news.js?v=direct-links"></script>

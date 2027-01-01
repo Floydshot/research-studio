@@ -571,8 +571,22 @@ html[data-theme="light"] .deep-research-revenue {
   font-size: 12px;
 }
 .deep-research-calendar-search::placeholder { color: var(--muted); }
-.deep-research-calendar-table { overflow: auto; max-height: 23rem; scrollbar-gutter: stable; }
+.deep-research-calendar-search-toggle { display: none; }
+.deep-research-calendar-table {
+  overflow: auto;
+  max-height: 23rem;
+  scrollbar-gutter: stable;
+  border-start-start-radius: 10px;
+  border-start-end-radius: 10px;
+}
 .deep-research-calendar-table table { table-layout: fixed; }
+.deep-research-calendar-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--bg);
+}
+.deep-research-calendar-table thead th { position: static; }
 .deep-research-calendar-table col:first-child { width: 46%; }
 .deep-research-calendar-table col:nth-child(2) { width: 30%; }
 .deep-research-calendar-table :is(th,td) { padding-inline-end: 6px; white-space: normal; }
@@ -586,4 +600,46 @@ html[data-theme="light"] .deep-research-revenue {
 }
 @media (max-width: 800px) {
   .deep-research-calendar { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+@media (max-width: 700px) {
+  .deep-research-calendar-title { flex-basis: min-content; line-height: 1.15; }
+  .deep-research-calendar-search-toggle {
+    display: grid;
+    place-items: center;
+    position: relative;
+    inline-size: 32px;
+    block-size: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text);
+  }
+  .deep-research-calendar-search-toggle::before,
+  .deep-research-calendar-search-toggle::after {
+    content: "";
+    position: absolute;
+  }
+  .deep-research-calendar-search-toggle::before {
+    inline-size: 11px;
+    block-size: 11px;
+    border: 1.5px solid currentColor;
+    border-radius: 100%;
+    transform: translate(-2px, -2px);
+  }
+  .deep-research-calendar-search-toggle::after {
+    inline-size: 6px;
+    block-size: 1.5px;
+    border-radius: 1px;
+    background: currentColor;
+    transform: translate(5px, 5px) rotate(45deg);
+  }
+  .deep-research-calendar-search-toggle:is([aria-expanded="true"], [data-filtered]) {
+    background: var(--surface);
+  }
+  .deep-research-calendar-search {
+    flex-basis: 100%;
+    font-size: 16px;
+  }
+  .deep-research-calendar-search-toggle[aria-expanded="false"] + .deep-research-calendar-search { display: none; }
 }

@@ -16,6 +16,7 @@
   const twoDecimals = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const formats = new Map();
   const berlinDate = new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',day:'numeric',month:'short',year:'numeric'});
+  const earningsDate = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',day:'numeric',month:'short',year:'numeric'});
   const finite = value => typeof value === 'number' && Number.isFinite(value);
   const day = value => typeof value==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
     finite(Date.parse(value)) && new Date(value).toISOString().slice(0,10)===value;
@@ -704,6 +705,7 @@
       const cohorts = [['growth','Earnings Growth'],['dividends','Earnings Dividends']];
       const box = el('div','deep-research-calendar');
       const sortDay = entry => day(entry?.calendar?.windowStart) ? entry.calendar.windowStart : '9999-12-31';
+      const dateText = value => day(value) ? earningsDate.format(Date.parse(value)) : '—';
       for (const [key,caption] of cohorts) {
         const stocks = [...context.directoryGroups?.[key] ?? [],...context.otherGroups?.[key] ?? []];
         const entries = stocks.map(stock=>[stock,listing(stock)]);
@@ -717,23 +719,34 @@
         const query = el('input','deep-research-calendar-search');
         query.id = heading.id+'-search';
         query.type = 'search';
+        query.enterKeyHint = 'search';
+        query.autocomplete = 'off';
         query.placeholder = 'Search Stock';
         query.setAttribute('aria-label','Search Stock in '+caption);
         query.value = calendarQueries.get(key) ?? '';
-        toolbar.append(heading,query);
+        const searchToggle = button('',()=>showSearch(searchToggle.getAttribute('aria-expanded')==='false'),
+          'deep-research-calendar-search-toggle');
+        searchToggle.setAttribute('aria-expanded','false');
+        searchToggle.setAttribute('aria-controls',query.id);
+        toolbar.append(heading,searchToggle,query);
+        function showSearch(open) {
+          searchToggle.setAttribute('aria-expanded',String(open));
+          if (open) query.focus();
+          else searchToggle.focus({preventScroll:true});
+        }
         const rows = entries.map(([stock,entry])=>{
           const planned = entry?.calendar;
           const earnings = el('span','',day(planned?.windowStart) ?
-            reportDate(planned.windowStart)+(day(planned.windowEnd) && planned.windowEnd!==planned.windowStart ? ' – '+reportDate(planned.windowEnd) : '') : '—');
+            dateText(planned.windowStart)+(day(planned.windowEnd) && planned.windowEnd!==planned.windowStart ? ' – '+dateText(planned.windowEnd) : '') : '—');
           if (day(planned?.windowStart)) {
-            earnings.title = 'Quelle: Yahoo Finance';
-            if (planned.status==='estimated') earnings.append(el('small','deep-research-muted',' · geschätzt'));
+            earnings.title = 'Source: Yahoo Finance';
+            if (planned.status==='estimated') earnings.append(el('small','deep-research-muted',' · estimated'));
           }
-          const close = el('span','',reportDate(calendarPeriod(stock,entry)));
-          if (entry?.reportStatus==='awaiting-statements') close.title = 'Weiterhin verfügbarer Abschluss · neue Daten ausstehend';
+          const close = el('span','',dateText(calendarPeriod(stock,entry)));
+          if (entry?.reportStatus==='awaiting-statements') close.title = 'Latest available earnings · new statements pending';
           return [calendarIdentity(stock),earnings,close];
         });
-        const frame = table(['','Nächste Earnings','Letzter Abschluss'],rows,caption+' · Termine');
+        const frame = table(['','Next Earnings','Latest Earnings'],rows,caption+' calendar');
         frame.id = heading.id+'-table';
         query.setAttribute('aria-controls', frame.id);
         frame.classList.add('deep-research-calendar-table','treehouse-rounded-table');
@@ -759,18 +772,25 @@
         body.append(empty);
         function filterRows() {
           const terms = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+          searchToggle.toggleAttribute('data-filtered',terms.length>0);
+          searchToggle.setAttribute('aria-label',(terms.length ? 'Edit stock filter in ' : 'Search stocks in ')+caption);
           let found = false;
           for (const [row,searchable] of searchableRows) {
             row.hidden = !terms.every(term=>searchable.includes(term));
             if (!row.hidden) found = true;
           }
           empty.hidden = found;
-          announcement.textContent = found ? '' : terms.length ? 'Keine passenden Aktien' : 'Keine Titel';
+          announcement.textContent = found ? '' : terms.length ? 'No matching stocks' : 'No stocks';
         }
         query.addEventListener('input',()=>{
           calendarQueries.set(key,query.value);
           frame.scrollTop = 0;
           filterRows();
+        });
+        query.addEventListener('keydown',event=>{
+          if (!mobile.matches || event.isComposing || !['Enter','Escape'].includes(event.key)) return;
+          event.preventDefault();
+          showSearch(false);
         });
         filterRows();
         section.append(frame);

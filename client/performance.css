@@ -619,6 +619,14 @@ body[data-studio="performance"] #summary { display: none; }
   #performance-purchase-table[data-expanded] { max-block-size: none; overflow: visible; }
 }
 @media (max-width: 900px) {
+  #performance-purchase-table {
+    min-inline-size: 0;
+    border-radius: 10px;
+    clip-path: inset(0 round 10px);
+    overscroll-behavior-inline: contain;
+  }
+  #performance-purchase-table:focus-visible { outline-offset: -2px; }
+  #performance-purchase-table thead th { border-radius: 0; }
   #performance-purchase-table[data-expanded] { max-block-size: 75dvh; }
 }
 
