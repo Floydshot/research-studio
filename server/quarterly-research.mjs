@@ -10,7 +10,13 @@ const imageTypes = {png:'image/png',ico:'image/x-icon',webp:'image/webp',jpg:'im
 const jsonHeaders = {'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age=60','X-Content-Type-Options':'nosniff'};
 
 function upstream(path, accept) {
-  return fetch(pages + path, {redirect:'error',headers:{Accept:accept},signal:AbortSignal.timeout(3000),cf:{cacheTtlByStatus:{'200':60,'300-599':0}}});
+  const url = new URL(path,pages);
+  if (accept==='application/json') {
+    // Refresh the GitHub CDN cache independently from any financial reporting date.
+    url.searchParams.set('window',String(Math.floor(Date.now()/60000)));
+  }
+  return fetch(url.href,{redirect:'manual',headers:{Accept:accept},signal:AbortSignal.timeout(4000),
+    cf:{cacheTtlByStatus:{'200':60,'300-599':0}}});
 }
 
 async function json(response,key) {
@@ -37,12 +43,13 @@ async function json(response,key) {
 
 const dated = (data,key) => Date.parse(data?.[key==='index' ? 'checkedAt' : 'calendarCheckedAt'] ?? '');
 async function readRecord(key, origin, assets) {
-  const [live,archive] = await Promise.all([
-    upstream(key+'.json','application/json').then(response=>json(response,key)).catch(()=>null),
+  const [feed,archive] = await Promise.all([
+    upstream(key+'.json','application/json').then(async response=>({status:response.status,data:await json(response,key)}))
+      .catch(()=>({status:'unavailable',data:null})),
     assets?.fetch(new Request(origin+'/research/quarterly/'+key+'.json')).then(response=>json(response,key)).catch(()=>null),
   ]);
-  if (live && (!archive || dated(live,key)>=dated(archive,key))) return {data:live,source:'pages'};
-  return archive ? {data:archive,source:'release'} : null;
+  if (feed.data && (!archive || dated(feed.data,key)>=dated(archive,key))) return {data:feed.data,source:'pages',feedStatus:feed.status};
+  return archive ? {data:archive,source:'release',feedStatus:feed.status} : null;
 }
 
 function publicHttps(address) {
@@ -76,7 +83,7 @@ export async function serveQuarterlyResearch(request, assets) {
   if (report) {
     const record = await readRecord(report[1],origin,assets);
     return record ? new Response(isHead ? null : JSON.stringify(record.data),
-      {headers:{...jsonHeaders,'X-Research-Snapshot':record.source}}) : unavailable();
+      {headers:{...jsonHeaders,'X-Research-Snapshot':record.source,'X-Research-Feed-Status':String(record.feedStatus)}}) : unavailable();
   }
   const logo = logoPath.exec(pathname);
   if (logo) {
