@@ -10,7 +10,7 @@ QDVE_HISTORY = [
     dict(as_of="2026-12-10", value=30.71, source_url="https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf-usd-acc-fund"),
 ]
 DISTRIBUTION_FREQUENCY = {"JEPQ": 12, "WINC.DE": 4, "JEEP.DE": 12, "LDGL.DE": 12,
-                          "VDIV.DE": 4, "EXSH.DE": 4}
+                          "VDIV.DE": 4, "EXSH.DE": 4, "XD3E.MI": 4}
 
 # Fixed, dated reported figures. Leave the screen dormant when the next
 # scheduled reporting period has had time to be published.

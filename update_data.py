@@ -40,7 +40,8 @@ from zoneinfo import ZoneInfo
 from refresh_repair import repair_incomplete_stocks
 from stock_research_metrics import recover_from_sec
 from history_corrections import (
-    apply_history_corrections, repair_yahoo_dated_close, repair_verified_xetra_close, repair_yahoo_previous_close, yahoo_previous_close_gap,
+    apply_history_corrections, repair_yahoo_dated_close, repair_verified_xetra_close,
+    repair_verified_xtrackers_milan_close, repair_yahoo_previous_close, yahoo_previous_close_gap,
 )
 from reserve_income_etfs import RESERVE_INCOME_ETF_REFERENCES
 from shopping_valuation import (DISTRIBUTION_FREQUENCY, apply_shopping_valuation, historical_distribution_valuation)
@@ -9336,6 +9337,9 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int,
                             history, ticker, currency=info.get("currency"),
                             isin="SG1L01001701" if ticker == "D05.SI" else None,
                             auto_adjust=False, retrieved_at=iso_now())
+                        history, exchange_repairs = repair_verified_xtrackers_milan_close(
+                            history, ticker, history_metadata=history_metadata, retrieved_at=iso_now())
+                        price_corrections.extend(exchange_repairs)
                         technicals, notes = calculate_technicals(history)
                         if ticker == "JEEP.DE" and technicals["sma200"] is None:
                             supplemented_sma = jeep_sma200(history, history_metadata)
@@ -9416,6 +9420,9 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int,
             long_history, exchange_repairs = repair_verified_xetra_close(
                 long_history, ticker, history_metadata=metadata, retrieved_at=correction_time)
             price_corrections.extend(exchange_repairs)
+            long_history, milan_repairs = repair_verified_xtrackers_milan_close(
+                long_history, ticker, history_metadata=metadata, retrieved_at=correction_time)
+            price_corrections.extend(milan_repairs)
 
             def yahoo_dated_history(start, end):
                 dated = yf.Ticker(ticker)
@@ -9524,6 +9531,10 @@ def attach_history_corrections(series: dict[str, Any], corrections: list[dict[st
             elif correction.get("verification") == "official_xetra_close":
                 series["method"] += (
                     f" Schlusskurs vom {correction['date']} anhand der offiziellen Xetra-Kurshistorie bestätigt. Quelle: "
+                    + correction["source_url"])
+            elif correction.get("verification") == "official_milan_close":
+                series["method"] += (
+                    f" Schlusskurs vom {correction['date']} anhand der offiziellen Mailänder Kurshistorie bestätigt. Quelle: "
                     + correction["source_url"])
             elif correction.get("verification") == "dated_daily_bar":
                 series["method"] += (

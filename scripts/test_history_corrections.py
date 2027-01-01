@@ -17,6 +17,55 @@ import update_data as m
 STAMP = "2026-11-27T12:00:00+01:00"
 
 
+class XtrackersMilanHistoryTests(unittest.TestCase):
+    def setUp(self):
+        days = ["2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18"]
+        self.frame = pd.DataFrame(
+            dict(Close=[30.885, 30.695, 30.875, float("nan")], Volume=[100, 100, 100, 0],
+                 Dividends=0.0, **{"Stock Splits": 0.0, "Capital Gains": 0.0}),
+            index=pd.to_datetime(days).tz_localize("Europe/Rome"),
+        )
+        self.metadata = dict(
+            symbol="XD3E.MI", exchangeName="MIL", fullExchangeName="Milan", currency="EUR",
+            exchangeTimezoneName="Europe/Rome", dataGranularity="1d", instrumentType="ETF",
+        )
+
+    def repair(self, frame=None, metadata=None, stamp="2027-01-01T12:00:00+01:00"):
+        return c.repair_verified_xtrackers_milan_close(
+            self.frame if frame is None else frame, "XD3E.MI",
+            history_metadata=self.metadata if metadata is None else metadata, retrieved_at=stamp,
+        )
+
+    def test_exact_milan_close_repair_preserves_other_provider_data(self):
+        corrected, notes = self.repair()
+        self.assertTrue(pd.isna(self.frame["Close"].iloc[-1]))
+        self.assertEqual(corrected["Close"].iloc[-1], 31.16)
+        pd.testing.assert_frame_equal(corrected.iloc[:-1], self.frame.iloc[:-1])
+        pd.testing.assert_frame_equal(corrected.drop(columns="Close"), self.frame.drop(columns="Close"))
+        self.assertEqual(notes[0]["verification"], "official_milan_close")
+        self.assertEqual(notes[0]["source_url"], c.XTRACKERS_MILAN_CHART)
+        self.assertEqual(notes[0]["isin"], "LU0292095535")
+
+    def test_venue_evidence_age_unmatched_closes_and_cash_event_reject_repair(self):
+        self.assertEqual(self.repair(metadata={**self.metadata, "fullExchangeName": "XETRA"})[1], [])
+        self.assertEqual(self.repair(stamp="2026-12-31T12:00:00+01:00")[1], [])
+        for field in ("Close", "Volume", "Dividends"):
+            amended = self.frame.copy()
+            amended.loc[amended.index[-1], field] = 50
+            self.assertEqual(self.repair(frame=amended)[1], [])
+        amended = self.frame.copy()
+        amended.loc[amended.index[0], "Close"] = 31.12
+        self.assertEqual(self.repair(frame=amended)[1], [])
+
+    def test_catalogue_keeps_same_listing_basis_and_historical_valuation(self):
+        stock = m.ETF_REFERENCES["XD3E.MI"]
+        self.assertEqual((stock["isin"], stock["exchange"], stock["quote_currency"]),
+                         ("LU0292095535", "Milan", "EUR"))
+        self.assertEqual(m.DISTRIBUTION_FREQUENCY["XD3E.MI"], 4)
+        self.assertEqual(stock["etf_profile"]["issuer_nav_per_share"]["currency"], "EUR")
+        self.assertIn("Quartalsend-Median", stock["buy_trigger"])
+
+
 def history(*, maximum=False):
     dates = ["2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26"]
     closes = [67.339996, 66.110001, float("nan"), 66.239998, 65.440002, 65.849998]

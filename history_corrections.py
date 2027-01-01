@@ -455,3 +455,64 @@ def repair_verified_xetra_close(history: pd.DataFrame, ticker: str, *, history_m
             reason="Dated Deutsche Börse closing price fills only the blank Yahoo Xetra session.",
         ))
     return corrected, records
+
+
+XTRACKERS_MILAN_TICKER = "XD3E.MI"
+XTRACKERS_MILAN_ISIN = "LU0292095535"
+XTRACKERS_MILAN_CHART = "https://grafici.borsaitaliana.it/summary-chart/LU0292095535-ETFP?lang=en"
+XTRACKERS_MILAN_EVIDENCE_DATE = date(2027, 1, 1)
+# Official Borsa Italiana raw closing prices for this ISIN and venue.
+_XTRACKERS_MILAN_CLOSES = {
+    "2025-10-24": (26.50, {"2025-10-21": 26.35, "2025-10-22": 26.385, "2025-10-23": 26.48}),
+    "2026-03-06": (27.805, {"2026-03-03": 28.08, "2026-03-04": 28.205, "2026-03-05": 27.98}),
+    "2026-12-18": (31.16, {"2026-12-15": 30.885, "2026-12-16": 30.695, "2026-12-17": 30.875}),
+}
+
+
+def repair_verified_xtrackers_milan_close(history: pd.DataFrame, ticker: str, *,
+                                           history_metadata: Mapping,
+                                           retrieved_at: str) -> tuple[pd.DataFrame, list[dict[str, Any]]]:
+    """Repair only dated observations from the official EUR Milan series."""
+    import pandas as pd
+
+    if (ticker != XTRACKERS_MILAN_TICKER
+            or not _yahoo_listing_matches(history_metadata, ticker, YAHOO_EXCHANGES["MI"])
+            or history_metadata.get("instrumentType") != "ETF" or history_metadata.get("dataGranularity") != "1d"
+            or not isinstance(history.index, pd.DatetimeIndex) or history.index.hasnans
+            or history.index.has_duplicates or not history.columns.is_unique
+            or not {"Close", "Volume", "Dividends", "Stock Splits"} <= set(history.columns)):
+        return history, []
+    retrieved = _aware_timestamp(retrieved_at)
+    if retrieved is None or retrieved.astimezone(BERLIN).date() < XTRACKERS_MILAN_EVIDENCE_DATE:
+        return history, []
+    local_index = history.index.tz_convert(BERLIN) if history.index.tz is not None else history.index
+    sessions = dict(zip(local_index.strftime("%Y-%m-%d"), history.index))
+    if len(sessions) != len(history.index):
+        return history, []
+    corrected, records = history, []
+    for session, (value, overlap) in _XTRACKERS_MILAN_CLOSES.items():
+        target = sessions.get(session)
+        if target is None or not pd.isna(history.loc[target, "Close"]):
+            continue
+        if not all(prior in sessions and math.isclose(_finite_number(history.loc[sessions[prior], "Close"]) or 0,
+                                                      close, rel_tol=1e-7, abs_tol=.00005)
+                   for prior, close in overlap.items()):
+            continue
+        if any(_finite_number(history.loc[target, field]) != 0.0
+               for field in ("Volume", "Dividends", "Stock Splits", "Capital Gains") if field in history):
+            continue
+        if not records:
+            corrected = history.copy(deep=True)
+        corrected.loc[target, "Close"] = value
+        records.append(dict(
+            version=1, type="observed_close_replacement", provider="Borsa Italiana",
+            ticker=ticker, isin=XTRACKERS_MILAN_ISIN, currency="EUR", date=session,
+            field="Close", original=None, value=value,
+            source_url=XTRACKERS_MILAN_CHART, source_as_of=session, applied_at=retrieved_at,
+            evidence_retrieved_on=XTRACKERS_MILAN_EVIDENCE_DATE.isoformat(),
+            verification="official_milan_close",
+            overlap_checks=[dict(date=prior, close=close) for prior, close in overlap.items()],
+            price_basis="Official raw Borsa Italiana EUR Close; three preceding same-listing prices agree",
+            reason="Dated Borsa Italiana closing price fills only the blank Yahoo Milan session.",
+        ))
+    return corrected, records

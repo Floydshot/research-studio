@@ -97,12 +97,37 @@ VDIV_LOGO = dict(
 )
 
 
-def _reserve_etf(*, issuer, valuation_note, **reference):
+XTRACKERS_ISSUER = "https://etf.deutsche-am.com/en-lu/LU0292095535-euro-stoxx-quality-dividend-ucits-etf-1d/"
+XTRACKERS_FACTSHEET = "https://etf.dws.com/en-gb/AssetDownload/Index/90186d07-e14f-4e68-bdef-0605ff951942/Factsheet.pdf#page=1"
+XTRACKERS_MILAN = "https://www.borsaitaliana.it/borsa/etf/scheda/LU0292095535-ETFP.html?lang=en"
+XTRACKERS_MILAN_DISTRIBUTIONS = "https://www.borsaitaliana.it/borsa/etf/dividendi.html?isin=LU0292095535&lang=en&mic=ETFP"
+XTRACKERS_LOGO = dict(
+    data_uri=(
+        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKg'
+        'AAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAEKADAAQAAAABAAAAEAAAAAA0VXHyAAACh0lEQV'
+        'Q4EVVSXWjTUBQ+STrKpPuRuYdNffAHVFDZwzYKGz4ouCqiIGxdGWwqIsIcMvaiCC5OK+iDj+oQEUGnnViGotOhr8Ie7AS7Qd1AZ9'
+        'dWTWnTdO36k+R6Tkqy7EByvvN937m599xwSkBksB5pYOCu7RV/rFMVJPm7mnjGz2K1nZhcwy6It/QCX5Gt92ZE08qEuMViEETvdV'
+        'dj8xuERnPJ1QiJ/afxWxzw+Pmo3YzcThAgwMbHq4hn6NqUzz1G2Eq15nRBrMUHusOJVlB4gYOTyK+SaIvD2frEQ6pTfs8YLuMjzH'
+        'gHxA50Q9lZS806cMyHGSATEI8joC0KVJuhSctPdflPP9aGr1C3FX63njVkjoNBt7vjvjGDOq/4Hj3XzEbKrJgDXfk3gNBotmvhcP'
+        'gzNRNnDbHWO3oH60eGsVwELRbBTepGab7mVpRyKBQqDg1dfmFyDhNQrpGbBrM10T1qYvEQ08p2CZaSOXV46rssyTOLhULhlSluWA'
+        'ASCU1NhnIMR2+P9FoZLgbn2VI0lUStDzXF1K0jEJESZu+i4ZgpUi5pOlyaWgApr1Y9H/EuI/WLeDOsBZJ+zxkc14gpUKaNXJ9ZhG'
+        '/xLIi+I3Ciba9HmRSv2D3GAqlbnk5gnHHvdvHBl5/FtwsSXOhqh57OgxWJwe3s5A2v6ePlm0d34B8RxLtymiTljxGpMPohktrd3B'
+        'AZPtVhlzg85pPMy7E2InmNE95hc6PdEU4o5fOBOVlnbL7G5Wjnef6TXUdczXH6VP61uI2OsM8uSqslve9ZKJ0vaX+RH5ieXVKY6u'
+        'xBjD/GhmhWVQhaQySpqGqsf+JraiWzlsfyHD5x4uv7rqZ1TqDbkai2Rdt/DsgCaZG015gAAAAASUVORK5CYII='
+
+    ),
+    source_url="https://etf.deutsche-am.com/resources/img/favicon.ico",
+    source_page=XTRACKERS_ISSUER,
+    mime_type="image/png",
+)
+
+
+def _reserve_etf(*, issuer, valuation_note, exchange="Xetra", checked_at=CHECKED_AT, **reference):
     primary_source = reference["identity_sources"][0]
     return dict(
         asset_type="etf",
         cluster="Dividenden-ETFs",
-        exchange="Xetra",
+        exchange=exchange,
         quote_currency="EUR",
         distribution_policy="distributing",
         distribution_policy_source_url=primary_source,
@@ -113,15 +138,15 @@ def _reserve_etf(*, issuer, valuation_note, **reference):
         tranche_policy="individual_only",
         active_in_portfolios=False,
         prepared_for="future_custom_portfolio_simulation",
-        research_verified_at=CHECKED_AT,
+        research_verified_at=checked_at,
         field_metadata={
             "hist_pe": dict(
                 status="unavailable", comparable_to_current=False, provider=issuer,
-                source_url=primary_source, checked_at=CHECKED_AT, method=valuation_note,
+                source_url=primary_source, checked_at=checked_at, method=valuation_note,
             ),
             "hist_ps": dict(
                 status="not_applicable", comparable_to_current=False, provider=issuer,
-                source_url=primary_source, checked_at=CHECKED_AT,
+                source_url=primary_source, checked_at=checked_at,
                 method="Für den Fonds ist keine vergleichbare historische KUV-Reihe belegt. Umsätze der Portfoliounternehmen sind keine Fondsumsätze.",
             ),
         },
@@ -250,5 +275,33 @@ RESERVE_INCOME_ETF_REFERENCES = (
         valuation_note="Die Vergleichsreferenz ist ein Median von drei VanEck-Factsheets für dieselbe Anteilsklasse. Eine lückenlose Langzeitreihe ist nicht belegt.",
         buy_trigger="12-Monats-Ausschüttungsrendite über ihrem Fünfjahresmedian bei mindestens stabiler Ausschüttung je Anteil.",
         buy_trigger_rationale="Vorgeschlagener Vergleich mit der eigenen Ausschüttungshistorie. Für den Median sind belegte EUR-Ausschüttungen und Xetra-Schlusskurse auf derselben Anteilbasis nötig.",
+    ),
+    _reserve_etf(
+        name="Xtrackers Euro Stoxx Quality Dividend 1D",
+        ticker="XD3E.MI", isin="LU0292095535", wkn="DBX1D3", issuer="DWS Xtrackers",
+        aliases=["XD3E", "XD3E.MI", "DXSA", "DXSA.DE", "LU0292095535", "DBX1D3",
+                 "Xtrackers Euro STOXX Quality Dividend UCITS ETF 1D"],
+        exchange="Milan", checked_at="2027-01-01",
+        financial_currency="EUR", fund_currency="EUR", share_class_currency="EUR",
+        country="Luxemburg", domicile="Luxembourg", instrument_subtype="ucits_dividend_etf",
+        inception_date="2007-06-01",
+        share_basis="Ein Anteil der ausschüttenden EUR-Anteilsklasse LU0292095535. Kurs und Renditen beziehen sich auf die Notierung XD3E in Mailand (EUR).",
+        logo=XTRACKERS_LOGO,
+        identity_sources=[XTRACKERS_ISSUER, XTRACKERS_MILAN, XTRACKERS_FACTSHEET],
+        primary_valuation="distribution_yield_and_technicals",
+        etf_profile=dict(
+            annual_expense_ratio_pct=0.30,
+            annual_expense_ratio_source_url=XTRACKERS_ISSUER,
+            distribution_frequency="quarterly", distribution_currency="EUR",
+            distribution_source_url=XTRACKERS_MILAN_DISTRIBUTIONS,
+            benchmark="EURO STOXX® Quality Dividend 50 Index",
+            strategy="Physische Vollreplikation von 50 dividendenstarken Qualitätsaktien der Eurozone mit niedriger Volatilität.",
+            issuer_nav_per_share=dict(value=32.00, currency="EUR", as_of="2026-12-30",
+                                      source_url=XTRACKERS_ISSUER),
+            history_note="Bruttoausschüttungen in EUR je Anteil. Seit 16.03.2018 bildet der Fonds den EURO STOXX® Quality Dividend 50 Index ab. Frühere Renditen umfassen den früheren Referenzindex.",
+        ),
+        valuation_note="DWS veröffentlicht Fonds-NAV, Ausschüttungen und Indexdaten. Für die eigene historische Bewertung dienen belegte Quartalsendwerte der 12M-Ausschüttungsrendite in Mailand.",
+        buy_trigger="12M-Ausschüttungsrendite über ihrem eigenen historischen Quartalsend-Median.",
+        buy_trigger_rationale="Der Median der eigenen Ausschüttungsrendite vergleicht den konzentrierten Eurozonen-ETF auf gleicher Anteilbasis. Das rollierende Jahr berücksichtigt die ungleich verteilten Quartalsausschüttungen.",
     ),
 )
