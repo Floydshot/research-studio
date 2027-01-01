@@ -549,26 +549,25 @@ html[data-theme="light"] .deep-research-revenue {
 .deep-research-calendar-section { min-width: 0; }
 .deep-research-calendar-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin-block-end: 8px;
+  gap: 5px 10px;
 }
-.deep-research-calendar-toolbar h3 {
-  font-size: var(--studio-depot-tab-font-size);
+.deep-research-calendar-title {
+  font-size: clamp(11px, 1vw, 13px);
   font-weight: 550;
-  white-space: nowrap;
 }
 .deep-research-calendar-search {
-  flex: 0 1 10rem;
+  flex: 0 1 8rem;
   min-width: 0;
-  min-height: 34px;
-  padding: 5px 8px;
+  min-height: 28px;
+  padding: 4px 7px;
   border: 1px solid var(--line);
   border-radius: 6px;
   color: var(--text);
   background: transparent;
   font: inherit;
-  font-size: 13px;
+  font-size: 12px;
 }
 .deep-research-calendar-search::placeholder { color: var(--muted); }
 .deep-research-calendar-table { overflow: auto; max-height: 23rem; scrollbar-gutter: stable; }

@@ -710,15 +710,15 @@
         entries.sort(([a,first],[b,second])=>sortDay(first).localeCompare(sortDay(second)) ||
           label(a).localeCompare(label(b),'de') || a.ticker.localeCompare(b.ticker));
         const section = el('section','deep-research-calendar-section');
-        const heading = el('h3','',caption);
+        const heading = el('span','deep-research-calendar-title',caption);
         heading.id = 'research-calendar-'+key;
         section.setAttribute('aria-labelledby',heading.id);
-        const toolbar = el('header','deep-research-calendar-toolbar');
+        const toolbar = el('div','deep-research-calendar-toolbar');
         const query = el('input','deep-research-calendar-search');
         query.id = heading.id+'-search';
         query.type = 'search';
-        query.placeholder = 'Search Stonk';
-        query.setAttribute('aria-label','Search Stonk in '+caption);
+        query.placeholder = 'Search Stock';
+        query.setAttribute('aria-label','Search Stock in '+caption);
         query.value = calendarQueries.get(key) ?? '';
         toolbar.append(heading,query);
         const rows = entries.map(([stock,entry])=>{
@@ -741,7 +741,9 @@
         columns.append(el('col'),el('col'),el('col'));
         const calendar = frame.querySelector('table');
         calendar.prepend(columns);
-        calendar.tHead.rows[0].cells[0].append(el('span','sr-only','Stonk'));
+        const stockHeader = calendar.tHead.rows[0].cells[0];
+        stockHeader.setAttribute('aria-label','Stock');
+        stockHeader.append(toolbar);
         const body = frame.querySelector('tbody');
         const searchableRows = [...body.rows].map((row,index)=>{
           const stock = entries[index][0];
@@ -771,7 +773,7 @@
           filterRows();
         });
         filterRows();
-        section.append(toolbar,frame);
+        section.append(frame);
         box.append(section);
       }
       return box;
