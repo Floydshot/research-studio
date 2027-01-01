@@ -223,6 +223,16 @@ body[data-studio="deep-research"] .page-heading { display: none; }
 .deep-research-table-scroll :is(th,td):first-child { padding-left: 0; text-align: left; }
 .deep-research-table-scroll th { color: var(--muted); font-weight: 550; }
 .deep-research-table-scroll tbody tr:last-child > * { border-bottom: 0; }
+#deep-research-content .deep-research-table-scroll:not(.deep-research-calendar-table) :is(th,td) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#deep-research-content .deep-research-table-scroll:not(.deep-research-calendar-table) {
+  overflow: visible;
+}
+#deep-research-content .research-chart-data .deep-research-table-scroll {
+  overflow: hidden auto;
+}
 .treehouse-rounded-table table { border-collapse: separate; border-spacing: 0; }
 .treehouse-rounded-table thead th {
   position: sticky;
@@ -387,10 +397,14 @@ html[data-theme="light"] .deep-research-revenue {
 
 .deep-research-revenue-note { color: var(--muted); font-size: 12px; }
 
-#research-statements table { min-width: 1560px; }
-#research-statements :is(td,th):first-child { min-width: 230px; position: sticky; inset-inline-start: 0; background: var(--bg); }
-#research-statements td { font-size: 14px; }
-#research-statements .deep-research-table-scroll { scrollbar-color: var(--line) transparent; }
+#research-statements table { table-layout: fixed; }
+#research-statements :is(td,th):first-child { width: 30%; }
+#research-statements td { font-size: clamp(11px, 1.15vw, 14px); }
+.deep-research-statement-pages {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .deep-research-region-detail {
   width: min(920px, calc(100% - 30px));
   max-height: 88vh;
@@ -527,16 +541,18 @@ html[data-theme="light"] .deep-research-revenue {
 .fund-overview-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; margin-top: 6px; }
 .fund-overview-foot > a { white-space: nowrap; }
 #research-fund .fund-income-treatment > dd { font-size: clamp(11px, 1.3vw, 14px); white-space: nowrap; }
-#research-fund-holdings .fund-holding-name { min-width: 185px; }
+#research-fund-holdings .fund-holding-name { min-width: 0; }
 .fund-holding-identity { display: grid; gap: 2px; min-width: 0; }
 .fund-holding-identity > small { font-weight: 400; }
 :is(#research-fund-holdings,.deep-research-calendar-table) .fund-holding-link { display: flex; align-items: center; gap: 8px; width: 100%; }
 :is(#research-fund-holdings,.deep-research-calendar-table) .fund-holding-logo {
   display: grid; width: 25px; height: 25px; flex: 0 0 25px; border-radius: 50%; overflow: hidden;
 }
-.fund-holding-table .fund-weight { width: clamp(112px, 20vw, 250px); text-align: left; }
+.fund-holding-table .fund-weight { width: min(100%, clamp(112px, 20vw, 250px)); min-width: 0; text-align: left; }
 .fund-holding-table .fund-weight-track,
 .fund-holding-table .fund-weight-track > span { min-height: 6px; border-radius: 3px; }
+#research-fund-seasonality .fund-heat-cell { white-space: normal; }
+#research-fund-seasonality :is(th,td) { padding-inline: clamp(1px, .6vw, 8px); }
 .deep-research-quarter {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -664,6 +680,7 @@ html[data-theme="light"] .deep-research-revenue {
 .deep-research-calendar-search-toggle { display: none; }
 .deep-research-calendar-table {
   overflow: clip;
+  overscroll-behavior-inline: auto;
   touch-action: pan-y pinch-zoom;
 }
 .deep-research-calendar-table table {
@@ -709,7 +726,7 @@ html[data-theme="light"] .deep-research-revenue {
 .deep-research-calendar-table .fund-holding-link:hover { text-decoration: underline; }
 .deep-research-calendar-table :is(td > span,.treehouse-table-stock-name) {
   display: block;
-  overflow: hidden;
+  overflow: clip;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

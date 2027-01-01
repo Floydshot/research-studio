@@ -454,8 +454,6 @@ body[data-studio="performance"] #summary { display: none; }
 .performance-table-scroll {
   grid-column: 1 / -1;
   min-inline-size: 0;
-  overflow: auto;
-  overscroll-behavior-inline: contain;
 }
 
 .performance-positions-table {
@@ -508,9 +506,6 @@ body[data-studio="performance"] #summary { display: none; }
 }
 
 .performance-positions-table th:first-child {
-  position: sticky;
-  inset-inline-start: 0;
-  z-index: 1;
   background: var(--position-row-surface, var(--bg));
   text-align: start;
 }
@@ -538,6 +533,13 @@ body[data-studio="performance"] #summary { display: none; }
 }
 
 @media (min-width: 701px) {
+  .performance-positions-table {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .performance-positions-table :is(th,td) {
+    padding-inline: clamp(4px, .7vw, 16px);
+  }
   .performance-position-trigger .stock-title { font-weight: 500; }
 }
 
@@ -599,6 +601,7 @@ body[data-studio="performance"] #summary { display: none; }
 
 #performance-purchase-table {
   --purchase-history-row-height: 2.375rem;
+  --purchase-history-rating-inset: 38px;
   display: grid;
   grid-template-columns: minmax(0,1fr);
   min-inline-size: 0;
@@ -625,21 +628,18 @@ body[data-studio="performance"] #summary { display: none; }
   z-index: 2;
   overflow: hidden;
   background: var(--surface-2);
-  touch-action: pan-y;
 }
 
 #performance-purchases {
   max-block-size: calc(5 * var(--purchase-history-row-height));
-  overflow: auto;
-  overscroll-behavior-inline: contain;
+  overflow: hidden auto;
 }
 
 #performance-purchases:focus-visible { outline-offset: -2px; }
 
 #performance-purchase-table :is(thead,#performance-purchases) tr {
   display: grid;
-  grid-template-columns: minmax(9.5rem,1.35fr) minmax(6.4rem,1fr) minmax(4.5rem,.75fr) minmax(7rem,1fr) minmax(7rem,1fr) minmax(5rem,.8fr) minmax(6.5rem,.8fr);
-  min-inline-size: 46rem;
+  grid-template-columns: minmax(0,1.35fr) minmax(5rem,1fr) minmax(3.75rem,.75fr) minmax(6.5rem,1fr) minmax(5.25rem,1fr) minmax(3.75rem,.8fr) minmax(6.5rem,.9fr);
 }
 
 #performance-purchase-table :is(th,td) {
@@ -651,20 +651,16 @@ body[data-studio="performance"] #summary { display: none; }
   padding-block: 0;
 }
 
-#performance-purchase-table :is(th,td):is(:first-child,:nth-child(2),:last-child) { justify-content: flex-start; }
+#performance-purchase-table :is(th,td):is(:first-child,:nth-child(2)) { justify-content: flex-start; }
+#performance-purchase-table :is(thead,#performance-purchases) tr > :last-child {
+  padding-inline-end: var(--purchase-history-rating-inset);
+  text-align: end;
+}
 
 #performance-purchase-table thead th {
   position: static;
   border-radius: 0;
 }
-
-#performance-purchase-table :is(thead,#performance-purchases) th:first-child {
-  position: sticky;
-  inset-inline-start: 0;
-  z-index: 1;
-}
-
-#performance-purchases th:first-child { background: var(--bg); }
 
 #performance-purchase-table .stock-head {
   display: grid;
@@ -678,13 +674,32 @@ body[data-studio="performance"] #summary { display: none; }
 #performance-purchase-table .stock-title { font-size: inherit; font-weight: 500; }
 #performance-purchase-empty td { color: var(--muted); white-space: normal; }
 
+@media (min-width: 701px) {
+  #performance-purchase-table table { font-size: clamp(11px, 1.45vw, 13px); }
+  #performance-purchase-table :is(th,td) { padding-inline: clamp(4px, .7vw, 10px); }
+  #performance-purchases .treehouse-table-stock-name { overflow: clip; text-overflow: ellipsis; }
+}
 @media (min-width: 901px) {
   #performance-purchase-table[data-expanded] #performance-purchases { max-block-size: none; }
 }
 @media (max-width: 900px) {
-  #performance-purchases th:first-child { touch-action: pan-y; }
-  #performance-purchases .treehouse-table-stock-name { overflow: hidden; text-overflow: ellipsis; }
   #performance-purchase-table[data-expanded] #performance-purchases { max-block-size: calc(75dvh - var(--purchase-history-row-height)); }
+}
+@media (max-width: 700px) {
+  #performance-purchase-head { touch-action: pan-y pinch-zoom; }
+  #performance-purchases { overflow: auto; overscroll-behavior-inline: contain; }
+  #performance-purchase-table :is(thead,#performance-purchases) tr {
+    grid-template-columns: minmax(9.5rem,1.35fr) minmax(6.4rem,1fr) minmax(4.5rem,.75fr) minmax(7rem,1fr) minmax(7rem,1fr) minmax(5rem,.8fr) minmax(6.5rem,.8fr);
+    min-inline-size: 46rem;
+  }
+  #performance-purchase-table :is(thead,#performance-purchases) th:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    touch-action: pan-y pinch-zoom;
+  }
+  #performance-purchases th:first-child { background: var(--bg); }
+  #performance-purchases .treehouse-table-stock-name { overflow: clip; text-overflow: ellipsis; }
 }
 
 .performance-rating {
@@ -1185,6 +1200,7 @@ button.performance-rating { border: 0; cursor: pointer; }
   }
   .performance-table-scroll {
     container-type: inline-size;
+    overflow-x: auto;
     overscroll-behavior-x: none;
     scrollbar-width: none;
   }
@@ -1195,7 +1211,12 @@ button.performance-rating { border: 0; cursor: pointer; }
     table-layout: fixed;
     font-size: clamp(11px, 3.1vw, 14px);
   }
-  .performance-positions-table th:first-child { inline-size: 38cqi; }
+  .performance-positions-table th:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    inline-size: 38cqi;
+  }
   .performance-positions-table thead th:nth-child(2) { inline-size: 21cqi; }
   .performance-positions-table thead th:nth-child(3) { inline-size: 19cqi; }
   .performance-positions-table thead th:nth-child(4) { inline-size: 22cqi; }

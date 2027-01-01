@@ -414,14 +414,20 @@
     const specificIncome=sectorFields.filter(([,key,kind])=>!kind && !balanceKeys.has(key) && !cashKeys.has(key));
     const sets = [['GuV',[...specificIncome,...incomeFields]],['Bilanz',[...balance,...sectorFields.filter(([,key])=>balanceKeys.has(key))]],['Cashflow',[...cashFields,...sectorFields.filter(([,key])=>key==='assetPurchases')]],
       ['Kennzahlen',[...sectorFields,...ratios]]];
-    let statement = 'GuV', quarterly = false, mode = 0;
+    let statement = 'GuV', quarterly = false, mode = 0, periodsBack = 0;
+    const pageSize = () => Math.max(2, Math.min(8, Math.floor((section.clientWidth || innerWidth - 48)*0.7/80)));
+    let periodsPerPage = pageSize();
     function draw(focusGroup) {
       const rows = quarterly ? quarters : annual, chronological = quarterly ? rows : [...annual,...estimates];
       const available = sets.filter(([,metrics])=>metrics.some(([,key])=>rows.some(row=>finite(row[key]))));
       const index = Math.max(0,available.findIndex(([title])=>title===statement));
       const [title,metrics] = available[index] ?? [statement,[]];
       statement = title;
-      const columns = ['Kennzahl',...chronological.map(row=>(row.period ?? String(row.year)) + (row.estimate ? 'E' : ''))];
+      const periodTitle = row => (row.period ?? String(row.year)) + (row.estimate ? 'E' : '');
+      const periodEnd = chronological.length-periodsBack;
+      const periodStart = Math.max(0,periodEnd-periodsPerPage);
+      const visiblePeriods = chronological.slice(periodStart,periodEnd);
+      const columns = ['Kennzahl',...chronological.map(periodTitle)];
       const fields=metrics.filter(([,key])=>rows.some(row=>finite(row[key])) || !quarterly && estimates.some(row=>row.ranges?.[key] || finite(row.approximate?.[key])));
       function display(row,key,kind) {
         if (row.estimate) {
@@ -446,7 +452,7 @@
       const controls = el('div','deep-research-statement-controls');
       const sectionControls = toggleGroup(available.map(([name])=>name),index,value=>{statement=available[value][0];draw('statement');},'Rechnung');
       controls.append(sectionControls);
-      const periodControls = toggleGroup(['Jahre',window.TreehouseResearchChartData?.interimPeriods(filing) ? 'Zwischenberichte' : 'Quartale'],Number(quarterly),value=>{quarterly=Boolean(value);draw('period');},'Zeitraum');
+      const periodControls = toggleGroup(['Jahre',window.TreehouseResearchChartData?.interimPeriods(filing) ? 'Zwischenberichte' : 'Quartale'],Number(quarterly),value=>{quarterly=Boolean(value);periodsBack=0;draw('period');},'Zeitraum');
       if (quarters.length) controls.append(periodControls);
       const modes = [['Betrag',0],['Veränderung',2]];
       if (rows.some(row=>row.revenue>0)) modes.splice(1,0,['% vom Umsatz',1]);
@@ -466,8 +472,21 @@
         setTimeout(()=>URL.revokeObjectURL(href),0);
       },'deep-research-action');
       controls.append(csv);
-      content.replaceChildren(controls,table(columns,fields.map(([label,key,kind])=>[
-        label,...chronological.map(row=>display(row,key,kind))
+      const earlier = button('←',()=>{periodsBack+=periodsPerPage;draw('earlier');},'deep-research-action');
+      const later = button('→',()=>{periodsBack=Math.max(0,periodsBack-periodsPerPage);draw('later');},'deep-research-action');
+      const elapsed = el('span','deep-research-muted',visiblePeriods.length===1 ? periodTitle(visiblePeriods[0])
+        : periodTitle(visiblePeriods[0])+' – '+periodTitle(visiblePeriods.at(-1)));
+      earlier.setAttribute('aria-label','Ältere Perioden');
+      later.setAttribute('aria-label','Neuere Perioden');
+      earlier.disabled = periodStart===0;
+      later.disabled = periodsBack===0;
+      if (chronological.length>periodsPerPage) {
+        const pages = el('div','deep-research-statement-pages');
+        pages.append(earlier,elapsed,later);
+        controls.append(pages);
+      }
+      content.replaceChildren(controls,table(['Kennzahl',...visiblePeriods.map(periodTitle)],fields.map(([label,key,kind])=>[
+        label,...visiblePeriods.map(row=>display(row,key,kind))
       ]),title));
       if (!quarterly) {
         const estimateNote = el('p','deep-research-muted','E = Ausblick. Ein Strich kennzeichnet einen fehlenden Ausblick für die jeweilige Kennzahl.');
@@ -478,9 +497,20 @@
       if (statement==='Cashflow' && filing.freeCashFlowBasis==='cashCapex') content.append(el('p','deep-research-muted',filing.methods.freeCashFlow));
       const source = quarterly ? rows.at(-1)?.sourceUrl : filing.sources?.[0]?.url;
       if (source) content.append(sourceLink('Bericht öffnen',source));
-      ({statement:sectionControls,period:periodControls,mode:modeControls})[focusGroup]?.querySelector('[aria-pressed="true"]')?.focus();
+      if (focusGroup==='earlier') (earlier.disabled ? later : earlier).focus();
+      else if (focusGroup==='later') (later.disabled ? earlier : later).focus();
+      else ({statement:sectionControls,period:periodControls,mode:modeControls})[focusGroup]?.querySelector('[aria-pressed="true"]')?.focus();
     }
     draw();
+    const resize = new ResizeObserver(()=>{
+      if (!section.isConnected) { resize.disconnect(); return; }
+      const next = pageSize();
+      if (next===periodsPerPage) return;
+      periodsPerPage=next;
+      if (next>=(quarterly ? quarters.length : annual.length+estimates.length)) periodsBack=0;
+      draw();
+    });
+    resize.observe(section);
     return section;
   }
   function dayChange(stock, quote, eurHistory) {
