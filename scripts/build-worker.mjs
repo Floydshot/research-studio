@@ -154,13 +154,7 @@ const calendarArchive = Object.fromEntries(earningsFilings.flatMap(report => {
     .sort((a,b) => b.periodEnd.localeCompare(a.periodEnd));
   const latest = rows[0];
   if (!latest) return [];
-  const documents = (earningsDocuments.listings[report.ticker] ?? []).filter(doc =>
-    doc.periodEnd===latest.periodEnd && ['presentation','report','annual'].includes(doc.kind))
-    .map(doc => ({...doc, archivedPdf:archivedEarningsPdfs.includes(doc.readerUrl.split('/').at(-1))}));
-  if (latest.sourceUrl && !documents.some(doc=>doc.url===latest.sourceUrl)) {
-    documents.push({kind:'report',periodEnd:latest.periodEnd,url:latest.sourceUrl});
-  }
-  return [[report.ticker,{isin:report.isin,latestPeriodEnd:latest.periodEnd,documents}]];
+  return [[report.ticker,{isin:report.isin,latestPeriodEnd:latest.periodEnd}]];
 }));
 assets['/client/deep-research.js'].body = 'window.TreehouseResearchListingIsins = Object.freeze('
   + JSON.stringify(researchIsinByTicker) + ');\n'

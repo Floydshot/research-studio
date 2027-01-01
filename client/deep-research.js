@@ -523,7 +523,7 @@
     const priceReports = new WeakMap();
     const fundSnapshots = new WeakMap();
     let lastAnchor, companyIndex, companyIndexLoading;
-    let calendarExpanded = false;
+    const calendarQueries = new Map();
     function logo(item,size,immediate=false) {
       return context.companyLogo(item.ticker,size,undefined,immediate,listing(item)?.logo);
     }
@@ -680,47 +680,13 @@
       inspired.setAttribute('aria-labelledby',heading.id);
       inspired.append(heading);
       appendGroups(inspired,context.otherGroups,'Other','other');
-      content.append(directory,inspired);
-      const calendar = earningsCalendar();
-      if (calendar) content.append(calendar);
+      content.append(directory,inspired,earningsCalendar());
     }
 
-    function calendarSource(stock, archive) {
-      const entry = archive?.[stock.ticker];
-      return entry && entry.isin===isin(stock) ? entry : null;
-    }
-
-    function calendarFinances(stock, entry) {
-      const archive = calendarSource(stock,window.TreehouseResearchCalendarArchive);
-      const saved = calendarSource(stock,window.TreehouseResearchCalendarDocuments);
-      const period = [entry?.latestPeriodEnd,archive?.latestPeriodEnd].filter(day).sort().at(-1);
-      const documents = [...archive?.documents ?? [],...saved?.documents ?? [],...entry?.documents ?? []]
-        .filter(doc => period && doc.periodEnd===period);
-      return {period,documents};
-    }
-
-    function documentLink(stock, doc, caption) {
-      let original;
-      try { original = new URL(doc.url); } catch { return null; }
-      if (original.protocol!=='https:' || original.username || original.password || original.port) return null;
-      const embedded = /^\/research\/earnings-pdf\/[a-f0-9]{24}\.pdf$/.test(doc.readerUrl ?? '');
-      const streamed = /^\/research\/quarterly-pdf\/([A-Z0-9][A-Z0-9.-]{0,20})\/[a-f0-9]{24}\.pdf$/.exec(doc.readerUrl ?? '');
-      const canRead = !doc.directOnly && (embedded && (doc.archivedPdf===true || !/\.(?:pptx?|docx?)$/i.test(original.pathname)) || streamed?.[1]===stock.ticker);
-      const link = sourceLink(caption,canRead ? new URL(doc.readerUrl,location.origin).href : original.href);
-      link.title = [doc.title || caption, reportDate(doc.periodEnd)].join(' · ');
-      link.setAttribute('aria-label',caption+' · '+label(stock)+' · '+reportDate(doc.periodEnd));
-      return link;
-    }
-
-    function calendarDocuments(stock, documents) {
-      const links = el('span','deep-research-calendar-documents');
-      const presentation = documents.filter(doc=>doc.kind==='presentation')
-        .map(doc=>documentLink(stock,doc,'Präsentation')).find(Boolean);
-      const report = documents.filter(doc=>['report','annual'].includes(doc.kind))
-        .map(doc=>documentLink(stock,doc,doc.kind==='annual' ? 'Geschäftsbericht' : 'Bericht'))
-        .find(link=>link && link.href!==presentation?.href);
-      links.append(...[presentation,report].filter(Boolean));
-      return links.childElementCount ? links : '—';
+    function calendarPeriod(stock, entry) {
+      const archive = window.TreehouseResearchCalendarArchive?.[stock.ticker];
+      const archivedPeriod = archive?.isin===isin(stock) ? archive?.latestPeriodEnd : undefined;
+      return [entry?.latestPeriodEnd,archivedPeriod].filter(day).sort().at(-1);
     }
 
     function calendarIdentity(stock) {
@@ -738,11 +704,8 @@
     }
 
     function earningsCalendar() {
-      const cohorts = [['growth','Growth'],['dividends','Dividends']];
-      const box = el('details','deep-research-calendar');
-      box.open = calendarExpanded;
-      box.addEventListener('toggle',()=>{ calendarExpanded = box.open; });
-      box.append(el('summary','','Earnings-Kalender'));
+      const cohorts = [['growth','Earnings Growth'],['dividends','Earnings Dividends']];
+      const box = el('div','deep-research-calendar');
       const sortDay = entry => day(entry?.calendar?.windowStart) ? entry.calendar.windowStart : '9999-12-31';
       for (const [key,caption] of cohorts) {
         const stocks = [...context.directoryGroups?.[key] ?? [],...context.otherGroups?.[key] ?? []];
@@ -753,29 +716,63 @@
         const heading = el('h3','',caption);
         heading.id = 'research-calendar-'+key;
         section.setAttribute('aria-labelledby',heading.id);
-        section.append(heading);
-        const showDocuments = key==='growth';
+        const toolbar = el('header','deep-research-calendar-toolbar');
+        const query = el('input','deep-research-calendar-search');
+        query.id = heading.id+'-search';
+        query.type = 'search';
+        query.placeholder = 'Aktie suchen';
+        query.setAttribute('aria-label',caption+' durchsuchen');
+        query.value = calendarQueries.get(key) ?? '';
+        toolbar.append(heading,query);
         const rows = entries.map(([stock,entry])=>{
           const planned = entry?.calendar;
-          const {period,documents} = calendarFinances(stock,entry);
           const earnings = el('span','',day(planned?.windowStart) ?
             reportDate(planned.windowStart)+(day(planned.windowEnd) && planned.windowEnd!==planned.windowStart ? ' – '+reportDate(planned.windowEnd) : '') : '—');
           if (day(planned?.windowStart)) {
             earnings.title = 'Quelle: Yahoo Finance';
             if (planned.status==='estimated') earnings.append(el('small','deep-research-muted',' · geschätzt'));
           }
-          const close = el('span','',reportDate(period));
+          const close = el('span','',reportDate(calendarPeriod(stock,entry)));
           if (entry?.reportStatus==='awaiting-statements') close.title = 'Weiterhin verfügbarer Abschluss · neue Daten ausstehend';
-          return [calendarIdentity(stock),showDocuments ? calendarDocuments(stock,documents) : '',earnings,close];
+          return [calendarIdentity(stock),earnings,close];
         });
-        if (rows.length) {
-          const frame = table(['Aktie',showDocuments ? 'Präsentation / Bericht' : '','Nächste Earnings','Letzter Abschluss'],rows,'Earnings-Kalender · '+caption);
-          frame.classList.add('deep-research-calendar-table');
-          const columns = el('colgroup');
-          for (let index=0; index<4; index++) columns.append(el('col'));
-          frame.querySelector('table').prepend(columns);
-          section.append(frame);
-        } else section.append(el('p','deep-research-muted','Keine Titel'));
+        const frame = table(['Aktie','Nächste Earnings','Letzter Abschluss'],rows,caption+' · Termine');
+        frame.id = heading.id+'-table';
+        query.setAttribute('aria-controls', frame.id);
+        frame.classList.add('deep-research-calendar-table');
+        const columns = el('colgroup');
+        columns.append(el('col'),el('col'),el('col'));
+        frame.querySelector('table').prepend(columns);
+        const body = frame.querySelector('tbody');
+        const searchableRows = [...body.rows].map((row,index)=>{
+          const stock = entries[index][0];
+          return [row,[label(stock),stock.name,stock.ticker,isin(stock)].filter(Boolean).join(' ').toLowerCase()];
+        });
+        const empty = el('tr');
+        const message = el('td','deep-research-muted');
+        message.colSpan = 3;
+        const announcement = el('span');
+        announcement.setAttribute('role','status');
+        message.append(announcement);
+        empty.append(message);
+        body.append(empty);
+        function filterRows() {
+          const terms = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+          let found = false;
+          for (const [row,searchable] of searchableRows) {
+            row.hidden = !terms.every(term=>searchable.includes(term));
+            if (!row.hidden) found = true;
+          }
+          empty.hidden = found;
+          announcement.textContent = found ? '' : terms.length ? 'Keine passenden Aktien' : 'Keine Titel';
+        }
+        query.addEventListener('input',()=>{
+          calendarQueries.set(key,query.value);
+          frame.scrollTop = 0;
+          filterRows();
+        });
+        filterRows();
+        section.append(toolbar,frame);
         box.append(section);
       }
       return box;
@@ -910,11 +907,18 @@
       headline.hidden = !stock;
       depotTabs.hidden = Boolean(stock);
       search.hidden = Boolean(stock);
+      const focused = document.activeElement;
+      const calendarSearch = focused?.classList.contains('deep-research-calendar-search') ? focused : null;
       headline.replaceChildren();
       content.replaceChildren();
       if (!stock) {
         if (activeTicker) content.append(el('p','deep-research-muted','This stock is not in the Treehouse directory.'));
         directory();
+        if (calendarSearch) {
+          const replacement = document.getElementById(calendarSearch.id);
+          replacement?.focus({preventScroll:true});
+          replacement?.setSelectionRange(calendarSearch.selectionStart,calendarSearch.selectionEnd);
+        }
         return;
       }
       content.removeAttribute('role');
@@ -1101,6 +1105,7 @@
         try { sessionStorage.removeItem(ratingStorageKey(project,identifiers[ticker])); } catch (_) {}
       }
       context=undefined;
+      calendarQueries.clear();
       activeDepot='overview';
       input.value='';
       search.hidden=true;
@@ -1117,6 +1122,7 @@
       const ticker=new URLSearchParams(location.search).get('stock')?.toUpperCase() ?? null;
       if (reset) {
         activeDepot='overview';
+        calendarQueries.clear();
         request?.abort();
         request=undefined;
         estimateRequest?.abort();
