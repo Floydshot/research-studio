@@ -578,12 +578,20 @@ html[data-theme="light"] .deep-research-revenue {
   scrollbar-gutter: stable;
   border-start-start-radius: 10px;
   border-start-end-radius: 10px;
+  clip-path: inset(0 round 10px 10px 0 0);
 }
 .deep-research-calendar-table table { table-layout: fixed; }
 .deep-research-calendar-table thead {
   position: sticky;
   inset-block-start: 0;
   z-index: 1;
+  background: var(--bg);
+}
+.deep-research-calendar-table thead::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: var(--bg);
 }
 .deep-research-calendar-table thead th { position: static; }
