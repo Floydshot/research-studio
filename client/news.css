@@ -163,7 +163,7 @@ body[data-news-theme="light"] #news-panel {
 }
 
 .news-controls { display: flex; align-items: center; justify-content: end; flex: 1 1 220px; min-width: 0; gap: 6px; }
-.news-controls :is(input, button, select) {
+.news-controls input {
   height: 32px;
   padding: 0 9px;
   border: 1px solid var(--line);
@@ -172,12 +172,29 @@ body[data-news-theme="light"] #news-panel {
   color: var(--text);
   font: 500 12px/1.2 var(--font);
   min-width: 0;
-}
-.news-controls :is(button, select) { flex: 0 0 auto; }
-.news-controls input {
   flex: 1 1 146px;
   max-width: 230px;
 }
+.news-icon-options { display: flex; flex: none; gap: 4px; }
+.news-icon-options button {
+  display: grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+}
+.news-icon-options button[aria-pressed="true"] {
+  border-color: var(--news-accent);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--news-accent);
+}
+.news-icon-options button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.news-icon-options svg { display: block; inline-size: 17px; block-size: 17px; }
+.news-language-options svg { inline-size: 20px; block-size: 20px; border-radius: 50%; }
 
 .news-message { margin: 8px 0; font-size: 12px; color: var(--news-muted); }
 .news-message:empty { display: none; }

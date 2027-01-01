@@ -292,7 +292,7 @@
       nodes.fetched.textContent=timestamp.format(new Date(fetchedAt));
     }
     nodes.query.disabled=!project;
-    nodes.language.disabled=!project;
+    for (const button of nodes.language.children) button.disabled=!project;
     syncButtons(nodes.topics,topicFilters,'topic',topic);
     nodes.topics.hidden=!project;
     nodes.message.textContent=!project ? ''
@@ -506,10 +506,13 @@
     loadWatchlist();
   }
 
+  function markSelectedOption(group,value) {
+    for (const button of group.children) button.setAttribute('aria-pressed',String(button.value===value));
+  }
+
   function setTheme(theme) {
     document.body.dataset.newsTheme=theme;
-    nodes.theme.setAttribute('aria-pressed',String(theme==='light'));
-    nodes.theme.textContent=theme==='light' ? 'Light' : 'Dark';
+    markSelectedOption(nodes.theme,theme);
   }
 
   function mount(root) {
@@ -524,21 +527,23 @@
       if (localStorage.getItem('treehouse-news-language')==='de') language='de';
     } catch { /* Preferences still work for this session. */ }
     setTheme(theme);
-    nodes.language.value=language;
+    markSelectedOption(nodes.language,language);
     window.addEventListener('popstate',followLegacyArticle);
     document.addEventListener('visibilitychange',scheduleNewsRefresh);
     window.addEventListener('pageshow',event=>{if(event.persisted) scheduleNewsRefresh();});
     window.TreehouseNewsContext?.mount(nodes['market-strip'],nodes.curve,nodes.indicators);
-    nodes.theme.addEventListener('click',()=>{
-      const next=document.body.dataset.newsTheme==='light' ? 'dark' : 'light';
+    nodes.theme.addEventListener('click',event=>{
+      const next=event.target.closest('button')?.value;
+      if (!next||next===document.body.dataset.newsTheme) return;
       setTheme(next);
       try { localStorage.setItem('treehouse-news-theme',next); } catch { /* Optional preference. */ }
       window.TreehouseNewsContext?.repaint();
     });
-    nodes.language.addEventListener('change',()=>{
-      const next=nodes.language.value;
-      if (!['en','de'].includes(next)||language===next) return;
+    nodes.language.addEventListener('click',event=>{
+      const next=event.target.closest('button')?.value;
+      if (!next||language===next) return;
       language=next;
+      markSelectedOption(nodes.language,language);
       try { localStorage.setItem('treehouse-news-language',language); } catch { /* Optional preference. */ }
       feed=null;
       issuerFeeds.clear();

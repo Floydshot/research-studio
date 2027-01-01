@@ -757,7 +757,7 @@
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
   <link rel="stylesheet" href="client/deep-research-dividends.css?v=research-chart-calls">
   <link rel="stylesheet" href="client/deep-research-earnings.css?v=pdf-toolbar-line">
-  <link rel="stylesheet" href="client/news.css?v=treehouse-times-desk">
+  <link rel="stylesheet" href="client/news.css?v=treehouse-times-icons">
   <link rel="stylesheet" href="client/depot-trees.css?v=depot-tree-grid">
 </head>
 <body>
@@ -1206,11 +1206,37 @@
                     <time id="news-fetched" title="Datenstand (Europe/Berlin)" hidden></time>
                   </div>
                   <div class="news-controls">
-                    <button id="news-theme" type="button" aria-label="Heller Modus für News" aria-pressed="true" lang="en">Light</button>
-                    <select id="news-language" aria-label="Nachrichtensprache">
-                      <option value="en">EN</option>
-                      <option value="de">DE</option>
-                    </select>
+                    <div id="news-theme" class="news-icon-options" role="group" aria-label="News-Farbschema">
+                      <button type="button" value="light" aria-label="Heller Modus" title="Heller Modus" aria-pressed="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="4"></circle>
+                          <path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"></path>
+                        </svg>
+                      </button>
+                      <button type="button" value="dark" aria-label="Dunkler Modus" title="Dunkler Modus" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M20.5 15.4A9.1 9.1 0 0 1 8.6 3.5a9.1 9.1 0 1 0 11.9 11.9Z"></path>
+                        </svg>
+                      </button>
+                    </div>
+                    <div id="news-language" class="news-icon-options news-language-options" role="group" aria-label="Nachrichtensprache">
+                      <button type="button" value="en" aria-label="Englisch" title="Englisch" aria-pressed="true">
+                        <svg viewBox="15 0 30 30" aria-hidden="true">
+                          <path fill="#012169" d="M0 0h60v30H0z"></path>
+                          <path stroke="#fff" stroke-width="6" d="m0 0 60 30M0 30 60 0"></path>
+                          <path stroke="#c8102e" stroke-width="2" d="m0-1 31 15m-2 2 31 15m-60 0 31-15m-2-2 31-15"></path>
+                          <path stroke="#fff" stroke-width="10" d="M30 0v30M0 15h60"></path>
+                          <path stroke="#c8102e" stroke-width="6" d="M30 0v30M0 15h60"></path>
+                        </svg>
+                      </button>
+                      <button type="button" value="de" aria-label="Deutsch" title="Deutsch" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path fill="#111" d="M0 0h24v8H0z"></path>
+                          <path fill="#d00" d="M0 8h24v8H0z"></path>
+                          <path fill="#ffce00" d="M0 16h24v8H0z"></path>
+                        </svg>
+                      </button>
+                    </div>
                     <label class="sr-only" for="news-query">News durchsuchen</label>
                     <input id="news-query" type="search" placeholder="News durchsuchen" autocomplete="off">
                   </div>
@@ -1401,7 +1427,7 @@
   <script src="client/deep-research.js?v=earnings-calendar-fit"></script>
   <script src="client/news-market.js?v=treehouse-times-desk"></script>
   <script src="client/news-context.js?v=treehouse-times-desk"></script>
-  <script src="client/news.js?v=treehouse-times-desk"></script>
+  <script src="client/news.js?v=treehouse-times-icons"></script>
   <script>
   'use strict';
   (() => {
