@@ -716,14 +716,16 @@
     }
 
     function depotEarningsCalendar(stocks) {
-      const currentDate = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',month:'numeric',year:'numeric'})
-        .formatToParts(new Date());
-      const year = Number(currentDate.find(({type})=>type==='year').value);
-      const month = Number(currentDate.find(({type})=>type==='month').value);
+      const today = new Intl.DateTimeFormat('sv-SE',{
+        timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'
+      }).format(new Date());
+      const year = Number(today.slice(0,4));
+      const month = Number(today.slice(5,7));
       const firstMonth = Math.floor((month-1)/3)*3;
-      const quarterStart = new Date(Date.UTC(year,firstMonth,1)).toISOString().slice(0,10);
-      const quarterEnd = new Date(Date.UTC(year,firstMonth+3,1)).toISOString().slice(0,10);
+      const starts = [firstMonth,firstMonth+3,firstMonth+6].map(index=>new Date(Date.UTC(year,index,1)));
+      const boundaries = starts.map(date=>date.toISOString().slice(0,10));
       const byDay = new Map();
+      let lastCurrentEvent = '';
       for (const stock of stocks) {
         if (stock.asset_type==='etf') continue;
         const entry = listedCompanies.get(stock.ticker);
@@ -731,68 +733,105 @@
         if (entry?.isin && securityId && entry.isin!==securityId) continue;
         const planned = entry?.calendar;
         const date = planned?.windowStart;
-        if (!day(date) || date<quarterStart || date>=quarterEnd) continue;
+        if (!day(date) || date<boundaries[0] || date>=boundaries[2]) continue;
         if (!byDay.has(date)) byDay.set(date,[]);
         byDay.get(date).push({stock,planned});
+        if (date<boundaries[1]) {
+          const end = day(planned.windowEnd) && planned.windowEnd>=date ? planned.windowEnd : date;
+          if (end>lastCurrentEvent) lastCurrentEvent = end;
+        }
       }
+      const hasNext = [...byDay.keys()].some(date=>date>=boundaries[1]);
       const section = el('section','deep-research-quarter');
       const title = el('h2','','Earnings Calendar');
       title.id = 'depot-earnings-calendar-title';
       section.setAttribute('aria-labelledby',title.id);
       const heading = el('header','deep-research-quarter-heading');
-      heading.append(title,el('span','deep-research-muted','Q'+(firstMonth/3+1)+' '+year));
-      section.append(heading);
-      if (!byDay.size) {
-        section.append(el('p','deep-research-muted','No earnings dates available for this quarter.'));
-      }
+      const periods = el('div','deep-research-quarter-periods');
+      periods.setAttribute('role','group');
+      periods.setAttribute('aria-label','Calendar quarter');
+      const grid = el('div','deep-research-quarter-grid');
+      grid.id = 'depot-earnings-calendar-grid';
+      grid.tabIndex = 0;
+      grid.setAttribute('role','region');
+      grid.setAttribute('aria-labelledby',title.id);
+      const empty = el('p','deep-research-muted','No earnings dates available for this quarter.');
+      heading.append(title,periods);
+      section.append(heading,grid,empty);
+      const options = starts.slice(0,2).map((date,index)=>{
+        const label = 'Q'+(date.getUTCMonth()/3+1)+' '+date.getUTCFullYear();
+        const control = button(label,()=>showQuarter(index));
+        control.setAttribute('aria-controls',grid.id);
+        periods.append(control);
+        return {control,label};
+      });
       const monthName = new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',month:'long'});
-      for (let monthIndex=firstMonth; monthIndex<firstMonth+3; monthIndex++) {
-        const starts = Date.UTC(year,monthIndex,1);
-        const ends = Date.UTC(year,monthIndex+1,1);
-        const offset = (new Date(starts).getUTCDay()+6)%7;
-        const days = (ends-starts)/dayMs;
-        const table = el('table','deep-research-quarter-month');
+      const weekdayNames = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+      function showQuarter(index) {
+        const table = el('table','deep-research-quarter-table');
+        table.setAttribute('aria-label','Earnings Calendar '+options[index].label);
         const header = el('thead');
+        const months = el('tr');
         const weekdays = el('tr');
-        for (const weekday of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']) {
-          const label = el('th','',weekday);
-          label.scope = 'col';
-          weekdays.append(label);
-        }
-        header.append(weekdays);
-        const weeks = el('tbody');
-        for (let week=0; week<offset+days; week+=7) {
-          const row = el('tr');
-          for (let weekday=0; weekday<7; weekday++) {
-            const dateNumber = week+weekday-offset+1;
+        const rows = Array.from({length:6},()=>el('tr'));
+        const offsetMonth = firstMonth+index*3;
+        for (let monthIndex=offsetMonth; monthIndex<offsetMonth+3; monthIndex++) {
+          const start = Date.UTC(year,monthIndex,1);
+          const offset = (new Date(start).getUTCDay()+6)%7;
+          const days = (Date.UTC(year,monthIndex+1,1)-start)/dayMs;
+          const group = el('colgroup');
+          group.span = 7;
+          table.append(group);
+          const month = el('th','deep-research-quarter-month',monthName.format(start));
+          month.colSpan = 7;
+          month.scope = 'colgroup';
+          months.append(month);
+          for (const weekday of weekdayNames) {
+            const label = el('th','',weekday);
+            label.scope = 'col';
+            weekdays.append(label);
+          }
+          for (let slot=0; slot<42; slot++) {
+            const dateNumber = slot-offset+1;
             const cell = el('td');
-            if (dateNumber<1 || dateNumber>days) cell.className = 'deep-research-quarter-outside';
-            else {
-              const date = new Date(starts+(dateNumber-1)*dayMs);
+            if (dateNumber<1 || dateNumber>days) {
+              cell.className = 'deep-research-quarter-outside';
+            } else {
+              const date = new Date(start+(dateNumber-1)*dayMs);
               const iso = date.toISOString().slice(0,10);
               const time = el('time','deep-research-quarter-day',String(dateNumber));
               time.dateTime = iso;
               time.setAttribute('aria-label',earningsDate.format(date));
               cell.append(time);
               const events = byDay.get(iso);
-              if (events?.length) {
-                const logos = el('div','deep-research-quarter-logos');
+              if (events) {
+                const crowded = events.length>4;
+                const logos = el('div','deep-research-quarter-logos'+(crowded ? ' is-scrollable' : ''));
                 for (const {stock,planned} of events.sort((a,b)=>label(a.stock).localeCompare(label(b.stock),'en') ||
-                  a.stock.ticker.localeCompare(b.stock.ticker))) logos.append(depotEarningsLogo(stock,planned));
+                  a.stock.ticker.localeCompare(b.stock.ticker))) {
+                  logos.append(depotEarningsLogo(stock,planned,crowded));
+                }
                 cell.append(logos);
               }
             }
-            row.append(cell);
+            rows[Math.floor(slot/7)].append(cell);
           }
-          weeks.append(row);
         }
-        table.append(el('caption','',monthName.format(starts)),header,weeks);
-        section.append(table);
+        header.append(months,weekdays);
+        const weeks = el('tbody');
+        weeks.append(...rows);
+        table.append(header,weeks);
+        grid.replaceChildren(table);
+        grid.scrollLeft = 0;
+        empty.hidden = [...byDay.keys()].some(date=>date>=boundaries[index] && date<boundaries[index+1]);
+        options.forEach(({control},position)=>control.setAttribute('aria-pressed',String(index===position)));
       }
+      const showNext = lastCurrentEvent ? lastCurrentEvent<today : hasNext;
+      showQuarter(showNext ? 1 : 0);
       return section;
     }
 
-    function depotEarningsLogo(stock, planned) {
+    function depotEarningsLogo(stock, planned, crowded) {
       const name = label(stock);
       const start = earningsDate.format(Date.parse(planned.windowStart));
       const date = day(planned.windowEnd) && planned.windowEnd>planned.windowStart
@@ -809,10 +848,14 @@
       const mark = logo(stock,'stock-symbol deep-research-quarter-logo');
       mark.removeAttribute('title');
       mark.setAttribute('aria-hidden','true');
-      const tooltip = el('span','deep-research-quarter-tooltip');
-      tooltip.setAttribute('aria-hidden','true');
-      tooltip.append(el('span','',name),el('small','deep-research-muted',details));
-      anchor.append(mark,tooltip);
+      anchor.append(mark);
+      if (crowded) anchor.title = name+' · '+details;
+      else {
+        const tooltip = el('span','deep-research-quarter-tooltip');
+        tooltip.setAttribute('aria-hidden','true');
+        tooltip.append(el('span','',name),el('small','deep-research-muted',details));
+        anchor.append(tooltip);
+      }
       return anchor;
     }
 

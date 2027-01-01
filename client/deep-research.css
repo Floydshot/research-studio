@@ -542,62 +542,81 @@ html[data-theme="light"] .deep-research-revenue {
   .fund-calendar-halves { display: grid; gap: 12px; }
 }
 .deep-research-quarter {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
-  gap: 7px clamp(8px, 1.2vw, 14px);
-  max-inline-size: 1140px;
+  min-inline-size: 0;
   margin-block: 24px 18px;
 }
-.deep-research-quarter > :is(header, p) { grid-column: 1 / -1; }
-.deep-research-quarter-heading { display: flex; align-items: baseline; gap: 12px; }
+.deep-research-quarter-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
 .deep-research-quarter-heading h2 {
   font-size: var(--studio-depot-tab-font-size);
   font-weight: 550;
 }
-.deep-research-quarter-month {
+.deep-research-quarter-periods { display: flex; gap: 4px; }
+.deep-research-quarter-periods button {
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.deep-research-quarter-periods button[aria-pressed='true'] {
+  border-color: var(--line-soft);
+  background: var(--surface-2);
+  color: var(--text);
+}
+.deep-research-quarter-grid { overflow: auto; }
+.deep-research-quarter-table {
   inline-size: 100%;
-  min-inline-size: 0;
+  min-inline-size: 1113px;
   table-layout: fixed;
-  border-collapse: separate;
-  border-spacing: 0;
+  border-collapse: collapse;
   color: var(--text);
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
 }
-.deep-research-quarter-month caption {
-  padding-block-end: 4px;
+.deep-research-quarter-table .deep-research-quarter-month {
+  padding-block: 6px 4px;
   font-size: 12px;
   font-weight: 550;
   text-align: start;
 }
-.deep-research-quarter-month th {
-  padding: 4px 3px;
+.deep-research-quarter-table :is(th,td) { padding-inline: 3px; }
+.deep-research-quarter-table thead tr:last-child th {
+  padding-block: 4px;
+  border: 1px solid var(--line-soft);
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 550;
   text-align: start;
+  white-space: nowrap;
 }
-.deep-research-quarter-month th:first-child { border-start-start-radius: 8px; }
-.deep-research-quarter-month th:last-child { border-start-end-radius: 8px; }
-.deep-research-quarter-month td {
-  height: 34px;
-  padding: 2px 3px;
-  border-inline-start: 1px solid var(--line-soft);
-  border-block-end: 1px solid var(--line-soft);
+.deep-research-quarter-table td {
+  block-size: 55px;
+  padding-block: 2px;
+  border: 1px solid var(--line-soft);
   vertical-align: top;
 }
-.deep-research-quarter-month td:last-child { border-inline-end: 1px solid var(--line-soft); }
-.deep-research-quarter-outside { background: var(--surface); }
+.deep-research-quarter-outside { background: var(--surface-2); }
 .deep-research-quarter-day { display: block; color: var(--muted); font-size: 10px; }
-.deep-research-quarter-logos { display: flex; flex-wrap: wrap; gap: 1px; margin-block-start: 1px; }
+.deep-research-quarter-logos {
+  display: grid;
+  grid-template-columns: repeat(2, 18px);
+  gap: 1px;
+  margin-block-start: 1px;
+}
+.deep-research-quarter-logos.is-scrollable {
+  max-block-size: 37px;
+  overflow: auto;
+  overscroll-behavior-y: contain;
+}
 .deep-research-quarter-stock {
   position: relative;
   display: grid;
   place-items: center;
-  inline-size: 21px;
-  block-size: 21px;
+  inline-size: 18px;
+  block-size: 18px;
   border-radius: 50%;
 }
 .deep-research-quarter-stock .deep-research-quarter-logo {
@@ -627,19 +646,14 @@ html[data-theme="light"] .deep-research-revenue {
   transform: translateX(-50%);
 }
 .deep-research-quarter-stock:is(:hover, :focus-visible) .deep-research-quarter-tooltip { display: grid; }
-.deep-research-quarter-month td:nth-child(-n+2) .deep-research-quarter-tooltip {
+.deep-research-quarter-table td:nth-child(-n+2) .deep-research-quarter-tooltip {
   inset-inline-start: 0;
   transform: none;
 }
-.deep-research-quarter-month td:nth-last-child(-n+2) .deep-research-quarter-tooltip {
+.deep-research-quarter-table td:nth-last-child(-n+2) .deep-research-quarter-tooltip {
   inset-inline: auto 0;
   transform: none;
 }
-@media (max-width: 800px) {
-  .deep-research-quarter { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .deep-research-quarter-stock { inline-size: 24px; block-size: 24px; }
-}
-
 .deep-research-inspired { margin-block-start: clamp(32px, 5vw, 56px); }
 #deep-research-panel .deep-research-inspired > h2 { margin: 0 0 18px; }
 .deep-research-calendar {
