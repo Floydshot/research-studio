@@ -596,6 +596,15 @@
       else url.searchParams.delete('stock');
       return url;
     }
+    function directoryIdentity(stock,scrollName=false) {
+      const identity = context.companyHead(stock,listing(stock)?.logo,'span');
+      const heading = identity.querySelector('.stock-title');
+      const securityIsin = isin(stock);
+      const securityWkn = wkn(stock);
+      heading.title = [label(stock),stock.ticker,securityIsin && 'ISIN '+securityIsin,securityWkn && 'WKN '+securityWkn].filter(Boolean).join(' · ');
+      if (scrollName) heading.classList.add('treehouse-table-stock-name');
+      return identity;
+    }
     function searchResults() {
       const value = input.value.trim(), canonical = value.toUpperCase();
       const local = context?.catalog.find(stock=>[isin(stock),wkn(stock),stock.ticker].includes(canonical));
@@ -603,7 +612,7 @@
       matches = value ? [...new Set([local,...displayed,...(context?.find(value) ?? [])].filter(Boolean))].slice(0,8) : [];
       results.replaceChildren(...matches.map(stock=>{
         const item = button('',()=>select(stock.ticker),'deep-research-result');
-        item.append(logo(stock,'stock-symbol'),el('strong','',label(stock)),el('span','deep-research-muted',stock.ticker));
+        item.append(directoryIdentity(stock));
         return item;
       }));
       if (value && !matches.length) results.append(el('p','deep-research-search-empty','No matching stocks.'));
@@ -644,9 +653,7 @@
           event.preventDefault();
           select(stock.ticker);
         });
-        const name = el('strong','treehouse-table-stock-name',label(stock));
-        name.title = label(stock);
-        tile.append(logo(stock,'stock-symbol'),name,el('span','deep-research-muted',stock.ticker));
+        tile.append(directoryIdentity(stock,true));
         grid.append(tile);
       }
       return grid;
@@ -1029,13 +1036,13 @@
       const header = el('header','deep-research-company');
       const securityIsin = filing?.isin || isin(stock);
       const securityWkn = filing?.wkn || wkn(stock);
-      const keys = [stock.ticker,securityIsin && 'ISIN ' + securityIsin,securityWkn && 'WKN ' + securityWkn].filter(Boolean);
+      const keys = [securityIsin && 'ISIN ' + securityIsin,securityWkn && 'WKN ' + securityWkn].filter(Boolean);
       const identifiers = el('p','deep-research-muted deep-research-identifiers deep-research-security-ids');
       identifiers.append(...keys.map(key=>el('span','',key)));
       const identity = context.companyHead(stock,listing(stock)?.logo);
       const heading = identity.querySelector('h2');
       heading.tabIndex = -1;
-      heading.title = [filing?.profile?.legalName || label(stock),...keys].filter(Boolean).join(' · ');
+      heading.title = [filing?.profile?.legalName || label(stock),stock.ticker,...keys].filter(Boolean).join(' · ');
       header.append(identity,identifiers);
       const quote = context.quoteEUR(stock);
       const change = dayChange(stock,quote,context.eurHistory);

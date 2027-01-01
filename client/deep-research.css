@@ -79,9 +79,8 @@ body[data-studio="deep-research"] .page-heading { display: none; }
 .deep-research-result,
 .deep-research-stock-link {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
   width: 100%;
   min-width: 0;
   padding: 9px 5px;
@@ -93,13 +92,6 @@ body[data-studio="deep-research"] .page-heading { display: none; }
 
 .deep-research-result { border: 0; }
 .deep-research-stock-link { min-height: 48px; }
-
-:is(.deep-research-result, .deep-research-stock-link) strong {
-  white-space: nowrap;
-  font-family: var(--heading-font);
-  font-weight: 580;
-}
-.deep-research-result strong { overflow: hidden; text-overflow: ellipsis; }
 
 .deep-research-search-empty { padding-inline: 8px; color: var(--muted); }
 

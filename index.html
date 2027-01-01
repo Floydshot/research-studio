@@ -751,8 +751,8 @@
     }
   </style>
   <link rel="stylesheet" href="client/appearance.css?v=thumb-only-scrollbars">
-  <link rel="stylesheet" href="client/performance.css?v=shared-stock-identities">
-  <link rel="stylesheet" href="client/deep-research.css?v=compact-earnings-quarter">
+  <link rel="stylesheet" href="client/performance.css?v=stock-identity-lists">
+  <link rel="stylesheet" href="client/deep-research.css?v=stock-identity-lists">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=forest-themes">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
   <link rel="stylesheet" href="client/deep-research-dividends.css?v=research-chart-calls">
@@ -1375,7 +1375,7 @@
   <script src="client/eur-market.js?v=eur-listings"></script>
   <script src="client/open-project-demo.js?v=3"></script>
   <script src="client/performance-model.js?v=position-table-sort"></script>
-  <script src="client/performance.js?v=shared-stock-identities"></script>
+  <script src="client/performance.js?v=stock-identity-lists"></script>
   <script src="client/deep-research-breakdown.js?v=research-chart-workspace"></script>
   <script src="client/deep-research-sankey.js?v=research-depots"></script>
   <script src="client/deep-research-chart-data.js?v=quarter-document-cards"></script>
@@ -1387,7 +1387,7 @@
   <script src="client/deep-research-dividends.js?v=quarterly-research"></script>
   <script src="client/deep-research-earnings.js?v=pdf-toolbar-line"></script>
   <script src="client/deep-research-funds.js?v=research-tables-fit"></script>
-  <script src="client/deep-research.js?v=shared-stock-identities"></script>
+  <script src="client/deep-research.js?v=stock-identity-lists"></script>
   <script src="client/news-market.js?v=index-heatmaps"></script>
   <script src="client/news-context.js"></script>
   <script src="client/news.js?v=direct-links"></script>
@@ -2804,8 +2804,7 @@
     function performanceContext(stocks) {
       const project=window.ProjectWorkspaces?.id||'open';
       const shared={
-        project,cardHead:(stock,head)=>stockCardHead(stock,'span',head),
-        readoutHead:(stock,head)=>stockCardHead(stock,'span',head,true,{subtitle:stock.ticker,identity:true}),
+        project,cardHead:(stock,head,immediate=false)=>stockCardHead(stock,'span',head,immediate,{subtitle:stock.ticker,identity:true}),
         orderPositions:orderPositionNodes,addShares:openCatalogPurchase,
         quoteEUR,fxRate:eurRates,refreshes:state.data.performance_refreshes,marketReturns:stock=>eurHistory(stock,'price_returns'),
         demoPositions:project==='open'?state.demoPositions:undefined
@@ -2904,7 +2903,7 @@
         depots: depots.map(depot => ({...depot, name: basePortfolio(depot.id)?.name ?? depot.id})),
         directoryGroups: researchDirectoryGroups(depots,holdings),
         project: workspace?.unlocked ? workspace.id : null,
-        companyHead:(stock,issuerLogo)=>stockCardHead(stock,'h2',undefined,true,{issuerLogo,identity:true}),
+        companyHead:(stock,issuerLogo,titleTag='h2')=>stockCardHead(stock,titleTag,undefined,titleTag==='h2',{issuerLogo,identity:true}),
         quoteEUR, quoteProvenance: quoteEURProvenance, eurHistory, fxRate: eurRates, companyLogo, find: futureCatalogMatches
       });
     }

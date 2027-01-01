@@ -857,7 +857,7 @@
     $('performance-total-value').hidden=Boolean(stock);
     if (!stock) return;
     const previous=identity.firstElementChild;
-    const head=context.readoutHead(stock,previous);
+    const head=context.cardHead(stock,previous,true);
     if (!previous) identity.append(head);
   }
 
