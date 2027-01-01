@@ -8,11 +8,11 @@
   const dayFormat = new Intl.DateTimeFormat('sv-SE', {timeZone});
   const topicFilters = [
     ['', 'Alle'], ['latest', 'Aktuell'], ['markets', 'Märkte'], ['economy', 'Wirtschaft'],
-    ['technology', 'Technologie'], ['companies', 'Unternehmen'], ['politics', 'Politik'],
-    ['wealth', 'Vermögen'], ['ai', 'KI'], ['forecasts', 'Prognosen']
+    ['technology', 'Technologie'], ['companies', 'Unternehmen'], ['politics', 'Politik'], ['ai-forecasts', 'KI-Prognosen']
   ];
   const topicLabels = new Map([
     ...topicFilters,
+    ['wealth', 'Vermögen'], ['ai', 'KI'], ['forecasts', 'Prognosen'],
     ['crypto', 'Krypto'], ['sustainability', 'Nachhaltigkeit'], ['healthcare', 'Pharma']
   ]);
   const topicAliases = new Map([
@@ -266,8 +266,9 @@
     const portfolioFilter=Boolean(depotId||focusTicker);
     const scoped=[...articles.values()].map(item=>({...item,matches:matchHoldings(item,stocks)}))
       .filter(item=>!portfolioFilter || item.matches.length);
+    const activeTopics=topic==='ai-forecasts' ? ['ai','forecasts'] : [topic];
     const visible=scoped.filter(item=>
-      (!topic||topic==='latest'||topicKeys(item).includes(topic)) &&
+      (!topic||topic==='latest'||topicKeys(item).some(key=>activeTopics.includes(key))) &&
       (!search||words([item.title,item.source,item.category,...item.matches].join(' ')).includes(search)))
       .sort((first,second)=>Date.parse(second.publishedAt)-Date.parse(first.publishedAt));
     nodes.articles.replaceChildren(...visible.slice(0,limit).map(item=>{

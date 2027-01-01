@@ -174,7 +174,7 @@ assets['/client/deep-research.js'].body = 'window.TreehouseResearchListingIsins 
   + JSON.stringify(Object.fromEntries(quarterlyIndex.stocks.filter(entry=>entry.documents?.length)
     .map(({ticker,isin,documents})=>[ticker,{isin,documents}])))
   + ');\n' + assets['/client/deep-research.js'].body;
-for (const family of ['google-sans','cousine','source-serif-4']) {
+for (const family of ['google-sans','cousine','source-serif-4','unifraktur-maguntia']) {
   const license = '/vendor/fonts/' + family + '.OFL.txt';
   assets[license] = {type:'text/plain; charset=utf-8',body:await readFile(root + license,'utf8')};
   for (const weight of family === 'cousine' ? ['', '-bold'] : ['']) {

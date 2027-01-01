@@ -752,12 +752,12 @@
   </style>
   <link rel="stylesheet" href="client/appearance.css?v=thumb-only-scrollbars">
   <link rel="stylesheet" href="client/performance.css?v=stock-identity-lists">
-  <link rel="stylesheet" href="client/deep-research.css?v=continuous-earnings-quarter">
+  <link rel="stylesheet" href="client/deep-research.css?v=earnings-calendar-fit">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=forest-themes">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
   <link rel="stylesheet" href="client/deep-research-dividends.css?v=research-chart-calls">
   <link rel="stylesheet" href="client/deep-research-earnings.css?v=pdf-toolbar-line">
-  <link rel="stylesheet" href="client/news.css?v=direct-links">
+  <link rel="stylesheet" href="client/news.css?v=treehouse-times">
   <link rel="stylesheet" href="client/depot-trees.css?v=depot-tree-grid">
 </head>
 <body>
@@ -1187,10 +1187,13 @@
           </div>
           <div id="deep-research-content"></div>
         </section>
-            <section id="news-panel" aria-labelledby="studio-title" hidden>
+            <section id="news-panel" aria-labelledby="news-masthead-title" hidden>
+              <header class="news-masthead">
+                <h2 id="news-masthead-title">The Treehouse Times</h2>
+              </header>
               <div id="news-market-strip" class="news-market-strip" aria-label="Marktüberblick"></div>
-              <div id="news-topics" class="news-topics" role="group" aria-label="Nachrichtenthemen" hidden></div>
               <nav id="news-depots" class="news-depots" aria-label="Depots für News" hidden></nav>
+              <div id="news-topics" class="news-topics" role="group" aria-label="Nachrichtenthemen" hidden></div>
               <section id="news-watchlist" class="news-watchlist" aria-label="Depotpositionen" hidden>
                 <div id="news-watchlist-stocks"></div>
               </section>
@@ -1387,10 +1390,10 @@
   <script src="client/deep-research-dividends.js?v=quarterly-research"></script>
   <script src="client/deep-research-earnings.js?v=pdf-toolbar-line"></script>
   <script src="client/deep-research-funds.js?v=research-tables-fit"></script>
-  <script src="client/deep-research.js?v=continuous-earnings-quarter"></script>
+  <script src="client/deep-research.js?v=earnings-calendar-fit"></script>
   <script src="client/news-market.js?v=index-heatmaps"></script>
-  <script src="client/news-context.js"></script>
-  <script src="client/news.js?v=direct-links"></script>
+  <script src="client/news-context.js?v=treehouse-times"></script>
+  <script src="client/news.js?v=treehouse-times"></script>
   <script>
   'use strict';
   (() => {

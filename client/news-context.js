@@ -2,8 +2,8 @@
 
 (() => {
   const product = [
-    ['sp500','S&P 500'], ['nasdaq','Nasdaq'], ['vix','VIX'], ['tnx_10y','US 10Y'],
-    ['eurusd','EUR/USD'], ['GOLD','Gold'], ['BRENT','Brent'], ['BTC','Bitcoin']
+    ['vix','VIX'], ['tnx_10y','US 10Y'], ['eurusd','EUR/USD'],
+    ['GOLD','Gold'], ['BRENT','Brent'], ['BTC','Bitcoin']
   ];
   const number = new Intl.NumberFormat('de-DE',{maximumFractionDigits:2});
   const fx = new Intl.NumberFormat('de-DE',{minimumFractionDigits:4,maximumFractionDigits:4});

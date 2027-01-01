@@ -543,7 +543,7 @@ html[data-theme="light"] .deep-research-revenue {
 }
 .deep-research-quarter {
   min-inline-size: 0;
-  margin-block: 24px 18px;
+  margin-block: 28px 18px;
 }
 .deep-research-quarter-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
 .deep-research-quarter-heading h2 {
@@ -576,7 +576,7 @@ html[data-theme="light"] .deep-research-revenue {
   line-height: 1.15;
 }
 .deep-research-quarter-table .deep-research-quarter-month {
-  padding-block: 6px 4px;
+  padding-block: 10px 4px;
   font-size: 12px;
   font-weight: 550;
   text-align: start;
