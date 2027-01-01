@@ -154,7 +154,7 @@
     wrap.append(toolbar,results,deck);
 
     let pdf, selectedSlide;
-    import('/client/deep-research-pdf.js').then(module => {
+    import('/client/deep-research-pdf.js?v=pdf-fullscreen').then(module => {
       if (!wrap.isConnected) return;
       pdf = module.create(presentation.url.href,title,{isReport,onError});
       if (!pdf) throw new Error('Unsupported earnings document');

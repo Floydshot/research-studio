@@ -46,8 +46,11 @@ export function create(address, title, {isReport = false, onError} = {}) {
   const toolbar = element('div', 'research-pdf-toolbar');
   const previous = element('button', 'research-earnings-step', '‹');
   const next = element('button', 'research-earnings-step', '›');
+  const fullscreen = element('button', 'research-earnings-step research-pdf-fullscreen', 'Vollbild');
   previous.type = 'button';
   next.type = 'button';
+  fullscreen.type = 'button';
+  fullscreen.setAttribute('aria-pressed', 'false');
   const unit = isReport ? 'Seite' : 'Folie';
   previous.setAttribute('aria-label', 'Vorige '+unit);
   next.setAttribute('aria-label', 'Nächste '+unit);
@@ -55,8 +58,11 @@ export function create(address, title, {isReport = false, onError} = {}) {
   const status = element('p', 'research-pdf-status deep-research-muted', 'PDF wird geladen …');
   status.setAttribute('role', 'status');
   const viewportNode = element('div', 'research-pdf-viewport');
+  viewportNode.tabIndex = 0;
+  viewportNode.setAttribute('role', 'group');
+  viewportNode.setAttribute('aria-label', unit+' · links zurück, rechts weiter. Im Vollbild mit der Leertaste weiterblättern.');
   viewportNode.setAttribute('aria-busy', 'true');
-  toolbar.append(previous, count, next);
+  toolbar.append(previous, count, next, fullscreen);
   node.append(toolbar, status, viewportNode);
 
   let engine;
@@ -68,10 +74,69 @@ export function create(address, title, {isReport = false, onError} = {}) {
   let renderVersion = 0;
   let pageNumber = 1;
   let lastWidth;
+  let lastHeight;
+  let fullWindow;
+  let expanded = false;
+
+  const isFullscreen = () => document.fullscreenElement===node || Boolean(fullWindow?.open);
+
+  function syncFullscreen() {
+    const active = isFullscreen();
+    if (disposed || active===expanded) return;
+    expanded = active;
+    fullscreen.textContent = active ? 'Vollbild beenden' : 'Vollbild';
+    fullscreen.setAttribute('aria-pressed', String(active));
+    (active ? viewportNode : fullscreen).focus({preventScroll:true});
+    if (report) void paint();
+  }
+
+  function closeFullWindow() {
+    if (!fullWindow) return;
+    fullWindow.close();
+    fullWindow.replaceWith(node);
+    fullWindow = undefined;
+    syncFullscreen();
+  }
+
+  async function toggleFullscreen() {
+    if (fullWindow) {
+      closeFullWindow();
+      return;
+    }
+    if (document.fullscreenElement===node) {
+      await document.exitFullscreen().catch(()=>{});
+      syncFullscreen();
+      return;
+    }
+    try {
+      await node.requestFullscreen();
+      syncFullscreen();
+    } catch {
+      if (disposed || !node.isConnected) return;
+      const dialog = element('dialog', 'research-pdf-dialog');
+      if (typeof dialog.showModal!=='function') return;
+      dialog.setAttribute('aria-label', title);
+      dialog.addEventListener('cancel',event=>{
+        event.preventDefault();
+        closeFullWindow();
+      });
+      node.before(dialog);
+      dialog.append(node);
+      fullWindow = dialog;
+      try {
+        dialog.showModal();
+      } catch {
+        closeFullWindow();
+        return;
+      }
+      syncFullscreen();
+    }
+  }
 
   function updateControls() {
     previous.disabled = !report || pageNumber <= 1;
     next.disabled = !report || pageNumber >= report.numPages;
+    viewportNode.classList.toggle('is-ready', Boolean(report));
     count.textContent = report ? `${unit} ${pageNumber} / ${report.numPages}` : `${unit} ${pageNumber}`;
   }
   updateControls();
@@ -86,7 +151,9 @@ export function create(address, title, {isReport = false, onError} = {}) {
       if (disposed || version !== renderVersion) return;
       const naturalViewport = slide.getViewport({ scale: 1 });
       const width = Math.max(1, viewportNode.clientWidth || node.clientWidth || 320);
-      const viewport = slide.getViewport({ scale: width / naturalViewport.width });
+      const height = isFullscreen() ? Math.max(1, viewportNode.clientHeight) : Infinity;
+      const scale = Math.min(width/naturalViewport.width, height/naturalViewport.height);
+      const viewport = slide.getViewport({ scale });
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
       const canvas = element('canvas');
       canvas.width = Math.ceil(viewport.width * ratio);
@@ -152,16 +219,35 @@ export function create(address, title, {isReport = false, onError} = {}) {
     else load();
   }
 
-  previous.addEventListener('click', () => showPage(pageNumber - 1));
-  next.addEventListener('click', () => showPage(pageNumber + 1));
+  function step(direction, event) {
+    showPage(pageNumber + direction);
+    if (event.detail>0) viewportNode.focus({preventScroll:true});
+  }
+  previous.addEventListener('click', event => step(-1,event));
+  next.addEventListener('click', event => step(1,event));
+  fullscreen.addEventListener('click', toggleFullscreen);
+  node.addEventListener('fullscreenchange', syncFullscreen);
+  viewportNode.addEventListener('click',event=>{
+    if (!report) return;
+    const rect = viewportNode.getBoundingClientRect();
+    step(event.clientX < rect.left+rect.width/2 ? -1 : 1,event);
+  });
+  viewportNode.addEventListener('keydown',event=>{
+    if (!isFullscreen() || event.altKey || event.ctrlKey || event.metaKey || event.key!==' ') return;
+    event.preventDefault();
+    if (report && !event.repeat) showPage(pageNumber + 1);
+  });
   const sizeObserver = new ResizeObserver(entries => {
     if (lastWidth && !node.isConnected) {
       destroy();
       return;
     }
-    const width = Math.floor(entries[0].contentRect.width);
-    if (width <= 0 || lastWidth === width) return;
+    const bounds = entries[0].contentRect;
+    const width = Math.floor(bounds.width);
+    const height = isFullscreen() ? Math.floor(bounds.height) : undefined;
+    if (width <= 0 || (lastWidth===width && lastHeight===height)) return;
     lastWidth = width;
+    lastHeight = height;
     if (report) void paint();
   });
   sizeObserver.observe(viewportNode);
@@ -178,6 +264,8 @@ export function create(address, title, {isReport = false, onError} = {}) {
     disposed = true;
     visibilityObserver.disconnect();
     sizeObserver.disconnect();
+    if (document.fullscreenElement===node) void document.exitFullscreen().catch(()=>{});
+    fullWindow?.remove();
     renderTask?.cancel();
     void loadingTask?.destroy().catch(() => {});
   }
