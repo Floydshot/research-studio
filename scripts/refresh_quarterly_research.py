@@ -349,7 +349,7 @@ def refresh(ticker, stock, previous, config, curated, directory, stamp, cached=N
     latest = report['quarters'][-1]
     documents = certified_pdfs(report, config, curated, latest['periodEnd'], event, website, verified)
     for item in documents:
-        if item['format'] == 'pdf' and not item.get('curated'):
+        if item['format'] == 'pdf' and not item.get('curated') and not item.get('directOnly'):
             token = sha256(item['url'].encode()).hexdigest()[:24]
             item['readerUrl'] = f'/research/quarterly-pdf/{ticker}/{token}.pdf'
     report['quarterlyDocuments'] = documents
@@ -390,7 +390,7 @@ def index_entry(report):
             'financialsCheckedAt': report.get('financialsCheckedAt'), 'latestPeriodEnd': period,
             'lastEarningsDate': latest.get('reportedAt'), 'reportStatus': report.get('status') or 'calendar-only',
             'hasPresentation': any(item['kind'] == 'presentation' for item in documents),
-            'documents': [{key: item[key] for key in ('kind', 'periodEnd', 'url', 'title', 'readerUrl') if key in item}
+            'documents': [{key: item[key] for key in ('kind', 'periodEnd', 'url', 'title', 'readerUrl', 'directOnly') if key in item}
                           for item in documents]}
 
 

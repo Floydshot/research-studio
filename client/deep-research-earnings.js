@@ -482,7 +482,7 @@
         const extras = [];
         const references = element('div','research-earnings-market-note');
         const htmlLinks = new Set();
-        for (const item of matching.filter(document=>document.format==='html')) {
+        for (const item of matching.filter(document=>document.format==='html' || document.directOnly)) {
           const original = link(item.title || 'Originalbericht öffnen',item.url);
           if (original && !htmlLinks.has(original.href)) {
             htmlLinks.add(original.href);
@@ -497,7 +497,7 @@
         for (const document of [...decks,...reports,...[olderDeck].filter(Boolean),...annuals,...otherReports,...supplements]) {
           const original = https(document.url);
           const dynamic = /^\/research\/quarterly-pdf\/([A-Z0-9][A-Z0-9.-]{0,20})\/[a-f0-9]{24}\.pdf$/.exec(document.readerUrl ?? '');
-          if (!original || tried.has(original.href) || !(dynamic?.[1]===stock.ticker ||
+          if (!original || document.directOnly || tried.has(original.href) || !(dynamic?.[1]===stock.ticker ||
                 /^\/research\/earnings-pdf\/[a-f0-9]{24}\.pdf$/.test(document.readerUrl))) continue;
           tried.add(original.href);
           const isReport = document.kind==='report' || document.kind==='annual';

@@ -694,7 +694,7 @@
       const archive = calendarSource(stock,window.TreehouseResearchCalendarArchive);
       const saved = calendarSource(stock,window.TreehouseResearchCalendarDocuments);
       const period = [entry?.latestPeriodEnd,archive?.latestPeriodEnd].filter(day).sort().at(-1);
-      const documents = [...archive?.documents ?? [],...entry?.documents ?? [],...saved?.documents ?? []]
+      const documents = [...archive?.documents ?? [],...saved?.documents ?? [],...entry?.documents ?? []]
         .filter(doc => period && doc.periodEnd===period);
       return {period,documents};
     }
@@ -705,7 +705,7 @@
       if (original.protocol!=='https:' || original.username || original.password || original.port) return null;
       const embedded = /^\/research\/earnings-pdf\/[a-f0-9]{24}\.pdf$/.test(doc.readerUrl ?? '');
       const streamed = /^\/research\/quarterly-pdf\/([A-Z0-9][A-Z0-9.-]{0,20})\/[a-f0-9]{24}\.pdf$/.exec(doc.readerUrl ?? '');
-      const canRead = embedded && (doc.archivedPdf===true || !/\.(?:pptx?|docx?)$/i.test(original.pathname)) || streamed?.[1]===stock.ticker;
+      const canRead = !doc.directOnly && (embedded && (doc.archivedPdf===true || !/\.(?:pptx?|docx?)$/i.test(original.pathname)) || streamed?.[1]===stock.ticker);
       const link = sourceLink(caption,canRead ? new URL(doc.readerUrl,location.origin).href : original.href);
       link.title = [doc.title || caption, reportDate(doc.periodEnd)].join(' · ');
       link.setAttribute('aria-label',caption+' · '+label(stock)+' · '+reportDate(doc.periodEnd));
