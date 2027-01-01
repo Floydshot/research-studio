@@ -359,8 +359,9 @@
       "kind": "presentation",
       "periodEnd": "2026-03-31",
       "title": "Coherent Q3 FY2026 Earnings Presentation",
-      "url": "https://www.coherent.com/content/dam/coherent/site/en/documents/investors/investor-presentations/2026/may-6/investor-presentation-20260506.pdf",
-      "sourcePage": "https://ir.coherent.com/presentations"
+      "url": "https://ir.coherent.com/static-files/8c53e745-7b61-4fb2-b0f9-702310fd9933",
+      "sourcePage": "https://ir.coherent.com/presentations",
+      "directOnly": true
     },
     {
       "kind": "presentation",
@@ -971,15 +972,33 @@
       "kind": "presentation",
       "periodEnd": "2026-09-27",
       "title": "Lam Research Q1 FY2027 Earnings Slides",
-      "url": "https://investor.lamresearch.com/content/dam/investor/image/Q1_2027-slides-full_final.pdf",
-      "sourcePage": "https://investor.lamresearch.com/events/event105/"
+      "url": "https://investor.lamresearch.com/assets/investor/image/Q1_2027-slides-full_final.pdf",
+      "sourcePage": "https://investor.lamresearch.com/investors/quarterly-results/",
+      "directOnly": true
     },
     {
       "kind": "presentation",
       "periodEnd": "2026-06-28",
       "title": "Lam Research Q4 FY2026 Earnings Slides",
-      "url": "https://investor.lamresearch.com/image/Q4_2026_slides_full_final.pdf",
-      "sourcePage": "https://investor.lamresearch.com/"
+      "url": "https://investor.lamresearch.com/assets/investor/image/Q4_2026_slides_full_final.pdf",
+      "sourcePage": "https://investor.lamresearch.com/investors/quarterly-results/",
+      "directOnly": true
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-03-29",
+      "title": "Lam Research Q3 FY2026 Earnings Slides",
+      "url": "https://investor.lamresearch.com/assets/investor/image/MarQ26_slides_Full_Final.pdf",
+      "sourcePage": "https://investor.lamresearch.com/investors/quarterly-results/",
+      "directOnly": true
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-28",
+      "title": "Lam Research Q2 FY2026 Earnings Slides",
+      "url": "https://investor.lamresearch.com/assets/investor/image/DecQ25%20Earnings%20slides%20full%20FINAL.pdf",
+      "sourcePage": "https://investor.lamresearch.com/investors/quarterly-results/",
+      "directOnly": true
     }
   ],
   "MAIN": [
