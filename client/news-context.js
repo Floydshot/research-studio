@@ -5,6 +5,7 @@
   const percent = new Intl.NumberFormat('en-US',{
     style:'percent',signDisplay:'exceptZero',minimumFractionDigits:2,maximumFractionDigits:2
   });
+  const number = new Intl.NumberFormat('de-DE',{maximumFractionDigits:2});
   const date = new Intl.DateTimeFormat('de-DE',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
   const pending = new Map(), quotes = new Map();
   let strip, curve, api, curveData, curveNote = '', stripNote = '';
