@@ -312,12 +312,17 @@
     const {el, panel, table, reportDate, sourceLink} = tools;
     const section = panel('fund-performance','Performance', fund?.navReturn?.length ? 'USD-NAV · ' + reportDate(fund.navReturn.at(-1)[0]) : '');
     if (fund) {
+      const [nav, index] = Array.isArray(fund.indexReturn) ? sharedSeries(fund.navReturn, fund.indexReturn)
+        : [fund.navReturn, []];
       const rows = periods.map(([label, months]) => {
-        const value = changes(fund.navReturn, months);
-        return [label, percent(value?.absolute), months > 12 ? percent(value?.annual) : '—', value ? reportDate(value.start) : '—'];
+        const value = changes(nav, months);
+        const benchmark = changes(index, months);
+        return [label, percent(value?.absolute), percent(benchmark?.absolute),
+          months > 12 ? percent(value?.annual) : '—', value ? reportDate(value.start) : '—'];
       });
       section.append(el('h4', '', 'Wertentwicklung nach Zeitraum'),
-        table(['Zeitraum', 'Gesamtrendite USD', 'Pro Jahr ab 3 Jahren', 'Startkurs vom'], rows, 'USD-NAV-Performance'),
+        table(['Zeitraum', 'Gesamtrendite USD', 'Fondsindex USD', 'Pro Jahr ab 3 Jahren', 'Startkurs vom'], rows, 'USD-NAV-Performance'),
+        el('p', 'deep-research-muted', fund.indexName || 'Fondsindex'),
         sourceLink('iShares · NAV-Gesamtrendite', fund.sourceUrl));
     }
 
