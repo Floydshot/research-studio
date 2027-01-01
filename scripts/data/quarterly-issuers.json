@@ -102,16 +102,29 @@
           }
         ]
       }
+    ],
+    "irPages": [
+      "https://investor.analog.com/financial-information/quarterly-results",
+      "https://investor.analog.com/financial-info/quarterly-results"
     ]
   },
   "ADSK": {
-    "description": "Autodesk verkauft Software für Konstruktion, Architektur, Bau, Fertigung und digitale Medien, darunter AutoCAD und Revit."
+    "description": "Autodesk verkauft Software für Konstruktion, Architektur, Bau, Fertigung und digitale Medien, darunter AutoCAD und Revit.",
+    "irPages": [
+      "https://investors.autodesk.com/node/6031"
+    ]
   },
   "AKAM": {
-    "description": "Akamai bietet Dienste für Website- und Datenübertragung, Cybersicherheit und verteilte Cloud-Infrastruktur."
+    "description": "Akamai bietet Dienste für Website- und Datenübertragung, Cybersicherheit und verteilte Cloud-Infrastruktur.",
+    "irPages": [
+      "https://www.ir.akamai.com/financial-information/quarterly-results"
+    ]
   },
   "AMAT": {
-    "description": "Applied Materials liefert Maschinen und Service für die Herstellung von Halbleitern und Displays."
+    "description": "Applied Materials liefert Maschinen und Service für die Herstellung von Halbleitern und Displays.",
+    "irPages": [
+      "https://ir.appliedmaterials.com/financial-information/quarterly-results"
+    ]
   },
   "AMD": {
     "irPages": [
@@ -168,6 +181,7 @@
   },
   "CDNS": {
     "irPages": [
+      "https://investor.cadence.com/financials/quarterly-results/default.aspx",
       "https://www.cadence.com/en_US/home/company/investor-relations.html"
     ],
     "description": "Cadence liefert Entwurfssoftware, Verifikationssysteme und IP für die Entwicklung von Halbleitern und elektronischen Systemen."
@@ -176,7 +190,10 @@
     "description": "CDW vertreibt IT-Hardware, Software und Cloud-Dienste und unterstützt Unternehmen und öffentliche Einrichtungen bei deren Einführung und Betrieb."
   },
   "CIEN": {
-    "description": "Ciena entwickelt optische Netzausrüstung und Software für Telekommunikationsanbieter und große Datennetze."
+    "description": "Ciena entwickelt optische Netzausrüstung und Software für Telekommunikationsanbieter und große Datennetze.",
+    "irPages": [
+      "https://investor.ciena.com/"
+    ]
   },
   "COHR": {
     "description": "Coherent stellt Laser, optische Komponenten und photonische Systeme für Kommunikation, Fertigung und weitere technologische Anwendungen her.",
@@ -204,6 +221,9 @@
           }
         ]
       }
+    ],
+    "irPages": [
+      "https://ir.coherent.com/presentations"
     ]
   },
   "CRM": {
@@ -290,37 +310,71 @@
     "description": "Cisco liefert Netzwerkgeräte und Software für Unternehmen, Rechenzentren und Netzbetreiber. Sicherheitsprodukte, Zusammenarbeit und Beobachtbarkeit ergänzen das Netzwerkgeschäft."
   },
   "CTSH": {
-    "description": "Cognizant bietet IT-Beratung, Softwareentwicklung, Systembetrieb und ausgelagerte Geschäftsprozesse an."
+    "description": "Cognizant bietet IT-Beratung, Softwareentwicklung, Systembetrieb und ausgelagerte Geschäftsprozesse an.",
+    "irPages": [
+      "https://investors.cognizant.com/financials/quarterly-results/default.aspx",
+      "https://investors.cognizant.com/financials/quarterly-results/"
+    ]
   },
   "DDOG": {
-    "description": "Datadog verkauft Cloud-Software zur Überwachung, Analyse und Absicherung von Anwendungen und IT-Infrastruktur."
+    "description": "Datadog verkauft Cloud-Software zur Überwachung, Analyse und Absicherung von Anwendungen und IT-Infrastruktur.",
+    "irPages": [
+      "https://investors.datadoghq.com/events-and-presentations"
+    ]
   },
   "DELL": {
     "description": "Dell Technologies vertreibt PCs, Server und Speicher. Dell betreut Unternehmen beim Betrieb ihrer Rechenzentrums- und Arbeitsplatzinfrastruktur."
   },
   "FFIV": {
-    "description": "F5 vertreibt Software und Systeme für Bereitstellung, Sicherheit und Lastverteilung von Anwendungen."
+    "description": "F5 vertreibt Software und Systeme für Bereitstellung, Sicherheit und Lastverteilung von Anwendungen.",
+    "irPages": [
+      "https://investors.f5.com/news-and-events/events-and-presentations/default.aspx"
+    ]
   },
   "FICO": {
-    "description": "Fair Isaac verkauft Kredit- und Risikoscores sowie Software zur Analyse und Automatisierung von Entscheidungen."
+    "description": "Fair Isaac verkauft Kredit- und Risikoscores sowie Software zur Analyse und Automatisierung von Entscheidungen.",
+    "irPages": [
+      "https://investors.fico.com/presentations"
+    ]
   },
   "FLEX": {
-    "description": "Flex entwickelt, produziert und liefert Elektronik im Auftrag von Unternehmen aus Industrie, Fahrzeugtechnik, Gesundheit und anderen Branchen."
+    "description": "Flex entwickelt, produziert und liefert Elektronik im Auftrag von Unternehmen aus Industrie, Fahrzeugtechnik, Gesundheit und anderen Branchen.",
+    "irPages": [
+      "https://investors.flex.com/events/presentations/default.aspx"
+    ]
   },
   "FSLR": {
-    "description": "First Solar entwickelt und produziert Dünnschicht-Solarmodule, überwiegend für große Photovoltaikprojekte."
+    "description": "First Solar entwickelt und produziert Dünnschicht-Solarmodule, überwiegend für große Photovoltaikprojekte.",
+    "irPages": [
+      "https://investor.firstsolar.com/events-and-presentations/"
+    ]
   },
   "FTNT": {
-    "description": "Fortinet verkauft Firewalls und Sicherheitssoftware zum Schutz von Unternehmensnetzen, Cloud-Zugängen und Endgeräten."
+    "description": "Fortinet verkauft Firewalls und Sicherheitssoftware zum Schutz von Unternehmensnetzen, Cloud-Zugängen und Endgeräten.",
+    "irPages": [
+      "https://investor.fortinet.com/quarterly-earnings/"
+    ]
   },
   "GDDY": {
-    "description": "GoDaddy bietet Domain-Registrierung, Webhosting, Website-Baukästen und Online-Handelswerkzeuge für kleinere Unternehmen."
+    "description": "GoDaddy bietet Domain-Registrierung, Webhosting, Website-Baukästen und Online-Handelswerkzeuge für kleinere Unternehmen.",
+    "irPages": [
+      "https://investors.godaddy.net/investor-relations/financials/default.aspx",
+      "https://newsroom.godaddy.net/investor-relations/financials/default.aspx",
+      "https://aboutus.godaddy.net/investor-relations/events-and-presentations/default.aspx"
+    ]
   },
   "GEN": {
-    "description": "Gen Digital vertreibt digitale Sicherheits- und Identitätsschutzprodukte für Verbraucher, unter anderem unter den Marken Norton und Avast."
+    "description": "Gen Digital vertreibt digitale Sicherheits- und Identitätsschutzprodukte für Verbraucher, unter anderem unter den Marken Norton und Avast.",
+    "irPages": [
+      "https://investor.gendigital.com/financials/quarterly-results/default.aspx"
+    ]
   },
   "GLW": {
-    "description": "Corning stellt Spezialglas, Keramik und optische Produkte her, etwa für Displays, Glasfasernetze, Fahrzeuge und Labore."
+    "description": "Corning stellt Spezialglas, Keramik und optische Produkte her, etwa für Displays, Glasfasernetze, Fahrzeuge und Labore.",
+    "irPages": [
+      "https://investor.corning.com/investor-relations/news-and-events/events-and-presentations/default.aspx",
+      "https://investor.corning.com/financials/quarterly-results/default.aspx"
+    ]
   },
   "GOOGL": {
     "irPages": [
@@ -355,10 +409,18 @@
     ]
   },
   "HPQ": {
-    "description": "HP Inc. verkauft PCs, Drucker, Druckerzubehör und dazugehörige Dienstleistungen an Privatanwender und Unternehmen."
+    "description": "HP Inc. verkauft PCs, Drucker, Druckerzubehör und dazugehörige Dienstleistungen an Privatanwender und Unternehmen.",
+    "irPages": [
+      "https://investor.hp.com/news-events/events/",
+      "https://investor.hp.com/news-events/events/default.aspx"
+    ]
   },
   "IBM": {
-    "description": "IBM verbindet Unternehmenssoftware wie Red Hat mit Beratung sowie Mainframes und weiterer IT-Infrastruktur."
+    "description": "IBM verbindet Unternehmenssoftware wie Red Hat mit Beratung sowie Mainframes und weiterer IT-Infrastruktur.",
+    "irPages": [
+      "https://www.ibm.com/investor/financial-reporting",
+      "https://www.ibm.com/investor/financial-reporting/quarterly-earnings"
+    ]
   },
   "INTC": {
     "irPages": [
@@ -367,13 +429,24 @@
     "description": "Intel entwickelt Prozessoren für PCs und Rechenzentren und betreibt Halbleiterfertigung für eigene Produkte und externe Kunden."
   },
   "INTU": {
-    "description": "Intuit verkauft Steuer-, Buchhaltungs- und Finanzsoftware. Dazu gehören TurboTax, QuickBooks, Credit Karma und Mailchimp."
+    "description": "Intuit verkauft Steuer-, Buchhaltungs- und Finanzsoftware. Dazu gehören TurboTax, QuickBooks, Credit Karma und Mailchimp.",
+    "irPages": [
+      "https://investors.intuit.com/financial-information/quarterly-results",
+      "https://investors.intuit.com/financial-information/financial-results"
+    ]
   },
   "IT": {
-    "description": "Gartner verkauft Technologie- und Managementforschung im Abonnement und bietet Beratung und Konferenzen an."
+    "description": "Gartner verkauft Technologie- und Managementforschung im Abonnement und bietet Beratung und Konferenzen an.",
+    "irPages": [
+      "https://investor.gartner.com/ir-events-presentations"
+    ]
   },
   "JBL": {
-    "description": "Jabil bietet Entwicklungs-, Fertigungs- und Lieferkettendienstleistungen für Elektronik und andere technische Produkte an."
+    "description": "Jabil bietet Entwicklungs-, Fertigungs- und Lieferkettendienstleistungen für Elektronik und andere technische Produkte an.",
+    "irPages": [
+      "https://investors.jabil.com/financials/quarterly-results/default.aspx",
+      "https://investors.jabil.com/events-and-presentations/default.aspx"
+    ]
   },
   "KEYS": {
     "description": "Keysight verkauft Messgeräte und Testsoftware für die Entwicklung von Elektronik, Halbleitern, Kommunikationssystemen und Fahrzeugtechnik.",
@@ -433,7 +506,10 @@
     ]
   },
   "LITE": {
-    "description": "Lumentum entwickelt optische und photonische Komponenten für Datenkommunikation, Telekommunikation und industrielle Anwendungen."
+    "description": "Lumentum entwickelt optische und photonische Komponenten für Datenkommunikation, Telekommunikation und industrielle Anwendungen.",
+    "irPages": [
+      "https://investor.lumentum.com/quarterly-results/default.aspx"
+    ]
   },
   "LRCX": {
     "description": "Lam Research liefert Anlagen und Prozesslösungen für die Chipfertigung, insbesondere für Abscheidung, Ätzen und Reinigung.",
@@ -454,13 +530,23 @@
           }
         ]
       }
+    ],
+    "irPages": [
+      "https://investor.lamresearch.com/"
     ]
   },
   "MCHP": {
-    "description": "Microchip Technology vertreibt Mikrocontroller, analoge Halbleiter und weitere Komponenten für eingebettete Systeme."
+    "description": "Microchip Technology vertreibt Mikrocontroller, analoge Halbleiter und weitere Komponenten für eingebettete Systeme.",
+    "irPages": [
+      "https://ir.microchip.com/financial-info/financial-results",
+      "https://ir.microchip.com/"
+    ]
   },
   "MPWR": {
-    "description": "Monolithic Power Systems entwickelt integrierte Chips und Module für Stromversorgung und Energiemanagement in Elektronik, Fahrzeugen und Rechenzentren."
+    "description": "Monolithic Power Systems entwickelt integrierte Chips und Module für Stromversorgung und Energiemanagement in Elektronik, Fahrzeugen und Rechenzentren.",
+    "irPages": [
+      "https://www.monolithicpower.com/en/about-mps/investor-relations/earnings-presentations"
+    ]
   },
   "MRVL": {
     "description": "Marvell entwickelt Infrastrukturhalbleiter für Rechenzentren und Netze, darunter kundenspezifische Chips und optische Verbindungslösungen."
@@ -472,7 +558,10 @@
     "description": "Microsoft verkauft Cloud-Infrastruktur über Azure, Produktivitätssoftware über Microsoft 365 und Unternehmenssoftware. Windows, Gaming und Werbung ergänzen das Geschäft."
   },
   "MSI": {
-    "description": "Motorola Solutions liefert Funkkommunikation, Videosicherheit und Leitstellensoftware für Behörden, Einsatzkräfte und Unternehmen."
+    "description": "Motorola Solutions liefert Funkkommunikation, Videosicherheit und Leitstellensoftware für Behörden, Einsatzkräfte und Unternehmen.",
+    "irPages": [
+      "https://www.motorolasolutions.com/investors/earnings-and-sec-filings.html"
+    ]
   },
   "MU": {
     "irPages": [
@@ -505,10 +594,17 @@
     ]
   },
   "NOW": {
-    "description": "ServiceNow verkauft Cloud-Software zur Automatisierung von IT-Prozessen, Kundenservice, Personalabläufen und weiteren Unternehmensprozessen."
+    "description": "ServiceNow verkauft Cloud-Software zur Automatisierung von IT-Prozessen, Kundenservice, Personalabläufen und weiteren Unternehmensprozessen.",
+    "irPages": [
+      "https://investor.servicenow.com/financial-resources/financial-performance/default.aspx"
+    ]
   },
   "NTAP": {
-    "description": "NetApp liefert Datenspeicher und Datenmanagement-Software für Unternehmensrechenzentren und öffentliche Clouds."
+    "description": "NetApp liefert Datenspeicher und Datenmanagement-Software für Unternehmensrechenzentren und öffentliche Clouds.",
+    "irPages": [
+      "https://investors.netapp.com/financials/quarterly-results/default.aspx",
+      "https://investors.netapp.com/"
+    ]
   },
   "NVDA": {
     "irPages": [
@@ -517,10 +613,17 @@
     "description": "Nvidia entwickelt Grafik- und KI-Beschleuniger, Netzwerktechnik und Software. Die Systeme werden unter anderem in Rechenzentren, Spielen, Visualisierung und Fahrzeugen eingesetzt."
   },
   "NXPI": {
-    "description": "NXP entwickelt Halbleiter für Fahrzeuge, Industrie, vernetzte Geräte und sichere Kommunikation."
+    "description": "NXP entwickelt Halbleiter für Fahrzeuge, Industrie, vernetzte Geräte und sichere Kommunikation.",
+    "irPages": [
+      "https://investors.nxp.com/"
+    ]
   },
   "OKTA": {
-    "description": "Okta bietet Cloud-Dienste zur Verwaltung der Identitäten von Beschäftigten und Kunden sowie zur Zugriffskontrolle."
+    "description": "Okta bietet Cloud-Dienste zur Verwaltung der Identitäten von Beschäftigten und Kunden sowie zur Zugriffskontrolle.",
+    "irPages": [
+      "https://investor.okta.com/financials/quarterly-results/default.aspx",
+      "https://investor.okta.com/"
+    ]
   },
   "ON": {
     "description": "onsemi entwickelt Leistungshalbleiter und Sensoren, insbesondere für Fahrzeuge, Industrie und Energieanwendungen."
@@ -532,7 +635,10 @@
     "description": "Oracle verkauft Datenbank- und Unternehmenssoftware. Oracle Cloud Infrastructure und Cloud-Anwendungen ergänzen das Lizenz- und Supportgeschäft."
   },
   "P": {
-    "description": "Everpure entwickelt Flash-Speichersysteme und Software zur Verwaltung von Unternehmensdaten. Das Angebot umfasst auch laufende Speicherdienste."
+    "description": "Everpure entwickelt Flash-Speichersysteme und Software zur Verwaltung von Unternehmensdaten. Das Angebot umfasst auch laufende Speicherdienste.",
+    "irPages": [
+      "https://investor.everpuredata.com/news-and-events/events-and-presentations/default.aspx?ShowEvents=PAST"
+    ]
   },
   "PANW": {
     "irPages": [
@@ -564,25 +670,42 @@
     "description": "Palantir verkauft Softwareplattformen, mit denen Behörden und Unternehmen Daten integrieren, Entscheidungen unterstützen und KI-Anwendungen betreiben."
   },
   "PTC": {
-    "description": "PTC verkauft Software für Produktkonstruktion, Produktdatenmanagement, Produktentwicklung und technischen Service."
+    "description": "PTC verkauft Software für Produktkonstruktion, Produktdatenmanagement, Produktentwicklung und technischen Service.",
+    "irPages": [
+      "https://investor.ptc.com/financials/quarterly-results/default.aspx"
+    ]
   },
   "Q": {
-    "description": "Qnity liefert Materialien und Prozesslösungen für die Halbleiter- und Elektronikfertigung, einschließlich fortschrittlicher Verpackungstechniken."
+    "description": "Qnity liefert Materialien und Prozesslösungen für die Halbleiter- und Elektronikfertigung, einschließlich fortschrittlicher Verpackungstechniken.",
+    "irPages": [
+      "https://ir.qnityelectronics.com/financial-information/financial-results"
+    ]
   },
   "QCOM": {
     "irPages": [
+      "https://investor.qualcomm.com/financial-info-sec-filings/historical-financial-results/default.aspx",
       "https://investor.qualcomm.com/financial-information/financial-results"
     ],
     "description": "Qualcomm entwickelt Chips und Plattformen für Mobilgeräte, Fahrzeuge und vernetzte Geräte. Zudem lizenziert es Mobilfunkpatente."
   },
   "ROP": {
-    "description": "Roper betreibt ein Portfolio spezialisierter Software- und Technologieanbieter für verschiedene Geschäftskunden und Branchen."
+    "description": "Roper betreibt ein Portfolio spezialisierter Software- und Technologieanbieter für verschiedene Geschäftskunden und Branchen.",
+    "irPages": [
+      "https://www.ropertech.com/webcasts-and-presentations"
+    ]
   },
   "SMCI": {
-    "description": "Super Micro Computer konfiguriert und vertreibt Server, Speichersysteme und Rechenzentrumsplattformen für Cloud-, KI- und Unternehmensanwendungen."
+    "description": "Super Micro Computer konfiguriert und vertreibt Server, Speichersysteme und Rechenzentrumsplattformen für Cloud-, KI- und Unternehmensanwendungen.",
+    "irPages": [
+      "https://ir.supermicro.com/"
+    ]
   },
   "SNDK": {
-    "description": "SanDisk entwickelt NAND-Flash-Speicher und SSDs für Rechenzentren, Gerätehersteller und Privatkunden."
+    "description": "SanDisk entwickelt NAND-Flash-Speicher und SSDs für Rechenzentren, Gerätehersteller und Privatkunden.",
+    "irPages": [
+      "https://investor.sandisk.com/news-events/presentations",
+      "https://investor.sandisk.com/"
+    ]
   },
   "SNPS": {
     "irPages": [
@@ -610,34 +733,60 @@
     ]
   },
   "STX": {
-    "description": "Seagate entwickelt Festplatten und Speichersysteme, vor allem für größere Datenbestände in Rechenzentren und Unternehmen."
+    "description": "Seagate entwickelt Festplatten und Speichersysteme, vor allem für größere Datenbestände in Rechenzentren und Unternehmen.",
+    "irPages": [
+      "https://investors.seagate.com/events-and-presentations/default.aspx",
+      "https://investors.seagate.com/events/default.aspx",
+      "https://investors.seagate.com/financials/quarterly-results/default.aspx"
+    ]
   },
   "SWKS": {
     "description": "Skyworks entwickelt Halbleiter und Hochfrequenzmodule für Mobilfunkgeräte und andere drahtlos vernetzte Produkte."
   },
   "TDY": {
-    "description": "Teledyne produziert Messinstrumente, Bildsensoren, Kameras und elektronische Systeme für Industrie, Forschung und Luftfahrt."
+    "description": "Teledyne produziert Messinstrumente, Bildsensoren, Kameras und elektronische Systeme für Industrie, Forschung und Luftfahrt.",
+    "irPages": [
+      "https://www.teledyne.com/en-us/investors/Pages/Events%20and%20Presentations.aspx"
+    ]
   },
   "TEL": {
-    "description": "TE Connectivity stellt Steckverbinder und Sensoren für Fahrzeuge, Industrie, Netze und Rechenzentren her."
+    "description": "TE Connectivity stellt Steckverbinder und Sensoren für Fahrzeuge, Industrie, Netze und Rechenzentren her.",
+    "irPages": [
+      "https://investors.te.com/"
+    ]
   },
   "TER": {
     "description": "Teradyne verkauft automatische Testsysteme für Halbleiter und Elektronik sowie industrielle Robotik."
   },
   "TRMB": {
-    "description": "Trimble bietet GNSS-, Vermessungs- und Branchenlösungen für Bau, Geodäsie, Landwirtschaft und Transport an."
+    "description": "Trimble bietet GNSS-, Vermessungs- und Branchenlösungen für Bau, Geodäsie, Landwirtschaft und Transport an.",
+    "irPages": [
+      "https://investor.trimble.com/"
+    ]
   },
   "TWLO": {
-    "description": "Twilio bietet Kommunikationsschnittstellen für Nachrichten, Sprache und Kundendaten, die Unternehmen in eigene Anwendungen einbinden."
+    "description": "Twilio bietet Kommunikationsschnittstellen für Nachrichten, Sprache und Kundendaten, die Unternehmen in eigene Anwendungen einbinden.",
+    "irPages": [
+      "https://investors.twilio.com/financial-information/quarterly-results"
+    ]
   },
   "TXN": {
-    "description": "Texas Instruments entwickelt analoge Halbleiter und eingebettete Prozessoren, insbesondere für Industrie, Fahrzeuge und Elektronik."
+    "description": "Texas Instruments entwickelt analoge Halbleiter und eingebettete Prozessoren, insbesondere für Industrie, Fahrzeuge und Elektronik.",
+    "irPages": [
+      "https://investor.ti.com/financial-information/earnings-annual-reports"
+    ]
   },
   "TYL": {
-    "description": "Tyler Technologies verkauft Software und digitale Dienste für Verwaltungen, Gerichte und andere öffentliche Einrichtungen."
+    "description": "Tyler Technologies verkauft Software und digitale Dienste für Verwaltungen, Gerichte und andere öffentliche Einrichtungen.",
+    "irPages": [
+      "https://investors.tylertech.com/events-and-presentations/default.aspx"
+    ]
   },
   "VRSN": {
-    "description": "Verisign betreibt Registrierungsinfrastruktur für Internet-Domains, insbesondere .com und .net."
+    "description": "Verisign betreibt Registrierungsinfrastruktur für Internet-Domains, insbesondere .com und .net.",
+    "irPages": [
+      "https://investor.verisign.com/"
+    ]
   },
   "WDAY": {
     "description": "Workday bietet Cloud-Software für Personal, Finanzen und Unternehmensplanung an.",
@@ -654,12 +803,116 @@
           "dilutedEps": 0.96
         }
       }
+    ],
+    "irPages": [
+      "https://investor.workday.com/financials/quarterly-results/"
     ]
   },
   "WDC": {
-    "description": "Western Digital entwickelt und vertreibt Festplatten für Cloud-Anbieter, Unternehmen und Privatkunden."
+    "description": "Western Digital entwickelt und vertreibt Festplatten für Cloud-Anbieter, Unternehmen und Privatkunden.",
+    "irPages": [
+      "https://investor.wdc.com/investor-events/presentations"
+    ]
   },
   "ZBRA": {
-    "description": "Zebra Technologies liefert Barcode-Scanner, mobile Computer, Etikettendrucker und Software für Lager, Handel und industrielle Abläufe."
+    "description": "Zebra Technologies liefert Barcode-Scanner, mobile Computer, Etikettendrucker und Software für Lager, Handel und industrielle Abläufe.",
+    "irPages": [
+      "https://investors.zebra.com/"
+    ]
+  },
+  "LGI.F": {
+    "irPages": [
+      "https://group.legalandgeneral.com/reporting-hub/results"
+    ]
+  },
+  "CS.PA": {
+    "irPages": [
+      "https://www.axa.com/investor/results"
+    ]
+  },
+  "CBK.DE": {
+    "irPages": [
+      "https://investor-relations.commerzbank.com/presentations"
+    ]
+  },
+  "BMW.DE": {
+    "irPages": [
+      "https://www.bmwgroup.com/en/investor-relations/telephone-conferences-quarterly-reports.html"
+    ]
+  },
+  "TTE.PA": {
+    "irPages": [
+      "https://totalenergies.com/investors/results"
+    ]
+  },
+  "AFL": {
+    "irPages": [
+      "https://investors.aflac.com/financials/quarterly-results/default.aspx"
+    ]
+  },
+  "MS": {
+    "irPages": [
+      "https://www.morganstanley.com/about-us-ir/earnings-releases"
+    ]
+  },
+  "BNP.PA": {
+    "irPages": [
+      "https://invest.bnpparibas/en/results"
+    ]
+  },
+  "ALV.DE": {
+    "irPages": [
+      "https://www.allianz.com/en/investor_relations/results-reports/results.html"
+    ]
+  },
+  "ZURN.SW": {
+    "irPages": [
+      "https://www.zurich.com/en/investor-relations/results-and-reports"
+    ]
+  },
+  "NN.AS": {
+    "irPages": [
+      "https://www.nn-group.com/investors/financial-results"
+    ]
+  },
+  "SAP.DE": {
+    "irPages": [
+      "https://www.sap.com/investors/en/financial-documents-and-events/reports-archive.html"
+    ]
+  },
+  "DHL.DE": {
+    "irPages": [
+      "https://reporting-hub.group.dhl.com/"
+    ]
+  },
+  "MBG.DE": {
+    "irPages": [
+      "https://group.mercedes-benz.com/investors/services/media-center/"
+    ]
+  },
+  "DTG.DE": {
+    "irPages": [
+      "https://www.daimlertruck.com/en/investors/financial-calendar"
+    ]
+  },
+  "MUV2.DE": {
+    "irPages": [
+      "https://www.munichre.com/en/company/investors/reports-and-presentations/results-reports.html"
+    ]
+  },
+  "G.MI": {
+    "irPages": [
+      "https://www.generali.com/investors/financial-results-and-reports/financial-results"
+    ]
+  },
+  "SLHN.SW": {
+    "irPages": [
+      "https://www.swisslife.com/en/home/investors/results-and-reports.html"
+    ]
+  },
+  "RDDT": {
+    "irPages": [
+      "https://investor.redditinc.com/financials/quarterly-results/default.aspx"
+    ]
   }
 }

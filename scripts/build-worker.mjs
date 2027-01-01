@@ -127,6 +127,17 @@ for (const [file,tickerKey] of researchReportFiles) {
 const earningsSourceCatalogue = JSON.parse(await readFile(root+'/client/deep-research-earnings-documents.json','utf8'));
 const earningsFilings = Object.entries(assets).flatMap(([path, asset]) =>
   /^\/client\/deep-research-(?:filing\/[^/]+|meta|amazon)\.json$/.test(path) ? [JSON.parse(asset.body)] : []);
+const {portfolios,security_universe} = JSON.parse(await readFile(root+'/data.json','utf8'));
+const admittedEquities = new Map([...portfolios,security_universe].flatMap(group=>group.stocks)
+  .filter(stock=>stock.asset_type!=='etf' && validResearchIsin(stock.isin)).map(stock=>[stock.ticker,stock.isin]));
+const documentedListings = Object.keys(earningsSourceCatalogue)
+  .filter(ticker=>!earningsFilings.some(filing=>filing.ticker===ticker))
+  .map(ticker=>{
+    const isin = admittedEquities.get(ticker);
+    if (!isin) throw new Error('Missing listed equity for earnings document: '+ticker);
+    return {ticker,isin};
+  });
+earningsFilings.push(...documentedListings);
 const earningsDocuments = createEarningsDocuments(earningsFilings, earningsSourceCatalogue,
   url => createHash('sha256').update(url).digest('hex').slice(0, 24));
 assets['/client/deep-research-earnings-documents.json'] = {
@@ -140,9 +151,7 @@ for (const name of archivedEarningsPdfs) {
     throw new Error('Unmatched earnings PDF archive: '+name);
   }
 }
-const researchListings = Object.entries(assets).flatMap(([path,asset])=>{
-  if (!/^\/client\/deep-research-(?:filing\/[^/]+|meta|amazon)\.json$/.test(path)) return [];
-  const { fund, isin, ticker, profile } = JSON.parse(asset.body);
+const researchListings = earningsFilings.flatMap(({fund,isin,ticker,profile})=>{
   return !fund && validResearchIsin(isin) && /^[A-Z0-9][A-Z0-9.-]{0,20}$/.test(ticker ?? '') ? [{ticker,isin,name:profile?.legalName}] : [];
 });
 const researchIsinByTicker = Object.fromEntries(researchListings.map(({ticker, isin}) => [ticker, isin]));

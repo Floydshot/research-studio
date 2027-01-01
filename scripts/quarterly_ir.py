@@ -18,6 +18,7 @@ AGENT = 'Research Studio 140447217+Floydshot@users.noreply.github.com'
 CDN = re.compile(r's\d+\.q4cdn\.com|s\d+\.q4inc\.com|cdn\.yahoofinance\.com|www\.sec\.gov|data\.sec\.gov|d1io3yog0oux5\.cloudfront\.net')
 EARNINGS = re.compile(r'earnings|quarterly results|financial results|quartalsergebnisse', re.I)
 PRESENTATION = re.compile(r'presentation|slides|earnings deck|business update|präsentation', re.I)
+PDF_ATTACHMENT = re.compile(r'\.pdf$|/static-files/|/download(?:s)?/|/releaseasset/', re.I)
 REPORTS = re.compile(r'press release|financial results|quarterly report|results release|annual report|form 10-[qk]|earnings release', re.I)
 _lock = Lock()
 _next_slot = 0.
@@ -129,7 +130,7 @@ def _period_matches(text, period, fiscal_year, fiscal_period, release_date=None)
     ordinal={'Q1':'first','Q2':'second','Q3':'third','Q4':'fourth'}[fiscal_period]
     years=rf'(?:{fiscal_year}|{str(fiscal_year)[-2:]})'
     q=rf'(?:{fiscal_period}|{ordinal}\s+quarter)'
-    return bool(re.search(rf'\b{q}\s*[-, ]*\s*(?:fiscal\s*(?:year\s*)?|fy\s*)?{years}\b|\b(?:fy\s*)?{years}\s*[-, ]+{q}\b',text,re.I))
+    return bool(re.search(rf"\b{q}\s*[-, '’]*\s*(?:fiscal\s*(?:year\s*)?|fy\s*)?{years}\b|\b(?:fy\s*)?{years}\s*[-, ]+{q}\b",text,re.I))
 
 
 def _event_page_contexts(title, label, contexts, period, fiscal_year, fiscal_period, release_date):
@@ -170,7 +171,7 @@ def discover(website, configured, period, fiscal_year, fiscal_period, release_da
     queue=list(dict.fromkeys([*configured,*([website] if valid_public_https(website) else [])]))
     seen=set()
     documented=[]
-    while queue and len(seen)<4:
+    while queue and len(seen)<6:
         page=queue.pop(0)
         if page in seen:
             continue
@@ -184,8 +185,10 @@ def discover(website, configured, period, fiscal_year, fiscal_period, release_da
             if not _event_page_contexts(title,label,context,period,fiscal_year,fiscal_period,release_date):
                 continue
             href=unquote(urlsplit(url).path)
-            if PRESENTATION.search(label) and not re.search('conference|capital markets day|investor day',title+' '+label,re.I):
-                if re.search(r'\.pdf$|/static-files/|/download/',href,re.I):
+            excluded = re.search(r'capital markets day|investor day|prepared remarks|transcript|'
+                                 r'conference (?!call\b)',title+' '+label,re.I)
+            if PRESENTATION.search(label) and not excluded:
+                if PDF_ATTACHMENT.search(href):
                     item=pdf_document(url,page,'presentation',period,'Earnings-Präsentation',read)
                     if item:
                         return [item,*documented]

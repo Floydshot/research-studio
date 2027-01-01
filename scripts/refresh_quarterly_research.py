@@ -5,6 +5,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
+from functools import lru_cache
 import json
 from pathlib import Path
 import sys
@@ -177,28 +178,41 @@ def logo(ticker, website, output, previous):
     return None
 
 
-def certified_pdfs(report, config, curated, latest, event, website, verified):
+def certified_pdfs(report, config, curated, website, verified, *, history=False):
     documents = {d['url']: d for d in report.get('quarterlyDocuments', [])}
     for item in curated:
         if valid_public_https(item.get('url')):
-            documents.setdefault(item['url'], {**item, 'format': 'pdf', 'curated': True})
+            documents.setdefault(item['url'], {'format': 'pdf', **item, 'curated': True})
     for fact in config.get('events', []):
         for item in fact.get('documents', []):
             if item['url'] not in documents:
                 verified_doc = pdf_document(item['url'], item.get('sourcePage',fact['sourceUrl']), item['kind'], fact['periodEnd'], item['title'])
                 if verified_doc:
                     documents[item['url']] = verified_doc
-    if not any(d.get('kind') == 'presentation' and d['periodEnd'] == latest for d in documents.values()):
-        matching = next((item for item in verified if item['periodEnd'] == latest), {})
+    configured_events = {event['periodEnd']:event for event in config.get('events', [])}
+    quarters = report.get('quarters', [])
+    read_index = lru_cache(maxsize=8)(read_public)
+
+    def read_issuer(url, limit, timeout=5):
+        read = read_index if limit <= 2_500_000 else read_public
+        return read(url, limit, timeout)
+
+    for row in reversed(quarters[-4:] if history else quarters[-1:]):
+        period = row['periodEnd']
+        if any(d.get('kind') == 'presentation' and d['periodEnd'] == period for d in documents.values()):
+            continue
+        matching = next((item for item in verified if item['periodEnd'] == period), {})
         fiscal_year = matching.get('fiscalYear')
-        month = day(latest).month
-        # Quarter numbers from a verified calendar-fiscal-year filing may be extended to another period.
-        is_calendar_fye = any(f['fiscalPeriod'] == 'FY' and day(f['periodEnd']).month == 12 for f in verified)
         fiscal_period = matching.get('fiscalPeriod')
+        # A calendar quarter is a fiscal quarter only after the year-end was verified.
+        is_calendar_fye = any(f['fiscalPeriod'] == 'FY' and day(f['periodEnd']).month == 12 for f in verified)
         if not fiscal_year and is_calendar_fye:
-            fiscal_year, fiscal_period = day(latest).year, f'Q{(month - 1) // 3 + 1}'
-        for item in discover(website, config.get('irPages', []), latest, fiscal_year, fiscal_period,
-                             (event or {}).get('releaseDate')):
+            fiscal_year, fiscal_period = day(period).year, f'Q{(day(period).month - 1) // 3 + 1}'
+        release_day = configured_events.get(period, {}).get('releaseDate') or row.get('reportedAt')
+        places = [*config.get('irPages', [])]
+        if valid_public_https(row.get('releaseSource')):
+            places.append(row['releaseSource'])
+        for item in discover(website, places, period, fiscal_year, fiscal_period, release_day, read=read_issuer):
             documents.setdefault(item['url'], item)
     for item in verified:
         documents.setdefault(item['sourceUrl'], {
@@ -212,6 +226,17 @@ def certified_pdfs(report, config, curated, latest, event, website, verified):
             documents.setdefault(address, {'title': 'Offizielle Earnings-Mitteilung', 'kind': 'report',
                                            'format': 'html', 'periodEnd': item['periodEnd'], 'url': address})
     return sorted(documents.values(), key=lambda d: (d.get('periodEnd', ''), d['url']), reverse=True)
+
+
+def update_presentation_sources(report, config, curated, verified, website, *, history=False):
+    documents = certified_pdfs(report, config, curated, website, verified, history=history)
+    if not documents:
+        return
+    for item in documents:
+        if item['format'] == 'pdf' and not item.get('curated') and not item.get('directOnly'):
+            token = sha256(item['url'].encode()).hexdigest()[:24]
+            item['readerUrl'] = f'/research/quarterly-pdf/{report["ticker"]}/{token}.pdf'
+    report['quarterlyDocuments'] = documents
 
 
 
@@ -271,6 +296,18 @@ def context_due(previous, incoming, now):
     return not last or (current - last).days >= (3 if age >= 112 else 14)
 
 
+def presentation_due(report, curated, now):
+    quarters = report.get('quarters', [])
+    if not quarters:
+        return False
+    latest = quarters[-1]
+    age = day(now) - (day(latest.get('reportedAt')) or day(latest['periodEnd']))
+    if not timedelta(0) <= age <= timedelta(days=14):
+        return False
+    sources = [*report.get('quarterlyDocuments', []), *curated]
+    return not any(doc['kind'] == 'presentation' and doc['periodEnd'] == latest['periodEnd'] for doc in sources)
+
+
 def refresh(ticker, stock, previous, config, curated, directory, stamp, cached=None, force=False):
     now = stamp[:10]
     quote = None if cached else yf.Ticker(ticker)
@@ -303,6 +340,8 @@ def refresh(ticker, stock, previous, config, curated, directory, stamp, cached=N
     due = force or context_due(old, upcoming, now) or (
         upcoming['previousWindows'] and old.get('financialsCheckedAt', '')[:10] != now)
     if not due or not valuation_currency or (cached is not None and not cached.get('quarterly')):
+        if cached is None and presentation_due(report, curated, now):
+            update_presentation_sources(report, config, curated, old.get('verifiedFilings', []), website)
         return report
     raw = cached if cached is not None else financial_inputs(quote)
     added_errors = raw.get('errors', {})
@@ -313,6 +352,8 @@ def refresh(ticker, stock, previous, config, curated, directory, stamp, cached=N
         if old and annual:
             report['annual'] = merge_rows(old.get('annual', []), annual)
         report['status'] = 'awaiting-statements'
+        if presentation_due(report, curated, now):
+            update_presentation_sources(report, config, curated, verified, website)
         return report
     report['financialsCheckedAt'] = raw.get('fetchedAt') or stamp
     report['verifiedFilings'] = [{k: v for k, v in item.items() if k != 'attachments'} for item in verified]
@@ -347,12 +388,7 @@ def refresh(ticker, stock, previous, config, curated, directory, stamp, cached=N
             if event:
                 attach_event(report, event)
     latest = report['quarters'][-1]
-    documents = certified_pdfs(report, config, curated, latest['periodEnd'], event, website, verified)
-    for item in documents:
-        if item['format'] == 'pdf' and not item.get('curated') and not item.get('directOnly'):
-            token = sha256(item['url'].encode()).hexdigest()[:24]
-            item['readerUrl'] = f'/research/quarterly-pdf/{ticker}/{token}.pdf'
-    report['quarterlyDocuments'] = documents
+    update_presentation_sources(report, config, curated, verified, website)
     report['releaseCheckedThrough'] = latest['periodEnd'] if latest.get('releaseSource') else None
     report['status'] = 'awaiting-statements' if day(target) and (
         day(target)-day(latest['periodEnd'])).days > 8 else 'available'
@@ -400,6 +436,8 @@ def main():
     parser.add_argument('--output', type=Path, default=ROOT / 'public/research/quarterly')
     parser.add_argument('--input-cache', type=Path, help='Use previously collected source responses for an audited initial import')
     parser.add_argument('--force', action='store_true')
+    parser.add_argument('--documents-only', action='store_true',
+                        help='Backfill issuer documents for up to four known reporting periods without refreshing prices or statements')
     parser.add_argument('--workers', type=int, default=5, choices=range(1, 9))
     parser.add_argument('--tickers', help='Limit source requests to these comma-delimited catalogue tickers')
     args = parser.parse_args()
@@ -424,8 +462,18 @@ def main():
             if not stock.get('isin') and security.get('isin'):
                 stock = {**stock, 'isin': security.get('isin')}
             cache = load_json(args.input_cache / (ticker + '.raw.json'), {}) if args.input_cache else None
-            futures[executor.submit(refresh, ticker, stock, previous[ticker], configured.get(ticker, {}),
-                                    curated.get(ticker, []), args.output, stamp, cache, args.force)] = ticker
+            config = configured.get(ticker, {})
+            sources = curated.get(ticker, [])
+            if args.documents_only:
+                report = previous[ticker]
+                if not report.get('quarters'):
+                    print(f'{ticker}: issuer documents require a verified reporting period', flush=True)
+                    continue
+                website = report.get('profile', {}).get('website')
+                futures[executor.submit(backfill_documents, report, config, sources, website)] = ticker
+            else:
+                futures[executor.submit(refresh, ticker, stock, previous[ticker], config,
+                                        sources, args.output, stamp, cache, args.force)] = ticker
         for task in as_completed(futures):
             ticker = futures[task]
             try:
@@ -439,9 +487,19 @@ def main():
     if active and len(failed) == len(active):
         raise SystemExit('All earnings checks failed. The published catalogue remains available.')
     index = [index_entry(report) for _, report in sorted(reports.items()) if report]
-    save_json(args.output / 'index.json', {'version': 1, 'checkedAt': stamp, 'catalogueSize': len(listing),
-                                           'refreshedCount': len(active) - len(failed), 'failed': failed, 'stocks': index})
+    if args.documents_only:
+        existing_index = load_json(args.output / 'index.json', {})
+        save_json(args.output / 'index.json', {**existing_index, 'version': 1, 'stocks': index})
+    else:
+        save_json(args.output / 'index.json', {'version': 1, 'checkedAt': stamp, 'catalogueSize': len(listing),
+                                               'refreshedCount': len(active) - len(failed), 'failed': failed, 'stocks': index})
     print(f'{len(index)} calendar records, {sum(bool(entry["latestPeriodEnd"]) for entry in index)} with statements', flush=True)
+
+
+def backfill_documents(report, config, curated, website):
+    report = dict(report)
+    update_presentation_sources(report, config, curated, report.get('verifiedFilings', []), website, history=True)
+    return report
 
 
 if __name__ == '__main__':

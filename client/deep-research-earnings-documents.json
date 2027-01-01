@@ -45,12 +45,51 @@
       "url": "https://res.cloudinary.com/confirmed-web/image/upload/v1793282059/adidas-group/investors/financial-publications/2026/Q3/Investor_Call_Q3_website_zljjeu.pdf"
     }
   ],
+  "ADSK": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-10-31",
+      "title": "Autodesk Q3 FY2027 Earnings Slide Presentation",
+      "url": "https://investors.autodesk.com/static-files/e278ccaf-fea6-4de9-8706-036ed5b6b333",
+      "sourcePage": "https://investors.autodesk.com/node/6031"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-07-31",
+      "title": "Autodesk Q2 FY2027 Earnings Slide Presentation",
+      "url": "https://investors.autodesk.com/static-files/1c44dc7d-9678-4ee5-aad2-149044c65872",
+      "sourcePage": "https://investors.autodesk.com/node/6031"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-04-30",
+      "title": "Autodesk Q1 FY2027 Earnings Slide Presentation",
+      "url": "https://investors.autodesk.com/static-files/7dbbc501-da4c-457c-98bf-650c27c66e68",
+      "sourcePage": "https://investors.autodesk.com/node/6031"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-01-31",
+      "title": "Autodesk Q4 FY2026 Earnings Slide Presentation",
+      "url": "https://investors.autodesk.com/static-files/123efa7a-026f-4a6a-999a-4fffa4b3c18f",
+      "sourcePage": "https://investors.autodesk.com/node/6031"
+    }
+  ],
   "AFL": [
     {
       "kind": "report",
       "periodEnd": "2026-09-30",
       "title": "Aflac Quartalsergebnisse Q3 2026",
       "url": "https://s24.q4cdn.com/367535798/files/content_files/Q3-2026-Earnings-Release-Final.pdf"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "Aflac Q3 2026 Earnings Slides (SEC-Original, HTML)",
+      "url": "https://www.sec.gov/Archives/edgar/data/4977/000162828026070181/maxteleconferencepresent.htm",
+      "sourcePage": "https://www.sec.gov/Archives/edgar/data/4977/000162828026070181/afl-20261104.htm",
+      "format": "html",
+      "directOnly": true
     }
   ],
   "ALV.DE": [
@@ -59,6 +98,59 @@
       "periodEnd": "2026-09-30",
       "title": "Allianz Analyst Presentation Q3 2026",
       "url": "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results/2026-3q/3q-2026-analyst-presentation-allianz.pdf"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-30",
+      "title": "Allianz Q2 2026 Analyst Presentation",
+      "url": "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results/2026-2q/2q-2026-analyst-presentation-allianz.pdf",
+      "sourcePage": "https://www.allianz.com/en/investor_relations/results-reports/results.html"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-03-31",
+      "title": "Allianz Q1 2026 Analyst Presentation",
+      "url": "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results/2026-1q/1q-2026-analyst-presentation-allianz.pdf",
+      "sourcePage": "https://www.allianz.com/en/investor_relations/results-reports/results.html"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "Allianz FY2025 Analyst Presentation",
+      "url": "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/investor-relations/en/results/2025-fy/fy-2025-analyst-presentation-allianz.pdf",
+      "sourcePage": "https://www.allianz.com/en/investor_relations/results-reports/results.html"
+    }
+  ],
+  "AMAT": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-10-25",
+      "title": "Applied Materials Q4 FY2026 Earnings Presentation",
+      "url": "https://ir.appliedmaterials.com/static-files/bbcd46e8-4188-4b4b-918b-f572dcfb232d",
+      "sourcePage": "https://ir.appliedmaterials.com/financial-information/quarterly-results"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-07-26",
+      "title": "Applied Materials Q3 FY2026 Earnings Presentation",
+      "url": "https://ir.appliedmaterials.com/static-files/9d5d182d-f060-4b22-a32c-4582257fdc9b",
+      "sourcePage": "https://ir.appliedmaterials.com/financial-information/quarterly-results"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-04-26",
+      "title": "Applied Materials Q2 FY2026 Earnings Presentation",
+      "url": "https://ir.appliedmaterials.com/static-files/8b93db9d-50dd-42de-b440-560cf41f0071",
+      "sourcePage": "https://ir.appliedmaterials.com/financial-information/quarterly-results",
+      "providerPeriodEnd": "2026-04-30"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-01-25",
+      "title": "Applied Materials Q1 FY2026 Earnings Presentation",
+      "url": "https://ir.appliedmaterials.com/static-files/50913916-d1d0-4eff-bb18-67c4886343d0",
+      "sourcePage": "https://ir.appliedmaterials.com/financial-information/quarterly-results",
+      "providerPeriodEnd": "2026-01-31"
     }
   ],
   "AMD": [
@@ -67,6 +159,22 @@
       "periodEnd": "2026-09-26",
       "title": "AMD Earnings Slides Q3 2026",
       "url": "https://ir.amd.com/financial-information/sec-filings/content/0000002488-26-000188/attachments/AMD_Q3_2026_Earnings_Slides_FINAL.pdf"
+    },
+    {
+      "kind": "presentation",
+      "format": "pdf",
+      "title": "AMD Q2 2026 Earnings Slides",
+      "periodEnd": "2026-06-30",
+      "url": "https://d1io3yog0oux5.cloudfront.net/_7a28ece8d4752e7a3ab04995dd68d020/amd/db/841/9237/presentation/AMD+Q2+2026+Earnings+Slides+FINAL.pdf",
+      "sourcePage": "https://ir.amd.com/financial-information/financial-results"
+    },
+    {
+      "kind": "presentation",
+      "format": "pdf",
+      "title": "AMD Q1 2026 Earnings Slides",
+      "periodEnd": "2026-03-31",
+      "url": "https://d1io3yog0oux5.cloudfront.net/_7a28ece8d4752e7a3ab04995dd68d020/amd/db/841/9232/presentation/AMD+Q1%2726+Earnings+Slides+Final.pdf",
+      "sourcePage": "https://ir.amd.com/financial-information/financial-results"
     }
   ],
   "ANET": [
@@ -128,6 +236,34 @@
       "periodEnd": "2026-09-30",
       "title": "BMW Group Financial Key Information Q3 2026",
       "url": "https://www.bmwgroup.com/content/dam/grpw/websites/bmwgroup_com/ir/downloads/en/2026/q3/BMW-Group-Q3-26-Financial-Key-Information.pdf"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "BMW Group Q3 2026 Financial Key Information",
+      "url": "https://www.bmwgroup.com/content/dam/grpw/websites/bmwgroup_com/ir/downloads/en/2026/q3/BMW-Group-Q3-26-Financial-Key-Information.pdf",
+      "sourcePage": "https://www.bmwgroup.com/en/investor-relations/telephone-conferences-quarterly-reports.html"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-30",
+      "title": "BMW Group H1 2026 Financial Key Information",
+      "url": "https://www.bmwgroup.com/content/dam/grpw/websites/bmwgroup_com/ir/downloads/en/2026/q2/BMW-Group-Q2-26-Financial-Key-Information.pdf",
+      "sourcePage": "https://www.bmwgroup.com/en/investor-relations/telephone-conferences-quarterly-reports.html"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-03-31",
+      "title": "BMW Group Q1 2026 Financial Key Information",
+      "url": "https://www.bmwgroup.com/content/dam/grpw/websites/bmwgroup_com/ir/downloads/en/2026/q1/BMW-Group-Q1-26-Financial-Key-Information.pdf",
+      "sourcePage": "https://www.bmwgroup.com/en/investor-relations/telephone-conferences-quarterly-reports.html"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "BMW Group FY2025 Results Presentation",
+      "url": "https://www.bmwgroup.com/content/dam/grpw/websites/bmwgroup_com/ir/downloads/en/2026/bericht/Annual_Conference_2026_Slides_Walter_Mertl.pdf",
+      "sourcePage": "https://www.bmwgroup.com/en/investor-relations/annual-conferences.html"
     }
   ],
   "BNP.PA": [
@@ -142,6 +278,96 @@
       "periodEnd": "2026-09-30",
       "title": "BNP Paribas Quartalsergebnisse Q3 2026",
       "url": "https://invest.bnpparibas/document/3q26-pr"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-30",
+      "title": "BNP Paribas Q2 2026 Results Presentation",
+      "url": "https://invest.bnpparibas/en/document/2q26-slides",
+      "sourcePage": "https://invest.bnpparibas/en/results"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-03-31",
+      "title": "BNP Paribas Q1 2026 Results Presentation",
+      "url": "https://invest.bnpparibas/en/document/1q26-slides",
+      "sourcePage": "https://invest.bnpparibas/en/results"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "BNP Paribas Q4 2025 Results Presentation",
+      "url": "https://invest.bnpparibas/en/document/4q25-slides",
+      "sourcePage": "https://invest.bnpparibas/en/results"
+    }
+  ],
+  "CBK.DE": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "Commerzbank Q3 2026 Analyst Presentation",
+      "url": "https://investor-relations.commerzbank.com/media/document/07196a29-7fe2-4e2a-8473-3df96d932f49/assets/2026_Q3_Analyst_Presentation.pdf?disposition=inline",
+      "sourcePage": "https://investor-relations.commerzbank.com/presentations"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-30",
+      "title": "Commerzbank Q2/H1 2026 Analyst Presentation",
+      "url": "https://investor-relations.commerzbank.com/media/document/bf1dc5cb-d311-4c54-ac66-0455617f67c1/assets/2026_Q2_Analyst_Presentation_final_inclMREL.pdf?disposition=inline",
+      "sourcePage": "https://investor-relations.commerzbank.com/presentations"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-03-31",
+      "title": "Commerzbank Q1 2026 Analyst Presentation",
+      "url": "https://investor-relations.commerzbank.com/media/document/f8905793-ff1c-4abb-9fd1-ef58ffbf8441/assets/2026_Q1_Analyst_Presentation_incl_MREL.pdf?disposition=inline",
+      "sourcePage": "https://investor-relations.commerzbank.com/presentations"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "Commerzbank Q4/FY 2025 Analyst Presentation",
+      "url": "https://investor-relations.commerzbank.com/media/document/1db7a920-1f87-4a3f-b689-38ec189ce671/assets/2025_Q4_Analyst_Presentation_inclMREL.pdf?disposition=inline",
+      "sourcePage": "https://investor-relations.commerzbank.com/presentations"
+    }
+  ],
+  "CIEN": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-10-31",
+      "title": "Ciena Q4 FY2026 Earnings Presentation",
+      "url": "https://s25.q4cdn.com/550667411/files/content_files/2026-Q4-Earnings-Presentation_FINAL.pdf",
+      "sourcePage": "https://investor.ciena.com/js/pdf-js/web/viewer.html?file=https%3A%2F%2Fs25.q4cdn.com%2F550667411%2Ffiles%2Fcontent_files%2F2026-Q4-Earnings-Presentation_FINAL.pdf"
+    }
+  ],
+  "COHR": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "Coherent Q1 FY2027 Earnings Presentation",
+      "url": "https://ir.coherent.com/static-files/4c75f2dd-b6ef-4abb-9cf1-df95638a9058",
+      "sourcePage": "https://ir.coherent.com/presentations"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-30",
+      "title": "Coherent Q4 FY2026 Earnings Presentation",
+      "url": "https://ir.coherent.com/static-files/2e7c67c6-226b-4114-89ca-7792a344693d",
+      "sourcePage": "https://ir.coherent.com/presentations"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-03-31",
+      "title": "Coherent Q3 FY2026 Earnings Presentation",
+      "url": "https://www.coherent.com/content/dam/coherent/site/en/documents/investors/investor-presentations/2026/may-6/investor-presentation-20260506.pdf",
+      "sourcePage": "https://ir.coherent.com/presentations"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "Coherent Q2 FY2026 Earnings Presentation",
+      "url": "https://ir.coherent.com/static-files/58a8ca29-a3a1-4b0b-9804-26655e70f772",
+      "sourcePage": "https://ir.coherent.com/presentations"
     }
   ],
   "CRWD": [
@@ -206,6 +432,20 @@
       "periodEnd": "2026-09-30",
       "title": "AXA Activity Indicators 9M 2026",
       "url": "https://www-axa-com.cdn.prismic.io/www-axa-com/srjVkPLOP3AlZZuR_vdef2026-10-29-AXA-Pressrelease-9M26ActivityIndicators.pdf"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-30",
+      "title": "AXA H1 2026 Results Presentation",
+      "url": "https://www-axa-com.cdn.prismic.io/www-axa-com/MOMLII3d3HDHdRnW_AXA_Half_Year_Results_2026_Presentation.pdf",
+      "sourcePage": "https://www.axa.com/investor/results"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "AXA FY2025 Earnings Presentation",
+      "url": "https://www-axa-com.cdn.prismic.io/www-axa-com/abwhxx5fn6DF3AUJ_AXA_Full_Year_Results_2025b.pdf",
+      "sourcePage": "https://www.axa.com/investor/results"
     }
   ],
   "CSWC": [
@@ -214,6 +454,36 @@
       "periodEnd": "2026-09-30",
       "title": "Capital Southwest Q2 FY2027 Form 8-K mit Earnings Slides",
       "url": "https://ir.capitalsouthwest.com/static-files/8218b821-28a7-4dc2-8f77-3fd540de398b"
+    }
+  ],
+  "CTSH": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "Cognizant Q3 2026 Financial Results and Highlights",
+      "url": "https://cognizant.q4cdn.com/123993165/files/doc_earnings/2026/q3/presentation/Q326-Earnings-Supplement.pdf",
+      "sourcePage": "https://www.sec.gov/Archives/edgar/data/1058290/000105829026000039/ctsh-20261029.htm"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-30",
+      "title": "Cognizant Q2 2026 Financial Results and Highlights",
+      "url": "https://cognizant.q4cdn.com/123993165/files/doc_earnings/2026/q2/presentation/Q226-Earnings-Supplement.pdf",
+      "sourcePage": "https://investors.cognizant.com/financials/quarterly-results/"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-03-31",
+      "title": "Cognizant Q1 2026 Financial Results and Highlights",
+      "url": "https://cognizant.q4cdn.com/123993165/files/doc_earnings/2026/q1/presentation/Q126-Earnings-Supplement.pdf",
+      "sourcePage": "https://investors.cognizant.com/financials/quarterly-results/"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "Cognizant Q4 2025 Financial Results and Highlights",
+      "url": "https://cognizant.q4cdn.com/123993165/files/doc_earnings/2025/q4/presentation/Q425-Earnings-Supplement.pdf",
+      "sourcePage": "https://investors.cognizant.com/financials/quarterly-results/"
     }
   ],
   "D05.SI": [
@@ -232,6 +502,15 @@
       "url": "https://investor-relations.db.com/files/documents/quarterly-results/2026/Deutsche-Bank-Q3-2026-Presentation.pdf?language_id=3"
     }
   ],
+  "DDOG": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "Datadog Q3 2026 Investor Presentation",
+      "url": "https://investors.datadoghq.com/static-files/986ca4cd-9507-4c9d-b56f-4bae59d3dd47",
+      "sourcePage": "https://investors.datadoghq.com/events-and-presentations"
+    }
+  ],
   "DHL.DE": [
     {
       "kind": "presentation",
@@ -244,6 +523,20 @@
       "periodEnd": "2026-09-30",
       "title": "DHL Group Quartalsmitteilung Q3 2026",
       "url": "https://reporting-hub.group.dhl.com/ecomaXL/files/DHL-Group-Quarterly-Statement-Q3-2026.pdf"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-30",
+      "title": "DHL Group Q2 2026 Earnings Presentation",
+      "url": "https://reporting-hub.group.dhl.com/ecomaXL/files/DHL-Group-Q2-2026-Earnings-Presentation.pdf",
+      "sourcePage": "https://reporting-hub.group.dhl.com/"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-03-31",
+      "title": "DHL Group Q1 2026 Earnings Presentation",
+      "url": "https://reporting-hub.group.dhl.com/ecomaXL/files/DHL-Group-Q1-2026-Earnings-Presentation.pdf",
+      "sourcePage": "https://reporting-hub.group.dhl.com/"
     }
   ],
   "DTE.DE": [
@@ -266,6 +559,27 @@
       "periodEnd": "2026-09-30",
       "title": "Daimler Truck Capital Market Presentation Q3 2026",
       "url": "https://www.daimlertruck.com/fileadmin/user_upload/documents/investors/reports/interim-reports/q3/2026/daimler-truck-ir-capitalmarketpresentation-q3-2026.pdf"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-30",
+      "title": "Daimler Truck Capital Market Presentation Q2 2026",
+      "url": "https://www.daimlertruck.com/fileadmin/user_upload/documents/investors/reports/interim-reports/q2/2026/daimler-truck-ir-capitalmarketpresentation-q2-2026.pdf",
+      "sourcePage": "https://www.daimlertruck.com/en/investors/financial-calendar"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-03-31",
+      "title": "Daimler Truck Capital Market Presentation Q1 2026",
+      "url": "https://www.daimlertruck.com/fileadmin/user_upload/documents/investors/reports/interim-reports/q1/2026/daimler-truck-ir-capitalmarketpresentation-q1-2026.pdf",
+      "sourcePage": "https://www.daimlertruck.com/en/investors/financial-calendar"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "Daimler Truck Capital Market Presentation FY2025",
+      "url": "https://www.daimlertruck.com/fileadmin/user_upload/documents/investors/reports/annual-reports/2025/daimler-truck-ir-capitalmarketpresentation-fy-2025.pdf",
+      "sourcePage": "https://www.daimlertruck.com/en/investors/financial-calendar/disclosure/fy-2025"
     }
   ],
   "EOAN.DE": [
@@ -282,12 +596,154 @@
       "url": "https://www.eqs-news.com/media/document/7ed3db58-4047-4061-ab39-0d61514bcf0e/assets/DE000ENAG999-Q3-2026-EQ-E-00.pdf"
     }
   ],
+  "FFIV": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "F5 Q4 FY2026 Results Slides",
+      "url": "https://s21.q4cdn.com/785172654/files/content_files/Q4FY26-Results-Final-for-posting.pdf",
+      "sourcePage": "https://investors.f5.com/news-and-events/events-and-presentations/default.aspx"
+    }
+  ],
+  "FICO": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "FICO Q4 FY2026 Earnings Presentation",
+      "url": "https://investors.fico.com/static-files/788abf33-04a2-4b2f-8ad9-9d9aa8690757",
+      "sourcePage": "https://investors.fico.com/presentations"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-30",
+      "title": "FICO Q3 FY2026 Earnings Presentation",
+      "url": "https://investors.fico.com/static-files/8cca812a-c1bf-4f9c-8a9e-225d9c76606e",
+      "sourcePage": "https://investors.fico.com/presentations"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-03-31",
+      "title": "FICO Q2 FY2026 Earnings Presentation",
+      "url": "https://investors.fico.com/static-files/66ef723c-1f2e-4501-a452-ab2f3d02ae85",
+      "sourcePage": "https://investors.fico.com/presentations"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "FICO Q1 FY2026 Earnings Presentation",
+      "url": "https://investors.fico.com/static-files/ec69308e-295c-48d9-ac48-4e09433ecd04",
+      "sourcePage": "https://investors.fico.com/presentations"
+    }
+  ],
+  "FLEX": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-25",
+      "title": "Flex Q2 FY2027 Earnings Presentation",
+      "url": "https://s202.q4cdn.com/732614612/files/doc_earnings/2027/q2/presentation/Flex_EP_FY27Q2.pdf",
+      "sourcePage": "https://investors.flex.com/events/presentations/presentation-details/2026/Results-for-Q2-Fiscal-2027/default.aspx"
+    }
+  ],
+  "FSLR": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "First Solar Q3 2026 Earnings Presentation",
+      "url": "https://s202.q4cdn.com/499595574/files/content_files/Q3-26-Earnings-Presentation-VF-Secured.pdf",
+      "sourcePage": "https://investor.firstsolar.com/events-and-presentations/"
+    }
+  ],
+  "FTNT": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "Fortinet Q3 2026 Earnings Presentation",
+      "url": "https://investor.fortinet.com/static-files/0b752936-106e-4177-8a6e-c4ed0f4d4e52",
+      "sourcePage": "https://investor.fortinet.com/quarterly-earnings/"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-30",
+      "title": "Fortinet Q2 2026 Earnings Presentation",
+      "url": "https://investor.fortinet.com/static-files/657dfcda-7367-4c36-8259-b0b43a535da1",
+      "sourcePage": "https://investor.fortinet.com/quarterly-earnings/"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-03-31",
+      "title": "Fortinet Q1 2026 Earnings Presentation",
+      "url": "https://investor.fortinet.com/static-files/9dc7117a-d2dc-4d9f-b151-c2eea950a0e4",
+      "sourcePage": "https://investor.fortinet.com/quarterly-earnings/"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "Fortinet Q4 2025 Earnings Presentation",
+      "url": "https://investor.fortinet.com/static-files/38d0dd08-09e6-4426-ae20-6e4c0e1ad992",
+      "sourcePage": "https://investor.fortinet.com/quarterly-earnings/"
+    }
+  ],
   "G.MI": [
     {
       "kind": "presentation",
       "periodEnd": "2026-06-30",
       "title": "Generali Results Presentation H1 2026",
       "url": "https://www.generali.com/doc/jcr%3A04c63ae5-8c6e-4798-be33-60aa911f7adc/Generali%201H26_presentation.2026-09-01-10-43-39.pdf/lang%3Aen/Generali_1H26_presentation.pdf"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "Generali FY2025 Results Presentation",
+      "url": "https://www.generali.com/doc/jcr%3A72997b15-9217-4c80-a775-6329c207d1f1/Generali-FY25-presentation.pdf/lang%3Aen/",
+      "sourcePage": "https://www.generali.com/info/discovering-generali/all/2026/Consolidated-Results-as-of-31-December-2025"
+    }
+  ],
+  "GDDY": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "GoDaddy Q3 2026 Earnings Presentation",
+      "url": "https://s23.q4cdn.com/406380394/files/content_files/GDDY-Q3-2026-Earnings-Presentation.pdf",
+      "sourcePage": "https://aboutus.godaddy.net/investor-relations/events-and-presentations/default.aspx"
+    }
+  ],
+  "GEN": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-10-02",
+      "title": "Gen Digital Q2 FY2027 Earnings Presentation",
+      "url": "https://s25.q4cdn.com/670692841/files/content_files/Gen-Q2-FY27-Presentation.pdf",
+      "sourcePage": "https://investor.gendigital.com/news/news-details/2026/Gen-Delivers-Another-Double-Digit-Growth-Quarter-in-Q2-FY27-and-Raises-FY27-Outlook/default.aspx"
+    }
+  ],
+  "GLW": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "Corning Q3 2026 Earnings Call Presentation",
+      "url": "https://s203.q4cdn.com/212458750/files/content_files/2026-10-27-Third-Quarter-Earnings-Call-Presentation-with-Appendix.pdf",
+      "sourcePage": "https://investor.corning.com/financials/quarterly-results/default.aspx"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-30",
+      "title": "Corning Q2 2026 Earnings Call Presentation",
+      "url": "https://s203.q4cdn.com/212458750/files/doc_financials/2026/q2/2026-07-28-Second-Quarter-Earnings-Call-Presentation-with-Appendix.pdf",
+      "sourcePage": "https://investor.corning.com/financials/quarterly-results/default.aspx"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-03-31",
+      "title": "Corning Q1 2026 Earnings Call Presentation",
+      "url": "https://s203.q4cdn.com/212458750/files/doc_financials/2026/q1/2026-04-28-First-Quarter-Earnings-Call-Presentation-with-Appendix.pdf",
+      "sourcePage": "https://investor.corning.com/financials/quarterly-results/default.aspx"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "Corning Q4 2025 Earnings Call Presentation",
+      "url": "https://s203.q4cdn.com/212458750/files/doc_financials/2025/q4/2026-01-28-Fourth-Quarter-and-Full-Year-Earnings-Call-Presentation-with-Appendix.pdf",
+      "sourcePage": "https://investor.corning.com/financials/quarterly-results/default.aspx"
     }
   ],
   "GOOGL": [
@@ -312,6 +768,109 @@
       "periodEnd": "2026-09-30",
       "title": "Hannover Rück Conference Call 9M 2026",
       "url": "https://assets.hannover-re.com/asset/533267266226/document_4eo72iiklp4cr821721niqhc12/ConCall_November2026.pdf?content-disposition=inline"
+    }
+  ],
+  "HPQ": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-10-31",
+      "title": "HP Inc. Q4 FY2026 Earnings Presentation",
+      "url": "https://s203.q4cdn.com/918857832/files/content_files/Q4_26-HP-Inc-Earnings-Presentation.pdf",
+      "sourcePage": "https://investor.hp.com/news-events/events/event-details/2026/Q4-2026-HP-Inc-Earnings-Conference-Call/"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-07-31",
+      "title": "HP Inc. Q3 FY2026 Earnings Presentation",
+      "url": "https://s203.q4cdn.com/918857832/files/content_files/Q3-26_HP-Inc_Earnings-Presentation.pdf",
+      "sourcePage": "https://investor.hp.com/news-events/events/event-details/2026/Q3-2026-HP-Inc-Earnings-Conference-Call/default.aspx"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-04-30",
+      "title": "HP Inc. Q2 FY2026 Earnings Presentation",
+      "url": "https://s203.q4cdn.com/918857832/files/doc_financials/2026/q2/Q2-26-HP-Inc-Earnings-Presentation.pdf",
+      "sourcePage": "https://investor.hp.com/news-events/events/event-details/2026/Q2-2026-HP-Inc-Earnings-Conference-Call/"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-01-31",
+      "title": "HP Inc. Q1 FY2026 Earnings Presentation",
+      "url": "https://s203.q4cdn.com/918857832/files/doc_financials/2026/q1/Q1-26-HP-Inc-Earnings-Presentation.pdf",
+      "sourcePage": "https://investor.hp.com/news-events/events/event-details/2026/Q1-2026-HP-Inc-Earnings-Conference-Call/"
+    }
+  ],
+  "IBM": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "IBM Q3 2026 Earnings Presentation",
+      "url": "https://www.ibm.com/downloads/documents/us-en/17f55bddaac4eb7e",
+      "sourcePage": "https://www.ibm.com/investor/events/earnings-3q26"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-30",
+      "title": "IBM Q2 2026 Earnings Presentation",
+      "url": "https://www.ibm.com/downloads/documents/us-en/16ddab5a95547e82",
+      "sourcePage": "https://www.ibm.com/investor/events/earnings-2q26"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-03-31",
+      "title": "IBM Q1 2026 Earnings Presentation",
+      "url": "https://www.ibm.com/downloads/documents/us-en/15db805fff4249f2",
+      "sourcePage": "https://www.ibm.com/investor/events/earnings-1q26"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "IBM Q4 2025 Earnings Presentation",
+      "url": "https://www.ibm.com/downloads/documents/us-en/1550f7eea8c0ded5",
+      "sourcePage": "https://www.ibm.com/investor/events/earnings-4q25"
+    }
+  ],
+  "IT": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "Gartner Q3 2026 Results · Earnings Supplement",
+      "url": "https://investor.gartner.com/static-files/8e3808a2-ca31-409e-8318-28ed0600f9c7",
+      "sourcePage": "https://investor.gartner.com/financial-information/quarterly-results",
+      "directOnly": true
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-30",
+      "title": "Gartner Q2 2026 Results · Earnings Supplement",
+      "url": "https://investor.gartner.com/static-files/6d6cfa52-aef5-43bd-b77e-dce32e217c99",
+      "sourcePage": "https://investor.gartner.com/financial-information/quarterly-results",
+      "directOnly": true
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-03-31",
+      "title": "Gartner Q1 2026 Results · Earnings Supplement",
+      "url": "https://investor.gartner.com/static-files/05ed704c-f905-4c68-9b57-e55eed5df9eb",
+      "sourcePage": "https://investor.gartner.com/financial-information/quarterly-results",
+      "directOnly": true
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "Gartner Q4 2025 Results · Earnings Supplement",
+      "url": "https://investor.gartner.com/static-files/02c9ecd4-3f2a-4a66-af49-4ff20645e8e3",
+      "sourcePage": "https://investor.gartner.com/financial-information/quarterly-results",
+      "directOnly": true
+    }
+  ],
+  "JBL": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-11-30",
+      "title": "Jabil Q1 FY2027 Earnings Presentation",
+      "url": "https://s27.q4cdn.com/276975351/files/doc_financials/2027/q1/Q1-FY27-Earnings-Presentation-Final.pdf",
+      "sourcePage": "https://investors.jabil.com/events-and-presentations/event-details/2026/Jabils-First-Quarter-of-Fiscal-Year-2027-Financial-Results-2026-oAa16pB7re/default.aspx"
     }
   ],
   "JNJ": [
@@ -352,6 +911,63 @@
       "url": "https://investors.coca-colacompany.com/filings-reports/all-sec-filings/content/0001628280-26-067844/0001628280-26-067844.pdf"
     }
   ],
+  "LGI.F": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-30",
+      "title": "Legal & General H1 2026 Results Presentation",
+      "url": "https://group.legalandgeneral.com/asset/4a93c6/globalassets/group/reporting-hub/results/2026/half-year-results-2026/lg-2026-half-year-results-presentation-slides.pdf/",
+      "sourcePage": "https://group.legalandgeneral.com/newsroom/press-releases/2026/8/2026-half-year-results-simpler-more-focused-lg-delivers-11-core-operating-eps-growth/"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "Legal & General FY2025 Results Presentation",
+      "url": "https://group.legalandgeneral.com/asset/493d79/globalassets/group/reporting-hub/results/2026/full-year-results-2025/2025-full-year-results-presentation-slides.pdf/",
+      "sourcePage": "https://group.legalandgeneral.com/reporting-hub/results/2026/full-year-results-2025/"
+    }
+  ],
+  "LITE": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-27",
+      "title": "Lumentum Q4 FY2026 Earnings Presentation",
+      "url": "https://s21.q4cdn.com/377324469/files/doc_financials/2026/q4/Q4-FY26-Earnings-Presentation_final.pdf",
+      "sourcePage": "https://investor.lumentum.com/quarterly-results/default.aspx"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-03-28",
+      "title": "Lumentum Q3 FY2026 Earnings Presentation",
+      "url": "https://s21.q4cdn.com/377324469/files/doc_financials/2026/q3/Q3-FY26-Earnings-Presentation_final.pdf",
+      "sourcePage": "https://investor.lumentum.com/quarterly-results/default.aspx",
+      "providerPeriodEnd": "2026-03-31"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-27",
+      "title": "Lumentum Q2 FY2026 Earnings Presentation",
+      "url": "https://s21.q4cdn.com/377324469/files/doc_financials/2026/q2/Q2-FY26-Earnings-Presentation-final_2.pdf",
+      "sourcePage": "https://investor.lumentum.com/quarterly-results/default.aspx",
+      "providerPeriodEnd": "2025-12-31"
+    }
+  ],
+  "LRCX": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-27",
+      "title": "Lam Research Q1 FY2027 Earnings Slides",
+      "url": "https://investor.lamresearch.com/content/dam/investor/image/Q1_2027-slides-full_final.pdf",
+      "sourcePage": "https://investor.lamresearch.com/events/event105/"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-28",
+      "title": "Lam Research Q4 FY2026 Earnings Slides",
+      "url": "https://investor.lamresearch.com/image/Q4_2026_slides_full_final.pdf",
+      "sourcePage": "https://investor.lamresearch.com/"
+    }
+  ],
   "MAIN": [
     {
       "kind": "presentation",
@@ -372,6 +988,57 @@
       "periodEnd": "2026-09-30",
       "title": "Mercedes-Benz Capital Market Presentation Q3 2026",
       "url": "https://group.mercedes-benz.com/dokumente/investoren/praesentationen/mercedes-benz-ir-capitalmarketpresentation-q3-2026.pdf"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-30",
+      "title": "Mercedes-Benz Group Capital Market Presentation Q2 2026",
+      "url": "https://group.mercedes-benz.com/dokumente/investoren/praesentationen/mercedes-benz-ir-capitalmarketpresentation-q2-2026.pdf",
+      "sourcePage": "https://group.mercedes-benz.com/investors/services/media-center/"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-03-31",
+      "title": "Mercedes-Benz Group Capital Market Presentation Q1 2026",
+      "url": "https://group.mercedes-benz.com/dokumente/investoren/praesentationen/mercedes-benz-ir-capitalmarketpresentation-q1-2026.pdf",
+      "sourcePage": "https://group.mercedes-benz.com/investors/services/media-center/"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "Mercedes-Benz Group Capital Market Presentation FY2025",
+      "url": "https://group.mercedes-benz.com/dokumente/investoren/praesentationen/mercedes-benz-ir-capitalmarketpresentation-fy-2025.pdf",
+      "sourcePage": "https://group.mercedes-benz.com/results-2025/"
+    }
+  ],
+  "MCHP": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "Microchip Q2 FY2027 Investor Presentation",
+      "url": "https://d1io3yog0oux5.cloudfront.net/_39ab21c2dc2ae594825c1ece7d2d31dd/microchip/db/946/10649/presentation/Q2FY27_Investor_Presentation_Final.pdf",
+      "sourcePage": "https://ir.microchip.com/news-events/ir-calendar/detail/20261105-microchips-q2fy27-financial-results-conference-call"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-30",
+      "title": "Microchip Q1 FY2027 Investor Presentation",
+      "url": "https://d1io3yog0oux5.cloudfront.net/_32a25ad1bb62299d92cd831b62c2c9cb/microchip/db/946/10620/presentation/Q1FY27+Investor+Presentation.pdf",
+      "sourcePage": "https://ir.microchip.com/news-events/ir-calendar/detail/20260806-microchips-q1fy27-financial-results-conference-call"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-03-31",
+      "title": "Microchip Q4 FY2026 Investor Presentation",
+      "url": "https://d1io3yog0oux5.cloudfront.net/_46f63b62832b0e70a121017ba5338fc5/microchip/db/946/10591/presentation/Q4FY26+Investor+Presentation_vF.pdf",
+      "sourcePage": "https://ir.microchip.com/news-events/ir-calendar/detail/20260507-microchips-q4-and-fy26-financial-results-conference-call"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "Microchip Q3 FY2026 Investor Presentation",
+      "url": "https://d1io3yog0oux5.cloudfront.net/_46f63b62832b0e70a121017ba5338fc5/microchip/db/946/10570/presentation/Q3FY26+Investor+Presentation.pdf",
+      "sourcePage": "https://ir.microchip.com/news-events/ir-calendar/detail/20260205-microchips-q3fy26-financial-results-conference-call"
     }
   ],
   "META": [
@@ -484,6 +1151,38 @@
       "url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/2026_AnnualReport.docx"
     }
   ],
+  "MSI": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-10-03",
+      "title": "Motorola Solutions Q3 2026 Earnings Presentation",
+      "url": "https://www.motorolasolutions.com/content/dam/msi/investors/doc_financials/2026/q3-2026/msi_q3_2026_earnings_presentation.pdf",
+      "sourcePage": "https://www.motorolasolutions.com/investors/earnings-and-sec-filings.html"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-07-04",
+      "title": "Motorola Solutions Q2 2026 Earnings Presentation",
+      "url": "https://www.motorolasolutions.com/content/dam/msi/investors/doc_financials/2026/q2-2026/msi_q2_2026_earnings_presentation1.pdf",
+      "sourcePage": "https://www.motorolasolutions.com/investors/earnings-and-sec-filings.html",
+      "providerPeriodEnd": "2026-06-30"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-04-04",
+      "title": "Motorola Solutions Q1 2026 Earnings Presentation",
+      "url": "https://www.motorolasolutions.com/content/dam/msi/investors/doc_financials/2026/q1-2026/msi_q1_2026_earnings_presentation.pdf",
+      "sourcePage": "https://www.motorolasolutions.com/investors/earnings-and-sec-filings.html",
+      "providerPeriodEnd": "2026-03-31"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "Motorola Solutions Q4 2025 Earnings Presentation",
+      "url": "https://www.motorolasolutions.com/content/dam/msi/investors/doc_financials/2025/q4/msi_q4_2025_earnings_presentation.pdf",
+      "sourcePage": "https://www.motorolasolutions.com/investors/earnings-and-sec-filings.html"
+    }
+  ],
   "MTX.DE": [
     {
       "kind": "presentation",
@@ -506,6 +1205,13 @@
       "periodEnd": "2026-09-30",
       "title": "Munich Re Results Presentation Q3 2026",
       "url": "https://www.munichre.com/content/dam/munichre/mrwebsiteslaunches/2026-q3/MunichRe-Presentation-IR-Q3-2026_EN.pdf"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-03-31",
+      "title": "Munich Re Q1 2026 Results Presentation",
+      "url": "https://www.munichre.com/content/dam/munichre/mrwebsiteslaunches/2026-q1/MunichRe-Presentation-MR-Q1-2026_en.pdf/_jcr_content/renditions/original./MunichRe-Presentation-MR-Q1-2026_en.pdf",
+      "sourcePage": "https://www.munichre.com/en/company/investors/reports-and-presentations/results-reports.html"
     }
   ],
   "NDA-FI.HE": [
@@ -598,6 +1304,36 @@
       "periodEnd": "2026-09-30",
       "title": "ServiceNow Investor Presentation Q3 2026",
       "url": "https://s205.q4cdn.com/916135447/files/content_files/ServiceNow-3Q26-Investor-Presentation.pdf"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-30",
+      "title": "ServiceNow Q2 2026 Investor Presentation",
+      "url": "https://s205.q4cdn.com/916135447/files/doc_financials/2026/q2/ServiceNow-2Q26-Investor-Presentation.pdf",
+      "sourcePage": "https://investor.servicenow.com/financial-resources/financial-performance/default.aspx"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-03-31",
+      "title": "ServiceNow Q1 2026 Investor Presentation",
+      "url": "https://s205.q4cdn.com/916135447/files/doc_financials/2026/q1/ServiceNow-1Q26-Investor-Presentation.pdf",
+      "sourcePage": "https://investor.servicenow.com/financial-resources/financial-performance/default.aspx"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "ServiceNow Q4 2025 Investor Presentation",
+      "url": "https://s205.q4cdn.com/916135447/files/doc_financials/2025/q4/ServiceNow-4Q25-Investor-Presentation.pdf",
+      "sourcePage": "https://investor.servicenow.com/financial-resources/financial-performance/default.aspx"
+    }
+  ],
+  "NTAP": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-10-30",
+      "title": "NetApp Q2 FY2027 Earnings Slides",
+      "url": "https://s21.q4cdn.com/371534297/files/doc_presentations/2026/12/Q2-FY27-Earnings-presentation-FINAL-v1.pdf",
+      "sourcePage": "https://investors.netapp.com/events-and-presentations/event-details/2026/NetApp-Reports-Second-Quarter-of-Fiscal-Year-2027-Results/default.aspx"
     }
   ],
   "NVDA": [
@@ -614,6 +1350,15 @@
       "url": "https://s201.q4cdn.com/141608511/files/doc_financials/2027/Q327/NVDA-F3Q27-Quarterly-Presentation.pdf"
     }
   ],
+  "NXPI": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-27",
+      "title": "NXP Q3 2026 Investor Presentation",
+      "url": "https://investors.nxp.com/static-files/a9321248-f1b0-4cf8-a377-03893a4d2aca",
+      "sourcePage": "https://investors.nxp.com/static-files/a9321248-f1b0-4cf8-a377-03893a4d2aca"
+    }
+  ],
   "O": [
     {
       "kind": "presentation",
@@ -622,12 +1367,87 @@
       "url": "https://www.realtyincome.com/sites/realty-income/files/2026-11/realty-income-investor-presentation-q3-2026.pdf"
     }
   ],
+  "OKTA": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-10-31",
+      "title": "Okta Q3 FY2027 Earnings Presentation",
+      "url": "https://s205.q4cdn.com/566291348/files/content_files/_FINAL_-Okta-Q3FY27-Earnings-Presentation.pdf",
+      "sourcePage": "https://s205.q4cdn.com/566291348/files/content_files/_FINAL_-Okta-Q3FY27-Earnings-Presentation.pdf"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-04-30",
+      "title": "Okta Q1 FY2027 Earnings Presentation",
+      "url": "https://s205.q4cdn.com/566291348/files/doc_presentations/2026/May/28/FINALOktaQ1FY27EarningsPresentation.pdf",
+      "sourcePage": "https://investor.okta.com/financials/quarterly-results/default.aspx"
+    }
+  ],
+  "P": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-11-01",
+      "title": "Everpure Q3 FY2027 Earnings Slides",
+      "url": "https://s21.q4cdn.com/687136699/files/content_files/Everpure-Q3FY27-Earnings-Slides.pdf",
+      "sourcePage": "https://investor.everpuredata.com/news-and-events/events-and-presentations/default.aspx?ShowEvents=PAST"
+    }
+  ],
   "PANW": [
     {
       "kind": "presentation",
       "periodEnd": "2026-10-31",
       "title": "Palo Alto Networks Earnings Presentation Q1 FY2027",
       "url": "https://investors.paloaltonetworks.com/static-files/633a3ac1-9b2a-4ab6-b12e-ae2ad9e74006"
+    }
+  ],
+  "PTC": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-30",
+      "title": "PTC Q3 FY2026 Earnings Presentation",
+      "url": "https://s27.q4cdn.com/610238322/files/doc_earnings/2026/q3/presentation/Q32026_PTC_Earnings-presentation.pdf",
+      "sourcePage": "https://investor.ptc.com/financials/quarterly-results/default.aspx"
+    }
+  ],
+  "Q": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "Qnity Q3 2026 Earnings Slides",
+      "url": "https://ir.qnityelectronics.com/_assets/_ca7e98da91b8f9445b665e2562a7ad1b/qnityelectronics/db/938/9575/presentation/Qnity_Q3_26_Earnings_Slides_Final_-_PDF.pdf",
+      "sourcePage": "https://ir.qnityelectronics.com/financial-information/financial-results"
+    }
+  ],
+  "QCOM": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-27",
+      "title": "Qualcomm Q4 FY2026 Earnings Presentation",
+      "url": "https://s204.q4cdn.com/645488518/files/content_files/FY2026-4th-Quarter-Earnings-Presentation_Final.pdf",
+      "sourcePage": "https://investor.qualcomm.com/financial-info-sec-filings/historical-financial-results/default.aspx"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-28",
+      "title": "Qualcomm Q3 FY2026 Earnings Presentation",
+      "url": "https://s204.q4cdn.com/645488518/files/doc_financials/2026/q3/FY2026-3rd-Quarter-Earnings-Presentation_7-29-26_Final.pdf",
+      "sourcePage": "https://investor.qualcomm.com/financial-info-sec-filings/historical-financial-results/default.aspx",
+      "providerPeriodEnd": "2026-06-30"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-03-29",
+      "title": "Qualcomm Q2 FY2026 Earnings Presentation",
+      "url": "https://s204.q4cdn.com/645488518/files/doc_financials/2026/q2/FY2026-2nd-Quarter-Earnings-Presentation_4-29-26_Final.pdf",
+      "sourcePage": "https://investor.qualcomm.com/financial-info-sec-filings/historical-financial-results/default.aspx"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-28",
+      "title": "Qualcomm Q1 FY2026 Earnings Presentation",
+      "url": "https://s204.q4cdn.com/645488518/files/doc_financials/2026/q1/FY2026-1st-Quarter-Earnings-Presentation_2-4-26_final_distributed.pdf",
+      "sourcePage": "https://investor.qualcomm.com/financial-info-sec-filings/historical-financial-results/default.aspx",
+      "providerPeriodEnd": "2025-12-31"
     }
   ],
   "RDDT": [
@@ -646,6 +1466,16 @@
       "url": "https://cdn-rio.dataweavers.io/-/media/content/documents/invest/financial-news-and-performance/results/2026/2026-hy-results-slides.pdf?rev=94b8a369f08a4c5"
     }
   ],
+  "ROP": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "Roper Technologies Q3 2026 Earnings Presentation",
+      "url": "https://www.ropertech.com/static-files/81a54554-ea66-4c7a-866b-e953b21e086a",
+      "sourcePage": "https://www.ropertech.com/events/event-details/roper-technologies-third-quarter-2026-financial-results-conference-call",
+      "directOnly": true
+    }
+  ],
   "SAN.PA": [
     {
       "kind": "presentation",
@@ -660,6 +1490,27 @@
       "periodEnd": "2026-09-30",
       "title": "SAP Earnings Presentation Q3 2026",
       "url": "https://www.sap.com/docs/download/investors/2026/sap-2026-q3-presentation.pdf"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-30",
+      "title": "SAP Q2 2026 Earnings Presentation",
+      "url": "https://www.sap.com/docs/download/investors/2026/sap-2026-q2-presentation.pdf",
+      "sourcePage": "https://www.sap.com/investors/en/financial-documents-and-events/reports-archive.html"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-03-31",
+      "title": "SAP Q1 2026 Earnings Presentation",
+      "url": "https://www.sap.com/docs/download/investors/2026/sap-2026-q1-presentation.pdf",
+      "sourcePage": "https://www.sap.com/investors/en/financial-documents-and-events/reports-archive.html"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "SAP Q4 2025 Earnings Presentation",
+      "url": "https://www.sap.com/docs/download/investors/2025/sap-2025-q4-presentation.pdf",
+      "sourcePage": "https://www.sap.com/investors/en/financial-documents-and-events/reports-archive.html"
     }
   ],
   "SLHN.SW": [
@@ -668,6 +1519,54 @@
       "periodEnd": "2026-06-30",
       "title": "Swiss Life Investor Presentation H1 2026",
       "url": "https://www.swisslife.com/content/dam/com_rel/dokumente/hy_results/hy_2026/Swiss_Life_Half-year_results_2026_Investor_Presentation.pdf"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "Swiss Life FY2025 Investor Presentation Extract",
+      "url": "https://www.swisslife.com/content/dam/com_rel/dokumente/fy_results/fy_2025_publish_12_march/Swiss_Life_Full-year_results_2025_Media_Presentation.pdf",
+      "sourcePage": "https://www.swisslife.com/en/home/investors/results-and-reports.html"
+    }
+  ],
+  "SMCI": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "Supermicro Q1 FY2027 Earnings Presentation",
+      "url": "https://s204.q4cdn.com/707617056/files/content_files/FQ127-Earnings-Deck.pdf",
+      "sourcePage": "https://s204.q4cdn.com/707617056/files/content_files/FQ127-Earnings-Deck.pdf"
+    }
+  ],
+  "SNDK": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-10-02",
+      "title": "Sandisk Q1 FY2027 Earnings Presentation",
+      "url": "https://investor.sandisk.com/static-files/4ca97b6e-7da4-4d52-b4ac-0e80f462716f",
+      "sourcePage": "https://investor.sandisk.com/events/event-details/sandisk-first-quarter-fiscal-2027-earnings-call"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-07-03",
+      "title": "Sandisk Q4 FY2026 Earnings Presentation",
+      "url": "https://investor.sandisk.com/static-files/c75d1bee-c5c9-4e5a-8605-302c1aeac59b",
+      "sourcePage": "https://investor.sandisk.com/news-events/presentations"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-04-03",
+      "title": "Sandisk Q3 FY2026 Earnings Presentation",
+      "url": "https://investor.sandisk.com/static-files/8ea78860-f8e5-4f1c-ada3-c554437d6281",
+      "sourcePage": "https://investor.sandisk.com/news-events/presentations",
+      "providerPeriodEnd": "2026-03-31"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-01-02",
+      "title": "Sandisk Q2 FY2026 Earnings Presentation",
+      "url": "https://investor.sandisk.com/static-files/1b7ca99b-f84a-4294-9f56-690b32fce69a",
+      "sourcePage": "https://investor.sandisk.com/news-events/presentations",
+      "providerPeriodEnd": "2025-12-31"
     }
   ],
   "SREN.SW": [
@@ -678,12 +1577,78 @@
       "url": "https://www.swissre.com/dam/jcr:84897b4c-83c3-4651-a308-4ab46e51ee0f/9m-2026-slides-presentation.pdf"
     }
   ],
+  "STX": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-10-02",
+      "title": "Seagate Q1 FY2027 Earnings Slides · Supplemental Financial Information",
+      "url": "https://s24.q4cdn.com/101481333/files/doc_financials/2027/q1/STX-FQ1-27-Supplemental.pdf",
+      "sourcePage": "https://investors.seagate.com/events/default.aspx"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-07-03",
+      "title": "Seagate Q4 FY2026 Earnings Slides · Supplemental Financial Information",
+      "url": "https://s24.q4cdn.com/101481333/files/doc_financials/2026/q4/v2/STX-FQ4-26-Supplemental.pdf",
+      "sourcePage": "https://investors.seagate.com/events/default.aspx"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-04-03",
+      "title": "Seagate Q3 FY2026 Earnings Slides · Supplemental Financial Information",
+      "url": "https://s24.q4cdn.com/101481333/files/doc_financials/2026/q3/STX-FQ3-26-Supplemental.pdf",
+      "sourcePage": "https://investors.seagate.com/events/default.aspx"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-01-02",
+      "title": "Seagate Q2 FY2026 Earnings Slides · Supplemental Financial Information",
+      "url": "https://s24.q4cdn.com/101481333/files/doc_financials/2026/q2/STX-FQ2-26-Supplemental.pdf",
+      "sourcePage": "https://investors.seagate.com/events/default.aspx"
+    }
+  ],
+  "TEL": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-25",
+      "title": "TE Connectivity Q4 FY2026 Earnings Slides",
+      "url": "https://s25.q4cdn.com/722218489/files/content_files/Q4FY26-Earning-Slides-FINAL.pdf",
+      "sourcePage": "https://investors.te.com/js/pdf-js/web/viewer.html?file=https%3A%2F%2Fs25.q4cdn.com%2F722218489%2Ffiles%2Fcontent_files%2FQ4FY26-Earning-Slides-FINAL.pdf"
+    }
+  ],
+  "TER": [
+    {
+      "kind": "presentation",
+      "format": "pdf",
+      "title": "Teradyne Q2 2026 Earnings Slides",
+      "periodEnd": "2026-06-30",
+      "url": "https://investors.teradyne.com/_assets/_484be71d6d20820c974b9874df568888/teradyne/db/938/9649/presentation/EC+Q2%2726+Slides.pdf",
+      "sourcePage": "https://investors.teradyne.com/financial-results"
+    },
+    {
+      "kind": "presentation",
+      "format": "pdf",
+      "title": "Teradyne Q1 2026 Earnings Slides",
+      "periodEnd": "2026-03-31",
+      "url": "https://investors.teradyne.com/_assets/_484be71d6d20820c974b9874df568888/teradyne/db/938/9643/presentation/EC+Q1%2726+Slides_FINAL.pdf",
+      "sourcePage": "https://investors.teradyne.com/financial-results"
+    }
+  ],
   "TRIN": [
     {
       "kind": "presentation",
       "periodEnd": "2026-09-30",
       "title": "Trinity Capital Earnings Presentation Q3 2026",
       "url": "https://ir.trinitycap.com/static-files/0cd05d7d-5fc7-495e-8d83-8a46b3ba9c1b"
+    }
+  ],
+  "TRMB": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-10-02",
+      "title": "Trimble Q3 2026 Results Presentation",
+      "url": "https://s202.q4cdn.com/922416715/files/doc_financials/2026/q3/Trimble-Q3-26-Earnings-Presentation.pdf",
+      "sourcePage": "https://investor.trimble.com/events-and-presentations/event-details/2026/Trimble-Third-Quarter-2026-Financial-Results/default.aspx"
     }
   ],
   "TSM": [
@@ -736,6 +1701,54 @@
       "url": "https://investor.tsmc.com/english/encrypt/files/encrypt_file/reports/2025-04/ee52288ce5bd516a6346a4129eb00d1aac300beb/1Q25%20Presentation%20%28E%29.pdf"
     }
   ],
+  "TTE.PA": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "TotalEnergies 2025 Results & 2026 Objectives",
+      "url": "https://totalenergies.com/sites/g/files/nytnzq121/files/documents/totalenergies_2025-results-and-2026-objectives-presentation_2026_en.pdf",
+      "sourcePage": "https://totalenergies.com/investors/results"
+    }
+  ],
+  "TWLO": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "Twilio Q3 2026 Earnings Presentation",
+      "url": "https://investors.twilio.com/static-files/b15328ad-d0a4-407b-8603-57140f6e21fc",
+      "sourcePage": "https://investors.twilio.com/financial-information/quarterly-results"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-06-30",
+      "title": "Twilio Q2 2026 Earnings Presentation",
+      "url": "https://investors.twilio.com/static-files/7f468de7-8d16-4581-9a85-38e5b317f3ab",
+      "sourcePage": "https://investors.twilio.com/financial-information/quarterly-results"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-03-31",
+      "title": "Twilio Q1 2026 Earnings Presentation",
+      "url": "https://investors.twilio.com/static-files/3b37c9fd-2d31-408b-975e-2736a99239a5",
+      "sourcePage": "https://investors.twilio.com/financial-information/quarterly-results"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "Twilio Q4 2025 Earnings Presentation",
+      "url": "https://investors.twilio.com/static-files/07b2c00f-f5cd-416d-ab42-63f4a6c1c218",
+      "sourcePage": "https://investors.twilio.com/financial-information/quarterly-results"
+    }
+  ],
+  "TYL": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "Tyler Technologies Q3 2026 Earnings Presentation",
+      "url": "https://s201.q4cdn.com/385562537/files/content_files/FINAL-Tyler-Q3-26-Quarterly-Earnings-Presentation.pdf",
+      "sourcePage": "https://investors.tylertech.com/events-and-presentations/default.aspx"
+    }
+  ],
   "VOW3.DE": [
     {
       "kind": "presentation",
@@ -744,12 +1757,99 @@
       "url": "https://uploads.vw-mms.de/system/production/documents/cws/003/405/file_en/3c1bdaa9a1b90e1cb2d8683aff1330dc0394a36a/2026-10-29-volkswagen-group-9m-conference-call-website-en.pdf?1794834940="
     }
   ],
+  "VRSN": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "Verisign Q3 2026 Earnings Slides",
+      "url": "https://investor.verisign.com/static-files/a9f059c1-0831-42cd-8fc1-3892d0d7e7fc",
+      "sourcePage": "https://investor.verisign.com/static-files/a9f059c1-0831-42cd-8fc1-3892d0d7e7fc"
+    }
+  ],
+  "WDAY": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-10-31",
+      "title": "Workday Q3 FY2027 Investor Presentation",
+      "url": "https://s21.q4cdn.com/950027458/files/content_files/Q3_FY27_Investor-Relations-Quarterly_vFINAL.pdf",
+      "sourcePage": "https://investor.workday.com/financials/quarterly-results/"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-07-31",
+      "title": "Workday Q2 FY2027 Investor Presentation",
+      "url": "https://s21.q4cdn.com/950027458/files/content_files/Q2-FY27-Investor-Relations-Quarterly_vFINALFINAL.pdf",
+      "sourcePage": "https://investor.workday.com/financials/quarterly-results/"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-04-30",
+      "title": "Workday Q1 FY2027 Investor Presentation",
+      "url": "https://s21.q4cdn.com/950027458/files/doc_financials/2027/q1/v2/Q1-FY27-Investor-Relations-Quarterly_new.pdf",
+      "sourcePage": "https://investor.workday.com/financials/quarterly-results/"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-01-31",
+      "title": "Workday Q4 FY2026 Investor Presentation",
+      "url": "https://s21.q4cdn.com/950027458/files/doc_earnings/2026/q4/presentation/Q4-FY26-Investor-Presentation.pdf",
+      "sourcePage": "https://investor.workday.com/financials/quarterly-results/"
+    }
+  ],
+  "WDC": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-10-02",
+      "title": "Western Digital Q1 FY2027 Earnings Deck",
+      "url": "https://investor.wdc.com/static-files/0c54ec27-0e0d-46b1-a56b-2c72b02815ff",
+      "sourcePage": "https://investor.wdc.com/investor-events/presentations"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-07-03",
+      "title": "Western Digital Q4 FY2026 Earnings Deck",
+      "url": "https://investor.wdc.com/static-files/e1f02f77-4432-42c3-8bd4-024371f40e54",
+      "sourcePage": "https://investor.wdc.com/investor-events/presentations"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-01-02",
+      "title": "Western Digital Q2 FY2026 Earnings Deck",
+      "url": "https://investor.wdc.com/static-files/19cc0ab3-bca3-4107-9100-1bf8d7d51cce",
+      "sourcePage": "https://investor.wdc.com/investor-events/presentations",
+      "providerPeriodEnd": "2025-12-31"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-04-03",
+      "title": "Western Digital Q3 FY2026 Earnings Deck",
+      "url": "https://investor.wdc.com/static-files/5b2d41c1-7d45-4575-b9ea-c51424dbffeb",
+      "sourcePage": "https://investor.wdc.com/investor-events/presentations",
+      "providerPeriodEnd": "2026-03-31"
+    }
+  ],
+  "ZBRA": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-10-03",
+      "title": "Zebra Q3 2026 Earnings Presentation",
+      "url": "https://s23.q4cdn.com/838148541/files/content_files/Zebra-3Q26-Earnings-Slides-Final.pdf",
+      "sourcePage": "https://s23.q4cdn.com/838148541/files/content_files/Zebra-3Q26-Earnings-Slides-Final.pdf"
+    }
+  ],
   "ZURN.SW": [
     {
       "kind": "presentation",
       "periodEnd": "2026-06-30",
       "title": "Zurich Investor and Media Presentation H1 2026",
       "url": "https://www.zurich.com/-/media-assets/project/zurich/dotcom/investor-relations/docs/results/2026/q2/investor-media-presentation-including-commentary-half-year-results-2026.pdf"
+    },
+    {
+      "kind": "presentation",
+      "periodEnd": "2025-12-31",
+      "title": "Zurich FY2025 Investor and Media Presentation",
+      "url": "https://www.zurich.com/-/media-assets/project/zurich/dotcom/investor-relations/docs/results/2025/q4/investor-media-presentation-including-commentary-annual-results-2025.pdf",
+      "sourcePage": "https://www.zurich.com/en/investor-relations/results-and-reports"
     }
   ]
 }

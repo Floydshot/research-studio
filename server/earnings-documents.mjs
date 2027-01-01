@@ -17,16 +17,19 @@ export function createEarningsDocuments(filings, curated, documentId) {
   const sources = {};
   const listings = {};
   const paths = new Map();
-  function add(documents, {url: address, periodEnd, kind, title, explicit = false}) {
+  function add(documents, {url: address, periodEnd, kind, title, sourcePage, directOnly, providerPeriodEnd, format, explicit = false}) {
     const url = officialUrl(address);
     if (!url || (!explicit && !/\.pdf$/i.test(url.pathname))) return;
     if (documents.some(document => document.url === url.href)) return;
-    if (!paths.has(url.href)) {
+    const external = directOnly === true || format === 'html';
+    if (!external && !paths.has(url.href)) {
       const path = pdfPath + documentId(url.href) + '.pdf';
       paths.set(url.href, path);
       sources[path] = url.href;
     }
-    documents.push({url: url.href, readerUrl: paths.get(url.href), periodEnd, kind, title});
+    documents.push({url: url.href, readerUrl: external ? undefined : paths.get(url.href),
+      periodEnd, kind, title, format, sourcePage: officialUrl(sourcePage)?.href, directOnly: external || undefined,
+      providerPeriodEnd: /^\d{4}-\d{2}-\d{2}$/.test(providerPeriodEnd ?? '') ? providerPeriodEnd : undefined});
   }
   for (const filing of filings) {
     if (filing.fund) continue;

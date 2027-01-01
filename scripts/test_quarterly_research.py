@@ -1,8 +1,8 @@
 import unittest
 
 from issuer_quarterly import map_provider_tables
-from quarterly_ir import exhibit_features
-from refresh_quarterly_research import apply_release, context_due
+from quarterly_ir import discover, exhibit_features
+from refresh_quarterly_research import apply_release, context_due, presentation_due
 
 
 class QuarterlyResearchTests(unittest.TestCase):
@@ -43,6 +43,27 @@ class QuarterlyResearchTests(unittest.TestCase):
         self.assertTrue(context_due(old,{},'2026-11-13'))
         self.assertFalse(context_due(old,{},'2026-11-12'))
         self.assertTrue(context_due(old,{'latestProviderPeriod':'2026-10-24'},'2026-11-12'))
+
+    def test_presentation_is_retried_after_financials_are_already_available(self):
+        quarter = {'periodEnd':'2026-10-24','reportedAt':'2026-11-12'}
+        report = {'quarters':[quarter],'quarterlyDocuments':[{'kind':'report','periodEnd':'2026-10-24'}]}
+        self.assertTrue(presentation_due(report, [], '2026-11-13'))
+        self.assertFalse(presentation_due(report, [], '2026-12-01'))
+        self.assertFalse(presentation_due(report, [{'kind':'presentation','periodEnd':'2026-10-24'}], '2026-11-13'))
+
+    def test_conference_call_page_matches_its_quarter_slides_only(self):
+        page = 'https://ir.example.com/results/2026-q4'
+        deck = 'https://ir.example.com/static-files/slides'
+        other = 'https://ir.example.com/static-files/conference'
+        payload = f"""<h1>Q4 2026 Earnings Conference Call</h1>
+        <a href="{other}">Investor Day Presentation</a>
+        <a href="{deck}">Earnings Slides</a>""".encode()
+
+        def read(url, limit, timeout=5):
+            return {page:payload,deck:b'%PDF-1.6'}[url]
+
+        item, = discover(None, [page], '2026-10-24', 2026, 'Q4', None, read)
+        self.assertEqual((item['url'],item['periodEnd'],item['kind']), (deck,'2026-10-24','presentation'))
 
     def test_operating_revenue_is_read_when_total_revenue_is_omitted(self):
         raw = {'quarterly':{'income':{'2026-10-31':{'OperatingRevenue':1000, 'DilutedEPS':-0.21,

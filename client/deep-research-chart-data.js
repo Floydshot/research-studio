@@ -38,6 +38,7 @@
   }
 
   const filingRequests = new Map();
+  const quarterlyRequests = new WeakMap();
   const quarterEnd = new Intl.DateTimeFormat('de-DE',{timeZone:'UTC',dateStyle:'medium'});
   let earningsRequest, amazonHistoryRequest, quarterlyIndexRequest;
   const dayMs = 86400000;
@@ -64,11 +65,18 @@
 
   function readQuarterly(stock) {
     if (stock.asset_type==='etf') return Promise.resolve(null);
-    return fetch('/research/quarterly/'+encodeURIComponent(stock.ticker)+'.json',{signal:AbortSignal.timeout(6500)})
-      .then(response => response.ok ? response.json() : null)
-      .then(data => data?.version===1 && data.ticker===stock.ticker && /^[A-Z]{3}$/.test(data.currency ?? '') &&
-        (!stock.isin || stock.isin===data.isin) ? data : null)
-      .catch(() => null);
+    if (!quarterlyRequests.has(stock)) {
+      quarterlyRequests.set(stock,fetch('/research/quarterly/'+encodeURIComponent(stock.ticker)+'.json',{signal:AbortSignal.timeout(6500)})
+        .then(response => response.ok ? response.json() : null)
+        .then(data => data?.version===1 && data.ticker===stock.ticker &&
+          (!stock.isin || stock.isin===data.isin) ? data : null)
+        .catch(() => null)
+        .then(data=>{
+          if (!data) quarterlyRequests.delete(stock);
+          return data;
+        }));
+    }
+    return quarterlyRequests.get(stock);
   }
 
   function reportPeriods(released, incoming) {
@@ -94,7 +102,7 @@
   }
 
   function mergeQuarterly(released, fresh) {
-    if (!fresh) return released;
+    if (!fresh || !/^[A-Z]{3}$/.test(fresh.currency ?? '')) return released;
     if (!released) return fresh.annual?.length ? {...fresh,freeCashFlowBasis:'cashCapex'} : null;
     if (released.fund || released.currency!==fresh.currency || released.isin && released.isin!==fresh.isin) return released;
     const quarters = interimPeriods(released) ? released.quarters : reportPeriods(released.quarters,fresh.quarters);
@@ -311,5 +319,5 @@
     };
   }
 
-  window.TreehouseResearchChartData = Object.freeze({hasFinancials,financials,quarterlyIndex,chartFinancials,load,view,reportMetrics,interimPeriods});
+  window.TreehouseResearchChartData = Object.freeze({hasFinancials,financials,quarterlyIndex,readQuarterly,chartFinancials,load,view,reportMetrics,interimPeriods});
 })();

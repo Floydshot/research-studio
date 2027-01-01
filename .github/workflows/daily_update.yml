@@ -74,6 +74,7 @@ on:
       - scripts/issuer_quarterly.py
       - scripts/quarterly_ir.py
       - scripts/data/quarterly-issuers.json
+      - client/deep-research-earnings-documents.json
       - public/research/quarterly/**
       - server/quarterly-research.mjs
       - client/research-buy-rating.js
