@@ -749,7 +749,7 @@
   </style>
   <link rel="stylesheet" href="client/appearance.css?v=mobile-studio-order">
   <link rel="stylesheet" href="client/performance.css?v=overview-depot-filters">
-  <link rel="stylesheet" href="client/deep-research.css?v=quarterly-research">
+  <link rel="stylesheet" href="client/deep-research.css?v=research-directory-calendar">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=forest-themes">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
   <link rel="stylesheet" href="client/deep-research-dividends.css?v=research-chart-calls">
@@ -1367,7 +1367,7 @@
   <script src="client/deep-research-dividends.js?v=quarterly-research"></script>
   <script src="client/deep-research-earnings.js?v=quarterly-research"></script>
   <script src="client/deep-research-funds.js?v=quarterly-research"></script>
-  <script src="client/deep-research.js?v=quarterly-research"></script>
+  <script src="client/deep-research.js?v=research-directory-calendar"></script>
   <script src="client/news-market.js?v=index-heatmaps"></script>
   <script src="client/news-context.js"></script>
   <script src="client/news.js?v=direct-links"></script>
@@ -2867,10 +2867,19 @@
     }
     function renderDeepResearch() {
       const depots = projectDepotStocks();
-      const holdings = [...uniqueDepotStocks(depots).values()].map(({stock})=>stock);
+      const positions = uniqueDepotStocks(depots);
+      const holdings = [...positions.values()].map(({stock})=>stock);
+      const catalog = futureCatalog();
+      const otherGroups = {growth:[],dividends:[],etfs:[]};
+      for (const stock of catalog) {
+        if (positions.has(stock.ticker)) continue;
+        const yieldPct = isETF(stock) ? null : futureDividendBasis(stock,quoteEUR(stock),true).dividendYieldPct;
+        const key = isETF(stock) ? 'etfs' : Number.isFinite(yieldPct) && yieldPct>=GROWTH_YIELD_BELOW ? 'dividends' : 'growth';
+        otherGroups[key].push(stock);
+      }
       const workspace = window.ProjectWorkspaces;
       window.TreehouseDeepResearch?.update({
-        catalog: futureCatalog(), holdings,
+        catalog, holdings, otherGroups,
         depots: depots.map(depot => ({...depot, name: basePortfolio(depot.id)?.name ?? depot.id})),
         directoryGroups: researchDirectoryGroups(depots,holdings),
         project: workspace?.unlocked ? workspace.id : null,

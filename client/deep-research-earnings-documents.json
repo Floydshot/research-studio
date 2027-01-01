@@ -71,6 +71,13 @@
   ],
   "ANET": [
     {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "Arista Earnings Presentation Q3 2026",
+      "url": "https://s21.q4cdn.com/861911615/files/doc_financials/2026/q3/ANET_Earnings_Presentation_Q326.pdf",
+      "sourcePage": "https://www.arista.com/company/news/press-release/25025-pr-20261103"
+    },
+    {
       "kind": "report",
       "periodEnd": "2026-09-30",
       "title": "Arista Networks Form 10-Q Q3 2026",
@@ -365,6 +372,22 @@
       "periodEnd": "2026-09-30",
       "title": "Mercedes-Benz Capital Market Presentation Q3 2026",
       "url": "https://group.mercedes-benz.com/dokumente/investoren/praesentationen/mercedes-benz-ir-capitalmarketpresentation-q3-2026.pdf"
+    }
+  ],
+  "META": [
+    {
+      "kind": "presentation",
+      "periodEnd": "2026-09-30",
+      "title": "Meta Earnings Presentation Q3 2026",
+      "url": "https://s21.q4cdn.com/399680738/files/content_files/Earnings-Presentation-Q3-2026.pdf",
+      "sourcePage": "https://investor.atmeta.com/investor-events/default.aspx"
+    },
+    {
+      "kind": "report",
+      "periodEnd": "2026-09-30",
+      "title": "Meta Earnings Release Q3 2026",
+      "url": "https://s21.q4cdn.com/399680738/files/content_files/Meta-09-30-2026-Exhibit-99-1_FINAL.pdf",
+      "sourcePage": "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Third-Quarter-2026-Results/default.aspx"
     }
   ],
   "MS": [

@@ -146,10 +146,30 @@ const researchListings = Object.entries(assets).flatMap(([path,asset])=>{
   return !fund && validResearchIsin(isin) && /^[A-Z0-9][A-Z0-9.-]{0,20}$/.test(ticker ?? '') ? [{ticker,isin,name:profile?.legalName}] : [];
 });
 const researchIsinByTicker = Object.fromEntries(researchListings.map(({ticker, isin}) => [ticker, isin]));
+const quarterlyIndex = JSON.parse(await readFile(root+'/public/research/quarterly/index.json','utf8'));
+const calendarArchive = Object.fromEntries(earningsFilings.flatMap(report => {
+  if (report.fund || !validResearchIsin(report.isin)) return [];
+  const rows = [...report.quarters ?? [],...report.interim ?? [],...report.annual ?? []]
+    .filter(row => /^\d{4}-\d{2}-\d{2}$/.test(row.periodEnd ?? ''))
+    .sort((a,b) => b.periodEnd.localeCompare(a.periodEnd));
+  const latest = rows[0];
+  if (!latest) return [];
+  const documents = (earningsDocuments.listings[report.ticker] ?? []).filter(doc =>
+    doc.periodEnd===latest.periodEnd && ['presentation','report','annual'].includes(doc.kind))
+    .map(doc => ({...doc, archivedPdf:archivedEarningsPdfs.includes(doc.readerUrl.split('/').at(-1))}));
+  if (latest.sourceUrl && !documents.some(doc=>doc.url===latest.sourceUrl)) {
+    documents.push({kind:'report',periodEnd:latest.periodEnd,url:latest.sourceUrl});
+  }
+  return [[report.ticker,{isin:report.isin,latestPeriodEnd:latest.periodEnd,documents}]];
+}));
 assets['/client/deep-research.js'].body = 'window.TreehouseResearchListingIsins = Object.freeze('
   + JSON.stringify(researchIsinByTicker) + ');\n'
   + 'window.TreehouseResearchListingNames = Object.freeze('
   + JSON.stringify(Object.fromEntries(researchListings.filter(item=>item.name).map(({ticker,name})=>[ticker,name])))
+  + ');\nwindow.TreehouseResearchCalendarArchive = Object.freeze('
+  + JSON.stringify(calendarArchive) + ');\nwindow.TreehouseResearchCalendarDocuments = Object.freeze('
+  + JSON.stringify(Object.fromEntries(quarterlyIndex.stocks.filter(entry=>entry.documents?.length)
+    .map(({ticker,isin,documents})=>[ticker,{isin,documents}])))
   + ');\n' + assets['/client/deep-research.js'].body;
 for (const family of ['google-sans','cousine','source-serif-4']) {
   const license = '/vendor/fonts/' + family + '.OFL.txt';

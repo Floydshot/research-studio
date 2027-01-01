@@ -379,13 +379,19 @@ def index_entry(report):
     quarters = report.get('quarters', [])
     latest = quarters[-1] if quarters else {}
     period = latest.get('periodEnd')
+    documents = [item for item in report.get('quarterlyDocuments', [])
+                 if period and item.get('periodEnd') == period and item.get('kind') in ('presentation', 'report', 'annual')
+                 and valid_public_https(item.get('url'))]
+    if period and not any(item['kind'] in ('report', 'annual') for item in documents) and valid_public_https(latest.get('sourceUrl')):
+        documents.append({'kind': 'report', 'url': latest['sourceUrl'], 'periodEnd': period})
     return {'ticker': report['ticker'], 'isin': report.get('isin'), 'name': report.get('profile', {}).get('legalName'),
             'logo': '/research/quarterly/logo/' + report['logo']['filename'] if report.get('logo') else None,
             'calendar': report.get('calendar', {}), 'calendarCheckedAt': report.get('calendarCheckedAt'),
             'financialsCheckedAt': report.get('financialsCheckedAt'), 'latestPeriodEnd': period,
             'lastEarningsDate': latest.get('reportedAt'), 'reportStatus': report.get('status') or 'calendar-only',
-            'hasPresentation': any(d['kind'] == 'presentation' and d.get('periodEnd') == period
-                                   for d in report.get('quarterlyDocuments', []))}
+            'hasPresentation': any(item['kind'] == 'presentation' for item in documents),
+            'documents': [{key: item[key] for key in ('kind', 'periodEnd', 'url', 'title', 'readerUrl') if key in item}
+                          for item in documents]}
 
 
 def main():
