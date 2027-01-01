@@ -751,8 +751,8 @@
     }
   </style>
   <link rel="stylesheet" href="client/appearance.css?v=thumb-only-scrollbars">
-  <link rel="stylesheet" href="client/performance.css?v=desktop-table-gestures">
-  <link rel="stylesheet" href="client/deep-research.css?v=research-tables-fit">
+  <link rel="stylesheet" href="client/performance.css?v=shared-stock-identities">
+  <link rel="stylesheet" href="client/deep-research.css?v=shared-stock-identities">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=forest-themes">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
   <link rel="stylesheet" href="client/deep-research-dividends.css?v=research-chart-calls">
@@ -979,7 +979,8 @@
                 <div class="performance-readout">
                   <div id="performance-portfolio-value">
                     <span id="performance-value-label" class="sr-only">Depot value</span>
-                    <strong id="performance-total-value"><span id="performance-stock-logo" aria-hidden="true" hidden></span><span id="performance-value-text">—</span></strong>
+                    <strong id="performance-total-value"><span id="performance-value-text">—</span></strong>
+                    <div id="performance-stock-identity" hidden></div>
                   </div>
                   <div class="performance-figures">
                     <strong id="performance-amount" tabindex="-1">—</strong>
@@ -1374,7 +1375,7 @@
   <script src="client/eur-market.js?v=eur-listings"></script>
   <script src="client/open-project-demo.js?v=3"></script>
   <script src="client/performance-model.js?v=position-table-sort"></script>
-  <script src="client/performance.js?v=fixed-purchase-history"></script>
+  <script src="client/performance.js?v=shared-stock-identities"></script>
   <script src="client/deep-research-breakdown.js?v=research-chart-workspace"></script>
   <script src="client/deep-research-sankey.js?v=research-depots"></script>
   <script src="client/deep-research-chart-data.js?v=quarter-document-cards"></script>
@@ -1386,7 +1387,7 @@
   <script src="client/deep-research-dividends.js?v=quarterly-research"></script>
   <script src="client/deep-research-earnings.js?v=pdf-toolbar-line"></script>
   <script src="client/deep-research-funds.js?v=research-tables-fit"></script>
-  <script src="client/deep-research.js?v=research-tables-fit"></script>
+  <script src="client/deep-research.js?v=shared-stock-identities"></script>
   <script src="client/news-market.js?v=index-heatmaps"></script>
   <script src="client/news-context.js"></script>
   <script src="client/news.js?v=direct-links"></script>
@@ -1729,17 +1730,18 @@
       }
       return logo;
     }
-    function stockCardHead(stock,titleTag='h3',head,loadLogoImmediately=false) {
+    function stockCardHead(stock,titleTag='h3',head,loadLogoImmediately=false,{subtitle,issuerLogo,identity=false}={}) {
       if (!head) {
         head=el('span','stock-head');
         const names=el('span','stock-names');
         names.append(el(titleTag,'stock-title'),el('span','stock-category'));
-        head.append(companyLogo(stock.ticker,'stock-symbol',undefined,loadLogoImmediately),names);
+        head.append(companyLogo(stock.ticker,'stock-symbol',undefined,loadLogoImmediately,issuerLogo),names);
       } else {
-        const previous=head.firstElementChild, logo=companyLogo(stock.ticker,'stock-symbol',previous,loadLogoImmediately);
+        const previous=head.firstElementChild, logo=companyLogo(stock.ticker,'stock-symbol',previous,loadLogoImmediately,issuerLogo);
         if (logo!==previous) previous.replaceWith(logo);
       }
-      const label=sectorLabel(stock.cluster);
+      if (identity) head.classList.add('stock-card-identity');
+      const label=subtitle ?? sectorLabel(stock.cluster);
       const name=head.querySelector('.stock-title'), sector=head.querySelector('.stock-category');
       if (name.textContent!==stock.name) name.textContent=stock.name;
       if (sector.textContent!==label) sector.textContent=label;
@@ -2803,7 +2805,7 @@
       const project=window.ProjectWorkspaces?.id||'open';
       const shared={
         project,cardHead:(stock,head)=>stockCardHead(stock,'span',head),
-        logo:(stock,previous)=>companyLogo(stock.ticker,'stock-symbol',previous,true),
+        readoutHead:(stock,head)=>stockCardHead(stock,'span',head,true,{subtitle:stock.ticker,identity:true}),
         orderPositions:orderPositionNodes,addShares:openCatalogPurchase,
         quoteEUR,fxRate:eurRates,refreshes:state.data.performance_refreshes,marketReturns:stock=>eurHistory(stock,'price_returns'),
         demoPositions:project==='open'?state.demoPositions:undefined
@@ -2902,6 +2904,7 @@
         depots: depots.map(depot => ({...depot, name: basePortfolio(depot.id)?.name ?? depot.id})),
         directoryGroups: researchDirectoryGroups(depots,holdings),
         project: workspace?.unlocked ? workspace.id : null,
+        companyHead:(stock,issuerLogo)=>stockCardHead(stock,'h2',undefined,true,{issuerLogo,identity:true}),
         quoteEUR, quoteProvenance: quoteEURProvenance, eurHistory, fxRate: eurRates, companyLogo, find: futureCatalogMatches
       });
     }

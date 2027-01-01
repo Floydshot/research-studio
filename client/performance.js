@@ -398,7 +398,7 @@
     $('performance-buy-dialog').close();
     $('performance-entry-dialog').close();
     showReadoutIdentity(null);
-    $('performance-stock-logo').replaceChildren();
+    $('performance-stock-identity').replaceChildren();
     $('performance-value-text').textContent='—';
     $('performance-total-value').removeAttribute('title');
     $('performance-amount').textContent='—';
@@ -851,14 +851,14 @@
   }
 
   function showReadoutIdentity(stock) {
-    const logoSlot=$('performance-stock-logo');
-    logoSlot.hidden=!stock;
+    const identity=$('performance-stock-identity');
+    identity.hidden=!stock;
     $('performance-value-label').hidden=Boolean(stock);
+    $('performance-total-value').hidden=Boolean(stock);
     if (!stock) return;
-    const previous=logoSlot.firstElementChild, logo=context.logo(stock,previous);
-    if (logo!==previous) logoSlot.replaceChildren(logo);
-    $('performance-value-text').textContent=stock.name;
-    $('performance-total-value').title=stock.name;
+    const previous=identity.firstElementChild;
+    const head=context.readoutHead(stock,previous);
+    if (!previous) identity.append(head);
   }
 
   function showPoint(point, portfolioPoint=point, inspecting=false) {

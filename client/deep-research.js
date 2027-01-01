@@ -634,11 +634,6 @@
       if (stock && canRequest(stock)) requestProvider(stock);
       if (navigate) (headline.querySelector('h2') ?? depotTabs.querySelector('[aria-selected="true"]') ?? input).focus();
     }
-    function title(text) {
-      const heading = el('h2','',text);
-      heading.tabIndex = -1;
-      return heading;
-    }
     function directoryGrid(stocks) {
       const grid = el('div','deep-research-directory');
       for (const stock of stocks) {
@@ -1037,7 +1032,11 @@
       const keys = [stock.ticker,securityIsin && 'ISIN ' + securityIsin,securityWkn && 'WKN ' + securityWkn].filter(Boolean);
       const identifiers = el('p','deep-research-muted deep-research-identifiers deep-research-security-ids');
       identifiers.append(...keys.map(key=>el('span','',key)));
-      header.append(logo(stock,'stock-symbol deep-research-logo',true),title(filing?.profile?.legalName || label(stock)),identifiers);
+      const identity = context.companyHead(stock,listing(stock)?.logo);
+      const heading = identity.querySelector('h2');
+      heading.tabIndex = -1;
+      heading.title = [filing?.profile?.legalName || label(stock),...keys].filter(Boolean).join(' · ');
+      header.append(identity,identifiers);
       const quote = context.quoteEUR(stock);
       const change = dayChange(stock,quote,context.eurHistory);
       const quoteLine = el('div','deep-research-quote');
