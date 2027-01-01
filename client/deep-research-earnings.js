@@ -6,7 +6,7 @@
   const archivePath = '/client/deep-research-msft-calls.json';
   const releaseEventsPath = '/client/deep-research-earnings-events.json';
   const presentationIndexPath = '/client/deep-research-presentation-index.json';
-  const documentsPath = '/client/deep-research-earnings-documents.json?v=earnings-reader-nvidia';
+  const documentsPath = '/client/deep-research-earnings-documents.json?v=quarter-cards-issuer-coverage';
   const number = new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:'exceptZero'});
   const cardNumber = new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1,signDisplay:'exceptZero'});
   const cardDate = new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
@@ -553,14 +553,22 @@
         const title = document.title ?? label+' · '+reportDate(document.periodEnd);
         const existing = document.kind==='presentation' && row.presentationUrl===document.url && presentationUrl(row.presentationUrl);
         const url = readerUrl(document,stock.ticker) ?? (!document.directOnly && existing?.url);
-        if (!url) {
+        function showOriginal() {
+          currentDeck?.destroy();
+          currentDeck = undefined;
           const original = link('Original öffnen',document.url);
           const reference = element('div','research-earnings-presentation-toolbar');
           reference.append(element('h5','',title),original);
           host.replaceChildren(reference);
+        }
+        if (!url) {
+          showOriginal();
           return;
         }
-        currentDeck = documentView({url,indexKey:document.url,original:document.url},title,isReport);
+        const deck = documentView({url,indexKey:document.url,original:document.url},title,isReport,()=>{
+          if (host.isConnected && currentDeck===deck) showOriginal();
+        });
+        currentDeck = deck;
         host.replaceChildren(currentDeck.node);
       }
 

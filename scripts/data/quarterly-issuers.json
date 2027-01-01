@@ -630,6 +630,7 @@
   },
   "ORCL": {
     "irPages": [
+      "https://investor.oracle.com/events-and-presentations/default.aspx",
       "https://investor.oracle.com/financial-reporting/quarterly-earnings/default.aspx"
     ],
     "description": "Oracle verkauft Datenbank- und Unternehmenssoftware. Oracle Cloud Infrastructure und Cloud-Anwendungen ergänzen das Lizenz- und Supportgeschäft."
