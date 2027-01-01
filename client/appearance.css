@@ -877,16 +877,15 @@ body:is([data-studio="research"], [data-studio="future"]) .custom-depot-tabs > .
 
 :is(.page-heading .tabs, .studio-depot-tabs) .tab {
   min-height: var(--studio-depot-tab-height);
-  min-width: 110px;
-  max-width: 80vw;
-  flex-basis: auto;
+  flex: 0 0 auto;
   padding-block-end: var(--studio-depot-tab-padding);
   font-size: var(--studio-depot-tab-font-size);
 }
 
 @media (max-width: 700px) {
-  .shell { --depot-tab-gap: 8px; }
-  :is(.page-heading .tabs, .studio-depot-tabs) .tab { min-width: 90px; }
+  body[data-studio="research"] .custom-depot-tabs { column-gap: 8px; }
+  :is(.page-heading .tabs, .studio-depot-tabs) { scrollbar-width: none; }
+  :is(.page-heading .tabs, .studio-depot-tabs)::-webkit-scrollbar { display: none; }
 }
 
 :is(.page-heading, .studio-depot-tabs) .tab[aria-selected="true"] {

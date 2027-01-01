@@ -368,14 +368,13 @@
     .future-year-heading{display:flex;align-items:baseline;gap:7px 12px;flex-wrap:wrap}
     .future-year-heading h3{margin:0}
     .future-year-mode{color:var(--muted);font-size:10px;font-weight:400}
-    .tabs .tab{flex:0 0 110px}
     .overview-depot dt,.overview-depot dd{font-size:11px}
     .overview-depot dd{display:flex;align-items:center;min-height:31px;overflow-wrap:anywhere}
     body[data-studio="future"] :is(#summary,#overview-summary) .summary-value{font-size:21px;overflow-wrap:anywhere}
     .future-settings .future-field,.future-settings #future-rate-field,.future-settings .future-input-unit,.future-settings .future-input-unit input,.future-settings .future-input-unit>span,.future-settings .future-field select,:is(.future-horizon-controls,.overview-inputs) .future-horizon legend,:is(.future-horizon-controls,.overview-inputs) .future-horizon .future-year-buttons button{font-size:11px}
     :is(.future-horizon-controls,.overview-inputs) .future-horizon legend,:is(.future-horizon-controls,.overview-inputs) .future-horizon .future-year-buttons button{font-weight:600;min-height:31px}
     :is(.future-horizon-controls,.overview-inputs) .future-horizon legend{display:flex;align-items:center;padding:0}
-    @media(max-width:700px){.tabs{gap:8px}.tabs .tab{flex-basis:90px}body[data-studio="future"] :is(#summary,#overview-summary) .summary-value{font-size:19px}}
+    @media(max-width:700px){body[data-studio="future"] :is(#summary,#overview-summary) .summary-value{font-size:19px}}
   </style>
 <style id="outlook-card-allocation">
   .future-card .future-card-forecast{display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-width:0}
@@ -750,7 +749,7 @@
       .future-scenario-number .future-forecast-step { width:24px; min-height:36px; }
     }
   </style>
-  <link rel="stylesheet" href="client/appearance.css?v=thumb-only-scrollbars">
+  <link rel="stylesheet" href="client/appearance.css?v=intrinsic-depot-tabs">
   <link rel="stylesheet" href="client/performance.css?v=stock-identity-lists">
   <link rel="stylesheet" href="client/deep-research.css?v=research-industry-filters">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=forest-themes">

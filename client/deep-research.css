@@ -661,7 +661,6 @@ html[data-theme="light"] .deep-research-revenue {
 .deep-research-inspired { margin-block-start: clamp(32px, 5vw, 56px); min-width: 0; }
 #deep-research-panel .deep-research-inspired > h2 { margin: 0 0 18px; }
 .deep-research-industry-tabs { min-width: 0; margin-block-end: 12px; }
-.deep-research-industry-tabs .tab { flex: 0 0 auto; }
 .deep-research-industry-tabs .tab[aria-pressed="true"] { color: var(--depot-selected-ink, var(--accent-copy-blue)); }
 .deep-research-calendar {
   display: grid;
