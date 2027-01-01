@@ -288,7 +288,6 @@
       nodes.fetched.textContent=timestamp.format(new Date(fetchedAt));
     }
     nodes.query.disabled=!project;
-    nodes.language.disabled=!project;
     syncButtons(nodes.topics,topicFilters,'topic',topic);
     nodes.topics.hidden=!project;
     nodes.message.textContent=!project ? ''
@@ -523,7 +522,7 @@
   function mount(root) {
     panel=root;
     nodes=Object.fromEntries(['query','topics','message','articles','more','fetched','market',
-      'indicators','curve','theme','language','watchlist','watchlist-stocks',
+      'indicators','curve','theme','watchlist','watchlist-stocks',
       'heatmap','heatmap-board','heatmap-universe','heatmap-period',
       'earnings','earnings-meta','earnings-dates'].map(key=>[key,root.querySelector('#news-'+key)]));
     let theme='light';
@@ -532,7 +531,6 @@
       if (localStorage.getItem('treehouse-news-language')==='de') language='de';
     } catch { /* Preferences still work for this session. */ }
     setTheme(theme);
-    showSwitchTarget(nodes.language,language);
     window.addEventListener('popstate',followLegacyArticle);
     document.addEventListener('visibilitychange',scheduleNewsRefresh);
     window.addEventListener('pageshow',event=>{if(event.persisted) scheduleNewsRefresh();});
@@ -542,17 +540,6 @@
       setTheme(next);
       try { localStorage.setItem('treehouse-news-theme',next); } catch { /* Optional preference. */ }
       window.TreehouseNewsContext?.repaint();
-    });
-    nodes.language.addEventListener('click',()=>{
-      language=nodes.language.value;
-      showSwitchTarget(nodes.language,language);
-      try { localStorage.setItem('treehouse-news-language',language); } catch { /* Optional preference. */ }
-      feed=null;
-      issuerFeeds.clear();
-      limit=pageSize;
-      window.TreehouseNewsContext?.update(project ? newsEndpoint() : null,marketContext?.snapshot,language);
-      load();
-      loadWatchlist();
     });
     nodes.query.addEventListener('input',()=>{limit=pageSize;render();});
     nodes['heatmap-universe'].addEventListener('change',event=>{
