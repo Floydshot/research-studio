@@ -2,8 +2,8 @@
 
 (() => {
   const indicators = new Map([
-    ['vix','VIX'], ['fear_greed','Fear & Greed'], ['sp500','S&P 500'],
-    ['nasdaq','Nasdaq'], ['dax','DAX'], ['eurusd','EUR/USD']
+    ['sp500','S&P 500'], ['nasdaq','Nasdaq'], ['dax','DAX'], ['eurusd','EUR/USD'],
+    ['vix','VIX'], ['fear_greed','Fear & Greed']
   ]);
   const fearGreedSources = new Set([
     'https://edition.cnn.com/markets/fear-and-greed','https://www.cnn.com/markets/fear-and-greed'
@@ -12,11 +12,11 @@
     en:{curve:'US Yield Curve',curveLoading:'Loading yields…',curveError:'The US yield curve is unavailable.',
       yields:'US Treasury yields by maturity (%)',details:'Yields by maturity',retry:'Try again',source:'Source',
       marketLoading:'Loading market values…',marketPartial:'Some market values are unavailable.',
-      marketError:'Market values could not be loaded.'},
+      marketError:'Market values could not be loaded.',points:'pts.',previousClose:'Previous close'},
     de:{curve:'US-Zinskurve',curveLoading:'Zinskurve wird geladen …',curveError:'US-Zinskurve ist gerade nicht verfügbar.',
       yields:'Rendite von US-Staatsanleihen nach Laufzeit in Prozent',details:'Renditen nach Laufzeit',retry:'Erneut laden',
       source:'Quelle',marketLoading:'Marktkurse werden geladen …',marketPartial:'Einige Marktkurse sind nicht verfügbar.',
-      marketError:'Marktkurse konnten nicht geladen werden.'}
+      marketError:'Marktkurse konnten nicht geladen werden.',points:'Pkt.',previousClose:'Vorheriger Schluss'}
   };
   const pending = new Map(), quotes = new Map();
   let curve, tile, api, snapshot, curveData, curveNote = '', marketNote = '';
@@ -29,6 +29,7 @@
       percent:new Intl.NumberFormat(locale,{
         style:'percent',signDisplay:'exceptZero',minimumFractionDigits:2,maximumFractionDigits:2
       }),
+      signedPoints:new Intl.NumberFormat(locale,{signDisplay:'exceptZero',maximumFractionDigits:2}),
       number:new Intl.NumberFormat(locale,{maximumFractionDigits:2}),
       fx:new Intl.NumberFormat(locale,{minimumFractionDigits:4,maximumFractionDigits:4}),
       date:new Intl.DateTimeFormat(locale,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
@@ -66,7 +67,13 @@
     if (reading?.version!==1 || reading.provider!=='CNN' || !fearGreedSources.has(reading.source_url) ||
       !['live','previous'].includes(reading.source_status) || !Number.isFinite(reading.score) ||
       reading.score<0 || reading.score>100 || !Number.isFinite(asOf) || asOf>Date.now()+5*60*1000) return null;
-    return {value:Math.round(reading.score),date:reading.as_of,source:reading.provider,sourceUrl:reading.source_url};
+    const previous=reading.comparisons?.previous_close?.score;
+    const comparable=Number.isFinite(previous) && previous>=0 && previous<=100;
+    return {
+      value:Math.round(reading.score),date:reading.as_of,source:reading.provider,sourceUrl:reading.source_url,
+      pointChange:comparable ? Number((reading.score-previous).toFixed(2)) : null,
+      comparison:comparable ? previous : null
+    };
   }
 
   function ecbQuote() {
@@ -95,6 +102,11 @@
     if (!tile) return;
     tile.hidden=!api;
     if (tile.hidden) return;
+    const header=node('header','news-widget-header');
+    const title=node('h3',null,'Markets');
+    title.id='news-indicators-title';
+    title.lang='en';
+    header.append(title);
     const list=node('dl','news-indicator-grid');
     for (const [symbol,label] of indicators) {
       const quote=indicatorQuote(symbol);
@@ -103,18 +115,23 @@
         ? (symbol==='eurusd' ? formats.fx : formats.number).format(quote.value) : '—');
       if (quote) value.title=quoteDate(quote);
       row.append(quoteHeading(label,quote),value);
-      const change=changeFor(quote);
-      if (change!==null) {
-        const delta=node('dd','news-indicator-move',formats.percent.format(change));
+      const sentiment=symbol==='fear_greed';
+      const change=sentiment ? (quote?.pointChange ?? null) : changeFor(quote);
+      if (change!==null || sentiment || symbol==='vix') {
+        const shown=change===null ? '—' : sentiment
+          ? formats.signedPoints.format(change)+' '+words.points : formats.percent.format(change);
+        const delta=node('dd','news-indicator-move',shown);
         if (change) delta.dataset.sign=change>0 ? 'positive' : 'negative';
-        delta.title=quoteDate(quote);
+        delta.title=sentiment && change!==null
+          ? quoteDate(quote)+' · '+words.previousClose+': '+formats.number.format(quote.comparison)
+          : quoteDate(quote);
         row.append(delta);
       }
       list.append(row);
     }
     const status=node('span','sr-only',marketNote ? words[marketNote] : '');
     status.setAttribute('role','status');
-    tile.replaceChildren(list,status);
+    tile.replaceChildren(header,list,status);
   }
 
   function maturity({tenor}) {
