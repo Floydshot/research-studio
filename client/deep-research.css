@@ -551,10 +551,13 @@ html[data-theme="light"] .deep-research-revenue {
 }
 .deep-research-quarter {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(14px, 3vw, 28px);
-  margin-block: clamp(32px, 5vw, 56px) 24px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 7px clamp(8px, 1.2vw, 14px);
+  max-inline-size: 1140px;
+  margin-block: 24px 18px;
 }
+.deep-research-quarter > :is(header, p) { grid-column: 1 / -1; }
 .deep-research-quarter-heading { display: flex; align-items: baseline; gap: 12px; }
 .deep-research-quarter-heading h2 {
   font-size: var(--studio-depot-tab-font-size);
@@ -562,50 +565,52 @@ html[data-theme="light"] .deep-research-revenue {
 }
 .deep-research-quarter-month {
   inline-size: 100%;
+  min-inline-size: 0;
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
   color: var(--text);
   font-variant-numeric: tabular-nums;
+  line-height: 1.15;
 }
 .deep-research-quarter-month caption {
-  padding-block-end: 8px;
-  font-size: clamp(14px, 1.5vw, 18px);
+  padding-block-end: 4px;
+  font-size: 12px;
   font-weight: 550;
   text-align: start;
 }
 .deep-research-quarter-month th {
-  padding: 8px clamp(4px, 0.8vw, 10px);
+  padding: 4px 3px;
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 550;
   text-align: start;
 }
 .deep-research-quarter-month th:first-child { border-start-start-radius: 8px; }
 .deep-research-quarter-month th:last-child { border-start-end-radius: 8px; }
 .deep-research-quarter-month td {
-  height: clamp(44px, 6vw, 80px);
-  padding: 5px clamp(3px, 0.75vw, 10px);
+  height: 34px;
+  padding: 2px 3px;
   border-inline-start: 1px solid var(--line-soft);
   border-block-end: 1px solid var(--line-soft);
   vertical-align: top;
 }
 .deep-research-quarter-month td:last-child { border-inline-end: 1px solid var(--line-soft); }
 .deep-research-quarter-outside { background: var(--surface); }
-.deep-research-quarter-day { color: var(--muted); font-size: 11px; }
-.deep-research-quarter-logos { display: flex; flex-wrap: wrap; gap: 2px; margin-block-start: 2px; }
+.deep-research-quarter-day { display: block; color: var(--muted); font-size: 10px; }
+.deep-research-quarter-logos { display: flex; flex-wrap: wrap; gap: 1px; margin-block-start: 1px; }
 .deep-research-quarter-stock {
   position: relative;
   display: grid;
   place-items: center;
-  inline-size: clamp(26px, 3.2vw, 32px);
-  block-size: clamp(26px, 3.2vw, 32px);
+  inline-size: 21px;
+  block-size: 21px;
   border-radius: 50%;
 }
 .deep-research-quarter-stock .deep-research-quarter-logo {
-  inline-size: clamp(21px, 2.8vw, 26px);
-  block-size: clamp(21px, 2.8vw, 26px);
+  inline-size: 16px;
+  block-size: 16px;
   border-radius: 50%;
   overflow: hidden;
 }
@@ -637,6 +642,10 @@ html[data-theme="light"] .deep-research-revenue {
 .deep-research-quarter-month td:nth-last-child(-n+2) .deep-research-quarter-tooltip {
   inset-inline: auto 0;
   transform: none;
+}
+@media (max-width: 800px) {
+  .deep-research-quarter { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .deep-research-quarter-stock { inline-size: 24px; block-size: 24px; }
 }
 
 .deep-research-inspired { margin-block-start: clamp(32px, 5vw, 56px); }
