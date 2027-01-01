@@ -283,7 +283,10 @@ class QdveCatalogTests(unittest.TestCase):
         provider = types.ModuleType("yfinance")
         provider.Ticker = Security
         issuer = types.ModuleType("issuer_qdve")
-        issuer.fetch_qdve_fundamentals = lambda: deepcopy(self.good["fundamentals"])
+        issuer.SOURCE_URL = "https://example.test/issuer"
+        issuer._network_fetch = lambda url: b"issuer fixture"
+        issuer.fetch_qdve_fundamentals = lambda fetcher: deepcopy(self.good["fundamentals"])
+        issuer.fetch_qdve_research = lambda document: {"isin": m.QDVE_ISIN}
         pipe = CapturedPipe()
         with patch.dict(sys.modules, {"yfinance": provider, "issuer_qdve": issuer}), patch.object(m, "iso_now", return_value=FETCH):
             m._fetch_worker(TICKER, pipe, 1)
@@ -299,6 +302,7 @@ class QdveCatalogTests(unittest.TestCase):
         self.assertIn("returns", payload)
         self.assertIn("price_returns", payload)
         self.assertIn("fundamentals", payload)
+        self.assertEqual(payload["etf_research"]["isin"], m.QDVE_ISIN)
         self.assertLess(next(i for i, msg in enumerate(pipe.messages) if "returns" in msg),
                         next(i for i, msg in enumerate(pipe.messages) if "fundamentals" in msg))
 

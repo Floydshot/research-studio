@@ -1130,5 +1130,1259 @@
       "source_url": "https://www.sec.gov/Archives/edgar/data/1713445/000171344526000022/rddt-20251231.htm",
       "note": "Reddit has never declared or paid cash dividends and does not expect to pay them in the foreseeable future."
     }
+  },
+  {
+    "ticker": "CSCO",
+    "name": "CISCO SYSTEMS INC",
+    "isin": "US17275R1023",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq CSCO · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "PLTR",
+    "name": "PALANTIR TECHNOLOGIES CLASS A",
+    "isin": "US69608A1088",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq PLTR · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "INTC",
+    "name": "INTEL CORPORATION",
+    "isin": "US4581401001",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq INTC · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "IBM",
+    "name": "INTERNATIONAL BUSINESS MACHINES",
+    "isin": "US4592001014",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "NYSE",
+    "country": "USA",
+    "share_basis": "NYSE IBM · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "TXN",
+    "name": "TEXAS INSTRUMENT",
+    "isin": "US8825081040",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq TXN · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "AMAT",
+    "name": "APPLIED MATERIAL",
+    "isin": "US0382221051",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq AMAT · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "ORCL",
+    "name": "ORACLE",
+    "isin": "US68389X1054",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "NYSE",
+    "country": "USA",
+    "share_basis": "NYSE ORCL · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "LRCX",
+    "name": "LAM RESEARCH",
+    "isin": "US5128073062",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq LRCX · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "APH",
+    "name": "AMPHENOL CORP CLASS A",
+    "isin": "US0320951017",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "NYSE",
+    "country": "USA",
+    "share_basis": "NYSE APH · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "KLAC",
+    "name": "KLA",
+    "isin": "US4824801009",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq KLAC · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "ADI",
+    "name": "ANALOG DEVICES",
+    "isin": "US0326541051",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq ADI · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "QCOM",
+    "name": "QUALCOMM",
+    "isin": "US7475251036",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq QCOM · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "STX",
+    "name": "SEAGATE TECHNOLOGY HOLDINGS PLC",
+    "isin": "IE00BKVD2N49",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq STX · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "MRVL",
+    "name": "MARVELL TECHNOLOGY",
+    "isin": "US5738741041",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq MRVL · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "ACN",
+    "name": "ACCENTURE PLC CLASS A",
+    "isin": "IE00B4BNMY34",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "NYSE",
+    "country": "USA",
+    "share_basis": "NYSE ACN · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "FTNT",
+    "name": "FORTINET INC",
+    "isin": "US34959E1091",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq FTNT · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "WDC",
+    "name": "WESTERN DIGITAL",
+    "isin": "US9581021055",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq WDC · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "CRM",
+    "name": "SALESFORCE",
+    "isin": "US79466L3024",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "NYSE",
+    "country": "USA",
+    "share_basis": "NYSE CRM · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "DELL",
+    "name": "DELL TECHNOLOGIES INC CLASS C",
+    "isin": "US24703L2025",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "NYSE",
+    "country": "USA",
+    "share_basis": "NYSE DELL · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "SNDK",
+    "name": "SANDISK",
+    "isin": "US80004C2008",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq SNDK · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "MSI",
+    "name": "MOTOROLA SOLUTIONS",
+    "isin": "US6200763075",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "NYSE",
+    "country": "USA",
+    "share_basis": "NYSE MSI · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "GLW",
+    "name": "CORNING",
+    "isin": "US2193501051",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "NYSE",
+    "country": "USA",
+    "share_basis": "NYSE GLW · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "SNPS",
+    "name": "SYNOPSYS",
+    "isin": "US8716071076",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq SNPS · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "ADBE",
+    "name": "ADOBE INC",
+    "isin": "US00724F1012",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq ADBE · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "CDNS",
+    "name": "CADENCE DESIGN SYSTEMS",
+    "isin": "US1273871087",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq CDNS · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "INTU",
+    "name": "INTUIT",
+    "isin": "US4612021034",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq INTU · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "MPWR",
+    "name": "MONOLITHIC POWER SYSTEMS",
+    "isin": "US6098391054",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq MPWR · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "NXPI",
+    "name": "NXP SEMICONDUCTORS NV",
+    "isin": "NL0009538784",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq NXPI · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "DDOG",
+    "name": "DATADOG INC CLASS A",
+    "isin": "US23804L1035",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq DDOG · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "HPE",
+    "name": "HEWLETT PACKARD ENTERPRISE",
+    "isin": "US42824C1099",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "NYSE",
+    "country": "USA",
+    "share_basis": "NYSE HPE · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "TEL",
+    "name": "TE CONNECTIVITY PLC",
+    "isin": "IE000IVNQZ81",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "NYSE",
+    "country": "USA",
+    "share_basis": "NYSE TEL · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "LITE",
+    "name": "LUMENTUM HOLDINGS",
+    "isin": "US55024U1097",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq LITE · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "KEYS",
+    "name": "KEYSIGHT TECHNOLOGIES",
+    "isin": "US49338L1035",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "NYSE",
+    "country": "USA",
+    "share_basis": "NYSE KEYS · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "COHR",
+    "name": "COHERENT",
+    "isin": "US19247G1076",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "NYSE",
+    "country": "USA",
+    "share_basis": "NYSE COHR · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "P",
+    "name": "EVERPURE INC CLASS A",
+    "isin": "US74624M1027",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "NYSE",
+    "country": "USA",
+    "share_basis": "NYSE P · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "ROP",
+    "name": "ROPER TECHNOLOGIES",
+    "isin": "US7766961061",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq ROP · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "ADSK",
+    "name": "AUTODESK",
+    "isin": "US0527691069",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq ADSK · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "OKTA",
+    "name": "OKTA CLASS A",
+    "isin": "US6792951054",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq OKTA · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "NTAP",
+    "name": "NETAPP INC",
+    "isin": "US64110D1046",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq NTAP · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "CIEN",
+    "name": "CIENA",
+    "isin": "US1717793095",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "NYSE",
+    "country": "USA",
+    "share_basis": "NYSE CIEN · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "MCHP",
+    "name": "MICROCHIP TECHNOLOGY INC",
+    "isin": "US5950171042",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq MCHP · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "TER",
+    "name": "TERADYNE INC",
+    "isin": "US8807701029",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq TER · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "WDAY",
+    "name": "WORKDAY CLASS A",
+    "isin": "US98138H1014",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq WDAY · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "FLEX",
+    "name": "FLEX LTD",
+    "isin": "SG9999000020",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq FLEX · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "TDY",
+    "name": "TELEDYNE TECHNOLOGIES",
+    "isin": "US8793601050",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "NYSE",
+    "country": "USA",
+    "share_basis": "NYSE TDY · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "JBL",
+    "name": "JABIL",
+    "isin": "US4663131039",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "NYSE",
+    "country": "USA",
+    "share_basis": "NYSE JBL · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "HPQ",
+    "name": "HP INC",
+    "isin": "US40434L1052",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "NYSE",
+    "country": "USA",
+    "share_basis": "NYSE HPQ · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "VRSN",
+    "name": "VERISIGN",
+    "isin": "US92343E1029",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq VRSN · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "CTSH",
+    "name": "COGNIZANT TECHNOLOGY SOLUTIONS CLA",
+    "isin": "US1924461023",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq CTSH · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "TWLO",
+    "name": "TWILIO CLASS A",
+    "isin": "US90138F1021",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "NYSE",
+    "country": "USA",
+    "share_basis": "NYSE TWLO · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "FFIV",
+    "name": "F5",
+    "isin": "US3156161024",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq FFIV · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "ON",
+    "name": "ON SEMICONDUCTOR CORP",
+    "isin": "US6821891057",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq ON · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "CDW",
+    "name": "CDW",
+    "isin": "US12514G1085",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq CDW · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "Q",
+    "name": "QNITY ELECTRONICS",
+    "isin": "US74743L1008",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "NYSE",
+    "country": "USA",
+    "share_basis": "NYSE Q · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "PTC",
+    "name": "PTC",
+    "isin": "US69370C1009",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq PTC · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "GEN",
+    "name": "GEN DIGITAL",
+    "isin": "US6687711084",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq GEN · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "AKAM",
+    "name": "AKAMAI TECHNOLOGIES",
+    "isin": "US00971T1016",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq AKAM · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "SWKS",
+    "name": "SKYWORKS SOLUTIONS",
+    "isin": "US83088M1027",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq SWKS · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "TYL",
+    "name": "TYLER TECHNOLOGIES",
+    "isin": "US9022521051",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "NYSE",
+    "country": "USA",
+    "share_basis": "NYSE TYL · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "FSLR",
+    "name": "FIRST SOLAR",
+    "isin": "US3364331070",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq FSLR · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "ZBRA",
+    "name": "ZEBRA TECHNOLOGIES CLASS A",
+    "isin": "US9892071054",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq ZBRA · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "SMCI",
+    "name": "SUPER MICRO COMPUTER INC",
+    "isin": "US86800U3023",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq SMCI · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "FICO",
+    "name": "FAIR ISAAC",
+    "isin": "US3032501047",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "NYSE",
+    "country": "USA",
+    "share_basis": "NYSE FICO · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "TRMB",
+    "name": "TRIMBLE INC",
+    "isin": "US8962391004",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "Nasdaq",
+    "country": "USA",
+    "share_basis": "Nasdaq TRMB · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "GDDY",
+    "name": "GODADDY CLASS A",
+    "isin": "US3802371076",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "NYSE",
+    "country": "USA",
+    "share_basis": "NYSE GDDY · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
+  },
+  {
+    "ticker": "IT",
+    "name": "GARTNER",
+    "isin": "US3666511072",
+    "asset_type": "stock",
+    "cluster": "Information Technology",
+    "currency": "USD",
+    "quote_currency": "USD",
+    "financial_currency": "USD",
+    "exchange": "NYSE",
+    "country": "USA",
+    "share_basis": "NYSE IT · USD",
+    "identity_sources": [
+      "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf",
+      "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data?appSubType=ISHARES&appType=PRODUCT_PAGE&component=holdings.all&locale=en_GB&portfolioId=280510&targetSite=ishares-uk&userType=institutional&excludeContent=true&asOfDate=20261230&includeConfig=true"
+    ],
+    "fund_constituent": "IE00B3WJKG14",
+    "research_verified_at": "2026-12-30"
   }
 ]

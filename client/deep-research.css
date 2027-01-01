@@ -455,3 +455,50 @@ html[data-theme="light"] .deep-research-revenue {
   }
   .deep-research-back { margin-block-end: 6px; }
 }
+
+/* Fund research shares the existing module, table and theme styling. */
+#deep-research-content .fund-two-column {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.fund-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-block: 12px 8px; }
+.fund-controls :is(h4, .search) { margin: 0; }
+.fund-controls .search { width: auto; min-width: 180px; padding-inline: 9px; }
+.fund-controls button {
+  min-height: 33px;
+  padding-inline: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.fund-holding-name { display: grid; min-width: 180px; gap: 2px; }
+.fund-holding-link {
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--sky);
+}
+.fund-weight { display: inline-grid; min-width: 74px; gap: 3px; white-space: nowrap; }
+.fund-weight-track { display: block; min-height: 4px; background: var(--line-soft); border-radius: 2px; }
+.fund-weight-track > span { display: block; height: 4px; min-width: 0; background: var(--fresh-green); border-radius: 2px; }
+.fund-weight-track > span.is-negative { background: #d76774; }
+.fund-chart { margin: 16px 0; padding: 12px; border: 1px solid var(--line-soft); border-radius: 8px; }
+.fund-chart figcaption { font-weight: 600; }
+.fund-chart svg { display: block; width: 100%; max-height: 255px; }
+.fund-chart svg text { fill: var(--muted); font-size: 10px; }
+.fund-gridline { stroke: var(--line); stroke-width: 1; }
+.fund-chart-legend { display: flex; flex-wrap: wrap; gap: 16px; }
+.fund-chart-legend span::before {
+  content: ''; display: inline-block; margin-right: 6px; width: 8px; height: 8px;
+  border-radius: 2px; background: var(--fund-series-color);
+}
+.fund-heat-cell {
+  display: block; padding: 3px 5px; border-radius: 3px; text-align: center; white-space: nowrap;
+}
+.fund-heat-cell.is-up { background: color-mix(in srgb, var(--fresh-green) var(--fund-heat-strength), transparent); }
+.fund-heat-cell.is-down { background: color-mix(in srgb, #d76774 var(--fund-heat-strength), transparent); }
+@media (max-width: 760px) {
+  #deep-research-content .fund-two-column { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}

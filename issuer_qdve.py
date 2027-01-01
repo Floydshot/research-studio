@@ -14,11 +14,12 @@ import math
 import re
 import ssl
 from typing import Any, Callable
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
 
 SOURCE_URL = "https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf"
+HOLDINGS_ENDPOINT = "https://www.ishares.com/varnish-api/uk-retail01-product-data/product-data/api/v2/get-product-data"
 ISIN = "IE00B3WJKG14"
 FUND_NAME = "iShares S&P 500 Information Technology Sector UCITS ETF"
 MAX_BYTES = 4_000_000
@@ -40,8 +41,9 @@ def _text(value: Any) -> str:
 
 
 class _Components(HTMLParser):
-    def __init__(self) -> None:
+    def __init__(self, names: set[str] = _COMPONENTS) -> None:
         super().__init__(convert_charrefs=True)
+        self.names = names
         self.components: dict[str, dict[str, Any]] = {}
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -56,7 +58,7 @@ class _Components(HTMLParser):
             # An incomplete component cannot prove identity or valuation.
             raise ValueError("Malformed iShares product component") from exc
         if (not isinstance(value, dict) or not isinstance(value.get("componentId"), str)
-                or value["componentId"] not in _COMPONENTS):
+                or value["componentId"] not in self.names):
             return
         name = value["componentId"]
         if name in self.components and self.components[name] != value:
@@ -174,7 +176,8 @@ def _allowed_url(url: str) -> None:
         valid = (parsed.scheme == "https" and parsed.hostname == "www.ishares.com"
                  and parsed.username is None and parsed.password is None
                  and parsed.port in {None, 443} and "#" not in url
-                 and re.search(r"/products/280510(?:/|$)", parsed.path) is not None)
+                 and (re.search(r"/products/280510(?:/|$)", parsed.path) is not None
+                      or parsed.path == urlsplit(HOLDINGS_ENDPOINT).path))
     except (TypeError, ValueError):
         valid = False
     if not valid:
@@ -194,7 +197,10 @@ def _network_fetch(url: str) -> bytes:
         context = ssl.create_default_context(cafile=certifi.where())
     except ImportError:
         context = ssl.create_default_context()
-    request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html",
+    json_request = url.startswith(HOLDINGS_ENDPOINT + "?")
+    request = Request(url, headers={"User-Agent": USER_AGENT,
+                                   "Accept": "application/json" if json_request else "text/html",
+                                   "x-application-id": "pp-ui-csr",
                                    "Accept-Language": "en-GB,en;q=0.9"})
     opener = build_opener(_OfficialRedirectHandler(), HTTPSHandler(context=context))
     with opener.open(request, timeout=TIMEOUT_SECONDS) as response:
@@ -213,3 +219,115 @@ def fetch_qdve_fundamentals(now: datetime | None = None,
     result = parse_qdve_fundamentals(content.decode("utf-8"), moment)
     stamp = _clock(now).isoformat(timespec="seconds")
     return {**result, "retrieved_at": stamp, "verified_at": stamp}
+
+
+def _holdings_selector(document: str) -> tuple[dict[str, Any], int]:
+    # The server also emits a placeholder with no data context.
+    class Holdings(_Components):
+        def handle_starttag(self, tag, attrs):
+            raw = dict(attrs).get("componentprops")
+            if tag == "walrus-render-on-client" and raw:
+                item = json.loads(raw)
+                if item.get("componentId") == "holdings" and not item.get("context"):
+                    return
+            super().handle_starttag(tag, attrs)
+
+    parser = Holdings({"holdings"})
+    parser.feed(document)
+    item = parser.components["holdings"]
+    context = item["context"]
+    identity = {"productId": "280510", "portfolioType": "ISHARES_FUND_DATA",
+                "currencyCode": "USD", "aladdinFundTicker": "ISIUITTTL", "appSubType": "ISHARES"}
+    if any(context.get(key) != value for key, value in identity.items()):
+        raise ValueError("Unexpected iShares holdings identity")
+    day = int(item["initAsOfDates"]["all"])
+    _day(day)
+    return context, day
+
+
+def _holdings_url(context: dict[str, Any], day: int) -> str:
+    return HOLDINGS_ENDPOINT + "?" + urlencode({
+        "appSubType": "ISHARES", "appType": "PRODUCT_PAGE", "component": "holdings.all",
+        "locale": context["locale"], "portfolioId": "280510", "targetSite": context["targetSite"],
+        "userType": context["userType"], "excludeContent": "true", "asOfDate": day, "includeConfig": "true",
+    })
+
+
+def _isin_valid(value: Any) -> bool:
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Z]{2}[A-Z0-9]{9}[0-9]", value):
+        return False
+    digits = "".join(str(int(char, 36)) for char in value)
+    return sum(sum(map(int, str(int(char) * (1 + index % 2))))
+               for index, char in enumerate(reversed(digits))) % 10 == 0
+
+
+def parse_qdve_research(content: str, holdings: dict[str, Any], now: datetime | None = None) -> dict[str, Any]:
+    """Pair issuer NAV and holdings by product ID and explicit observation dates."""
+    moment = _clock(now)
+    core = parse_qdve_fundamentals(content, moment)
+    context, requested_day = _holdings_selector(content)
+    if (holdings.get("productId") != 280510 or holdings.get("fundName") != FUND_NAME
+            or holdings.get("currencyCode") != "USD" or holdings.get("aladdinFundTicker") != "ISIUITTTL"):
+        raise ValueError("Unexpected iShares holdings response")
+    points = holdings["componentsByNameMap"]["holdings"]["containersByNameMap"]["all"]["dataPointsByNameMap"]
+    if points["asOfDate"]["value"] != requested_day or not 0 <= (moment.date() - _day(requested_day)).days <= 14:
+        raise ValueError("Unexpected iShares holdings date")
+    mapping = {"ticker": "ticker", "name": "issueName", "isin": "isin", "assetClass": "assetClass",
+               "sector": "sectorName", "country": "countryOfRisk", "exchange": "exchange",
+               "currency": "marketCurrencyCode", "weight": "holdingPercent", "marketValue": "marketValue",
+               "unitPrice": "unitPrice", "units": "unitsHeld"}
+    columns = {key: points[column]["value"] for key, column in mapping.items()}
+    names = list(columns)
+    if any(not isinstance(values, list) for values in columns.values()) or len({len(v) for v in columns.values()}) != 1:
+        raise ValueError("iShares holdings columns are misaligned")
+    rows = [dict(zip(names, values)) for values in zip(*columns.values())]
+    equities = [row for row in rows if row["assetClass"] == "Equity"]
+
+    parser = _Components(_COMPONENTS | {"performance"})
+    parser.feed(content)
+    fundamentals = _points(parser.components["fundamentalsAndRisk"])
+    count = fundamentals["fundamentalsAndRisk.numHoldings"]["value"]
+    if (not equities or count != len(equities) or len({row["isin"] for row in equities}) != count
+            or any(not _isin_valid(row["isin"]) or not row["ticker"] or not row["name"] for row in equities)
+            or any(not isinstance(row["weight"], (float, int)) or not math.isfinite(row["weight"]) for row in rows)
+            or abs(sum(row["weight"] for row in rows) - 100) > 0.5):
+        raise ValueError("iShares holdings count, identity or weight did not reconcile")
+
+    chart = parser.components["performance"]["containersByNameMap"]["chart"]["dataPointsByNameMap"]
+    if chart["currencySymbol"]["value"] != "USD" or chart["fundName"]["value"].casefold() != FUND_NAME.casefold():
+        raise ValueError("iShares NAV series identity did not match")
+
+    def series(field: str) -> list:
+        point = chart[field]
+        if len(point["asOfDate"]) != len(point["value"]):
+            raise ValueError("iShares performance columns are misaligned")
+        values = [[_day(day).isoformat(), _positive(float(value), 1e9)] for day, value in
+                  zip(point["asOfDate"], point["value"])]
+        if (len(values) < 2 or any(a[0] >= b[0] for a, b in zip(values, values[1:]))
+                or values[-1][0] > moment.date().isoformat()):
+            raise ValueError("Invalid iShares performance series")
+        return values
+
+    facts = _points(parser.components["keyFundFacts"])
+    aum = facts["keyFundFacts.totalNetAssetsFundLevel"]
+    nav_date, nav = series("navData")[-1]
+    return {
+        "version": 1, "isin": ISIN, "sourceUrl": SOURCE_URL,
+        "holdingsUrl": _holdings_url(context, requested_day), "holdingsAsOf": _day(requested_day).isoformat(),
+        "retrievedAt": moment.isoformat(timespec="seconds"), "currency": "USD",
+        "equityCount": count, "holdings": rows,
+        "netAssets": _positive(aum["value"], 1e13), "netAssetsAsOf": _day(aum["asOfDate"]).isoformat(),
+        "nav": nav, "navAsOf": nav_date,
+        "ter": core.get("ter_percent"), "pe": core["current_pe"], "peAsOf": core["as_of"],
+        "navReturn": series("performanceData"), "indexReturn": series("benchmarkData"),
+        "indexName": chart["benchmarkName"]["value"],
+    }
+
+
+def fetch_qdve_research(document: str, now: datetime | None = None,
+                        fetcher: Callable[[str], bytes] | None = None) -> dict[str, Any]:
+    context, day = _holdings_selector(document)
+    response = (fetcher or _network_fetch)(_holdings_url(context, day))
+    if not isinstance(response, bytes) or len(response) > MAX_BYTES:
+        raise ValueError("Invalid iShares holdings payload")
+    return parse_qdve_research(document, json.loads(response), now)

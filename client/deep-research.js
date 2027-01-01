@@ -26,6 +26,8 @@
 
   const modules = ['fiscal-year','fund','business','price-history','charting','segments','revenue-flow','geography',
     'dividends-per-share','range-trend','statements','earnings-call'];
+  const fundModules = ['fund','business','price-history','charting','fund-holdings','fund-allocation',
+    'fund-valuation','fund-performance','fund-seasonality','dividends-per-share'];
   const dayMs = 86400000;
   const income = [
     ['Umsatz','revenue'], ['Herstellungskosten','costOfRevenue'], ['Bruttogewinn','grossProfit'],
@@ -132,7 +134,8 @@
     const body = el('tbody');
     for (const [label, ...cells] of rows) {
       const row = el('tr');
-      const name = el('th', '', label);
+      const name = el('th');
+      name.append(label instanceof Node ? label : String(label ?? '—'));
       name.scope = 'row';
       row.append(name, ...cells.map(value => {
         const cell = el('td');
@@ -250,24 +253,44 @@
   const reportFields = filing => Object.entries(window.TreehouseResearchChartData?.reportMetrics(filing) ?? {})
     .map(([key,{label,unit}])=>[label,key,({percent:'%', 'per-share':'price', multiple:'multiple', shares:'number',count:'number'})[unit]]);
 
-  function fundOverview(filing) {
-    const fund = filing.fund;
-    const section = panel('fund','Fondskennzahlen',fund.asOf ? berlinDate.format(Date.parse(fund.asOf)) : '');
+  function fundOverview(filing, stock, snapshot) {
+    const fund = filing?.fund ?? {};
+    const currency = snapshot?.currency ?? filing?.currency;
+    const section = panel('fund','Fondskennzahlen');
     const stats = el('dl','deep-research-metrics deep-research-fiscal');
+    const rates = snapshot ? window.TreehouseResearchFunds.changes(snapshot.navReturn, 120) : null;
+    const returns = stock.returns;
+    const reportedRate = returns?.basis === 'total_return' && ['live','previous'].includes(returns.source_status)
+      ? ['10y','5y','3y','1y'].map(key => [key, returns.periods?.[key]]).find(([, item]) => finite(item?.value))
+      : null;
+    const annualReturn = rates ? [signed(rates.annual), '10 Jahre · USD-NAV · bis ' + reportDate(rates.end)]
+      : reportedRate ? [signed(reportedRate[1].value), reportedRate[0].slice(0,-1) + ' J. · '
+        + returns.currency + ' · Gesamtrendite bis ' + reportDate(reportedRate[1].end)]
+      : ['—', ''];
+    const metadata = stock.field_metadata?.current_pe;
+    const issuerPe = metadata?.fact_type === 'fund_holdings_trailing_pe' && metadata.isin === isin(stock)
+      && metadata.as_of >= (snapshot?.peAsOf ?? '') && finite(stock.current_pe);
+    const pe = issuerPe ? stock.current_pe : snapshot?.pe ?? fund.priceEarnings;
+    const peDate = issuerPe ? metadata.as_of : snapshot?.peAsOf ?? fund.asOf;
+    const ter = snapshot?.ter ?? stock.etf_profile?.annual_expense_ratio_pct ?? fund.ter ?? stock.fundamentals_reference?.ter_percent;
+    const holdings = snapshot?.equityCount ?? fund.holdings;
     const entries = [
-      ['Fondsvermögen',finite(fund.netAssets)?amount(fund.netAssets,filing.currency,true):null], ['NAV je Anteil',finite(fund.nav)?amount(fund.nav,filing.currency):null],
-      ['Laufende Kosten (TER)',finite(fund.ter)?twoDecimals.format(fund.ter)+' %':null],
-      ['Positionen',finite(fund.holdings) ? integer.format(fund.holdings) : null],
-      ['KGV des Fonds',finite(fund.priceEarnings)?twoDecimals.format(fund.priceEarnings)+'×':null],
-      ['KBV des Fonds',finite(fund.priceBook)?twoDecimals.format(fund.priceBook)+'×':null],
+      ['Fondsvermögen',amount(snapshot?.netAssets ?? fund.netAssets,currency,true), reportDate(snapshot?.netAssetsAsOf ?? fund.asOf)],
+      ['NAV je Anteil',amount(snapshot?.nav ?? fund.nav,currency), reportDate(snapshot?.navAsOf ?? fund.asOf)],
+      ['Kosten pro Jahr (TER)',finite(ter) ? twoDecimals.format(ter)+' %' : '—'],
+      ['Rendite pro Jahr',...annualReturn],
+      ['Aktienpositionen',finite(holdings) ? integer.format(holdings) : '—',reportDate(snapshot?.holdingsAsOf ?? fund.asOf)],
+      ['KGV des Fonds',finite(pe) ? twoDecimals.format(pe)+'×' : '—', (snapshot || issuerPe ? 'iShares · ' : '') + reportDate(peDate)],
       ['Gewinnverwendung',fund.incomeTreatment],['Nachbildung',fund.replication]
     ];
-    for (const [label,value] of entries) if (value) definition(stats,label,value);
+    for (const [label,value,note] of entries) if (value) definition(stats,label,value,note === '—' ? '' : note);
     section.append(stats);
-    if (fund.allocation?.length) section.append(table(['Branche','Anteil am Marktwert'],fund.allocation.map(({name,weight})=>[
-      name,finite(weight)?twoDecimals.format(weight)+' %':'—'
-    ]),'Branchenaufteilung des ETF'));
-    if (filing.sources?.[0]?.url) section.append(sourceLink('Fondsprofil öffnen',filing.sources[0].url));
+    if (snapshot || issuerPe) section.append(el('p','deep-research-muted',
+      'iShares-KGV auf Basis der letzten zwölf Monate. Negative Gewinne und Sondereffekte sind ausgeschlossen; das KGV je Unternehmen ist bei 60 gedeckelt.'));
+    if (!snapshot && fund.allocation?.length) section.append(table(['Branche','Anteil am Marktwert'],
+      fund.allocation.map(({name,weight}) => [name, pct(weight)]), 'Branchenaufteilung des ETF'));
+    const source = snapshot?.sourceUrl ?? filing?.sources?.[0]?.url ?? stock.etf_profile?.annual_expense_ratio_source_url;
+    if (source) section.append(sourceLink('Fondsprofil öffnen',source));
     return section;
   }
 
@@ -479,6 +502,7 @@
     let activeDepot = 'overview';
     const filings = new Map();
     const priceReports = new WeakMap();
+    const fundSnapshots = new WeakMap();
     let lastAnchor;
     const readings = new Map();
     const estimates = new Map();
@@ -765,13 +789,23 @@
         });
       }
       const currentFiling = filings.get(stock.ticker);
+      const isFund = stock.asset_type === 'etf' || Boolean(currentFiling?.fund);
+      const fundTools = window.TreehouseResearchFunds;
+      if (isFund && fundTools && !fundSnapshots.has(stock)) {
+        fundSnapshots.set(stock, undefined);
+        fundTools.snapshot(stock).then(data => {
+          fundSnapshots.set(stock, data);
+          if (activeTicker === stock.ticker) render();
+        });
+      }
+      const fundSnapshot = fundSnapshots.get(stock);
       headline.append(companyHeader(stock,currentFiling));
       const loadingFiling = filings.has(stock.ticker) && currentFiling===undefined;
       const years = currentFiling?.annual ?? [];
       const currency = currentFiling?.currency;
       const available = new Map();
       const company = profile(stock,currentFiling);
-      if (!currentFiling) {
+      if (!currentFiling && !isFund) {
         const valuation = el('dl','deep-research-metrics');
         const fields = [['P/E','current_pe'],['Forward P/E','forward_pe'],['P/S','ps_ratio']];
         for (const [label,key] of fields) if (finite(stock[key]) && stock[key] > 0) {
@@ -782,7 +816,7 @@
         if (valuation.childElementCount) company.append(valuation);
       }
       available.set('business',company);
-      if (currentFiling?.fund) available.set('fund',fundOverview(currentFiling));
+      if (isFund) available.set('fund',fundOverview(currentFiling,stock,fundSnapshot));
       const loadPrices = item => {
         if (chartData?.load && !priceReports.has(item)) {
           priceReports.set(item,chartData.load(item,{fxRate:context.fxRate}).catch(()=>null));
@@ -794,9 +828,9 @@
         available.set('price-history',priceHistory(stock,prices,chartData,{
           filing:currentFiling, peers:context.holdings ?? [], loadPrices
         }));
-        if (!currentFiling?.fund) available.set('range-trend',rangeAndTrend(stock,prices,currentFiling));
+        if (!isFund) available.set('range-trend',rangeAndTrend(stock,prices,currentFiling));
       }
-      if (years.length && currency) {
+      if (!isFund && years.length && currency) {
         const year = years.at(-1);
         available.set('fiscal-year',fiscal(years,currency,currentFiling));
         const splitYears = currentFiling.breakdownBase ? years.map(row=>({...row,revenue:row[currentFiling.breakdownBase]})) : years;
@@ -826,11 +860,29 @@
       const estimateId = !loadingFiling && estimateIsin(stock,currentFiling);
       if (!loadingFiling) {
         available.set('dividends-per-share',window.TreehouseResearchDividends?.render(stock,currentFiling));
-        if (!currentFiling?.fund) available.set('earnings-call',window.TreehouseResearchEarnings?.render({
+        if (!isFund) available.set('earnings-call',window.TreehouseResearchEarnings?.render({
           stock, filing:currentFiling, panel, amount, definition, reportPeriod, reportDate, prices
         }));
       }
-      content.append(fragment(modules.map(key=>available.get(key)).filter(Boolean)));
+      if (isFund && fundTools) {
+        const toolset = {el, panel, table, definition, amount, reportDate, sourceLink,
+          resolveHolding: row => row.isin && row.assetClass === 'Equity'
+            ? context.catalog.find(item => isin(item) === row.isin && item.ticker === row.ticker)
+              ?? context.catalog.find(item => isin(item) === row.isin)
+            : null,
+          openHolding: item => select(item.ticker)};
+        if (fundSnapshot === undefined) {
+          const pending = panel('fund-holdings','Positionen');
+          pending.append(el('p','deep-research-muted','Fondspositionen werden geladen …'));
+          available.set('fund-holdings', pending);
+        } else {
+          for (const node of [...fundTools.renderHoldings(fundSnapshot,stock,toolset),
+            ...fundTools.renderPerformance(fundSnapshot,stock,prices,toolset)]) {
+            available.set(node.id.slice('research-'.length),node);
+          }
+        }
+      }
+      content.append(fragment((isFund ? fundModules : modules).map(key=>available.get(key)).filter(Boolean)));
       const anchor = location.hash === '#research-price-history' && stock.ticker;
       if (anchor && anchor!==lastAnchor) {
         lastAnchor = anchor;

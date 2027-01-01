@@ -7061,6 +7061,11 @@ if _RESEARCH_CATALOG.is_file():
 RESERVE_REFERENCES.append(lgen_reference())
 RESERVE_TICKERS = frozenset(reference['ticker'] for reference in RESERVE_REFERENCES)
 RESEARCH_FILERS = {ref['ticker']:ref['sec_cik'] for ref in RESERVE_REFERENCES if ref.get('research_rule') and type(ref.get('sec_cik')) is int}
+_QDVE_RESEARCH_SEED = Path(__file__).resolve().with_name("client") / "etf-qdve-research.json"
+_QDVE_RESEARCH = json.loads(_QDVE_RESEARCH_SEED.read_text(encoding="utf-8")) if _QDVE_RESEARCH_SEED.is_file() else {}
+_QDVE_EQUITY_ISINS = {row["ticker"]: row["isin"] for row in _QDVE_RESEARCH.get("holdings", [])
+                     if row["assetClass"] == "Equity"}
+_QDVE_NEW_CATALOG_TICKERS = {ref["ticker"] for ref in RESERVE_REFERENCES if ref.get("fund_constituent") == QDVE_ISIN}
 
 
 def apply_classic_annual_roe(stock: dict[str, Any], previous: dict[str, Any]) -> None:
@@ -9473,7 +9478,8 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int,
             # arrives, making an older return history appear freshly complete.
             # calculate_period_returns must see the gap and reject it until
             # the provider supplies that session's actual closing price.
-            long_history = security.history(period="max", interval="1d", auto_adjust=False, actions=True, keepna=True, timeout=12)
+            long_history = security.history(period="1y" if ticker in _QDVE_NEW_CATALOG_TICKERS else "max",
+                                            interval="1d", auto_adjust=False, actions=True, keepna=True, timeout=12)
             metadata = security.get_history_metadata()
             trading_volume = completed_trading_volume(long_history, metadata, ticker, datetime.fromisoformat(iso_now()))
             if trading_volume:
@@ -9578,8 +9584,10 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int,
             # An optional dated basket multiple must not delay the quote,
             # observed cash or returns already delivered to the watchdog.
             try:
-                from issuer_qdve import fetch_qdve_fundamentals
-                pipe.send(dict(fundamentals=fetch_qdve_fundamentals()))
+                from issuer_qdve import SOURCE_URL, _network_fetch, fetch_qdve_fundamentals, fetch_qdve_research
+                page = _network_fetch(SOURCE_URL)
+                pipe.send(dict(fundamentals=fetch_qdve_fundamentals(fetcher=lambda url: page)))
+                pipe.send(dict(etf_research=fetch_qdve_research(page.decode("utf-8"))))
             except Exception as exc:
                 pipe.send(dict(warnings=[f"iShares Fondskennzahlen: {type(exc).__name__}: {str(exc)[:180]}"]))
         if ticker == LGEN_TICKER:
@@ -9908,6 +9916,13 @@ def apply_etf_fundamentals(stock: dict[str, Any], previous: dict[str, Any],
     if stock.get("ticker") != QDVE_TICKER:
         return
     checked = iso_now()
+    current_day = checked[:10]
+    snapshots = [item for item in (payload.get("etf_research"), previous.get("etf_research"), _QDVE_RESEARCH)
+                 if isinstance(item, dict) and item.get("isin") == QDVE_ISIN and item.get("version") == 1
+                 and item.get("holdings") and item.get("navReturn")
+                 and item.get("holdingsAsOf", "9999") <= current_day and item["navReturn"][-1][0] <= current_day]
+    if snapshots:
+        stock["etf_research"] = max(snapshots, key=lambda item: (item["holdingsAsOf"], item["navReturn"][-1][0]))
     fresh = valid_qdve_fundamentals(payload.get("fundamentals"), checked)
     prior = valid_qdve_fundamentals(previous.get("field_metadata", {}).get("current_pe"), checked)
     reference = valid_qdve_fundamentals(stock.get("fundamentals_reference"), checked)
@@ -10088,6 +10103,19 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
         stock["as_of"] = previous.get("as_of")
     else:
         stock["as_of"] = None
+    isin = _QDVE_EQUITY_ISINS.get(stock["ticker"])
+    if isin and stock.get("isin") in (None, isin):
+        stock.setdefault("isin", isin)
+        snapshot = previous.get("fund_lookthrough")
+        if (info.get("symbol") == stock["ticker"] and info.get("quoteType") == "EQUITY"
+                and info.get("currency") == info.get("financialCurrency") == "USD"
+                and payload.get("info_retrieved_at")):
+            snapshot = dict(isin=isin, asOf=payload["info_retrieved_at"], currency="USD",
+                            eps=finite_number(info.get("trailingEps")), marketCap=finite_number(info.get("marketCap")),
+                            pe=finite_number(info.get("trailingPE")), earningsGrowth=finite_number(info.get("earningsQuarterlyGrowth")),
+                            roe=finite_number(info.get("returnOnEquity")))
+        if snapshot and snapshot.get("isin") == isin:
+            stock["fund_lookthrough"] = snapshot
     apply_researched_metrics(stock, previous, payload, iso_now())
     if stock.get('research_rule') and stock.get('currency')=='USD':
         for field, measured in (payload.get('research_metrics') or {}).items():
