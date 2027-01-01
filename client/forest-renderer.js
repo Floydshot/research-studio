@@ -13,7 +13,7 @@ const sceneNames = ['Misty forest canopy', 'Redwood forest', 'Treehouse above th
 const sceneKeys = ['canopy', 'redwood', 'treehouse', 'oak', 'quartz-run', 'new-guinea', 'mountain-canopy', 'rainforest-recovery'];
 const firmScenes = Array.from(document.querySelectorAll('#firm-quotes [data-firm-chapter]'),
   chapter => sceneKeys.indexOf(chapter.dataset.firmChapter));
-const homeSceneOrder = ['quartz-run', 'mountain-canopy', 'rainforest-recovery']
+const homeSceneOrder = ['mountain-canopy', 'quartz-run', 'rainforest-recovery']
   .map(key => sceneKeys.indexOf(key)).filter(index => !firmScenes.includes(index));
 const defaultHomeScene = homeSceneOrder[0];
 const oakScene = sceneKeys.indexOf('oak');
