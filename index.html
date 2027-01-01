@@ -748,8 +748,8 @@
     }
   </style>
   <link rel="stylesheet" href="client/appearance.css?v=mobile-studio-order">
-  <link rel="stylesheet" href="client/performance.css?v=position-table-sort">
-  <link rel="stylesheet" href="client/deep-research.css?v=earnings-calendar-grid">
+  <link rel="stylesheet" href="client/performance.css?v=purchase-history-preview">
+  <link rel="stylesheet" href="client/deep-research.css?v=rounded-earnings-tables">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=forest-themes">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
   <link rel="stylesheet" href="client/deep-research-dividends.css?v=research-chart-calls">
@@ -1058,20 +1058,26 @@
                 </div>
               </div>
             </section>
-            <details id="performance-activity">
-              <summary class="performance-disclosure"><span id="performance-purchase-title" class="dashboard-section-title">Purchase history</span><span id="performance-purchase-count"></span><svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg></summary>
-              <button id="performance-add-purchase" type="button" hidden>Add shares</button>
-              <p id="performance-purchase-empty" class="performance-note">No purchases or transfers saved for the selected positions yet.</p>
-              <div id="performance-purchase-table" class="deep-research-table-scroll" role="region" aria-labelledby="performance-purchase-title" tabindex="0" hidden>
-                <table>
-                  <thead><tr><th scope="col">Position</th><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Shares</th><th scope="col">Total cost</th><th scope="col" title="Total cost divided by shares for imported history">Cost per share</th><th scope="col">Rating</th></tr></thead>
-                  <tbody id="performance-purchases"></tbody>
-                </table>
-              </div>
-            </details>
             <section id="performance-ratings" class="performance-score-grid" aria-label="Purchase ratings"></section>
             <section id="performance-benchmarks" aria-label="ETF comparison" hidden>
               <div id="performance-benchmark-cards" class="performance-score-grid"></div>
+            </section>
+            <section id="performance-activity" aria-labelledby="performance-purchase-title">
+              <h2 class="performance-purchase-heading">
+                <button id="performance-purchase-toggle" class="performance-disclosure" type="button" aria-expanded="false" aria-controls="performance-purchase-table">
+                  <span id="performance-purchase-title" class="dashboard-section-title">Purchase History</span>
+                  <span id="performance-purchase-count"></span>
+                  <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
+                </button>
+              </h2>
+              <button id="performance-add-purchase" type="button" hidden>Add shares</button>
+              <p id="performance-purchase-empty" class="performance-note">No purchases or transfers saved for the selected positions yet.</p>
+              <div id="performance-purchase-table" class="deep-research-table-scroll treehouse-rounded-table" role="region" aria-labelledby="performance-purchase-title" tabindex="0" hidden>
+                <table>
+                  <thead><tr><th scope="col">Position</th><th scope="col">Date</th><th scope="col">Shares</th><th scope="col" title="Total cost divided by shares for imported history">Cost per share</th><th scope="col">Total cost</th><th scope="col" title="Purchase cost divided by the full position value at the latest available EUR quote">% of stock</th><th scope="col">Rating</th></tr></thead>
+                  <tbody id="performance-purchases"></tbody>
+                </table>
+              </div>
             </section>
             <dialog id="performance-entry-dialog" aria-labelledby="performance-entry-title">
               <h2 id="performance-entry-title"></h2>
@@ -1162,8 +1168,8 @@
             <div id="deep-research-heading" hidden></div>
             <nav id="deep-research-depot-tabs" class="tabs studio-depot-tabs" role="tablist" aria-label="Select a depot" hidden></nav>
             <form id="deep-research-search" role="search" aria-label="Research stocks" hidden>
-              <label class="sr-only" for="deep-research-query">Search Stocks</label>
-              <input id="deep-research-query" type="search" placeholder="Search Stocks" autocomplete="off" spellcheck="false" aria-controls="deep-research-results">
+              <label class="sr-only" for="deep-research-query">Search Stonk</label>
+              <input id="deep-research-query" type="search" placeholder="Search Stonk" autocomplete="off" spellcheck="false" aria-controls="deep-research-results">
               <div id="deep-research-results" hidden></div>
             </form>
             <figure class="deep-research-visual studio-visual">
@@ -1360,7 +1366,7 @@
   <script src="client/eur-market.js?v=eur-listings"></script>
   <script src="client/open-project-demo.js?v=3"></script>
   <script src="client/performance-model.js?v=position-table-sort"></script>
-  <script src="client/performance.js?v=position-table-sort"></script>
+  <script src="client/performance.js?v=purchase-history-preview"></script>
   <script src="client/deep-research-breakdown.js?v=research-chart-workspace"></script>
   <script src="client/deep-research-sankey.js?v=research-depots"></script>
   <script src="client/deep-research-chart-data.js?v=quarter-document-cards"></script>
@@ -1372,7 +1378,7 @@
   <script src="client/deep-research-dividends.js?v=quarterly-research"></script>
   <script src="client/deep-research-earnings.js?v=pdf-toolbar-line"></script>
   <script src="client/deep-research-funds.js?v=quarterly-research"></script>
-  <script src="client/deep-research.js?v=earnings-calendar-grid"></script>
+  <script src="client/deep-research.js?v=rounded-earnings-tables"></script>
   <script src="client/news-market.js?v=index-heatmaps"></script>
   <script src="client/news-context.js"></script>
   <script src="client/news.js?v=direct-links"></script>

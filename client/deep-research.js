@@ -500,7 +500,6 @@
     const depotTabs = root.querySelector('#deep-research-depot-tabs');
     const content = root.querySelector('#deep-research-content');
     const input = search.querySelector('input');
-    const searchLabel = search.querySelector('label');
     const results = search.querySelector('#deep-research-results');
     const searchHeader = search.parentElement;
     const searchAnchor = search.nextElementSibling;
@@ -508,9 +507,6 @@
     function placeSearch() {
       if (mobile.matches) content.after(search);
       else searchHeader.insertBefore(search,searchAnchor);
-      const label = mobile.matches ? 'Search' : 'Search Stocks';
-      searchLabel.textContent = label;
-      input.placeholder = label;
     }
     placeSearch();
     mobile.addEventListener('change',placeSearch);
@@ -622,7 +618,9 @@
           event.preventDefault();
           select(stock.ticker);
         });
-        tile.append(logo(stock,'stock-symbol'),el('strong','',label(stock)),el('span','deep-research-muted',stock.ticker));
+        const name = el('strong','treehouse-table-stock-name',label(stock));
+        name.title = label(stock);
+        tile.append(logo(stock,'stock-symbol'),name,el('span','deep-research-muted',stock.ticker));
         grid.append(tile);
       }
       return grid;
@@ -692,14 +690,13 @@
     function calendarIdentity(stock) {
       const anchor = el('a','fund-holding-link');
       anchor.href = stockUrl(stock.ticker);
+      anchor.title = [label(stock),stock.ticker,isin(stock)].filter(Boolean).join(' · ');
       anchor.addEventListener('click',event=>{
         if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
         event.preventDefault();
         select(stock.ticker);
       });
-      const copy = el('span','fund-holding-identity');
-      copy.append(el('span','',label(stock)),el('small','deep-research-muted',[stock.ticker,isin(stock)].filter(Boolean).join(' · ')));
-      anchor.append(logo(stock,'stock-symbol fund-holding-logo'),copy);
+      anchor.append(logo(stock,'stock-symbol fund-holding-logo'),el('span','treehouse-table-stock-name',label(stock)));
       return anchor;
     }
 
@@ -720,8 +717,8 @@
         const query = el('input','deep-research-calendar-search');
         query.id = heading.id+'-search';
         query.type = 'search';
-        query.placeholder = 'Aktie suchen';
-        query.setAttribute('aria-label',caption+' durchsuchen');
+        query.placeholder = 'Search Stonk';
+        query.setAttribute('aria-label','Search Stonk in '+caption);
         query.value = calendarQueries.get(key) ?? '';
         toolbar.append(heading,query);
         const rows = entries.map(([stock,entry])=>{
@@ -736,13 +733,15 @@
           if (entry?.reportStatus==='awaiting-statements') close.title = 'Weiterhin verfügbarer Abschluss · neue Daten ausstehend';
           return [calendarIdentity(stock),earnings,close];
         });
-        const frame = table(['Aktie','Nächste Earnings','Letzter Abschluss'],rows,caption+' · Termine');
+        const frame = table(['','Nächste Earnings','Letzter Abschluss'],rows,caption+' · Termine');
         frame.id = heading.id+'-table';
         query.setAttribute('aria-controls', frame.id);
-        frame.classList.add('deep-research-calendar-table');
+        frame.classList.add('deep-research-calendar-table','treehouse-rounded-table');
         const columns = el('colgroup');
         columns.append(el('col'),el('col'),el('col'));
-        frame.querySelector('table').prepend(columns);
+        const calendar = frame.querySelector('table');
+        calendar.prepend(columns);
+        calendar.tHead.rows[0].cells[0].append(el('span','sr-only','Stonk'));
         const body = frame.querySelector('tbody');
         const searchableRows = [...body.rows].map((row,index)=>{
           const stock = entries[index][0];

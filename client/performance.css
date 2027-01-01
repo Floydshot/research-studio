@@ -565,31 +565,27 @@ body[data-studio="performance"] #summary { display: none; }
   color: var(--faint);
 }
 
+.performance-purchase-heading { margin: 0; }
 .performance-disclosure {
   display: flex;
+  width: 100%;
   align-items: center;
-  cursor: pointer;
   gap: 10px;
-  list-style: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
 }
 
-.performance-disclosure::-webkit-details-marker { display:none; }
+.performance-disclosure:disabled { cursor: default; opacity: 1; }
 .performance-disclosure svg { margin-inline-start: auto; }
-#performance-activity[open] .performance-disclosure svg { transform:rotate(180deg); }
-#performance-purchase-count { font-size:11px; color:var(--faint); }
+.performance-disclosure[aria-expanded="true"] svg { transform:rotate(180deg); }
+#performance-purchase-count { font-size: 11px; font-weight: 400; color: var(--faint); }
 
 #performance-purchase-table {
   --purchase-history-row-height: 2.375rem;
-  max-block-size: calc(6 * var(--purchase-history-row-height));
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
   margin-block-start: 10px;
-}
-
-#performance-purchase-table table {
-  border-collapse: separate;
-  border-spacing: 0;
 }
 
 #performance-purchase-table :is(th,td) {
@@ -597,17 +593,25 @@ body[data-studio="performance"] #summary { display: none; }
   padding-block: 0;
 }
 
-#performance-purchase-table thead th {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 1;
-  background: var(--surface);
+#performance-purchase-table .stock-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 7px;
+  inline-size: clamp(9rem, 19vw, 15rem);
 }
-
-#performance-purchase-table tbody th { color: var(--text); font-weight: 500; }
+#performance-purchase-table .stock-symbol { inline-size: 22px; block-size: 22px; }
+#performance-purchase-table .stock-names { min-width: 0; }
+#performance-purchase-table .stock-category { display: none; }
+#performance-purchase-table .stock-title { font-size: inherit; font-weight: 500; }
 #performance-purchase-table :is(th,td):nth-child(2),
-#performance-purchase-table :is(th,td):nth-child(3),
 #performance-purchase-table :is(th,td):last-child { text-align: start; }
+
+@media (min-width: 901px) {
+  #performance-purchase-table { overflow: visible; }
+}
+@media (max-width: 900px) {
+  #performance-purchase-table { max-block-size: 75dvh; }
+}
 
 .performance-rating {
   width: fit-content;
@@ -771,8 +775,7 @@ button.performance-rating { border: 0; cursor: pointer; }
 }
 .performance-score-stock .stock-category { display: none; }
 .performance-score-stock .stock-title {
-  white-space: normal;
-  overflow-wrap: anywhere;
+  text-overflow: clip;
   font-size: 13px;
   font-weight: 500;
 }

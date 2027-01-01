@@ -24,6 +24,11 @@
     sp500:{label:'S&P 500',ticker:'SXR8.DE',source:'https://www.ishares.com/de/privatanleger/de/produkte/253743/ishares-core-s-p-500-ucits-etf-sxr8'},
     nasdaq:{label:'Nasdaq 100',ticker:'SXRV.DE',source:'https://www.ishares.com/de/privatanleger/de/produkte/253741/ishares-nasdaq-100-ucits-etf-sxrv'}
   };
+  const floydRatingStocks={
+    perfect:['AMZN','PANW','GOOGL'],
+    good:['NVDA','ANET','META'],
+    'not-cool':['NET','AAPL','MSFT']
+  };
   const layers={
     reference:{label:'Hist. P/E',axis:'reference'},
     fair:{label:'Fair Value',axis:'y'},
@@ -348,6 +353,7 @@
   const purchases = window.TreehousePurchases;
   const defaultPeriod = '1d';
   const defaultPositionPeriod = 'max';
+  const purchasePreviewSize = 5;
   let section, context, positions = [], selected = '', chart, request = 0, pending = false;
   let chartRatingUpdates;
   let range = defaultPeriod, positionRange = defaultPositionPeriod, positionSort = null, pinned = null;
@@ -382,6 +388,7 @@
     scrubSeries=[];
     if(!section) return;
     for(const id of ['performance-positions-body','performance-purchases','performance-ratings','performance-benchmark-cards']) $(id).replaceChildren();
+    showPurchaseHistory(false);
     $('performance-position-table').hidden=true;
     $('performance-overview-depots').hidden=true;
     $('performance-benchmarks').hidden=true;
@@ -668,8 +675,8 @@
     });
     mountBuyDialog();
     mountEntryDialog();
-    $('performance-activity').addEventListener('toggle',event=>{
-      if(event.currentTarget.open) $('performance-purchase-table').scrollTop=0;
+    $('performance-purchase-toggle').addEventListener('click',event=>{
+      showPurchaseHistory(event.currentTarget.getAttribute('aria-expanded')!=='true');
     });
     const legend=$('performance-purchase-volume-legend');
     legend.replaceChildren(...model.purchaseSentimentBands.map(({key,label})=>{
@@ -787,7 +794,7 @@
       focusedBuy=null;
       availableBuys=[];
       selected='';
-      $('performance-activity').open=false;
+      showPurchaseHistory(false);
     }
     if(change) purchaseHistories=null;
     context=next;
@@ -1255,7 +1262,7 @@
         selected=selected===ticker ? '' : ticker;
         selectedPurchasePeriod=null;
         selectedPurchaseBand=null;
-        $('performance-activity').open=false;
+        showPurchaseHistory(false);
         paint(false);
         if(rowTop!==null) {
           const shift=row.getBoundingClientRect().top-rowTop;
@@ -1690,18 +1697,41 @@
     });
   }
 
-  function renderPurchases(history) {
+  function showPurchaseHistory(expanded) {
+    const control=$('performance-purchase-toggle');
+    const rows=$('performance-purchases').rows;
+    const canExpand=rows.length>purchasePreviewSize;
+    expanded=expanded && canExpand;
+    control.disabled=!canExpand;
+    control.setAttribute('aria-expanded',String(expanded));
+    for(let index=purchasePreviewSize; index<rows.length; index++) rows[index].hidden=!expanded;
+    if(!expanded) $('performance-purchase-table').scrollTop=0;
+  }
+
+  function renderPurchases(history,scope) {
+    const byTicker=new Map(scope.map(item=>{
+      const {shares}=positionHoldings(item);
+      const quote=context.quoteEUR(item.stock)?.value ?? item.quotes.at(-1)?.value;
+      return [item.stock.ticker,{stock:item.stock,value:Number.isFinite(shares) ? shares*quote : null}];
+    }));
     $('performance-purchases').replaceChildren(...history.map(trade=>{
       const row=el('tr');
       const {price,shares}=adjustedBuy(trade);
       const transfer=trade.type==='transfer';
-      const position=el('th',null,trade.stockName);
+      const {stock,value}=byTicker.get(trade.ticker);
+      const ofStock=!transfer && Number.isFinite(trade.amount) && Number.isFinite(value) && value>0
+        ? trade.amount/value : null;
+      const position=el('th');
       position.scope='row';
+      const identity=context.cardHead(stock);
+      identity.querySelector('.stock-title').classList.add('treehouse-table-stock-name');
+      position.append(identity);
       row.append(position);
-      for(const value of [dateText(trade.date),transfer ? 'Transfer' : 'Purchase',
+      for(const value of [dateText(trade.date),
         (trade.historical ? lotQuantity : quantity).format(shares),
+        price===null ? '—' : (trade.historical ? costPerShare : execution).format(price),
         trade.amount===null ? '—' : execution.format(trade.amount),
-        price===null ? '—' : (trade.historical ? costPerShare : execution).format(price)]) {
+        Number.isFinite(ofStock) ? share.format(ofStock) : '—']) {
         row.append(el('td',null,value));
       }
       if(transfer) {
@@ -1709,7 +1739,7 @@
         row.append(el('td',null,'—'));
         return row;
       }
-      if(trade.transferOrigin) row.children[2].title='Modeled purchase from a transfer';
+      if(trade.transferOrigin) row.children[1].title='Modeled purchase from a transfer';
       const cell=el('td');
       const rating=button(purchases.ratings[trade.key].label,'performance-rating '+trade.key);
       rating.setAttribute('aria-label',(context.readOnly?'View purchase':'Edit rating')+' · '+trade.stockName+' · '+dateText(trade.date));
@@ -1722,19 +1752,19 @@
     $('performance-purchase-empty').hidden=history.length>0;
     $('performance-purchase-table').hidden=!history.length;
     $('performance-purchase-count').textContent=history.length ? String(history.length) : '';
+    showPurchaseHistory($('performance-purchase-toggle').getAttribute('aria-expanded')==='true');
   }
 
-  function renderRatings(history) {
+  function renderRatings(history,current) {
     const {groups,total}=purchases.purchaseRanking(history);
     const root=$('performance-ratings');
-    const stocks=new Map(positions.filter(({stock})=>stock.asset_type!=='etf')
-      .map(({stock})=>[stock.ticker,stock]));
-    const byStock=new Map();
+    const preferred=context.project==='floyd' ? floydRatingStocks : null;
+    const scope=current ? [current] : positions;
+    const byStock=new Map(scope.filter(({stock})=>stock.asset_type!=='etf')
+      .map(({stock})=>[stock.ticker,{stock,total:0,counts:new Map()}]));
     for (const trade of history) {
-      const stock=stocks.get(trade.ticker);
-      if (!stock) continue;
-      if (!byStock.has(stock.ticker)) byStock.set(stock.ticker,{stock,total:0,counts:new Map()});
-      const entry=byStock.get(stock.ticker);
+      const entry=byStock.get(trade.ticker);
+      if (!entry) continue;
       entry.total++;
       entry.counts.set(trade.key,(entry.counts.get(trade.key) ?? 0)+1);
     }
@@ -1746,18 +1776,26 @@
       const card=el('article','performance-score');
       const header=el('header','performance-score-heading');
       header.append(el('span','performance-rating '+key,label),el('small',null,count));
-      const ranked=[...byStock.values()].filter(entry=>entry.counts.has(key))
-        .map(entry=>({stock:entry.stock,total:entry.total,count:entry.counts.get(key),rate:entry.counts.get(key)/entry.total}))
-        .sort((a,b)=>b.rate-a.rate || b.count-a.count || a.stock.ticker.localeCompare(b.stock.ticker))
-        .slice(0,3);
+      const scoreKey=preferred ? 'perfect' : key;
+      const scoreLabel=purchases.ratings[scoreKey].label;
+      const rateLabel=preferred ? 'Strike Rate' : label+' purchase rate';
+      const entries=preferred ? preferred[key].map(ticker=>byStock.get(ticker)).filter(Boolean)
+        : [...byStock.values()].filter(entry=>entry.counts.has(key));
+      const ranked=entries.map(({stock,total,counts})=>{
+        const count=counts.get(scoreKey) ?? 0;
+        return {stock,total,count,rate:total ? count/total : null};
+      });
+      if (!preferred) ranked.sort((a,b)=>b.rate-a.rate || b.count-a.count || a.stock.ticker.localeCompare(b.stock.ticker));
       const list=el('ol','performance-score-list');
-      list.setAttribute('aria-label','Top positions by '+label+' purchase rate');
-      for (const {stock,total,count,rate} of ranked) {
+      list.setAttribute('aria-label',label+' positions · '+rateLabel);
+      for (const {stock,total,count,rate} of ranked.slice(0,3)) {
         const row=el('li','performance-score-stock');
         row.dataset.ticker=stock.ticker;
-        const score=el('span','performance-score-rate',share.format(rate));
-        score.title=count+' of '+total+' recorded purchases rated '+label;
-        row.append(context.cardHead(stock),score);
+        const score=el('span','performance-score-rate',rate===null ? '—' : share.format(rate));
+        score.title=total ? rateLabel+' · '+count+' of '+total+' recorded purchases rated '+scoreLabel : 'No purchases recorded';
+        const head=context.cardHead(stock);
+        head.querySelector('.stock-title').classList.add('treehouse-table-stock-name');
+        row.append(head,score);
         list.append(row);
       }
       const footer=el('footer','performance-score-footer');
@@ -1769,7 +1807,8 @@
       const amountLabel=el('span','performance-score-value');
       amountLabel.append(el('small',null,'Total Value'),el('span',null,money(group.volume)));
       footer.append(volumeLabel,amountLabel);
-      card.append(header,ranked.length ? list : el('small','performance-score-empty','No matching purchases'),footer);
+      const empty=preferred ? 'No matching positions' : 'No matching purchases';
+      card.append(header,ranked.length ? list : el('small','performance-score-empty',empty),footer);
       return card;
     }));
   }
@@ -1870,7 +1909,8 @@
     const portfolioClose=portfolioLedger.at(-1);
     const ledger=current ? current.quotes : portfolioLedger;
     $('performance-migration-note').hidden=pending || !privateProject(context.project) || (context.readOnly && !positions.length) || positions.some(item=>item.trades.length);
-    const historical=(current ? [current] : positions).flatMap(item=>item.trades.map(trade=>({...trade,stockName:item.stock.name,ticker:item.stock.ticker})))
+    const purchaseScope=current ? [current] : positions;
+    const historical=purchaseScope.flatMap(item=>item.trades.map(trade=>({...trade,stockName:item.stock.name,ticker:item.stock.ticker})))
       .sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
     const recordedPurchases=historical.filter(trade=>trade.type!=='transfer');
     $('performance-add-purchase').hidden=!current || context.readOnly===true;
@@ -1912,8 +1952,8 @@
       row.classList.toggle('selected',active);
       row.querySelector('.performance-position-trigger').setAttribute('aria-pressed',String(active));
     }
-    renderPurchases(historical);
-    renderRatings(recordedPurchases);
+    renderPurchases(historical,purchaseScope);
+    renderRatings(recordedPurchases,current);
     renderBenchmarks(current);
   }
 
