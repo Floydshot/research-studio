@@ -22,8 +22,10 @@ from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_ope
 INDEX_URL = "https://www.dbs.com/investors/financials/quarterly-financials"
 SGX_3Q26_NOTICE = "https://links.sgx.com/1.0.0/corporate-announcements/PWUTJ371L9ASOMF8/3044419f7294ad033fa90ebb2386da5245d415e663ece3af98d4448469034599"
 SGX_3Q26_PDF = "https://links.sgx.com/FileOpen/3Q26_trading_update.ashx?App=Announcement&FileID=910439"
-# Use this verified filing only until the successor period ends in Singapore.
-SGX_3Q26_EXPIRES = datetime(2026, 12, 31, 16, tzinfo=timezone.utc)
+# Stop using the pinned filing at the start of the scheduled 4Q26 publication
+# day in Singapore (15 February 2027, per DBS's official Events Calendar).
+# https://www.dbs.com/investors/events-calendar/default.page
+SGX_3Q26_EXPIRES = datetime(2027, 2, 14, 16, tzinfo=timezone.utc)
 TIMEOUT_SECONDS = 12
 MAX_INDEX_BYTES = 2_000_000
 MAX_PDF_BYTES = 4_000_000

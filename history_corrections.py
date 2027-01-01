@@ -160,6 +160,12 @@ def _yahoo_close_window(exchange: tuple[str, str, str, str], session: date) -> t
     # https://www.cashmarket.deutsche-boerse.com/resource/blob/5673886/22764993c4b1617c5f465186066344e6/data/Final%20trading%20session%202026.pdf
     if exchange == YAHOO_EXCHANGES["DE"] and session == date(2026, 12, 30):
         return time(14, 5), time(14, 10)
+    # Euronext's 4-01 appendix for 24 and 31 December 2026 places the
+    # Paris/Amsterdam closing auction at 14:00 CET and Trade at Last until 14:05.
+    # https://www.euronext.com/en/media/16687/download
+    if exchange in (YAHOO_EXCHANGES["PA"], YAHOO_EXCHANGES["AS"]) and session in (
+            date(2026, 12, 24), date(2026, 12, 31)):
+        return time(14), time(14, 5)
     if exchange[2] == "America/New_York":
         return time(16), time(16, 5)
     if exchange[0] == "HEL":

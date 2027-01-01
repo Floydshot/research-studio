@@ -1,7 +1,7 @@
 """Exercise the exact evidence and boundaries for close corrections."""
 from pathlib import Path
 from copy import deepcopy
-from datetime import datetime
+from datetime import date, datetime, timedelta
 import sys
 import types
 import unittest
@@ -543,6 +543,32 @@ class YahooDatedCloseTests(unittest.TestCase):
         m.attach_history_corrections(returns, corrections)
         self.assertIsNotNone(m.valid_period_returns(returns, self.ticker, self.stamp))
 
+    def test_repairs_paris_and_amsterdam_short_session_from_dated_daily_close(self):
+        for day in (24, 31):
+            session = f"2026-12-{day}"
+            next_day = (date.fromisoformat(session) + timedelta(days=1)).isoformat()
+            self.stamp = f"{next_day}T07:46:30+01:00"
+            for ticker, exchange, name, zone, close_time in (
+                ("CS.PA", "PAR", "Paris", "Europe/Paris", "14:01:27"),
+                ("NN.AS", "AMS", "Amsterdam", "Europe/Amsterdam", "14:00:01"),
+            ):
+                with self.subTest(day=day, ticker=ticker):
+                    self.long.index = pd.date_range(end=session, periods=3, tz=zone)
+                    self.dated.index = self.long.index[-1:]
+                    self.ticker = ticker
+                    self.meta.update(symbol=ticker, exchangeName=exchange, fullExchangeName=name,
+                                     exchangeTimezoneName=zone, regularMarketTime=f"{session}T{close_time}+01:00")
+                    fetch = unittest.mock.Mock(return_value=(self.dated, self.meta))
+                    result, corrections = self.repair(fetch)
+
+                    fetch.assert_called_once_with(session, next_day)
+                    self.assertTrue(pd.isna(self.long["Close"].iloc[-1]))
+                    self.assertEqual(result["Close"].iloc[-1], self.dated["Close"].iloc[0])
+                    self.assertEqual(corrections[0]["source_as_of"], session)
+                    returns = m.calculate_period_returns(result, ticker, self.meta, self.stamp)
+                    m.attach_history_corrections(returns, corrections)
+                    self.assertIsNotNone(m.valid_period_returns(returns, ticker, self.stamp))
+
     def test_rejects_early_auction_observations_outside_xetra_year_end_window(self):
         self.stamp = "2026-12-31T07:46:30+01:00"
         for day, close_time, ticker, exchange, name, zone in (
@@ -558,6 +584,22 @@ class YahooDatedCloseTests(unittest.TestCase):
                 self.ticker = ticker
                 self.meta.update(symbol=ticker, exchangeName=exchange, fullExchangeName=name,
                                  exchangeTimezoneName=zone, regularMarketTime=f"{session}T{close_time}+01:00")
+                fetch = unittest.mock.Mock()
+                result, corrections = self.repair(fetch)
+                self.assertIs(result, self.long)
+                self.assertEqual(corrections, [])
+                fetch.assert_not_called()
+
+    def test_rejects_yahoo_quotes_outside_the_published_euronext_short_session_window(self):
+        self.stamp = "2027-01-02T07:46:30+01:00"
+        self.ticker = "CS.PA"
+        for session, close_time in (("2026-12-30", "14:00:14"), ("2026-12-31", "13:59:59"),
+                                    ("2026-12-31", "14:05:01"), ("2026-12-31", "17:35:00"),
+                                    ("2027-01-01", "14:00:14")):
+            with self.subTest(session=session, close_time=close_time):
+                self.long.index = pd.date_range(end=session, periods=3, tz="Europe/Paris")
+                self.meta.update(symbol=self.ticker, exchangeName="PAR", fullExchangeName="Paris",
+                                 exchangeTimezoneName="Europe/Paris", regularMarketTime=f"{session}T{close_time}+01:00")
                 fetch = unittest.mock.Mock()
                 result, corrections = self.repair(fetch)
                 self.assertIs(result, self.long)

@@ -136,8 +136,15 @@ class ResearchMetricTests(unittest.TestCase):
         self.assertEqual(self.batch(current, 'value')['missing_fields'], [])
         self.assertIsNone(m.valid_researched_metric(
             {**mirrored, 'period_end': '2026-06-30'}, 'D05.SI', 'roe', END))
+        fresh = {**mirrored, 'retrieved_at': '2027-01-01T08:00:00+01:00'}
+        verified = m.valid_researched_metric(fresh, 'D05.SI', 'roe', '2027-01-01T08:10:00+01:00')
+        self.assertEqual(verified['report_date'], '2026-11-05')
+        self.assertEqual(verified['period_end'], '2026-09-30')
         self.assertIsNone(m.valid_researched_metric(
-            {**mirrored, 'retrieved_at': '2027-01-01T08:00:00+01:00'}, 'D05.SI', 'roe', '2027-01-01T08:10:00+01:00'))
+            {**mirrored, 'retrieved_at': '2027-02-15T00:00:00+08:00'}, 'D05.SI', 'roe', '2027-02-15T00:10:00+08:00'))
+        next_quarter = int(datetime(2026, 12, 31, tzinfo=timezone.utc).timestamp())
+        self.assertIsNone(m.valid_researched_metric(
+            fresh, 'D05.SI', 'roe', '2027-01-01T08:10:00+01:00', {'mostRecentQuarter': next_quarter}))
         self.assertIsNone(m.valid_researched_metric(
             {**mirrored, 'source_urls': [SGX_3Q26_PDF, 'https://links.sgx.com/FileOpen/other']}, 'D05.SI', 'roe', END))
 

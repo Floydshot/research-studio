@@ -212,16 +212,17 @@ class DBSIssuerTests(unittest.TestCase):
                 raise HTTPError(url, 403, "Forbidden", {}, None)
             return b"%PDF-fixture"
 
+        after_year_end = datetime(2027, 1, 1, 6, 45, tzinfo=timezone.utc)
         with patch("pypdf.PdfReader", return_value=fake_reader()):
-            result = dbs.fetch_dbs_roe(NOW, fetch=fetch)
+            result = dbs.fetch_dbs_roe(after_year_end, fetch=fetch)
             self.assertEqual(calls, [dbs.INDEX_URL, dbs.SGX_3Q26_PDF])
             self.assertEqual(result["source_urls"], [dbs.SGX_3Q26_PDF, dbs.SGX_3Q26_NOTICE])
             self.assertEqual(result["period_end"], "2026-09-30")
             self.assertEqual(result["report_date"], "2026-11-05")
-            self.assertEqual(result["retrieved_at"], NOW.isoformat(timespec="seconds"))
+            self.assertEqual(result["retrieved_at"], after_year_end.isoformat(timespec="seconds"))
             calls.clear()
             with self.assertRaisesRegex(dbs.DBSValidationError, "unavailable"):
-                dbs.fetch_dbs_roe(dbs.SGX_3Q26_EXPIRES, fetch=fetch)
+                dbs.fetch_dbs_roe(datetime(2027, 2, 14, 16, tzinfo=timezone.utc), fetch=fetch)
             self.assertEqual(calls, [dbs.INDEX_URL])
 
     def test_invalid_pdf_and_naive_now_rejected(self):
