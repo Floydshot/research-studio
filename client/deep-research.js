@@ -662,7 +662,7 @@
       }
       const directory = el('div','deep-research-directory-groups');
       function appendGroups(root, groups, prefix, keyPrefix) {
-        for (const [key,label] of [['growth','Growth Stocks'],['dividends','Dividend Stocks'],['etfs','ETFs']]) {
+        for (const [key,label] of [['growth','growth stonks'],['dividends','dividend stonks'],['etfs','ETFs']]) {
           const stocks = groups?.[key] ?? [];
           const section = el('section','deep-research-directory-group');
           const heading = el(keyPrefix==='eu' ? 'h2' : 'h3','',prefix+' '+label);
@@ -673,7 +673,7 @@
           root.append(section);
         }
       }
-      appendGroups(directory,context.directoryGroups,'EU','eu');
+      appendGroups(directory,context.directoryGroups,'Your','eu');
       const inspired = el('section','deep-research-inspired');
       const heading = el('h2','','Get Inspired');
       heading.id = 'research-inspired-title';
