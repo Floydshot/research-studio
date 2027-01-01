@@ -1227,7 +1227,7 @@
     const recordedPurchases=item.trades.filter(trade=>trade.type!=='transfer');
     const purchaseCount=recordedPurchases.length;
     const perfect=recordedPurchases.filter(trade=>trade.key==='perfect').length;
-    const strikeRate=purchaseCount ? perfect/purchaseCount : null;
+    const strikeRate=!pending && purchaseCount ? perfect/purchaseCount : null;
     return {item,name:item.stock.name,useLedger,growth,shares,fromTrades,positionValue,allocationBasis,profits,cagr,latest,
       purchaseCount,perfect,strikeRate,
       annualStart:annualRows[0]?.date,annualEnd:annualRows.at(-1)?.date,changeStart,changeEnd};
@@ -1244,7 +1244,7 @@
       [growth==null ? '—' : percent.format(growth), (useLedger?'Return on recorded purchases':'Change in share price in EUR')+priceDates+archiveBasis, growth],
       [signedMoney(profits), (useLedger?'Gain on recorded purchases':'Price change in EUR at current share count')+priceDates, profits],
       [cagr==null ? '—' : percent.format(cagr), useLedger?'Annualized money-weighted return (XIRR) from recorded purchases.':'Annualized price return in EUR'+dates(annualStart,annualEnd)],
-      [strikeRate===null ? '—' : share.format(strikeRate), purchaseCount
+      [strikeRate===null ? '—' : share.format(strikeRate), pending ? 'Loading purchase ratings' : purchaseCount
         ? perfect+' of '+purchaseCount+' recorded purchases rated Perfect' : 'No purchases recorded'],
       [Number.isFinite(shares) ? quantity.format(shares) : '—', fromTrades ? 'Split-adjusted share count from recorded purchases.' : 'Share count from Outlook.'],
       [allocation===null ? '—' : growthPercent.format(allocation), 'Share of the total current EUR market value of these positions.']
@@ -1783,7 +1783,7 @@
         : [...byStock.values()].filter(entry=>entry.counts.has(key));
       const ranked=entries.map(({stock,total,counts})=>{
         const count=counts.get(scoreKey) ?? 0;
-        return {stock,total,count,rate:total ? count/total : null};
+        return {stock,total,count,rate:!pending && total ? count/total : null};
       });
       if (!preferred) ranked.sort((a,b)=>b.rate-a.rate || b.count-a.count || a.stock.ticker.localeCompare(b.stock.ticker));
       const list=el('ol','performance-score-list');
@@ -1792,7 +1792,8 @@
         const row=el('li','performance-score-stock');
         row.dataset.ticker=stock.ticker;
         const score=el('span','performance-score-rate',rate===null ? '—' : share.format(rate));
-        score.title=total ? rateLabel+' · '+count+' of '+total+' recorded purchases rated '+scoreLabel : 'No purchases recorded';
+        score.title=pending ? 'Loading purchase ratings' : total
+          ? rateLabel+' · '+count+' of '+total+' recorded purchases rated '+scoreLabel : 'No purchases recorded';
         const head=context.cardHead(stock);
         head.querySelector('.stock-title').classList.add('treehouse-table-stock-name');
         row.append(head,score);
