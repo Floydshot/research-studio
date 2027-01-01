@@ -300,6 +300,18 @@ const partialBnp={...bnp,shopping_company_rule:missingSafety};
 const priorBnp=shopping.display(partialBnp,{...marketData(),shopping_ratings:bnpRatings},{},afterWeekend);
 eq([priorBnp.key,priorBnp.asOf,priorBnp.retained],['buy',end,true],'a missing current safety measurement can retain a previous confirmed rating');
 
+const lgen=stock({ticker:'LGI.F',currency:'EUR',isin:'GB0005603997',current_pe:12,tranche_key:'individual',
+  field_metadata:{current_pe:{fact_type:'core_operating_basic_eps_ttm'}},
+  shopping_company_rule:{metric:'lgen_core_pe',isin:'GB0005603997',currency:'EUR',period_end:'2026-09-30',
+    expires:'2027-03-08',maximum_multiple:12,solvency:213,minimum_solvency:190,core_eps_gbp:.22118,
+    regular_distribution_gbp:.2191,minimum_coverage:1,dividend_ex_dates:['2026-04-23','2026-08-20']}});
+expectKey(lgen,'buy','fresh core P/E at the cap and covered cash yield with issuer solvency can qualify');
+expectKey({...lgen,current_pe:14.069055},'watch','a premium over the proposed core P/E cap is Hold');
+expectKey({...lgen,shopping_company_rule:{...lgen.shopping_company_rule,regular_distribution_gbp:.23}},
+  'watch','core earnings must cover the amount of the regular distributions');
+unavailable({...lgen,field_metadata:{current_pe:{fact_type:'ifrs_eps'}}},'generic IFRS P/E cannot stand in for core operating P/E');
+unavailable({...lgen,field_sources:{...lgen.field_sources,current_pe:'previous'}},'retained issuer ratios cannot produce a current Buy');
+
 const redditPeriod = '2026-09-30';
 const redditFiling = 'https://www.sec.gov/Archives/edgar/data/1713445/000171344526000116/rddt-20260930.htm';
 const redditRelease = 'https://www.sec.gov/Archives/edgar/data/1713445/000171344526000114/earningspressreleaseq326.htm';

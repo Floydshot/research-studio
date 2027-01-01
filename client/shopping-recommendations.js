@@ -218,6 +218,21 @@
       if(yieldPct<minimum || forward!==null&&forward>ceiling) return result('watch',basis,reason);
       return forward===null ? unavailable(reason) : result('buy',basis,reason);
     }
+    if(rule.metric==='lgen_core_pe'){
+      const current=positive(stock.current_pe), solvency=positive(rule.solvency), payout=positive(rule.regular_distribution_gbp);
+      const core=positive(rule.core_eps_gbp), maximum=positive(rule.maximum_multiple);
+      const minimumSolvency=positive(rule.minimum_solvency), minimumCoverage=positive(rule.minimum_coverage);
+      const meta=stock.field_metadata?.current_pe;
+      if(stock.ticker!=='LGI.F'||stock.isin!=='GB0005603997'||meta?.fact_type!=='core_operating_basic_eps_ttm'||
+        !shoppingStockFresh(stock,batch,now)||!fieldFromBatch(stock,'current_pe',batch)||
+        [current,solvency,payout,core,maximum,minimumSolvency,minimumCoverage].includes(null)||
+        !Array.isArray(rule.dividend_ex_dates)||rule.dividend_ex_dates.length!==2||
+        !rule.dividend_ex_dates.every(day=>recentValue(day,now,366)))
+        return unavailable('Current core earnings, solvency and the regular dividend require matching evidence.');
+      const coverage=core/payout;
+      return result(current<=maximum&&solvency>=minimumSolvency&&coverage>=minimumCoverage?'buy':'watch',basis,
+        'Core operating P/E '+peText(current)+' · Solvency II '+percent(solvency)+' · Dividend coverage '+peText(coverage));
+    }
     const denominator=positive(rule.per_share);
     if(rule.metric==='historical_pe_safety'){
       const reference=positive(stock.hist_pe), meta=stock.field_metadata?.hist_pe;
@@ -321,7 +336,7 @@
     } else if (stock.shopping_company_rule) {
       const configured = stock.shopping_company_rule;
       // The Reddit proposal can only display a positive signal on a current, fully verified batch.
-      if (configured.metric === 'sales_growth_cash_flow') return null;
+      if (['sales_growth_cash_flow','lgen_core_pe'].includes(configured.metric)) return null;
       if (configured.metric==='forward_pe_regular_yield') {
         rule = ['company',configured.metric,configured.currency,configured.isin,configured.maximum_multiple,configured.minimum_yield,configured.forward_basis_verified];
       } else if (configured.metric==='forward_affo') {

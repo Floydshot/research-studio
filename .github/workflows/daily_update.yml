@@ -49,6 +49,7 @@ on:
       - refresh_repair.py
       - history_corrections.py
       - issuer_dbs.py
+      - issuer_lgen.py
       - issuer_qdve.py
       - shopping_valuation.py
       - issuer_net.py

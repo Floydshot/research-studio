@@ -774,7 +774,10 @@
       if (!currentFiling) {
         const valuation = el('dl','deep-research-metrics');
         const fields = [['P/E','current_pe'],['Forward P/E','forward_pe'],['P/S','ps_ratio']];
-        for (const [label,key] of fields) if (finite(stock[key]) && stock[key] > 0) definition(valuation,label,percentage.format(stock[key])+'×');
+        for (const [label,key] of fields) if (finite(stock[key]) && stock[key] > 0) {
+          const metric = stock.ticker === 'LGI.F' ? stock.field_metadata?.[key]?.label ?? label : label;
+          definition(valuation,metric,percentage.format(stock[key])+'×');
+        }
         if (finite(stock.div_yield) && stock.div_yield>=0) definition(valuation,'Dividend yield',pct(stock.div_yield));
         if (valuation.childElementCount) company.append(valuation);
       }

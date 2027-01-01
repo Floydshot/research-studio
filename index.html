@@ -1783,6 +1783,13 @@
         return official && meta.validation_version === 1 && meta.fact_type === 'gaap_ttm_earnings' && meta.currency === 'USD' && meta.accounting_basis === 'US-GAAP' && meta.period_end && meta.retrieved_at && meta.method && meta.not_applicable === true && number(meta.ttm_net_income_usd) !== null && Number(meta.ttm_net_income_usd) <= 0 && stock.current_pe === null ? meta : null;
       }
       if (stock.ticker === 'D05.SI' && field === 'roe') return meta.validation_version === 1 && meta.fact_type === 'issuer_reported_roe' && meta.currency === 'SGD' && meta.annualized === true && meta.period_end && meta.retrieved_at && meta.method && /^https:\/\/www\.dbs\.com\//.test(url) ? meta : null;
+      if (stock.ticker === 'LGI.F' && ['current_pe','forward_pe','hist_pe','ps_ratio','hist_ps'].includes(field)) {
+        const type = {current_pe:'core_operating_basic_eps_ttm',forward_pe:'core_operating_basic_eps_consensus',ps_ratio:'ifrs_customer_revenue_ttm'}[field];
+        const verified = type ? meta.validation_version === 1 && meta.fact_type === type && meta.isin === stock.isin && meta.retrieved_at
+          : meta.reference_version === 1 && meta.verified_at && meta.comparable_to_current === true;
+        return stock.isin === 'GB0005603997' && (!stock.currency || stock.currency === 'EUR') && meta.currency === 'EUR'
+          && meta.share_basis === stock.share_basis && meta.method && verified && /^https:\/\/group\.legalandgeneral\.com\//.test(url) ? meta : null;
+      }
       if (stock.reference_set === 'classic-2026' && ['hist_pe', 'hist_ps', 'hist_div', 'roe'].includes(field)) return meta.reference_version === 1 && typeof meta.provider === 'string' && meta.provider && typeof meta.accounting_basis === 'string' && meta.accounting_basis && typeof meta.verified_at === 'string' && meta.verified_at && typeof meta.method === 'string' && meta.method && typeof meta.currency === 'string' && meta.currency && (!stock.currency || meta.currency === stock.currency) && httpsSource(url) ? meta : null;
       if (stock.ticker === 'RDDT' && ['hist_pe', 'hist_ps', 'current_pe', 'ps_ratio', 'roe'].includes(field)) {
         return stock.isin === 'US75734B1008' && meta.currency === 'USD' && stock.currency === meta.currency &&
@@ -1796,6 +1803,7 @@
       const meta = issuerMetric(stock, 'hist_pe');
       if (stock.reference_set === 'classic-2026' && !meta) return false;
       if (stock.ticker === 'RDDT' && (!meta || !issuerMetric(stock, 'current_pe'))) return false;
+      if (stock.ticker === 'LGI.F' && (!meta || issuerMetric(stock,'current_pe')?.accounting_basis !== meta.accounting_basis)) return false;
       return positive(stock.current_pe) !== null && positive(stock.hist_pe) !== null && (!meta || meta.comparable_to_current !== false);
     }
     function historicalPESpread(stock) {
@@ -1818,6 +1826,7 @@
       if (stock.ticker === 'QDVE.DE' && field === 'current_pe' && meta) return 'iShares · ' + (status === 'previous' ? 'Previous value (' + returnDate(meta.as_of) + ')' : 'Fund metric');
       if (stock.ticker === 'NET' && field === 'current_pe' && meta?.not_applicable === true) return 'GAAP loss';
       if (stock.ticker === 'D05.SI' && field === 'roe' && meta) return 'DBS · annualised' + (status === 'previous' ? ' · Previous value' : '');
+      if (stock.ticker === 'LGI.F' && meta) return 'Legal & General IR' + (status === 'previous' ? ' · Previous value' : '');
       if (meta && meta.unavailable_reason) return field === 'hist_pe' ? 'not comparable' : 'unavailable';
       if (meta && stock.reference_set === 'classic-2026') return researchText(meta.source_label) || (['hist_pe', 'hist_ps'].includes(field) ? meta.accounting_basis + ' · IR / Prices' : researchText(meta.provider) + (status === 'previous' ? ' · Previous value' : field === 'hist_div' ? ' · Reference' : ''));
       if (meta && meta.verified_at && ['hist_pe', 'hist_ps'].includes(field)) return stock.ticker === '8766.T' ? 'J-GAAP · IR' : researchText(meta.source_label) || meta.accounting_basis + ' · IR / Prices';
@@ -2593,7 +2602,8 @@
           evidence = fund.evidence;
         } else {
           const items = [['P/E', peText(stock.current_pe), 'current_pe'], ['Hist. P/E', peText(stock.hist_pe), 'hist_pe'],
-            ['Forward P/E', peText(stock.forward_pe), 'forward_pe']];
+            ['Forward P/E', peText(stock.forward_pe), 'forward_pe']].map(([label, value, field]) =>
+              [stock.ticker === 'LGI.F' ? (issuerMetric(stock,field)?.label ?? stock.field_metadata?.[field]?.label ?? label) : label, value, field]);
           for (const [label, value, field] of items) {
             const unavailable = issuerMetric(stock,field)?.unavailable_reason;
             const currentPE = field === 'current_pe' && !unavailable && positive(stock.current_pe) !== null;
@@ -2602,7 +2612,7 @@
           metrics.append(shoppingCardUpside(appraisal));
           valuation = el('span', 'valuation-row');
           const spread = shoppingCurrentPESpread(stock);
-          const spreadLabel = signedPercent(spread) + ' P/E vs Hist. P/E';
+          const spreadLabel = signedPercent(spread) + (stock.ticker === 'LGI.F' ? ' Core operating P/E vs history' : ' P/E vs Hist. P/E');
           valuation.append(el('span', 'spread' + (spread === null ? '' : spread < 0 ? ' discount' : ' premium'), spreadLabel), shoppingCardFairValue(appraisal, stock));
           evidence = items.map(([label, , field]) => shoppingMetricEvidence(stock,label,field));
           if (futureModelsDividends(depot)) {

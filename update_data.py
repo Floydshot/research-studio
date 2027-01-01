@@ -39,6 +39,7 @@ from urllib.parse import quote, urljoin, urlparse
 from zoneinfo import ZoneInfo
 from refresh_repair import repair_incomplete_stocks
 from stock_research_metrics import recover_from_sec
+from issuer_lgen import TICKER as LGEN_TICKER, catalogue_reference as lgen_reference
 from history_corrections import (
     apply_history_corrections, repair_yahoo_dated_close, repair_verified_xetra_close,
     repair_verified_milan_close, repair_yahoo_previous_close, yahoo_previous_close_gap,
@@ -7057,6 +7058,7 @@ if _RESEARCH_CATALOG.is_file():
             RESERVE_REFERENCES.append(_reference)
             _known.add(_reference['ticker'])
 
+RESERVE_REFERENCES.append(lgen_reference())
 RESERVE_TICKERS = frozenset(reference['ticker'] for reference in RESERVE_REFERENCES)
 RESEARCH_FILERS = {ref['ticker']:ref['sec_cik'] for ref in RESERVE_REFERENCES if ref.get('research_rule') and type(ref.get('sec_cik')) is int}
 
@@ -9580,6 +9582,12 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int,
                 pipe.send(dict(fundamentals=fetch_qdve_fundamentals()))
             except Exception as exc:
                 pipe.send(dict(warnings=[f"iShares Fondskennzahlen: {type(exc).__name__}: {str(exc)[:180]}"]))
+        if ticker == LGEN_TICKER:
+            try:
+                from issuer_lgen import fetch_valuation
+                pipe.send(dict(lgen_valuation=fetch_valuation(info)))
+            except Exception as exc:
+                pipe.send(dict(warnings=[f"Legal & General Emittentendaten: {type(exc).__name__}: {str(exc)[:150]}"]))
         pipe.send(dict(done=True))
     except Exception as exc:
         pipe.send(dict(warnings=[f"Abruf: {type(exc).__name__}: {str(exc)[:180]}"]))
@@ -10027,6 +10035,8 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
             continue
         if is_tsm and field == "ps_ratio":
             continue
+        if seed["ticker"] == LGEN_TICKER and field in {"current_pe", "forward_pe", "ps_ratio"}:
+            continue
         value = values[field]
         if field in {"price", "sma200"} and value is not None and value <= 0:
             value = None
@@ -10144,6 +10154,9 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
             stock["field_sources"][field] = "not_applicable"
             stock["field_updated_at"][field] = None
             stock.setdefault("field_metadata", {})[field] = dict(evidence, status="not_applicable", not_applicable=True)
+    if seed["ticker"] == LGEN_TICKER:
+        from issuer_lgen import apply_valuation
+        apply_valuation(stock, previous, info, payload.get("lgen_valuation"), iso_now())
     sources = [stock["field_sources"][field] for field in required]
     def resolved(field: str) -> bool:
         if field in age_limits or stock["field_sources"][field] == "live":
@@ -10271,7 +10284,7 @@ def required_refresh_fields(stock: dict[str, Any], portfolio_id: str) -> list[st
     else:
         fields = ["current_pe", "forward_pe", "price", "sma200", "rsi14", "currency",
                   *(["ps_ratio"] if portfolio_id == "tech" else ["div_yield", "roe"])]
-    if stock.get("research_rule"):
+    if stock.get("research_rule") or stock.get("ticker") == LGEN_TICKER:
         fields.append("ps_ratio")
     static = static_refresh_fields(stock, portfolio_id)
     return [*[field for field in fields if field not in static], "returns", "dividend_growth", *(["price_returns"] if portfolio_id == "universe" else [])]
