@@ -401,8 +401,21 @@ body[data-news-theme="light"] #news-panel {
 
 @media (max-width: 720px) {
   .news-desk { grid-template-areas: "controls" "feed" "rankings"; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; row-gap: 12px; }
-  .news-feed-header { flex-wrap: wrap; gap: 8px; }
-  .news-controls input { padding-inline: 6px; font-size: 11px; }
+  .news-feed-header {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) auto minmax(0, 1fr);
+    gap: 8px 6px;
+  }
+  .news-feed-title-row { grid-area: 1 / 1; flex-wrap: nowrap; white-space: nowrap; }
+  .news-controls { display: contents; }
+  .news-controls .news-icon-switch { grid-area: 1 / 2; }
+  .news-controls input {
+    grid-area: 2 / 1 / auto / -1;
+    justify-self: start;
+    inline-size: min(230px, 100%);
+    padding-inline: 6px;
+    font-size: 11px;
+  }
   .news-lower { grid-template-columns: minmax(0,1fr); }
   .news-watchlist { margin-block: 16px 20px; }
   .news-watchlist-stock { flex-basis: 155px; }
