@@ -36,7 +36,7 @@ function element(tag, className = '', text) {
   return node;
 }
 
-export function create(address, title, {isReport = false, onError} = {}) {
+export function create(address, title, {isReport = false, onError, metadata, results} = {}) {
   const url = sourceUrl(address);
   if (!url) return null;
 
@@ -44,6 +44,7 @@ export function create(address, title, {isReport = false, onError} = {}) {
   node.setAttribute('role', 'group');
   node.setAttribute('aria-label', title);
   const toolbar = element('div', 'research-pdf-toolbar');
+  const controls = element('div', 'research-pdf-controls');
   const previous = element('button', 'research-earnings-step', '‹');
   const next = element('button', 'research-earnings-step', '›');
   const fullscreen = element('button', 'research-earnings-step research-pdf-fullscreen', 'Vollbild');
@@ -62,8 +63,12 @@ export function create(address, title, {isReport = false, onError} = {}) {
   viewportNode.setAttribute('role', 'group');
   viewportNode.setAttribute('aria-label', unit+' · links zurück, rechts weiter. Im Vollbild mit der Leertaste weiterblättern.');
   viewportNode.setAttribute('aria-busy', 'true');
-  toolbar.append(previous, count, next, fullscreen);
-  node.append(toolbar, status, viewportNode);
+  controls.append(previous, count, next, fullscreen);
+  if (metadata) toolbar.append(metadata);
+  toolbar.append(controls);
+  node.append(toolbar);
+  if (results) node.append(results);
+  node.append(status, viewportNode);
 
   let engine;
   let loadingTask;

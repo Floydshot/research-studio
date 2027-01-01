@@ -84,7 +84,8 @@ html[data-theme="light"] #research-earnings-call .is-negative { color: var(--dan
 .research-earnings-presentation-toolbar,
 .research-earnings-presentation-results,
 .research-earnings-presentation-hits { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.research-earnings-presentation-toolbar h5 { margin: 0; font: inherit; font-size: 15px; font-weight: 650; }
+.research-earnings-presentation-toolbar h5 { min-width: 0; margin: 0; font: inherit; font-size: 15px; font-weight: 650; overflow-wrap: anywhere; }
+.research-earnings-presentation-count:empty { display: none; }
 .research-earnings-presentation-toolbar input { width: min(250px, 100%); margin-inline-start: auto; }
 .research-earnings-presentation-results > :empty { display: none; }
 .research-earnings-presentation-results:has(> :not(:empty)) { margin: 2px 0; }
@@ -95,7 +96,11 @@ html[data-theme="light"] #research-earnings-call .is-negative { color: var(--dan
 }
 
 .research-earnings-pdf { min-width: 0; }
-.research-pdf-toolbar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px; margin-block-end: 8px; }
+.research-pdf-toolbar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 16px; margin-block-end: 8px; }
+.research-pdf-toolbar > .research-earnings-presentation-toolbar { flex: 1 1 auto; min-width: 0; }
+.research-pdf-controls { display: flex; align-items: center; gap: 6px 12px; white-space: nowrap; }
+.research-pdf-toolbar:has(> .research-earnings-presentation-toolbar) .research-pdf-controls { margin-inline-start: auto; }
+.research-pdf-viewer .research-earnings-presentation-results:has(> :not(:empty)) { margin: 0 0 8px; }
 .research-pdf-viewport { min-width: 0; min-height: 220px; background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .research-pdf-viewport.is-ready { cursor: pointer; }
 :is(.research-pdf-toolbar button, .research-pdf-viewport):focus-visible {
@@ -136,4 +141,8 @@ dialog.research-pdf-dialog[open],
   border: 0;
   border-radius: 0;
   background: transparent;
+}
+.research-pdf-viewer:is(:fullscreen, .research-pdf-dialog > .research-pdf-viewer) .research-earnings-presentation-results {
+  max-height: min(25vh, 12rem);
+  overflow: auto;
 }

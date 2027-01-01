@@ -137,7 +137,7 @@
     const unit = isReport ? ['Seite','Seiten'] : ['Folie','Folien'];
     const total = element('span','deep-research-muted research-earnings-presentation-count');
     const heading = element('h5','',title);
-    const toolbar = element('div','research-earnings-presentation-toolbar');
+    const metadata = element('div','research-earnings-presentation-toolbar');
     const search = element('input','research-chart-compare-input');
     search.type = 'search';
     search.placeholder = unit[1]+' durchsuchen';
@@ -149,14 +149,14 @@
     const wrap = element('div','research-earnings-presentation');
     const deck = element('div','research-earnings-pdf');
     const original = link('Original öffnen',presentation.original);
-    toolbar.append(heading,total,search,original);
+    metadata.append(heading,total,original,search);
     results.append(status,hits);
-    wrap.append(toolbar,results,deck);
+    wrap.append(metadata,results,deck);
 
     let pdf, selectedSlide;
-    import('/client/deep-research-pdf.js?v=pdf-fullscreen').then(module => {
+    import('/client/deep-research-pdf.js?v=pdf-toolbar-line').then(module => {
       if (!wrap.isConnected) return;
-      pdf = module.create(presentation.url.href,title,{isReport,onError});
+      pdf = module.create(presentation.url.href,title,{isReport,onError,metadata,results});
       if (!pdf) throw new Error('Unsupported earnings document');
       deck.append(pdf.node);
       if (selectedSlide) pdf.showPage(selectedSlide);
