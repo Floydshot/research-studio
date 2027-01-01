@@ -656,7 +656,8 @@
       renderDepotTabs();
       if (activeDepot!=='overview') {
         const {stocks} = context.depots.find(({id})=>id===activeDepot);
-        content.append(stocks.length ? directoryGrid(stocks) : el('p','deep-research-muted','This depot has no positions yet.'));
+        content.append(stocks.length ? directoryGrid(stocks) : el('p','deep-research-muted','This depot has no positions yet.'),
+          depotEarningsCalendar(stocks));
         return;
       }
       const directory = el('div','deep-research-directory-groups');
@@ -680,6 +681,107 @@
       inspired.append(heading);
       appendGroups(inspired,context.otherGroups,'Other','other');
       content.append(directory,inspired,earningsCalendar());
+    }
+
+    function depotEarningsCalendar(stocks) {
+      const currentDate = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',month:'numeric',year:'numeric'})
+        .formatToParts(new Date());
+      const year = Number(currentDate.find(({type})=>type==='year').value);
+      const month = Number(currentDate.find(({type})=>type==='month').value);
+      const firstMonth = Math.floor((month-1)/3)*3;
+      const quarterStart = new Date(Date.UTC(year,firstMonth,1)).toISOString().slice(0,10);
+      const quarterEnd = new Date(Date.UTC(year,firstMonth+3,1)).toISOString().slice(0,10);
+      const byDay = new Map();
+      for (const stock of stocks) {
+        if (stock.asset_type==='etf') continue;
+        const entry = listedCompanies.get(stock.ticker);
+        const securityId = isin(stock);
+        if (entry?.isin && securityId && entry.isin!==securityId) continue;
+        const planned = entry?.calendar;
+        const date = planned?.windowStart;
+        if (!day(date) || date<quarterStart || date>=quarterEnd) continue;
+        if (!byDay.has(date)) byDay.set(date,[]);
+        byDay.get(date).push({stock,planned});
+      }
+      const section = el('section','deep-research-quarter');
+      const title = el('h2','','Earnings Calendar');
+      title.id = 'depot-earnings-calendar-title';
+      section.setAttribute('aria-labelledby',title.id);
+      const heading = el('header','deep-research-quarter-heading');
+      heading.append(title,el('span','deep-research-muted','Q'+(firstMonth/3+1)+' '+year));
+      section.append(heading);
+      if (!byDay.size) {
+        section.append(el('p','deep-research-muted','No earnings dates available for this quarter.'));
+      }
+      const monthName = new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',month:'long'});
+      for (let monthIndex=firstMonth; monthIndex<firstMonth+3; monthIndex++) {
+        const starts = Date.UTC(year,monthIndex,1);
+        const ends = Date.UTC(year,monthIndex+1,1);
+        const offset = (new Date(starts).getUTCDay()+6)%7;
+        const days = (ends-starts)/dayMs;
+        const table = el('table','deep-research-quarter-month');
+        const header = el('thead');
+        const weekdays = el('tr');
+        for (const weekday of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']) {
+          const label = el('th','',weekday);
+          label.scope = 'col';
+          weekdays.append(label);
+        }
+        header.append(weekdays);
+        const weeks = el('tbody');
+        for (let week=0; week<offset+days; week+=7) {
+          const row = el('tr');
+          for (let weekday=0; weekday<7; weekday++) {
+            const dateNumber = week+weekday-offset+1;
+            const cell = el('td');
+            if (dateNumber<1 || dateNumber>days) cell.className = 'deep-research-quarter-outside';
+            else {
+              const date = new Date(starts+(dateNumber-1)*dayMs);
+              const iso = date.toISOString().slice(0,10);
+              const time = el('time','deep-research-quarter-day',String(dateNumber));
+              time.dateTime = iso;
+              time.setAttribute('aria-label',earningsDate.format(date));
+              cell.append(time);
+              const events = byDay.get(iso);
+              if (events?.length) {
+                const logos = el('div','deep-research-quarter-logos');
+                for (const {stock,planned} of events.sort((a,b)=>label(a.stock).localeCompare(label(b.stock),'en') ||
+                  a.stock.ticker.localeCompare(b.stock.ticker))) logos.append(depotEarningsLogo(stock,planned));
+                cell.append(logos);
+              }
+            }
+            row.append(cell);
+          }
+          weeks.append(row);
+        }
+        table.append(el('caption','',monthName.format(starts)),header,weeks);
+        section.append(table);
+      }
+      return section;
+    }
+
+    function depotEarningsLogo(stock, planned) {
+      const name = label(stock);
+      const start = earningsDate.format(Date.parse(planned.windowStart));
+      const date = day(planned.windowEnd) && planned.windowEnd>planned.windowStart
+        ? start+' – '+earningsDate.format(Date.parse(planned.windowEnd)) : start;
+      const details = date+(planned.status==='estimated' ? ' · estimated' : '');
+      const anchor = el('a','deep-research-quarter-stock');
+      anchor.href = stockUrl(stock.ticker);
+      anchor.setAttribute('aria-label',name+' · '+details);
+      anchor.addEventListener('click',event=>{
+        if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        select(stock.ticker);
+      });
+      const mark = logo(stock,'stock-symbol deep-research-quarter-logo');
+      mark.removeAttribute('title');
+      mark.setAttribute('aria-hidden','true');
+      const tooltip = el('span','deep-research-quarter-tooltip');
+      tooltip.setAttribute('aria-hidden','true');
+      tooltip.append(el('span','',name),el('small','deep-research-muted',details));
+      anchor.append(mark,tooltip);
+      return anchor;
     }
 
     function calendarPeriod(stock, entry) {
@@ -736,28 +838,32 @@
         }
         const rows = entries.map(([stock,entry])=>{
           const planned = entry?.calendar;
-          const earnings = el('span','',day(planned?.windowStart) ?
-            dateText(planned.windowStart)+(day(planned.windowEnd) && planned.windowEnd!==planned.windowStart ? ' – '+dateText(planned.windowEnd) : '') : '—');
-          if (day(planned?.windowStart)) {
-            earnings.title = 'Source: Yahoo Finance';
+          const next = day(planned?.windowStart) ?
+            dateText(planned.windowStart)+(day(planned.windowEnd) && planned.windowEnd!==planned.windowStart ? ' – '+dateText(planned.windowEnd) : '') : '—';
+          const earnings = el('span','',next);
+          if (next!=='—') {
             if (planned.status==='estimated') earnings.append(el('small','deep-research-muted',' · estimated'));
+            earnings.title = earnings.textContent+' · Source: Yahoo Finance';
           }
           const close = el('span','',dateText(calendarPeriod(stock,entry)));
-          if (entry?.reportStatus==='awaiting-statements') close.title = 'Latest available earnings · new statements pending';
+          if (close.textContent!=='—') close.title = close.textContent+
+            (entry?.reportStatus==='awaiting-statements' ? ' · New statements pending' : '');
           return [calendarIdentity(stock),earnings,close];
         });
         const frame = table(['','Next Earnings','Latest Earnings'],rows,caption+' calendar');
         frame.id = heading.id+'-table';
-        query.setAttribute('aria-controls', frame.id);
+        frame.removeAttribute('tabindex');
         frame.classList.add('deep-research-calendar-table','treehouse-rounded-table');
-        const columns = el('colgroup');
-        columns.append(el('col'),el('col'),el('col'));
         const calendar = frame.querySelector('table');
-        calendar.prepend(columns);
+        calendar.setAttribute('role','table');
+        calendar.setAttribute('aria-labelledby',heading.id);
         const stockHeader = calendar.tHead.rows[0].cells[0];
         stockHeader.setAttribute('aria-label','Stock');
         stockHeader.append(toolbar);
         const body = frame.querySelector('tbody');
+        body.id = frame.id+'-rows';
+        body.tabIndex = 0;
+        query.setAttribute('aria-controls',body.id);
         const searchableRows = [...body.rows].map((row,index)=>{
           const stock = entries[index][0];
           return [row,[label(stock),stock.name,stock.ticker,isin(stock)].filter(Boolean).join(' ').toLowerCase()];
@@ -770,6 +876,9 @@
         message.append(announcement);
         empty.append(message);
         body.append(empty);
+        for (const [selector,role] of [['thead,tbody','rowgroup'],['tr','row'],['thead th','columnheader'],['tbody th','rowheader'],['td','cell']]) {
+          for (const node of calendar.querySelectorAll(selector)) node.setAttribute('role',role);
+        }
         function filterRows() {
           const terms = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
           searchToggle.toggleAttribute('data-filtered',terms.length>0);
@@ -784,7 +893,7 @@
         }
         query.addEventListener('input',()=>{
           calendarQueries.set(key,query.value);
-          frame.scrollTop = 0;
+          body.scrollTop = 0;
           filterRows();
         });
         query.addEventListener('keydown',event=>{

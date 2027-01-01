@@ -681,6 +681,9 @@
       if(event.currentTarget.getAttribute('aria-expanded')==='true') resetPurchaseHistory();
       else showPurchaseHistory(true);
     });
+    const purchaseRows=$('performance-purchases');
+    const purchaseHead=$('performance-purchase-head');
+    purchaseRows.addEventListener('scroll',()=>{purchaseHead.scrollLeft=purchaseRows.scrollLeft;},{passive:true});
     const legend=$('performance-purchase-volume-legend');
     legend.replaceChildren(...model.purchaseSentimentBands.map(({key,label})=>{
       const filter=button(null);
@@ -1712,7 +1715,7 @@
 
   function resetPurchaseHistory() {
     showPurchaseHistory(false);
-    $('performance-purchase-table').scrollTop=0;
+    $('performance-purchases').scrollTop=0;
   }
 
   function renderPurchases(history,scope) {
@@ -1723,6 +1726,7 @@
     }));
     $('performance-purchases').replaceChildren(...history.map(trade=>{
       const row=el('tr');
+      row.setAttribute('role','row');
       const {price,shares}=adjustedBuy(trade);
       const transfer=trade.type==='transfer';
       const {stock,value}=byTicker.get(trade.ticker);

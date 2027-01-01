@@ -573,15 +573,22 @@ body[data-studio="performance"] #summary { display: none; }
 }
 
 .performance-disclosure {
+  grid-area: 1 / 1;
+  align-self: start;
+  justify-self: end;
+  position: sticky;
+  inset-block-start: 5px;
+  z-index: 3;
   display: grid;
   place-items: center;
   inline-size: 28px;
   block-size: 28px;
-  margin-inline-start: auto;
+  margin-block-start: 5px;
+  margin-inline-end: 6px;
   padding: 0;
   border: 0;
   border-radius: 6px;
-  background: transparent;
+  background: var(--surface-2);
   color: inherit;
 }
 
@@ -592,42 +599,92 @@ body[data-studio="performance"] #summary { display: none; }
 
 #performance-purchase-table {
   --purchase-history-row-height: 2.375rem;
-  max-block-size: calc(6 * var(--purchase-history-row-height));
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  min-inline-size: 0;
+  overflow: clip;
+  border-start-start-radius: 10px;
+  border-start-end-radius: 10px;
+}
+
+#performance-purchase-table table { grid-area: 1 / 1; }
+
+#performance-purchase-table table,
+#performance-purchase-table :is(thead,tbody:not([hidden])) {
+  display: block;
+}
+
+#performance-purchase-head,
+#performance-purchases {
+  scrollbar-gutter: stable;
+}
+
+#performance-purchase-head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  overflow: hidden;
+  background: var(--surface-2);
+  touch-action: pan-y;
+}
+
+#performance-purchases {
+  max-block-size: calc(5 * var(--purchase-history-row-height));
   overflow: auto;
+  overscroll-behavior-inline: contain;
+}
+
+#performance-purchases:focus-visible { outline-offset: -2px; }
+
+#performance-purchase-table :is(thead,#performance-purchases) tr {
+  display: grid;
+  grid-template-columns: minmax(9.5rem,1.35fr) minmax(6.4rem,1fr) minmax(4.5rem,.75fr) minmax(7rem,1fr) minmax(7rem,1fr) minmax(5rem,.8fr) minmax(6.5rem,.8fr);
+  min-inline-size: 46rem;
 }
 
 #performance-purchase-table :is(th,td) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-inline-size: 0;
   block-size: var(--purchase-history-row-height);
   padding-block: 0;
 }
+
+#performance-purchase-table :is(th,td):is(:first-child,:nth-child(2),:last-child) { justify-content: flex-start; }
+
+#performance-purchase-table thead th {
+  position: static;
+  border-radius: 0;
+}
+
+#performance-purchase-table :is(thead,#performance-purchases) th:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+}
+
+#performance-purchases th:first-child { background: var(--bg); }
 
 #performance-purchase-table .stock-head {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 7px;
-  inline-size: clamp(9rem, 19vw, 15rem);
+  inline-size: 100%;
 }
 #performance-purchase-table .stock-symbol { inline-size: 22px; block-size: 22px; }
 #performance-purchase-table .stock-names { min-width: 0; }
 #performance-purchase-table .stock-category { display: none; }
 #performance-purchase-table .stock-title { font-size: inherit; font-weight: 500; }
-#performance-purchase-table :is(th,td):nth-child(2),
-#performance-purchase-table :is(th,td):last-child { text-align: start; }
 #performance-purchase-empty td { color: var(--muted); white-space: normal; }
 
 @media (min-width: 901px) {
-  #performance-purchase-table[data-expanded] { max-block-size: none; overflow: visible; }
+  #performance-purchase-table[data-expanded] #performance-purchases { max-block-size: none; }
 }
 @media (max-width: 900px) {
-  #performance-purchase-table {
-    min-inline-size: 0;
-    border-radius: 10px;
-    clip-path: inset(0 round 10px);
-    overscroll-behavior-inline: contain;
-  }
-  #performance-purchase-table:focus-visible { outline-offset: -2px; }
-  #performance-purchase-table thead th { border-radius: 0; }
-  #performance-purchase-table[data-expanded] { max-block-size: 75dvh; }
+  #performance-purchases th:first-child { touch-action: pan-y; }
+  #performance-purchases .treehouse-table-stock-name { overflow: hidden; text-overflow: ellipsis; }
+  #performance-purchase-table[data-expanded] #performance-purchases { max-block-size: calc(75dvh - var(--purchase-history-row-height)); }
 }
 
 .performance-rating {

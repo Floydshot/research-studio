@@ -837,6 +837,25 @@ body[data-studio="research"] #shopping-position-grid:has(#cards:not(:empty)) + #
   margin-top: var(--section-gap);
 }
 
+:root { scrollbar-color: var(--faint, #888) transparent; }
+
+:where(html, body *) { scrollbar-width: thin; }
+
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+    background: transparent;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-track-piece,
+  ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: var(--faint, #888);
+  }
+}
+
 .shell { --depot-tab-gap: 24px; }
 
 body[data-studio="research"] .custom-depot-tabs { column-gap: var(--depot-tab-gap); }

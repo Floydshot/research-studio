@@ -750,9 +750,9 @@
       .future-scenario-number .future-forecast-step { width:24px; min-height:36px; }
     }
   </style>
-  <link rel="stylesheet" href="client/appearance.css?v=mobile-studio-order">
-  <link rel="stylesheet" href="client/performance.css?v=purchase-history-mobile-scroll">
-  <link rel="stylesheet" href="client/deep-research.css?v=mobile-earnings-scroll-mask">
+  <link rel="stylesheet" href="client/appearance.css?v=thumb-only-scrollbars">
+  <link rel="stylesheet" href="client/performance.css?v=fixed-purchase-history">
+  <link rel="stylesheet" href="client/deep-research.css?v=depot-earnings-quarter">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=forest-themes">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
   <link rel="stylesheet" href="client/deep-research-dividends.css?v=research-chart-calls">
@@ -1067,9 +1067,12 @@
             </section>
             <section id="performance-activity" aria-labelledby="performance-purchase-title">
               <button id="performance-add-purchase" type="button" hidden>Add shares</button>
-              <div id="performance-purchase-table" class="deep-research-table-scroll treehouse-rounded-table" role="region" aria-labelledby="performance-purchase-title" tabindex="0">
-                <table>
-                  <thead><tr>
+              <div id="performance-purchase-table" class="deep-research-table-scroll treehouse-rounded-table" role="region" aria-labelledby="performance-purchase-title">
+                <button id="performance-purchase-toggle" class="performance-disclosure" type="button" aria-label="Toggle full purchase history" aria-expanded="false" aria-controls="performance-purchases" disabled>
+                  <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
+                </button>
+                <table role="table">
+                  <thead id="performance-purchase-head" role="rowgroup"><tr role="row">
                     <th scope="col" aria-label="Position">
                       <span class="performance-history-header">
                         <span id="performance-purchase-title">Purchase History</span>
@@ -1077,17 +1080,10 @@
                       </span>
                     </th>
                     <th scope="col">Date</th><th scope="col">Shares</th><th scope="col" title="Total cost divided by shares for imported history">Cost per share</th><th scope="col">Total cost</th><th scope="col" title="Purchase cost divided by the full position value at the latest available EUR quote">% of stock</th>
-                    <th scope="col" aria-label="Rating">
-                      <span class="performance-history-header">
-                        <span>Rating</span>
-                        <button id="performance-purchase-toggle" class="performance-disclosure" type="button" aria-label="Toggle full purchase history" aria-expanded="false" aria-controls="performance-purchase-table" disabled>
-                          <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
-                        </button>
-                      </span>
-                    </th>
+                    <th scope="col">Rating</th>
                   </tr></thead>
-                  <tbody id="performance-purchases"></tbody>
-                  <tbody id="performance-purchase-empty" hidden><tr><td colspan="7">No purchases or transfers saved for the selected positions yet.</td></tr></tbody>
+                  <tbody id="performance-purchases" role="rowgroup" aria-label="Purchase history rows" tabindex="0"></tbody>
+                  <tbody id="performance-purchase-empty" role="rowgroup" hidden><tr role="row"><td colspan="7">No purchases or transfers saved for the selected positions yet.</td></tr></tbody>
                 </table>
               </div>
             </section>
@@ -1378,7 +1374,7 @@
   <script src="client/eur-market.js?v=eur-listings"></script>
   <script src="client/open-project-demo.js?v=3"></script>
   <script src="client/performance-model.js?v=position-table-sort"></script>
-  <script src="client/performance.js?v=rating-group-strike-order"></script>
+  <script src="client/performance.js?v=fixed-purchase-history"></script>
   <script src="client/deep-research-breakdown.js?v=research-chart-workspace"></script>
   <script src="client/deep-research-sankey.js?v=research-depots"></script>
   <script src="client/deep-research-chart-data.js?v=quarter-document-cards"></script>
@@ -1390,7 +1386,7 @@
   <script src="client/deep-research-dividends.js?v=quarterly-research"></script>
   <script src="client/deep-research-earnings.js?v=pdf-toolbar-line"></script>
   <script src="client/deep-research-funds.js?v=quarterly-research"></script>
-  <script src="client/deep-research.js?v=mobile-earnings-search"></script>
+  <script src="client/deep-research.js?v=depot-earnings-quarter"></script>
   <script src="client/news-market.js?v=index-heatmaps"></script>
   <script src="client/news-context.js"></script>
   <script src="client/news.js?v=direct-links"></script>
