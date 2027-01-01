@@ -46,7 +46,7 @@ export function createEarningsDocuments(filings, curated, documentId) {
     }
     for (const row of [...(filing.quarters ?? [])].reverse()) {
       const source = row.sourceUrl;
-      const isPresentation = /presentation/i.test(officialUrl(source)?.pathname ?? '');
+      const isPresentation = /presentation/i.test(officialUrl(source)?.pathname.split('/').at(-1) ?? '');
       add(documents, {url: source, periodEnd: row.periodEnd, kind: isPresentation ? 'presentation' : 'report'});
     }
     for (const row of filing.sources ?? []) {

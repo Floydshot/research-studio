@@ -1003,7 +1003,7 @@
       if (!loadingFiling) {
         available.set('dividends-per-share',window.TreehouseResearchDividends?.render(stock,currentFiling));
         if (!isFund) available.set('earnings-call',window.TreehouseResearchEarnings?.render({
-          stock, filing:currentFiling, panel, amount, definition, reportPeriod, reportDate, prices
+          stock, isin:isin(stock), filing:currentFiling, panel, amount, definition, reportPeriod, reportDate, prices
         }));
       }
       if (isFund && fundTools) {

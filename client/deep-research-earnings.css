@@ -75,6 +75,23 @@ html[data-theme="light"] #research-earnings-call .is-negative { color: var(--dan
 .research-earnings-document { min-width: 0; }
 .research-earnings-document:empty { display: none; }
 .research-earnings-document-picker { width: fit-content; max-width: 100%; min-width: 0; }
+.research-earnings-document-archive { display: grid; min-width: 0; gap: 16px; }
+.research-earnings-document-archive:empty { display: none; }
+.research-earnings-document-group h4 { margin: 0 0 6px; font-size: 15px; font-weight: 650; }
+.research-earnings-document-list { margin: 0; padding: 0; list-style: none; }
+.research-earnings-document-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: baseline;
+  gap: 6px 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+.research-earnings-document-list a { width: fit-content; overflow-wrap: anywhere; }
+.research-earnings-document-links { display: flex; flex-wrap: wrap; gap: 4px 12px; min-width: 0; }
+.research-earnings-document-links a + a { color: var(--muted); }
+.research-earnings-document-list time { font-variant-numeric: tabular-nums; }
 .research-earnings-presentation { display: grid; min-width: 0; gap: 8px; }
 .research-earnings-presentation-toolbar,
 .research-earnings-presentation-results,

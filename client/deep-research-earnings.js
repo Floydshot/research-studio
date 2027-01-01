@@ -95,6 +95,43 @@
     return documentsRequest;
   }
 
+  function readerUrl(document,ticker) {
+    if (document.directOnly || document.format==='html') return null;
+    const path = document.readerUrl ?? '';
+    const dynamic = /^\/research\/quarterly-pdf\/([A-Z0-9][A-Z0-9.-]{0,20})\/[a-f0-9]{24}\.pdf$/.exec(path);
+    if (dynamic?.[1]===ticker || /^\/research\/earnings-pdf\/[a-f0-9]{24}\.pdf$/.test(path)) {
+      return new URL(path,location.origin);
+    }
+    return null;
+  }
+
+  function earningsDocuments(ticker,isin,filing,archive,builtIn) {
+    const saved = window.TreehouseResearchCalendarDocuments?.[ticker];
+    const archivedIsin = window.TreehouseResearchListingIsins?.[ticker];
+    const documents = new Map();
+    for (const document of [
+      ...builtIn,
+      ...(isin && isin===archivedIsin && Object.hasOwn(archive,ticker) ? archive[ticker] : []),
+      ...(isin && saved?.isin===isin ? saved.documents : []),
+      ...filing?.quarterlyDocuments ?? []
+    ]) {
+      const url = https(document.url);
+      if (!url || url.port || !day(document.periodEnd) ||
+          !['presentation','report','annual','supplement'].includes(document.kind)) continue;
+      url.hash = '';
+      const key = document.periodEnd+'|'+url.href;
+      const prior = documents.get(key);
+      documents.set(key,{
+        ...prior,...document,url:url.href,
+        kind:prior?.kind==='presentation' ? 'presentation' : document.kind,
+        title:document.title || prior?.title,
+        readerUrl:readerUrl(prior ?? {},ticker)?.pathname ?? document.readerUrl,
+        directOnly:prior?.directOnly===true || document.directOnly===true
+      });
+    }
+    return [...documents.values()].sort((a,b) => b.periodEnd.localeCompare(a.periodEnd));
+  }
+
   function documentView(presentation,title,isReport,onError) {
     const unit = isReport ? ['Seite','Seiten'] : ['Folie','Folien'];
     const total = element('span','deep-research-muted research-earnings-presentation-count');
@@ -294,20 +331,25 @@
     return row;
   }
 
-  function render({stock,filing,panel,amount,definition,reportPeriod,reportDate,prices}) {
+  function render({stock,isin,filing,panel,amount,definition,reportPeriod,reportDate,prices}) {
     const microsoft = stock.ticker==='MSFT' && (!stock.isin || stock.isin===microsoftIsin);
     if (filing?.fund) return null;
     const initialRows = reports(filing);
     const chartFinancials = !microsoft && stock.currency==='USD' && window.TreehouseResearchChartData?.chartFinancials;
-    if (!microsoft && !chartFinancials && !filing) return null;
+    const listed = isin && (window.TreehouseResearchListingIsins?.[stock.ticker]===isin ||
+      window.TreehouseResearchCalendarDocuments?.[stock.ticker]?.isin===isin);
+    if (!microsoft && !chartFinancials && !filing && !listed) return null;
     const section = panel('earnings-call','Earnings Call');
     const shelf = element('div','research-earnings-archive');
     const body = element('div','deep-research-market-body research-earnings-details');
-    section.append(shelf,body);
+    const documentShelf = element('div','research-earnings-document-archive');
+    section.append(shelf,body,documentShelf);
     const state = states.get(stock) ?? {period:null};
     states.set(stock,state);
     let rows = initialRows, currency = filing?.currency ?? 'USD', history, events;
     let currentMetrics, marketNote, currentDeck, currentDocumentHost, currentReportDate;
+    const archiveRequest = issuerDocuments();
+    let catalogue = {};
     const native = nativePriceHistory(stock);
     const cards = new Map();
     const toolbar = element('div','research-earnings-archive-toolbar');
@@ -321,6 +363,48 @@
     const next = control('›',() => move(-1),'research-earnings-step');
     next.setAttribute('aria-label','Neueres Quartal');
     const selected = () => rows.find(row => row.periodEnd===state.period) ?? rows[0];
+    const getDocuments = () => earningsDocuments(stock.ticker,isin,filing,catalogue,rows.flatMap(row =>
+      presentationUrl(row.presentationUrl) ? [{
+        url:row.presentationUrl,periodEnd:row.periodEnd,kind:'presentation',title:'Präsentation '+reportPeriod(row)
+      }] : []));
+    function showDocumentArchive() {
+      const documents = getDocuments();
+      const presentations = documents.filter(document => document.kind==='presentation');
+      const latestPeriod = rows[0]?.periodEnd ?? documents.find(document => document.kind!=='supplement')?.periodEnd;
+      const current = documents.filter(document => document.periodEnd===latestPeriod);
+      const latestReport = current.some(document => document.kind==='presentation') ? null :
+        current.find(document => document.kind==='report') ?? current.find(document => document.kind==='annual');
+      documentShelf.replaceChildren();
+      for (const [heading,items] of [['Präsentationen',presentations],['Bericht',[latestReport].filter(Boolean)]]) {
+        if (!items.length) continue;
+        const group = element('section','research-earnings-document-group');
+        const headingNode = element('h4','',heading);
+        headingNode.id = 'research-earnings-'+(heading==='Präsentationen' ? 'presentations' : 'latest-report');
+        group.setAttribute('aria-labelledby',headingNode.id);
+        const list = element('ul','research-earnings-document-list');
+        for (const document of items) {
+          const item = element('li');
+          const label = document.kind==='presentation' ? 'Präsentation' :
+            document.kind==='annual' ? 'Geschäftsbericht' : 'Finanzbericht';
+          const title = document.title ?? label;
+          const reader = readerUrl(document,stock.ticker);
+          const links = element('div','research-earnings-document-links');
+          links.append(link(title,reader?.href ?? document.url));
+          if (reader) {
+            const original = link('Original',document.url);
+            original.setAttribute('aria-label',title+' · Original öffnen');
+            links.append(original);
+          }
+          const period = element('time','deep-research-muted',reportDate(document.periodEnd));
+          period.dateTime = document.periodEnd;
+          period.title = 'Berichtsperiode bis '+period.textContent;
+          item.append(links,period);
+          list.append(item);
+        }
+        group.append(headingNode,list);
+        documentShelf.append(group);
+      }
+    }
     const yearOf = row => String(row.fiscalYear ?? row.periodEnd.slice(0,4));
     const dateFor = row => {
       const {date} = releaseEvent(row,events);
@@ -353,6 +437,7 @@
       }
     }
     function fillCards() {
+      showDocumentArchive();
       const focusPeriod = document.activeElement?.dataset.period;
       cards.clear();
       rail.replaceChildren();
@@ -463,19 +548,16 @@
       }
 
       const builtIn = existing && {...existing,title:'Präsentation '+reportPeriod(row)};
-      issuerDocuments().then(catalogue => {
+      archiveRequest.then(archive => {
         if (!host.isConnected || currentDocumentHost!==host) return;
-        const archived = Object.hasOwn(catalogue,stock.ticker) ? catalogue[stock.ticker] : [];
-        const documents = [...archived,...filing?.quarterlyDocuments ?? []];
-        const byPeriod = (a,b) => (b.periodEnd ?? '').localeCompare(a.periodEnd ?? '');
-        const newestPresentation = documents.filter(document => document.kind==='presentation').sort(byPeriod)[0];
-        const periodEnd = row?.periodEnd ?? newestPresentation?.periodEnd;
+        catalogue = archive;
+        const documents = getDocuments();
+        const periodEnd = row?.periodEnd ?? documents.find(document => document.kind!=='supplement')?.periodEnd;
         const matching = documents.filter(document => document.periodEnd===periodEnd && document.kind!=='supplement');
         const decks = matching.filter(document => document.kind==='presentation');
         const reports = matching.filter(document => document.kind!=='presentation');
-        const annuals = documents.filter(document => document.kind==='annual' && document.periodEnd!==periodEnd && document.periodEnd<=periodEnd).sort(byPeriod);
-        const otherReports = documents.filter(document => document.kind==='report' && document.periodEnd!==periodEnd && document.periodEnd<=periodEnd).sort(byPeriod);
-        const olderDeck = newestPresentation && newestPresentation.periodEnd<periodEnd && !decks.length ? newestPresentation : null;
+        const olderReports = documents.filter(document =>
+          ['annual','report'].includes(document.kind) && document.periodEnd<periodEnd);
         const supplements = documents.filter(document => document.kind==='supplement');
         const tried = new Set([existing?.original]);
         const sources = builtIn ? [builtIn] : [];
@@ -494,27 +576,28 @@
           if (source) references.append(source);
         }
         if (references.childElementCount) body.insertBefore(references,host);
-        for (const document of [...decks,...reports,...[olderDeck].filter(Boolean),...annuals,...otherReports,...supplements]) {
-          const original = https(document.url);
-          const dynamic = /^\/research\/quarterly-pdf\/([A-Z0-9][A-Z0-9.-]{0,20})\/[a-f0-9]{24}\.pdf$/.exec(document.readerUrl ?? '');
-          if (!original || document.directOnly || tried.has(original.href) || !(dynamic?.[1]===stock.ticker ||
-                /^\/research\/earnings-pdf\/[a-f0-9]{24}\.pdf$/.test(document.readerUrl))) continue;
-          tried.add(original.href);
+        for (const document of [...decks,...reports,...olderReports,...supplements]) {
+          const url = readerUrl(document,stock.ticker);
+          if (!url || tried.has(document.url)) continue;
+          if (document.periodEnd!==periodEnd && document.kind!=='supplement' && !sources.length && htmlLinks.size) continue;
+          tried.add(document.url);
           const isReport = document.kind==='report' || document.kind==='annual';
           const label = document.kind==='annual' ? 'Geschäftsbericht' : isReport ? 'Finanzbericht' : 'Präsentation';
           const period = row && document.periodEnd===row.periodEnd ? reportPeriod(row)
             : day(document.periodEnd) ? reportDate(document.periodEnd) : '';
           const target = document.kind==='supplement' ? extras : sources;
           target.push({
-            url:new URL(document.readerUrl,location.origin),
-            indexKey:original.href,
-            original:original.href,
+            url,
+            indexKey:document.url,
+            original:document.url,
             title:document.periodEnd!==periodEnd && period ? `${label} vom ${period}` : document.title ?? label,
-            isReport
+            isReport,
+            periodEnd:document.periodEnd
           });
         }
         const alternative = sources[0]?.isReport ? null : sources.find(source => source.isReport);
-        const choices = [sources[0],alternative,...extras].filter(Boolean);
+        const choices = [...new Set([sources[0],...sources.filter(source => source.periodEnd===periodEnd),alternative,
+          ...extras].filter(Boolean))];
         if (choices.length>1) {
           picker = element('select','research-chart-select research-earnings-document-picker');
           picker.setAttribute('aria-label','PDF auswählen');
@@ -529,7 +612,7 @@
           });
           body.insertBefore(picker,host);
         }
-        showSource(sources);
+        if (sources.length || !htmlLinks.size) showSource(sources);
       });
     }
 
@@ -568,6 +651,12 @@
       shelf.hidden = true;
       if (filing && !microsoft) showDocument();
     }
+    archiveRequest.then(archive => {
+      if (!section.isConnected) return;
+      catalogue = archive;
+      showDocumentArchive();
+      if (!chartFinancials && !microsoft && !rows.length && !documentShelf.childElementCount && !filing) section.remove();
+    });
     if (microsoft) {
       if (!rows.length) body.append(element('p','deep-research-muted','Microsoft-Quartale werden geladen …'));
       microsoftArchive().then(archive => {
@@ -594,8 +683,11 @@
           rows = [...periods.values()].sort((a,b) => b.periodEnd.localeCompare(a.periodEnd));
           shelf.hidden = false;
           fillCards();
-        } else if (!rows.length && !filing) section.remove();
-      }).catch(() => { if (!rows.length && !filing) section.remove(); });
+        }
+      }).catch(() => {}).then(async () => {
+        await archiveRequest;
+        if (!rows.length && !filing && !documentShelf.childElementCount) section.remove();
+      });
     }
     releaseArchive().then(archive => {
       if (!archive || !section.isConnected || !Object.hasOwn(archive,stock.ticker)) return;
