@@ -10,7 +10,7 @@ QDVE_HISTORY = [
     dict(as_of="2026-12-10", value=30.71, source_url="https://www.ishares.com/uk/professionals/en/products/280510/ishares-sp-500-information-technology-sector-ucits-etf-usd-acc-fund"),
 ]
 DISTRIBUTION_FREQUENCY = {"JEPQ": 12, "WINC.DE": 4, "JEEP.DE": 12, "LDGL.DE": 12,
-                          "VDIV.DE": 4, "EXSH.DE": 4, "XD3E.MI": 4}
+                          "VDIV.DE": 4, "EXSH.DE": 4, "XD3E.MI": 4, "JEPG.MI": 12}
 
 # Fixed, dated reported figures. Leave the screen dormant when the next
 # scheduled reporting period has had time to be published.
@@ -144,11 +144,15 @@ def historical_distribution_valuation(history, growth, info):
         return None
     samples = [observation(date) for date in pd.date_range(end - pd.DateOffset(years=5), end, freq=pd.offsets.QuarterEnd())]
     samples = [item for item in samples if item and item["as_of"] < latest["as_of"]]
-    return dict(metric="distribution_yield", ticker=ticker, currency=info.get("currency"),
-                current=latest, observations=samples, retrieved_at=growth["retrieved_at"],
-                history_checked_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                source_url=growth["source_url"],
-                method="Brutto-Barausschüttungen der letzten zwölf Monate je Anteil / Schlusskurs derselben Notierung. Referenz: Quartalsendwerte der letzten fünf Jahre.")
+    valuation = dict(metric="distribution_yield", ticker=ticker, currency=info.get("currency"),
+                     current=latest, observations=samples, retrieved_at=growth["retrieved_at"],
+                     history_checked_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                     source_url=growth["source_url"],
+                     method="Brutto-Barausschüttungen der letzten zwölf Monate je Anteil / Schlusskurs derselben Notierung. Referenz: Quartalsendwerte der letzten fünf Jahre.")
+    if growth.get("cash_method") and growth.get("cash_source_url") and growth.get("fx_source_url"):
+        valuation.update(source_urls=list(growth["source_urls"]), cash_source_url=growth["cash_source_url"],
+                         fx_source_url=growth["fx_source_url"], cash_method=growth["cash_method"])
+    return valuation
 
 
 def apply_shopping_valuation(stock, previous=None, payload=None):

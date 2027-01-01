@@ -460,7 +460,10 @@ def repair_verified_xetra_close(history: pd.DataFrame, ticker: str, *, history_m
 XTRACKERS_MILAN_TICKER = "XD3E.MI"
 XTRACKERS_MILAN_ISIN = "LU0292095535"
 XTRACKERS_MILAN_CHART = "https://grafici.borsaitaliana.it/summary-chart/LU0292095535-ETFP?lang=en"
-XTRACKERS_MILAN_EVIDENCE_DATE = date(2027, 1, 1)
+JEPG_MILAN_TICKER = "JEPG.MI"
+JEPG_MILAN_ISIN = "IE0003UVYC20"
+JEPG_MILAN_CHART = "https://grafici.borsaitaliana.it/summary-chart/IE0003UVYC20-ETFP?lang=en"
+MILAN_EVIDENCE_DATE = date(2027, 1, 1)
 # Official Borsa Italiana raw closing prices for this ISIN and venue.
 _XTRACKERS_MILAN_CLOSES = {
     "2025-10-24": (26.50, {"2025-10-21": 26.35, "2025-10-22": 26.385, "2025-10-23": 26.48}),
@@ -469,13 +472,24 @@ _XTRACKERS_MILAN_CLOSES = {
 }
 
 
-def repair_verified_xtrackers_milan_close(history: pd.DataFrame, ticker: str, *,
+_JEPG_MILAN_CLOSES = {
+    "2025-10-24": (23.045, {"2025-10-21": 23.195, "2025-10-22": 23.275, "2025-10-23": 23.105}),
+    "2026-03-06": (23.635, {"2026-03-03": 23.795, "2026-03-04": 23.935, "2026-03-05": 23.805}),
+    "2026-12-18": (24.915, {"2026-12-15": 24.35, "2026-12-16": 24.335, "2026-12-17": 24.53}),
+}
+_MILAN_CLOSE_EVIDENCE = {
+    XTRACKERS_MILAN_TICKER: (XTRACKERS_MILAN_ISIN, XTRACKERS_MILAN_CHART, _XTRACKERS_MILAN_CLOSES),
+    JEPG_MILAN_TICKER: (JEPG_MILAN_ISIN, JEPG_MILAN_CHART, _JEPG_MILAN_CLOSES),
+}
+
+
+def repair_verified_milan_close(history: pd.DataFrame, ticker: str, *,
                                            history_metadata: Mapping,
                                            retrieved_at: str) -> tuple[pd.DataFrame, list[dict[str, Any]]]:
     """Repair only dated observations from the official EUR Milan series."""
     import pandas as pd
 
-    if (ticker != XTRACKERS_MILAN_TICKER
+    if (ticker not in _MILAN_CLOSE_EVIDENCE
             or not _yahoo_listing_matches(history_metadata, ticker, YAHOO_EXCHANGES["MI"])
             or history_metadata.get("instrumentType") != "ETF" or history_metadata.get("dataGranularity") != "1d"
             or not isinstance(history.index, pd.DatetimeIndex) or history.index.hasnans
@@ -483,14 +497,16 @@ def repair_verified_xtrackers_milan_close(history: pd.DataFrame, ticker: str, *,
             or not {"Close", "Volume", "Dividends", "Stock Splits"} <= set(history.columns)):
         return history, []
     retrieved = _aware_timestamp(retrieved_at)
-    if retrieved is None or retrieved.astimezone(BERLIN).date() < XTRACKERS_MILAN_EVIDENCE_DATE:
+    rome = ZoneInfo("Europe/Rome")
+    if retrieved is None or retrieved.astimezone(rome).date() < MILAN_EVIDENCE_DATE:
         return history, []
-    local_index = history.index.tz_convert(BERLIN) if history.index.tz is not None else history.index
+    local_index = history.index.tz_convert(rome) if history.index.tz is not None else history.index
     sessions = dict(zip(local_index.strftime("%Y-%m-%d"), history.index))
     if len(sessions) != len(history.index):
         return history, []
+    isin, source_url, closes = _MILAN_CLOSE_EVIDENCE[ticker]
     corrected, records = history, []
-    for session, (value, overlap) in _XTRACKERS_MILAN_CLOSES.items():
+    for session, (value, overlap) in closes.items():
         target = sessions.get(session)
         if target is None or not pd.isna(history.loc[target, "Close"]):
             continue
@@ -506,10 +522,10 @@ def repair_verified_xtrackers_milan_close(history: pd.DataFrame, ticker: str, *,
         corrected.loc[target, "Close"] = value
         records.append(dict(
             version=1, type="observed_close_replacement", provider="Borsa Italiana",
-            ticker=ticker, isin=XTRACKERS_MILAN_ISIN, currency="EUR", date=session,
+            ticker=ticker, isin=isin, currency="EUR", date=session,
             field="Close", original=None, value=value,
-            source_url=XTRACKERS_MILAN_CHART, source_as_of=session, applied_at=retrieved_at,
-            evidence_retrieved_on=XTRACKERS_MILAN_EVIDENCE_DATE.isoformat(),
+            source_url=source_url, source_as_of=session, applied_at=retrieved_at,
+            evidence_retrieved_on=MILAN_EVIDENCE_DATE.isoformat(),
             verification="official_milan_close",
             overlap_checks=[dict(date=prior, close=close) for prior, close in overlap.items()],
             price_basis="Official raw Borsa Italiana EUR Close; three preceding same-listing prices agree",

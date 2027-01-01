@@ -31,7 +31,7 @@ class XtrackersMilanHistoryTests(unittest.TestCase):
         )
 
     def repair(self, frame=None, metadata=None, stamp="2027-01-01T12:00:00+01:00"):
-        return c.repair_verified_xtrackers_milan_close(
+        return c.repair_verified_milan_close(
             self.frame if frame is None else frame, "XD3E.MI",
             history_metadata=self.metadata if metadata is None else metadata, retrieved_at=stamp,
         )

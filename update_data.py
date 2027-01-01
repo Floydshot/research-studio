@@ -41,7 +41,11 @@ from refresh_repair import repair_incomplete_stocks
 from stock_research_metrics import recover_from_sec
 from history_corrections import (
     apply_history_corrections, repair_yahoo_dated_close, repair_verified_xetra_close,
-    repair_verified_xtrackers_milan_close, repair_yahoo_previous_close, yahoo_previous_close_gap,
+    repair_verified_milan_close, repair_yahoo_previous_close, yahoo_previous_close_gap,
+)
+from issuer_jepg import (
+    JEPG_CASH_METHOD, JEPG_FUND_INCEPTION, JEPG_ISSUER_CASH, JEPG_TICKER,
+    apply_jepg_milan_cash, fetch_jepg_cash,
 )
 from reserve_income_etfs import RESERVE_INCOME_ETF_REFERENCES
 from shopping_valuation import (DISTRIBUTION_FREQUENCY, apply_shopping_valuation, historical_distribution_valuation)
@@ -8140,6 +8144,7 @@ DIVIDEND_YIELD_GROWTH_METHOD = (
     "dem Stichtag geteilt. Der Schlusskurs ist um Barausschüttungen nicht bereinigt."
 )
 DIVIDEND_PERIOD_HISTORY_LIMITS = {
+    JEPG_TICKER: (JEPG_FUND_INCEPTION, JEPG_ISSUER_CASH),
     # Earlier AXA Yahoo figures include tax-credit amounts and inconsistent split scaling.
     # Hannover's 2001 cash record (€0.85) disagrees with the reported €1.13 + €0.08.
     "CS.PA": ("2009-05-08", "https://www.axa.com/en/investor/dividends"),
@@ -8237,7 +8242,8 @@ def calculate_dividend_periods(ticker: str, frame: Any, dates: Any, observations
         row = period(years)
         if row is not None:
             periods[f"{years}y"] = row
-    for years in range(end.year - first.year, 0, -1):
+    cash_start_year = earliest.year if ticker == JEPG_TICKER else first.year
+    for years in range(end.year - cash_start_year, 0, -1):
         row = period(years)
         if row is not None:
             periods["all"] = row
@@ -8254,7 +8260,8 @@ def unavailable_dividend_growth(ticker: str, reason: str) -> dict[str, Any]:
 
 
 def calculate_dividend_growth(history: Any, ticker: str, info: dict[str, Any] | None = None,
-                              retrieved_at: str | None = None, issuer_cash: dict[str, Any] | None = None) -> dict[str, Any]:
+                              retrieved_at: str | None = None, issuer_cash: dict[str, Any] | None = None,
+                              *, jepg_cash: dict[str, Any] | None = None) -> dict[str, Any]:
     """Compare uniform, already split-normalized 12M cash per listed share."""
     import pandas as pd
     stamp = retrieved_at or iso_now()
@@ -8320,12 +8327,22 @@ def calculate_dividend_growth(history: Any, ticker: str, info: dict[str, Any] | 
         raise ValueError("Unerwartete externe Barausschüttung einer bestätigten thesaurierenden Anteilsklasse; Fondsidentität/Cashereignis prüfen")
     end, first = dates[-1], dates[0]
     source_url = f"https://finance.yahoo.com/quote/{quote(ticker, safe='')}/history/"
+    if ticker == JEPG_TICKER and not jepg_cash:
+        raise ValueError("JEPG benötigt die bestätigte Mailänder USD-Ausschüttungsreihe und EZB-Kurse")
+    jepg_events = [dict(event, timestamp=pd.Timestamp(event["date"])) for event in jepg_cash["events"]
+                   if event["date"] <= end.date().isoformat()] if jepg_cash else []
+
     def observation(date: Any) -> dict[str, Any]:
         left = date - pd.DateOffset(years=1)
         in_window = (dates > left) & (dates <= date)
         complete = first <= left + pd.Timedelta(days=5) and int(in_window.sum()) >= 180
         values = cash.loc[in_window]
         event_count = int((values > 0).sum())
+        if jepg_events:
+            payments = [event["amount"] for event in jepg_events if left < event["timestamp"] <= date]
+            return dict(as_of=date.date().isoformat(), window_start_exclusive=left.date().isoformat(),
+                        annual_dividend=round(sum(payments), 10) if len(payments) == 12 else None,
+                        event_count=len(payments), complete=len(payments) == 12)
         # This fund distributes monthly. A missing month is not a genuine zero.
         if ticker == "JEPQ" and event_count < 12:
             complete = False
@@ -8394,6 +8411,14 @@ def calculate_dividend_growth(history: Any, ticker: str, info: dict[str, Any] | 
         result["cash_source_url"] = JEPQ_RETURN_CASH_SOURCE
         result["issuer_cash_first_date"] = min(issuer_dates).date().isoformat()
         result["warning"] += " JEPQ: jüngste Emittentenereignisse ersetzen den Yahoo-Cash-Tail; ältere Vergleichszahlungen aus Yahoo-Historie. Optionsprämien-/Kapitalerträge sind Fonds-Ausschüttungen, keine Unternehmensdividenden."
+    if jepg_events:
+        result.update(cash_events=[{key: event[key] for key in ("date", "amount", "source_url", "usd", "usd_per_eur")}
+                                   for event in jepg_events],
+                      cash_source_url=jepg_cash["source_url"], primary_source_url=JEPG_ISSUER_CASH,
+                      fx_source_url=jepg_cash["fx_source_url"], cash_history_since=JEPG_FUND_INCEPTION,
+                      cash_method=JEPG_CASH_METHOD)
+        result["method"] += " " + JEPG_CASH_METHOD
+        result["warning"] += " Ausschüttungshistorie der Anteilsklasse vor Erstnotiz gilt nur für die Cash-Kennzahlen; keine vorbörslichen Mailänder Kurse."
     if ticker in DIVIDEND_PRIMARY_SOURCES:
         result["primary_source_url"] = DIVIDEND_PRIMARY_SOURCES[ticker]
     if accumulating:
@@ -8402,6 +8427,8 @@ def calculate_dividend_growth(history: Any, ticker: str, info: dict[str, Any] | 
         result["share_basis"] = accumulating["share_basis"]
         result["method"] += " Thesaurierung wird bereits im Anteilskurs erfasst; keine zusätzliche fiktive Ausschüttung oder Wiederanlage."
     result["source_urls"] = list(dict.fromkeys([source_url] + ([result["cash_source_url"]] if "cash_source_url" in result else []) + ([result["primary_source_url"]] if "primary_source_url" in result else [])))
+    if jepg_events:
+        result["source_urls"].append(jepg_cash["fx_source_url"])
     if corrections:
         result["cash_corrections"] = corrections
     return result
@@ -8941,18 +8968,27 @@ def repair_exsh_exchange_history(history: Any) -> tuple[Any, list[dict[str, Any]
     return frame, notes
 
 
-def calculate_reserve_history_payload(history: Any, ticker: str, info: dict[str, Any], stamp: str) -> dict[str, Any]:
+def calculate_reserve_history_payload(history: Any, ticker: str, info: dict[str, Any], stamp: str,
+                                      *, jepg_cash: dict[str, Any] | None = None) -> dict[str, Any]:
     """Return isolated price, cash-DPS and total-return histories for reserves."""
     validate_etf_quote_currency(ticker, info.get("currency"))
     exchange_notes = []
     if ticker == "EXSH.DE":
         history, exchange_notes = repair_exsh_exchange_history(history)
+    cash_error = None
+    if ticker == JEPG_TICKER:
+        try:
+            history = apply_jepg_milan_cash(history, jepg_cash)
+        except ValueError as exc:
+            cash_error = exc
     cash_history, total_history, actions = prepare_reserve_history(history, ticker)
     total_history, omissions = prepare_accumulating_return_history(total_history, ticker)
     price_history, _ = prepare_accumulating_return_history(cash_history, ticker)
     payload: dict[str, Any] = {}
     try:
-        growth = calculate_dividend_growth(cash_history, ticker, info, stamp)
+        if cash_error:
+            raise cash_error
+        growth = calculate_dividend_growth(cash_history, ticker, info, stamp, jepg_cash=jepg_cash)
         if actions:
             growth["corporate_actions"] = deepcopy(actions)
             growth["warning"] += " Realty Income: Orion-Sachdividende 2021 ist aus der Cash-DPS-Reihe ausgeschlossen; die synthetische Provider-Splitrückrechnung wurde rückgängig gemacht."
@@ -8963,7 +8999,13 @@ def calculate_reserve_history_payload(history: Any, ticker: str, info: dict[str,
     except Exception as exc:
         payload["dividend_growth_error"] = f"Reserve-Dividendenhistorie: {type(exc).__name__}: {str(exc)[:180]}"
     try:
+        if cash_error:
+            raise cash_error
         total = calculate_period_returns(total_history, ticker, info, stamp)
+        if jepg_cash:
+            total.update(cash_source_url=jepg_cash["source_url"], fx_source_url=jepg_cash["fx_source_url"],
+                         cash_component_note=JEPG_CASH_METHOD)
+            total["method"] += " " + JEPG_CASH_METHOD
         if omissions:
             total["history_omissions"] = deepcopy(omissions)
             total["available_history"]["history_omissions"] = deepcopy(omissions)
@@ -9306,6 +9348,7 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int,
     try:
         import yfinance as yf
         info = {}
+        jepg_cash = None
         # Each endpoint also has its own bounded retry, in addition to watchdog.
         for endpoint in ("info", "history"):
             for attempt in range(attempts):
@@ -9337,7 +9380,7 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int,
                             history, ticker, currency=info.get("currency"),
                             isin="SG1L01001701" if ticker == "D05.SI" else None,
                             auto_adjust=False, retrieved_at=iso_now())
-                        history, exchange_repairs = repair_verified_xtrackers_milan_close(
+                        history, exchange_repairs = repair_verified_milan_close(
                             history, ticker, history_metadata=history_metadata, retrieved_at=iso_now())
                         price_corrections.extend(exchange_repairs)
                         technicals, notes = calculate_technicals(history)
@@ -9351,7 +9394,20 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int,
                             technicals["price_corrections"] = price_corrections
                         if is_etf:
                             technicals["history_currency"] = history_currency
-                            distributions, distribution_notes = calculate_distributions(history)
+                            distribution_history = history
+                            if ticker == JEPG_TICKER:
+                                try:
+                                    if jepg_cash is None:
+                                        jepg_cash = fetch_jepg_cash(iso_now())
+                                    distribution_history = apply_jepg_milan_cash(history, jepg_cash)
+                                    technicals["jepg_cash_source"] = {
+                                        "source_url": jepg_cash["source_url"], "fx_source_url": jepg_cash["fx_source_url"],
+                                        "retrieved_at": jepg_cash["retrieved_at"], "method": JEPG_CASH_METHOD,
+                                    }
+                                except Exception as exc:
+                                    distribution_history = None
+                                    notes.append(f"JEPG-Ausschüttungen: {type(exc).__name__}: {str(exc)[:160]}")
+                            distributions, distribution_notes = calculate_distributions(distribution_history)
                             if (ticker in ACCUMULATING_ETF_REFERENCES
                                     and (finite_number(distributions.get("distributions_per_share_ttm")) or 0) > 0):
                                 distributions = {}
@@ -9420,7 +9476,7 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int,
             long_history, exchange_repairs = repair_verified_xetra_close(
                 long_history, ticker, history_metadata=metadata, retrieved_at=correction_time)
             price_corrections.extend(exchange_repairs)
-            long_history, milan_repairs = repair_verified_xtrackers_milan_close(
+            long_history, milan_repairs = repair_verified_milan_close(
                 long_history, ticker, history_metadata=metadata, retrieved_at=correction_time)
             price_corrections.extend(milan_repairs)
 
@@ -9454,7 +9510,8 @@ def _fetch_worker(ticker: str, pipe: Any, attempts: int,
                     pipe.send(dict(warnings=[f"Yahoo-Vortagesschluss: {type(exc).__name__}: {str(exc)[:160]}"]))
             if ticker in RESERVE_TICKERS:
                 try:
-                    reserve = calculate_reserve_history_payload(long_history, ticker, return_info, iso_now())
+                    reserve = calculate_reserve_history_payload(
+                        long_history, ticker, return_info, iso_now(), jepg_cash=jepg_cash)
                     for field in ("returns", "price_returns"):
                         if field in reserve:
                             attach_history_corrections(reserve[field], price_corrections)
@@ -9990,6 +10047,11 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
             stock["field_sources"]["current_pe"] = "unavailable"
             stock["field_updated_at"]["current_pe"] = None
         stock["distribution_as_of"] = technicals.get("distribution_as_of") if stock["field_sources"]["distribution_yield_ttm"] == "live" else previous.get("distribution_as_of")
+        if technicals.get("jepg_cash_source"):
+            for field in ETF_NUMERIC_FIELDS:
+                if stock["field_sources"].get(field) == "live":
+                    stock.setdefault("field_metadata", {})[field] = dict(
+                        **technicals["jepg_cash_source"], currency=stock["currency"], as_of=stock["distribution_as_of"])
     quote_epoch = finite_number(info.get("regularMarketTime"))
     if quote_price and quote_epoch:
         try:
@@ -10014,7 +10076,7 @@ def merge_stock(seed: dict[str, Any], previous: dict[str, Any], payload: dict[st
         for field in ("sma200", "rsi14"):
             if stock["field_sources"].get(field) == "live":
                 stock.setdefault("field_metadata", {})[field] = dict(
-                    label="Yahoo-Tageskurse mit belegter DBS-Schlusskurskorrektur",
+                    label="Yahoo-Tageskurse mit belegter Schlusskurskorrektur",
                     currency=stock.get("currency"), history_as_of=technicals.get("history_as_of"),
                     retrieved_at=payload.get("history_retrieved_at"),
                     source_url=f"https://finance.yahoo.com/quote/{quote(stock['ticker'], safe='')}/history/",

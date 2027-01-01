@@ -1,5 +1,7 @@
 """Issuer-verified identity and reference data for reserve income ETFs."""
 
+from issuer_jepg import JEPG_ECB, JEPG_FUND_INCEPTION, JEPG_ISSUER_CASH, JEPG_LISTING_DATE, JEPG_MILAN_CASH
+
 CHECKED_AT = "2026-12-06"
 
 LDGL_FACTSHEET = "https://dokumenty.analizy.pl/pobierz/etf/E_LG034_AD_USD/KA/2026-09-30"
@@ -303,5 +305,35 @@ RESERVE_INCOME_ETF_REFERENCES = (
         valuation_note="DWS veröffentlicht Fonds-NAV, Ausschüttungen und Indexdaten. Für die eigene historische Bewertung dienen belegte Quartalsendwerte der 12M-Ausschüttungsrendite in Mailand.",
         buy_trigger="12M-Ausschüttungsrendite über ihrem eigenen historischen Quartalsend-Median.",
         buy_trigger_rationale="Der Median der eigenen Ausschüttungsrendite vergleicht den konzentrierten Eurozonen-ETF auf gleicher Anteilbasis. Das rollierende Jahr berücksichtigt die ungleich verteilten Quartalsausschüttungen.",
+    ),
+    _reserve_etf(
+        name="JPM Global Equity Premium Income",
+        ticker="JEPG.MI", isin="IE0003UVYC20", wkn="A3EHRE", issuer="J.P. Morgan Asset Management",
+        aliases=["JEPG", "JEPG.MI", "JGPI", "JGPI.DE", "JPGI", "IE0003UVYC20", "A3EHRE",
+                 "JPM Global Equity Premium Income Active UCITS ETF"],
+        exchange="Milan", checked_at="2027-01-01",
+        financial_currency="USD", fund_currency="USD", share_class_currency="USD",
+        country="Irland", domicile="Ireland", instrument_subtype="ucits_equity_income_etf",
+        inception_date=JEPG_FUND_INCEPTION, listing_date=JEPG_LISTING_DATE,
+        share_basis="Ein Anteil der ausschüttenden USD-Anteilsklasse IE0003UVYC20. Kurs und Renditen beziehen sich auf die Notierung JEPG in Mailand (EUR).",
+        logo=JEEP_LOGO,
+        identity_sources=[JEPG_ISSUER_CASH,
+                          "https://am.jpmorgan.com/at/de/asset-management/per/products/jpm-global-equity-premium-income-ucits-etf-usd-dist-ie0003uvyc20",
+                          "https://www.borsaitaliana.it/borsa/etf/scheda/IE0003UVYC20-ETFP.html?lang=en"],
+        primary_valuation="distribution_yield_and_technicals",
+        etf_profile=dict(
+            annual_expense_ratio_pct=0.35,
+            annual_expense_ratio_source_url=JEPG_ISSUER_CASH,
+            distribution_frequency="monthly", distribution_currency="USD",
+            distribution_source_url=JEPG_MILAN_CASH, distribution_fx_source_url=JEPG_ECB,
+            benchmark="MSCI World Index",
+            strategy="Aktives globales Aktienportfolio mit Optionsprämien als zusätzlicher Ertragsquelle.",
+            issuer_nav_per_share=dict(value=27.1012, currency="USD", as_of="2026-12-29",
+                                      source_url="https://am.jpmorgan.com/it/it/asset-management/adv/products/jpm-global-equity-premium-income-active-ucits-etf-usd-dist-ie0003uvyc20"),
+            history_note="USD-Barausschüttungen auf derselben Anteilbasis, am Ex-Tag zum EZB-Referenzkurs in EUR umgerechnet. Ausschüttungen vor der Mailänder Erstnotiz zählen nur zum Ausschüttungswachstum.",
+        ),
+        valuation_note="Ausschüttungsrendite und ihre eigenen historischen Quartalsendwerte auf der ausschüttenden USD-Anteilbasis in Mailand. Vergleichbare historische Unternehmensmultiplikatoren sind für diesen aktiven Fonds nicht belegt.",
+        buy_trigger="12M-Ausschüttungsrendite über ihrem eigenen historischen Quartalsend-Median.",
+        buy_trigger_rationale="Ein rollierendes Jahr glättet die wechselnden monatlichen Options- und Dividendeneinkünfte. Der Median berücksichtigt die auf EUR umgerechnete Ausschüttung derselben Anteilsklasse und den Mailänder Kurs.",
     ),
 )
