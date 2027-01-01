@@ -553,6 +553,11 @@ html[data-theme="light"] .deep-research-revenue {
 .fund-holding-table .fund-weight-track > span { min-height: 6px; border-radius: 3px; }
 #research-fund-seasonality .fund-heat-cell { white-space: normal; }
 #research-fund-seasonality :is(th,td) { padding-inline: clamp(1px, .6vw, 8px); }
+.fund-calendar-halves { display: none; }
+@media (max-width: 700px) {
+  .fund-calendar-wide { display: none; }
+  .fund-calendar-halves { display: grid; gap: 12px; }
+}
 .deep-research-quarter {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

@@ -392,8 +392,16 @@
         }
         return cell;
       })]);
-      seasonal.append(table(['Jahr', ...months], heat, 'NAV-Monatsrenditen'),
-        el('p','deep-research-muted','Jeweils letzter verfügbarer NAV pro Monat. Der jüngste Monat reicht bis zum belegten Datenstand.'));
+      const wide = table(['Jahr',...months],heat,'NAV-Monatsrenditen');
+      wide.classList.add('fund-calendar-wide');
+      const halves = el('div','fund-calendar-halves');
+      for (const [start,end] of [[0,6],[6,12]]) {
+        const captions = months.slice(start,end);
+        const values = heat.map(([year,...cells])=>[year,...cells.slice(start,end).map(cell=>cell.cloneNode(true))]);
+        halves.append(table(['Jahr',...captions],values,'NAV-Monatsrenditen · '+captions[0]+'–'+captions.at(-1)));
+      }
+      seasonal.append(wide,halves,el('p','deep-research-muted',
+        'Jeweils letzter verfügbarer NAV pro Monat. Der jüngste Monat reicht bis zum belegten Datenstand.'));
       return [section, seasonal];
     }
     return [section];
