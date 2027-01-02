@@ -906,7 +906,7 @@ button.performance-rating { border: 0; cursor: pointer; }
   font-size: 11px;
   line-height: 1.4;
 }
-.performance-score-rank { color: var(--faint); }
+.performance-score-rank { color: var(--muted); }
 .performance-score-name { min-inline-size: 0; color: var(--text); overflow-wrap: anywhere; }
 .performance-score-rate { color: var(--muted); text-align: end; white-space: nowrap; }
 
