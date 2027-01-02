@@ -453,16 +453,15 @@
 </style>
 
 <style id="overview-depot-rows">
-  .overview-depot-rows { padding:4px var(--position-card-inset) 0; }
+  .overview-depot-rows { padding:4px var(--outlook-overview-inset) 0; }
   .outlook-depot-entry {
     --outlook-depot-font-size:12px;
     display:grid;
-    grid-template-columns:minmax(0,.85fr) minmax(0,2.4fr) repeat(2,minmax(0,1.9fr));
+    grid-template-columns:clamp(128px,12vw,166px) repeat(2,minmax(0,1fr)) max-content;
     align-items:center;
-    gap:4px clamp(14px,1.7vw,24px);
+    gap:4px clamp(12px,1.3vw,20px);
     min-width:0;
     padding:5px 0;
-    border-top:1px solid var(--line-soft);
   }
   .outlook-depot-identity { display:flex; align-items:center; justify-content:space-between; gap:6px; min-width:0; }
   .outlook-depot-identity h3 { display:flex; align-items:center; gap:2px; margin:0; min-width:0; font-size:13px; font-weight:600; }
@@ -474,24 +473,23 @@
   .outlook-depot-membership .future-reinvest-switch { width:26px; height:15px; }
   .outlook-depot-membership .future-reinvest-switch::before { width:11px; height:11px; }
   .outlook-depot-membership .future-reinvest-switch:checked::before { transform:translateX(11px); }
-  .outlook-depot-entry-metrics {
+  .outlook-depot-cagr {
     display:grid;
-    grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));
+    grid-template-columns:7ch max-content;
     align-items:baseline;
-    gap:clamp(10px,1.9vw,28px);
+    gap:6px;
     margin:0;
-    min-width:0;
     font-size:var(--outlook-depot-font-size);
     font-variant-numeric:tabular-nums;
+    white-space:nowrap;
   }
-  .outlook-depot-entry-metrics > div { display:flex; align-items:baseline; gap:2px 5px; min-width:0; }
-  .outlook-depot-entry-metrics dt { color:var(--muted); white-space:nowrap; }
-  .outlook-depot-entry-metrics dd {
-    order:-1;
+  .outlook-depot-cagr dt { color:var(--muted); }
+  .outlook-depot-cagr dd {
+    grid-area:1 / 1;
+    margin:0;
     color:var(--text);
     font-weight:700;
-    margin:0;
-    white-space:nowrap;
+    text-align:right;
   }
   .outlook-depot-range {
     display:grid;
@@ -501,6 +499,7 @@
     min-width:0;
     font-size:var(--outlook-depot-font-size);
   }
+  .outlook-depot-entry:not([data-dividends]) .outlook-depot-range { grid-column:span 2; }
   .outlook-depot-range-caption { color:var(--muted); white-space:nowrap; }
   .outlook-depot-range-value {
     color:var(--text);
@@ -540,18 +539,10 @@
   }
   .outlook-depot-range input::-moz-range-thumb { width:14px; height:14px; border:0; border-radius:50%; background:currentColor; }
   .outlook-depot-entry .outlook-depot-warning { grid-column:1/-1; margin:0; }
-  @media(max-width:1100px) {
-    .outlook-depot-entry { grid-template-columns:minmax(110px,.75fr) repeat(2,minmax(0,1fr)); }
-    .outlook-depot-entry-metrics { grid-column:2/-1; }
-    .outlook-depot-range { grid-column:2; }
-    .outlook-depot-range:has([data-outlook-dividend-increase]) { grid-column:3; }
-  }
-  @media(max-width:700px) {
-    .outlook-depot-entry { --outlook-depot-font-size:11px; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:16px; }
-    .outlook-depot-identity,.outlook-depot-entry-metrics { grid-column:1/-1; }
-    .outlook-depot-entry-metrics > div { flex-wrap:wrap; }
-    .outlook-depot-range,.outlook-depot-range:has([data-outlook-dividend-increase]) {
-      grid-column:auto;
+  @media(max-width:720px) {
+    .outlook-depot-entry { --outlook-depot-font-size:11px; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:14px; }
+    .outlook-depot-cagr { grid-area:1 / 2; justify-self:end; }
+    .outlook-depot-range {
       grid-template-columns:minmax(0,1fr) max-content;
       gap:0 4px;
     }
@@ -560,10 +551,14 @@
 </style>
 
 <style id="overview-annual-table">
-  #overview-annual { margin-block:12px var(--section-gap); padding-inline:var(--position-card-inset); }
+  #overview-panel { --outlook-overview-inset:19px; }
+  #overview-panel .overview-composition-group { padding-inline:var(--outlook-overview-inset); }
+  #overview-annual { margin-block:var(--section-gap); }
   #overview-annual .overview-year-frame { overscroll-behavior-inline:contain; }
   #overview-annual .overview-year-frame table { min-inline-size:36rem; font-size:clamp(11px,1.3vw,13px); }
   #overview-annual .overview-year-frame :is(th,td) { padding:7px clamp(6px,.8vw,10px); }
+  #overview-annual .overview-year-frame tr > :first-child { padding-inline-start:var(--outlook-overview-inset); }
+  #overview-annual .overview-year-frame tr > :last-child { padding-inline-end:var(--outlook-overview-inset); }
   #overview-annual .overview-year-frame tbody:not([hidden]) + tbody:not([hidden]) tr:first-child > * { border-top:1px solid var(--line-soft); }
   .overview-year-last-column { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
   #overview-year-toggle {
@@ -574,6 +569,7 @@
   #overview-year-toggle:hover { background:var(--surface); }
   #overview-year-toggle[aria-expanded="true"] .project-menu-chevron { transform:rotate(180deg); }
   @media(max-width:700px) {
+    #overview-panel { --outlook-overview-inset:13px; }
     #overview-annual .overview-year-frame tr > :first-child { position:sticky; inset-inline-start:0; }
     #overview-annual .overview-year-frame tbody tr > :first-child { background:var(--bg); }
   }
@@ -751,7 +747,10 @@
     }
     .outlook-projection-toolbar { padding-inline:var(--outlook-panel-inset); }
     .outlook-projection-toggles { margin-inline-start:auto; justify-content:flex-end; max-width:100%; }
-    #app #overview-panel > .overview-chart-panel { margin-bottom:12px; }
+    #app #overview-panel > .overview-chart-panel {
+      --outlook-panel-inset:var(--outlook-overview-inset);
+      margin-bottom:12px;
+    }
     #overview-inputs { align-items:last baseline; column-gap:clamp(12px,1.8vw,26px); }
     #app #overview-summary {
       flex:1 1 0; grid-template-columns:repeat(6,minmax(0,1fr)); align-items:last baseline;
@@ -762,7 +761,7 @@
     #overview-summary .summary-value { font-weight:650; }
     #overview-inputs .outlook-projection-toggles { flex:none; }
     #app #outlook-depot-create-overview {
-      justify-content:flex-start; margin:0; padding-inline:var(--position-card-inset);
+      justify-content:flex-start; margin:0; padding-inline:var(--outlook-overview-inset);
     }
     @media(max-width:900px) {
       #app #overview-summary { flex-basis:100%; max-width:100%; }
@@ -5105,12 +5104,12 @@ const PortfolioInput = (() => {
       if (!(opening > 0) || lastEnd - firstEnd > 7 * 86400000) return null;
       return 100 * Math.expm1(Math.log(closing / opening) / 5);
     }
-    function overviewDepotRange(id, label, dividendIncrease = false) {
+    function overviewDepotRange(id, label, maximum, dividendIncrease = false) {
       const field = el('label', 'outlook-depot-range');
       const caption = el('span', 'outlook-depot-range-caption', label);
       const value = el('span', 'outlook-depot-range-value');
       const input = el('input');
-      input.type = 'range'; input.min = '0'; input.max = '40'; input.step = '0.5';
+      input.type = 'range'; input.min = '0'; input.max = String(maximum); input.step = '0.5';
       input.dataset[dividendIncrease ? 'outlookDividendIncrease' : 'outlookForecast'] = '';
       value.setAttribute('aria-hidden', 'true');
       field.append(caption, input, value);
@@ -5171,15 +5170,13 @@ const PortfolioInput = (() => {
       });
       membership.append(toggle);
       identity.append(heading, membership);
-      const metrics = el('dl', 'outlook-depot-entry-metrics');
-      for (const caption of ['Total Value', 'Companies', '5-Year CAGR']) {
-        const cell = el('div');
-        cell.append(el('dt', '', caption), el('dd'));
-        metrics.append(cell);
-      }
-      metrics.lastElementChild.title = "Five-year EUR total-return CAGR for a buy-and-hold basket based on today's allocations.";
-      row.append(identity, metrics, overviewDepotRange(entry.id, 'Forecast'));
-      if (entry.dividends) row.append(overviewDepotRange(entry.id, 'Dividend Increase', true));
+      const cagr = el('dl', 'outlook-depot-cagr');
+      cagr.append(el('dt', '', '5-Year CAGR'), el('dd'));
+      cagr.title = "Five-year EUR total-return CAGR for a buy-and-hold basket based on today's allocations.";
+      const maximum = entry.dividends ? 20 : 40;
+      row.append(identity, overviewDepotRange(entry.id, 'Forecast', maximum));
+      if (entry.dividends) row.append(overviewDepotRange(entry.id, 'Dividend Increase', maximum, true));
+      row.append(cagr);
       const error = el('p', 'overview-error outlook-depot-warning');
       error.hidden = true;
       row.append(error);
@@ -5202,10 +5199,9 @@ const PortfolioInput = (() => {
         toggle.parentElement.title = membershipLabel;
         row.toggleAttribute('data-excluded', !entry.includeInOverview);
         const included = entry.rows.filter(item => item.included);
-        const validAllocation = included.every(item => futureNumber(item.weight) > 0) && (included.length || entry.currentValue === 0);
-        const value = validAllocation ? entry.currentValue : null;
-        const stats = [futureMoney(value,false), String(included.filter(item => !isETF(item.stock)).length), futurePercent(overviewHistoricalCagr(included))];
-        row.querySelectorAll('dd').forEach((cell,index) => {if (cell.textContent !== stats[index]) cell.textContent = stats[index];});
+        const cagr = row.querySelector('.outlook-depot-cagr dd');
+        const cagrText = futurePercent(overviewHistoricalCagr(included));
+        if (cagr.textContent !== cagrText) cagr.textContent = cagrText;
         const forecast = row.querySelector('[data-outlook-forecast]');
         forecast.setAttribute('aria-label','Forecast for '+entry.name);
         syncOverviewRange(forecast,entry.forecastRatePct);
