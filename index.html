@@ -454,28 +454,37 @@
 
 <style id="overview-depot-rows">
   .overview-depot-rows{padding:4px var(--position-card-inset) 0}
-  .outlook-depot-entry{display:grid;grid-template-columns:minmax(115px,.8fr) minmax(175px,1.25fr) repeat(2,minmax(100px,1fr));align-items:center;gap:8px clamp(12px,2vw,28px);padding:11px 0;border-top:1px solid var(--line-soft);min-width:0}
-  .outlook-depot-entry:not([data-dividends]) .outlook-depot-range{grid-column:span 2}
+  .outlook-depot-entry{
+    --outlook-depot-font-size:12px;
+    display:grid;grid-template-columns:minmax(0,156px) minmax(max-content,402px) repeat(2,minmax(80px,170px));
+    align-items:center;gap:4px clamp(8px,1.3vw,16px);min-width:0;padding:5px 0;border-top:1px solid var(--line-soft)
+  }
   .outlook-depot-identity{min-width:0}
-  .outlook-depot-identity h3{display:flex;align-items:center;gap:3px;margin:0;min-width:0;font-size:14px;font-weight:600}
+  .outlook-depot-identity h3{display:flex;align-items:center;gap:2px;margin:0;min-width:0;font-size:13px;font-weight:600}
   .outlook-depot-identity button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
-  .outlook-depot-open{padding:0;text-align:left;overflow-wrap:anywhere}
-  .outlook-depot-edit{display:grid;place-items:center;flex:none;width:24px;height:24px;padding:4px;border-radius:4px}
+  .outlook-depot-identity .outlook-depot-open{min-width:0;padding:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .outlook-depot-entry[data-excluded] .outlook-depot-open{color:var(--muted)}
+  .outlook-depot-edit{display:grid;place-items:center;flex:none;width:22px;height:24px;padding:4px;border-radius:4px}
   .outlook-depot-identity button:hover{color:var(--accent-copy-blue)}
-  .outlook-depot-identity .future-check{margin:0;min-height:26px;font-size:10px;white-space:nowrap}
-  .outlook-depot-entry-metrics{display:grid;grid-template-columns:minmax(0,1.13fr) repeat(2,minmax(0,1fr));gap:8px;margin:0;font-variant-numeric:tabular-nums}
-  .outlook-depot-entry-metrics dt,.outlook-depot-range-caption{color:var(--muted);font-size:11px}
-  .outlook-depot-entry-metrics dd{margin:3px 0 0;font-size:13px;font-weight:550;overflow-wrap:anywhere}
-  .outlook-depot-entry[data-excluded] .outlook-depot-entry-metrics{opacity:.6}
-  .outlook-depot-range{display:block;min-width:0}
-  .outlook-depot-range-caption{display:flex;justify-content:space-between;gap:6px}
-  .outlook-depot-range-value{color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .outlook-depot-range input{display:block;width:100%;min-width:0;height:24px;padding:0;margin:2px 0 0;accent-color:var(--accent-copy-blue);cursor:pointer}
+  .outlook-depot-entry-metrics{
+    display:flex;align-items:baseline;gap:clamp(8px,1.5vw,20px);margin:0;min-width:0;
+    font-size:var(--outlook-depot-font-size);font-variant-numeric:tabular-nums
+  }
+  .outlook-depot-entry-metrics>div{display:flex;align-items:baseline;gap:0 4px;min-width:0}
+  .outlook-depot-entry-metrics dt{color:var(--muted);white-space:nowrap}
+  .outlook-depot-entry-metrics dd{color:var(--text);margin:0;white-space:nowrap}
+  .outlook-depot-range{display:flex;align-items:center;gap:5px;min-width:0}
+  .outlook-depot-range-value{
+    color:var(--text);min-width:4ch;font-size:var(--outlook-depot-font-size);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap
+  }
+  .outlook-depot-range input{
+    display:block;flex:1;width:100%;min-width:0;height:24px;padding:0;margin:0;accent-color:var(--accent-copy-blue);cursor:pointer
+  }
   .outlook-depot-entry .outlook-depot-warning{grid-column:1/-1;margin:0}
   @media(max-width:720px){
-    .outlook-depot-entry{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
-    .outlook-depot-identity,.outlook-depot-entry-metrics{grid-column:1/-1}
-    .outlook-depot-identity{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .outlook-depot-entry{--outlook-depot-font-size:10px;grid-template-columns:minmax(0,1.25fr) repeat(2,minmax(0,1fr));column-gap:8px}
+    .outlook-depot-entry-metrics{grid-row:2;grid-column:1/-1;flex-wrap:wrap;row-gap:2px}
+    .outlook-depot-range{gap:3px}
   }
 </style>
 
@@ -651,10 +660,12 @@
     }
     .outlook-projection-toolbar { padding-inline:var(--outlook-panel-inset); }
     .outlook-projection-toggles { margin-inline-start:auto; justify-content:flex-end; max-width:100%; }
-    #overview-inputs { column-gap:clamp(16px,2.2vw,32px); }
+    #overview-inputs { align-items:last baseline; column-gap:clamp(16px,2.2vw,32px); }
     #app #overview-summary {
-      flex:1 1 0; min-width:0; max-width:75%; padding-inline:0;
+      flex:1 1 0; align-items:last baseline; min-width:0; max-width:75%; padding-inline:0;
     }
+    #overview-summary .summary-item { padding-block:8px 6px; }
+    #overview-summary .summary-label { margin-bottom:2px; }
     #overview-inputs .outlook-projection-toggles { flex:none; }
     #app #outlook-depot-create-overview {
       justify-content:flex-start; margin:0; padding-inline:var(--position-card-inset);
@@ -4887,7 +4898,7 @@ const PortfolioInput = (() => {
       const settings={...futureSettings(id),years},rows=futureScenarioStocks(settings,id).map(stock=>futureStockAssumptions(stock,settings,id)),included=rows.filter(row=>row.included);
       const retirement = futureIsRetirementDepot(id);
       const dpsGrowth = futureDpsGrowthRate(settings,id);
-      const entry={id,name:portfolio(id).name,dividends:futureModelsDividends(id),includeInOverview:settings.includeInOverview!==false,settings,rows};
+      const entry={id,name:portfolio(id).name,dividends:futureModelsDividends(id),includeInOverview:settings.includeInOverview!==false,settings,rows,dividendIncreasePct:dpsGrowth};
       const initial = futureStartingValue(settings, included, retirement);
       entry.currentValue=initial;
       const issues=futureInputIssues(settings,initial,rows,retirement,dpsGrowth);
@@ -4899,15 +4910,18 @@ const PortfolioInput = (() => {
       if(included.some(row=>row.problem))return {...entry,result:{error:'Check the input values'}};
       return {...entry,projectScenario,result:projectScenario()};
     }
-    function overviewSummary(result,years,holdings) {
+    function overviewDepotForecast(entry) {
+      if (entry.settings.source === 'manual') return entry.settings.manual;
+      return entry.dividends ? entry.result.weightedPriceReturnPct : entry.result.weightedReturnPct;
+    }
+    function overviewSummary(result,holdings) {
       const good = result && !result.error;
       const currentValue = holdings?.totalValue ?? (good ? result.initial : null);
       renderOutlookSummary($('overview-summary'), [
         ['Overall Value', futureMoney(currentValue,false)],
+        ['Forecast', futurePercent(result?.forecastRatePct), 'Capital-weighted average of the included depots’ Forecast rates.'],
         ['Current Net Dividends', good ? futureMoney(result.initialDividendNetAnnual,false) : '—'],
-        ['Depot value after '+years+' years', good ? futureMoney(result.final.portfolio) : '—'],
-        ['Net Dividends in '+years+' years', good ? futureMoney(result.final.last12MonthsDividendsNet,false) : '—',
-          'Net dividends earned during the selected year, including reinvested distributions.']
+        ['Dividend Increase', futurePercent(result?.dividendIncreasePct), 'Capital-weighted average of the included dividend depots’ dividend growth rates.']
       ]);
     }
     function depotActionContext() {
@@ -4960,14 +4974,13 @@ const PortfolioInput = (() => {
     }
     function overviewDepotRange(id, label, dividendIncrease = false) {
       const field = el('label', 'outlook-depot-range');
-      const text = el('span', 'outlook-depot-range-caption');
+      field.title = label;
       const value = el('span', 'outlook-depot-range-value');
       const input = el('input');
       input.type = 'range'; input.min = '0'; input.max = '40'; input.step = '0.5';
       input.dataset[dividendIncrease ? 'outlookDividendIncrease' : 'outlookForecast'] = '';
-      text.append(el('span', '', label), value);
       value.setAttribute('aria-hidden', 'true');
-      field.append(text, input);
+      field.append(input, value);
       function updateRate() {
         const settings = futureSettings(id), rate = input.valueAsNumber;
         if (dividendIncrease) settings.dividendGrowthPct = rate;
@@ -4993,7 +5006,7 @@ const PortfolioInput = (() => {
     function syncOverviewRange(input, rate) {
       if (input.valueAsNumber !== (rate ?? 0)) input.value = rate ?? 0;
       input.setAttribute('aria-valuetext', futurePercent(rate));
-      input.previousElementSibling.lastElementChild.textContent = futurePercent(rate);
+      input.nextElementSibling.textContent = futurePercent(rate);
     }
     function createOverviewDepotRow(entry) {
       const row = el('section', 'outlook-depot-entry');
@@ -5012,16 +5025,7 @@ const PortfolioInput = (() => {
         edit.addEventListener('click', () => window.DepotActions?.rename(entry.id, edit));
         heading.append(edit);
       }
-      const label = el('label', 'future-check future-reinvest-label');
-      const toggle = el('input', 'future-reinvest-switch');
-      toggle.type = 'checkbox'; toggle.dataset.overviewMembership = ''; toggle.setAttribute('role', 'switch');
-      toggle.addEventListener('change', () => {
-        futureSettings(entry.id).includeInOverview = toggle.checked;
-        saveFutureSettings();
-        renderOverview();
-      });
-      label.append(toggle, document.createTextNode('Add to Overview'));
-      identity.append(heading, label);
+      identity.append(heading);
       const metrics = el('dl', 'outlook-depot-entry-metrics');
       for (const caption of ['Total Value', 'Companies', '5Y CAGR']) {
         const cell = el('div');
@@ -5042,11 +5046,10 @@ const PortfolioInput = (() => {
       const rows = entries.map(entry => {
         const cached = existing.get(entry.id);
         const row = cached?.hasAttribute('data-dividends') === entry.dividends ? cached : createOverviewDepotRow(entry);
-        row.querySelector('.outlook-depot-open').textContent = entry.name;
+        const open = row.querySelector('.outlook-depot-open');
+        open.textContent = entry.name;
+        open.title = entry.includeInOverview ? entry.name : entry.name+' · Excluded from Overview';
         row.querySelector('.outlook-depot-edit')?.setAttribute('aria-label', 'Settings for '+entry.name);
-        const toggle = row.querySelector('[data-overview-membership]');
-        toggle.checked = entry.includeInOverview;
-        toggle.setAttribute('aria-label', entry.name+' Add to Overview');
         row.toggleAttribute('data-excluded', !entry.includeInOverview);
         const included = entry.rows.filter(item => item.included);
         const validAllocation = included.every(item => futureNumber(item.weight) > 0) && (included.length || entry.currentValue === 0);
@@ -5055,12 +5058,11 @@ const PortfolioInput = (() => {
         row.querySelectorAll('dd').forEach((cell,index) => {if (cell.textContent !== stats[index]) cell.textContent = stats[index];});
         const forecast = row.querySelector('[data-outlook-forecast]');
         forecast.setAttribute('aria-label','Forecast for '+entry.name);
-        const projectedRate = entry.dividends ? entry.result.weightedPriceReturnPct : entry.result.weightedReturnPct;
-        syncOverviewRange(forecast,entry.settings.source === 'manual' ? entry.settings.manual : projectedRate);
+        syncOverviewRange(forecast,entry.forecastRatePct);
         const dividend = row.querySelector('[data-outlook-dividend-increase]');
         if (dividend) {
           dividend.setAttribute('aria-label','Dividend Increase for '+entry.name);
-          syncOverviewRange(dividend,futureDpsGrowthRate(entry.settings,entry.id));
+          syncOverviewRange(dividend,entry.dividendIncreasePct);
         }
         const error = row.querySelector('.outlook-depot-warning');
         error.hidden = !entry.result.error || !entry.includeInOverview;
@@ -5614,10 +5616,15 @@ const PortfolioInput = (() => {
     }
     function renderOverview({ scenarioOnly = false } = {}) {
       if(!state.projectReady||!state.data||!state.overview||!projectHasOverview())return;
-      const years=futureStudio.overviewYears||20,entries=projectDepotIds().map(id=>calculateProjectDepot(id,years)),result=window.aggregateOverview(entries,years);
+      const years = futureStudio.overviewYears || 20;
+      const entries = projectDepotIds().map(id => {
+        const entry = calculateProjectDepot(id, years);
+        return {...entry, forecastRatePct:overviewDepotForecast(entry)};
+      });
+      const result = window.aggregateOverview(entries, years);
       const {combined:holdings} = window.aggregateComposition(entries,{combine:true});
       $('overview-dividends-wrap').hidden = false;
-      overviewSummary(result, years, holdings);
+      overviewSummary(result, holdings);
       overviewDepotCards(entries);
       if (!scenarioOnly) {
         const composition = window.aggregateComposition(entries, {growthYieldBelow:GROWTH_YIELD_BELOW});

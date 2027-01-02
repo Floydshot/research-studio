@@ -47,8 +47,20 @@ function aggregateOverview(entries, years) {
     return {...row,paidIn,...(allowanceIndexes.length?{annualStateAllowance}:{}),annualPortfolioGain:row.portfolio-previous.portfolio-paidIn-annualStateAllowance,annualGain:row.wealth-previous.wealth-paidIn-annualStateAllowance};
   });
   const weightFor=e=>initial>0?e.result.initial:monthly>0?e.result.monthly:0,denominator=initial||monthly;
-  const rate=(entry,key)=>key==='weightedYieldPct'&&!usesDividends(entry)?0:entry.result[key];
-  const weighted=key=>denominator>0&&entries.every(e=>weightFor(e)===0||Number.isFinite(rate(e,key)))?entries.reduce((sum,e)=>sum+(weightFor(e)===0?0:weightFor(e)/denominator*rate(e,key)),0):null;
+  const weighted = (readRate, scope = entries) => {
+    const basis = scope.some(entry => entry.result.initial > 0) ? 'initial' : 'monthly';
+    const total = scope.reduce((sum, entry) => sum + entry.result[basis], 0);
+    if (!total) return null;
+    let average = 0;
+    for (const entry of scope) {
+      const weight = entry.result[basis];
+      if (!weight) continue;
+      const rate = readRate(entry);
+      if (!Number.isFinite(rate)) return null;
+      average += weight / total * rate;
+    }
+    return average;
+  };
   const dividendEntries=entries.filter(usesDividends),modes=new Set(dividendEntries.map(e=>e.result.reinvest));
   const positionDividendFields=['dividendsCumulative','dividendsNetCumulative','dividendTaxesCumulative','cash','dividendGrowthPct','last12MonthsDividends','last12MonthsDividendsNet','annualDividendRunRate','annualDividendRunRateNet'];
   final.positions=entries.flatMap(entry=>entry.result.final.positions.map(position=>({...position,...(!usesDividends(entry)?Object.fromEntries(positionDividendFields.map(key=>[key,0])):{}),id:entry.id+':'+position.id,portfolioId:entry.id,originalId:position.id,weight:denominator>0?position.weight*(weightFor(entry)/denominator):0})));
@@ -56,7 +68,10 @@ function aggregateOverview(entries, years) {
   return {initial,monthly,years,series,annual,final,empty:entries.length===0,
     initialDividendGrossAnnual:dividendEntries.reduce((sum,e)=>sum+e.result.initialDividendGrossAnnual,0),
     initialDividendNetAnnual:dividendEntries.reduce((sum,e)=>sum+e.result.initialDividendNetAnnual,0),
-    weightedReturnPct:weighted('weightedReturnPct'),weightedYieldPct:weighted('weightedYieldPct'),weightedDividendGrowthPct,
+    weightedReturnPct:weighted(entry=>entry.result.weightedReturnPct),
+    weightedYieldPct:weighted(entry=>usesDividends(entry)?entry.result.weightedYieldPct:0),weightedDividendGrowthPct,
+    forecastRatePct:weighted(entry=>entry.forecastRatePct),
+    dividendIncreasePct:weighted(entry=>entry.dividendIncreasePct,dividendEntries),
     scenarioCAGR:initial>0&&monthly===0?(Math.pow(final.wealth/initial,1/years)-1)*100:null,
     reinvestMode:modes.size===0?'payout':modes.size===1?(dividendEntries[0].result.reinvest?'reinvest':'payout'):'mixed',
     positionCount:final.positions.length,portfolioCount:entries.length,parts:entries.map(e=>({id:e.id,name:e.name||e.id,result:e.result}))};
