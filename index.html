@@ -750,12 +750,12 @@
     }
   </style>
   <link rel="stylesheet" href="client/appearance.css?v=hidden-tab-scrollbars">
-  <link rel="stylesheet" href="client/performance.css?v=stock-identity-lists">
-  <link rel="stylesheet" href="client/deep-research.css?v=research-industry-filters">
+  <link rel="stylesheet" href="client/performance.css?v=purchase-table-and-ratings">
+  <link rel="stylesheet" href="client/deep-research.css?v=fixed-earnings-column">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=forest-themes">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
   <link rel="stylesheet" href="client/deep-research-dividends.css?v=research-chart-calls">
-  <link rel="stylesheet" href="client/deep-research-earnings.css?v=pdf-toolbar-line">
+  <link rel="stylesheet" href="client/deep-research-earnings.css?v=pdf-viewport-fit">
   <link rel="stylesheet" href="client/news.css?v=treehouse-times-mobile-density">
   <link rel="stylesheet" href="client/depot-trees.css?v=depot-tree-grid">
 </head>
@@ -1066,24 +1066,26 @@
             </section>
             <section id="performance-activity" aria-labelledby="performance-purchase-title">
               <button id="performance-add-purchase" type="button" hidden>Add shares</button>
-              <div id="performance-purchase-table" class="deep-research-table-scroll treehouse-rounded-table" role="region" aria-labelledby="performance-purchase-title">
+              <div id="performance-purchase-table" class="deep-research-table-scroll treehouse-rounded-table">
                 <button id="performance-purchase-toggle" class="performance-disclosure" type="button" aria-label="Toggle full purchase history" aria-expanded="false" aria-controls="performance-purchases" disabled>
                   <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
                 </button>
-                <table role="table">
-                  <thead id="performance-purchase-head" role="rowgroup"><tr role="row">
-                    <th scope="col" aria-label="Position">
-                      <span class="performance-history-header">
-                        <span id="performance-purchase-title">Purchase History</span>
-                        <span id="performance-purchase-count">—</span>
-                      </span>
-                    </th>
-                    <th scope="col">Date</th><th scope="col">Shares</th><th scope="col" title="Total cost divided by shares for imported history">Cost per share</th><th scope="col">Total cost</th><th scope="col" title="Purchase cost divided by the full position value at the latest available EUR quote">% of stock</th>
-                    <th scope="col">Rating</th>
-                  </tr></thead>
-                  <tbody id="performance-purchases" role="rowgroup" aria-label="Purchase history rows" tabindex="0"></tbody>
-                  <tbody id="performance-purchase-empty" role="rowgroup" hidden><tr role="row"><td colspan="7">No purchases or transfers saved for the selected positions yet.</td></tr></tbody>
-                </table>
+                <div id="performance-purchase-scroll" role="region" aria-labelledby="performance-purchase-title" tabindex="0">
+                  <table role="table">
+                    <thead id="performance-purchase-head" role="rowgroup"><tr role="row">
+                      <th scope="col" aria-label="Position">
+                        <span class="performance-history-header">
+                          <span id="performance-purchase-title">Purchase History</span>
+                          <span id="performance-purchase-count">—</span>
+                        </span>
+                      </th>
+                      <th scope="col">Date</th><th scope="col">Shares</th><th scope="col" title="Total cost divided by shares for imported history">Cost per share</th><th scope="col">Total cost</th><th scope="col" title="Purchase cost divided by the full position value at the latest available EUR quote">% of stock</th>
+                      <th scope="col">Rating</th>
+                    </tr></thead>
+                    <tbody id="performance-purchases" role="rowgroup" aria-label="Purchase history rows"></tbody>
+                    <tbody id="performance-purchase-empty" role="rowgroup" hidden><tr role="row"><td colspan="7">No purchases or transfers saved for the selected positions yet.</td></tr></tbody>
+                  </table>
+                </div>
               </div>
             </section>
             <dialog id="performance-entry-dialog" aria-labelledby="performance-entry-title">
@@ -1390,7 +1392,7 @@
   <script src="client/eur-market.js?v=eur-listings"></script>
   <script src="client/open-project-demo.js?v=3"></script>
   <script src="client/performance-model.js?v=position-table-sort"></script>
-  <script src="client/performance.js?v=stock-identity-lists"></script>
+  <script src="client/performance.js?v=purchase-table-and-ratings"></script>
   <script src="client/deep-research-breakdown.js?v=research-chart-workspace"></script>
   <script src="client/deep-research-sankey.js?v=research-depots"></script>
   <script src="client/deep-research-chart-data.js?v=quarter-document-cards"></script>
@@ -1402,7 +1404,7 @@
   <script src="client/deep-research-dividends.js?v=quarterly-research"></script>
   <script src="client/deep-research-earnings.js?v=pdf-toolbar-line"></script>
   <script src="client/deep-research-funds.js?v=research-tables-fit"></script>
-  <script src="client/deep-research.js?v=research-industry-filters"></script>
+  <script src="client/deep-research.js?v=fixed-earnings-column"></script>
   <script src="client/news-market.js?v=treehouse-times-desk"></script>
   <script src="client/news-context.js?v=treehouse-times-markets"></script>
   <script src="client/news.js?v=treehouse-times-mobile-search"></script>
@@ -2819,7 +2821,7 @@
     function performanceContext(stocks) {
       const project=window.ProjectWorkspaces?.id||'open';
       const shared={
-        project,cardHead:(stock,head,immediate=false)=>stockCardHead(stock,'span',head,immediate,{subtitle:stock.ticker,identity:true}),
+        project,companyLogo,cardHead:(stock,head,immediate=false)=>stockCardHead(stock,'span',head,immediate,{subtitle:stock.ticker,identity:true}),
         orderPositions:orderPositionNodes,addShares:openCatalogPurchase,
         quoteEUR,fxRate:eurRates,refreshes:state.data.performance_refreshes,marketReturns:stock=>eurHistory(stock,'price_returns'),
         demoPositions:project==='open'?state.demoPositions:undefined

@@ -1054,7 +1054,7 @@
         }
         query.addEventListener('input',()=>{
           calendarQueries.set(key,query.value);
-          body.scrollTop = 0;
+          (mobile.matches ? frame : body).scrollTop = 0;
           filterRows();
         });
         query.addEventListener('keydown',event=>{

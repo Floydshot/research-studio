@@ -681,9 +681,6 @@
       if(event.currentTarget.getAttribute('aria-expanded')==='true') resetPurchaseHistory();
       else showPurchaseHistory(true);
     });
-    const purchaseRows=$('performance-purchases');
-    const purchaseHead=$('performance-purchase-head');
-    purchaseRows.addEventListener('scroll',()=>{purchaseHead.scrollLeft=purchaseRows.scrollLeft;},{passive:true});
     const legend=$('performance-purchase-volume-legend');
     legend.replaceChildren(...model.purchaseSentimentBands.map(({key,label})=>{
       const filter=button(null);
@@ -1715,7 +1712,7 @@
 
   function resetPurchaseHistory() {
     showPurchaseHistory(false);
-    $('performance-purchases').scrollTop=0;
+    $('performance-purchase-scroll').scrollTop=0;
   }
 
   function renderPurchases(history,scope) {
@@ -1734,8 +1731,10 @@
         ? trade.amount/value : null;
       const position=el('th');
       position.scope='row';
-      const identity=context.cardHead(stock);
-      identity.querySelector('.stock-title').classList.add('treehouse-table-stock-name');
+      const identity=el('span','performance-purchase-identity');
+      identity.title=stock.name;
+      identity.append(context.companyLogo(stock.ticker,'stock-symbol performance-purchase-logo'),
+        el('span','treehouse-table-stock-name',stock.name));
       position.append(identity);
       row.append(position);
       for(const value of [dateText(trade.date),
@@ -1773,7 +1772,10 @@
     const scope=current ? [current] : positions;
     const byStock=new Map(scope.filter(({stock})=>stock.asset_type!=='etf')
       .map(({stock})=>[stock.ticker,{stock,total:0,counts:new Map()}]));
+    const sharesByRating=new Map();
     for (const trade of history) {
+      const {shares}=adjustedBuy(trade);
+      sharesByRating.set(trade.key,(sharesByRating.get(trade.key) ?? 0)+shares);
       const entry=byStock.get(trade.ticker);
       if (!entry) continue;
       entry.total++;
@@ -1783,10 +1785,18 @@
       const group=groups[key];
       const label=purchases.ratings[key].label;
       const volume=total ? share.format(group.volume/total) : '—';
-      const count=group.count===1 ? '1 purchase' : group.count+' purchases';
       const card=el('article','performance-score');
       const header=el('header','performance-score-heading');
-      header.append(el('span','performance-rating '+key,label),el('small',null,count));
+      header.append(el('span','performance-rating '+key,label));
+      const metrics=el('dl','performance-score-metrics');
+      for (const [title,value] of [['Volume share',volume],['Total Value',money(group.volume)],
+        ['Purchases',quantity.format(group.count)],['Shares',lotQuantity.format(sharesByRating.get(key) ?? 0)]]) {
+        const metric=el('div');
+        if (title==='Volume share') metric.title='Share of recorded purchase volume'+(groups.missing.count
+          ? ' · '+groups.missing.count+' unrated' : '');
+        metric.append(el('dt',null,title),el('dd',null,value));
+        metrics.append(metric);
+      }
       const scoreKey=preferred ? 'perfect' : key;
       const scoreLabel=purchases.ratings[scoreKey].label;
       const rateLabel=preferred ? 'Strike Rate' : label+' purchase rate';
@@ -1800,28 +1810,21 @@
         : ranked.sort((a,b)=>b.rate-a.rate || b.count-a.count || a.stock.ticker.localeCompare(b.stock.ticker));
       const list=el('ol','performance-score-list');
       list.setAttribute('aria-label',label+' positions · '+rateLabel);
-      for (const {stock,total,count,rate} of sorted.slice(0,3)) {
+      for (const [index,{stock,total,count,rate}] of sorted.slice(0,3).entries()) {
         const row=el('li','performance-score-stock');
         row.dataset.ticker=stock.ticker;
+        const rank=el('span','performance-score-rank',`${index+1}.`);
+        rank.setAttribute('aria-hidden','true');
         const score=el('span','performance-score-rate',rate===null ? '—' : share.format(rate));
         score.title=pending ? 'Loading purchase ratings' : total
           ? rateLabel+' · '+count+' of '+total+' recorded purchases rated '+scoreLabel : 'No purchases recorded';
-        const head=context.cardHead(stock);
-        head.querySelector('.stock-title').classList.add('treehouse-table-stock-name');
-        row.append(head,score);
+        row.append(rank,el('span','performance-score-name',stock.name),score);
         list.append(row);
       }
-      const footer=el('footer','performance-score-footer');
-      const volumeLabel=el('span','performance-score-volume');
-      volumeLabel.title='Share of recorded purchase volume'+(groups.missing.count
-        ? ' · '+groups.missing.count+' unrated'
-        : '');
-      volumeLabel.append(el('small',null,'Volume share'),el('span',null,volume));
-      const amountLabel=el('span','performance-score-value');
-      amountLabel.append(el('small',null,'Total Value'),el('span',null,money(group.volume)));
-      footer.append(volumeLabel,amountLabel);
+      const top=el('div','performance-score-top');
+      top.append(el('p','performance-score-top-title','Top 3'),list);
       const empty=preferred ? 'No matching positions' : 'No matching purchases';
-      card.append(header,ranked.length ? list : el('small','performance-score-empty',empty),footer);
+      card.append(header,metrics,ranked.length ? top : el('small','performance-score-empty',empty));
       return card;
     }));
   }

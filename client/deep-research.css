@@ -751,6 +751,41 @@ html[data-theme="light"] .deep-research-revenue {
   .deep-research-calendar { grid-template-columns: minmax(0, 1fr); gap: 28px; }
 }
 @media (max-width: 700px) {
+  .deep-research-calendar-table {
+    max-block-size: 23rem;
+    overflow: auto;
+    overscroll-behavior-inline: contain;
+    touch-action: auto;
+    border-start-start-radius: 10px;
+    border-start-end-radius: 10px;
+  }
+  .deep-research-calendar-table table {
+    display: table;
+    max-block-size: none;
+    min-inline-size: 24rem;
+    table-layout: fixed;
+  }
+  .deep-research-calendar-table thead { display: table-header-group; overflow: visible; }
+  .deep-research-calendar-table tbody { display: table-row-group; overflow: visible; }
+  .deep-research-calendar-table tr:not([hidden]) { display: table-row; }
+  .deep-research-calendar-table :is(th,td) { display: table-cell; vertical-align: middle; }
+  .deep-research-calendar-table thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: var(--surface-2);
+  }
+  .deep-research-calendar-table thead th:first-child {
+    inset-inline-start: 0;
+    inline-size: clamp(8.5rem, 42vw, 11rem);
+    z-index: 3;
+  }
+  .deep-research-calendar-table tbody th:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: var(--bg);
+  }
   .deep-research-calendar-title { flex-basis: min-content; line-height: 1.15; }
   .deep-research-calendar-search-toggle {
     display: grid;
