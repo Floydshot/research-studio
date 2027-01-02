@@ -6,6 +6,7 @@
     "build": "node scripts/build-worker.mjs",
     "predeploy": "npm run build",
     "deploy": "wrangler deploy --keep-vars",
+    "deploy:staging": "npm run build && wrangler deploy --env staging --keep-vars",
     "dev": "wrangler dev"
   },
   "devDependencies": { "wrangler": "4.165.0" }

@@ -15,6 +15,12 @@ Provision secrets through a protected JSON file or stdin to Wrangler. Do not pas
 
 Account recovery uses the Worker secret `RESEND_API_KEY` and an `ACCOUNT_MAIL_FROM` sender on a domain verified in Resend. The API key must be permitted to send from that domain. Keep link tracking disabled for recovery emails. Each private user saves and verifies their own address in **Mein Konto**. The production recovery links point to the Cloudflare Worker landing page and expire after 30 minutes. The mail feature stays unavailable until a sender and transport are configured.
 
+## Staging preview
+
+Use the `staging` branch to collect changes. Run `npm run deploy:staging` to build the studio and publish it to the private Treehouse preview. Test the result at `https://research-studio-staging.research-studio.workers.dev` and promote the reviewed commit to `main` for the live release.
+
+Staging uses the same studio build behind a password prompt, with its own D1 database and no scheduled jobs. Store the gateway password as `PREVIEW_PASSWORD` and an independent `SESSION_SECRET` on the staging Worker. After the gateway prompt, sign in as `Budenheim` with demo PIN `0000`. The demo starts with sample depots and purchase history. Leave production mail, Eulerpool and GitHub credentials out of staging.
+
 ## Private Research pilot
 
 Research uses the local catalog for name, ticker, ISIN and WKN searches. Charting compares securities from the active project's depots. The Floyd depot securities have issuer profiles, published financial statements or fund figures, and segment or geographic data where available. Other titles use available historical prices and SEC earnings series. EUR price comparisons rebase on a common observed close. Eulerpool is optional and available to the signed-in Floyd workspace for the 12 HP Bazooka securities only.

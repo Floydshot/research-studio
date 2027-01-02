@@ -36,5 +36,30 @@
       "database_id": "011bb335-898a-48f9-93f5-370642123ca5"
     }
   ],
-  "account_id": "2fe4d69eba1a2de495dbb5d0c90b370c"
+  "account_id": "2fe4d69eba1a2de495dbb5d0c90b370c",
+  "env": {
+    "staging": {
+      "main": "server/staging-worker.mjs",
+      "workers_dev": true,
+      "preview_urls": false,
+      "assets": {
+        "directory": "./public",
+        "binding": "ASSETS",
+        "run_worker_first": true
+      },
+      "triggers": { "crons": [] },
+      "durable_objects": {
+        "bindings": [
+          { "name": "PASSWORD_VERIFIER", "class_name": "ProjectPasswordVerifier" }
+        ]
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "research-studio-staging",
+          "database_id": "288c04ed-f523-49bd-b701-0d0c6fd5210b"
+        }
+      ]
+    }
+  }
 }
