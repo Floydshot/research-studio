@@ -459,32 +459,57 @@
     display:grid;grid-template-columns:minmax(0,156px) minmax(max-content,402px) repeat(2,minmax(80px,170px));
     align-items:center;gap:4px clamp(8px,1.3vw,16px);min-width:0;padding:5px 0;border-top:1px solid var(--line-soft)
   }
-  .outlook-depot-identity{min-width:0}
+  .outlook-depot-identity{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
   .outlook-depot-identity h3{display:flex;align-items:center;gap:2px;margin:0;min-width:0;font-size:13px;font-weight:600}
   .outlook-depot-identity button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
   .outlook-depot-identity .outlook-depot-open{min-width:0;padding:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .outlook-depot-entry[data-excluded] .outlook-depot-open{color:var(--muted)}
   .outlook-depot-edit{display:grid;place-items:center;flex:none;width:22px;height:24px;padding:4px;border-radius:4px}
   .outlook-depot-identity button:hover{color:var(--accent-copy-blue)}
+  .outlook-depot-membership{flex:none;min-height:24px}
+  .outlook-depot-membership .future-reinvest-switch{width:26px;height:15px}
+  .outlook-depot-membership .future-reinvest-switch::before{width:11px;height:11px}
+  .outlook-depot-membership .future-reinvest-switch:checked::before{transform:translateX(11px)}
   .outlook-depot-entry-metrics{
-    display:flex;align-items:baseline;gap:clamp(8px,1.5vw,20px);margin:0;min-width:0;
+    display:grid;grid-template-columns:minmax(8.5em,1.3fr) minmax(6em,1fr) minmax(7.5em,1fr);align-items:baseline;gap:clamp(8px,1.5vw,20px);margin:0;min-width:0;
     font-size:var(--outlook-depot-font-size);font-variant-numeric:tabular-nums
   }
   .outlook-depot-entry-metrics>div{display:flex;align-items:baseline;gap:0 4px;min-width:0}
   .outlook-depot-entry-metrics dt{color:var(--muted);white-space:nowrap}
-  .outlook-depot-entry-metrics dd{color:var(--text);margin:0;white-space:nowrap}
+  .outlook-depot-entry-metrics dd{color:var(--text);font-weight:700;margin:0;white-space:nowrap}
   .outlook-depot-range{display:flex;align-items:center;gap:5px;min-width:0}
   .outlook-depot-range-value{
-    color:var(--text);min-width:4ch;font-size:var(--outlook-depot-font-size);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap
+    color:var(--text);min-width:4ch;font-size:var(--outlook-depot-font-size);font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap
   }
   .outlook-depot-range input{
     display:block;flex:1;width:100%;min-width:0;height:24px;padding:0;margin:0;accent-color:var(--accent-copy-blue);cursor:pointer
   }
   .outlook-depot-entry .outlook-depot-warning{grid-column:1/-1;margin:0}
   @media(max-width:720px){
-    .outlook-depot-entry{--outlook-depot-font-size:10px;grid-template-columns:minmax(0,1.25fr) repeat(2,minmax(0,1fr));column-gap:8px}
-    .outlook-depot-entry-metrics{grid-row:2;grid-column:1/-1;flex-wrap:wrap;row-gap:2px}
+    .outlook-depot-entry{--outlook-depot-font-size:10px;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));column-gap:8px}
+    .outlook-depot-entry-metrics{grid-row:2;grid-column:1/-1;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));row-gap:2px}
+    .outlook-depot-entry-metrics>div{flex-wrap:wrap}
     .outlook-depot-range{gap:3px}
+  }
+</style>
+
+<style id="overview-annual-table">
+  #overview-annual { margin-block:12px var(--section-gap); padding-inline:var(--position-card-inset); }
+  #overview-annual .overview-year-frame { overscroll-behavior-inline:contain; }
+  #overview-annual .overview-year-frame table { min-inline-size:36rem; font-size:clamp(11px,1.3vw,13px); }
+  #overview-annual .overview-year-frame :is(th,td) { padding:7px clamp(6px,.8vw,10px); }
+  #overview-annual .overview-year-frame tbody:not([hidden]) + tbody:not([hidden]) tr:first-child > * { border-top:1px solid var(--line-soft); }
+  .overview-year-last-column { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+  #overview-year-toggle {
+    place-items:center; inline-size:26px; block-size:26px; padding:0;
+    border:0; border-radius:6px; background:transparent; color:var(--text);
+  }
+  #overview-year-toggle:not([hidden]) { display:inline-grid; }
+  #overview-year-toggle:hover { background:var(--surface); }
+  #overview-year-toggle[aria-expanded="true"] .project-menu-chevron { transform:rotate(180deg); }
+  @media(max-width:700px) {
+    #overview-annual .overview-year-frame tr > :first-child { position:sticky; inset-inline-start:0; }
+    #overview-annual .overview-year-frame tbody tr > :first-child { background:var(--bg); }
   }
 </style>
 
@@ -660,18 +685,27 @@
     }
     .outlook-projection-toolbar { padding-inline:var(--outlook-panel-inset); }
     .outlook-projection-toggles { margin-inline-start:auto; justify-content:flex-end; max-width:100%; }
-    #overview-inputs { align-items:last baseline; column-gap:clamp(16px,2.2vw,32px); }
+    #app #overview-panel > .overview-chart-panel { margin-bottom:12px; }
+    #overview-inputs { align-items:last baseline; column-gap:clamp(12px,1.8vw,26px); }
     #app #overview-summary {
-      flex:1 1 0; align-items:last baseline; min-width:0; max-width:75%; padding-inline:0;
+      flex:1 1 0; grid-template-columns:repeat(6,minmax(0,1fr)); align-items:last baseline;
+      min-width:0; max-width:min(75%,900px); padding-inline:0;
     }
-    #overview-summary .summary-item { padding-block:8px 6px; }
+    #overview-summary .summary-item { padding:8px 6px 6px 0; }
     #overview-summary .summary-label { margin-bottom:2px; }
+    #overview-summary .summary-value { font-weight:650; }
     #overview-inputs .outlook-projection-toggles { flex:none; }
     #app #outlook-depot-create-overview {
       justify-content:flex-start; margin:0; padding-inline:var(--position-card-inset);
     }
     @media(max-width:900px) {
       #app #overview-summary { flex-basis:100%; max-width:100%; }
+    }
+    @media(max-width:700px) {
+      #app #overview-summary { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    }
+    @media(max-width:350px) {
+      #app #overview-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
     }
     #outlook-depot-create-overview .custom-depot-open { padding-inline-start:0; }
     #app #future-panel .future-settings {
@@ -1278,9 +1312,34 @@
     </div>
     <p id="overview-error" class="overview-error" role="status" hidden></p><div id="overview-chart-wrap" class="overview-chart-wrap"><div id="overview-chart-inner" class="overview-chart-inner"><canvas id="overview-chart" role="img" aria-label="Projected total value of the included depots by year."></canvas></div></div><div id="overview-chart-fallback" class="future-chart-fallback" hidden></div>
     <section id="overview-dividends-panel" class="overview-dividends-panel" aria-labelledby="overview-dividends-title"><h3 id="overview-dividends-title" class="dashboard-section-title">Net dividends</h3><div id="overview-dividends-wrap" class="overview-chart-wrap"><div id="overview-dividends-inner" class="overview-chart-inner"><canvas id="overview-dividends-chart" role="img" aria-label="Projected annual net dividends across the included dividend depots."></canvas></div></div><div id="overview-dividends-fallback" class="future-chart-fallback" hidden></div></section>
+  </section>
+  <section class="outlook-overview-settings" aria-label="Depot forecasts">
     <div id="outlook-depot-create-overview" class="outlook-depot-create"></div>
     <div id="overview-depots" class="overview-depot-rows" aria-label="Depots and forecasts"></div>
-    <details class="future-year-details" aria-labelledby="overview-year-title" open><summary class="annual-values-toggle"><span class="sr-only" id="overview-year-title">Annual figures</span><svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg></summary><div class="future-year-scroll"><table class="future-year-table" role="table"><caption class="sr-only">Depot value, contributions, gross dividends earned and net dividends paid across the included depots.</caption><thead><tr><th scope="col">Year</th><th scope="col">Depot value</th><th scope="col">Contribution</th><th scope="col">Annual gross dividends</th><th scope="col">Annual net payout</th><th scope="col" title="Annual net payout divided by twelve.">Avg. monthly net payout</th></tr></thead><tbody id="overview-year-body"></tbody></table></div></details>
+  </section>
+  <section id="overview-annual" aria-labelledby="overview-year-title">
+    <div class="overview-year-frame deep-research-table-scroll treehouse-rounded-table" role="region" aria-labelledby="overview-year-title" tabindex="0">
+      <table>
+        <caption class="sr-only">Depot value, contributions, gross dividends earned and net dividends paid across the included depots.</caption>
+        <thead><tr>
+          <th scope="col" aria-label="Year"><span id="overview-year-title" class="dashboard-section-title">Overview</span></th>
+          <th scope="col">Depot value</th>
+          <th scope="col">Contribution</th>
+          <th scope="col">Annual gross dividends</th>
+          <th scope="col">Annual net payout</th>
+          <th scope="col">
+            <span class="overview-year-last-column">
+              <span title="Annual net payout divided by twelve.">Avg. monthly net payout</span>
+              <button id="overview-year-toggle" type="button" aria-label="Show all years" aria-expanded="false" aria-controls="overview-year-extra" hidden>
+                <svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg>
+              </button>
+            </span>
+          </th>
+        </tr></thead>
+        <tbody id="overview-year-body"></tbody>
+        <tbody id="overview-year-extra" hidden></tbody>
+      </table>
+    </div>
   </section>
   <section id="overview-composition" class="overview-composition" aria-label="Depot composition"></section>
   <section id="overview-holdings" class="overview-holdings" aria-labelledby="overview-holdings-title"></section>
@@ -4777,10 +4836,13 @@ const PortfolioInput = (() => {
       document.querySelectorAll('[data-custom-depot]').forEach(tab=>tab.remove());for(const id of Object.keys(returnsSort))if(id.startsWith('depot-'))delete returnsSort[id];
       for(const chart of [futureStudio.chart,futureStudio.dividendChart,...overviewState.charts])if(chart)chart.destroy();
       futureStudio.chart=null;futureStudio.dividendChart=null;overviewState.charts=[];
-      for(const id of ['summary','cards','future-cards','future-year-body','future-chart-fallback','future-dividends-fallback','overview-summary','overview-depots','overview-composition','overview-year-body','overview-chart-fallback','overview-dividends-fallback','future-catalog-results','future-catalog-status','announcer','section-info-title','section-info-copy','future-error','overview-error','future-method-copy','future-allocation-note','future-chart-caption','future-estimate-note','future-extreme-note','future-selection-copy','future-input-preview'])$(id)?.replaceChildren();
+      for(const id of ['summary','cards','future-cards','future-year-body','future-chart-fallback','future-dividends-fallback','overview-summary','overview-depots','overview-composition','overview-year-body','overview-year-extra','overview-chart-fallback','overview-dividends-fallback','future-catalog-results','future-catalog-status','announcer','section-info-title','section-info-copy','future-error','overview-error','future-method-copy','future-allocation-note','future-chart-caption','future-estimate-note','future-extreme-note','future-selection-copy','future-input-preview'])$(id)?.replaceChildren();
       for (const observer of overviewState.holdingsObservers?.values() || []) observer.disconnect();
       overviewState.holdingsObservers?.clear();
       overviewState.valueCountries=false;
+      overviewState.annualYears = null;
+      $('overview-year-toggle').hidden = true;
+      setOverviewYearsExpanded(false);
       overviewState.holdingsYears.clear();
       for (const id of ['overview-holdings','future-holdings']) $(id).replaceChildren();
       for (const id of ['overview-dividend-calendar','future-dividend-calendar']) {
@@ -4819,6 +4881,8 @@ const PortfolioInput = (() => {
     }
     async function initProjects() {
       for(const pair of [['overview-chart-wrap','overview-dividends-wrap'],['overview-chart-fallback','overview-dividends-fallback']])for(const[sourceId,targetId]of[pair,[...pair].reverse()])$(sourceId).addEventListener('scroll',()=>{const source=$(sourceId),target=$(targetId);if(Math.abs(source.scrollLeft-target.scrollLeft)>.5)target.scrollLeft=source.scrollLeft;},{passive:true});
+      const overviewYearToggle = $('overview-year-toggle');
+      overviewYearToggle.addEventListener('click', () => setOverviewYearsExpanded(overviewYearToggle.getAttribute('aria-expanded') !== 'true'));
       $('overview-years').addEventListener('click',event=>{const button=event.target.closest('[data-years]');if(!button)return;setFutureHorizon(Number(button.dataset.years));renderOverview();});
       if(!window.ProjectWorkspaces){$('loading').hidden=true;$('error').hidden=false;$('error').textContent='Could not load the project selector.';return;}
       window.DepotActions?.init({getContext:depotActionContext,onRename:renameProjectDepot,onDrop:dropProjectDepot,trees:window.DepotTrees?.options});
@@ -4914,14 +4978,17 @@ const PortfolioInput = (() => {
       if (entry.settings.source === 'manual') return entry.settings.manual;
       return entry.dividends ? entry.result.weightedPriceReturnPct : entry.result.weightedReturnPct;
     }
-    function overviewSummary(result,holdings) {
+    function overviewSummary(result,holdings,years) {
       const good = result && !result.error;
       const currentValue = holdings?.totalValue ?? (good ? result.initial : null);
       renderOutlookSummary($('overview-summary'), [
         ['Overall Value', futureMoney(currentValue,false)],
         ['Forecast', futurePercent(result?.forecastRatePct), 'Capital-weighted average of the included depots’ Forecast rates.'],
         ['Current Net Dividends', good ? futureMoney(result.initialDividendNetAnnual,false) : '—'],
-        ['Dividend Increase', futurePercent(result?.dividendIncreasePct), 'Capital-weighted average of the included dividend depots’ dividend growth rates.']
+        ['Dividend Increase', futurePercent(result?.dividendIncreasePct), 'Capital-weighted average of the included dividend depots’ dividend growth rates.'],
+        ['Value in '+years+'Y', good ? futureMoney(result.final.portfolio) : '—'],
+        ['Net Dividends in '+years+'Y', good ? futureMoney(result.final.last12MonthsDividendsNet) : '—',
+          'Net dividends earned during the selected year, including reinvested distributions.']
       ]);
     }
     function depotActionContext() {
@@ -5025,7 +5092,18 @@ const PortfolioInput = (() => {
         edit.addEventListener('click', () => window.DepotActions?.rename(entry.id, edit));
         heading.append(edit);
       }
-      identity.append(heading);
+      const membership = el('label', 'future-check outlook-depot-membership');
+      const toggle = el('input', 'future-reinvest-switch');
+      toggle.type = 'checkbox';
+      toggle.dataset.overviewMembership = '';
+      toggle.setAttribute('role','switch');
+      toggle.addEventListener('change', () => {
+        futureSettings(entry.id).includeInOverview = toggle.checked;
+        saveFutureSettings();
+        renderOverview();
+      });
+      membership.append(toggle);
+      identity.append(heading, membership);
       const metrics = el('dl', 'outlook-depot-entry-metrics');
       for (const caption of ['Total Value', 'Companies', '5Y CAGR']) {
         const cell = el('div');
@@ -5050,6 +5128,11 @@ const PortfolioInput = (() => {
         open.textContent = entry.name;
         open.title = entry.includeInOverview ? entry.name : entry.name+' · Excluded from Overview';
         row.querySelector('.outlook-depot-edit')?.setAttribute('aria-label', 'Settings for '+entry.name);
+        const toggle = row.querySelector('[data-overview-membership]');
+        const membershipLabel = 'Add '+entry.name+' to Overview';
+        toggle.checked = entry.includeInOverview;
+        toggle.setAttribute('aria-label', membershipLabel);
+        toggle.parentElement.title = membershipLabel;
         row.toggleAttribute('data-excluded', !entry.includeInOverview);
         const included = entry.rows.filter(item => item.included);
         const validAllocation = included.every(item => futureNumber(item.weight) > 0) && (included.length || entry.currentValue === 0);
@@ -5624,7 +5707,7 @@ const PortfolioInput = (() => {
       const result = window.aggregateOverview(entries, years);
       const {combined:holdings} = window.aggregateComposition(entries,{combine:true});
       $('overview-dividends-wrap').hidden = false;
-      overviewSummary(result, holdings);
+      overviewSummary(result, holdings, years);
       overviewDepotCards(entries);
       if (!scenarioOnly) {
         const composition = window.aggregateComposition(entries, {growthYieldBelow:GROWTH_YIELD_BELOW});
@@ -5642,24 +5725,45 @@ const PortfolioInput = (() => {
       $('overview-years').querySelectorAll('[data-years]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.years)===years)));
       $('overview-error').hidden=!result.error;$('overview-error').textContent=result.error||'';
       overviewCharts(result,years);
-      const body = $('overview-year-body'), header = body.closest('table').tHead.rows[0];
-      const showAllowance = entries.some(entry => entry.includeInOverview && futureIsRetirementDepot(entry.id));
-      header.querySelector('[data-state-allowance]')?.remove();
-      if (showAllowance) {
+      renderOverviewYearTable(result,years,entries.some(entry => entry.includeInOverview && futureIsRetirementDepot(entry.id)));
+    }
+    function setOverviewYearsExpanded(expanded) {
+      const toggle = $('overview-year-toggle');
+      toggle.setAttribute('aria-expanded', String(expanded));
+      toggle.setAttribute('aria-label', expanded ? 'Show first five years' : 'Show all years');
+      $('overview-year-extra').hidden = !expanded;
+    }
+    function renderOverviewYearTable(result, years, showAllowance) {
+      const firstFive = $('overview-year-body'), remaining = $('overview-year-extra');
+      const header = firstFive.closest('table').tHead.rows[0];
+      const allowanceColumn = header.querySelector('[data-state-allowance]');
+      if (showAllowance && !allowanceColumn) {
         const column = el('th', '', 'Government allowance');
         column.scope = 'col';
         column.dataset.stateAllowance = '';
         header.insertBefore(column, header.cells[3]);
+      } else if (!showAllowance) {
+        allowanceColumn?.remove();
       }
-      body.replaceChildren();
-      if(!result.error)for(const row of result.annual){
-        const tr=el('tr'),label=el('th','','Year '+row.year);label.scope='row';tr.append(label);
+      const annual = result.annual || [];
+      const toggle = $('overview-year-toggle'), expandable = annual.length > 5;
+      const expanded = expandable && overviewState.annualYears === years && toggle.getAttribute('aria-expanded') === 'true';
+      overviewState.annualYears = years;
+      toggle.hidden = !expandable;
+      setOverviewYearsExpanded(expanded);
+      const previewRows = document.createDocumentFragment(), extraRows = document.createDocumentFragment();
+      for (const row of annual) {
+        const tr = el('tr'), label = el('th', '', 'Year '+row.year);
+        label.scope = 'row';
+        tr.append(label);
         const netPayout = futureAnnualNetPayout(result, row.year);
         const monthlyPayout = netPayout === null ? null : netPayout / 12;
         const values = [row.portfolio, row.paidIn, ...(showAllowance ? [row.annualStateAllowance] : []), row.last12MonthsDividends, netPayout, monthlyPayout];
         appendAnnualValues(tr,header,values.map((value, index) => futureMoney(value, index === 0)));
-        body.append(tr);
+        (row.year <= 5 ? previewRows : extraRows).append(tr);
       }
+      firstFive.replaceChildren(previewRows);
+      remaining.replaceChildren(extraRows);
     }
 
 
