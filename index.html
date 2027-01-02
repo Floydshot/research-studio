@@ -453,43 +453,109 @@
 </style>
 
 <style id="overview-depot-rows">
-  .overview-depot-rows{padding:4px var(--position-card-inset) 0}
-  .outlook-depot-entry{
+  .overview-depot-rows { padding:4px var(--position-card-inset) 0; }
+  .outlook-depot-entry {
     --outlook-depot-font-size:12px;
-    display:grid;grid-template-columns:minmax(0,156px) minmax(max-content,402px) repeat(2,minmax(80px,170px));
-    align-items:center;gap:4px clamp(8px,1.3vw,16px);min-width:0;padding:5px 0;border-top:1px solid var(--line-soft)
+    display:grid;
+    grid-template-columns:minmax(0,.85fr) minmax(0,2.4fr) repeat(2,minmax(0,1.9fr));
+    align-items:center;
+    gap:4px clamp(14px,1.7vw,24px);
+    min-width:0;
+    padding:5px 0;
+    border-top:1px solid var(--line-soft);
   }
-  .outlook-depot-identity{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
-  .outlook-depot-identity h3{display:flex;align-items:center;gap:2px;margin:0;min-width:0;font-size:13px;font-weight:600}
-  .outlook-depot-identity button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
-  .outlook-depot-identity .outlook-depot-open{min-width:0;padding:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .outlook-depot-entry[data-excluded] .outlook-depot-open{color:var(--muted)}
-  .outlook-depot-edit{display:grid;place-items:center;flex:none;width:22px;height:24px;padding:4px;border-radius:4px}
-  .outlook-depot-identity button:hover{color:var(--accent-copy-blue)}
-  .outlook-depot-membership{flex:none;min-height:24px}
-  .outlook-depot-membership .future-reinvest-switch{width:26px;height:15px}
-  .outlook-depot-membership .future-reinvest-switch::before{width:11px;height:11px}
-  .outlook-depot-membership .future-reinvest-switch:checked::before{transform:translateX(11px)}
-  .outlook-depot-entry-metrics{
-    display:grid;grid-template-columns:minmax(8.5em,1.3fr) minmax(6em,1fr) minmax(7.5em,1fr);align-items:baseline;gap:clamp(8px,1.5vw,20px);margin:0;min-width:0;
-    font-size:var(--outlook-depot-font-size);font-variant-numeric:tabular-nums
+  .outlook-depot-identity { display:flex; align-items:center; justify-content:space-between; gap:6px; min-width:0; }
+  .outlook-depot-identity h3 { display:flex; align-items:center; gap:2px; margin:0; min-width:0; font-size:13px; font-weight:600; }
+  .outlook-depot-identity button { border:0; background:none; color:inherit; font:inherit; cursor:pointer; }
+  .outlook-depot-identity .outlook-depot-open { min-width:0; padding:0; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .outlook-depot-entry[data-excluded] .outlook-depot-open { color:var(--muted); }
+  .outlook-depot-edit { display:grid; place-items:center; flex:none; width:22px; height:24px; padding:4px; border-radius:4px; }
+  .outlook-depot-membership { flex:none; min-height:24px; }
+  .outlook-depot-membership .future-reinvest-switch { width:26px; height:15px; }
+  .outlook-depot-membership .future-reinvest-switch::before { width:11px; height:11px; }
+  .outlook-depot-membership .future-reinvest-switch:checked::before { transform:translateX(11px); }
+  .outlook-depot-entry-metrics {
+    display:grid;
+    grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));
+    align-items:baseline;
+    gap:clamp(10px,1.9vw,28px);
+    margin:0;
+    min-width:0;
+    font-size:var(--outlook-depot-font-size);
+    font-variant-numeric:tabular-nums;
   }
-  .outlook-depot-entry-metrics>div{display:flex;align-items:baseline;gap:0 4px;min-width:0}
-  .outlook-depot-entry-metrics dt{color:var(--muted);white-space:nowrap}
-  .outlook-depot-entry-metrics dd{color:var(--text);font-weight:700;margin:0;white-space:nowrap}
-  .outlook-depot-range{display:flex;align-items:center;gap:5px;min-width:0}
-  .outlook-depot-range-value{
-    color:var(--text);min-width:4ch;font-size:var(--outlook-depot-font-size);font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap
+  .outlook-depot-entry-metrics > div { display:flex; align-items:baseline; gap:2px 5px; min-width:0; }
+  .outlook-depot-entry-metrics dt { color:var(--muted); white-space:nowrap; }
+  .outlook-depot-entry-metrics dd {
+    order:-1;
+    color:var(--text);
+    font-weight:700;
+    margin:0;
+    white-space:nowrap;
   }
-  .outlook-depot-range input{
-    display:block;flex:1;width:100%;min-width:0;height:24px;padding:0;margin:0;accent-color:var(--accent-copy-blue);cursor:pointer
+  .outlook-depot-range {
+    display:grid;
+    grid-template-columns:max-content minmax(0,1fr) max-content;
+    align-items:center;
+    gap:0 10px;
+    min-width:0;
+    font-size:var(--outlook-depot-font-size);
   }
-  .outlook-depot-entry .outlook-depot-warning{grid-column:1/-1;margin:0}
-  @media(max-width:720px){
-    .outlook-depot-entry{--outlook-depot-font-size:10px;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));column-gap:8px}
-    .outlook-depot-entry-metrics{grid-row:2;grid-column:1/-1;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));row-gap:2px}
-    .outlook-depot-entry-metrics>div{flex-wrap:wrap}
-    .outlook-depot-range{gap:3px}
+  .outlook-depot-range-caption { color:var(--muted); white-space:nowrap; }
+  .outlook-depot-range-value {
+    color:var(--text);
+    min-width:5ch;
+    font-weight:700;
+    font-variant-numeric:tabular-nums;
+    text-align:right;
+    white-space:nowrap;
+  }
+  .outlook-depot-range input {
+    --outlook-range-progress:0%;
+    appearance:none;
+    display:block;
+    width:100%;
+    min-width:0;
+    height:30px;
+    margin:0;
+    padding:0;
+    border:0;
+    border-radius:0;
+    color:var(--text);
+    background:linear-gradient(to right,currentColor var(--outlook-range-progress),transparent var(--outlook-range-progress))
+      center / 100% 2px no-repeat;
+    cursor:pointer;
+  }
+  .outlook-depot-range input:focus-visible { outline:1px solid var(--text); outline-offset:3px; border-radius:4px; }
+  .outlook-depot-range input::-webkit-slider-runnable-track { height:2px; border:0; background:none; }
+  .outlook-depot-range input::-moz-range-track { height:2px; border:0; background:none; }
+  .outlook-depot-range input::-webkit-slider-thumb {
+    appearance:none;
+    width:14px;
+    height:14px;
+    margin-top:-6px;
+    border:0;
+    border-radius:50%;
+    background:currentColor;
+  }
+  .outlook-depot-range input::-moz-range-thumb { width:14px; height:14px; border:0; border-radius:50%; background:currentColor; }
+  .outlook-depot-entry .outlook-depot-warning { grid-column:1/-1; margin:0; }
+  @media(max-width:1100px) {
+    .outlook-depot-entry { grid-template-columns:minmax(110px,.75fr) repeat(2,minmax(0,1fr)); }
+    .outlook-depot-entry-metrics { grid-column:2/-1; }
+    .outlook-depot-range { grid-column:2; }
+    .outlook-depot-range:has([data-outlook-dividend-increase]) { grid-column:3; }
+  }
+  @media(max-width:700px) {
+    .outlook-depot-entry { --outlook-depot-font-size:11px; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:16px; }
+    .outlook-depot-identity,.outlook-depot-entry-metrics { grid-column:1/-1; }
+    .outlook-depot-entry-metrics > div { flex-wrap:wrap; }
+    .outlook-depot-range,.outlook-depot-range:has([data-outlook-dividend-increase]) {
+      grid-column:auto;
+      grid-template-columns:minmax(0,1fr) max-content;
+      gap:0 4px;
+    }
+    .outlook-depot-range input { grid-column:1/-1; grid-row:2; height:24px; }
   }
 </style>
 
@@ -778,8 +844,8 @@
     }
   </style>
   <link rel="stylesheet" href="client/appearance.css?v=hidden-tab-scrollbars">
-  <link rel="stylesheet" href="client/performance.css?v=purchase-rating-metric-order">
-  <link rel="stylesheet" href="client/deep-research.css?v=fixed-earnings-column">
+  <link rel="stylesheet" href="client/performance.css?v=shared-table-surface">
+  <link rel="stylesheet" href="client/deep-research.css?v=shared-table-surface">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=forest-themes">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
   <link rel="stylesheet" href="client/deep-research-dividends.css?v=research-chart-calls">
@@ -5041,13 +5107,13 @@ const PortfolioInput = (() => {
     }
     function overviewDepotRange(id, label, dividendIncrease = false) {
       const field = el('label', 'outlook-depot-range');
-      field.title = label;
+      const caption = el('span', 'outlook-depot-range-caption', label);
       const value = el('span', 'outlook-depot-range-value');
       const input = el('input');
       input.type = 'range'; input.min = '0'; input.max = '40'; input.step = '0.5';
       input.dataset[dividendIncrease ? 'outlookDividendIncrease' : 'outlookForecast'] = '';
       value.setAttribute('aria-hidden', 'true');
-      field.append(input, value);
+      field.append(caption, input, value);
       function updateRate() {
         const settings = futureSettings(id), rate = input.valueAsNumber;
         if (dividendIncrease) settings.dividendGrowthPct = rate;
@@ -5072,6 +5138,7 @@ const PortfolioInput = (() => {
     }
     function syncOverviewRange(input, rate) {
       if (input.valueAsNumber !== (rate ?? 0)) input.value = rate ?? 0;
+      input.style.setProperty('--outlook-range-progress', input.valueAsNumber / Number(input.max) * 100 + '%');
       input.setAttribute('aria-valuetext', futurePercent(rate));
       input.nextElementSibling.textContent = futurePercent(rate);
     }
@@ -5105,7 +5172,7 @@ const PortfolioInput = (() => {
       membership.append(toggle);
       identity.append(heading, membership);
       const metrics = el('dl', 'outlook-depot-entry-metrics');
-      for (const caption of ['Total Value', 'Companies', '5Y CAGR']) {
+      for (const caption of ['Total Value', 'Companies', '5-Year CAGR']) {
         const cell = el('div');
         cell.append(el('dt', '', caption), el('dd'));
         metrics.append(cell);
