@@ -144,12 +144,12 @@ const earningsDocuments = createEarningsDocuments(earningsFilings, earningsSourc
 assets['/client/deep-research-earnings-documents.json'] = {
   type: 'application/json; charset=utf-8', body: JSON.stringify(earningsDocuments.listings)
 };
-const archivedEarningsPdfs = await readdir(root+'/public/research/earnings-pdf');
-for (const name of archivedEarningsPdfs) {
-  const path = '/research/earnings-pdf/'+name;
+const archivedEarningsPdfPaths = (await readdir(root+'/public/research/earnings-pdf'))
+  .map(name => '/research/earnings-pdf/'+name);
+for (const path of archivedEarningsPdfPaths) {
   if (!Object.hasOwn(earningsDocuments.sources,path) ||
       !(await readFile(root+'/public'+path)).subarray(0,5).equals(Buffer.from('%PDF-'))) {
-    throw new Error('Unmatched earnings PDF archive: '+name);
+    throw new Error('Unmatched earnings PDF archive: '+path);
   }
 }
 const researchListings = earningsFilings.flatMap(({fund,isin,ticker})=>{
@@ -277,6 +277,7 @@ const firmVideoSizes=Object.fromEntries(await Promise.all(firmVideoPaths.map(asy
 ])));
 const code=api+"\nimport {serveFirmVideo} from '../server/firm-video.mjs';\nimport {serveEarningsPdf} from '../server/earnings-documents.mjs';\nimport {serveQuarterlyResearch} from '../server/quarterly-research.mjs';\n"
   +'const EARNINGS_PDF_SOURCES='+JSON.stringify(earningsDocuments.sources)+';\n'
+  +'const EARNINGS_PDF_ARCHIVE=new Set('+JSON.stringify(archivedEarningsPdfPaths)+');\n'
   +'const FIRM_VIDEO_SIZES='+JSON.stringify(firmVideoSizes)+';\n'
   +'const RESEARCH_LISTINGS='+JSON.stringify(researchListings)+';\n'
   +'const RESEARCH_ISINS=new Set(RESEARCH_LISTINGS.map(stock=>stock.isin));\n'
@@ -319,7 +320,14 @@ export default {
     const quarterly=await serveQuarterlyResearch(request,env.ASSETS);
     if(quarterly)return quarterly;
    }
-   if(Object.hasOwn(EARNINGS_PDF_SOURCES,url.pathname))return await serveEarningsPdf(request,EARNINGS_PDF_SOURCES[url.pathname]);
+   if(Object.hasOwn(EARNINGS_PDF_SOURCES,url.pathname)){
+    // Preview routes through the Worker before static assets, unlike production.
+    if(EARNINGS_PDF_ARCHIVE.has(url.pathname)){
+     const archived=await env.ASSETS.fetch(request);
+     if(archived.status!==404)return archived;
+    }
+    return await serveEarningsPdf(request,EARNINGS_PDF_SOURCES[url.pathname]);
+   }
    if(Object.hasOwn(FIRM_VIDEO_SIZES,url.pathname))return await serveFirmVideo(request,env.ASSETS,FIRM_VIDEO_SIZES[url.pathname]);
    if(url.pathname==='/client/fx-history-ecb.xml') {
     const file=url.searchParams.has('full')?'eurofxref-hist.xml':'eurofxref-hist-90d.xml';
