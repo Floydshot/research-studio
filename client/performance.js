@@ -1786,18 +1786,17 @@
       card.dataset.rating=key;
       card.setAttribute('aria-label',label+' purchases');
       const purchaseCount = quantity.format(group.count)+(group.count===1 ? ' purchase' : ' purchases');
-      const lead = el('p','performance-score-lead');
+      const summary=el('p','performance-score-summary');
       if (total) {
-        lead.title='Share of recorded purchase volume'+(groups.missing.count
+        const volumeShare=el('strong','performance-score-number',volume);
+        volumeShare.title='Share of recorded purchase volume'+(groups.missing.count
           ? ' · '+groups.missing.count+' unrated' : '');
-        lead.append(el('strong','performance-score-number performance-score-highlight',volume),
-          ' of all purchases by value rated ');
+        summary.append(volumeShare,' of all purchases by value rated ');
       } else {
-        lead.append('Purchase volume unavailable for ');
+        summary.append('Purchase volume unavailable for ');
       }
-      lead.append(el('strong','performance-score-rating performance-score-highlight',label.toLowerCase()),'.');
-      const detail = el('p','performance-score-detail');
-      detail.append("That's ",el('strong','performance-score-number',money(group.volume)),
+      summary.append(el('strong','performance-score-rating',label.toLowerCase()),
+        ". That's ",el('strong','performance-score-number',money(group.volume)),
         ' across '+purchaseCount+'.');
       const scoreKey=preferred ? 'perfect' : key;
       const scoreLabel=purchases.ratings[scoreKey].label;
@@ -1824,8 +1823,10 @@
         list.append(row);
       }
       const empty=preferred ? 'No matching positions' : 'No matching purchases';
-      card.append(lead,detail,el('h3','performance-score-top-title','Top 3 Strike Rates'),
+      const top=el('div','performance-score-top');
+      top.append(el('h3','performance-score-top-title','Top 3 Strike Rates'),
         ranked.length ? list : el('small','performance-score-empty',empty));
+      card.append(summary,top);
       return card;
     }));
   }

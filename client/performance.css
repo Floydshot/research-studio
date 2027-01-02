@@ -812,12 +812,9 @@ button.performance-rating { border: 0; cursor: pointer; }
 #performance-ratings > .performance-score {
   --rating-tint: var(--surface);
   --rating-ink: var(--text);
-  grid-template-columns: minmax(0, 1fr) fit-content(46%);
-  grid-template-areas:
-    "lead heading"
-    "detail positions";
-  grid-template-rows: auto 1fr;
-  gap: 4px 14px;
+  grid-template-columns: minmax(0, 1fr) minmax(min(126px, 50%), 1fr);
+  align-items: start;
+  gap: clamp(16px, 2vw, 22px);
   min-block-size: 0;
   padding: 12px;
   background: color-mix(in srgb, var(--rating-tint) 30%, var(--surface));
@@ -838,51 +835,46 @@ button.performance-rating { border: 0; cursor: pointer; }
 [data-theme="light"] #performance-ratings > [data-rating="good"] { --rating-ink: #76500d; }
 [data-theme="light"] #performance-ratings > [data-rating="not-cool"] { --rating-ink: #8c2436; }
 
-#performance-ratings :is(.performance-score-lead, .performance-score-detail) {
+#performance-ratings .performance-score-summary {
   color: var(--text);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.55;
   margin: 0;
   min-inline-size: 0;
-}
-
-.performance-score-lead {
-  grid-area: lead;
-  align-self: baseline;
-}
-.performance-score-detail {
-  grid-area: detail;
-  align-self: end;
 }
 
 #performance-ratings .performance-score-number {
   font: 650 17px/1.25 var(--heading-font);
 }
-#performance-ratings .performance-score-highlight { color: var(--rating-ink); }
-#performance-ratings .performance-score-rating { font-size: inherit; font-weight: 650; }
+#performance-ratings .performance-score-rating {
+  color: var(--rating-ink);
+  font-size: inherit;
+  font-weight: 650;
+}
+
+.performance-score-top {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-inline-size: 0;
+}
 
 .performance-score-top-title {
-  grid-area: heading;
-  align-self: baseline;
   color: var(--text);
   font: 650 14px/24px var(--heading-font);
   margin: 0;
 }
 
 #performance-ratings .performance-score-empty {
-  grid-area: positions;
-  align-self: end;
   color: var(--text);
   font-size: 10px;
 }
 .performance-score-list {
-  grid-area: positions;
-  align-self: end;
   display: grid;
-  grid-template-columns: max-content minmax(0, max-content) max-content;
-  gap: 1px 6px;
-  inline-size: fit-content;
-  max-inline-size: 100%;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  gap: 1px 8px;
+  min-inline-size: 0;
+  max-inline-size: 156px;
   margin: 0;
   padding: 0;
   list-style: none;
