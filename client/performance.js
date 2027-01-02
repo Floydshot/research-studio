@@ -1772,10 +1772,7 @@
     const scope=current ? [current] : positions;
     const byStock=new Map(scope.filter(({stock})=>stock.asset_type!=='etf')
       .map(({stock})=>[stock.ticker,{stock,total:0,counts:new Map()}]));
-    const sharesByRating=new Map();
     for (const trade of history) {
-      const {shares}=adjustedBuy(trade);
-      sharesByRating.set(trade.key,(sharesByRating.get(trade.key) ?? 0)+shares);
       const entry=byStock.get(trade.ticker);
       if (!entry) continue;
       entry.total++;
@@ -1789,10 +1786,13 @@
       const header=el('header','performance-score-heading');
       header.append(el('span','performance-rating '+key,label));
       const metrics=el('dl','performance-score-metrics');
-      for (const [title,value] of [['Volume share',volume],['Total Value',money(group.volume)],
-        ['Purchases',quantity.format(group.count)],['Shares',lotQuantity.format(sharesByRating.get(key) ?? 0)]]) {
-        const metric=el('div');
-        if (title==='Volume share') metric.title='Share of recorded purchase volume'+(groups.missing.count
+      for (const [kind,title,value] of [
+        ['value','Total Value',money(group.volume)],
+        ['volume','Volume share',volume],
+        ['count','Purchases',quantity.format(group.count)]
+      ]) {
+        const metric=el('div','performance-score-metric-'+kind);
+        if (kind==='volume') metric.title='Share of recorded purchase volume'+(groups.missing.count
           ? ' · '+groups.missing.count+' unrated' : '');
         metric.append(el('dt',null,title),el('dd',null,value));
         metrics.append(metric);
