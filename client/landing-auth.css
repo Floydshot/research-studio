@@ -37,7 +37,11 @@
 .landing-login-actions button:disabled { opacity: .65; cursor: wait; }
 .form-link { padding: 4px 0; border: 0; background: transparent; text-align: left; }
 .form-link:hover { color: var(--member-dialog-accent, var(--accent)); }
-:is(#landing-contact-open, #landing-contact-back) { font-size: .8rem; text-decoration: underline; text-underline-offset: .2em; }
+:is(#landing-contact-open, #landing-contact-back, #landing-login-form button[type="submit"]) {
+  font-size: .8rem;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
 .landing-login p { margin: 8px 0; font-size: .875rem; }
 .landing-login p:empty { display: none; }
 #landing-contact-result { margin: 0; padding: 8px 26px 8px 0; font-size: 1rem; line-height: 1.45; }
@@ -46,6 +50,7 @@
 .landing-login { --form-validation-color: #ffabb2; }
 
 #landing-login[data-panel="login"] {
+  --member-action-accent: #bae9be;
   position: fixed;
   inset: auto var(--login-right, 20px) var(--login-bottom, 62px) auto;
   inline-size: min(320px, calc(100vw - 32px));
@@ -70,55 +75,39 @@
   transform-origin: 100% 100%;
   text-shadow: 0 1px 5px #000, 0 1px 12px #0009;
 }
-#landing-login[open][data-panel="login"] #landing-login-form {
-  animation: members-login-arrive .25s cubic-bezier(.2,.7,.25,1) .06s backwards;
-}
 #landing-login-form label { line-height: 1.15; }
 #landing-login-form input {
   min-block-size: 37px;
   margin: 2px 0 6px;
   padding: 6px 10px;
   font-size: 16px;
-}
-#landing-login[data-panel="login"] :is(input, button[type="submit"]) {
-  border: 1px solid #fff4;
+  border: 1px solid #fff3;
   border-radius: 6px;
-  background: linear-gradient(160deg, #fff2, transparent 75%), #323438a6;
-  box-shadow: inset 0 1px 0 #fff1;
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background: rgb(116 118 122 / .22);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  caret-color: #f5f5f5;
 }
-#landing-login[data-panel="login"] button[type="submit"] {
-  min-inline-size: 74px;
+#landing-login-form input:focus { outline: 0; }
+#landing-login-form :is(#landing-contact-open, button[type="submit"]) {
   min-block-size: 39px;
-  background-color: #595b60ac;
 }
-#landing-login-form :is(input, button):focus-visible {
-  outline: 1px solid #ffffffe0;
-  outline-offset: -2px;
+#landing-login-form button[type="submit"] { margin-inline-end: 0; }
+#landing-login-form :is(#landing-contact-open, button[type="submit"]):is(:hover, :focus-visible, :active) {
+  color: var(--member-action-accent);
+  text-decoration-thickness: 2px;
 }
-#landing-contact-open { min-block-size: 39px; }
 
-.landing-login-particles { position: absolute; inset: 0; pointer-events: none; }
-.landing-login-particle {
+.landing-login-particles {
   position: absolute;
-  inline-size: var(--pixel-size);
-  block-size: var(--pixel-size);
-  background: #f8f8ff;
-  box-shadow: 0 0 3px #fff9;
-  opacity: 0;
+  z-index: 2;
+  pointer-events: none;
 }
-@keyframes members-login-arrive {
-  from { opacity: 0; transform: translateY(7px) scale(.98); }
-  to { opacity: 1; transform: none; }
-}
+.landing-login-particles:not([data-burst-active]) { display: none; }
 
 @media (max-width: 700px), (pointer: coarse) and (max-width: 1024px) {
   #landing-login[data-panel="login"] {
     inline-size: min(440px, calc(100vw - var(--login-right, 20px) - max(16px, env(safe-area-inset-left))));
   }
   #landing-login-form button[type="submit"], #landing-contact-open { min-block-size: 42px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  #landing-login[open][data-panel="login"] #landing-login-form { animation: none; }
 }

@@ -5,7 +5,7 @@
   const template = document.createElement('template');
   template.innerHTML = String.raw`
     <dialog id="landing-login" class="landing-login" data-panel="login" data-custom-dismiss aria-label="Members sign-in">
-      <div class="landing-login-particles" aria-hidden="true"></div>
+      <canvas class="landing-login-particles" aria-hidden="true"></canvas>
       <button class="popup-close" id="landing-login-close" type="button" aria-label="Close" hidden>×</button>
       <h2 id="landing-login-title" lang="en" hidden>We will get back to you</h2>
       <form id="landing-login-form" method="post">
@@ -16,7 +16,7 @@
         <div class="landing-login-actions">
           <button id="landing-contact-open" class="form-link" type="button">Get to Know Us</button>
           <button id="landing-password-forgot" class="form-link" type="button" hidden>Forgot password?</button>
-          <button type="submit">Login</button>
+          <button class="form-link" type="submit">Login</button>
         </div>
         <p id="landing-login-error" role="alert" hidden></p>
       </form>
@@ -79,8 +79,10 @@
   const lastMemberKey = 'treehouse-last-member-project';
   let memberLookup, loginAttempt, contactAttempt, contactRequestId;
   let dismissAnimation, backdropPress = false;
+  let burstFrame;
 
   function showLoginPanel(contact, focus = true) {
+    if (contact) stopMembersBurst();
     loginDialog.dataset.panel = contact ? 'contact' : 'login';
     contactResult.hidden = true;
     loginClose.hidden = loginTitle.hidden = !contact;
@@ -124,30 +126,72 @@
     if (loginDialog.open) positionLogin();
   }
 
+  function stopMembersBurst() {
+    cancelAnimationFrame(burstFrame);
+    particles.removeAttribute('data-burst-active');
+  }
+
   function burstFromMembers() {
-    if (reducedMotion.matches || typeof particles.animate !== 'function') return;
+    if (reducedMotion.matches) return;
+    const context = particles.getContext('2d');
+    if (!context) return;
     const trigger = members.getBoundingClientRect();
     const panel = loginDialog.getBoundingClientRect();
-    const originX = trigger.left + trigger.width / 2 - panel.left;
-    const originY = trigger.top + trigger.height / 2 - panel.top;
-    const reach = Math.min(originX - 4, 225);
-    const lift = Math.min(panel.height + 28, 180);
-    for (let index = 0; index < 34; index++) {
-      const pixel = document.createElement('span');
-      pixel.className = 'landing-login-particle';
-      pixel.style.left = `${originX}px`;
-      pixel.style.top = `${originY}px`;
-      pixel.style.setProperty('--pixel-size', `${1 + Math.random() * 2}px`);
-      particles.append(pixel);
-      const x = 12 - Math.random() * (reach + 12);
-      const y = -24 - Math.random() * lift;
-      const animation = pixel.animate([
-        {transform:'translate(0, 0) scale(.5)', opacity:0},
-        {transform:`translate(${x * .27}px, ${y * .38}px)`, opacity:.5 + Math.random() * .5, offset:.2},
-        {transform:`translate(${x}px, ${y}px) scale(.55)`, opacity:0}
-      ], {duration:330 + Math.random() * 260, delay:Math.random() * 95, easing:'cubic-bezier(.15,.55,.3,1)'});
-      animation.onfinish = () => pixel.remove();
+    const left = Math.max(0, panel.left - 22);
+    const top = Math.max(0, panel.top - 35);
+    const width = Math.min(document.documentElement.clientWidth, panel.right + 20) - left;
+    const height = Math.min(document.documentElement.clientHeight, trigger.bottom + 18) - top;
+    const originX = trigger.left + trigger.width * .55 - left;
+    const originY = trigger.top + trigger.height * .58 - top;
+    const scale = Math.min(devicePixelRatio || 1, 2);
+    particles.width = Math.ceil(width * scale);
+    particles.height = Math.ceil(height * scale);
+    Object.assign(particles.style, {
+      left:`${left - panel.left}px`, top:`${top - panel.top}px`, width:`${width}px`, height:`${height}px`
+    });
+    particles.setAttribute('data-burst-active', '');
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    context.fillStyle = '#fafaff';
+
+    const spreadX = Math.min(originX - 8, 320);
+    const spreadY = Math.min(originY - 5, 194);
+    const dots = Array.from({length:360}, () => ({
+      angle:-3.24 + Math.random() * 2.05,
+      spin:.25 + Math.random() * .48,
+      reach:.12 + Math.sqrt(Math.random()) * .88,
+      start:Math.random() * 55,
+      life:470 + Math.random() * 160,
+      size:1 + Math.random() * 2.5,
+      light:.44 + Math.random() * .56
+    }));
+    let started;
+    function draw(now) {
+      started ??= now - 26;
+      const elapsed = now - started;
+      context.clearRect(0, 0, width, height);
+      for (const dot of dots) {
+        const progress = (elapsed - dot.start) / dot.life;
+        if (progress < 0 || progress >= 1) continue;
+        const distance = dot.reach * (1 - (1 - progress) ** 3.8);
+        const angle = dot.angle + dot.spin * progress;
+        const dx = Math.cos(angle) * spreadX * distance;
+        const dy = Math.sin(angle) * spreadY * distance;
+        const x = originX + dx;
+        const y = originY + dy + 36 * progress ** 2;
+        const size = dot.size * (1 - progress * .45);
+        const edgeFade = Math.max(0, Math.min(1, x / 18, y / 18, (width - x) / 18, (height - y) / 18));
+        const opacity = dot.light * Math.min(1, progress * 25) * (1 - progress) ** 1.3 * edgeFade;
+        if (dot.size > 2.35 && progress < .58) {
+          context.globalAlpha = opacity * .42;
+          context.fillRect(Math.round(x - dx * .12), Math.round(y - dy * .12), size * .72, size * .72);
+        }
+        context.globalAlpha = opacity;
+        context.fillRect(Math.round(x), Math.round(y), size, size);
+      }
+      if (elapsed < 685) burstFrame = requestAnimationFrame(draw);
+      else stopMembersBurst();
     }
+    burstFrame = requestAnimationFrame(draw);
   }
 
   function openLogin() {
@@ -167,7 +211,7 @@
       return;
     }
     loginAttempt?.abort();
-    particles.replaceChildren();
+    stopMembersBurst();
     dismissAnimation = loginForm.animate([
       {opacity:1, transform:'translateY(0)'},
       {opacity:0, transform:'translateY(7px) scale(.98)'}
@@ -241,7 +285,7 @@
   loginDialog.addEventListener('close', () => {
     dismissAnimation?.cancel();
     dismissAnimation = undefined;
-    particles.replaceChildren();
+    stopMembersBurst();
     backdropPress = false;
     members.setAttribute('aria-expanded', 'false');
     stopMemberLookup();
