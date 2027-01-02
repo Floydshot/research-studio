@@ -147,6 +147,11 @@
 
 #forest-switch:disabled, .forest-footer button:disabled { cursor: default; }
 
+.forest-page[data-member-login-transition] :is(.forest-home, .forest-footer, #firm-quotes) {
+  opacity: 0;
+  transition: opacity .18s ease-out;
+}
+
 .forest-page .landing-login {
   --member-dialog-surface: var(--forest-black);
   --member-dialog-ink: var(--forest-ink);

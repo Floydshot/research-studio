@@ -1,4 +1,4 @@
-import { showForestScene } from './forest-renderer.js?v=mountain-home-first';
+import { forestFirmEntryDuration, showForestScene } from './forest-renderer.js?v=member-login-handoff';
 import { connectFirmScrollInput } from './firm-scroll-input.js?v=forest-organic-pulse';
 
 const home = document.querySelector('.forest-home');
@@ -24,7 +24,7 @@ function showChapter(next, animate = true) {
   const from = chapter;
   const destination = chapters[next] ?? home;
   const scene = destination.dataset.firmChapter ?? null;
-  const duration = animate && !motion.matches ? (next === -1 || from === -1 ? 1800 : 1500) : 0;
+  const duration = animate && !motion.matches ? (next === -1 || from === -1 ? forestFirmEntryDuration : 1500) : 0;
   const originY = window.scrollY;
   chapter = next;
   document.title = scene ? 'Our Firm · Treehouse Capital' : 'Treehouse Capital';

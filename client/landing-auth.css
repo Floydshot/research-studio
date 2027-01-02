@@ -82,7 +82,7 @@
   font-size: 16px;
   border: 1px solid #fff3;
   border-radius: 6px;
-  background: rgb(116 118 122 / .22);
+  background: rgb(116 118 122 / .16);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
   caret-color: #f5f5f5;
@@ -103,6 +103,11 @@
 .landing-login-particles:not([data-burst-active]) { display: none; }
 #landing-login[data-assembling] [data-member-pixel] {
   clip-path: inset(0 0 0 var(--member-pixel-clip, 0px));
+}
+[data-member-login-transition] #landing-login form {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease-out;
 }
 
 @media (max-width: 700px), (pointer: coarse) and (max-width: 1024px) {

@@ -23,6 +23,7 @@ const widePulseWindow = .95;
 const scatterDuration = .52;
 const settleStart = 1.64;
 const settleEnd = 2.25;
+export const forestFirmEntryDuration = 1800;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const smooth = value => {
   const progress = clamp(value, 0, 1);
@@ -99,6 +100,16 @@ export function showForestScene(scene, { travel = 0, duration = settleEnd * 1000
   recentClicks.length = 0;
   setSceneLabel();
   if (motion.matches && renderer) draw(performance.now());
+}
+
+export function beginForestExit() {
+  if (!renderer || motion.matches || document.hidden) return null;
+  const previous = inFirm ? sceneKeys[target] : null;
+  showForestScene(sceneKeys[firmScenes[0] ?? oakScene], { travel:1, duration:forestFirmEntryDuration });
+  return {
+    duration:forestFirmEntryDuration * settleStart / settleEnd,
+    restore:() => showForestScene(previous, { duration:0 })
+  };
 }
 
 function nextScene() {
