@@ -140,6 +140,25 @@ for (let year = 1; year <= 30; year++) {
   near(reinvested.portfolio, reinvestedIncome.series[month - 12].portfolio * 1.07 + reinvested.last12MonthsDividendsNet);
 }
 
+// A higher Forecast changes future share counts only when the scenario buys units.
+const fixedDpsGrowth = {...incomePosition, dividendGrowthPct: 6};
+const forecast = (priceReturnPct, options) => compare(
+  {...fixedDpsGrowth, priceReturnPct}, {...incomeScenario, years: 5, ...options}
+);
+const lowPayout = forecast(0, {reinvest: false});
+const highPayout = forecast(20, {reinvest: false});
+assert.ok(highPayout.final.portfolio > lowPayout.final.portfolio);
+assert.deepEqual(
+  highPayout.series.map(row => row.last12MonthsDividendsNet),
+  lowPayout.series.map(row => row.last12MonthsDividendsNet)
+);
+for (const options of [{reinvest: true}, {reinvest: false, monthly: 100}]) {
+  const lower = forecast(0, options);
+  const higher = forecast(20, options);
+  near(higher.initialDividendNetAnnual, lower.initialDividendNetAnnual);
+  assert.ok(higher.final.last12MonthsDividendsNet < lower.final.last12MonthsDividendsNet);
+}
+
 const overriddenPrice = model.projectPriceAndDividends({
   ...incomeScenario, reinvest: false,
   positions: [

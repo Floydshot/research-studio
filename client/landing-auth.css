@@ -104,12 +104,6 @@
 #landing-login[data-assembling] [data-member-pixel] {
   clip-path: inset(0 0 0 var(--member-pixel-clip, 0px));
 }
-[data-member-login-transition] #landing-login form {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .18s ease-out;
-}
-
 @media (max-width: 700px), (pointer: coarse) and (max-width: 1024px) {
   #landing-login { inline-size: min(440px, 66.667vw); }
   #landing-login .form-link { min-block-size: 42px; }

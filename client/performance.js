@@ -1783,20 +1783,21 @@
       const label=purchases.ratings[key].label;
       const volume=total ? share.format(group.volume/total) : '—';
       const card=el('article','performance-score');
-      const header=el('header','performance-score-heading');
-      header.append(el('span','performance-rating '+key,label));
-      const metrics=el('dl','performance-score-metrics');
-      for (const [kind,title,value] of [
-        ['value','Total Value',money(group.volume)],
-        ['volume','Volume share',volume],
-        ['count','Purchases',quantity.format(group.count)]
-      ]) {
-        const metric=el('div','performance-score-metric-'+kind);
-        if (kind==='volume') metric.title='Share of recorded purchase volume'+(groups.missing.count
+      card.dataset.rating=key;
+      card.setAttribute('aria-label',label+' purchases');
+      const purchaseCount = quantity.format(group.count)+(group.count===1 ? ' purchase' : ' purchases');
+      const summary=el('p','performance-score-summary');
+      if (total) {
+        const volumeShare=el('strong','performance-score-accent',volume);
+        volumeShare.title='Share of recorded purchase volume'+(groups.missing.count
           ? ' · '+groups.missing.count+' unrated' : '');
-        metric.append(el('dt',null,title),el('dd',null,value));
-        metrics.append(metric);
+        summary.append(volumeShare,' of all purchase value rated ');
+      } else {
+        summary.append('Purchase volume unavailable for ');
       }
+      summary.append(el('strong','performance-score-accent',label.toLowerCase()),
+        ". That's ",el('strong',null,money(group.volume)),
+        ' across '+purchaseCount+'.');
       const scoreKey=preferred ? 'perfect' : key;
       const scoreLabel=purchases.ratings[scoreKey].label;
       const rateLabel=preferred ? 'Strike Rate' : label+' purchase rate';
@@ -1821,10 +1822,11 @@
         row.append(rank,el('span','performance-score-name',stock.name),score);
         list.append(row);
       }
-      const top=el('div','performance-score-top');
-      top.append(el('p','performance-score-top-title','Top 3'),list);
       const empty=preferred ? 'No matching positions' : 'No matching purchases';
-      card.append(header,metrics,ranked.length ? top : el('small','performance-score-empty',empty));
+      const top=el('div','performance-score-top');
+      top.append(el('h3','performance-score-top-title','Top 3 Strike Rates'),
+        ranked.length ? list : el('small','performance-score-empty',empty));
+      card.append(summary,top);
       return card;
     }));
   }

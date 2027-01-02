@@ -216,11 +216,16 @@ body[data-studio="deep-research"] .page-heading { display: none; }
   overflow: hidden auto;
 }
 .treehouse-rounded-table table { border-collapse: separate; border-spacing: 0; }
+.treehouse-rounded-table :is(th,td) { border-bottom: 0; }
+.treehouse-rounded-table tbody tr:not([hidden]) ~ tr:not([hidden]) > * {
+  border-block-start: 1px solid var(--line-soft);
+}
 .treehouse-rounded-table thead th {
   position: sticky;
   inset-block-start: 0;
   z-index: 1;
-  background: var(--surface-2);
+  background: var(--surface);
+  color: var(--text);
 }
 .treehouse-rounded-table thead th:first-child {
   padding-inline-start: 8px;
@@ -696,6 +701,8 @@ html[data-theme="light"] .deep-research-revenue {
 .deep-research-calendar-search::placeholder { color: var(--muted); }
 .deep-research-calendar-search-toggle { display: none; }
 .deep-research-calendar-table {
+  --calendar-row-height: 2.625rem;
+  --calendar-preview-height: calc(7 * var(--calendar-row-height));
   overflow: clip;
   overscroll-behavior-inline: auto;
   touch-action: pan-y pinch-zoom;
@@ -703,7 +710,6 @@ html[data-theme="light"] .deep-research-revenue {
 .deep-research-calendar-table table {
   display: flex;
   flex-direction: column;
-  max-block-size: 23rem;
 }
 .deep-research-calendar-table :is(thead,tbody) {
   display: block;
@@ -714,11 +720,15 @@ html[data-theme="light"] .deep-research-revenue {
   flex: none;
   overflow: hidden;
   border-radius: 10px;
-  background: var(--surface-2);
+  background: var(--surface);
 }
 .deep-research-calendar-table tbody {
   min-block-size: 0;
+  max-block-size: var(--calendar-preview-height);
   overflow: hidden auto;
+}
+.deep-research-calendar-table tbody tr:not([hidden]) {
+  block-size: var(--calendar-row-height);
 }
 .deep-research-calendar-table tbody:focus-visible { outline-offset: -2px; }
 .deep-research-calendar-table tr:not([hidden]) {
@@ -752,28 +762,32 @@ html[data-theme="light"] .deep-research-revenue {
 }
 @media (max-width: 700px) {
   .deep-research-calendar-table {
-    max-block-size: 23rem;
+    --calendar-header-height: 3rem;
+    max-block-size: calc(var(--calendar-header-height) + var(--calendar-preview-height));
     overflow: auto;
     overscroll-behavior-inline: contain;
     touch-action: auto;
     border-start-start-radius: 10px;
     border-start-end-radius: 10px;
   }
+  .deep-research-calendar-table:has(.deep-research-calendar-search-toggle[aria-expanded="true"]) {
+    --calendar-header-height: 5.5rem;
+  }
   .deep-research-calendar-table table {
     display: table;
-    max-block-size: none;
     min-inline-size: 24rem;
     table-layout: fixed;
   }
   .deep-research-calendar-table thead { display: table-header-group; overflow: visible; }
-  .deep-research-calendar-table tbody { display: table-row-group; overflow: visible; }
+  .deep-research-calendar-table tbody { display: table-row-group; max-block-size: none; overflow: visible; }
   .deep-research-calendar-table tr:not([hidden]) { display: table-row; }
   .deep-research-calendar-table :is(th,td) { display: table-cell; vertical-align: middle; }
   .deep-research-calendar-table thead th {
     position: sticky;
     inset-block-start: 0;
     z-index: 2;
-    background: var(--surface-2);
+    block-size: var(--calendar-header-height);
+    background: var(--surface);
   }
   .deep-research-calendar-table thead th:first-child {
     inset-inline-start: 0;

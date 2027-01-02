@@ -502,22 +502,55 @@
     loadWatchlist();
   }
 
-  function showSwitchTarget(button,current) {
-    for (const icon of button.children) {
-      const {option,label}=icon.dataset;
-      const isTarget=option!==current;
-      icon.toggleAttribute('hidden',!isTarget);
-      if (isTarget) {
-        button.value=option;
-        button.title=label;
-        button.setAttribute('aria-label',label);
-      }
-    }
-  }
+  function mountThemeControls(controls) {
+    const appearance=document.documentElement;
+    const buttons=[...controls.querySelectorAll('button')];
+    let background=appearance.dataset.background;
+    let colorOverride=null;
+    let monochromeTheme='light';
+    try {
+      if (localStorage.getItem('treehouse-news-theme')==='dark') monochromeTheme='dark';
+    } catch { /* Optional preference. */ }
 
-  function setTheme(theme) {
-    document.body.dataset.newsTheme=theme;
-    showSwitchTarget(nodes.theme,theme);
+    const usesColorTheme=()=>Boolean(background && !['blackforest','whitewillow'].includes(background));
+    const renderTheme=()=>{
+      const colorTheme=usesColorTheme();
+      const theme=colorTheme ? colorOverride : monochromeTheme;
+      if (theme) document.body.dataset.newsTheme=theme;
+      else delete document.body.dataset.newsTheme;
+
+      for (const button of buttons) {
+        const selected=button.value===theme;
+        button.hidden=!colorTheme && selected;
+        if (colorTheme) button.setAttribute('aria-pressed',String(selected));
+        else button.removeAttribute('aria-pressed');
+      }
+    };
+
+    renderTheme();
+    for (const button of buttons) {
+      button.addEventListener('click',()=>{
+        const next=button.value;
+        const hadFocus=document.activeElement===button;
+        if (usesColorTheme()) {
+          colorOverride=colorOverride===next ? null : next;
+        } else {
+          monochromeTheme=next;
+          try { localStorage.setItem('treehouse-news-theme',next); } catch { /* Optional preference. */ }
+        }
+        renderTheme();
+        if (hadFocus && button.hidden) buttons.find(control=>!control.hidden)?.focus({preventScroll:true});
+        window.TreehouseNewsContext?.repaint();
+      });
+    }
+
+    new MutationObserver(()=>{
+      if (background===appearance.dataset.background) return;
+      background=appearance.dataset.background;
+      colorOverride=null;
+      renderTheme();
+      window.TreehouseNewsContext?.repaint();
+    }).observe(appearance,{attributes:true,attributeFilter:['data-background']});
   }
 
   function setSearchExpanded(expanded) {
@@ -543,22 +576,14 @@
       'indicators','curve','theme','watchlist','watchlist-stocks',
       'heatmap','heatmap-board','heatmap-universe','heatmap-period',
       'earnings','earnings-meta','earnings-dates'].map(key=>[key,root.querySelector('#news-'+key)]));
-    let theme='light';
     try {
-      if (localStorage.getItem('treehouse-news-theme')==='dark') theme='dark';
       if (localStorage.getItem('treehouse-news-language')==='de') language='de';
     } catch { /* Preferences still work for this session. */ }
-    setTheme(theme);
+    mountThemeControls(nodes.theme);
     window.addEventListener('popstate',followLegacyArticle);
     document.addEventListener('visibilitychange',scheduleNewsRefresh);
     window.addEventListener('pageshow',event=>{if(event.persisted) scheduleNewsRefresh();});
     window.TreehouseNewsContext?.mount(nodes.curve,nodes.indicators);
-    nodes.theme.addEventListener('click',()=>{
-      const next=nodes.theme.value;
-      setTheme(next);
-      try { localStorage.setItem('treehouse-news-theme',next); } catch { /* Optional preference. */ }
-      window.TreehouseNewsContext?.repaint();
-    });
     const mobileSearch=window.matchMedia('(max-width: 720px)');
     mobileSearch.addEventListener('change',({matches})=>{
       setSearchExpanded(matches && (Boolean(nodes.query.value) || document.activeElement===nodes.query));

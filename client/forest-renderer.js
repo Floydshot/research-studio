@@ -102,16 +102,6 @@ export function showForestScene(scene, { travel = 0, duration = settleEnd * 1000
   if (motion.matches && renderer) draw(performance.now());
 }
 
-export function beginForestExit() {
-  if (!renderer || motion.matches || document.hidden) return null;
-  const previous = inFirm ? sceneKeys[target] : null;
-  showForestScene(sceneKeys[firmScenes[0] ?? oakScene], { travel:1, duration:forestFirmEntryDuration });
-  return {
-    duration:forestFirmEntryDuration * settleStart / settleEnd,
-    restore:() => showForestScene(previous, { duration:0 })
-  };
-}
-
 function nextScene() {
   return availableScenes[(availableScenes.indexOf(homeTarget) + 1) % availableScenes.length];
 }
