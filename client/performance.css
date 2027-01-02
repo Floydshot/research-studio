@@ -805,16 +805,19 @@ button.performance-rating { border: 0; cursor: pointer; }
 }
 .performance-score strong { font-size: 18px; }
 #performance-ratings {
-  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   font-variant-numeric: tabular-nums;
 }
 
 #performance-ratings > .performance-score {
   --rating-tint: var(--surface);
   --rating-ink: var(--text);
-  grid-template-columns: minmax(0, 1fr) minmax(min(126px, 50%), 1fr);
+  --rating-column-gap: clamp(16px, 2vw, 22px);
+  grid-template-columns:
+    minmax(clamp(0px, 100% - 126px - var(--rating-column-gap), 228px), 1fr)
+    minmax(0, 1fr);
   align-items: start;
-  gap: clamp(16px, 2vw, 22px);
+  gap: var(--rating-column-gap);
   min-block-size: 0;
   padding: 12px;
   background: color-mix(in srgb, var(--rating-tint) 30%, var(--surface));
