@@ -37,19 +37,19 @@
 .landing-login-actions button:disabled { opacity: .65; cursor: wait; }
 .form-link { padding: 4px 0; border: 0; background: transparent; text-align: left; }
 .form-link:hover { color: var(--member-dialog-accent, var(--accent)); }
-:is(#landing-contact-open, #landing-contact-back, #landing-login-form button[type="submit"]) {
+#landing-login .form-link {
   font-size: .8rem;
   text-decoration: underline;
   text-underline-offset: .2em;
 }
 .landing-login p { margin: 8px 0; font-size: .875rem; }
 .landing-login p:empty { display: none; }
-#landing-contact-result { margin: 0; padding: 8px 26px 8px 0; font-size: 1rem; line-height: 1.45; }
+#landing-contact-result { margin: 0; font-size: .9375rem; line-height: 1.5; }
 #landing-login-error { margin-bottom: 2px; }
 #landing-password-forgot, #landing-contact-status[data-error] { color: var(--member-dialog-accent, var(--accent)); }
 .landing-login { --form-validation-color: #ffabb2; }
 
-#landing-login[data-panel="login"] {
+#landing-login {
   --member-action-accent: #bae9be;
   position: fixed;
   inset: auto var(--login-right, 20px) var(--login-bottom, 62px) auto;
@@ -63,10 +63,9 @@
   box-shadow: none;
   transform: none;
 }
-#landing-login[data-panel="login"]::backdrop { background: transparent; }
-#landing-login-close[hidden] { display: none; }
+#landing-login::backdrop { background: transparent; }
 
-#landing-login[data-panel="login"] #landing-login-form {
+#landing-login :is(form, #landing-contact-result) {
   position: relative;
   z-index: 1;
   max-block-size: var(--login-available-height, calc(100dvh - 74px));
@@ -75,8 +74,8 @@
   transform-origin: 100% 100%;
   text-shadow: 0 1px 5px #000, 0 1px 12px #0009;
 }
-#landing-login-form label { line-height: 1.15; }
-#landing-login-form input {
+#landing-login label { line-height: 1.15; }
+#landing-login input {
   min-block-size: 37px;
   margin: 2px 0 6px;
   padding: 6px 10px;
@@ -88,12 +87,10 @@
   backdrop-filter: blur(3px);
   caret-color: #f5f5f5;
 }
-#landing-login-form input:focus { outline: 0; }
-#landing-login-form :is(#landing-contact-open, button[type="submit"]) {
-  min-block-size: 39px;
-}
-#landing-login-form button[type="submit"] { margin-inline-end: 0; }
-#landing-login-form :is(#landing-contact-open, button[type="submit"]):is(:hover, :focus-visible, :active) {
+#landing-login input:focus { outline: 0; }
+#landing-login .form-link { min-block-size: 39px; }
+#landing-login button[type="submit"] { margin-inline-end: 0; }
+#landing-login .form-link:is(:hover, :focus-visible, :active) {
   color: var(--member-action-accent);
   text-decoration-thickness: 2px;
 }
@@ -104,10 +101,11 @@
   pointer-events: none;
 }
 .landing-login-particles:not([data-burst-active]) { display: none; }
+#landing-login[data-assembling] [data-member-pixel] {
+  clip-path: inset(0 0 0 var(--member-pixel-clip, 0px));
+}
 
 @media (max-width: 700px), (pointer: coarse) and (max-width: 1024px) {
-  #landing-login[data-panel="login"] {
-    inline-size: min(440px, calc(100vw - var(--login-right, 20px) - max(16px, env(safe-area-inset-left))));
-  }
-  #landing-login-form button[type="submit"], #landing-contact-open { min-block-size: 42px; }
+  #landing-login { inline-size: min(440px, 66.667vw); }
+  #landing-login .form-link { min-block-size: 42px; }
 }

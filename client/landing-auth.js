@@ -1,3 +1,5 @@
+import { createMembersAssembly } from './landing-auth-pixels.js?v=members-form-assembly';
+
 (() => {
   const members = document.querySelector('[data-members-trigger]');
   if (!members) return;
@@ -6,32 +8,30 @@
   template.innerHTML = String.raw`
     <dialog id="landing-login" class="landing-login" data-panel="login" data-custom-dismiss aria-label="Members sign-in">
       <canvas class="landing-login-particles" aria-hidden="true"></canvas>
-      <button class="popup-close" id="landing-login-close" type="button" aria-label="Close" hidden>×</button>
-      <h2 id="landing-login-title" lang="en" hidden>We will get back to you</h2>
       <form id="landing-login-form" method="post">
-        <label for="landing-login-username" tabindex="-1">Name</label>
-        <input id="landing-login-username" pattern=".*\S.*" data-required-hint="pls enter your name" name="username" autocomplete="username" autocapitalize="none" maxlength="32" required>
-        <label for="landing-login-password">Password</label>
-        <input id="landing-login-password" data-required-hint="pls enter your password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+        <label data-member-pixel="name-label" for="landing-login-username" tabindex="-1">Name</label>
+        <input data-member-pixel="name-field" id="landing-login-username" pattern=".*\S.*" data-required-hint="pls enter your name" name="username" autocomplete="username" autocapitalize="none" maxlength="32" required>
+        <label data-member-pixel="second-label" for="landing-login-password">Password</label>
+        <input data-member-pixel="second-field" id="landing-login-password" data-required-hint="pls enter your password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
         <div class="landing-login-actions">
-          <button id="landing-contact-open" class="form-link" type="button">Get to Know Us</button>
-          <button id="landing-password-forgot" class="form-link" type="button" hidden>Forgot password?</button>
-          <button class="form-link" type="submit">Login</button>
+          <button data-member-pixel="left-action" id="landing-contact-open" class="form-link" type="button">Get to Know Us</button>
+          <button data-member-pixel="left-action" id="landing-password-forgot" class="form-link" type="button" hidden>Forgot password?</button>
+          <button data-member-pixel="right-action" class="form-link" type="submit">Login</button>
         </div>
         <p id="landing-login-error" role="alert" hidden></p>
       </form>
       <form id="landing-contact-form" method="post" hidden>
-        <label for="landing-contact-name">Name</label>
-        <input id="landing-contact-name" pattern=".*\S.*" data-required-hint="pls enter your name" name="name" autocomplete="name" maxlength="100" required>
-        <label for="landing-contact-email">E-Mail</label>
-        <input id="landing-contact-email" data-required-hint="pls enter your E-Mail" name="email" type="email" autocomplete="email" maxlength="254" required>
+        <label data-member-pixel="name-label" for="landing-contact-name" tabindex="-1">Name</label>
+        <input data-member-pixel="name-field" id="landing-contact-name" pattern=".*\S.*" data-required-hint="pls enter your name" name="name" autocomplete="name" maxlength="100" required>
+        <label data-member-pixel="second-label" for="landing-contact-email">E-Mail</label>
+        <input data-member-pixel="second-field" id="landing-contact-email" data-required-hint="pls enter your E-Mail" name="email" type="email" autocomplete="email" maxlength="254" required>
         <p id="landing-contact-status" role="status"></p>
         <div class="landing-login-actions">
-          <button id="landing-contact-back" class="form-link" type="button">Login</button>
-          <button type="submit">Send</button>
+          <button data-member-pixel="left-action" id="landing-contact-back" class="form-link" type="button">Login</button>
+          <button data-member-pixel="right-action" class="form-link" type="submit">Send</button>
         </div>
       </form>
-      <p id="landing-contact-result" hidden></p>
+      <p data-member-pixel="message" id="landing-contact-result" role="status" tabindex="-1" hidden></p>
     </dialog>
     <dialog id="landing-recovery" class="landing-login" aria-labelledby="landing-recovery-title">
       <form id="landing-recovery-form" method="post">
@@ -60,16 +60,15 @@
   const loginError = document.getElementById('landing-login-error');
   const forgotPassword = document.getElementById('landing-password-forgot');
   const contactOpen = document.getElementById('landing-contact-open');
-  const loginTitle = document.getElementById('landing-login-title');
   const contactForm = document.getElementById('landing-contact-form');
   const contactStatus = document.getElementById('landing-contact-status');
   const contactBack = document.getElementById('landing-contact-back');
   const contactResult = document.getElementById('landing-contact-result');
-  const loginClose = document.getElementById('landing-login-close');
   const usernameLabel = loginForm.querySelector('label');
   const loginName = loginForm.elements.namedItem('username');
-  const particles = loginDialog.querySelector('.landing-login-particles');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const assembly = createMembersAssembly(loginDialog, members, reducedMotion);
+  const morphLabels = ['second-label', 'left-action', 'right-action'];
   const touchLayout = matchMedia('(pointer: coarse), (max-width: 700px)');
   const contactSubmit = contactForm.querySelector('[type="submit"]');
   const showFieldHint = (field, message) => window.ResearchStudioAppearance.setFieldError(field, message);
@@ -79,40 +78,41 @@
   const lastMemberKey = 'treehouse-last-member-project';
   let memberLookup, loginAttempt, contactAttempt, contactRequestId;
   let dismissAnimation, backdropPress = false;
-  let burstFrame;
+  let positionedWidth;
 
-  function showLoginPanel(contact, focus = true) {
-    if (contact) stopMembersBurst();
-    loginDialog.dataset.panel = contact ? 'contact' : 'login';
-    contactResult.hidden = true;
-    loginClose.hidden = loginTitle.hidden = !contact;
-    loginForm.hidden = contact;
-    contactForm.hidden = !contact;
-    if (contact) loginDialog.setAttribute('aria-labelledby', loginTitle.id);
-    else {
-      loginDialog.removeAttribute('aria-labelledby');
-      positionLogin();
-    }
-    if (focus) {
-      const target = contact ? (touchLayout.matches ? loginClose : contactForm.querySelector('input'))
-        : (touchLayout.matches ? usernameLabel : loginName);
-      target.focus({preventScroll:true});
-    }
+  function showPanel(panel) {
+    loginDialog.dataset.panel = panel;
+    loginDialog.setAttribute('aria-label', panel === 'login' ? 'Members sign-in' : 'Contact Treehouse Capital');
+    if (panel === 'result') loginDialog.setAttribute('aria-describedby', contactResult.id);
+    else loginDialog.removeAttribute('aria-describedby');
+    loginForm.hidden = panel !== 'login';
+    contactForm.hidden = panel !== 'contact';
+    contactResult.hidden = panel !== 'result';
+    positionLogin();
+  }
+
+  function switchForm(contact) {
+    const previous = assembly.capture(morphLabels);
+    showPanel(contact ? 'contact' : 'login');
+    const form = contact ? contactForm : loginForm;
+    form.querySelector(touchLayout.matches ? 'label' : 'input').focus({preventScroll:true});
+    assembly.play(previous, morphLabels);
   }
 
   function showContactResult(duplicate) {
-    loginTitle.hidden = loginForm.hidden = contactForm.hidden = true;
+    const previous = assembly.capture();
     contactResult.textContent = duplicate
       ? 'Thank you for following up. We’ve decided to decline your request.'
-      : 'Your request has been sent. Please allow us time to review it thoroughly. We’ll follow up if a response is warranted.';
-    contactResult.hidden = false;
-    loginDialog.setAttribute('aria-labelledby',contactResult.id);
-    loginClose.focus();
+      : 'Your request has been sent. We’ll follow up if a response is warranted.';
+    showPanel('result');
+    contactResult.focus({preventScroll:true});
+    assembly.play(previous);
   }
 
   function positionLogin() {
-    if (loginDialog.dataset.panel !== 'login') return;
     const {clientWidth, clientHeight} = document.documentElement;
+    if (positionedWidth !== undefined && positionedWidth !== clientWidth) assembly.finish();
+    positionedWidth = clientWidth;
     const viewport = window.visualViewport;
     const trigger = members.getBoundingClientRect();
     const visibleBottom = Math.min(clientHeight, (viewport?.offsetTop ?? 0) + (viewport?.height ?? clientHeight));
@@ -123,96 +123,31 @@
   }
 
   function repositionOpenLogin() {
-    if (loginDialog.open) positionLogin();
-  }
-
-  function stopMembersBurst() {
-    cancelAnimationFrame(burstFrame);
-    particles.removeAttribute('data-burst-active');
-  }
-
-  function burstFromMembers() {
-    if (reducedMotion.matches) return;
-    const context = particles.getContext('2d');
-    if (!context) return;
-    const trigger = members.getBoundingClientRect();
-    const panel = loginDialog.getBoundingClientRect();
-    const left = Math.max(0, panel.left - 22);
-    const top = Math.max(0, panel.top - 35);
-    const width = Math.min(document.documentElement.clientWidth, panel.right + 20) - left;
-    const height = Math.min(document.documentElement.clientHeight, trigger.bottom + 18) - top;
-    const originX = trigger.left + trigger.width * .55 - left;
-    const originY = trigger.top + trigger.height * .58 - top;
-    const scale = Math.min(devicePixelRatio || 1, 2);
-    particles.width = Math.ceil(width * scale);
-    particles.height = Math.ceil(height * scale);
-    Object.assign(particles.style, {
-      left:`${left - panel.left}px`, top:`${top - panel.top}px`, width:`${width}px`, height:`${height}px`
-    });
-    particles.setAttribute('data-burst-active', '');
-    context.setTransform(scale, 0, 0, scale, 0, 0);
-    context.fillStyle = '#fafaff';
-
-    const spreadX = Math.min(originX - 8, 320);
-    const spreadY = Math.min(originY - 5, 194);
-    const dots = Array.from({length:360}, () => ({
-      angle:-3.24 + Math.random() * 2.05,
-      spin:.25 + Math.random() * .48,
-      reach:.12 + Math.sqrt(Math.random()) * .88,
-      start:Math.random() * 55,
-      life:470 + Math.random() * 160,
-      size:1 + Math.random() * 2.5,
-      light:.44 + Math.random() * .56
-    }));
-    let started;
-    function draw(now) {
-      started ??= now - 26;
-      const elapsed = now - started;
-      context.clearRect(0, 0, width, height);
-      for (const dot of dots) {
-        const progress = (elapsed - dot.start) / dot.life;
-        if (progress < 0 || progress >= 1) continue;
-        const distance = dot.reach * (1 - (1 - progress) ** 3.8);
-        const angle = dot.angle + dot.spin * progress;
-        const dx = Math.cos(angle) * spreadX * distance;
-        const dy = Math.sin(angle) * spreadY * distance;
-        const x = originX + dx;
-        const y = originY + dy + 36 * progress ** 2;
-        const size = dot.size * (1 - progress * .45);
-        const edgeFade = Math.max(0, Math.min(1, x / 18, y / 18, (width - x) / 18, (height - y) / 18));
-        const opacity = dot.light * Math.min(1, progress * 25) * (1 - progress) ** 1.3 * edgeFade;
-        if (dot.size > 2.35 && progress < .58) {
-          context.globalAlpha = opacity * .42;
-          context.fillRect(Math.round(x - dx * .12), Math.round(y - dy * .12), size * .72, size * .72);
-        }
-        context.globalAlpha = opacity;
-        context.fillRect(Math.round(x), Math.round(y), size, size);
-      }
-      if (elapsed < 685) burstFrame = requestAnimationFrame(draw);
-      else stopMembersBurst();
-    }
-    burstFrame = requestAnimationFrame(draw);
+    if (!loginDialog.open) return;
+    positionLogin();
   }
 
   function openLogin() {
-    showLoginPanel(false, false);
+    showPanel('login');
     usernameLabel.toggleAttribute('autofocus', touchLayout.matches);
     loginName.toggleAttribute('autofocus', !touchLayout.matches);
     loginDialog.showModal();
     members.setAttribute('aria-expanded', 'true');
-    burstFromMembers();
+    assembly.play();
   }
 
   function dismissLogin() {
     stopMemberLookup();
     if (dismissAnimation) return;
-    if (loginDialog.dataset.panel !== 'login' || reducedMotion.matches || typeof loginForm.animate !== 'function') {
+    loginAttempt?.abort();
+    contactAttempt?.abort();
+    assembly.finish();
+    const content = loginDialog.querySelector('form:not([hidden]), #landing-contact-result:not([hidden])');
+    if (!content || reducedMotion.matches || typeof content.animate !== 'function') {
       loginDialog.close();
       return;
     }
-    loginAttempt?.abort();
-    stopMembersBurst();
-    dismissAnimation = loginForm.animate([
+    dismissAnimation = content.animate([
       {opacity:1, transform:'translateY(0)'},
       {opacity:0, transform:'translateY(7px) scale(.98)'}
     ], {duration:135, easing:'ease-in', fill:'forwards'});
@@ -264,10 +199,12 @@
   for (const event of ['resize','scroll']) {
     window.visualViewport?.addEventListener(event, repositionOpenLogin);
   }
-  loginClose.addEventListener('click', () => loginDialog.close());
   loginDialog.addEventListener('cancel', event => {
     event.preventDefault();
-    if (contactResult.hidden) dismissLogin();
+    dismissLogin();
+  });
+  loginDialog.addEventListener('keydown', event => {
+    if (event.key === 'Tab') assembly.finish();
   });
   function isBackdrop(event) {
     if (event.target !== loginDialog) return false;
@@ -279,13 +216,13 @@
   });
   loginDialog.addEventListener('pointercancel', () => { backdropPress = false; });
   loginDialog.addEventListener('click', event => {
-    if (backdropPress && contactResult.hidden && isBackdrop(event)) dismissLogin();
+    if (backdropPress && isBackdrop(event)) dismissLogin();
     backdropPress = false;
   });
   loginDialog.addEventListener('close', () => {
     dismissAnimation?.cancel();
     dismissAnimation = undefined;
-    stopMembersBurst();
+    assembly.finish();
     backdropPress = false;
     members.setAttribute('aria-expanded', 'false');
     stopMemberLookup();
@@ -307,9 +244,9 @@
     stopMemberLookup();
     loginAttempt?.abort();
     loginForm.elements.namedItem('password').value = '';
-    showLoginPanel(true);
+    switchForm(true);
   });
-  contactBack.addEventListener('click', () => showLoginPanel(false));
+  contactBack.addEventListener('click', () => switchForm(false));
   contactForm.addEventListener('input', () => { contactRequestId = undefined; });
   contactForm.addEventListener('submit', async event => {
     event.preventDefault();
