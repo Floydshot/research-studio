@@ -1783,13 +1783,13 @@
       const label=purchases.ratings[key].label;
       const volume=total ? share.format(group.volume/total) : '—';
       const card=el('article','performance-score');
-      const header=el('header','performance-score-heading');
-      header.append(el('span','performance-rating '+key,label));
+      card.dataset.rating=key;
+      card.setAttribute('aria-label',label+' purchases');
       const metrics=el('dl','performance-score-metrics');
+      const purchaseCount = quantity.format(group.count)+(group.count===1 ? ' purchase' : ' purchases');
       for (const [kind,title,value] of [
-        ['volume','Volume share',volume],
-        ['value','Total Value',money(group.volume)],
-        ['count','Purchases',quantity.format(group.count)]
+        ['volume','of total purchase volume',volume],
+        ['value','in '+purchaseCount,money(group.volume)]
       ]) {
         const metric=el('div','performance-score-metric-'+kind);
         if (kind==='volume') metric.title='Share of recorded purchase volume'+(groups.missing.count
@@ -1822,9 +1822,11 @@
         list.append(row);
       }
       const top=el('div','performance-score-top');
-      top.append(el('p','performance-score-top-title','Top 3'),list);
       const empty=preferred ? 'No matching positions' : 'No matching purchases';
-      card.append(header,metrics,ranked.length ? top : el('small','performance-score-empty',empty));
+      top.append(el('h3','performance-score-top-title','Top 3 Strike Rates'),
+        ranked.length ? list : el('small','performance-score-empty',empty),
+        el('span','performance-score-status',label));
+      card.append(metrics,top);
       return card;
     }));
   }
