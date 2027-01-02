@@ -1787,8 +1787,8 @@
       header.append(el('span','performance-rating '+key,label));
       const metrics=el('dl','performance-score-metrics');
       for (const [kind,title,value] of [
-        ['value','Total Value',money(group.volume)],
         ['volume','Volume share',volume],
+        ['value','Total Value',money(group.volume)],
         ['count','Purchases',quantity.format(group.count)]
       ]) {
         const metric=el('div','performance-score-metric-'+kind);

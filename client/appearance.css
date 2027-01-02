@@ -464,7 +464,7 @@ main:has(> #app[hidden]) .page-heading > :is(.tabs, .custom-depot-tabs) { displa
 }
 
 @media (min-width: 701px) and (max-width: 850px) {
-  body:is([data-studio="performance"], [data-studio="research"]) .page-heading:has(> .studio-visual:not([hidden])) {
+  body:is([data-studio="performance"], [data-studio="research"], [data-studio="future"]) .page-heading:has(> .studio-visual:not([hidden])) {
     grid-template-areas: "depots" "visual";
   }
 }

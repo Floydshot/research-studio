@@ -360,9 +360,7 @@
     .future-year-heading{display:flex;align-items:baseline;gap:7px 12px;flex-wrap:wrap}
     .future-year-heading h3{margin:0}
     .future-year-mode{color:var(--muted);font-size:10px;font-weight:400}
-    body[data-studio="future"] :is(#summary,#overview-summary) .summary-value{font-size:21px;overflow-wrap:anywhere}
     .future-settings .future-field,.future-settings #future-rate-field,.future-settings .future-input-unit,.future-settings .future-input-unit input,.future-settings .future-input-unit>span,.future-settings .future-field select{font-size:11px}
-    @media(max-width:700px){body[data-studio="future"] :is(#summary,#overview-summary) .summary-value{font-size:19px}}
   </style>
 <style id="outlook-card-allocation">
   .future-card .future-card-forecast{display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-width:0}
@@ -749,57 +747,59 @@
   </style>
   <style id="outlook-scenario-controls">
     body[data-studio="future"] { --outlook-toolbar-gap:12px; }
-    body[data-studio="future"] .page-heading { margin-block-end:var(--outlook-toolbar-gap); }
     body[data-studio="future"] #portfolio-panel > #summary { display:none; }
-    #app .outlook-projection-panel { --outlook-panel-inset:clamp(13px,1.5vw,19px); }
-    #app .outlook-projection-panel .summary {
-      grid-template-columns:repeat(4,minmax(0,1fr));
-      border:0; border-radius:0; background:none; overflow:visible; margin:0;
-      padding-inline:var(--outlook-panel-inset);
+    #app .outlook-projection-panel {
+      --chart-inset:0px;
+      padding:var(--position-card-inset);
     }
-    .outlook-projection-panel .summary-item { min-width:0; border:0; padding:14px 12px 12px 0; }
-    .outlook-projection-panel .summary-value { font-size:clamp(17px,2vw,21px); overflow-wrap:anywhere; }
+    #app .outlook-projection-toolbar > .summary {
+      flex:1 1 0;
+      grid-template-columns:repeat(6,minmax(0,1fr));
+      align-items:last baseline;
+      min-width:0;
+      max-width:min(75%,900px);
+      border:0;
+      border-radius:0;
+      background:none;
+      overflow:visible;
+      margin:0;
+      padding:0;
+    }
+    .outlook-projection-panel .summary-item { min-width:0; border:0; padding:0 6px 0 0; text-align:left; }
+    .outlook-projection-panel .summary-label { margin-bottom:2px; }
+    .outlook-projection-panel .summary-value {
+      font-size:21px;
+      font-weight:650;
+      overflow-wrap:anywhere;
+    }
     .outlook-projection-toolbar, .outlook-projection-toggles {
       display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; min-width:0;
     }
-    .outlook-projection-toolbar { padding-inline:var(--outlook-panel-inset); }
-    .outlook-projection-toggles { margin-inline-start:auto; justify-content:flex-end; max-width:100%; }
-    #app #overview-panel > .overview-chart-panel {
-      --outlook-panel-inset:var(--outlook-overview-inset);
-      margin-bottom:12px;
-      padding-block:8px;
-    }
-    #overview-inputs { align-items:last baseline; column-gap:clamp(12px,1.8vw,26px); }
-    #app #overview-summary {
-      flex:1 1 0; grid-template-columns:repeat(6,minmax(0,1fr)); align-items:last baseline;
-      min-width:0; max-width:min(75%,900px); padding-inline:0;
-    }
-    #overview-summary .summary-item { padding:8px 6px 6px 0; }
-    #overview-summary .summary-label { margin-bottom:2px; }
-    #overview-summary .summary-value { font-weight:650; }
-    #overview-inputs .outlook-projection-toggles { flex:none; }
+    .outlook-projection-toolbar { align-items:last baseline; gap:8px clamp(12px,1.8vw,26px); }
+    .outlook-projection-toggles { flex:none; margin-inline-start:auto; justify-content:flex-end; max-width:100%; }
+    #app #overview-panel > .overview-chart-panel { margin-bottom:12px; }
+    .outlook-projection-panel :is(.future-chart-wrap,.future-dividends-wrap,.overview-chart-wrap) { margin-block-end:0; }
+    .outlook-projection-panel :is(.future-error,.overview-error) { margin-inline:0; }
+    .outlook-projection-panel .future-year-details { padding-block-end:0; }
     #app #outlook-depot-create-overview {
       justify-content:flex-start; margin:0; padding-inline:var(--outlook-overview-inset);
     }
     @media(max-width:900px) {
-      #app #overview-summary { flex-basis:100%; max-width:100%; }
+      #app .outlook-projection-toolbar > .summary { flex-basis:100%; max-width:100%; }
     }
     @media(max-width:700px) {
-      #app #overview-summary { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      #app .outlook-projection-toolbar > .summary { grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:8px; }
+      .outlook-projection-panel .summary-value { font-size:19px; }
     }
     @media(max-width:350px) {
-      #app #overview-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #app .outlook-projection-toolbar > .summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
     }
     #outlook-depot-create-overview .custom-depot-open { padding-inline-start:0; }
     #app #future-panel .future-settings {
-      width:100%; max-width:none; margin:0; padding:10px var(--outlook-panel-inset);
+      width:100%; max-width:none; margin:0; padding:10px 0;
       border-block-start:1px solid var(--line-soft);
     }
     #app #future-panel .future-position-controls { margin-bottom:var(--outlook-toolbar-gap); }
-    @media(max-width:700px) {
-      #app .outlook-projection-panel .summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
-      .outlook-projection-panel .summary-item { padding-block:10px; }
-    }
     @media(max-width:360px) {
       #app .outlook-projection-toggles .dashboard-toggle-group > button { padding-inline:8px; }
     }
@@ -860,8 +860,8 @@
       .future-scenario-number .future-forecast-step { width:24px; min-height:36px; }
     }
   </style>
-  <link rel="stylesheet" href="client/appearance.css?v=hidden-tab-scrollbars">
-  <link rel="stylesheet" href="client/performance.css?v=shared-table-surface">
+  <link rel="stylesheet" href="client/appearance.css?v=shared-studio-graph-start">
+  <link rel="stylesheet" href="client/performance.css?v=compact-rating-cards">
   <link rel="stylesheet" href="client/deep-research.css?v=shared-table-surface">
   <link rel="stylesheet" href="client/deep-research-sankey.css?v=forest-themes">
   <link rel="stylesheet" href="client/deep-research-chart.css?v=research-chart-borderless">
@@ -1000,8 +1000,8 @@
           <section id="future-panel" class="future-panel" aria-labelledby="future-title" hidden>
   <section class="future-chart-panel chart-panel outlook-projection-panel" aria-labelledby="future-title">
     <h2 id="future-title" class="sr-only">Depot projection</h2>
-    <div id="future-summary" class="summary" aria-label="Depot metrics"></div>
     <div id="future-horizon-controls" class="outlook-projection-toolbar" hidden>
+      <div id="future-summary" class="summary" aria-label="Depot metrics"></div>
       <div class="outlook-projection-toggles">
         <div id="future-chart-mode" class="dashboard-toggle-group" role="group" aria-label="Depot chart type">
           <button type="button" data-chart-mode="bar" aria-pressed="false">Bar</button>
@@ -1549,7 +1549,7 @@
   <script src="client/eur-market.js?v=eur-listings"></script>
   <script src="client/open-project-demo.js?v=3"></script>
   <script src="client/performance-model.js?v=position-table-sort"></script>
-  <script src="client/performance.js?v=purchase-rating-metric-order"></script>
+  <script src="client/performance.js?v=compact-rating-cards"></script>
   <script src="client/deep-research-breakdown.js?v=research-chart-workspace"></script>
   <script src="client/deep-research-sankey.js?v=research-depots"></script>
   <script src="client/deep-research-chart-data.js?v=quarter-document-cards"></script>
@@ -4395,17 +4395,21 @@ const PortfolioInput = (() => {
       const currentYield = dividends ? futureCurrentDividendYield(rows) : null;
       const currentNet = currentYield === null || futureNumber(start) === null || start < 0 ? null : start * currentYield / 100 * (1 - FutureModel.DIVIDEND_TAX_RATE);
       const retirementValue = value => good ? futureMoney(value, false) : '—';
-      const growth = ['Annual growth', good ? futurePercent(dividends && !retirement ? result.weightedPriceReturnPct : result.weightedReturnPct) : '—'];
+      const forecast = ['Forecast', good ? futurePercent(dividends ? result.weightedPriceReturnPct : result.weightedReturnPct) : '—'];
       const values = retirement ? [
         ['Total personal contributions', retirementValue(result?.final?.contributions)],
+        forecast,
         ['Total government allowances', retirementValue(result?.final?.stateAllowance)],
-        ['Total gain', retirementValue(result?.final?.gain)],
-        growth
+        ['Total gain', retirementValue(result?.final?.gain)]
       ] : [
         ['Overall Value', futureMoney(start)],
-        [dividends ? 'Current Net Dividends' : 'Total contributions', dividends ? futureMoney(currentNet,false) : good ? futureMoney(result.final.contributions-result.initial,false) : '—'],
-        [dividends ? 'Dividend yield' : 'Depot value after ' + settings.years + ' years', dividends ? futurePercent(currentYield) : good ? futureMoney(result.final.portfolio) : '—'],
-        growth
+        forecast,
+        dividends
+          ? ['Current Net Dividends', futureMoney(currentNet,false)]
+          : ['Total contributions', good ? futureMoney(result.final.contributions-result.initial,false) : '—'],
+        dividends
+          ? ['Dividend Increase', futurePercent(futureDpsGrowthRate(settings))]
+          : ['Value in '+settings.years+'Y', good ? futureMoney(result.final.portfolio) : '—']
       ];
       renderOutlookSummary($('future-summary'), values);
     }
