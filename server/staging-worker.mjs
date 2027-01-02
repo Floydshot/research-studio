@@ -41,10 +41,10 @@ function loginPage(next, failed = false) {
     </style><main><h1>Treehouse-Vorschau</h1>
     <form method="post" action="${loginPath}?next=${encodeURIComponent(next)}">
       <label for="preview-password">Vorschau-Passwort</label>
-      <input id="preview-password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+      <input id="preview-password" name="password" type="password" autocomplete="current-password" aria-describedby="preview-password-hint" maxlength="128" required>
       <button>Vorschau öffnen</button>
-      ${failed ? '<p role="alert">Das Vorschau-Passwort stimmt nicht.</p>' : ''}
-    </form><p>Danach kannst du dich unter Members als Budenheim anmelden.</p></main></html>`, {
+      ${failed ? '<p role="alert">Hier brauchst du das Vorschau-Passwort aus deiner Zugangsdatei.</p>' : ''}
+    </form><p id="preview-password-hint">Das Vorschau-Passwort steht in deiner Zugangsdatei. Die <strong>0000</strong> ist der PIN für <strong>Budenheim</strong> unter <strong>Members</strong>.</p></main></html>`, {
     status: failed ? 401 : 200,
     headers: {
       ...privateHeaders,
