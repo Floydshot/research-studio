@@ -76,11 +76,9 @@ import { createMembersAssembly } from './landing-auth-pixels.js?v=members-form-a
   const memberProjects = ['floyd','ts'];
   const loginProjects = [...memberProjects, 'open'];
   const lastMemberKey = 'treehouse-last-member-project';
-  const memberArrivalKey = 'treehouse-member-arrival-v1';
   let memberLookup, loginAttempt, contactAttempt, contactRequestId;
   let dismissAnimation, backdropPress = false;
   let positionedWidth;
-  let loginTransition;
 
   function showPanel(panel) {
     loginDialog.dataset.panel = panel;
@@ -140,7 +138,7 @@ import { createMembersAssembly } from './landing-auth-pixels.js?v=members-form-a
 
   function dismissLogin() {
     stopMemberLookup();
-    if (dismissAnimation || loginTransition) return;
+    if (dismissAnimation) return;
     loginAttempt?.abort();
     contactAttempt?.abort();
     assembly.finish();
@@ -156,44 +154,11 @@ import { createMembersAssembly } from './landing-auth-pixels.js?v=members-form-a
     dismissAnimation.onfinish = () => loginDialog.close();
   }
 
-  function openMemberProject(project, animated = false) {
-    try {
-      sessionStorage.setItem(lastMemberKey, project);
-      if (animated) sessionStorage.setItem(memberArrivalKey, JSON.stringify({project, expiresAt:Date.now() + 15_000}));
-      else sessionStorage.removeItem(memberArrivalKey);
-    } catch { /* The session remains valid without navigation hints. */ }
+  function openMemberProject(project) {
+    try { sessionStorage.setItem(lastMemberKey, project); } catch { /* The session remains valid without a navigation hint. */ }
     if (loginDialog.open) loginDialog.close();
     location.assign('/index.html?project=' + project);
   }
-
-  async function enterMemberProject(project, signal) {
-    if (!reducedMotion.matches && document.querySelector('#forest-stage[data-forest-ready]')) {
-      const forest = await import('./forest-renderer.js?v=member-login-swirl').catch(() => null);
-      if (signal.aborted) return;
-      const transition = forest?.beginForestExit();
-      if (transition) {
-        loginTransition = transition;
-        assembly.finish();
-        document.body.setAttribute('data-member-login-transition', '');
-        if (loginForm.contains(document.activeElement)) document.activeElement.blur();
-        loginForm.inert = true;
-        await new Promise(resolve => setTimeout(resolve, transition.duration));
-        if (loginTransition !== transition) return;
-        openMemberProject(project, !reducedMotion.matches && !document.hidden);
-        return;
-      }
-    }
-    openMemberProject(project);
-  }
-
-  window.addEventListener('pageshow', event => {
-    if (!event.persisted || !loginTransition) return;
-    loginTransition.restore();
-    loginTransition = undefined;
-    document.body.removeAttribute('data-member-login-transition');
-    loginForm.inert = false;
-    if (loginDialog.open) loginDialog.close();
-  });
 
   async function authenticatedMember(project, signal) {
     try {
@@ -263,7 +228,6 @@ import { createMembersAssembly } from './landing-auth-pixels.js?v=members-form-a
     stopMemberLookup();
     loginAttempt?.abort();
     contactAttempt?.abort();
-    loginForm.inert = false;
     loginForm.reset();
     contactForm.reset();
     contactResult.hidden = true;
@@ -355,7 +319,7 @@ import { createMembersAssembly } from './landing-auth-pixels.js?v=members-form-a
       const result = await response.json().catch(() => ({}));
       if (attempt.signal.aborted) return;
       if (result.authenticated !== true || !loginProjects.includes(result.project)) throw new Error(unavailable);
-      await enterMemberProject(result.project, attempt.signal);
+      openMemberProject(result.project);
     } catch (error) {
       if (error.name !== 'AbortError') {
         loginError.textContent = error instanceof TypeError ? unavailable : error.message;

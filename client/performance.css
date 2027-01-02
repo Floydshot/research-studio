@@ -843,14 +843,11 @@ button.performance-rating { border: 0; cursor: pointer; }
   min-inline-size: 0;
 }
 
-#performance-ratings .performance-score-number {
-  font: 650 17px/1.25 var(--heading-font);
-}
-#performance-ratings .performance-score-rating {
-  color: var(--rating-ink);
+#performance-ratings .performance-score-summary strong {
   font-size: inherit;
   font-weight: 650;
 }
+#performance-ratings .performance-score-accent { color: var(--rating-ink); }
 
 .performance-score-top {
   display: grid;

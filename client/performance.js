@@ -1788,15 +1788,15 @@
       const purchaseCount = quantity.format(group.count)+(group.count===1 ? ' purchase' : ' purchases');
       const summary=el('p','performance-score-summary');
       if (total) {
-        const volumeShare=el('strong','performance-score-number',volume);
+        const volumeShare=el('strong','performance-score-accent',volume);
         volumeShare.title='Share of recorded purchase volume'+(groups.missing.count
           ? ' · '+groups.missing.count+' unrated' : '');
-        summary.append(volumeShare,' of all purchases by value rated ');
+        summary.append(volumeShare,' of all purchase value rated ');
       } else {
         summary.append('Purchase volume unavailable for ');
       }
-      summary.append(el('strong','performance-score-rating',label.toLowerCase()),
-        ". That's ",el('strong','performance-score-number',money(group.volume)),
+      summary.append(el('strong','performance-score-accent',label.toLowerCase()),
+        ". That's ",el('strong',null,money(group.volume)),
         ' across '+purchaseCount+'.');
       const scoreKey=preferred ? 'perfect' : key;
       const scoreLabel=purchases.ratings[scoreKey].label;
