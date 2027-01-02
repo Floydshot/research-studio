@@ -24,6 +24,7 @@ const scatterDuration = .52;
 const settleStart = 1.64;
 const settleEnd = 2.25;
 export const forestFirmEntryDuration = 1800;
+const forestLoginExitDuration = 760;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const smooth = value => {
   const progress = clamp(value, 0, 1);
@@ -48,6 +49,7 @@ let inFirm = false;
 let switchTime = -Infinity;
 let fromSwirl = 0;
 let transitionRate = 1;
+let loginExitTime = Infinity;
 let direction = 0;
 let oakInset = 0;
 let previousTime = 0;
@@ -76,6 +78,7 @@ function swirlAt(time) {
   if (motion.matches) return 0;
   const age = (time - switchTime) * transitionRate;
   if (age < scatterDuration) return fromSwirl + (1 - fromSwirl) * smooth(age / scatterDuration);
+  if (loginExitTime !== Infinity) return 1;
   return 1 - smooth((age - settleStart) / (settleEnd - settleStart));
 }
 
@@ -83,7 +86,7 @@ function morphPhase(time) {
   if (motion.matches) return '';
   const age = (time - switchTime) * transitionRate;
   if (age < scatterDuration) return 'scatter';
-  if (age < settleStart) return 'swirl';
+  if (age < settleStart || loginExitTime !== Infinity) return 'swirl';
   return age < settleEnd ? 'settle' : '';
 }
 
@@ -105,10 +108,15 @@ export function showForestScene(scene, { travel = 0, duration = settleEnd * 1000
 export function beginForestExit() {
   if (!renderer || motion.matches || document.hidden) return null;
   const previous = inFirm ? sceneKeys[target] : null;
-  showForestScene(sceneKeys[firmScenes[0] ?? oakScene], { travel:1, duration:forestFirmEntryDuration });
+  showForestScene(previous, { travel:1, duration:forestLoginExitDuration * settleEnd / settleStart });
+  loginExitTime = switchTime;
+  pulses.length = 0;
   return {
-    duration:forestFirmEntryDuration * settleStart / settleEnd,
-    restore:() => showForestScene(previous, { duration:0 })
+    duration:forestLoginExitDuration,
+    restore() {
+      loginExitTime = Infinity;
+      showForestScene(previous, { duration:0 });
+    }
   };
 }
 
@@ -142,6 +150,7 @@ function draw(now) {
     time,
     weights,
     swirl,
+    handoff: smooth((time - loginExitTime - .18) / .48),
     verticalFlow: direction * .22 * swirl,
     focalCenters,
     coverScale: 1 - oakInset * .40 * weights[oakScene],

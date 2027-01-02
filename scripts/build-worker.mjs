@@ -13,6 +13,7 @@ for (const [path, type, file=path] of [
   ['/client/landing-auth.css', 'text/css; charset=utf-8'],
   ['/client/landing-auth.js', 'text/javascript; charset=utf-8'],
   ['/client/landing-auth-pixels.js', 'text/javascript; charset=utf-8'],
+  ['/client/member-arrival.js', 'text/javascript; charset=utf-8'],
   ['/our-firm', 'text/html; charset=utf-8', '/forest.html'],
   ['/our-firm/quotes', 'text/html; charset=utf-8', '/forest.html'],
   ['/our-firm/film', 'text/html; charset=utf-8', '/our-firm.html'],
