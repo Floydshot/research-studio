@@ -89,6 +89,7 @@
   }
 
   function configureDialog(dialog) {
+    if (dialog.hasAttribute('data-custom-dismiss')) return;
     if (nativeLightDismiss) dialog.setAttribute('closedby', 'any');
     if (dialog.querySelector(':scope > .popup-close, #purchase-history-close')) return;
     let button = dialog.querySelector('#project-account-close, #section-info-close');
@@ -116,7 +117,7 @@
     let backdropPress = null;
     function backdropDialog(event) {
       const dialog = event.target;
-      if (!(dialog instanceof HTMLDialogElement) || !dialog.open) return null;
+      if (!(dialog instanceof HTMLDialogElement) || !dialog.open || dialog.hasAttribute('data-custom-dismiss')) return null;
       const {left, top, right, bottom} = dialog.getBoundingClientRect();
       return event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom
         ? dialog : null;

@@ -4,11 +4,12 @@
 
   const template = document.createElement('template');
   template.innerHTML = String.raw`
-    <dialog id="landing-login" class="landing-login" aria-labelledby="landing-login-title">
-      <button class="popup-close" id="landing-login-close" type="button" aria-label="Close">×</button>
-      <h2 id="landing-login-title" lang="en">Welcome, Sir</h2>
+    <dialog id="landing-login" class="landing-login" data-panel="login" data-custom-dismiss aria-label="Members sign-in">
+      <div class="landing-login-particles" aria-hidden="true"></div>
+      <button class="popup-close" id="landing-login-close" type="button" aria-label="Close" hidden>×</button>
+      <h2 id="landing-login-title" lang="en" hidden>We will get back to you</h2>
       <form id="landing-login-form" method="post">
-        <label for="landing-login-username">Name</label>
+        <label for="landing-login-username" tabindex="-1">Name</label>
         <input id="landing-login-username" pattern=".*\S.*" data-required-hint="pls enter your name" name="username" autocomplete="username" autocapitalize="none" maxlength="32" required>
         <label for="landing-login-password">Password</label>
         <input id="landing-login-password" data-required-hint="pls enter your password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
@@ -65,6 +66,11 @@
   const contactBack = document.getElementById('landing-contact-back');
   const contactResult = document.getElementById('landing-contact-result');
   const loginClose = document.getElementById('landing-login-close');
+  const usernameLabel = loginForm.querySelector('label');
+  const loginName = loginForm.elements.namedItem('username');
+  const particles = loginDialog.querySelector('.landing-login-particles');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const touchLayout = matchMedia('(pointer: coarse), (max-width: 700px)');
   const contactSubmit = contactForm.querySelector('[type="submit"]');
   const showFieldHint = (field, message) => window.ResearchStudioAppearance.setFieldError(field, message);
   const tooManyAttempts = 'Too many attempts. Please try again later.';
@@ -72,16 +78,24 @@
   const loginProjects = [...memberProjects, 'open'];
   const lastMemberKey = 'treehouse-last-member-project';
   let memberLookup, loginAttempt, contactAttempt, contactRequestId;
+  let dismissAnimation, backdropPress = false;
 
-  function showLoginPanel(contact) {
+  function showLoginPanel(contact, focus = true) {
+    loginDialog.dataset.panel = contact ? 'contact' : 'login';
     contactResult.hidden = true;
-    loginTitle.hidden = false;
+    loginClose.hidden = loginTitle.hidden = !contact;
     loginForm.hidden = contact;
     contactForm.hidden = !contact;
-    loginDialog.setAttribute('aria-labelledby',loginTitle.id);
-    loginTitle.textContent = contact ? 'We will get back to you' : 'Welcome, Sir';
-    if (matchMedia('(pointer: coarse), (max-width: 700px)').matches) loginClose.focus({preventScroll:true});
-    else (contact ? contactForm : loginForm).querySelector('input').focus();
+    if (contact) loginDialog.setAttribute('aria-labelledby', loginTitle.id);
+    else {
+      loginDialog.removeAttribute('aria-labelledby');
+      positionLogin();
+    }
+    if (focus) {
+      const target = contact ? (touchLayout.matches ? loginClose : contactForm.querySelector('input'))
+        : (touchLayout.matches ? usernameLabel : loginName);
+      target.focus({preventScroll:true});
+    }
   }
 
   function showContactResult(duplicate) {
@@ -91,13 +105,74 @@
       : 'Your request has been sent. Please allow us time to review it thoroughly. We’ll follow up if a response is warranted.';
     contactResult.hidden = false;
     loginDialog.setAttribute('aria-labelledby',contactResult.id);
-    loginDialog.setAttribute('closedby','none');
     loginClose.focus();
   }
 
+  function positionLogin() {
+    if (loginDialog.dataset.panel !== 'login') return;
+    const {clientWidth, clientHeight} = document.documentElement;
+    const viewport = window.visualViewport;
+    const trigger = members.getBoundingClientRect();
+    const visibleBottom = Math.min(clientHeight, (viewport?.offsetTop ?? 0) + (viewport?.height ?? clientHeight));
+    const bottom = Math.min(trigger.top - 5, visibleBottom - 12);
+    loginDialog.style.setProperty('--login-right', Math.max(0, clientWidth - trigger.right) + 'px');
+    loginDialog.style.setProperty('--login-bottom', Math.max(0, clientHeight - bottom) + 'px');
+    loginDialog.style.setProperty('--login-available-height', Math.max(0, bottom - (viewport?.offsetTop ?? 0) - 12) + 'px');
+  }
+
+  function repositionOpenLogin() {
+    if (loginDialog.open) positionLogin();
+  }
+
+  function burstFromMembers() {
+    if (reducedMotion.matches || typeof particles.animate !== 'function') return;
+    const trigger = members.getBoundingClientRect();
+    const panel = loginDialog.getBoundingClientRect();
+    const originX = trigger.left + trigger.width / 2 - panel.left;
+    const originY = trigger.top + trigger.height / 2 - panel.top;
+    const reach = Math.min(originX - 4, 225);
+    const lift = Math.min(panel.height + 28, 180);
+    for (let index = 0; index < 34; index++) {
+      const pixel = document.createElement('span');
+      pixel.className = 'landing-login-particle';
+      pixel.style.left = `${originX}px`;
+      pixel.style.top = `${originY}px`;
+      pixel.style.setProperty('--pixel-size', `${1 + Math.random() * 2}px`);
+      particles.append(pixel);
+      const x = 12 - Math.random() * (reach + 12);
+      const y = -24 - Math.random() * lift;
+      const animation = pixel.animate([
+        {transform:'translate(0, 0) scale(.5)', opacity:0},
+        {transform:`translate(${x * .27}px, ${y * .38}px)`, opacity:.5 + Math.random() * .5, offset:.2},
+        {transform:`translate(${x}px, ${y}px) scale(.55)`, opacity:0}
+      ], {duration:330 + Math.random() * 260, delay:Math.random() * 95, easing:'cubic-bezier(.15,.55,.3,1)'});
+      animation.onfinish = () => pixel.remove();
+    }
+  }
+
   function openLogin() {
+    showLoginPanel(false, false);
+    usernameLabel.toggleAttribute('autofocus', touchLayout.matches);
+    loginName.toggleAttribute('autofocus', !touchLayout.matches);
     loginDialog.showModal();
-    showLoginPanel(false);
+    members.setAttribute('aria-expanded', 'true');
+    burstFromMembers();
+  }
+
+  function dismissLogin() {
+    stopMemberLookup();
+    if (dismissAnimation) return;
+    if (loginDialog.dataset.panel !== 'login' || reducedMotion.matches || typeof loginForm.animate !== 'function') {
+      loginDialog.close();
+      return;
+    }
+    loginAttempt?.abort();
+    particles.replaceChildren();
+    dismissAnimation = loginForm.animate([
+      {opacity:1, transform:'translateY(0)'},
+      {opacity:0, transform:'translateY(7px) scale(.98)'}
+    ], {duration:135, easing:'ease-in', fill:'forwards'});
+    dismissAnimation.onfinish = () => loginDialog.close();
   }
 
   function openMemberProject(project) {
@@ -124,7 +199,7 @@
   }
 
   async function openMembers() {
-    if (loginDialog.open) return;
+    if (loginDialog.open || members.getAttribute('aria-expanded') === 'true') return;
     openLogin();
     let preferred;
     try { preferred = sessionStorage.getItem(lastMemberKey); } catch { /* No navigation hint available. */ }
@@ -140,17 +215,35 @@
 
   members.addEventListener('click', openMembers);
   members.disabled = false;
+  members.setAttribute('aria-expanded', 'false');
+  window.addEventListener('resize', repositionOpenLogin);
+  for (const event of ['resize','scroll']) {
+    window.visualViewport?.addEventListener(event, repositionOpenLogin);
+  }
   loginClose.addEventListener('click', () => loginDialog.close());
   loginDialog.addEventListener('cancel', event => {
-    if (!contactResult.hidden) event.preventDefault();
+    event.preventDefault();
+    if (contactResult.hidden) dismissLogin();
   });
+  function isBackdrop(event) {
+    if (event.target !== loginDialog) return false;
+    const {left,right,top,bottom} = loginDialog.getBoundingClientRect();
+    return event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom;
+  }
+  loginDialog.addEventListener('pointerdown', event => {
+    backdropPress = event.isPrimary && event.button === 0 && isBackdrop(event);
+  });
+  loginDialog.addEventListener('pointercancel', () => { backdropPress = false; });
   loginDialog.addEventListener('click', event => {
-    if (!contactResult.hidden || event.target !== loginDialog) return;
-    const rect = loginDialog.getBoundingClientRect();
-    if (event.clientX < rect.left || event.clientX > rect.right ||
-        event.clientY < rect.top || event.clientY > rect.bottom) loginDialog.close();
+    if (backdropPress && contactResult.hidden && isBackdrop(event)) dismissLogin();
+    backdropPress = false;
   });
   loginDialog.addEventListener('close', () => {
+    dismissAnimation?.cancel();
+    dismissAnimation = undefined;
+    particles.replaceChildren();
+    backdropPress = false;
+    members.setAttribute('aria-expanded', 'false');
     stopMemberLookup();
     loginAttempt?.abort();
     contactAttempt?.abort();
@@ -158,14 +251,13 @@
     contactForm.reset();
     contactResult.hidden = true;
     contactResult.textContent = '';
-    loginDialog.setAttribute('closedby','any');
     loginError.hidden = true;
     forgotPassword.hidden = true;
     contactOpen.hidden = false;
     contactStatus.textContent = '';
     contactStatus.removeAttribute('data-error');
     contactRequestId = undefined;
-    if (!document.getElementById('landing-recovery').open) members.focus();
+    if (!document.getElementById('landing-recovery').open) members.focus({preventScroll:true});
   });
   contactOpen.addEventListener('click', () => {
     stopMemberLookup();

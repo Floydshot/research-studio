@@ -161,7 +161,7 @@
   -webkit-user-select: text;
 }
 
-.forest-page:has(.landing-login[open]) .forest-main::after {
+.forest-page:has(#landing-recovery[open], #landing-login[open]:not([data-panel="login"])) .forest-main::after {
   position: absolute;
   inset: 0;
   background: #0009;
