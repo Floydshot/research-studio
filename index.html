@@ -639,12 +639,11 @@
     body[data-studio="future"] .page-heading { margin-block-end:var(--outlook-toolbar-gap); }
     body[data-studio="future"] #portfolio-panel > #summary { display:none; }
     #app .outlook-projection-panel { --outlook-panel-inset:clamp(13px,1.5vw,19px); }
-    #app .outlook-projection-panel > .summary {
-      grid-template-columns:repeat(var(--outlook-summary-columns,4),minmax(0,1fr));
+    #app .outlook-projection-panel .summary {
+      grid-template-columns:repeat(4,minmax(0,1fr));
       border:0; border-radius:0; background:none; overflow:visible; margin:0;
       padding-inline:var(--outlook-panel-inset);
     }
-    #overview-summary { --outlook-summary-columns:3; }
     .outlook-projection-panel .summary-item { min-width:0; border:0; padding:14px 12px 12px 0; }
     .outlook-projection-panel .summary-value { font-size:clamp(17px,2vw,21px); overflow-wrap:anywhere; }
     .outlook-projection-toolbar, .outlook-projection-toggles {
@@ -652,7 +651,17 @@
     }
     .outlook-projection-toolbar { padding-inline:var(--outlook-panel-inset); }
     .outlook-projection-toggles { margin-inline-start:auto; justify-content:flex-end; max-width:100%; }
-    #app #outlook-depot-create-overview { justify-content:flex-start; margin:0; }
+    #overview-inputs { column-gap:clamp(16px,2.2vw,32px); }
+    #app #overview-summary {
+      flex:1 1 0; min-width:0; max-width:75%; padding-inline:0;
+    }
+    #overview-inputs .outlook-projection-toggles { flex:none; }
+    #app #outlook-depot-create-overview {
+      justify-content:flex-start; margin:0; padding-inline:var(--position-card-inset);
+    }
+    @media(max-width:900px) {
+      #app #overview-summary { flex-basis:100%; max-width:100%; }
+    }
     #outlook-depot-create-overview .custom-depot-open { padding-inline-start:0; }
     #app #future-panel .future-settings {
       width:100%; max-width:none; margin:0; padding:10px var(--outlook-panel-inset);
@@ -660,7 +669,7 @@
     }
     #app #future-panel .future-position-controls { margin-bottom:var(--outlook-toolbar-gap); }
     @media(max-width:700px) {
-      #app .outlook-projection-panel > .summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #app .outlook-projection-panel .summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
       .outlook-projection-panel .summary-item { padding-block:10px; }
     }
     @media(max-width:360px) {
@@ -936,7 +945,7 @@
       <p id="future-estimate-note" class="future-estimate-note" hidden></p>
       <p id="future-extreme-note" class="future-estimate-note future-extreme-note" hidden></p>
     </section>
-    <section id="future-dividends-panel" class="future-dividends-panel" aria-labelledby="future-dividends-title"><h3 id="future-dividends-title" class="dashboard-section-title">Net dividends</h3><p id="future-dividends-copy" hidden></p><div id="future-dividends-wrap" class="future-dividends-wrap" role="region" aria-label="Annual dividends, scroll horizontally" tabindex="0"><div id="future-dividends-inner" class="future-dividends-inner"><canvas id="future-dividends-chart" role="img" aria-label="Annual net dividends from starting capital, contributions and reinvestment after flat-rate dividend tax. Includes cash dividends and reinvested dividends."></canvas></div></div><div id="future-dividends-fallback" class="future-chart-fallback" hidden></div></section>
+    <section id="future-dividends-panel" class="future-dividends-panel" aria-labelledby="future-dividends-title"><h3 id="future-dividends-title" class="dashboard-section-title">Net dividends</h3><p id="future-dividends-copy" hidden></p><div id="future-dividends-wrap" class="future-dividends-wrap" role="region" aria-label="Annual dividends, scroll horizontally" tabindex="0"><div id="future-dividends-inner" class="future-dividends-inner"><canvas id="future-dividends-chart" role="img" aria-label="Projected annual net dividends by year."></canvas></div></div><div id="future-dividends-fallback" class="future-chart-fallback" hidden></div></section>
     <div class="future-chart-caption" hidden><span id="future-chart-caption"></span><span>Nominal · distributions after flat-rate tax · excluding fees</span></div>
     <details class="future-year-details" aria-labelledby="future-year-title" open><summary class="annual-values-toggle"><span class="sr-only" id="future-year-title">Annual figures</span><svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg></summary><div class="future-year-heading"><span id="future-year-mode" class="future-year-mode" hidden>Reinvestment on</span></div><p id="future-year-note" hidden></p><div class="future-year-scroll"><table class="future-year-table" aria-describedby="future-year-note"><caption class="sr-only">Depot value, gross dividends earned and net dividends paid from year 1.</caption><thead><tr><th scope="col">Year</th><th scope="col">Depot value</th><th scope="col">Annual gross dividends</th><th scope="col">Annual net payout</th><th scope="col" title="Annual net payout divided by twelve.">Avg. monthly net payout</th></tr></thead><tbody id="future-year-body"></tbody></table></div></details>
   </section>
@@ -1241,9 +1250,8 @@
             <section id="overview-panel" role="tabpanel" aria-labelledby="tab-overview" hidden>
   <section class="chart-panel overview-chart-panel outlook-projection-panel" aria-labelledby="overview-chart-title">
     <h2 id="overview-chart-title" class="sr-only">Depot projections</h2>
-    <div id="overview-summary" class="summary" aria-label="Included depots combined"></div>
     <div id="overview-inputs" class="outlook-projection-toolbar">
-      <div id="outlook-depot-create-overview" class="outlook-depot-create"></div>
+      <div id="overview-summary" class="summary" aria-label="Included depots combined"></div>
       <div class="outlook-projection-toggles">
         <div id="overview-chart-mode" class="dashboard-toggle-group" role="group" aria-label="Overview chart type">
           <button type="button" data-chart-mode="bar" aria-pressed="false">Bar</button>
@@ -1258,7 +1266,8 @@
       </div>
     </div>
     <p id="overview-error" class="overview-error" role="status" hidden></p><div id="overview-chart-wrap" class="overview-chart-wrap"><div id="overview-chart-inner" class="overview-chart-inner"><canvas id="overview-chart" role="img" aria-label="Projected total value of the included depots by year."></canvas></div></div><div id="overview-chart-fallback" class="future-chart-fallback" hidden></div>
-    <section id="overview-dividends-panel" class="overview-dividends-panel" aria-labelledby="overview-dividends-title"><h3 id="overview-dividends-title" class="dashboard-section-title">Net dividends</h3><div id="overview-dividends-wrap" class="overview-chart-wrap"><div id="overview-dividends-inner" class="overview-chart-inner"><canvas id="overview-dividends-chart" role="img" aria-label="Annual net dividends across the included dividend depots, broken down by starting capital, contributions and reinvestment."></canvas></div></div><div id="overview-dividends-fallback" class="future-chart-fallback" hidden></div></section>
+    <section id="overview-dividends-panel" class="overview-dividends-panel" aria-labelledby="overview-dividends-title"><h3 id="overview-dividends-title" class="dashboard-section-title">Net dividends</h3><div id="overview-dividends-wrap" class="overview-chart-wrap"><div id="overview-dividends-inner" class="overview-chart-inner"><canvas id="overview-dividends-chart" role="img" aria-label="Projected annual net dividends across the included dividend depots."></canvas></div></div><div id="overview-dividends-fallback" class="future-chart-fallback" hidden></div></section>
+    <div id="outlook-depot-create-overview" class="outlook-depot-create"></div>
     <div id="overview-depots" class="overview-depot-rows" aria-label="Depots and forecasts"></div>
     <details class="future-year-details" aria-labelledby="overview-year-title" open><summary class="annual-values-toggle"><span class="sr-only" id="overview-year-title">Annual figures</span><svg class="project-menu-chevron" viewBox="0 0 16 16" aria-hidden="true"><use href="#project-down-chevron"/></svg></summary><div class="future-year-scroll"><table class="future-year-table" role="table"><caption class="sr-only">Depot value, contributions, gross dividends earned and net dividends paid across the included depots.</caption><thead><tr><th scope="col">Year</th><th scope="col">Depot value</th><th scope="col">Contribution</th><th scope="col">Annual gross dividends</th><th scope="col">Annual net payout</th><th scope="col" title="Annual net payout divided by twelve.">Avg. monthly net payout</th></tr></thead><tbody id="overview-year-body"></tbody></table></div></details>
   </section>
@@ -4219,9 +4228,11 @@ const PortfolioInput = (() => {
       return weight > 0 ? selected.reduce((total,row) => total + row.weight / weight * row.dividendYieldPct,0) : null;
     }
     function renderOutlookSummary(root, values) {
-      root.replaceChildren(...values.map(([label, value]) => {
+      root.replaceChildren(...values.map(([label, value, description]) => {
         const metric = el('div', 'summary-item');
-        metric.append(el('p', 'summary-label', label), el('div', 'summary-value', value));
+        const caption = el('p', 'summary-label', label);
+        if (description) caption.title = description;
+        metric.append(caption, el('div', 'summary-value', value));
         return metric;
       }));
     }
@@ -4353,9 +4364,9 @@ const PortfolioInput = (() => {
         font:{size:parseFloat(color('--outlook-chart-label-size')) || fallbackSize,weight:color('--data-number-weight') || 'normal'}
       };
     }
-    function futureYearScale(settings,color,dividends=false,firstYear=0) {
+    function futureYearScale(settings,color,firstYear=0) {
       // The starting-value line and the annual bars share the same horizontal year positions.
-      return {type:'linear',min:0,max:settings.years+.5,offset:false,stacked:dividends,
+      return {type:'linear',min:0,max:settings.years+.5,offset:false,
         afterBuildTicks:scale=>{scale.ticks=Array.from({length:settings.years-firstYear+1},(_,index)=>({value:index+firstYear}));},
         title:{display:false},grid:{display:true,drawOnChartArea:false,drawTicks:true,tickLength:4,offset:false,color:color('--line')},border:{color:color('--line')},
         ticks:{...futureDataLabelOptions(color,9),stepSize:1,autoSkip:false,minRotation:0,maxRotation:0,callback(value){
@@ -4402,7 +4413,7 @@ const PortfolioInput = (() => {
       return {min:axis.min,max:axis.max,beginAtZero:false,afterFit:scale=>{scale.width=left;},afterBuildTicks:scale=>{scale.ticks=axis.ticks.map(value=>({value}));},border:{display:false},grid:{color:color('--line-soft')},ticks:{...futureDataLabelOptions(color,10),crossAlign:'far',stepSize:axis.step,autoSkip:false,callback:value=>futurePortfolioAxisLabel(value)}};
     }
     function futureDividendScale(color,left=80) {
-      return {stacked:true,beginAtZero:true,afterFit:scale=>{scale.width=left;},border:{display:false},
+      return {beginAtZero:true,afterFit:scale=>{scale.width=left;},border:{display:false},
         grid:{color:color('--line-soft')},ticks:{...futureDataLabelOptions(color,9),
           crossAlign:'far',maxTicksLimit:5,callback:futureAxisMoney}};
     }
@@ -4410,6 +4421,40 @@ const PortfolioInput = (() => {
       return {backgroundColor:color('--surface'),titleColor:color('--text'),bodyColor:color('--text'),borderColor:color('--line'),borderWidth:1,padding:11,displayColors:false,titleFont:{size:11,weight:'normal'},bodyFont:{size:12,weight:'bold'},filter:(_context,index)=>index===0,callbacks:{title:items=>items.length?'Year '+items[0].parsed.x:'',label:context=>futureMoney(rows[context.dataIndex][key],false)}};
     }
     function futureSvgValueCaption(year,value) { return 'Year '+year+'\n'+futureMoney(value,false); }
+    function futureDividendColor(color) { return color('--dividend-initial-blue') || color('--teal'); }
+    function futureDividendDataset(rows,color) {
+      const shade = futureDividendColor(color);
+      return {label:'Net dividends',data:rows.map(row=>({x:row.year,y:row.last12MonthsDividendsNet})),
+        backgroundColor:shade,hoverBackgroundColor:shade,borderWidth:0,borderRadius:2,
+        maxBarThickness:34,categoryPercentage:.75,barPercentage:.9};
+    }
+    function appendFutureDividendBars(svg,x,rows,years,maximum,color) {
+      const ns = 'http://www.w3.org/2000/svg';
+      const width = Math.min(34,664/(years+.5)*.675);
+      const shade = futureDividendColor(color);
+      for (const row of rows) {
+        const group = document.createElementNS(ns,'g');
+        const caption = futureSvgValueCaption(row.year,row.last12MonthsDividendsNet);
+        group.setAttribute('tabindex','0');
+        group.setAttribute('aria-label',caption);
+        group.dataset.year = String(row.year);
+        const title = document.createElementNS(ns,'title');
+        title.textContent = caption;
+        group.append(title);
+        const height = row.last12MonthsDividendsNet/maximum*260;
+        if (height > 0) {
+          const rect = document.createElementNS(ns,'rect');
+          rect.setAttribute('x',String(x(row.year)-width/2));
+          rect.setAttribute('y',String(280-height));
+          rect.setAttribute('width',String(width));
+          rect.setAttribute('height',String(height));
+          rect.setAttribute('rx','2');
+          rect.setAttribute('fill',shade);
+          group.append(rect);
+        }
+        svg.append(group);
+      }
+    }
     function futureAlignedSvg(fallback,settings,label,height) {
       const geometry=futureChartGeometry(settings),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
       svg.setAttribute('viewBox','0 0 760 320');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('role','img');svg.setAttribute('aria-label',label);
@@ -4449,7 +4494,7 @@ const PortfolioInput = (() => {
             type:futureStudio.chartMode,data:{datasets},
             options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},layout:{autoPadding:false,padding:{top:5,left:0,right:geometry.right,bottom:0}},
               plugins:{legend:{display:sets.length>1,position:'bottom',align:'start',labels:{...futureDataLabelOptions(color,10),boxWidth:13,boxHeight:2,padding:17}},tooltip},
-              scales:{x:futureYearScale(settings,color,false,firstYear),y:futurePortfolioScale(axis,color,geometry.left)}}
+              scales:{x:futureYearScale(settings,color,firstYear),y:futurePortfolioScale(axis,color,geometry.left)}}
           });
           requestAnimationFrame(()=>{if(futureStudio.chart&&state.view==='future')futureStudio.chart.resize();});return;
         }catch(_){if(futureStudio.chart)futureStudio.chart.destroy();futureStudio.chart=null;}
@@ -4498,29 +4543,25 @@ const PortfolioInput = (() => {
       section.hidden=!futureUsesDividends()||!result||!!result.error;fallback.replaceChildren();if(section.hidden)return;
       const geometry=futureChartGeometry(settings),years=result.series.filter(row=>row.month>0&&row.month%12===0);
       const firstYear = futureStudio.chartMode === 'bar' ? 1 : 0;
-      const components=[['From starting capital','annualDividendInitialNet','--dividend-initial-blue'],['From contributions','annualDividendContributionsNet','--dividend-contribution-blue'],['From reinvestment','annualDividendReinvestedNet','--dividend-reinvestment-blue']];
-      if(!years.every(row=>components.every(([,key])=>futureNumber(row[key])!==null))){wrap.hidden=true;fallback.hidden=false;fallback.append(el('p','','The annual dividend breakdown is not available yet.'));return;}
-      const fields=components.filter(([,key])=>years.some(row=>row[key]>1e-8)),style=getComputedStyle(wrap),color=key=>style.getPropertyValue(key).trim();
+      if(!years.every(row=>Number.isFinite(row.last12MonthsDividendsNet))){wrap.hidden=true;fallback.hidden=false;fallback.append(el('p','','Annual net dividends are not available yet.'));return;}
+      const style=getComputedStyle(wrap),color=key=>style.getPropertyValue(key).trim();
       if(window.Chart){
         try{
           wrap.hidden=false;fallback.hidden=true;
           futureStudio.dividendChart=new Chart($('future-dividends-chart'),{
-            type:'bar',data:{datasets:fields.map(([label,key,shade])=>({label,data:years.map(row=>({x:row.year,y:row[key]})),backgroundColor:color(shade),hoverBackgroundColor:color(shade),borderWidth:0,borderRadius:2,maxBarThickness:34,categoryPercentage:.75,barPercentage:.9}))},
+            type:'bar',data:{datasets:[futureDividendDataset(years,color)]},
             options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},layout:{autoPadding:false,padding:{top:5,left:0,right:geometry.right,bottom:0}},
               plugins:{legend:{display:false},tooltip:futureValueTooltip(color,years,'last12MonthsDividendsNet')},
-              scales:{x:futureYearScale(settings,color,true,firstYear),y:futureDividendScale(color,geometry.left)}}
+              scales:{x:futureYearScale(settings,color,firstYear),y:futureDividendScale(color,geometry.left)}}
           });return;
         }catch(_){if(futureStudio.dividendChart)futureStudio.dividendChart.destroy();futureStudio.dividendChart=null;}
       }
       wrap.hidden=true;fallback.hidden=false;
-      const ns='http://www.w3.org/2000/svg',{svg,x}=futureAlignedSvg(fallback,settings,'Annual net dividends',260),max=Math.max(1,...years.map(row=>row.last12MonthsDividendsNet)),step=664/(settings.years+.5),width=Math.min(34,step*.675);
+      const ns='http://www.w3.org/2000/svg',{svg,x}=futureAlignedSvg(fallback,settings,'Annual net dividends',260),max=Math.max(1,...years.map(row=>row.last12MonthsDividendsNet));
       const axis=document.createElementNS(ns,'path');axis.setAttribute('d','M 80 15 V 280 H 744');axis.setAttribute('fill','none');axis.setAttribute('class','future-svg-axis');svg.append(axis);
       for(let i=0;i<=4;i++){const text=document.createElementNS(ns,'text');text.setAttribute('x','0');text.setAttribute('y',String(280-i*65+4));text.setAttribute('class','future-svg-text');text.textContent=futureAxisMoney(max*i/4);svg.append(text);}
       for(let year=firstYear;year<=settings.years;year++){const tick=document.createElementNS(ns,'path');tick.setAttribute('d','M '+x(year)+' 280 v 4');tick.setAttribute('class','future-svg-axis');svg.append(tick);const text=document.createElementNS(ns,'text');text.setAttribute('x',String(x(year)));text.setAttribute('y','305');text.setAttribute('text-anchor','middle');text.setAttribute('class','future-svg-text');text.textContent=String(year);svg.append(text);}
-      for(const row of years){const group=document.createElementNS(ns,'g'),caption=futureSvgValueCaption(row.year,row.last12MonthsDividendsNet);group.setAttribute('tabindex','0');group.setAttribute('aria-label',caption);group.dataset.year=String(row.year);const title=document.createElementNS(ns,'title');title.textContent=caption;group.append(title);let height=0;
-        for(const [,key,shade] of fields){const h=row[key]/max*250;if(h<=0)continue;const rect=document.createElementNS(ns,'rect');rect.setAttribute('x',String(x(row.year)-width/2));rect.setAttribute('y',String(280-height-h));rect.setAttribute('width',String(width));rect.setAttribute('height',String(h));rect.setAttribute('fill',color(shade));group.append(rect);height+=h;}
-        svg.append(group);
-      }
+      appendFutureDividendBars(svg,x,years,settings.years,max,color);
       fallback.append(svg);
     }
     function futureAnnualNetPayout(result, year) {
@@ -4864,7 +4905,9 @@ const PortfolioInput = (() => {
       renderOutlookSummary($('overview-summary'), [
         ['Overall Value', futureMoney(currentValue,false)],
         ['Current Net Dividends', good ? futureMoney(result.initialDividendNetAnnual,false) : '—'],
-        ['Depot value after '+years+' years', good ? futureMoney(result.final.portfolio) : '—']
+        ['Depot value after '+years+' years', good ? futureMoney(result.final.portfolio) : '—'],
+        ['Net Dividends in '+years+' years', good ? futureMoney(result.final.last12MonthsDividendsNet,false) : '—',
+          'Net dividends earned during the selected year, including reinvested distributions.']
       ]);
     }
     function depotActionContext() {
@@ -5510,7 +5553,7 @@ const PortfolioInput = (() => {
       if(result.error)return;
       const settings={years},bar=futureStudio.chartMode==='bar',firstYear=bar?1:0;
       const annual=result.series.filter(row=>row.month%12===0&&row.year>=firstYear),hasDividends=result.parts.some(part=>futureModelsDividends(part.id));
-      const dividends=result.series.filter(row=>row.month>0&&row.month%12===0),style=getComputedStyle($('future-panel')),color=key=>style.getPropertyValue(key).trim(),shadeColor=key=>color(key)||color('--teal');
+      const dividends=result.series.filter(row=>row.month>0&&row.month%12===0),style=getComputedStyle($('future-panel')),color=key=>style.getPropertyValue(key).trim();
       $('overview-dividends-panel').hidden=!hasDividends;
       const sets=[{label:'Depot value',key:'portfolio',color:color('--teal'),width:2.5}];
       const hasContributions=(!hasDividends||result.reinvestMode!=='payout')&&result.monthly>0;
@@ -5521,10 +5564,8 @@ const PortfolioInput = (() => {
       const valueTooltip=futureValueTooltip(color,annual,'portfolio');
       const contributionsLabel=row=>'Contributions '+futureMoney(row.contributions,false);
       if(bar&&hasContributions)valueTooltip.callbacks.afterLabel=context=>contributionsLabel(annual[context.dataIndex]);
-      const components=[['From starting capital','annualDividendInitialNet','--dividend-initial-blue'],['From contributions','annualDividendContributionsNet','--dividend-contribution-blue'],['From reinvestment','annualDividendReinvestedNet','--dividend-reinvestment-blue']];
-      const fields=components.filter(([,key])=>dividends.some(row=>row[key]>1e-8));
       for(const id of ['overview-chart-inner','overview-dividends-inner'])$(id).style.minWidth=(110+years*24)+'px';
-      const common=stacked=>({responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},layout:{autoPadding:false,padding:{top:5,left:0,right:16,bottom:0}},scales:{x:futureYearScale(settings,color,stacked,firstYear),y:stacked?futureDividendScale(color):futurePortfolioScale(valueAxis,color)}});
+      const common=y=>({responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},layout:{autoPadding:false,padding:{top:5,left:0,right:16,bottom:0}},scales:{x:futureYearScale(settings,color,firstYear),y}});
       if(window.Chart){try{
         $('overview-dividends-wrap').hidden=false;
         overviewState.charts.push(new Chart($('overview-chart'),{
@@ -5533,11 +5574,11 @@ const PortfolioInput = (() => {
             ...(bar?{borderRadius:3,maxBarThickness:42,categoryPercentage:.8,barPercentage:.85}
               :{borderColor:set.color,borderWidth:set.width,borderDash:set.dash||[],pointRadius:0,pointHitRadius:8,tension:.15,fill:false})
           }))},
-          options:{...common(false),plugins:{legend:{display:sets.length>1,position:'bottom',align:'start',labels:{...futureDataLabelOptions(color,10),boxWidth:13,boxHeight:2,padding:17}},tooltip:valueTooltip}}
+          options:{...common(futurePortfolioScale(valueAxis,color)),plugins:{legend:{display:sets.length>1,position:'bottom',align:'start',labels:{...futureDataLabelOptions(color,10),boxWidth:13,boxHeight:2,padding:17}},tooltip:valueTooltip}}
         }));
         if(hasDividends)overviewState.charts.push(new Chart($('overview-dividends-chart'),{
-          type:'bar',data:{datasets:fields.map(([label,key,shade])=>({label,data:dividends.map(row=>({x:row.year,y:row[key]})),backgroundColor:shadeColor(shade),hoverBackgroundColor:shadeColor(shade),borderWidth:0,borderRadius:2,maxBarThickness:34,categoryPercentage:.75,barPercentage:.9}))},
-          options:{...common(true),plugins:{legend:{display:false},tooltip:futureValueTooltip(color,dividends,'last12MonthsDividendsNet')}}
+          type:'bar',data:{datasets:[futureDividendDataset(dividends,color)]},
+          options:{...common(futureDividendScale(color)),plugins:{legend:{display:false},tooltip:futureValueTooltip(color,dividends,'last12MonthsDividendsNet')}}
         }));return;
       }catch(_){for(const chart of overviewState.charts)chart.destroy();overviewState.charts=[];}}
       $('overview-chart-wrap').hidden=true;$('overview-dividends-wrap').hidden=true;
@@ -5548,11 +5589,7 @@ const PortfolioInput = (() => {
         for(const value of isDividends?Array.from({length:5},(_,index)=>dividendMax*index/4):valueAxis.ticks){const text=document.createElementNS(ns,'text');text.setAttribute('x','0');text.setAttribute('y',String((isDividends?280-value/dividendMax*260:valueAxis.y(value))+4));text.setAttribute('class','future-svg-text');text.textContent=isDividends?futureAxisMoney(value):futurePortfolioAxisLabel(value);svg.append(text);}
         for(let year=firstYear;year<=years;year++){const tick=document.createElementNS(ns,'path');tick.setAttribute('d','M '+x(year)+' 280 v 4');tick.setAttribute('class','future-svg-axis');svg.append(tick);const text=document.createElementNS(ns,'text');text.setAttribute('x',String(x(year)));text.setAttribute('y','305');text.setAttribute('text-anchor','middle');text.setAttribute('class','future-svg-text');text.textContent=String(year);svg.append(text);}
         if(isDividends){
-          const step=664/(years+.5),width=Math.min(34,step*.675);
-          for(const row of dividends){const group=document.createElementNS(ns,'g'),caption=futureSvgValueCaption(row.year,row.last12MonthsDividendsNet),title=document.createElementNS(ns,'title');group.setAttribute('tabindex','0');group.setAttribute('aria-label',caption);group.dataset.year=String(row.year);title.textContent=caption;group.append(title);let height=0;
-            for(const[,key,shade]of fields){const h=row[key]/dividendMax*260;if(h<=0)continue;const rect=document.createElementNS(ns,'rect');rect.setAttribute('x',String(x(row.year)-width/2));rect.setAttribute('y',String(280-height-h));rect.setAttribute('width',String(width));rect.setAttribute('height',String(h));rect.setAttribute('fill',shadeColor(shade));group.append(rect);height+=h;}
-            svg.append(group);
-          }
+          appendFutureDividendBars(svg,x,dividends,years,dividendMax,color);
         }else{
           if(!bar)for(const set of sets){const line=document.createElementNS(ns,'polyline');line.setAttribute('points',annual.map(row=>x(row.year).toFixed(2)+','+valueAxis.y(row[set.key]).toFixed(2)).join(' '));line.setAttribute('stroke',set.color);line.setAttribute('stroke-width',String(set.width));line.setAttribute('fill','none');if(set.dash)line.setAttribute('stroke-dasharray',set.dash.join(' '));svg.append(line);}
           const barWidth=Math.min(42,(x(2)-x(1))*.68);
