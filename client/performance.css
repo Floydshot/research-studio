@@ -872,7 +872,7 @@ button.performance-rating { border: 0; cursor: pointer; }
 .performance-score-empty {
   grid-area: positions;
   align-self: end;
-  color: var(--muted);
+  color: var(--text);
   font-size: 11px;
 }
 .performance-score-list {
