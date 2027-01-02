@@ -19,7 +19,7 @@ Account recovery uses the Worker secret `RESEND_API_KEY` and an `ACCOUNT_MAIL_FR
 
 Use the `staging` branch to collect changes. Run `npm run deploy:staging` to build the studio and publish it to the private Treehouse preview. Test the result at `https://research-studio-staging.research-studio.workers.dev` and promote the reviewed commit to `main` for the live release.
 
-Staging uses the same studio build behind a password prompt, with its own D1 database and no scheduled jobs. Store the gateway password as `PREVIEW_PASSWORD` and an independent `SESSION_SECRET` on the staging Worker. After the gateway prompt, sign in as `Budenheim` with demo PIN `0000`. The demo starts with sample depots and purchase history. Leave production mail, Eulerpool and GitHub credentials out of staging.
+Staging uses the same studio build behind a password page, with its own D1 database and no scheduled jobs. Store the gateway password as `PREVIEW_PASSWORD` and an independent `SESSION_SECRET` on the staging Worker. Open the preview URL and enter the preview password. Then open Members and sign in as `Budenheim` with demo PIN `0000`. The demo starts with sample depots and purchase history. Leave production mail, Eulerpool and GitHub credentials out of staging.
 
 ## Private Research pilot
 
